@@ -115,7 +115,7 @@ func TestIsOperationValidForOffline(t *testing.T) {
     _, err := isOperationValidForOffline(command)
     assert.Nil(t, err)
     command.operation = "CreatedCS"
-    _, err = isOperationValidForOnline(command)
+    _, err = isOperationValidForOffline(command)
     assert.NotNil(t, err)
     setOnlineModeForTest()
 }
@@ -314,42 +314,33 @@ func TestRegionErrorMessage(t *testing.T) {
 
 func TestGetHostByRegion(t *testing.T) {
     endpointList := &meta.EndpointList{Service: "test"}
-    _, err := getHostByRegion(defaultRegionValue, endpointList)
-    assert.NotNil(t, err)
-
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
+    host := getHostByRegion(defaultRegionValue, endpointList)
+    assert.Equal(t, defaultIamHost, host)
     endpointList.GroupList = []meta.EndpointDefinition{
-        {Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
-        {Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
-    _, err = getHostByRegion(defaultRegionValue, endpointList)
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_UNABLE_GET_ENDPOINT_BY_REGION_ERROR)))
-
-    host, err := getHostByRegion("cn-test-1", endpointList)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    {Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
+    {Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
+    host = getHostByRegion(defaultRegionValue, endpointList)
+    assert.Equal(t, defaultIamHost, host)
+    host = getHostByRegion("cn-test-1", endpointList)
     assert.Equal(t, "xx.xxxxx.com", host)
 }
 
 func TestBuildIAMServiceHost(t *testing.T) {
-    setOnlineModeForTest()
     iamCommand := &Command{service: iamServer, operation: getAccountTokenApi, isAutoComplete: util.InteractiveMode,
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{
             Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
-    host, err := buildIAMServiceHost(iamCommand, defaultRegionValue)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    meta.Environment = meta.G42GammaEnvironment
+    host := buildIAMServiceHost(iamCommand, defaultRegionValue)
+    assert.Equal(t, defaultIamHost, host)
+    meta.Environment = meta.BetaEnvironment
+    host = buildIAMServiceHost(iamCommand, defaultRegionValue)
     split := strings.Split(host, util.Separator)
     assert.Len(t, split, 4)
     assert.Equal(t, iamServer, split[0])
     assert.Equal(t, defaultRegionValue, split[1])
     assert.Equal(t, "myhuaweicloud", split[2])
     iamCommand.service = "test"
-    _, err = buildIAMServiceHost(iamCommand, defaultRegionValue)
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
+    host = buildIAMServiceHost(iamCommand, defaultRegionValue)
+    assert.Equal(t, defaultIamHost, host)
 }

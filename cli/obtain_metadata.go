@@ -216,9 +216,8 @@ func loadVersionsFromOriginOffline(command *Command) ([]string, error) {
 
 // 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
 func loadNonMultiOperationsFromOriginOffline(command *Command) (*meta.OperationList, error) {
-    originApisPath := meta.GetOperationsMetaPath(command.service, true)
     operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
-    offlineFileBytes, err := getOriginOfflineFile(originApisPath, meta.OperationCacheType, false)
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetOperationsMetaPath(command.service, true), meta.OperationCacheType, false)
     if err != nil {
         return operationList, err
     }
@@ -231,18 +230,19 @@ func loadNonMultiOperationsFromOriginOffline(command *Command) (*meta.OperationL
 
 // 从离线的Origin元数据文件中获取"多版本服务"的Operation列表
 func loadMultiOperationsFromOriginOffline(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
     var apiListName string
-    var originApisPath string
     var offlineFileBytes []byte
     var err error
-    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for _, currentVersion := range versions {
         apiListName = fmt.Sprintf("apis_%s_origin_cn.json", currentVersion)
         if util.RequestHeaderLang == util.RequestHeaderEn {
             apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
         }
-        originApisPath = meta.GetFullFileName(command.service, apiListName)
-        offlineFileBytes, err = getOriginOfflineFile(originApisPath, meta.OperationCacheType, false)
+        offlineFileBytes, err = getOriginOfflineFile(meta.GetFullFileName(command.service, apiListName), meta.OperationCacheType, false)
         if err != nil {
             return operationList, err
         }
@@ -320,10 +320,8 @@ func getOfflineEndpoints(command *Command) (*meta.EndpointList, error) {
 
 // 从离线的Origin元数据中获取endpoint列表
 func loadEndpointsFromOriginOffline(command *Command) (*meta.EndpointList, error) {
-    var err error
-    fileName := meta.GetEndpointsMetaPath(command.service, true)
     endpointList := &meta.EndpointList{Service: command.service, GroupList: make([]meta.EndpointDefinition, 0)}
-    offlineFileBytes, err := getOriginOfflineFile(fileName, meta.EndpointCacheType, false)
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetEndpointsMetaPath(command.service, true), meta.EndpointCacheType, false)
     if err != nil {
         return endpointList, err
     }
@@ -563,6 +561,10 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
 
 // 调用APIE接口，获取"多版本服务"的Operation列表
 func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
     var responseBodyBytes []byte
     var err error
     // offset不是pageNum是偏移量从多少开始
@@ -571,7 +573,6 @@ func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*
     var queryUrl string
     var hasOperations bool
     util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
-    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for _, currentVersion := range versions {
         offset = 0
         apiCount = 0
@@ -768,11 +769,14 @@ func getNonMultipleOperationsFromOriginRemote(command *Command) (*meta.Operation
 
 // 从OBS的Origin元数据文件中获取"多版本服务"的Operation列表
 func getMultipleOperationsFromOriginRemote(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
     var apiListName string
     var operationsUrl string
     var responseBodyBytes []byte
     var err error
-    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for _, currentVersion := range versions {
         apiListName = fmt.Sprintf("apis_%s_origin_cn.json", currentVersion)
         if util.RequestHeaderLang == util.RequestHeaderEn {
@@ -863,14 +867,14 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
     var result []byte
     info, err := os.Stat(filePath)
     if err != nil {
-        prefix := meta.GetCacheErrMessagePrefix(cacheType)
+        prefix, ok := responseBodyErrorPrefix[cacheType]
         if os.IsPermission(err) {
-            if prefix == util.NullString {
+            if !ok {
                 return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
             }
             return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
         } else if os.IsNotExist(err) {
-            if prefix == util.NullString {
+            if !ok {
                 return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
             }
             if downloadFlag || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
@@ -882,14 +886,14 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
             }
             return getOriginOfflineFile(filePath, cacheType, true)
         }
-        if prefix == util.NullString {
+        if !ok {
             return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
         }
         return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
     }
     if info.Size() > util.MaxMetadataFileSize {
-        prefix := meta.GetCacheErrMessagePrefix(cacheType)
-        if prefix == util.NullString {
+        prefix, ok := responseBodyErrorPrefix[cacheType]
+        if !ok {
             return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
         }
         return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
@@ -898,14 +902,14 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
     if err == nil {
         return result, nil
     }
-    prefix := meta.GetCacheErrMessagePrefix(cacheType)
+    prefix, ok := responseBodyErrorPrefix[cacheType]
     if os.IsPermission(err) {
-        if prefix == util.NullString {
+        if !ok {
             return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
         }
         return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
     }
-    if prefix == util.NullString {
+    if !ok {
         return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
     }
     return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))

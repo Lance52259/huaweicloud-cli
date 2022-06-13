@@ -375,7 +375,7 @@ KooCLI会缓存api调用过程中产生的元数据信息，放置到当前用�
 用户可以通过如下命令进行缓存的清理：
 
     示例5.1：
-    $ hcloud meta --clear
+    $ hcloud meta clear
     缓存清理成功
 
 ## CLI日志管理

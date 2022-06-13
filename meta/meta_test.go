@@ -26,11 +26,11 @@ func TestSetDefaultNonRootPath(t *testing.T) {
     for _, value := range []string{util.FalseStr, util.TrueStr} {
         util.Offline = value
         SetMetadataPath()
-        assert.Contains(t, GetLogPath(), filepath.Join(".hcloud", logPathName))
+        assert.Contains(t, GetLogPath(), filepath.Join(util.Separator+util.CliShortName, logPathName))
         if value == util.FalseStr {
-            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", OnlineMetaRepo, TemplateMeta))
+            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, OnlineMetaRepo, TemplateMeta))
         } else {
-            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", OfflineMetaRepo, TemplateMeta))
+            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, OfflineMetaRepo, TemplateMeta))
         }
     }
     util.Offline = tempOffline
@@ -236,14 +236,6 @@ func TestIsAnyFileExistInDir(t *testing.T) {
     exist = IsAnyFileExistInDir(RootPath, "test")
     assert.True(t, exist)
     util.RemovePath(currentPath)
-}
-
-func TestGetCacheErrMessagePrefix(t *testing.T) {
-    prefix := GetCacheErrMessagePrefix(ServiceCacheType)
-    assert.NotEmpty(t, prefix)
-    var aa CacheType
-    prefix = GetCacheErrMessagePrefix(aa)
-    assert.Equal(t, util.NullString, prefix)
 }
 
 func TestGetServicesMetaPath(t *testing.T) {

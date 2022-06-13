@@ -274,7 +274,7 @@ func forGetMetaParamTest() map[string][]prompt.Suggest {
         {Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
     }
     return map[string][]prompt.Suggest{
-        config.ClearOperation:    nil,
+        config.ClearOperation:    {},
         config.DownloadOperation: metaDownloadResult,
     }
 }
@@ -317,7 +317,11 @@ func TestGetSystemCommandParam(t *testing.T) {
         for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.DefaultProfile} {
             autoCompleteCommand.operation = val
             result = complete.getSystemCommandParam(autoCompleteCommand)
-            assert.EqualValues(t, configParamPrompt[val], result)
+            suggests, ok := configParamPrompt[val]
+            if !ok {
+                suggests = []prompt.Suggest{}
+            }
+            assert.EqualValues(t, suggests, result)
         }
 
         autoCompleteCommand.service = logOperate
@@ -327,13 +331,13 @@ func TestGetSystemCommandParam(t *testing.T) {
 
         autoCompleteCommand.operation = config.ShowOperation
         result = complete.getSystemCommandParam(autoCompleteCommand)
-        assert.Nil(t, result)
+        assert.Empty(t, result)
 
         autoCompleteCommand.service = templateOperate
         for _, val := range []string{config.ListOperation, config.DownloadOperation} {
             autoCompleteCommand.operation = val
             result = complete.getSystemCommandParam(autoCompleteCommand)
-            assert.Equal(t, templateParamPrompt[val], result[:])
+            assert.Equal(t, templateParamPrompt[val], result)
         }
 
         autoCompleteCommand.service = metaOperate
@@ -414,7 +418,7 @@ func TestCompleteParamValues(t *testing.T) {
     }
     assert.Len(t, endpoints.GroupList, 1)
     assert.Equal(t, tmpRegion.Value, endpoints.GroupList[0].Region)
-    command.host, err = getHostByRegion(tmpRegion.Value, endpoints)
+    command.host = getHostByRegion(tmpRegion.Value, endpoints)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -432,24 +436,21 @@ func TestCompleteParamValues(t *testing.T) {
     assert.Equal(t, except, paramValues)
 
     complete.CurrentArgs = "--region="
-    context.command = &Command{service: "vpc", operation: "listvpcs", isMultiple: false}
+    context.command = &Command{service: "vpc", operation: "NeutronCreateSubnet/v2", isMultiple: false}
     context.command.definition, err = getApiDetails(context.command)
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(context, tmpRegion)
     except = []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\""}, {Text: "--region=\"cn-north-7\""}}
     assert.Equal(t, except, paramValues)
 
-    complete.CurrentArgs = "--sendNotify="
-    context.command = &Command{service: "HWCloudCliTest", operation: "AddCorpPattern/v1", isMultiple: true}
-    context.command.definition, err = getApiDetails(context.command)
-    assert.Nil(t, err)
+    complete.CurrentArgs = "--subnet.enable_dhcp="
     paramValues = complete.completeParamValues(context, tmpRegion)
-    except = []prompt.Suggest{{Text: "--sendNotify=false"}, {Text: "--sendNotify=true"}}
+    except = []prompt.Suggest{{Text: "--subnet.enable_dhcp=false"}, {Text: "--subnet.enable_dhcp=true"}}
     assert.Equal(t, except, paramValues)
 
-    complete.CurrentArgs = "--country="
+    complete.CurrentArgs = "--subnet.ipv6_ra_mode="
     paramValues = complete.completeParamValues(context, tmpRegion)
-    except = []prompt.Suggest{{Text: "--country=\"chinaPR\""}}
+    except = []prompt.Suggest{{Text: "--subnet.ipv6_ra_mode=\"dhcpv6-stateful\""}}
     assert.Equal(t, except, paramValues)
 }
 
@@ -874,4 +875,3 @@ func TestWithCliFirst(t *testing.T) {
     target = withCliFirst(config.AgencyName)
     assert.Equal(t, config.AgencyName, target)
 }
-

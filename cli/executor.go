@@ -145,7 +145,7 @@ func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParam
     regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
     if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
         (regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
-        // 命令中有cli-region时,直接返回cli-region的值,,并返回region参数的key(cli-region),方便校验region时的错误提示
+        // 命令中有cli-region时,直接返回cli-region的值,并返回region参数的key(cli-region),方便校验region时的错误提示
         err := parseCustomParamValue(regionValue, command, params, regionKey)
         return regionValue, regionKey, err
     }
@@ -984,10 +984,7 @@ func needSkipParam(command *Command) bool {
         return false
     }
     // meta download且非help命令的时候，需要处理跳过证书验证逻辑
-    if strings.EqualFold(command.service, metaOperate) && (command.isHelp || !strings.EqualFold(command.operation, config.DownloadOperation)) {
-        return false
-    }
-    return true
+    return !strings.EqualFold(command.service, metaOperate) || (!command.isHelp && strings.EqualFold(command.operation, config.DownloadOperation))
 }
 
 func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
@@ -1122,7 +1119,6 @@ func operatorMeta(ctx *Context) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
-    return
 }
 
 // 若离线元数据包已存在,交互式判断是否需要重新下载
@@ -1161,12 +1157,12 @@ func doDownload() error {
     wg := &sync.WaitGroup{}
     wg.Add(1)
     // 用来通知协程结束
-    sig := make(chan bool)
+    sig := make(chan struct{})
     defer close(sig)
-    go spinnerDuringBusy(1*time.Second, sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+    go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
     err = decompressPackage(fileType, tempPath)
     // 向通道发送数据，通知spinner停止，并删除等待打印痕迹
-    sig <- true
+    sig <- struct{}{}
     wg.Wait()
     if err != nil {
         // 解压失败,恢复原备份
@@ -1175,7 +1171,7 @@ func doDownload() error {
         removeTempCompressedPackage(tempPath)
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
     }
-    // 移除原备份
+    // 原metaOrigin目录下有文件时，提示移除原备份；否则不提示
     if meta.IsAnyFileExistInDir(meta.RootPath, "metaOrigin_bak") {
         util.CLIDebug("Removing original metadata package...")
     }
@@ -1197,10 +1193,10 @@ func decompressPackage(fileType, tempPath string) error {
 }
 
 // 解压时输出动画,提醒用户持续响应中
-func spinnerDuringBusy(delay time.Duration, done chan bool, wg *sync.WaitGroup, massage string) {
+func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
     util.WarnWithOutLineWrap(massage)
     defer wg.Done()
-    ticker := time.NewTicker(delay)
+    ticker := time.NewTicker(1 * time.Second)
     for i := 1; ; i++ {
         select {
         case <-done:

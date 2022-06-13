@@ -50,25 +50,25 @@ func TestGetBucketName(t *testing.T) {
 
 func TestGetCanonicalizeResource(t *testing.T) {
     var url string
-    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt"
+    url = "https://yyyyyy.xxx.xxxx.myhuaweicloud.com/object.txt"
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     dstUrl := getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/bucket/object.txt", dstUrl)
+    assert.Equal(t, "/yyyyyy/object.txt", dstUrl)
 
-    url = "https://bucket.obs.test.myhuaweicloud.com"
+    url = "https://yyyyyy.xxx.xxxx.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     dstUrl = getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/bucket/", dstUrl)
+    assert.Equal(t, "/yyyyyy/", dstUrl)
 
-    url = "https://obs.test.myhuaweicloud.com"
+    url = "https://"+obsHostPrefix+".xxxx.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -77,32 +77,32 @@ func TestGetCanonicalizeResource(t *testing.T) {
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, RefSeparator, dstUrl)
 
-    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt?acl"
+    url = "https://yyyyyy.xxx.xxxx.myhuaweicloud.com/object.txt?acl"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     dstUrl = getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/bucket/object.txt?acl", dstUrl)
+    assert.Equal(t, "/yyyyyy/object.txt?acl", dstUrl)
 
-    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt?key1=value1&key2=value2"
+    url = "https://yyyyyy.xxx.xxxx.myhuaweicloud.com/object.txt?key1=value1&key2=value2"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     dstUrl = getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/bucket/object.txt?key1=value1&key2=value2", dstUrl)
+    assert.Equal(t, "/yyyyyy/object.txt?key1=value1&key2=value2", dstUrl)
 
-    url = "https://obs.ccc.com/object.txt"
+    url = "https://yyyyyy.xxx.xxx.com/object.txt"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     dstUrl = getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/obs.ccc.com/object.txt", dstUrl)
+    assert.Equal(t, "/yyyyyy.xxx.xxx.com/object.txt", dstUrl)
 }
 
 func TestGetSignHeader(t *testing.T) {

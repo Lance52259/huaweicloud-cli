@@ -19,13 +19,11 @@ import (
 )
 
 func TestMain(m *testing.M) {
-    apiExplorerDomainValue := os.Getenv("Api_Url")
-    apiExplorerBackupValue := os.Getenv("Api_Url_BackUp")
-    depositoryUrlValue := os.Getenv("Depository")
     originRepoUrl = os.Getenv("originRepoUrl")
-    config.DepositoryUrl = depositoryUrlValue
-    config.ApiExplorerBackup = apiExplorerBackupValue
-    config.ApiExplorerDomain = apiExplorerDomainValue
+    defaultIamHost = os.Getenv("defaultIamHost")
+    config.DepositoryUrl = os.Getenv("Depository")
+    config.ApiExplorerDomain = os.Getenv("Api_Url")
+    config.ApiExplorerBackup = os.Getenv("Api_Url_BackUp")
     config.ServicesUrl = config.ApiExplorerDomain + "/v4/products?online_cli=true"
     config.ServicesUrlBackup = config.ApiExplorerBackup + "/v4/products?online_cli=true"
     config.ApiListUrl = config.ApiExplorerDomain + "/v3/apis"
@@ -828,7 +826,7 @@ func TestOperatorMeta(t *testing.T) {
         operatorMeta(context)
         if index < 4 {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  缓存文件管理,下载、清除元数据缓存文件")
-            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta <operation>")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta <operation>")
             if util.IsWindows() {
                 assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n")
             } else {
@@ -838,10 +836,10 @@ func TestOperatorMeta(t *testing.T) {
             assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
         } else if index == 6 {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地元数据缓存")
-            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta clear")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta clear")
         } else {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
-            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
         }
     }
 }
@@ -857,16 +855,17 @@ func TestDoDownload(t *testing.T) {
 func TestIsNeedDownload(t *testing.T) {
     config.IsMutual = true
     assert.True(t, isNeedDownload())
+    assert.False(t, config.IsMutual)
 }
 
 func TestSpinnerDuringBusy(t *testing.T) {
     wg := &sync.WaitGroup{}
     wg.Add(1)
-    sig := make(chan bool)
+    sig := make(chan struct{})
     defer close(sig)
-    go spinnerDuringBusy(500*time.Millisecond, sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+    go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
     time.Sleep(3 * time.Second)
-    sig <- true
+    sig <- struct{}{}
     wg.Wait()
     assert.True(t, true)
 }

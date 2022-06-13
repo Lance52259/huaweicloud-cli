@@ -390,6 +390,5 @@ func doTemplate(ctx *Context) {
     }
     if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
         operationFunc(ctx.inputParams)
-        return
     }
 }

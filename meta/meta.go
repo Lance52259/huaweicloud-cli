@@ -254,23 +254,6 @@ func IsBetaEnv() bool {
     return Environment == BetaEnvironment
 }
 
-func GetCacheErrMessagePrefix(cacheType CacheType) string {
-    switch cacheType {
-    case ServiceCacheType:
-        return util.MSG_SERVICE_GET_FAILED_ERROR
-    case VersionCacheType:
-        return util.MSG_VERSION_LIST_GET_FAILED_ERROR
-    case OperationCacheType:
-        return util.MSG_APIS_GET_FAILED_ERROR
-    case EndpointCacheType:
-        return util.MSG_ENDPOINT_GET_FAILED_ERROR
-    case ParamCacheType:
-        return util.MSG_API_DETAILS_GET_FAILED_ERROR
-    default:
-        return util.NullString
-    }
-}
-
 // 获取services文件路径
 func GetServicesMetaPath(offlineFlag bool) string {
     var servicesName string

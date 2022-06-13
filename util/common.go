@@ -395,10 +395,7 @@ func IsSelfDefHost(hostStr string) bool {
     if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
         return false
     }
-    if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
-        return true
-    }
-    return false
+    return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
 }
 
 // 加锁读取文件

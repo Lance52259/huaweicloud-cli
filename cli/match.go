@@ -260,24 +260,32 @@ func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) e
 }
 
 // 根据region从endpoint列表中匹配获取服务的host
-func getHostByRegion(region string, endpointList *meta.EndpointList) (string, error) {
+func getHostByRegion(region string, endpointList *meta.EndpointList) string {
     if endpointList == nil || len(endpointList.GroupList) == 0 {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        util.CliLogError(util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
+        util.CLIDebug("No endpoints available for IAM service, the default endpoint will be used.")
+        return defaultIamHost
     }
     for _, endpoint := range endpointList.GroupList {
         if region == endpoint.Region {
-            return endpoint.Endpoint, nil
+            return endpoint.Endpoint
         }
     }
-    return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_UNABLE_GET_ENDPOINT_BY_REGION_ERROR))
+    util.CLIDebug("No endpoints available on " + region + ", the default endpoint will be used.")
+    util.CliLogError(util.UseError.FormatError(util.GetMessage(util.MSG_UNABLE_GET_ENDPOINT_BY_REGION_ERROR)))
+    return defaultIamHost
 }
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
-func buildIAMServiceHost(command *Command, regionValue string) (string, error) {
+func buildIAMServiceHost(command *Command, regionValue string) string {
+    if config.IsG42Environment() {
+        return defaultIamHost
+    }
     endpointList, err := getServiceEndpoints(command)
     if err != nil {
         util.CliLogError(err)
-        return util.NullString, err
+        util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
+        return defaultIamHost
     }
     return getHostByRegion(regionValue, endpointList)
 }

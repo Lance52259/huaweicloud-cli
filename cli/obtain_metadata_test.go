@@ -15,6 +15,7 @@ import (
 
 func setOnlineModeForTest() {
     util.Offline = util.FalseStr
+    meta.SetMetadataPath()
 }
 
 func setOfflineModeForTest() {
@@ -136,12 +137,12 @@ func TestGetOperationsFromRemote(t *testing.T) {
     }
     assert.NotEmpty(t, operations.ApiList)
 
-    command.service = "HWCloudCli"
+    command.isMultiple = true
+    versions = []string{"v3"}
     operations, err = getOperationsFromRemote(command, versions)
     assert.NotNil(t, err)
     assert.Empty(t, operations.ApiList)
 
-    command.isMultiple = true
     command.service = "HWCloudCliTest"
     versions = []string{"v2", ""}
     operations, err = getOperationsFromRemote(command, versions)
@@ -150,11 +151,6 @@ func TestGetOperationsFromRemote(t *testing.T) {
         return
     }
     assert.NotEmpty(t, operations.ApiList)
-
-    command.service = "HWCloudCli"
-    operations, err = getOperationsFromRemote(command, versions)
-    assert.NotNil(t, err)
-    assert.Empty(t, operations.ApiList)
 }
 
 func TestGetOfflineOperations(t *testing.T) {
@@ -340,11 +336,8 @@ func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 }
 
 func TestGetApiDetailsFromRemote(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "ImportApiInto/v1", isMultiple: true}
+    command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1", isMultiple: true}
     result, err := getApiDetailsFromRemote(command, strings.Split(command.operation, util.RefSeparator))
-    assert.NotNil(t, err)
-    command.operation = "ImportApiIntoApiGroup/v1"
-    result, err = getApiDetailsFromRemote(command, strings.Split(command.operation, util.RefSeparator))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -381,17 +374,16 @@ func TestGetVersionsFromRemote(t *testing.T) {
 }
 
 func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", isMultiple: false}
+    command := &Command{service: "HWCloudCliTestTriple", isMultiple: false}
     operations, err := getVersionsAndOperationsFromRemote(command)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
-    versions, err := getVersionsFromRemote(command)
-    assert.Nil(t, err)
-    assert.True(t, len(versions) > 0)
-    assert.True(t, command.isMultiple)
+    assert.False(t, operations.IsMultiple)
+    command.service = "HWCloudCliTest"
     operations, err = getVersionsAndOperationsFromRemote(command)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
+    assert.True(t, operations.IsMultiple)
 }
 
 func TestGetEndpointList(t *testing.T) {

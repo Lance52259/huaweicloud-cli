@@ -319,6 +319,7 @@ func apiExplorerDictCN() {
     dictCN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "校验元数据完整性失败:%s"
     dictCN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "元数据未通过完整性校验"
     dictCN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "获取服务version列表失败:%s"
+    dictCN[MSG_SERVICE_HAS_NO_VERSIONS_ERROR] = "获取服务version列表失败:version数为0"
     dictCN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "远程获取服务version列表失败,将使用已过期的本地缓存数据"
 }
 

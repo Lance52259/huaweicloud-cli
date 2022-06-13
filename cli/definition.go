@@ -65,6 +65,7 @@ var (
     supportHomeUrl              string // 用户手册链接
     supportJsonInputUrl         string
     iamApiHost                  string
+    defaultIamHost              string
     originRepoUrl               string
     privacyStatementUrl         string
     codelabsDomain              string

@@ -238,18 +238,18 @@ func (complete *Complete) getSystemCommandParam(autoCompleteCommand *Command) []
     if paramList, ok := systemParamMap[autoCompleteCommand.service]; ok {
         sysParameter, ok := paramList[autoCompleteCommand.operation]
         if !ok || sysParameter == nil {
-            return nil
+            return []prompt.Suggest{}
         }
         // 校验当前已输入的configure/log/template/meta命令参数的合法性
         if !complete.checkSysParamLegal(sysParameter) {
-            return nil
+            return []prompt.Suggest{}
         }
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues(autoCompleteCommand)
         }
         return complete.getSysCommandPromptSuggest(sysParameter, autoCompleteCommand)
     }
-    return nil
+    return []prompt.Suggest{}
 }
 
 // 根据当前系统参数判断是否要补全参数的value值
@@ -384,10 +384,11 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
         return paramSlice
     }
     promptRegionKey := paramRegionEqual
-    // 以下情况,提示region的正确取值时,以“--cli-region”为key:
-    // 1. 命令行中已输入“--cli-region=正确的region值的一半”
-    // 2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
-    // 3. 命令中未输入region参数且配置项的region值不正确时
+    /* 以下情况,提示region的正确取值时,以“--cli-region”为key:
+       1. 命令行中已输入“--cli-region=正确的region值的一半”
+       2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
+       3. 命令中未输入region参数且配置项的region值不正确时
+    */
     if regionKey == config.RegionWithCli || (regionKey == config.Region && len(complete.Parameter) >= 1) ||
         strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
         promptRegionKey = paramRegionWithCli + util.EqualSign

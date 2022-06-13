@@ -80,11 +80,6 @@ func TestIsAuthParamWithCli(t *testing.T) {
 }
 
 func prepareContextForTest(commandStr []string) (*Context, error) {
-    err := meta.SetDefaultPath()
-    if err != nil {
-        return nil, err
-    }
-    meta.SetMetadataPath()
     command, userParams, err := buildInputParamMapAndCommand(commandStr)
     if err != nil {
         return nil, err

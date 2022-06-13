@@ -354,7 +354,7 @@ func getMinValue(a, b int) int {
 func metaCmdHelp(write io.Writer) {
     config.ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_META_USAGE_TIP)
-    completeCommand := "hcloud meta <operation>"
+    completeCommand := util.CliShortName + " meta <operation>"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
     for _, command := range config.MetaCmd {
         util.NoteWrite(write, util.SpaceStr+command)
@@ -374,14 +374,14 @@ func metaOperationHelp(operation string, write io.Writer) {
 // 打印meta clear命令的帮助信息
 func metaClearHelp(write io.Writer) {
     metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)
-    metaClearCommand := "hcloud meta clear"
+    metaClearCommand := util.CliShortName + " meta clear"
     fmt.Fprint(write, config.FormatPrintWithOutParam(metaClearTip, metaClearCommand))
 }
 
 // 打印meta download命令的帮助信息
 func metaDownloadHelp(write io.Writer) {
     metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)
-    metaDownloadCommand := "hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]"
+    metaDownloadCommand := util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
     reservedParamOptions := config.GetSysParamDescTip()
     for _, param := range config.MetaDownloadParams {

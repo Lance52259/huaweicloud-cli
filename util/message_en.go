@@ -319,6 +319,7 @@ func apiExplorerDictEN() {
     dictEN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "Origin metadata file failed integrity check. Cause: %s"
     dictEN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "Origin metadata file failed integrity check."
     dictEN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "Failed to obtain version list. Cause: %s"
+    dictEN[MSG_SERVICE_HAS_NO_VERSIONS_ERROR] = "Failed to obtain version list. Cause: No versions available."
     dictEN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "Failed to obtain version list from remote server. The expired local cached data will be used."
 }
 
