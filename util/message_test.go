@@ -16,3 +16,27 @@ func TestGetMessageWithTwoParam(t *testing.T) {
     assert.Equal(t, "Profile default deleted. The default profile is test.", mesg)
     Language = LangCn
 }
+
+func TestWarnWithOutLineWrap(t *testing.T) {
+    WarnMode = false
+    WarnWithOutLineWrap("test")
+    WarnMode = true
+    WarnWithOutLineWrap("test")
+    assert.True(t, true)
+}
+
+func TestWarnln(t *testing.T) {
+    WarnMode = false
+    Warnln("test")
+    WarnMode = true
+    Warnln("test")
+    assert.True(t, true)
+}
+
+func TestWarnPrintf(t *testing.T) {
+    WarnMode = false
+    WarnPrintf("test")
+    WarnMode = true
+    WarnPrintf("test")
+    assert.True(t, true)
+}

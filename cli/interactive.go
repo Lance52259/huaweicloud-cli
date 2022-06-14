@@ -61,9 +61,9 @@ func Executor(s string) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error()))
         return
     }
+    util.SetCLIWorkMode(args)
     config.SetLanguageAndMetaMode()
     meta.SetMetadataPath()
-    util.SetCLIWorkMode(args)
     iamApiHost = util.NullString
     SetCliIsMutual(args)
     SetSupportAndPrivacyStatement()

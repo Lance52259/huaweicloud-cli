@@ -32,7 +32,7 @@ func TestGetAllService(t *testing.T) {
     for _, offline := range []string{util.TrueStr, util.FalseStr} {
         util.Offline = offline
         meta.SetMetadataPath()
-        services, err := getAllServices(false)
+        services, err := getAllServices()
         assert.Nil(t, err)
         if err != nil {
             return
@@ -45,14 +45,14 @@ func TestGetOnlineServices(t *testing.T) {
     setOnlineModeForTest()
     fileName := meta.GetServicesMetaPath(false)
     util.RemovePath(fileName)
-    services, isLocal, err := getOnlineServices(false)
+    services, isLocal, err := getOnlineServices()
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.NotEmpty(t, services)
     assert.False(t, isLocal)
-    services, isLocal, err = getOnlineServices(false)
+    services, isLocal, err = getOnlineServices()
     assert.Nil(t, err)
     if err != nil {
         return

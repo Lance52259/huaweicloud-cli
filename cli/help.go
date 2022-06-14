@@ -48,7 +48,7 @@ func serviceSupport(context *Context) {
         util.Errorln(err.Error())
         return
     }
-    serviceDefinitionList, err := getAllServices(context.command.isAutoComplete)
+    serviceDefinitionList, err := getAllServices()
     if err != nil {
         util.Errorln(err.Error())
         return

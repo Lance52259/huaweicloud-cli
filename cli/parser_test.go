@@ -561,7 +561,7 @@ func TestParseOriginOperations(t *testing.T) {
 
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-    services, err := getAllServices(false)
+    services, err := getAllServices()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     if err != nil {

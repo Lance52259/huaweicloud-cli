@@ -29,7 +29,7 @@ func isServiceValidForOffline(command *Command) error {
 
 // 校验在线模式下，用户传入的服务名是否正确
 func isServiceValidForOnline(command *Command) error {
-    serviceDefinitionList, isLocalCache, err := getOnlineServices(command.isAutoComplete)
+    serviceDefinitionList, isLocalCache, err := getOnlineServices()
     if err != nil {
         util.CliLogError(err)
         return err
@@ -114,7 +114,7 @@ func matchOperation(command *Command, operations *meta.OperationList) error {
     if len(split) == 1 {
         if command.isMultiple {
             // 多版本服务时,无论用户是否输入版本号,都要在operation上拼接版本号,以便后续为获取接口详情时提供版本信息;此处提示用户默认选最新版本
-            if !command.isAutoComplete && len(opeDef.Versions) > 1 {
+            if len(opeDef.Versions) > 1 {
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, command.operation, opeDef.Versions[0], opeDef.Name))
             }
             command.operation = combApiAndVersion(opeDef.Name, opeDef.Versions[0])

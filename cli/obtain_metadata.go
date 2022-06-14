@@ -15,16 +15,16 @@ import (
 )
 
 // 获取服务列表
-func getAllServices(isAutoComplete bool) ([]meta.ServiceDefinition, error) {
+func getAllServices() ([]meta.ServiceDefinition, error) {
     if util.Offline == util.TrueStr {
         return getOfflineServices()
     }
-    serviceDefinitions, _, err := getOnlineServices(isAutoComplete)
+    serviceDefinitions, _, err := getOnlineServices()
     return serviceDefinitions, err
 }
 
 // 在线模式下，获取服务列表
-func getOnlineServices(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) {
+func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
     isLocalCache := false
     fileName := meta.GetServicesMetaPath(false)
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
@@ -48,9 +48,7 @@ func getOnlineServices(isAutoComplete bool) ([]meta.ServiceDefinition, bool, err
         if ok && len(item.Items) > 0 {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
             return item.Items, isLocalCache, nil
         }
     }
@@ -130,9 +128,7 @@ func getOnlineOperations(command *Command) (*meta.OperationList, bool, error) {
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !command.isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
             return item, isLocalCache, nil
         }
     }
@@ -286,9 +282,7 @@ func getOnlineEndpoints(command *Command) (*meta.EndpointList, bool, error) {
         if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !command.isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
             return item, isLocalCache, nil
         }
     }
@@ -366,9 +360,7 @@ func getOnlineApiDetails(command *Command) (*meta.ApiDefinition, error) {
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
         util.CLIDebug(err.Error())
-        if !command.isAutoComplete {
-            util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
-        }
+        util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -833,7 +825,8 @@ func getOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    request.URL.Scheme = tagHttps
+    request.Header.Add(contentTypeKey, tagApplicationJson)
     responseBodyBytes, err := sendRequestAndParse(request, cacheType)
     if err != nil {
         return nil, err

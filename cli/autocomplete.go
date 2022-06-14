@@ -24,6 +24,7 @@ type Complete struct {
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
     util.DebugMode = false
+    util.WarnMode = false
     args := complete.Args
     currentArgs := complete.CurrentArgs
     var resultList []prompt.Suggest
@@ -69,7 +70,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
     }
     // 获取所有服务
-    if serviceDefinitionList, err := getAllServices(autoCompleteCommand.isAutoComplete); err == nil {
+    if serviceDefinitionList, err := getAllServices(); err == nil {
         resultList = removeDupServiceSuggest(serviceDefinitionList)
     }
     resultList = append(resultList, buildSystemCommandSuggest()...)
@@ -315,6 +316,9 @@ func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []pr
         buildTempProfile(context, regionValue)
     }
     if argsLen == 1 {
+        if isServiceValid(autoCompleteCommand) != nil {
+            return serviceParamSlice
+        }
         operations, err := getServiceOperations(autoCompleteCommand)
         if err != nil {
             return serviceParamSlice

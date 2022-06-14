@@ -211,6 +211,20 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
     err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testBB")))
+    sourceProfileMap := meta.UserParams{
+        config.ProfileField: &meta.UserParamValue{Value: cliContext.command.customProfile.SourceProfile, HasParsed: true},
+        config.XAuthToken:   &meta.UserParamValue{Value: "1", HasParsed: true},
+        config.Mode:         &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+    }
+    isSetErr, err := config.Set(sourceProfileMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
+    assert.NotNil(t, err)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestBuildGlobalScopeForAgencyToken(t *testing.T) {

@@ -100,11 +100,17 @@ func Warnln(a ...interface{}) {
 
 // Warn 以 Warn style 打印信息,不换行
 func WarnWithOutLineWrap(a ...interface{}) {
+    if !IsWarn() {
+        return
+    }
     Warn.Print(a...)
 }
 
 // Warn 以特定格式输出
 func WarnPrintf(format string, a ...interface{}) {
+    if !IsWarn() {
+        return
+    }
     Warn.Printf(format, a...)
 }
 
