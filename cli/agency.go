@@ -255,7 +255,7 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.Us
         return err
     }
     if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue); err != nil {
-        logWhenExchangeFailed(err)
+        logWhenExchangeTokenFailed(err)
     }
     if cliContext.command.customProfile.AgencyDomainId != util.NullString {
         cliContext.authParams[config.AgencyDomainId] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -275,7 +275,7 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.Us
 func exchangeOriginThenGetAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
     err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue)
     if err != nil {
-        logWhenExchangeFailed(err)
+        logWhenExchangeTokenFailed(err)
     }
     if err = obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile); err != nil {
         util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())

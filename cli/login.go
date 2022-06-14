@@ -432,7 +432,7 @@ func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile
         return err
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, tempProfile, regionValue); err != nil {
-        logWhenExchangeFailed(err)
+        logWhenExchangeTokenFailed(err)
     }
 
     cliContext.profile = tempProfile

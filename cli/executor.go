@@ -796,7 +796,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
         }
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, cliContext.command.customProfile, regionValue); err != nil {
-        logWhenExchangeFailed(err)
+        logWhenExchangeTokenFailed(err)
     }
     if cliContext.command.customProfile.AuthMode == meta.Agency {
         if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
@@ -811,7 +811,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
 }
 
 // 切换token失败时,打印warning,debug信息,记录日志
-func logWhenExchangeFailed(err error) {
+func logWhenExchangeTokenFailed(err error) {
     util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
     util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
     util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
@@ -1099,7 +1099,7 @@ func operatorMeta(ctx *Context) {
     util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
     if err := getParamMapAndCheck(ctx); err != nil {
         util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
         return
     }
     if ctx.command.operation == config.ClearOperation {
