@@ -149,26 +149,26 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyName string, skipSecureVer
     if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyName, BracketSliceToString(BoolValueList)))
     }
-    if skipSecureVerifyValue == TrueStr {
+    if skipSecureVerifyValue == util.TrueStr {
         skipFlag, err := AskSkipSecureVerify(true)
         if err != nil {
             return err
         }
         if skipFlag {
             util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
-            p.SkipSecureVerify = TrueStr
+            p.SkipSecureVerify = util.TrueStr
         } else {
-            if p.SkipSecureVerify == TrueStr {
+            if p.SkipSecureVerify == util.TrueStr {
                 util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
             }
-            p.SkipSecureVerify = FalseStr
+            p.SkipSecureVerify = util.FalseStr
         }
         return nil
     }
-    if p.SkipSecureVerify == TrueStr {
+    if p.SkipSecureVerify == util.TrueStr {
         util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
     }
-    p.SkipSecureVerify = FalseStr
+    p.SkipSecureVerify = util.FalseStr
 
     return nil
 }

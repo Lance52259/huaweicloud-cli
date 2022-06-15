@@ -104,3 +104,11 @@ func TestTemplateList(t *testing.T) {
     templateList(userParams)
     assert.True(t, true)
 }
+
+func TestDoTemplate(t *testing.T) {
+    context := initializeNewCLIContext()
+    context.command.service = templateOperate
+    context.command.operation = config.ListOperation
+    context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+    doTemplate(context)
+}

@@ -2,14 +2,19 @@
 package cli
 
 import (
+    "archive/tar"
+    "archive/zip"
+    "compress/gzip"
     "encoding/json"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
+    "io/fs"
     "io/ioutil"
     "os"
+    "path/filepath"
     "strings"
 )
 
@@ -610,13 +615,13 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
 
 // 赋值support正确的文档地址以及隐私声明的文档地址
 func SetSupportAndPrivacyStatement() {
-    if isInternational() {
-        if util.Language == util.LangCn {
-            config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "zh-cn")
-            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "zh-cn")
-        } else {
-            config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "en-us")
-            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "en-us")
+    if config.IsInternational() {
+        if util.Language == util.LangCn && strings.Contains(config.SupportBaseUrl, util.RequestHeaderEn) {
+            config.SupportBaseUrl = strings.ReplaceAll(config.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
+            privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
+        } else if util.Language == util.LangEn && strings.Contains(config.SupportBaseUrl, util.RequestHeaderCn) {
+            config.SupportBaseUrl = strings.ReplaceAll(config.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
+            privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
         }
     }
     if config.IsG42Environment() {
@@ -739,4 +744,82 @@ func getParamKeyAndValue(param string) (paramKey, paramValue string) {
         }
     }
     return
+}
+
+// 保存zip格式的源文件数据
+func saveFilesFromZip(reader *zip.ReadCloser, rootPath string) error {
+    var fileInfo fs.FileInfo
+    var fileName string
+    for _, readerFile := range reader.File {
+        fileInfo = readerFile.FileInfo()
+        fileName = filepath.Join(rootPath, readerFile.Name)
+        if fileInfo.IsDir() {
+            if err := util.MakeDirIfNotExist(fileName); err != nil {
+                return err
+            }
+        } else {
+            // 保存在本地
+            if err := copyFileFromZipToLocal(fileName, readerFile); err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// 保存tar.gz格式的源文件数据
+func saveFilesFromTarGz(gr *gzip.Reader, rootPath string) error {
+    fileReader := tar.NewReader(gr)
+    var fileInfo fs.FileInfo
+    var fileName string
+    for {
+        readerHeader, err := fileReader.Next()
+        if err != nil {
+            if err == io.EOF {
+                break
+            } else {
+                return err
+            }
+        }
+        fileInfo = readerHeader.FileInfo()
+        fileName = filepath.Join(rootPath, readerHeader.Name)
+        if fileInfo.IsDir() {
+            if err := util.MakeDirIfNotExist(fileName); err != nil {
+                return err
+            }
+        } else {
+            // 保存在本地
+            if err := writeFileToLocal(fileName, fileReader); err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// 将源zip文件中的数据写入metaOrigin目录的对应文件中
+func copyFileFromZipToLocal(dstFile string, resourceFile *zip.File) error {
+    resourceDate, err := resourceFile.Open()
+    if err != nil {
+        return err
+    }
+    defer resourceDate.Close()
+    return writeFileToLocal(dstFile, resourceDate)
+}
+
+// 将源zip/tar.gz文件中的数据写入metaOrigin目录的对应文件中
+func writeFileToLocal(dstPath string, resourceFile io.Reader) error {
+    targetFile, err := os.OpenFile(dstPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+    if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, dstPath))
+        }
+        if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, dstPath))
+        }
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, dstPath, err.Error()))
+    }
+    defer targetFile.Close()
+    _, err = io.Copy(targetFile, resourceFile)
+    return err
 }

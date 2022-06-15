@@ -6,6 +6,7 @@ import (
     "github.com/c-bata/go-prompt"
     "github.com/google/shlex"
     "hwcloudcli/config"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
     "strconv"
@@ -61,9 +62,10 @@ func Executor(s string) {
         return
     }
     util.SetCLIWorkMode(args)
+    config.SetLanguageAndMetaMode()
+    meta.SetMetadataPath()
     iamApiHost = util.NullString
     SetCliIsMutual(args)
-    config.SetLanguage()
     SetSupportAndPrivacyStatement()
     util.SetRequestHeaderLang()
     SetCliLogger()
@@ -123,7 +125,8 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     }
     complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
     if complete != nil {
-        config.SetLanguage()
+        config.SetLanguageAndMetaMode()
+        meta.SetMetadataPath()
         util.SetRequestHeaderLang()
         SetCliLogger()
         completionList := complete.AutoCompletion()

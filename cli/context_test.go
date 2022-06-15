@@ -2,6 +2,8 @@
 package cli
 
 import (
+    "archive/zip"
+    "compress/gzip"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -580,8 +582,8 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
 
     meta.Environment = meta.G42GammaEnvironment
-    config.SupportBaseUrl = "intl/%s"
-    privacyStatementUrl = "intl/%s"
+    config.SupportBaseUrl = "intl/en-us"
+    privacyStatementUrl = "intl/en-us"
     tempLanguage := util.Language
     util.Language = util.LangCn
     SetSupportAndPrivacyStatement()
@@ -590,8 +592,8 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "intl/zh-cn/hcli_09.html", config.SupportAuthUrl)
     assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
 
-    config.SupportBaseUrl = "intl/%s"
-    privacyStatementUrl = "intl/%s"
+    config.SupportBaseUrl = "intl/zh-cn"
+    privacyStatementUrl = "intl/zh-cn"
     util.Language = util.LangEn
     SetSupportAndPrivacyStatement()
     assert.Equal(t, "intl/en-us/hcli_01.html", supportHomeUrl)
@@ -600,4 +602,116 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "intl/en-us", privacyStatementUrl)
     util.Language = tempLanguage
     meta.Environment = meta.BetaEnvironment
+}
+
+func TestSaveFilesFromZip(t *testing.T) {
+    setOfflineModeForTest()
+    tempPath, err := getZipOrTarGzForTest("zip")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    reader, err := zip.OpenReader(tempPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer func() {
+        err := reader.Close()
+        if err != nil {
+            return
+        }
+    }()
+    err = saveFilesFromZip(reader, meta.RootPath)
+    assert.Nil(t, err)
+    _, err = os.Stat(meta.GetServicesMetaPath(true))
+    assert.Nil(t, err)
+    removeTempCompressedPackage(tempPath)
+    setOnlineModeForTest()
+}
+
+func TestSaveFilesFromTarGz(t *testing.T) {
+    setOfflineModeForTest()
+    tempPath, err := getZipOrTarGzForTest("tar.gz")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    srcFile, err := os.Open(tempPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer func() {
+        if err := srcFile.Close(); err != nil {
+            return
+        }
+    }()
+
+    gr, err := gzip.NewReader(srcFile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer func() {
+        if err := gr.Close(); err != nil {
+            return
+        }
+    }()
+    err = saveFilesFromTarGz(gr, meta.RootPath)
+    assert.Nil(t, err)
+    _, err = os.Stat(meta.GetServicesMetaPath(true))
+    assert.Nil(t, err)
+    removeTempCompressedPackage(tempPath)
+    setOnlineModeForTest()
+}
+
+func TestWriteFileToLocal(t *testing.T) {
+    dstPath := filepath.Join(meta.RootPath, "test.txt")
+    srcPath := filepath.Join(meta.RootPath, "test.json")
+    err := os.WriteFile(srcPath, []byte("test"), 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    srcFile, err := os.Open(srcPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer func() {
+        err =srcFile.Close()
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        util.RemovePath(dstPath, srcPath)
+    }()
+    err = writeFileToLocal(dstPath, srcFile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    dstFileInfo, err := os.Stat(dstPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.True(t, dstFileInfo.Size() > 0)
+}
+
+func getZipOrTarGzForTest(fileType string) (string, error) {
+    fileName := meta.OfflineMetaRepo + util.Separator + fileType
+    downloadUrl := originRepoUrl + "latest/" + fileName
+    var contentType string
+    if fileType == "zip" {
+        contentType = "application/zip"
+    } else if fileType == "tar.gz" {
+        contentType = "application/gzip"
+    }
+    body, err := sendUpdateRequest(downloadUrl, contentType, downloadOfflinePackage)
+    if err != nil {
+        return util.NullString, err
+    }
+    return writePackageToTempPath(body, fileName, false)
 }

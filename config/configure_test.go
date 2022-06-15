@@ -25,6 +25,7 @@ func TestMain(m *testing.M) {
 func TestCreateConfiguration(t *testing.T) {
     configuration := Configuration{
         Language: util.LangCn,
+        Offline:  util.Offline,
     }
     config, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -51,7 +52,7 @@ func TestConfiguration_getProfile(t *testing.T) {
     assert.Equal(t, defaultProfile, p)
     p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
-    assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: TrueStr, config: configuration}, p)
+    assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: configuration}, p)
 }
 
 func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byte) (Profile, meta.UserParams) {
@@ -68,7 +69,7 @@ func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byt
         SecretAccessKey:  string(secretKey),
         ConnectTimeout:   5,
         ReadTimeout:      10,
-        SkipSecureVerify: TrueStr,
+        SkipSecureVerify: util.TrueStr,
     }
 
     return p, paramMap
@@ -77,6 +78,7 @@ func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byt
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
     return Configuration{
         Language:       util.LangCn,
+        Offline:        util.Offline,
         CurrentProfile: profileName,
         Profiles: []Profile{
             p,
@@ -110,7 +112,7 @@ func TestNormalInit(t *testing.T) {
     p.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     p.SecretAccessKey = util.Base64Encode(cryptData)
-    p.SkipSecureVerify = TrueStr
+    p.SkipSecureVerify = util.TrueStr
     configuration.modifyProfile(p)
     assert.Equal(t, configuration, config)
 
@@ -118,7 +120,7 @@ func TestNormalInit(t *testing.T) {
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
-    util.RemovePath(meta.ConfigPath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestDelete(t *testing.T) {
@@ -135,7 +137,7 @@ func TestDelete(t *testing.T) {
     Delete(deleteMap)
     config, err := GetConfiguration()
     assert.NotNilf(t, err, "error message %s", err)
-    assert.Equal(t, config, Configuration{})
+    assert.Equal(t, Configuration{}, config)
 
     // 创建一个包含default profile的configuration, 然后新增一个test profile, 删除default profile，判断configuration是否存在test profile,并且CurrentProfile修改为test
     isSetErr, err = Set(paramMap)
@@ -148,13 +150,7 @@ func TestDelete(t *testing.T) {
     Delete(deleteMap)
     config, err = GetConfiguration()
     assert.Nil(t, err)
-    configuration := Configuration{
-        CurrentProfile: "test",
-        Language:       util.LangCn,
-        Profiles: []Profile{
-            testProfile,
-        },
-    }
+    configuration := getConfigurationWithProfile("test", testProfile)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce
@@ -164,11 +160,10 @@ func TestDelete(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
-    testProfile.SkipSecureVerify = TrueStr
+    testProfile.SkipSecureVerify = util.TrueStr
     configuration.modifyProfile(testProfile)
-
     assert.Equal(t, config, configuration)
-    util.RemovePath(meta.ConfigPath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestGetProfile(t *testing.T) {

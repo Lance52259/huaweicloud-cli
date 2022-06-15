@@ -626,7 +626,7 @@ func (ctx *Context) assembleCookieBasicParam(v meta.InnerParam, cliRequest *meta
 func assignmentToPath(source string, context map[string]string) string {
     for key, value := range context {
         if strings.Contains(source, "{{"+key+"}}") {
-            source = strings.Replace(source, "{{"+key+"}}", value, -1)
+            source = strings.ReplaceAll(source, "{{"+key+"}}", value)
         }
     }
     return source

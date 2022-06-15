@@ -255,7 +255,7 @@ func GetPrettyJson(outputDef *OutputInfo, input, service string) (string, string
 
 // 将response.Body中的unicode编码转成中文显示
 func unicodeToChinese(raw string) (string, error) {
-    return strconv.Unquote(strings.Replace(strconv.Quote(raw), `\\u`, `\u`, -1))
+    return strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
 }
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
@@ -395,10 +395,7 @@ func IsSelfDefHost(hostStr string) bool {
     if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
         return false
     }
-    if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
-        return true
-    }
-    return false
+    return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
 }
 
 // 加锁读取文件

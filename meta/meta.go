@@ -2,12 +2,14 @@
 package meta
 
 import (
+    "fmt"
     "hwcloudcli/util"
     "io/ioutil"
     "math"
     "os"
     "path/filepath"
     "strings"
+    "time"
 )
 
 // 获取元数据存放路径
@@ -25,21 +27,30 @@ func GetTemplateMetaPath() string {
     return TemplatePath
 }
 
-// 初始化元数据存放目录
+// 初始化用户非缓存元数据文件目录
 func SetDefaultPath() error {
     homePath, err := util.GetHomePath()
     if err != nil {
-        return err
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
     }
     RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
-    MetadataPath = filepath.Join(RootPath, OnlineMetaRepo)
-    TemplatePath = filepath.Join(GetMetadataPath(), TemplateMeta)
     LogPath = filepath.Join(RootPath, logPathName)
-    _ = util.MakeDirIfNotExist(RootPath, MetadataPath, TemplatePath, LogPath)
+    _ = util.MakeDirIfNotExist(RootPath, LogPath)
     RootsFilePath = filepath.Join(RootPath, cipherFile)
     ConfigPath = filepath.Join(RootPath, configFile)
     RootKeyPath = filepath.Join(RootPath, cipherRoot)
     return nil
+}
+
+// 初始化元数据存放目录
+func SetMetadataPath() {
+    if util.Offline == util.TrueStr {
+        MetadataPath = filepath.Join(RootPath, OfflineMetaRepo)
+    } else {
+        MetadataPath = filepath.Join(RootPath, OnlineMetaRepo)
+    }
+    TemplatePath = filepath.Join(MetadataPath, TemplateMeta)
+    _ = util.MakeDirIfNotExist(MetadataPath, TemplatePath)
 }
 
 // 获取指定服务的元数据存放路径
@@ -119,7 +130,7 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
         if !apiFile.IsDir() {
-            if strings.HasSuffix(apiFile.Name(), YamlSuffix) || util.IsElemInSlice(apiFile.Name(), apiNeedClearFileList) {
+            if isNeedRemoveServiceFile(apiFile.Name()) {
                 util.RemovePath(filepath.Join(apiPath, apiFile.Name()))
             }
         } else if apiFile.Name() == RegionListDir {
@@ -130,6 +141,12 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     }
     removeDirIfEmpty(apiPath)
     return cleanResult
+}
+
+// 缓存文件的各服务目录下，判断当前文件是否需要删除：origin原始文件不需要删除
+func isNeedRemoveServiceFile(fileName string) bool {
+    return !strings.Contains(fileName, "_origin_") && strings.HasSuffix(fileName, YamlSuffix) ||
+        util.IsElemInSlice(fileName, apiNeedClearFileList)
 }
 
 // 若当前目录为空，则删除目录
@@ -194,11 +211,18 @@ func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
     }
     targetFileName := GetFullFileName(service, fileName)
     servicePath := GetServicePath(service)
-    err := util.MakeDirIfNotExist(servicePath)
-    if err == nil {
+    if util.MakeDirIfNotExist(servicePath) == nil {
         newCache := NewFileCache(cacheType, targetFileName, date, true)
         newCache.Write()
     }
+}
+
+func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
+    serviceList := &ServiceList{}
+    serviceList.UpdateTime = time.Now().Unix()
+    serviceList.Items = items
+    newCache := NewFileCache(ServiceCacheType, fileName, serviceList, true)
+    newCache.Write()
 }
 
 // 设置元数据过期时间
@@ -228,4 +252,77 @@ func SetCliName() {
 // 判断是否为内网（beta）环境
 func IsBetaEnv() bool {
     return Environment == BetaEnvironment
+}
+
+// 获取services文件路径
+func GetServicesMetaPath(offlineFlag bool) string {
+    var servicesName string
+    if offlineFlag {
+        servicesName = ServiceListOriginCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            servicesName = ServiceListOriginEnFile
+        }
+    } else {
+        servicesName = ServiceListCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            servicesName = ServiceListEnFile
+        }
+    }
+    return filepath.Join(GetMetadataPath(), servicesName)
+}
+
+// 获取服务的endpoints文件路径
+func GetEndpointsMetaPath(service string, offlineFlag bool) string {
+    var endpointsName string
+    if offlineFlag {
+        endpointsName = EndpointsOriginCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            endpointsName = EndpointsOriginEnFile
+        }
+    } else {
+        endpointsName = EndpointsCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            endpointsName = EndpointsEnFile
+        }
+    }
+    return GetFullFileName(service, endpointsName)
+}
+
+// 获取服务的operations文件路径
+func GetOperationsMetaPath(service string, offlineFlag bool) string {
+    var apisName string
+    if offlineFlag {
+        apisName = ApiListOriginCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            apisName = ApiListOriginEnFile
+        }
+    } else {
+        apisName = ApiListCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            apisName = ApiListEnFile
+        }
+    }
+    return GetFullFileName(service, apisName)
+}
+
+// 判断当前目录及任意子目录下存在任意一个文件
+func IsAnyFileExistInDir(dirPath, currentPath string) bool {
+    fileInfo, err := os.Stat(filepath.Join(dirPath, currentPath))
+    if err != nil {
+        return !os.IsNotExist(err)
+    }
+    if !fileInfo.IsDir() {
+        return true
+    }
+    dirPath = filepath.Join(dirPath, currentPath)
+    originPath, err := ioutil.ReadDir(dirPath)
+    if err != nil {
+        return true
+    }
+    for _, path := range originPath {
+        if IsAnyFileExistInDir(dirPath, path.Name()) {
+            return true
+        }
+    }
+    return false
 }

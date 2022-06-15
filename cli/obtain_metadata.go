@@ -7,19 +7,26 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "net/http"
-    "path/filepath"
+    "os"
     "strconv"
     "strings"
 )
 
-func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) {
-    isLocalCache := false
-    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
+// 获取服务列表
+func getAllServices() ([]meta.ServiceDefinition, error) {
+    if util.Offline == util.TrueStr {
+        return getOfflineServices()
     }
+    serviceDefinitions, _, err := getOnlineServices()
+    return serviceDefinitions, err
+}
 
+// 在线模式下，获取服务列表
+func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
+    isLocalCache := false
+    fileName := meta.GetServicesMetaPath(false)
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
@@ -29,10 +36,9 @@ func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) 
             return item.Items, isLocalCache, nil
         }
     }
-
     remoteServices, err := getServicesFromRemote()
     if err == nil {
-        writeLocalCache(fileName, remoteServices)
+        meta.RefreshServiceLocalCache(fileName, remoteServices)
         return remoteServices, isLocalCache, nil
     }
 
@@ -42,9 +48,7 @@ func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) 
         if ok && len(item.Items) > 0 {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
             return item.Items, isLocalCache, nil
         }
     }
@@ -65,14 +69,45 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
     return apieServiceDefinitions, apieErr
 }
 
-func getServiceOperations(command *Command) (*meta.OperationList, bool, error) {
-    apiListName := meta.ApiListCnFile
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        apiListName = meta.ApiListEnFile
+// 离线模式下，获取服务列表
+func getOfflineServices() ([]meta.ServiceDefinition, error) {
+    serviceMetaPath := meta.GetServicesMetaPath(false)
+    fileCache := meta.NewFileCache(meta.ServiceCacheType, serviceMetaPath, &meta.ServiceList{}, false)
+    if fileCache.Load() == nil {
+        item, ok := fileCache.Data.(*meta.ServiceList)
+        if ok && item.Items != nil {
+            return item.Items, nil
+        }
     }
-    fileName := meta.GetFullFileName(command.service, apiListName)
+    return loadServicesFromOriginOffline(serviceMetaPath)
+}
+
+// 从离线的Origin元数据文件中获取云服务列表
+func loadServicesFromOriginOffline(fileName string) ([]meta.ServiceDefinition, error) {
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetServicesMetaPath(true), meta.ServiceCacheType, false)
+    if err != nil {
+        return nil, err
+    }
+    services, err := parseServicesDate(offlineFileBytes)
+    if err == nil {
+        meta.RefreshServiceLocalCache(fileName, services)
+    }
+    return services, err
+}
+
+// 获取服务的operation列表
+func getServiceOperations(command *Command) (*meta.OperationList, error) {
+    if util.Offline == util.TrueStr {
+        return getOfflineOperations(command)
+    }
+    operationList, _, err := getOnlineOperations(command)
+    return operationList, err
+}
+
+// 在线模式下，获取服务的operation列表
+func getOnlineOperations(command *Command) (*meta.OperationList, bool, error) {
     isLocalCache := false
-    fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
+    fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.service, false), &meta.OperationList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
@@ -84,12 +119,7 @@ func getServiceOperations(command *Command) (*meta.OperationList, bool, error) {
 
     remoteOperations, err := getVersionsAndOperationsFromRemote(command)
     if err == nil {
-        servicePath := meta.GetServicePath(command.service)
-        err = util.MakeDirIfNotExist(servicePath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-            newCache.Write()
-        }
+        meta.RefreshLocalCache(command.service, meta.OperationCacheType, remoteOperations)
         return remoteOperations, isLocalCache, nil
     }
 
@@ -98,16 +128,14 @@ func getServiceOperations(command *Command) (*meta.OperationList, bool, error) {
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !command.isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
             return item, isLocalCache, nil
         }
     }
     return nil, isLocalCache, err
 }
 
-// 远程获取服务版本号
+// 在线模式下，远程获取服务版本号
 func getVersionsFromRemote(command *Command) ([]string, error) {
     apieVersionList, apieErr := getVersionsFromAPIERemote(command, config.VersionListUrl)
     if apieErr != nil {
@@ -150,15 +178,92 @@ func getOperationsFromRemote(command *Command, versions []string) (*meta.Operati
     return apieOperations, apieErr
 }
 
-// 获取服务的endpoint列表信息
-func getServiceEndpoints(command *Command) (*meta.EndpointList, bool, error) {
-    isLocalCache := false
-    endpointsName := meta.EndpointsCnFile
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        endpointsName = meta.EndpointsEnFile
+// 离线模式下，获取服务的operation列表
+func getOfflineOperations(command *Command) (*meta.OperationList, error) {
+    fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.service, false), &meta.OperationList{}, false)
+    if fileCache.Load() == nil {
+        if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+            command.isMultiple = item.IsMultiple
+            return item, nil
+        }
     }
-    fileName := meta.GetFullFileName(command.service, endpointsName)
-    fileCache := meta.NewFileCache(meta.EndpointCacheType, fileName, &meta.EndpointList{}, false)
+    versions, err := loadVersionsFromOriginOffline(command)
+    if err != nil {
+        return nil, err
+    }
+    if command.isMultiple {
+        return loadMultiOperationsFromOriginOffline(command, versions)
+    }
+    return loadNonMultiOperationsFromOriginOffline(command)
+}
+
+// 离线模式下，从离线的Origin元数据文件中读取version列表
+func loadVersionsFromOriginOffline(command *Command) ([]string, error) {
+    originVersionsName := meta.VersionsOriginCnFile
+    if util.RequestHeaderLang == util.RequestHeaderEn {
+        originVersionsName = meta.VersionsOriginEnFile
+    }
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetFullFileName(command.service, originVersionsName), meta.VersionCacheType, false)
+    if err != nil {
+        return nil, err
+    }
+    return parseOriginVersions(command, offlineFileBytes)
+}
+
+// 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
+func loadNonMultiOperationsFromOriginOffline(command *Command) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetOperationsMetaPath(command.service, true), meta.OperationCacheType, false)
+    if err != nil {
+        return operationList, err
+    }
+    err = parseOriginOperations(offlineFileBytes, operationList)
+    if err == nil {
+        meta.RefreshLocalCache(command.service, meta.OperationCacheType, operationList)
+    }
+    return operationList, err
+}
+
+// 从离线的Origin元数据文件中获取"多版本服务"的Operation列表
+func loadMultiOperationsFromOriginOffline(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
+    var apiListName string
+    var offlineFileBytes []byte
+    var err error
+    for _, currentVersion := range versions {
+        apiListName = fmt.Sprintf("apis_%s_origin_cn.json", currentVersion)
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
+        }
+        offlineFileBytes, err = getOriginOfflineFile(meta.GetFullFileName(command.service, apiListName), meta.OperationCacheType, false)
+        if err != nil {
+            return operationList, err
+        }
+        if err = parseOriginOperations(offlineFileBytes, operationList); err != nil {
+            return operationList, err
+        }
+    }
+    meta.RefreshLocalCache(command.service, meta.OperationCacheType, operationList)
+    return operationList, nil
+}
+
+// 获取服务的endpoint列表信息
+func getServiceEndpoints(command *Command) (*meta.EndpointList, error) {
+    if util.Offline == util.TrueStr {
+        return getOfflineEndpoints(command)
+    } else {
+        endpoints, _, err := getOnlineEndpoints(command)
+        return endpoints, err
+    }
+}
+
+// 在线模式，获取服务的endpoint列表信息
+func getOnlineEndpoints(command *Command) (*meta.EndpointList, bool, error) {
+    isLocalCache := false
+    fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.service, false), &meta.EndpointList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
         if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
@@ -168,12 +273,7 @@ func getServiceEndpoints(command *Command) (*meta.EndpointList, bool, error) {
     }
     remoteEndpoints, err := getEndpointsFromRemote(command)
     if err == nil {
-        servicePath := meta.GetServicePath(command.service)
-        err = util.MakeDirIfNotExist(servicePath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.EndpointCacheType, fileName, remoteEndpoints, true)
-            newCache.Write()
-        }
+        meta.RefreshLocalCache(command.service, meta.EndpointCacheType, remoteEndpoints)
         return remoteEndpoints, isLocalCache, nil
     }
 
@@ -182,9 +282,7 @@ func getServiceEndpoints(command *Command) (*meta.EndpointList, bool, error) {
         if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
             isLocalCache = true
             util.CLIDebug(err.Error())
-            if !command.isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
+            util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
             return item, isLocalCache, nil
         }
     }
@@ -203,14 +301,47 @@ func getEndpointsFromRemote(command *Command) (endpointList *meta.EndpointList, 
     return apieEndpointList, apieErr
 }
 
-func getProductTemplate(command *Command) (*meta.ApiDefinition, error) {
+// 离线模式，获取服务的endpoint列表信息
+func getOfflineEndpoints(command *Command) (*meta.EndpointList, error) {
+    fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.service, false), &meta.EndpointList{}, false)
+    if fileCache.Load() == nil {
+        if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+            return item, nil
+        }
+    }
+    return loadEndpointsFromOriginOffline(command)
+}
+
+// 从离线的Origin元数据中获取endpoint列表
+func loadEndpointsFromOriginOffline(command *Command) (*meta.EndpointList, error) {
+    endpointList := &meta.EndpointList{Service: command.service, GroupList: make([]meta.EndpointDefinition, 0)}
+    offlineFileBytes, err := getOriginOfflineFile(meta.GetEndpointsMetaPath(command.service, true), meta.EndpointCacheType, false)
+    if err != nil {
+        return endpointList, err
+    }
+    err = parseOriginEndpoints(offlineFileBytes, endpointList)
+    if err == nil {
+        meta.RefreshLocalCache(command.service, meta.EndpointCacheType, endpointList)
+    }
+    return endpointList, err
+}
+
+func getApiDetails(command *Command) (*meta.ApiDefinition, error) {
+    if util.Offline == util.TrueStr {
+        return getOfflineApiDetails(command)
+    }
+    return getOnlineApiDetails(command)
+}
+
+// 在线模式下，获取api详情信息
+func getOnlineApiDetails(command *Command) (*meta.ApiDefinition, error) {
     operationSplits := strings.Split(command.operation, util.RefSeparator)
     yamlName, err := getYamlName(operationSplits, command.isMultiple, false)
     if err != nil {
         return nil, err
     }
-    fileName := meta.GetFullFileName(command.service, yamlName)
-    fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
+    yamlPath := meta.GetFullFileName(command.service, yamlName)
+    fileCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, &meta.ApiDefinition{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && apiDefinitionValid(fileCache) {
         return fileCache.Data.(*meta.ApiDefinition), nil
@@ -219,10 +350,8 @@ func getProductTemplate(command *Command) (*meta.ApiDefinition, error) {
     remoteApiDef, err := getApiDetailsFromRemote(command, operationSplits)
     if err == nil {
         remoteApiDef.CLIVersion = util.CliVersion
-        servicePath := meta.GetServicePath(command.service)
-        err = util.MakeDirIfNotExist(servicePath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
+        if util.MakeDirIfNotExist(meta.GetServicePath(command.service)) == nil {
+            newCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, remoteApiDef, true)
             newCache.Write()
         }
         return remoteApiDef, nil
@@ -231,16 +360,14 @@ func getProductTemplate(command *Command) (*meta.ApiDefinition, error) {
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
         util.CLIDebug(err.Error())
-        if !command.isAutoComplete {
-            util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
-        }
+        util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
     return nil, err
 }
 
-// 远程获取api参数列表
+// 在线模式下，远程获取api详情信息
 func getApiDetailsFromRemote(command *Command, operationSplits []string) (*meta.ApiDefinition, error) {
     apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
     if apieErr != nil {
@@ -250,6 +377,46 @@ func getApiDetailsFromRemote(command *Command, operationSplits []string) (*meta.
         }
     }
     return apieApiDefinition, apieErr
+}
+
+// 离线模式下，获取api详情信息
+func getOfflineApiDetails(command *Command) (*meta.ApiDefinition, error) {
+    operationSplits := strings.Split(command.operation, util.RefSeparator)
+    yamlName, err := getYamlName(operationSplits, command.isMultiple, false)
+    if err != nil {
+        return nil, err
+    }
+    apiDetailPath := meta.GetFullFileName(command.service, yamlName)
+    fileCache := meta.NewFileCache(meta.ParamCacheType, apiDetailPath, &meta.ApiDefinition{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString {
+        return fileCache.Data.(*meta.ApiDefinition), nil
+    }
+
+    remoteApiDef, err := loadApiDetailsFromOriginOffline(command, operationSplits)
+    if err != nil {
+        return nil, err
+    }
+    remoteApiDef.CLIVersion = util.CliVersion
+    if util.MakeDirIfNotExist(meta.GetServicePath(command.service)) == nil {
+        newCache := meta.NewFileCache(meta.ParamCacheType, apiDetailPath, remoteApiDef, true)
+        newCache.Write()
+    }
+    return remoteApiDef, nil
+}
+
+// 离线模式下，读取并解析本地Origin离线文件，获取api详情信息
+func loadApiDetailsFromOriginOffline(command *Command, operationSplits []string) (*meta.ApiDefinition, error) {
+    yamlName, err := getYamlName(operationSplits, command.isMultiple, true)
+    if err != nil {
+        return nil, err
+    }
+    apiDetailPath := meta.GetFullFileName(command.service, yamlName)
+    offlineFileBytes, err := getOriginOfflineFile(apiDetailPath, meta.ParamCacheType, false)
+    if err != nil {
+        return nil, err
+    }
+    return parseApiDetailsDate(offlineFileBytes)
 }
 
 func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
@@ -269,7 +436,7 @@ func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byt
 
 // 从endpoints中收集服务支持的region列表
 func getServiceRegions(command *Command) ([]string, error) {
-    endpointList, _, err := getServiceEndpoints(command)
+    endpointList, err := getServiceEndpoints(command)
     if err != nil {
         return nil, err
     }
@@ -335,44 +502,6 @@ func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, 
     return parseVersions(definition.Versions), nil
 }
 
-func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
-    var dataMap map[string]interface{}
-    if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return 0, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
-    }
-    if versionList.Count == 0 {
-        count, isExist := dataMap["count"]
-        if !isExist {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
-        }
-        num, ok := count.(float64)
-        if !ok {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
-        }
-        versionList.Count = uint16(num)
-
-        isMultipleVersion, isExist := dataMap["is_multiple_version"]
-        if !isExist {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
-        }
-        isMultiple, ok := isMultipleVersion.(bool)
-        if !ok {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
-        }
-        versionList.IsMultipleVersion = isMultiple
-    }
-    versions, ok := dataMap["versions"]
-    if !ok {
-        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
-    }
-    versionsArr, ok := versions.([]interface{})
-    if !ok {
-        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
-    }
-    versionList.Versions = append(versionList.Versions, versionsArr...)
-    return versionList.Count, nil
-}
-
 func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
@@ -424,6 +553,10 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
 
 // 调用APIE接口，获取"多版本服务"的Operation列表
 func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
     var responseBodyBytes []byte
     var err error
     // offset不是pageNum是偏移量从多少开始
@@ -432,7 +565,6 @@ func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*
     var queryUrl string
     var hasOperations bool
     util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
-    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for _, currentVersion := range versions {
         offset = 0
         apiCount = 0
@@ -608,7 +740,7 @@ func getVersionsFromOriginRemote(command *Command) ([]string, error) {
     if err != nil {
         return nil, err
     }
-    return parseVersionsData(command, responseBodyBytes)
+    return parseOriginVersions(command, responseBodyBytes)
 }
 
 // 从OBS的Origin元数据文件中获取"非多版本服务"的Operation列表
@@ -629,11 +761,14 @@ func getNonMultipleOperationsFromOriginRemote(command *Command) (*meta.Operation
 
 // 从OBS的Origin元数据文件中获取"多版本服务"的Operation列表
 func getMultipleOperationsFromOriginRemote(command *Command, versions []string) (*meta.OperationList, error) {
+    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
+    if len(versions) == 0 {
+        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+    }
     var apiListName string
     var operationsUrl string
     var responseBodyBytes []byte
     var err error
-    operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for _, currentVersion := range versions {
         apiListName = fmt.Sprintf("apis_%s_origin_cn.json", currentVersion)
         if util.RequestHeaderLang == util.RequestHeaderEn {
@@ -690,7 +825,8 @@ func getOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    request.URL.Scheme = tagHttps
+    request.Header.Add(contentTypeKey, tagApplicationJson)
     responseBodyBytes, err := sendRequestAndParse(request, cacheType)
     if err != nil {
         return nil, err
@@ -700,6 +836,95 @@ func getOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
         return nil, err
     }
     return responseBodyBytes, nil
+}
+
+// 元数据包下载前校验
+func checkOfflinePackageShaValue(body []byte, url string) error {
+    util.CLIDebug("Checking offline metadata package integrity…")
+    shaValue, err := getShaValue(url, tagApplicationJson, checkOfflinePackageSha)
+    if err != nil {
+        return err
+    }
+    calValue, err := calShaValue(body)
+    if err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
+    }
+    if calValue != shaValue {
+        return util.CliError.FormatError(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR))
+    }
+    return nil
+}
+
+// 读取离线元数据origin文件
+func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFlag bool) ([]byte, error) {
+    var result []byte
+    info, err := os.Stat(filePath)
+    if err != nil {
+        prefix, ok := responseBodyErrorPrefix[cacheType]
+        if os.IsPermission(err) {
+            if !ok {
+                return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
+            }
+            return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
+        } else if os.IsNotExist(err) {
+            if !ok {
+                return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
+            }
+            if downloadFlag || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+                return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
+            }
+            util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
+            if err := doDownload(); err != nil {
+                return result, err
+            }
+            return getOriginOfflineFile(filePath, cacheType, true)
+        }
+        if !ok {
+            return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
+        }
+        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+    }
+    if info.Size() > util.MaxMetadataFileSize {
+        prefix, ok := responseBodyErrorPrefix[cacheType]
+        if !ok {
+            return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
+        }
+        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
+    }
+    result, err = ioutil.ReadFile(filePath)
+    if err == nil {
+        return result, nil
+    }
+    prefix, ok := responseBodyErrorPrefix[cacheType]
+    if os.IsPermission(err) {
+        if !ok {
+            return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
+        }
+        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
+    }
+    if !ok {
+        return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
+    }
+    return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+}
+
+// 根据需要,询问用户是否重新下载离线元数据包
+func askIfDownloadOfflinePackage() bool {
+    if config.IsMutual {
+        config.IsMutual = false
+        return true
+    }
+    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
+    inputStr, err := config.ReadUserConfirm()
+    if err != nil {
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+        return false
+    }
+    if inputStr {
+        return true
+    }
+    util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
+    return false
 }
 
 // OBS离线元数据文件下载前校验

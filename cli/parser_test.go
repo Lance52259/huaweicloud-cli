@@ -561,7 +561,7 @@ func TestParseOriginOperations(t *testing.T) {
 
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-    services, _, err := getAllService(false)
+    services, err := getAllServices()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     if err != nil {
@@ -587,6 +587,7 @@ func TestParseOperations(t *testing.T) {
     apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     assert.True(t, ok)
     parseOperations(apiArr, operationList)
+    assert.NotEmpty(t, operationList.ApiList)
 }
 
 func TestAddApiVersion(t *testing.T) {
@@ -1248,16 +1249,16 @@ func TestParseServicesDate(t *testing.T) {
     assert.Len(t, serviceDefinitions, 4)
 }
 
-func TestParseVersionsData(t *testing.T) {
+func TestParseOriginVersions(t *testing.T) {
     command := &Command{}
     versions := `{"count":0,"versions":[],"is_multiple_version":false}`
-    versionList, err := parseVersionsData(command, []byte(versions))
+    versionList, err := parseOriginVersions(command, []byte(versions))
     assert.Nil(t, err)
     assert.False(t, command.isMultiple)
     assert.Len(t, versionList, 0)
 
     versions = `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
-    versionList, err = parseVersionsData(command, []byte(versions))
+    versionList, err = parseOriginVersions(command, []byte(versions))
     assert.Nil(t, err)
     assert.True(t, command.isMultiple)
     assert.Len(t, versionList, 2)
@@ -1295,4 +1296,37 @@ func TestParseEndpoints(t *testing.T) {
     parseEndpoints(endpointGroupSlice, endpointList)
     assert.Len(t, endpointList.GroupList, 2)
     assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+}
+
+func TestParseAPIEVersions(t *testing.T) {
+    versions := &meta.VersionDefinition{}
+    data := `{
+    "count": 0,
+    "versions": [],
+    "is_multiple_version": false
+}`
+    count, err := parseAPIEVersions([]byte(data), versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(0), count)
+    assert.False(t, versions.IsMultipleVersion)
+
+    data = `{
+    "count": 2,
+    "versions": [
+        {
+            "name": "v2",
+            "description": "共享型"
+        },
+        {
+            "name": "v3",
+            "description": "独享型"
+        }
+    ],
+    "is_multiple_version": true
+}`
+    count, err = parseAPIEVersions([]byte(data), versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(2), versions.Count)
+    assert.True(t, versions.IsMultipleVersion)
+    assert.Len(t, versions.Versions, 2)
 }

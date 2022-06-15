@@ -126,11 +126,7 @@ func buildIAMCommand(apiName string, iamContext *Context, regionValue *meta.User
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     if iamApiHost == util.NullString {
-        host, err := buildIAMServiceHost(iamCommand, region)
-        if err != nil {
-            return err
-        }
-        iamApiHost = host
+        iamApiHost = buildIAMServiceHost(iamCommand, region.Value)
     }
     iamCommand.definition.Request.Host = iamApiHost
     err := buildIAMApiCommand(iamCommand, apiName)
@@ -436,7 +432,7 @@ func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile
         return err
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, tempProfile, regionValue); err != nil {
-        logWhenExchangeFailed(cliContext.command.isAutoComplete, err)
+        logWhenExchangeTokenFailed(err)
     }
 
     cliContext.profile = tempProfile

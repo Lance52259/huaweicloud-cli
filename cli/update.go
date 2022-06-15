@@ -23,7 +23,7 @@ import (
     "time"
 )
 
-func getUpdateParam() (systemType string, fileType string, contentType string) {
+func getDownloadParam() (systemType string, fileType string, contentType string) {
     if util.IsWindows() {
         systemType = "windows"
         fileType = "zip"
@@ -122,21 +122,22 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
     return nil
 }
 
-func decompressZipFile(zipFileName string) error {
-    fileMode := getFileMode(util.CliFileAbsPath)
+func decompressZipFile(zipFileName string, updateFlag bool) error {
     reader, err := zip.OpenReader(zipFileName)
     if err != nil {
         return err
     }
-
     defer func() {
         err := reader.Close()
         if err != nil {
             util.CliError.Errorln(err)
         }
     }()
-
-    return getNewCliFileFromZip(reader, fileMode)
+    if updateFlag {
+        return getNewCliFileFromZip(reader, getFileMode(util.CliFileAbsPath))
+    } else {
+        return saveFilesFromZip(reader, meta.RootPath)
+    }
 }
 
 func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
@@ -169,8 +170,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
     return nil
 }
 
-func decompressTargzFile(fileName string) error {
-    fileMode := getFileMode(util.CliFileAbsPath)
+func decompressTarGzFile(fileName string, updateFlag bool) error {
     srcFile, err := os.Open(fileName)
     if err != nil {
         return err
@@ -190,8 +190,11 @@ func decompressTargzFile(fileName string) error {
             util.CliError.Errorln(err)
         }
     }()
-
-    return getNewCliFileFromGzip(gr, fileMode)
+    if updateFlag {
+        return getNewCliFileFromGzip(gr, getFileMode(util.CliFileAbsPath))
+    } else {
+        return saveFilesFromTarGz(gr, meta.RootPath)
+    }
 }
 
 func sendUpdateRequest(url string, contentType string, action remoteRepoAction) ([]byte, error) {
@@ -275,7 +278,7 @@ func checkUpdateShaValue(body []byte, url string) error {
 
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
-    systemType, fileType, contentType := getUpdateParam()
+    systemType, fileType, contentType := getDownloadParam()
     packageName := "huawei"
     if config.IsG42Environment() {
         packageName = "g42"
@@ -297,15 +300,15 @@ func upgrade() error {
         return err
     }
 
-    tempPath, err := writeNewCLITool(body, fileName)
+    tempPath, err := writePackageToTempPath(body, fileName, true)
     if err != nil {
         return err
     }
 
     if fileType == "zip" {
-        err = decompressZipFile(tempPath)
+        err = decompressZipFile(tempPath, true)
     } else if fileType == "tar.gz" {
-        err = decompressTargzFile(tempPath)
+        err = decompressTarGzFile(tempPath, true)
     } else {
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))))
@@ -336,19 +339,28 @@ func moveFileToUserPath() {
 }
 
 // 下载压缩包至临时目录
-func writeNewCLITool(body []byte, fileName string) (string, error) {
+func writePackageToTempPath(body []byte, fileName string, updateFlag bool) (string, error) {
     tempDir := makeTempPath()
     tempPath := filepath.Join(tempDir, fileName)
     err := ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
         removeTempPath(tempDir)
         if os.IsPermission(err) {
-            return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+            if updateFlag{
+                return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+            }
+            return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, tempDir))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+            if updateFlag{
+                return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+            }
+            return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, tempDir))
         }
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+        if updateFlag{
+            return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+        }
+        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, err.Error()))
     }
     return tempPath, nil
 }

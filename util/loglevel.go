@@ -199,6 +199,7 @@ func CliLogErrorAndPrintln(msg ...interface{}) {
 func SetCLIWorkMode(commandStr []string) {
     DebugMode = false
     DryRunMode = false
+    WarnMode = true
     for i := 0; i < len(commandStr); i++ {
         if strings.EqualFold(commandStr[i], ParamDebug) {
             DebugMode = true

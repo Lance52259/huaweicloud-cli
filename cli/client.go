@@ -66,7 +66,7 @@ func verificationSkipSecureVerify() (bool, error) {
     }
     ClientSkipSecureVerify.isHandled = true
     if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-        if ClientSkipSecureVerify.skipSecureVerifyParam.Value == config.TrueStr {
+        if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
             skipValue, err := config.AskSkipSecureVerify(false)
             if err != nil {
                 return false, util.UseError.FormatError(err.Error())
@@ -90,7 +90,7 @@ func verificationSkipSecureVerify() (bool, error) {
             return false, err
         }
     }
-    ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == config.TrueStr
+    ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == util.TrueStr
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 

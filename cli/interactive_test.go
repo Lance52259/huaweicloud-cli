@@ -34,3 +34,8 @@ func TestResetTimeoutMap(t *testing.T) {
     config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
     config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
 }
+
+func TestExecutor(t *testing.T)  {
+    Executor("configure list --help")
+    assert.True(t, true)
+}

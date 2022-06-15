@@ -9,18 +9,37 @@ import (
     "testing"
 )
 
-func TestSetLanguage(t *testing.T) {
+func TestSetLanguageAndMetaMode(t *testing.T) {
     util.RemovePath(meta.ConfigPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
     err = saveConfiguration(conf)
     assert.Nil(t, err)
-    SetLanguage()
+    SetLanguageAndMetaMode()
     assert.Equal(t, util.LangCn, util.Language)
+    assert.Equal(t, util.TrueStr, util.Offline)
     util.RemovePath(meta.ConfigPath)
-    SetLanguage()
+    meta.Environment = meta.InternationalEnvironment
+    SetLanguageAndMetaMode()
     assert.Equal(t, util.LangCn, util.Language)
+    assert.Equal(t, util.TrueStr, util.Offline)
     util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+    meta.Environment = meta.BetaEnvironment
+}
+
+func TestIsInternational(t *testing.T) {
+    flag := IsInternational()
+    assert.False(t, flag)
+
+    meta.Environment = meta.InternationalEnvironment
+    flag = IsInternational()
+    assert.True(t, flag)
+
+    meta.Environment = meta.G42GammaEnvironment
+    flag = IsInternational()
+    assert.True(t, flag)
+
+    meta.Environment = meta.BetaEnvironment
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -155,7 +174,7 @@ func TestSet(t *testing.T) {
     defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
-    defaultProfile.SkipSecureVerify = TrueStr
+    defaultProfile.SkipSecureVerify = util.TrueStr
     configuration.modifyProfile(defaultProfile)
     assert.Equal(t, configuration, config)
 
@@ -174,7 +193,7 @@ func TestSet(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
-    util.RemovePath(meta.ConfigPath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestProcessUserConfirmation(t *testing.T) {

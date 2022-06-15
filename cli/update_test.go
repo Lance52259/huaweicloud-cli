@@ -14,7 +14,7 @@ import (
 )
 
 func TestGetUpdateParam(t *testing.T) {
-    systemType, fileType, contentType := getUpdateParam()
+    systemType, fileType, contentType := getDownloadParam()
 
     if runtime.GOOS == "windows" {
         assert.Equal(t, "windows", systemType)
@@ -91,4 +91,21 @@ func TestUpdateOperationHelp(t *testing.T) {
     assert.Contains(t, result, "--cli-profile")
     assert.Contains(t, result, "--cli-read-timeout")
     assert.Contains(t, result, "--cli-connect-timeout")
+}
+
+func TestDecompressFile(t *testing.T) {
+    for _, fileType := range []string{"zip", "tar.gz"} {
+        tempPath, err := getZipOrTarGzForTest(fileType)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        if fileType == "zip" {
+            err = decompressZipFile(tempPath, false)
+        } else {
+            err = decompressTarGzFile(tempPath, false)
+        }
+        assert.Nil(t, err)
+        removeTempCompressedPackage(tempPath)
+    }
 }

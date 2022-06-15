@@ -24,6 +24,7 @@ type Complete struct {
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
     util.DebugMode = false
+    util.WarnMode = false
     args := complete.Args
     currentArgs := complete.CurrentArgs
     var resultList []prompt.Suggest
@@ -69,7 +70,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
     }
     // 获取所有服务
-    if serviceDefinitionList, _, err := getAllService(autoCompleteCommand.isAutoComplete); err == nil {
+    if serviceDefinitionList, err := getAllServices(); err == nil {
         resultList = removeDupServiceSuggest(serviceDefinitionList)
     }
     resultList = append(resultList, buildSystemCommandSuggest()...)
@@ -112,6 +113,7 @@ func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, auto
             flag = false
             continue
         }
+        // 如果是configure delete命令,cli-profile为必填参数,此时参数的Description要与其他命令区分
         if suggestParam == config.ProfileFieldWithCli && isProfileFieldRequired(autoCompleteCommand) {
             suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
             continue
@@ -145,6 +147,9 @@ func isTheSameParam(inputParam, param string) bool {
 }
 
 func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
+    if len(services) == 0 {
+        return
+    }
     w := os.Stdout
     for _, service := range services {
         if !strings.HasPrefix(strings.ToLower(service.Text), strings.ToLower(currentArgs)) {
@@ -161,6 +166,9 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
 }
 
 func PrintAutoCompleteForToolKit(services []prompt.Suggest, currentArgs string) {
+    if len(services) == 0 {
+        return
+    }
     w := os.Stdout
     var newServices []prompt.Suggest
     for _, service := range services {
@@ -199,19 +207,18 @@ func (complete *Complete) serviceAutoComplete(autoCompleteCommand *Command) []pr
 // 获取系统命令或参数
 func (complete *Complete) getSystemParam(autoCompleteCommand *Command) []prompt.Suggest {
     autoCompleteCommand.service = strings.ToLower(autoCompleteCommand.service)
-    var suggestList []prompt.Suggest
     if autoCompleteCommand.operation == util.NullString {
-        if autoCompleteCommand.service == metaOperate {
-            return completeMetaParam(complete.Parameter)
-        } else if autoCompleteCommand.service == updateOperate {
+        if autoCompleteCommand.service == updateOperate {
             return complete.completeUpdateParam(autoCompleteCommand)
         } else if systemOperationSuggest, ok := systemOperationSuggests[autoCompleteCommand.service]; ok {
-            return systemOperationSuggest()
+            if complete.checkSysParamLegalWhenOnlyService(autoCompleteCommand.service) {
+                return systemOperationSuggest()
+            }
         }
     } else {
         return complete.getSystemCommandParam(autoCompleteCommand)
     }
-    return suggestList
+    return []prompt.Suggest{}
 }
 
 // 校验和补全update命令的参数
@@ -226,38 +233,24 @@ func (complete *Complete) completeUpdateParam(autoCompleteCommand *Command) []pr
     return complete.getSysCommandPromptSuggest(config.UpdateParams, autoCompleteCommand)
 }
 
-// 校验和补全meta命令的参数
-func completeMetaParam(params []string) []prompt.Suggest {
-    // 校验当前已输入meta命令系统参数的合法性
-    for _, param := range params {
-        if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
-            return nil
-        }
-        if !util.IsElemInSliceIgnoreCase(param, cliSysParamWhiteList) {
-            return nil
-        }
-    }
-    return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
-}
-
-// 获取configure/log/template的相关参数
+// 获取configure/log/template/meta的相关参数
 func (complete *Complete) getSystemCommandParam(autoCompleteCommand *Command) []prompt.Suggest {
     autoCompleteCommand.operation = strings.ToLower(autoCompleteCommand.operation)
     if paramList, ok := systemParamMap[autoCompleteCommand.service]; ok {
         sysParameter, ok := paramList[autoCompleteCommand.operation]
-        if !ok {
-            return nil
+        if !ok || sysParameter == nil {
+            return []prompt.Suggest{}
         }
-        // 校验当前已输入的configure/log/template命令参数的合法性
+        // 校验当前已输入的configure/log/template/meta命令参数的合法性
         if !complete.checkSysParamLegal(sysParameter) {
-            return nil
+            return []prompt.Suggest{}
         }
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues(autoCompleteCommand)
         }
         return complete.getSysCommandPromptSuggest(sysParameter, autoCompleteCommand)
     }
-    return nil
+    return []prompt.Suggest{}
 }
 
 // 根据当前系统参数判断是否要补全参数的value值
@@ -281,9 +274,9 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *Command) [
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
 func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, userParams meta.UserParams) ([]prompt.Suggest, bool) {
     paramSlice := make([]prompt.Suggest, 0)
-    if sysParamValue, ok := config.SystemParamSuggests[currentParamKey]; ok {
+    if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
         if isSkipCustomFlag && currentParamKey == config.CustomFlagWithCli {
-            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(config.FalseStr)})
+            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
             return paramSlice, true
         }
         for _, value := range sysParamValue {
@@ -323,7 +316,10 @@ func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []pr
         buildTempProfile(context, regionValue)
     }
     if argsLen == 1 {
-        operations, _, err := getServiceOperations(autoCompleteCommand)
+        if isServiceValid(autoCompleteCommand) != nil {
+            return serviceParamSlice
+        }
+        operations, err := getServiceOperations(autoCompleteCommand)
         if err != nil {
             return serviceParamSlice
         }
@@ -349,7 +345,7 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
     if _, err := isOperationValid(autoCompleteCommand); err != nil {
         return paramSlice
     }
-    endpointList, _, err := getServiceEndpoints(autoCompleteCommand)
+    endpointList, err := getServiceEndpoints(autoCompleteCommand)
     if err != nil {
         return paramSlice
     }
@@ -359,22 +355,22 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
             complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
         }
     }
-    region, regionIndex, _ := getRegionForYaml(autoCompleteCommand, complete.userParams)
-    if !assignHostIfRegionValid(autoCompleteCommand, endpointList, region.Value) {
-        return complete.completeRegionValue(regionIndex, region.Value, getRegionsFromEndpoints(endpointList))
+    currentRegionValue, currentRegionKey, _ := getRegionForYaml(autoCompleteCommand, complete.userParams)
+    if checkRegionAndAssignHost(autoCompleteCommand, endpointList, currentRegionValue.Value, currentRegionKey) != nil {
+        return complete.completeRegionValue(currentRegionKey, currentRegionValue.Value, getRegionsFromEndpoints(endpointList))
     }
-    autoCompleteCommand.definition, err = getProductTemplate(autoCompleteCommand)
+    autoCompleteCommand.definition, err = getApiDetails(autoCompleteCommand)
     if err != nil {
         return paramSlice
     }
-    // yaml不以reigon区分,则无法从中获取host,需要手动赋值来自于endpoints的autoCompleteCommand.host
+    // yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的autoCompleteCommand.host
     autoCompleteCommand.definition.Request.Host = autoCompleteCommand.host
     compContext := initializeNewCLIContext()
     compContext.command = autoCompleteCommand
     compContext.inputParams = complete.userParams
     // 输入等号时提示参数值
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
-        return complete.completeParamValues(compContext, region)
+        return complete.completeParamValues(compContext, currentRegionValue)
     }
     if autoCompleteCommand.isHelp {
         return paramSlice
@@ -384,23 +380,25 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
 }
 
 // 当前region不正确时，提示正确的region值
-func (complete *Complete) completeRegionValue(regionIndex int, region string, allowRegions []string) []prompt.Suggest {
+func (complete *Complete) completeRegionValue(regionKey, regionValue string, allowRegions []string) []prompt.Suggest {
     var paramSlice []prompt.Suggest
     // 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
     // 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
-    if regionIndex == config.CliRegionInCommandMark && paramRegionWithCli+util.EqualSign+region != complete.CurrentArgs {
+    if regionKey == config.RegionWithCli && paramRegionWithCli+util.EqualSign+regionValue != complete.CurrentArgs {
         return paramSlice
     }
-
-    regionKey := paramRegionEqual
-    // 1. 命令行中已输入“--cli-region=正确的region值的一半”,提示“--cli-region=正确的region值”
-    // 2. 已存在“--region=错误的region值”,提示“--cli-region=正确的region值” (此处用于保证：命令中已输入“--region=错误的region值”的情况下，继续输入“--r”的时候，不会再次提示“--region”参数)
-    // 3. 正在输入“--cli-regi...”时,提示“--cli-region=正确的region值”
-    if (regionIndex == config.CliRegionInCommandMark || (regionIndex == config.RegionInCommandMark && len(complete.Parameter) >= 1)) || strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
-        regionKey = paramRegionWithCli + util.EqualSign
+    promptRegionKey := paramRegionEqual
+    /* 以下情况,提示region的正确取值时,以“--cli-region”为key:
+       1. 命令行中已输入“--cli-region=正确的region值的一半”
+       2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
+       3. 命令中未输入region参数且配置项的region值不正确时
+    */
+    if regionKey == config.RegionWithCli || (regionKey == config.Region && len(complete.Parameter) >= 1) ||
+        strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
+        promptRegionKey = paramRegionWithCli + util.EqualSign
     }
     for _, value := range allowRegions {
-        paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + strconv.Quote(value)})
+        paramSlice = append(paramSlice, prompt.Suggest{Text: promptRegionKey + strconv.Quote(value)})
     }
     return paramSlice
 }
@@ -545,7 +543,7 @@ func unquoteValue(value string) string {
 // 自动补全时提示参数的value值选项，包括：bool类型，枚举类型，默认值
 func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Suggest {
     if param.ParamType == string(booleanType) {
-        return []prompt.Suggest{{Text: paramKey + config.FalseStr}, {Text: paramKey + config.TrueStr}}
+        return []prompt.Suggest{{Text: paramKey + util.FalseStr}, {Text: paramKey + util.TrueStr}}
     }
     var paramSlice []prompt.Suggest
     if len(param.EnumValue) > 0 {

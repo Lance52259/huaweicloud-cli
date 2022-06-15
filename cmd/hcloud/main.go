@@ -19,13 +19,12 @@ func initCli() error {
     if err := util.SetCliAbsPath(); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FIND_HCLOUD_ERROR, util.CliShortName))
     }
-    if err := meta.SetDefaultPath(); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+    if err := config.SetDefaultPathLanguageMataMode(); err != nil {
+        return err
     }
     util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
     meta.SetMetaExpireTime()
     cli.SetCliIsMutual(os.Args)
-    config.SetLanguage()
     cli.SetSupportAndPrivacyStatement()
     util.SetRequestHeaderLang()
     debug.SetTraceback("crash")

@@ -100,8 +100,47 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
     return services, nil
 }
 
-// 解析获取version列表的返回体
-func parseVersionsData(command *Command, responseBodyBytes []byte) ([]string, error) {
+// 解析调用APIE接口远程获取的version列表
+func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
+    var dataMap map[string]interface{}
+    if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
+        return 0, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+    }
+    if versionList.Count == 0 {
+        count, isExist := dataMap["count"]
+        if !isExist {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
+        }
+        num, ok := count.(float64)
+        if !ok {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
+        }
+        versionList.Count = uint16(num)
+
+        isMultipleVersion, isExist := dataMap["is_multiple_version"]
+        if !isExist {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
+        }
+        isMultiple, ok := isMultipleVersion.(bool)
+        if !ok {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
+        }
+        versionList.IsMultipleVersion = isMultiple
+    }
+    versions, ok := dataMap["versions"]
+    if !ok {
+        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
+    }
+    versionsArr, ok := versions.([]interface{})
+    if !ok {
+        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
+    }
+    versionList.Versions = append(versionList.Versions, versionsArr...)
+    return versionList.Count, nil
+}
+
+// 解析从OBS的Origin文件获取的version列表
+func parseOriginVersions(command *Command, responseBodyBytes []byte) ([]string, error) {
     var versionList []string
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
@@ -1124,8 +1163,8 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
         apiDef.Request.Body = bodyMap[tagBody]
     }
 
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", config.IndexInitValue)
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", config.IndexInitValue)
+    apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "{", "{{")
+    apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "}", "}}")
 
     if apiDef.Request.Scheme == util.NullString {
         apiDef.Request.Scheme = tagHttps

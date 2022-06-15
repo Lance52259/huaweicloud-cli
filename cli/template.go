@@ -216,7 +216,7 @@ func templateDownload(paramMap meta.UserParams) {
         return
     }
     if dirPath == util.NullString {
-        util.Warnln(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP))
+        util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
         return
     }
     if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
@@ -353,4 +353,42 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     return nil
+}
+
+func doTemplate(ctx *Context) {
+    if ctx.command == nil {
+        return
+    }
+    // 若是国际化环境,不提示template命令
+    if config.IsInternational() {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service))
+        fmt.Println()
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+        return
+    }
+    if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
+        templateHelp(ctx.Write)
+        return
+    }
+
+    ctx.command.operation = strings.ToLower(ctx.command.operation)
+    if ctx.command.isHelp {
+        templateOperationHelp(ctx.command.operation, ctx.Write)
+        return
+    }
+
+    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+    if err := getParamMapAndCheck(ctx); err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+        return
+    }
+    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+    if err := checkTimeoutParams(ctx); err != nil {
+        util.Errorln(err)
+        return
+    }
+    if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
+        operationFunc(ctx.inputParams)
+    }
 }
