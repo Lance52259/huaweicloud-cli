@@ -23,6 +23,19 @@ func TestBuildHttpClient(t *testing.T) {
     result, err := BuildHttpClient(true, 3, 4)
     assert.Nil(t, err)
     assert.Equal(t, time.Duration(3), result.Timeout)
+
+    temp := meta.Environment
+    meta.Environment = "test"
+    result, err = BuildHttpClient(false, 3, 4)
+    assert.Nil(t, err)
+    assert.Equal(t, time.Duration(3), result.Timeout)
+    meta.Environment = temp
+
+    verify := ClientSkipSecureVerify
+    ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{isAutoComplete: true}, profileParam: &meta.UserParamValue{Value: "testBuild", HasParsed: true}}
+    result, err = BuildHttpClient(true, 3, 4)
+    assert.NotNil(t, err)
+    ClientSkipSecureVerify = verify
 }
 
 func TestSetProfileForCommandByParam(t *testing.T) {
@@ -88,12 +101,18 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
     assert.Nil(t, err)
     assert.True(t, flag)
 
+    ClientSkipSecureVerify.command = &Command{isAutoComplete: true}
     ClientSkipSecureVerify.isHandled = true
     flag, err = verificationSkipSecureVerify()
     assert.Nil(t, err)
+    assert.False(t, flag)
+
+    ClientSkipSecureVerify.isHandled = false
+    flag, err = verificationSkipSecureVerify()
+    assert.True(t, ClientSkipSecureVerify.isHandled)
+    assert.Nil(t, err)
     assert.True(t, flag)
 
-    ClientSkipSecureVerify.command = &Command{}
     ClientSkipSecureVerify.isHandled = false
     ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfile", HasParsed: true}
     flag, err = verificationSkipSecureVerify()
@@ -101,11 +120,25 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
     assert.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
     assert.False(t, flag)
 
+    ClientSkipSecureVerify.command.customProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
     ClientSkipSecureVerify.isHandled = false
-    ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: "false", HasParsed: true}
     flag, err = verificationSkipSecureVerify()
     assert.True(t, ClientSkipSecureVerify.isHandled)
     assert.Nil(t, err)
+    assert.True(t, flag)
+
+    ClientSkipSecureVerify.isHandled = false
+    ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
+    flag, err = verificationSkipSecureVerify()
+    assert.True(t, ClientSkipSecureVerify.isHandled)
+    assert.Nil(t, err)
+    assert.False(t, flag)
+
+    ClientSkipSecureVerify.isHandled = false
+    ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
+    flag, err = verificationSkipSecureVerify()
+    assert.True(t, ClientSkipSecureVerify.isHandled)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER)).Error())
     assert.False(t, flag)
 }
 

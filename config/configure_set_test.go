@@ -2,6 +2,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -68,6 +69,15 @@ func TestSetAuthParam(t *testing.T) {
     }
     err = setAuthParam(userParam, userProfile)
     assert.Nil(t, err)
+
+    userParam = meta.UserParams{
+        AccessKey:    &meta.UserParamValue{Value: "test", HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: "test", HasParsed: true},
+        ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+    }
+    userProfile.AccessKeyId = "ak"
+    err = setAuthParam(userParam, userProfile)
+    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName)).Error())
 }
 
 func TestSetAgencyAuthParam(t *testing.T) {
@@ -151,10 +161,20 @@ func TestSetConfigure(t *testing.T) {
     configuration.CurrentProfile = currentProfile
     err = saveConfiguration(configuration)
     assert.Nil(t, err)
+
+    util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
+    paramMap[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
+    SetConfigure(paramMap)
+    assert.False(t, IsPathExist(meta.ConfigPath))
+
+    temp := util.InteractiveMode
+    util.InteractiveMode = true
+    SetConfigure(paramMap)
+    assert.False(t, IsPathExist(meta.ConfigPath))
+    util.InteractiveMode = temp
 }
 
 func TestSet(t *testing.T) {
-    util.RemovePath(meta.ConfigPath)
     if util.CheckCloudShell() {
         IsMutual = true
     }
@@ -233,6 +253,11 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, AgencyDomainId)
     delete(paramMap, AgencyName)
     delete(paramMap, SourceProfile)
+    paramMap[Mode] = &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true}
+    err = checkNewSet(paramMap)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+
+    delete(paramMap, Mode)
     paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.NotNil(t, err)
@@ -246,16 +271,17 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, ModeWithCli)
     delete(paramMap, AccessKeyWithCli)
     delete(paramMap, SecretKeyWithCli)
+    paramMap[Mode] = &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true}
+    err = checkNewSet(paramMap)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+
+    delete(paramMap, Mode)
     paramMap[XAuthTokenWithCli] = &meta.UserParamValue{Value: "TestToken", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
     assert.Equal(t, string(meta.XAuthToken), paramMap[ModeWithCli].Value)
 
-    delete(paramMap, ModeWithCli)
     delete(paramMap, XAuthTokenWithCli)
-    paramMap[ModeWithCli] = &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true}
-    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
-    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSK", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
@@ -291,5 +317,66 @@ func TestCheckOldAksk(t *testing.T) {
     assert.Nil(t, err)
 
     err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
+    assert.Nil(t, err)
+}
+
+func TestModifyConfiguration(t *testing.T) {
+    conf, err := CreateConfiguration()
+    assert.Nil(t, err)
+    conf.CurrentProfile = "test"
+    paramMap[Lang] = &meta.UserParamValue{Value: util.LangEn}
+    err = ModifyConfiguration(conf, util.NullString, paramMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+
+    paramMap[Lang].Value = util.LangCn
+    paramMap[Mode] = &meta.UserParamValue{Value: "test"}
+    err = ModifyConfiguration(conf, DefaultProfile, paramMap)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))).Error())
+
+    paramMap[AgencyName] = &meta.UserParamValue{Value: "test"}
+    err = ModifyConfiguration(conf, DefaultProfile, paramMap)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile)).Error())
+    delete(paramMap, Lang)
+    delete(paramMap, AgencyName)
+    paramMap[Mode] = &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true}
+}
+
+func TestSetProfileValue(t *testing.T) {
+    config, err := CreateConfiguration()
+    assert.Nil(t, err)
+    profile := Profile{config: &config, AccessKeyId: "ak"}
+    err = setProfileValue(meta.UserParams{Mode: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))).Error())
+
+    err = setProfileValue(meta.UserParams{AccessKey: &meta.UserParamValue{Value: "test"}, SecretKey: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName)).Error())
+
+    err = setProfileValue(meta.UserParams{RetryCount: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))).Error())
+
+    err = setProfileValue(meta.UserParams{SkipSecureVerify: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, BracketSliceToString(BoolValueList))).Error())
+
+    err = setProfileValue(meta.UserParams{ReadTimeout: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout)).Error())
+
+    err = setProfileValue(meta.UserParams{ConnectTimeout: &meta.UserParamValue{Value: "test"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout)).Error())
+
+    err = setProfileValue(meta.UserParams{SystemProjectId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, SupportAuthUrl)).Error())
+
+    err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, DomainId, string(profile.AuthMode))).Error())
+
+    err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}, Mode: &meta.UserParamValue{Value: string(meta.AkSk)}}, &profile)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, SupportAuthUrl)).Error())
+
+    profile.AccessKeyId = util.NullString
+    err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
 }

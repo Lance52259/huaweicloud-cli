@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "os"
     "path/filepath"
     "testing"
     "time"
@@ -61,4 +62,31 @@ func TestIsFirstConnectNetwork(t *testing.T) {
     saveTimeRecord(networkPromptType)
     result = isFirstConnectNetwork()
     assert.False(t, result)
+}
+
+func TestConfirmAccessToNetwork(t *testing.T) {
+    assert.True(t, ConfirmAccessToNetwork())
+    file := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+    fileBak := filepath.Join(meta.RootPath, meta.TimeRecordFile+".bak")
+    err := os.Rename(file, fileBak)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = os.Setenv("STACK", "cloudshell")
+    assert.Nil(t, err)
+    assert.True(t, ConfirmAccessToNetwork())
+
+    err = os.Setenv("STACK", "hcloud-toolkit")
+    assert.Nil(t, err)
+    assert.True(t, ConfirmAccessToNetwork())
+
+    err = os.Unsetenv("STACK")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, ConfirmAccessToNetwork())
+    err = os.Rename(fileBak, file)
+    assert.Nil(t, err)
 }

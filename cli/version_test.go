@@ -34,6 +34,11 @@ func TestShowVersion(t *testing.T) {
     if !util.IsWindows() {
         assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName, util.CliVersion)+"\n", context.Write.(*bytes.Buffer).String())
     }
+
+    context.Write.(*bytes.Buffer).Reset()
+    context.command = nil
+    showVersion(context)
+    assert.Empty(t, context.Write.(*bytes.Buffer).String())
 }
 
 func TestVersionCmdParamValid(t *testing.T) {

@@ -135,3 +135,34 @@ func TestGetByIdx(t *testing.T) {
     assert.NotNil(t, err)
     assert.Nil(t, value)
 }
+
+func TestGetString(t *testing.T) {
+    var param JsonData
+    res := GetString(param, "vpcs")
+    assert.Empty(t, res)
+    param = map[string]interface{}{
+        "count": 3,
+        "vpcs": []interface{}{
+            map[string]interface{}{
+                "id":     "002d3ba2-xxxx-xxxx-xxxx-9391b3040e11",
+                "name":   "vpc_1",
+                "status": "ACTIVE",
+            },
+            map[string]interface{}{
+                "id":     "069a2c22-xxxx-xxxx-xxxx-7e670effef0c",
+                "name":   "vpc_2",
+                "status": "STOP",
+            },
+            map[string]interface{}{
+                "id":     "10c50137-xxxx-xxxx-xxxx-b5347ce78f2f",
+                "name":   "vpc_20210818092140",
+                "status": "STOP",
+            },
+        },
+    }
+    res = GetString(param, "vpcs[1].name")
+    assert.Equal(t, "vpc_2", res)
+
+    res = GetString(param, "count")
+    assert.Equal(t, "3", res)
+}

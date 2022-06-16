@@ -7,7 +7,6 @@ import (
     "hwcloudcli/util"
     "regexp"
     "strconv"
-    "strings"
 )
 
 func checkAKSKLen(name string, inputStr []byte) error {
@@ -159,33 +158,6 @@ func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int,
     }
     userParamValue.IntValue = retryCount
     return retryCount, nil
-}
-
-func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.OutputInfo) error {
-    if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
-        if len(outputValues[JsonFilter]) == 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
-        } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
-        }
-    } else {
-        if len(outputValues[JsonFilter]) != 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
-        }
-    }
-
-    if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
-    }
-    if len(outputValues[OutputNum]) != 0 {
-        if outputValues[util.OutputWithCli] != util.TableFormat {
-            return fmt.Errorf(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-        }
-        if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
-        }
-    }
-    return nil
 }
 
 // 检查配置文件格式是否正确

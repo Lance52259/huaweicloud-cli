@@ -6,6 +6,7 @@ import (
     "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
+    "net/http"
     "os"
     "path/filepath"
     "strings"
@@ -13,123 +14,29 @@ import (
 )
 
 func TestGetChineseWordCount(t *testing.T) {
-    str1 := "test中国"
-    var count int
-    count = GetChineseWordCount(str1)
-    assert.Equal(t, 2, count)
-
-    str2 := "中国test中国"
-    count = GetChineseWordCount(str2)
-    assert.Equal(t, 4, count)
-
-    str3 := "中国"
-    count = GetChineseWordCount(str3)
-    assert.Equal(t, 2, count)
-
-    str4 := "ads"
-    count = GetChineseWordCount(str4)
-    assert.Equal(t, 0, count)
-
-    str5 := NullString
-    count = GetChineseWordCount(str5)
-    assert.Equal(t, 0, count)
+    assert.Equal(t, 2, GetChineseWordCount("test中国"))
+    assert.Equal(t, 4, GetChineseWordCount("中国test中国"))
+    assert.Equal(t, 2, GetChineseWordCount("中国"))
+    assert.Equal(t, 0, GetChineseWordCount("ads"))
+    assert.Equal(t, 0, GetChineseWordCount(NullString))
 }
 
-var jsonPrefixStr = `
-    "Address": {
-        "City": "New York",
-        "Street": "Carlton Rd"
-    },
-    "Citizenship": [
-        "China",
-        "USA",
-        "Canada"
-    ],
-    "Name": "Barron Trump",
-`
-
-var jsonSuffixStr = `
-    "Parents": [
-        {
-            "first": "Melania",
-            "last": "Trump"
-        },
-        {
-            "Fist": "Donald",
-            "Last": "Trump"
-        }
-    ]
-`
-var jsonStr = `{` + jsonPrefixStr + `
-    "Age": 12,` + jsonSuffixStr + `}`
-
-var jsonEmptyStr = `{
-    "Address": {
-        "City": "New York",
-        "Test": "",
-        "Street": "Carlton Rd"
-    },
-    "Citizenship": [
-        "China",
-        "USA",
-        "",
-        "Canada"
-    ],
-    "Name": "Barron Trump",
-    "Age": "",
-    "Parents": [
-        {
-            "first": "Melania",
-            "last": "Trump"
-        },
-        {
-            "first": "",
-            "last": ""
-        },
-        {
-            "Fist": "Donald",
-            "Last": "Trump"
-        }
-    ]
-}`
-
-var jsonFullStr = `{` + jsonPrefixStr + jsonSuffixStr + `}`
-
-func TestJsonOperator(t *testing.T) {
-
-    jsonMap := make(map[string]interface{})
-    err := ConvertStrToMap(jsonStr, &jsonMap)
-    assert.Nil(t, err)
-
-    mapStr, err := ConvertMapToJsonStr(jsonMap)
-    assert.Nil(t, err)
-    FormatPrintJsonResult(mapStr, nil)
-
-    emptyMap := DeepCopyObjItems(jsonMap)
-    assert.True(t, isEmpty(emptyMap))
-
-    jsonHasEmptyMap := make(map[string]interface{})
-    err = ConvertStrToMap(jsonEmptyStr, &jsonHasEmptyMap)
-    assert.Nil(t, err)
-
-    jsonFullMap := make(map[string]interface{})
-    err = ConvertStrToMap(jsonFullStr, &jsonFullMap)
-    assert.Nil(t, err)
-
-    validMap := CopyValidObjItem(jsonHasEmptyMap)
-    assert.Equal(t, jsonFullMap, validMap)
-}
+var (
+    jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
+    jsonSuffixStr = `"Parents": [{"first": "Melania","last": "Trump"},{"Fist": "Donald","Last": "Trump"}]`
+    jsonStr       = `{` + jsonPrefixStr + `"Age": 12,` + jsonSuffixStr + `}`
+    jsonEmptyStr  = `{"Address": {"City": "New York","Test": "","Street": "Carlton Rd"},"Citizenship": ["China","USA","","Canada"],"Name":
+"Barron Trump","Age": "","Parents": [{"first": "Melania","": "Trump"},{"first": "","last": ""},{"Fist": "Donald","Last": "Trump"}]}`
+    jsonFullStr = `{` + jsonPrefixStr + jsonSuffixStr + `}`
+    text        = "hello world"
+    path        = "test.txt"
+    testPath    = "test"
+)
 
 func TestIsDigits(t *testing.T) {
-
-    input := "123"
-    assert.True(t, IsDigits(input))
-
-    input = "s123"
-    assert.False(t, IsDigits(input))
-
-    input = "test"
-    assert.False(t, IsDigits(input))
+    assert.True(t, IsDigits("123"))
+    assert.False(t, IsDigits("s123"))
+    assert.False(t, IsDigits("test"))
 }
 
 func TestIsDigit(t *testing.T) {
@@ -157,154 +64,98 @@ func TestIsDigit(t *testing.T) {
 }
 
 func TestIsSelfDefHost(t *testing.T) {
-    hostStr := "iam.myhuaweicloud.com"
-    flag := IsSelfDefHost(hostStr)
-    assert.False(t, flag)
-
-    hostStr = "iam.myhwclouds.com"
-    flag = IsSelfDefHost(hostStr)
-    assert.False(t, flag)
-
-    hostStr = "iam.huawei.com"
-    flag = IsSelfDefHost(hostStr)
-    assert.False(t, flag)
-
-    hostStr = "iam.com"
-    flag = IsSelfDefHost(hostStr)
-    assert.True(t, flag)
-
-    hostStr = "iam.cn"
-    flag = IsSelfDefHost(hostStr)
-    assert.True(t, flag)
-
-    hostStr = "iam.test"
-    flag = IsSelfDefHost(hostStr)
-    assert.False(t, flag)
-
+    assert.False(t, IsSelfDefHost("iam.myhuaweicloud.com"))
+    assert.False(t, IsSelfDefHost("iam.myhwclouds.com"))
+    assert.False(t, IsSelfDefHost("iam.huawei.com"))
+    assert.True(t, IsSelfDefHost("iam.com"))
+    assert.True(t, IsSelfDefHost("iam.cn"))
+    assert.False(t, IsSelfDefHost("iam.test"))
 }
 
 func TestReadFileWithLock(t *testing.T) {
-    text := "hello world"
+    textByte, err := ReadFileWithLock(path)
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, path))
+    assert.Nil(t, textByte)
 
-    path := "test.txt"
-    err := ioutil.WriteFile(path, []byte(text), 0600)
+    err = ioutil.WriteFile(path, []byte(text), 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-
-    textByte, err := ReadFileWithLock(path)
+    textByte, err = ReadFileWithLock(path)
     assert.Nil(t, err)
-    assert.Equal(t, "hello world", string(textByte))
+    assert.Equal(t, text, string(textByte))
     RemovePath(path)
 }
 
 func TestWriteFileWithLock(t *testing.T) {
-    text := "hello world"
-    path := "test.txt"
-    err := ioutil.WriteFile(path, []byte(text), 0600)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+    if _, err := os.Stat(path); !os.IsNotExist(err) {
+        err := os.RemoveAll(path)
+        assert.Nil(t, err)
     }
-
-    err = WriteFileWithLock(path, []byte("hello cli"))
+    err := WriteFileWithLock(path, []byte(text))
     assert.Nil(t, err)
-
+    defer RemovePath(path)
     textByte, err := ioutil.ReadFile(path)
     assert.Nil(t, err)
-    if err != nil {
-        RemovePath(path)
-        return
-    }
-    assert.Equal(t, "hello cli", string(textByte))
-    RemovePath(path)
+    assert.Equal(t, text, string(textByte))
+
+    text = "hello cli"
+    err = WriteFileWithLock(path, []byte(text))
+    assert.Nil(t, err)
+    textByte, err = ioutil.ReadFile(path)
+    assert.Nil(t, err)
+    assert.Equal(t, text, string(textByte))
+
+    path = filepath.Join("test", path)
+    err = WriteFileWithLock(path, []byte(text))
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, path))
 }
 
 func TestIsElemInSliceIgnoreCase(t *testing.T) {
-    operation := "region"
     param := []string{"region", "project"}
-    result := IsElemInSliceIgnoreCase(operation, param)
-    assert.True(t, result)
-
-    operation = "Region"
-    result = IsElemInSliceIgnoreCase(operation, param)
-    assert.True(t, result)
-
-    operation = "create"
-    result = IsElemInSliceIgnoreCase(operation, param)
-    assert.False(t, result)
+    assert.True(t, IsElemInSliceIgnoreCase("region", param))
+    assert.True(t, IsElemInSliceIgnoreCase("Region", param))
+    assert.False(t, IsElemInSliceIgnoreCase("create", param))
 }
 
 func TestIsParameterMatchName(t *testing.T) {
     param := "paths.key1.key2.operationId"
     paramName := "paths.{*}.{*}.operationId"
-    valid := IsParameterMatchName(param, paramName)
-    assert.True(t, valid)
+    assert.True(t, IsParameterMatchName(param, paramName))
 
     param = "paths.key1.key2.operationId"
     paramName = "paths.{*}.operationId.{*}"
-    valid = IsParameterMatchName(param, paramName)
-    assert.False(t, valid)
+    assert.False(t, IsParameterMatchName(param, paramName))
 
     param = "paths.key1.operationId"
     paramName = "paths.{*}.{*}.operationId"
-    valid = IsParameterMatchName(param, paramName)
-    assert.False(t, valid)
+    assert.False(t, IsParameterMatchName(param, paramName))
 
     param = "paths.key1.name.operationId.1"
     paramName = "paths.{*}.{*}.operationId.[N]"
-    valid = IsParameterMatchName(param, paramName)
-    assert.True(t, valid)
+    assert.True(t, IsParameterMatchName(param, paramName))
 }
 
 func TestReplaceUnicode(t *testing.T) {
-    input := `{
-    "test": {
-        "description": "laster\u5927\u53d1fd\u6253\u94b1sd",
-        "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
-    }
-}`
-    output := `{
-    "test": {
-        "description": "laster大发fd打钱sd",
-        "name": "大哈哈发fd打钱100"
-    }
-}`
+    input := `{"test": {"description": "laster\u5927\u53d1fd\u6253\u94b1sd","name": "\u5927哈哈\u53d1fd\u6253\u94b1100"}}`
+    output := `{"test": {"description": "laster大发fd打钱sd","name": "大哈哈发fd打钱100"}}`
     outputInfo := &OutputInfo{FilterExpression: NullString}
     unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
     _, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
     assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
 
-    input = `{
-    "list": [
-        {
-            "file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",
-        }
-    ],
-    "status": "FINISH"
-}`
-    output = `{
-    "list": [
-        {
-            "file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",
-        }
-    ],
-    "status": "FINISH"
-}`
+    input = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
+no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FINISH"}`
+    output = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
+no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FINISH"}`
     unicodeStr, _ = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
 }
 
 func TestPrintPrettyJson(t *testing.T) {
-    input := `{
-    "test": {
-        "description": "laster\u5927\u53d1fd\u6253\u94b1sd",
-        "item": "12345\u5927\u53d1fd\u6253\u94b1sd",
-        "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
-    }
-}`
+    input := `{"test":{"description":"laster\u5927\u53d1fd\u6253\u94b1sd","item":"12345\u5927\u53d1fd\u6253\u94b1sd","name":"\u5927哈哈\u53d1fd\u6253\u94b1100"}}`
     write := new(bytes.Buffer)
     outputInfo := &OutputInfo{FilterExpression: NullString}
     PrintPrettyJson(outputInfo, input, write)
@@ -334,7 +185,6 @@ func TestPrintPrettyJson(t *testing.T) {
 }
 
 func TestRemovePath(t *testing.T) {
-    testPath := "test"
     err := os.Mkdir(testPath, 0777)
     assert.Nil(t, err)
     if err != nil {
@@ -355,7 +205,6 @@ func TestRemovePath(t *testing.T) {
 }
 
 func TestRenamePath(t *testing.T) {
-    testPath := "test"
     newTestPath := "newTest"
     err := os.Mkdir(testPath, 0777)
     assert.Nil(t, err)
@@ -398,6 +247,8 @@ func TestCheckUploadFileSize(t *testing.T) {
         return
     }
     fileName := "Test.json"
+    _, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", MaxMetadataFileSize)
+    assert.NotNil(t, err)
     err = ioutil.WriteFile(filepath.Join(filePath, fileName), []byte("HUA WEI CLOUD CLI"), 0600)
     assert.Nil(t, err)
     if err != nil {
@@ -412,27 +263,14 @@ func TestCheckUploadFileSize(t *testing.T) {
 }
 
 func TestIsHelp(t *testing.T) {
-    serviceCmd := []string{
-        CliShortName,
-        "HWCloudCliTest",
-        "AddResource",
-    }
-    isHelp := IsHelp(serviceCmd)
-    assert.False(t, isHelp)
+    serviceCmd := []string{CliShortName, "HWCloudCliTest", "AddResource"}
+    assert.False(t, IsHelp(serviceCmd))
 
-    serviceCmd = []string{
-        CliShortName,
-        "--help",
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.True(t, isHelp)
+    serviceCmd = []string{CliShortName, "--help"}
+    assert.True(t, IsHelp(serviceCmd))
 
-    serviceCmd = []string{
-        CliShortName,
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.False(t, isHelp)
-
+    serviceCmd = []string{CliShortName}
+    assert.False(t, IsHelp(serviceCmd))
 }
 
 func createFile(path, documentContent string) error {
@@ -491,22 +329,17 @@ func TestAnonymize(t *testing.T) {
 
 func TestIsElemInSlice(t *testing.T) {
     regionListTemp := []string{"region01", "region02", "region03"}
-    regionTemp := "region01"
-    flag := IsElemInSlice(regionTemp, regionListTemp)
-    assert.True(t, flag)
-    regionTemp = "region04"
-    flag = IsElemInSlice(regionTemp, regionListTemp)
-    assert.False(t, flag)
+    assert.True(t, IsElemInSlice("region01", regionListTemp))
+    assert.False(t, IsElemInSlice("region04", regionListTemp))
 }
 
 func TestGetPrettyJson(t *testing.T) {
     outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
-    inputStr := "aa"
-    stringOutput, errorCenterStr := GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
+    stringOutput, errorCenterStr := GetPrettyJson(outputInfo, "aa", "HWCloudCliTest")
     assert.Contains(t, stringOutput, "aa")
     assert.Contains(t, errorCenterStr, "HWCloudCliTest")
 
-    inputStr = `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
+    inputStr := `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
     stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
     assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
     assert.NotContains(t, errorCenterStr, "HWCloudCliTest.0005")
@@ -524,33 +357,37 @@ func TestGetPrettyJson(t *testing.T) {
 }
 
 func TestContestErrorCenterLink(t *testing.T) {
+    errorCenterLink := contestErrorCenterLink("test", NullString)
+    assert.Empty(t, errorCenterLink)
+
     var bodyMap interface{}
     err := ConvertStrToMap(`{"error_msg": "Invalid instance ID format.","error_code": "DCS.4061", "error_ext_msg": null}`, &bodyMap)
     assert.Nil(t, err)
-    errorCenterLink := contestErrorCenterLink(bodyMap, "HWCloudCliTest")
+    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
     assert.Contains(t, errorCenterLink, "DCS.4061")
-
-    err = ConvertStrToMap(`{"error": {"code": 400,"message": "Access Key is invalid","title": "Bad Request"}}`, &bodyMap)
-    assert.Nil(t, err)
-    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.Contains(t, errorCenterLink, "errorcode")
-
-    input := `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
-             "details": {"details": "The request is invalid.","code": "ces.0011"}}`
-    err = ConvertStrToMap(input, &bodyMap)
-    assert.Nil(t, err)
-    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.Contains(t, errorCenterLink, "ces.0011")
 
     err = ConvertStrToMap(`{"errorCode": "DIS.4332","message": "app not found. "}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
     assert.Contains(t, errorCenterLink, "DIS.4332")
 
-    err = ConvertStrToMap(`{"errCode": "DWS.0001","externalMessage": "Parameter error!"}`, &bodyMap)
+    input := `{"request_id": "3324ce1d8e8f22e182f3908d0e8cb32b","code": "SMN.0005","message": "Parameter: TopicUrn is invalid."}`
+    err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.Contains(t, errorCenterLink, "DWS.0001")
+    assert.Contains(t, errorCenterLink, "SMN.0005")
+
+    err = ConvertStrToMap(`{"errorcode": ["1109"]}`, &bodyMap)
+    assert.Nil(t, err)
+    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
+    assert.Contains(t, errorCenterLink, "1109")
+
+    input = `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
+             "details": {"details": "The request is invalid.","code": "ces.0011"}}`
+    err = ConvertStrToMap(input, &bodyMap)
+    assert.Nil(t, err)
+    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
+    assert.Contains(t, errorCenterLink, "ces.0011")
 
     input = `{"result": null,"error": {"code": "DEV-31-50010","reason": "权限不足，请核对后再试。","url": null},"status": "error"}`
     err = ConvertStrToMap(input, &bodyMap)
@@ -563,54 +400,55 @@ func TestContestErrorCenterLink(t *testing.T) {
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
     assert.Contains(t, errorCenterLink, "CDN.0105")
 
-    input = `{"request_id": "3324ce1d8e8f22e182f3908d0e8cb32b","code": "SMN.0005","message": "Parameter: TopicUrn is invalid."}`
-    err = ConvertStrToMap(input, &bodyMap)
+    err = ConvertStrToMap(`{"error": {"error_code": 1000,"error_msg": "The acceleration domain name does not exist."}}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.Contains(t, errorCenterLink, "SMN.0005")
+    assert.Contains(t, errorCenterLink, "keyword=1000")
+}
 
-    err = ConvertStrToMap(`{"errorcode": ["1109"]}`, &bodyMap)
+func TestContestErrorCenterLinkWhenReturnErrorCenterHomePage(t *testing.T) {
+    errorCenterLink := contestErrorCenterLink("test", "HWCloudCliTest")
+    assert.Contains(t, errorCenterLink, "errorcode")
+
+    var bodyMap interface{}
+    err := ConvertStrToMap(`{"errorcode": [1109]}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.Contains(t, errorCenterLink, "1109")
+    assert.Contains(t, errorCenterLink, "errorcode")
 
-    input = `{"timestamp": "2020-11-23T01:52:46.900+0000","status": 500,"error": "Internal Server Error","message": 
+    input := `{"timestamp": "2020-11-23T01:52:46.900+0000","status": 500,"error": "Internal Server Error","message": 
              "IOTDA.000021-Operation not allowed. User not found by IAM token or the authorized user has not subscribed IOTDA service.",
              "path": "/v5/iot/08e382873800f38b2f19c01d69d28228/amqp-queues/08e38287-3800-f38b-2f19-c01d69d28228"}`
     err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
     assert.Contains(t, errorCenterLink, "errorcode")
+
+    err = ConvertStrToMap(`{"error": {"code": 400,"message": "Access Key is invalid","title": "Bad Request"}}`, &bodyMap)
+    assert.Nil(t, err)
+    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
+    assert.Contains(t, errorCenterLink, "errorcode")
+
+    err = ConvertStrToMap(`{"errorcode": 1109}`, &bodyMap)
+    assert.Nil(t, err)
+    errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
+    assert.Contains(t, errorCenterLink, "errorcode")
 }
 
 func TestUnicodeToChinese(t *testing.T) {
-    input := `{
-  "agency": {
-    "description1": "last33\u8001\u677ffd\u6d88\u8d39\u5417s2ud",
-    "description2": "\u4e5f\u50cfu7262狱\u91cc\u671f\u671b\u6709\u6551\u4e16\u4e3b\u591a兴奋&\u96be\u5f97\u548c枷锁\u5408\u79f0",
-    "description3": "\u6ce5\u5c18\u4e0b*\u5982\u877c\u8681\u5fc3\u96be\u85cf?\u65e0\u6cd5\u968f\u56de\u5fc6\u4e00\u8d77\u6b89\u846c\u0026\u9694\u4e16\u60c5\u7eea"
-  }
-}`
-
+    input := `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2ud","description2":"\u4e5f\u50cfu7262狱
+\u91cc\u671f\u671b\u6709\u6551\u4e16\u4e3b\u591a兴奋&\u96be\u5f97\u548c枷锁\u5408\u79f0","description3":"\u6ce5\u5c18\u4e0b*
+\u5982\u877c\u8681\u5fc3\u96be\u85cf?\u65e0\u6cd5\u968f\u56de\u5fc6\u4e00\u8d77\u6b89\u846c\u0026\u9694\u4e16\u60c5\u7eea"}}`
     chinese, err := unicodeToChinese(input)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    exception := `{
-  "agency": {
-    "description1": "last33老板fd消费吗s2ud",
-    "description2": "也像u7262狱里期望有救世主多兴奋&难得和枷锁合称",
-    "description3": "泥尘下*如蝼蚁心难藏?无法随回忆一起殉葬&隔世情绪"
-  }
-}`
+    exception := `{"agency":{"description1":"last33老板fd消费吗s2ud","description2":"也像u7262狱
+里期望有救世主多兴奋&难得和枷锁合称","description3":"泥尘下*
+如蝼蚁心难藏?无法随回忆一起殉葬&隔世情绪"}}`
     assert.Equal(t, exception, chinese)
-    input = `{
-  "agency": {
-    "description1": "last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"
-}
-}`
-
+    input = `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
     chinese, err = unicodeToChinese(input)
     assert.NotNil(t, err)
     assert.Equal(t, NullString, chinese)
@@ -626,6 +464,16 @@ func TestCheckCloudShell(t *testing.T) {
     }
 }
 
+func TestCheckHcloudToolkit(t *testing.T) {
+    isToolkit := CheckHcloudToolkit()
+    toolkit := os.Getenv(specialEnvFlag)
+    if toolkit == hcloudToolkitValue {
+        assert.True(t, isToolkit)
+    } else {
+        assert.False(t, isToolkit)
+    }
+}
+
 func TestSetFormatLang(t *testing.T) {
     tempLang := Language
     Language = LangEn
@@ -638,11 +486,8 @@ func TestSetFormatLang(t *testing.T) {
 }
 
 func TestIsSuccess(t *testing.T) {
-    statusCode := 401
-    assert.False(t, IsSuccess(statusCode))
-
-    statusCode = 201
-    assert.True(t, IsSuccess(statusCode))
+    assert.False(t, IsSuccess(401))
+    assert.True(t, IsSuccess(201))
 }
 
 func TestPrintJsonResult(t *testing.T) {
@@ -668,8 +513,7 @@ func TestPrintJsonResult(t *testing.T) {
     assert.Equal(t, except, write.String())
 
     write.Reset()
-    jsonStr = "test"
-    FormatPrintJsonResult(jsonStr, write)
+    FormatPrintJsonResult("test", write)
     assert.Equal(t, "test\n", write.String())
 }
 
@@ -702,70 +546,19 @@ func TestGetFilteredJsonResult(t *testing.T) {
     assert.Equal(t, "7", jsonResult)
 }
 
-var (
-    dateMap = map[string]interface{}{
-        "test1": map[string]interface{}{
-            "testA": "\\naa", "testB": "\\\\naa", "testC": "naa", "testD": "null", "testE": "{}"},
-        "test2": map[int]interface{}{
-            1: true, 2: 33.5, 3: nil},
-    }
-)
+func TestCheckResponseBody(t *testing.T) {
+    err := CheckResponseBody(nil)
+    assert.EqualError(t, err, "response is null")
 
-func TestConvertMapToJsonStr(t *testing.T) {
-    result, err := ConvertMapToJsonStr(dateMap)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    except := `{"test1":{"testA":"\naa","testB":"\\naa","testC":"naa","testD":"null","testE":"{}"},"test2":{"1":true,"2":33.5,"3":null}}`
-    assert.Equal(t, except, result)
+    resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString("{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"))}
+    err = CheckResponseBody(&resp)
+    assert.EqualError(t, err, fmt.Sprintf("API response status code is %v", resp.Status))
 
-    result, err = ConvertMapToJsonStr(nil)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "{}", result)
-}
+    resp = http.Response{StatusCode: 200}
+    err = CheckResponseBody(&resp)
+    assert.EqualError(t, err, "response body is empty")
 
-func TestToEscapeByte(t *testing.T) {
-    result, err := ToEscapeByte(dateMap["test1"])
+    resp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"Bucket\": {\"Name\": \"roma\"}}"))
+    err = CheckResponseBody(&resp)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    except := `{"testA":"\naa","testB":"\\naa","testC":"naa","testD":"null","testE":"{}"}`
-    assert.Equal(t, except, string(result))
-}
-
-func TestToEscapeByteWithIndent(t *testing.T) {
-    result, err := ToEscapeByteWithIndent(dateMap["test1"], NullString, Tabs)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    except := `{
-	"testA": "\naa",
-	"testB": "\\naa",
-	"testC": "naa",
-	"testD": "null",
-	"testE": "{}"
-}`
-    assert.Equal(t, except, string(result))
-}
-
-func TestToDefaultStyleByte(t *testing.T) {
-    result, err := ToDefaultStyleByte(dateMap["test1"])
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    except := `{
-	"testA": "\\naa",
-	"testB": "\\\\naa",
-	"testC": "naa",
-	"testD": "null",
-	"testE": "{}"
-}`
-    assert.Equal(t, except, string(result))
 }

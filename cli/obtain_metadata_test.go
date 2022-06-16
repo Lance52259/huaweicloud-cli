@@ -9,9 +9,16 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "regexp"
     "strings"
     "testing"
+    "time"
 )
+
+var getApiDetail = map[string]func(*Command) (*meta.ApiDefinition, error){
+    "online":  getOnlineApiDetails,
+    "offline": getOfflineApiDetails,
+}
 
 func setOnlineModeForTest() {
     util.Offline = util.FalseStr
@@ -43,22 +50,56 @@ func TestGetAllService(t *testing.T) {
 
 func TestGetOnlineServices(t *testing.T) {
     setOnlineModeForTest()
-    fileName := meta.GetServicesMetaPath(false)
-    util.RemovePath(fileName)
-    services, isLocal, err := getOnlineServices()
+    util.RemovePath(meta.GetMetadataPath())
+    err := util.MakeDirIfNotExist(meta.MetadataPath)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.NotEmpty(t, services)
-    assert.False(t, isLocal)
-    services, isLocal, err = getOnlineServices()
+    services, isLocalCache, err := getOnlineServices()
+    assert.True(t, len(services) > 0)
+    assert.False(t, isLocalCache)
+    assert.Nil(t, err)
+
+    services, isLocalCache, err = getOnlineServices()
+    assert.True(t, len(services) > 0)
+    assert.True(t, isLocalCache)
+    assert.Nil(t, err)
+
+    err = setCacheExpired(meta.GetServicesMetaPath(false))
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.NotEmpty(t, services)
-    assert.True(t, isLocal)
+    services, isLocalCache, err = getOnlineServices()
+    assert.True(t, len(services) > 0)
+    assert.False(t, isLocalCache)
+    assert.Nil(t, err)
+
+    servicesUrl := config.ServicesUrl
+    config.ServicesUrl = "test"
+    servicesUrlBak := config.ServicesUrlBackup
+    config.ServicesUrlBackup = "testbak"
+    repoUrl := originRepoUrl
+    originRepoUrl = "test"
+    err = setCacheExpired(meta.GetServicesMetaPath(false))
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    services, isLocalCache, err = getOnlineServices()
+    assert.True(t, len(services) > 0)
+    assert.True(t, isLocalCache)
+    assert.Nil(t, err)
+
+    util.RemovePath(meta.GetServicesMetaPath(false))
+    _, _, err = getOnlineServices()
+    assert.EqualError(t, err, "[OPENAPI_ERROR]Get \"testbak\": unsupported protocol scheme \"\"")
+
+    config.ServicesUrl = servicesUrl
+    config.ServicesUrlBackup = servicesUrlBak
+    originRepoUrl = repoUrl
+    util.RemovePath(meta.GetMetadataPath())
 }
 
 func TestGetOfflineServices(t *testing.T) {
@@ -73,9 +114,6 @@ func TestGetOfflineServices(t *testing.T) {
 
     services, err = getOfflineServices()
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, services)
     setOnlineModeForTest()
 }
@@ -85,9 +123,6 @@ func TestLoadServicesFromOriginOffline(t *testing.T) {
     fileName := meta.GetServicesMetaPath(false)
     serviceDefinition, err := loadServicesFromOriginOffline(fileName)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, serviceDefinition)
     setOnlineModeForTest()
 }
@@ -110,21 +145,42 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetOnlineOperations(t *testing.T) {
     setOnlineModeForTest()
     util.RemovePath(meta.GetOperationsMetaPath("HWCloudCliTest", false))
-    command := &Command{service: "HWCloudCliTest"}
-    operations, isLocal, err := getOnlineOperations(command)
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
+    fileName := meta.GetOperationsMetaPath(command.service, false)
+    operations, isLocalCache, err := getOnlineOperations(command)
+    assert.Nil(t, err)
+    assert.NotEmpty(t, operations)
+    assert.False(t, isLocalCache)
+    defer util.RemovePath(meta.GetTemplateMetaPath())
+
+    operations, isLocalCache, err = getOnlineOperations(command)
+    assert.Nil(t, err)
+    assert.NotEmpty(t, operations)
+    assert.True(t, isLocalCache)
+
+    err = setCacheExpired(fileName)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.NotEmpty(t, operations)
-    assert.False(t, isLocal)
-    operations, isLocal, err = getOnlineOperations(command)
+    apiListUrl := config.ApiListUrl
+    config.ApiListUrl = "test"
+    apiListUrlBak := config.ApiListUrlBackup
+    config.ApiListUrlBackup = "testbak"
+    repoUrl := originRepoUrl
+    originRepoUrl = "test"
+    operations, isLocalCache, err = getOnlineOperations(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, operations)
-    assert.True(t, isLocal)
+    assert.True(t, isLocalCache)
+
+    util.RemovePath(fileName)
+    _, _, err = getOnlineOperations(command)
+    assert.Contains(t, err.Error(), "unsupported protocol scheme ")
+
+    config.ApiListUrl = apiListUrl
+    config.ApiListUrlBackup = apiListUrlBak
+    originRepoUrl = repoUrl
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
@@ -147,9 +203,6 @@ func TestGetOperationsFromRemote(t *testing.T) {
     versions = []string{"v2", ""}
     operations, err = getOperationsFromRemote(command, versions)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, operations.ApiList)
 }
 
@@ -167,9 +220,6 @@ func TestGetOfflineOperations(t *testing.T) {
     command.service = "HWCloudCliTest"
     operations, err = getOfflineOperations(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, operations)
     setOnlineModeForTest()
 }
@@ -188,9 +238,6 @@ func TestLoadNonMultipleOperationsFromOriginOffline(t *testing.T) {
     command := &Command{service: "HWCloudCliTestTriple"}
     versions, err := loadNonMultiOperationsFromOriginOffline(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, versions)
     setOnlineModeForTest()
 }
@@ -200,9 +247,6 @@ func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
     command := &Command{service: "HWCloudCliTest"}
     operations, err := loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, operations.ApiList)
     setOnlineModeForTest()
 }
@@ -222,22 +266,52 @@ func TestGetServiceEndpoints(t *testing.T) {
 }
 
 func TestGetOnlineEndpoints(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest"}
-    util.RemovePath(meta.GetEndpointsMetaPath(command.service, false))
+    util.RemovePath(meta.TemplatePath)
+    command := &Command{service: iamServer, isAutoComplete: true}
     endpointList, isLocalCache, err := getOnlineEndpoints(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.False(t, isLocalCache)
-    assert.NotEmpty(t, endpointList.GroupList)
+    assert.Len(t, endpointList.GroupList, 2)
+    defer util.RemovePath(meta.GetTemplateMetaPath())
+
     endpointList, isLocalCache, err = getOnlineEndpoints(command)
+    assert.Nil(t, err)
+    assert.True(t, isLocalCache)
+
+    fileName := meta.GetFullFileName(command.service, meta.EndpointsCnFile)
+    err = setCacheExpired(meta.GetFullFileName(command.service, meta.EndpointsCnFile))
     assert.Nil(t, err)
     if err != nil {
         return
     }
+    endpointList, isLocalCache, err = getOnlineEndpoints(command)
+    assert.Nil(t, err)
+    assert.False(t, isLocalCache)
+    assert.Len(t, endpointList.GroupList, 2)
+
+    endPointsUrl := config.EndPointsUrl
+    config.EndPointsUrl = "test"
+    endPointsUrlBak := config.EndPointsUrlBackup
+    config.EndPointsUrlBackup = "testbak"
+    repoUrl := originRepoUrl
+    originRepoUrl = "test"
+    err = setCacheExpired(fileName)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    endpointList, isLocalCache, err = getOnlineEndpoints(command)
+    assert.Nil(t, err)
     assert.True(t, isLocalCache)
-    assert.NotEmpty(t, endpointList.GroupList)
+    assert.Len(t, endpointList.GroupList, 2)
+
+    command.service = "xxx"
+    _, _, err = getOnlineEndpoints(command)
+    assert.Contains(t, err.Error(), "unsupported protocol scheme")
+
+    config.EndPointsUrl = endPointsUrl
+    config.EndPointsUrlBackup = endPointsUrlBak
+    originRepoUrl = repoUrl
 }
 
 func TestGetOfflineEndpoints(t *testing.T) {
@@ -252,9 +326,6 @@ func TestGetOfflineEndpoints(t *testing.T) {
     assert.NotEmpty(t, endpointList.GroupList)
     endpointList, err = getOfflineEndpoints(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, endpointList.GroupList)
     setOnlineModeForTest()
 }
@@ -264,9 +335,6 @@ func TestLoadEndpointsFromOriginOffline(t *testing.T) {
     command := &Command{service: "HWCloudCliTest"}
     endpointList, err := loadEndpointsFromOriginOffline(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, endpointList.GroupList)
     setOnlineModeForTest()
 }
@@ -285,42 +353,30 @@ func TestGetApiDetails(t *testing.T) {
     }
 }
 
-func TestGetOnlineApiDetails(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v2", isMultiple: true}
-    operation := strings.Split(command.operation, util.RefSeparator)
-    util.RemovePath(meta.GetFullFileName(command.service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
-    apiDefinition, err := getOnlineApiDetails(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.NotEmpty(t, apiDefinition.Params)
-    apiDefinition, err = getOnlineApiDetails(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.NotEmpty(t, apiDefinition.Params)
-}
+func TestGetOfflineOrOnlineApiDetails(t *testing.T) {
+    for _, v := range []string{"online", "offline"} {
+        if strings.EqualFold(v, "offline") {
+            setOfflineModeForTest()
+        }
+        if oper, ok := getApiDetail[v]; ok {
+            command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v2", isMultiple: true}
+            operation := strings.Split(command.operation, util.RefSeparator)
+            util.RemovePath(meta.GetFullFileName(command.service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
 
-func TestGetOfflineApiDetails(t *testing.T) {
-    setOfflineModeForTest()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v2", isMultiple: true}
-    operation := strings.Split(command.operation, util.RefSeparator)
-    util.RemovePath(meta.GetFullFileName(command.service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
-    apiDefinition, err := getOfflineApiDetails(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+            apiDefinition, err := oper(command)
+            assert.Nil(t, err)
+            if err != nil {
+                return
+            }
+            assert.NotEmpty(t, apiDefinition.Params)
+            apiDefinition, err = oper(command)
+            assert.Nil(t, err)
+            assert.NotEmpty(t, apiDefinition.Params)
+        }
+        if strings.EqualFold(v, "offline") {
+            setOnlineModeForTest()
+        }
     }
-    assert.NotEmpty(t, apiDefinition.Params)
-    apiDefinition, err = getOfflineApiDetails(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.NotEmpty(t, apiDefinition.Params)
-    setOnlineModeForTest()
 }
 
 func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
@@ -329,9 +385,6 @@ func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
     operation := strings.Split(command.operation, util.RefSeparator)
     apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotEmpty(t, apiDefinition.Params)
 }
 
@@ -339,9 +392,6 @@ func TestGetApiDetailsFromRemote(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1", isMultiple: true}
     result, err := getApiDetailsFromRemote(command, strings.Split(command.operation, util.RefSeparator))
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.Len(t, result.Params, 11)
     assert.Equal(t, "测试自定义复杂body体参数组合", result.Description)
     assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", result.Request.Path)
@@ -358,9 +408,6 @@ func TestGetServiceRegions(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isAutoComplete: false}
     regions, err := getServiceRegions(command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotNil(t, regions)
 }
 
@@ -452,9 +499,6 @@ func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
     testCommand.service = "HWCloudCliTestTriple"
     operations, err := getNonMultipleOperationsFromAPIERemote(testCommand)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.True(t, len(operations.ApiList) > 0)
 }
 
@@ -463,9 +507,6 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
     command.service = "HWCloudCliTest"
     operations, err := getMultipleOperationsFromAPIERemote(command, []string{"v1", "v2"})
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.True(t, len(operations.ApiList) > 0)
 }
 
@@ -493,9 +534,6 @@ func TestGetApiDetailFromAPIERemote(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1"}
     apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.operation, util.RefSeparator))
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.Equal(t, util.NullString, apiDetails.Request.Host)
     assert.NotEmpty(t, apiDetails.Request.Path)
 }
@@ -599,9 +637,6 @@ func TestGetOriginOfflineFile(t *testing.T) {
     assert.NotNil(t, offlineFile)
     offlineFile, err = getOriginOfflineFile(meta.GetServicesMetaPath(true), meta.ServiceCacheType, true)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.NotNil(t, offlineFile)
     setOnlineModeForTest()
 }
@@ -624,4 +659,13 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
     }
     err = checkOfflinePackageShaValue(body, checkUrl)
     assert.Nil(t, err)
+}
+
+func setCacheExpired(fileName string) error {
+    dataByte, err := util.ReadFileWithLock(fileName)
+    if err != nil {
+        return err
+    }
+    afterModify := regexp.MustCompile("\"updateTime\": \\d+").ReplaceAllString(string(dataByte), "\"updateTime\": "+fmt.Sprint(time.Now().AddDate(0, -1, 0).Unix()))
+    return util.WriteFileWithLock(fileName, []byte(afterModify))
 }

@@ -115,8 +115,7 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
             return nil
         }
         if outputValues[config.OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey,
-                util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
         }
         command.Output.OutputFormat = util.TableFormat
         cols, rows := config.GetColAndRowValues(outputValues)

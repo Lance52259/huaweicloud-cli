@@ -189,6 +189,16 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
     }
     err = GetCredentialOBSAKSK(request, []byte("accessKey"), []byte("secretKey"), []byte(NullString), NullString)
     assert.Nil(t, err)
+    assert.Len(t, request.Header["Authorization"], 1)
+
+    delete(request.Header, "Authorization")
+    temp := DryRunMode
+    DryRunMode = true
+    err = GetCredentialOBSAKSK(request, []byte("accessKey"), []byte("secretKey"), []byte("test"), "debugRequestHost")
+    DryRunMode = temp
+    assert.Nil(t, err)
+    assert.Len(t, request.Header["Authorization"], 1)
+    assert.Equal(t, []string{"test"}, request.Header["X-Obs-Security-Token"])
 
     err = GetCredentialOBSAKSK(request, []byte("accessKey"), []byte(NullString), []byte(NullString), NullString)
     assert.NotNil(t, err)

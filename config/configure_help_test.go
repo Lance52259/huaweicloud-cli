@@ -14,7 +14,11 @@ func TestBracketSliceToString(t *testing.T) {
 }
 
 func TestIsPathExist(t *testing.T) {
-    assert.True(t, IsPathExist(meta.RootKeyPath))
+    assert.False(t, IsPathExist(meta.RootsFilePath))
+    _, err := LoadCipherKey()
+    assert.Nil(t, err)
+    assert.True(t, IsPathExist(meta.RootsFilePath))
+    util.RemovePath(meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestIsKeyEmpty(t *testing.T) {
@@ -44,6 +48,14 @@ func TestGetReservedParamValueAndWarning(t *testing.T) {
     paramKey, paramValue = GetReservedParamValueAndWarning(userParams, Region, false)
     assert.Equal(t, Region, paramKey)
     assert.Equal(t, "testCustom", paramValue.Value)
+
+    paramKey, paramValue = GetReservedParamValueAndWarning(userParams, SystemProjectId, false)
+    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, util.NullString, paramValue.Value)
+
+    paramKey, paramValue = GetReservedParamValueAndWarning(userParams, ProfileField, false)
+    assert.Equal(t, ProfileFieldWithCli, paramKey)
+    assert.Equal(t, "custom.testCustom", paramValue.Value)
 }
 
 func TestGetReservedParamAndDeleteRedundant(t *testing.T) {

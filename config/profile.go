@@ -7,7 +7,6 @@ import (
     "hwcloudcli/util"
     "regexp"
     "strconv"
-    "strings"
 )
 
 type Profile struct {
@@ -211,7 +210,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
     if authModeValue != util.NullString {
         if !util.IsElemInSlice(authModeValue, ModeList) {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, util.LeftBracket+strings.Join(ModeList, util.VerticalLine)+util.RightBracket))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, BracketSliceToString(ModeList)))
         }
         p.AuthMode = meta.AuthMode(authModeValue)
     }

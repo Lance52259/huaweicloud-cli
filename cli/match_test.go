@@ -12,6 +12,11 @@ import (
     "testing"
 )
 
+var checkRegionValid = map[string]func(*Command, string, string) error{
+    "online":  isRegionValidForOnline,
+    "offline": isRegionValidForOffline,
+}
+
 func TestIsServiceValid(t *testing.T) {
     command := &Command{isAutoComplete: false, service: "hwcloudclitest"}
     var err error
@@ -253,33 +258,29 @@ func TestIsRegionValid(t *testing.T) {
     setOnlineModeForTest()
 }
 
-func TestIsRegionValidForOffline(t *testing.T) {
-    setOfflineModeForTest()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    err := isRegionValidForOffline(command, "br-iaas-odin1", util.NullString)
-    assert.Nil(t, err)
-    err = isRegionValidForOffline(command, "test", util.NullString)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
-        util.NewlineSeparator+"br-iaas-odin1")))
-    command.service = "HWCloudCliTest123"
-    err = isRegionValidForOffline(command, "br-iaas-odin1", config.RegionWithCli)
-    assert.NotNil(t, err)
-    setOnlineModeForTest()
+func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
+    for _, v := range []string{"online", "offline"} {
+        if strings.EqualFold(v, "offline") {
+            setOfflineModeForTest()
+        }
+        if oper, ok := checkRegionValid[v]; ok {
+            command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+            err := oper(command, "br-iaas-odin1", util.NullString)
+            assert.Nil(t, err)
+            err = oper(command, "test", util.NullString)
+            assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+                util.NewlineSeparator+"br-iaas-odin1")))
+            command.service = "HWCloudCliTest123"
+            err = oper(command, "br-iaas-odin1", config.RegionWithCli)
+            assert.NotNil(t, err)
+        }
+        if strings.EqualFold(v, "offline") {
+            setOnlineModeForTest()
+        }
+    }
 }
 
-func TestIsRegionValidForOnline(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    err := isRegionValidForOnline(command, "br-iaas-odin1", util.NullString)
-    assert.Nil(t, err)
-    err = isRegionValidForOnline(command, "test", util.NullString)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
-        util.NewlineSeparator+"br-iaas-odin1")))
-    command.service = "HWCloudCliTest123"
-    err = isRegionValidForOnline(command, "br-iaas-odin1", config.RegionWithCli)
-    assert.NotNil(t, err)
-}
-
-func TestAssignHostIfRegionValid(t *testing.T) {
+func TestCheckRegionAndAssignHost(t *testing.T) {
     command := &Command{}
     endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
         {Region: defaultRegionValue, Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
@@ -317,8 +318,8 @@ func TestGetHostByRegion(t *testing.T) {
     host := getHostByRegion(defaultRegionValue, endpointList)
     assert.Equal(t, defaultIamHost, host)
     endpointList.GroupList = []meta.EndpointDefinition{
-    {Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
-    {Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
+        {Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
+        {Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
     host = getHostByRegion(defaultRegionValue, endpointList)
     assert.Equal(t, defaultIamHost, host)
     host = getHostByRegion("cn-test-1", endpointList)

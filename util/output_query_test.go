@@ -70,9 +70,6 @@ func TestGetBasicValueMaxLength(t *testing.T) {
     outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: ""}
     lenMap, fields, err = getBasicValueMaxLength(outputInfo, data)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.Len(t, lenMap, 3)
     assert.Equal(t, []string{TableNum, "name"}, fields)
 }
@@ -179,9 +176,6 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
     outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
     maxLengthMap, fields, err = getMapElementValueMaxLength(mapData, outputInfo)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.Equal(t, 21, maxLengthMap["enterprise_project_id"])
     assert.Len(t, maxLengthMap, 7)
     assert.Equal(t, []string{TableNum, "description", "enterprise_project_id", "id", "name", "status"}, fields)
@@ -341,4 +335,24 @@ func TestFormatOutput(t *testing.T) {
     outputInfo.Query = "vpcs[1].routes"
     FormatOutput(outputInfo, data, write)
     assert.Contains(t, write.String(), NullString)
+}
+
+func TestGetNonKeyDataWides(t *testing.T) {
+    wideMap, fields := getNonKeyDataWides(testData)
+    assert.Len(t, fields, 1)
+    assert.Equal(t, 110, wideMap["lineLen"])
+
+    testParam := []interface{}{
+        []interface{}{
+            "routes",
+            "success",
+        },
+        []interface{}{
+            "resource",
+            123,
+        },
+    }
+    wideMap, fields = getNonKeyDataWides(testParam)
+    assert.Len(t, fields, 2)
+    assert.Equal(t, 15, wideMap["lineLen"])
 }

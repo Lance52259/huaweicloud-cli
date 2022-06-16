@@ -9,6 +9,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "math"
     "net/http"
     "strings"
@@ -275,34 +276,52 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 }
 
 func TestParseServices(t *testing.T) {
-    resultMap := make(map[string]interface{})
-    serviceList := make([]interface{}, 2)
-    resultMap["products"] = serviceList
-    cliTestMap := make(map[string]interface{})
-    cliTestMap[tagName] = "xxx"
-    cliTestMap["productshort"] = "HWCloudCliTest"
-    cliTestMap["is_global"] = false
-    cliTestMap["has_data"] = true
-    serviceList[0] = cliTestMap
-    cliTestMap = make(map[string]interface{})
-    cliTestMap[tagName] = "yyy"
-    cliTestMap["productshort"] = "IMS"
-    cliTestMap["is_global"] = true
-    cliTestMap["has_data"] = true
-    serviceList[1] = cliTestMap
+    result := parseServices(map[string]interface{}{"products": "test"})
+    assert.Nil(t, result)
 
-    expect := []meta.ServiceDefinition{
-        {Service: prompt.Suggest{Text: "HWCloudCliTest", Description: "xxx"}, Category: "", IsGlobal: false},
-        {Service: prompt.Suggest{Text: "IMS", Description: "yyy"}, Category: "", IsGlobal: true},
+    resultMap := map[string]interface{}{
+        "products": []interface{}{
+            map[string]interface{}{
+                tagName:        "test01",
+                "productshort": "service01",
+                "is_global":    false,
+                "has_data":     true,
+            },
+            map[string]interface{}{
+                tagName:        "test02",
+                "productshort": "service02",
+                "is_global":    true,
+                "has_data":     true,
+            },
+        },
     }
-    result := parseServices(resultMap)
+    expect := []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "service01", Description: "test01",}, Category: "", IsGlobal: false},
+        {Service: prompt.Suggest{Text: "service02", Description: "test02",}, Category: "", IsGlobal: true},
+    }
+    result = parseServices(resultMap)
     assert.ElementsMatch(t, expect, result)
 
-    expect = []meta.ServiceDefinition{
-        {Service: prompt.Suggest{Text: "IMS", Description: "yyy"}, Category: "test", IsGlobal: true},
-        {Service: prompt.Suggest{Text: "HWCloudCliTest", Description: "xxx"}, Category: "test", IsGlobal: false},
+    resultMap = map[string]interface{}{
+        "products": []interface{}{
+            map[string]interface{}{
+                tagName: "test03",
+            },
+            map[string]interface{}{
+                tagName:        "test04",
+                "productshort": "service03",
+                "has_data":     false,
+            },
+            map[string]interface{}{
+                "productshort": "service04",
+                "has_data":     true,
+            },
+        },
+        "name": "test",
     }
-    resultMap["name"] = "test"
+    expect = []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "service04", Description: "service04",}, Category: "test", IsGlobal: false},
+    }
     result = parseServices(resultMap)
     assert.ElementsMatch(t, expect, result)
 }
@@ -523,6 +542,15 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 
 func TestParseAPIEOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+    _, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
+    assert.Contains(t, err.Error(), "获取API列表失败")
+
+    _, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+
+    _, err = parseAPIEOperations([]byte("{\"count\":12,\"api_basic_infos\":12}"), operationList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+
     response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
         getServiceName("HWCloudCliTest") + "&offset=0&limit=100")
     assert.Nil(t, err)
@@ -545,6 +573,12 @@ func TestParseAPIEOperations(t *testing.T) {
 
 func TestParseOriginOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+    err := parseOriginOperations([]byte("\"id\":12"), operationList)
+    assert.Contains(t, err.Error(), "获取API列表失败")
+
+    err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+
     operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
     responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
     assert.Nil(t, err)
@@ -561,33 +595,32 @@ func TestParseOriginOperations(t *testing.T) {
 
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-    services, err := getAllServices()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+    apiArr := []interface{}{
+        "test",
+        map[string]interface{}{
+            "summary": "test",
+        },
+        map[string]interface{}{
+            "name": "test01",
+        },
+        map[string]interface{}{
+            "name":    "test02",
+            "summary": "summary02",
+        },
+        map[string]interface{}{
+            "name":         "test03",
+            "summary":      "summary03",
+            "info_version": "v1",
+        },
+        map[string]interface{}{
+            "name":         "test03",
+            "summary":      "summary03",
+            "info_version": "v2",
+        },
     }
-    response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
-        getServiceName(services[0].Service.Text) + "&offset=0&limit=100")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    var dataMap = make(map[string]interface{})
-    bodyByte, err := parseResponseBody(response, meta.OperationCacheType)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    apiArr, ok := dataMap["api_basic_infos"].([]interface{})
-    assert.True(t, ok)
     parseOperations(apiArr, operationList)
-    assert.NotEmpty(t, operationList.ApiList)
+    assert.Equal(t, 3, len(operationList.ApiList))
+    assert.ElementsMatch(t, []string{"v1", "v2"}, operationList.ApiList["test03"].Versions)
 }
 
 func TestAddApiVersion(t *testing.T) {
@@ -861,14 +894,34 @@ func TestSetItemBody(t *testing.T) {
 }
 
 func TestSetArrayParamValue(t *testing.T) {
-    tmpValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
-    value := map[string]interface{}{util.NullString: tmpValue}
-    targetValue, err := setArrayParamValue(tmpValue, value, util.NullString)
+    targetValue, err := setArrayParamValue("test", "test", util.NullString)
     assert.Nil(t, err)
-    assert.Len(t, targetValue.(map[string]interface{}), 3)
+    assert.Equal(t, "test", targetValue)
+
+    tmpValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
+    targetValue, err = setArrayParamValue(tmpValue, map[string]interface{}{}, util.NullString)
+    assert.Nil(t, err)
+    assert.Equal(t, tmpValue, targetValue)
+
+    _, err = setArrayParamValue(tmpValue, []interface{}{}, util.NullString)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+
+    _, err = setArrayParamValue([]interface{}{}, map[string]interface{}{}, util.NullString)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+
+    targetValue1, err := setArrayParamValue([]interface{}{}, []interface{}{}, util.NullString)
+    assert.Nil(t, err)
+    assert.Len(t, targetValue1, 0)
+
+    _, err = setArrayParamValue([]interface{}{"test"}, []interface{}{}, util.NullString)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+
     tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
+    _, err = setArrayParamValue(tmpValue1, []interface{}{"test"}, util.NullString)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+
     value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
-    targetValue1, err := setArrayParamValue(tmpValue1, value1, util.NullString)
+    targetValue1, err = setArrayParamValue(tmpValue1, value1, util.NullString)
     assert.Nil(t, err)
     assert.Len(t, targetValue1.([]interface{})[0].(map[string]interface{}), 3)
 }
@@ -1098,30 +1151,11 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
-    url := fmt.Sprintf("%v?product_short=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
-    request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+    err := getTestDataForReplaceReference("HWCloudCliTestTriple", "StartInstance")
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendRequest(request, -1)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    var dataMap = make(map[string]interface{})
-    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    ResultMap = dataMap
     paramMap := map[string]interface{}{
         tagItems: map[string]interface{}{
             tagRef:  "#/components/parameters/auth-token",
@@ -1133,15 +1167,46 @@ func TestReplaceReference(t *testing.T) {
     assert.Len(t, paramMap[tagItems].(map[string]interface{}), 3)
     assert.NotNil(t, paramMap[tagItems].(map[string]interface{})["auth-token"])
     assert.Len(t, paramMap[tagItems].(map[string]interface{})["auth-token"].(map[string]interface{}), 5)
-    paramMap = map[string]interface{}{
-        tagSchema: map[string]interface{}{
-            tagRef: "#/components/schemas/instance_action",
-        },
-    }
+
+    paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/instance_action"}}
     replaceReference(paramMap)
     assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
     assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
     assert.Len(t, paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{}), 3)
+
+    err = getTestDataForReplaceReference("HWCloudCliTestTriple", "CreateEnvironment")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/release_policy_view"}}
+    replaceReference(paramMap)
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{})["release_policy_view"].(map[string]interface{}), 3)
+
+    err = getTestDataForReplaceReference("HWCloudCliTestTriple", "UpdateComponent")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/component_modify"}}
+    replaceReference(paramMap)
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{})["component_modify"].(map[string]interface{}), 2)
+}
+
+func getTestDataForReplaceReference(service, operation string) error {
+    bodyByte, err := getApiDetailFromAPIE(&Command{}, config.ApiUrl, fmt.Sprintf("product_short=%s&name=%s", service, operation))
+    if err != nil {
+        return err
+    }
+    var dataMap = make(map[string]interface{})
+    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+    if err != nil {
+        return err
+    }
+    ResultMap = dataMap
+    return nil
 }
 
 func TestSetParamInfo(t *testing.T) {
@@ -1223,9 +1288,18 @@ func TestSetParamFormat(t *testing.T) {
 }
 
 func TestParseAPIEEndpoints(t *testing.T) {
+    endpointList := &meta.EndpointList{}
+    _, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
+    assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
+
+    _, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+
+    _, err = parseAPIEEndpoints([]byte("{\"count\":120}"), endpointList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+
     groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
         {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
-    endpointList := &meta.EndpointList{}
     groupLen, err := parseAPIEEndpoints([]byte(groupInfoStr), endpointList)
     assert.Nil(t, err)
     if err != nil {
@@ -1237,6 +1311,12 @@ func TestParseAPIEEndpoints(t *testing.T) {
 }
 
 func TestParseServicesDate(t *testing.T) {
+    _, err := parseServicesDate([]byte("\"id\":\"123\""))
+    assert.Contains(t, err.Error(), "获取服务列表失败")
+
+    _, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)).Error())
+
     responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
 {"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},
 {"name":"test product","productshort":"TP","has_data":false,"api_count":0,"is_global":true},
@@ -1265,10 +1345,16 @@ func TestParseOriginVersions(t *testing.T) {
 }
 
 func TestParseOriginEndpoints(t *testing.T) {
+    endpointList := &meta.EndpointList{}
+    err := parseOriginEndpoints([]byte("\"id\":\"123\""), endpointList)
+    assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
+
+    _, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+
     groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
         {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
-    endpointList := &meta.EndpointList{}
-    err := parseOriginEndpoints([]byte(groupInfoStr), endpointList)
+    err = parseOriginEndpoints([]byte(groupInfoStr), endpointList)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -1278,55 +1364,144 @@ func TestParseOriginEndpoints(t *testing.T) {
 }
 
 func TestParseEndpoints(t *testing.T) {
-    endpointByte := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
-        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
-    endpointMap := make(map[string]interface{})
-    if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-        return
+    endpointGroupSlice := []interface{}{
+        map[string]interface{}{
+            "region_id":  "cn-xxxxx-1",
+            "group_id":   "test",
+            "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
+        },
+        map[string]interface{}{
+            "region_id":  "cn-xxxxx-2",
+            "group_id":   12,
+            "domain_url": "cli.cn-xxxxx-2.xxxxx.xxx",
+        },
     }
-    count, isExist := endpointMap["count"].(float64)
-    if !isExist || count == 0 {
-        return
-    }
-    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
-    if !ok {
-        return
-    }
-    endpointList := &meta.EndpointList{Service: iamServer, GroupList: make([]meta.EndpointDefinition, 0)}
+    endpointList := &meta.EndpointList{}
     parseEndpoints(endpointGroupSlice, endpointList)
     assert.Len(t, endpointList.GroupList, 2)
-    assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+    assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
+    assert.Equal(t, util.NullString, endpointList.GroupList[1].GroupId)
+
+    endpointGroupSlice = []interface{}{
+        map[string]interface{}{
+            "group_id":   "test",
+            "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
+        },
+        map[string]interface{}{
+            "region_id": "cn-xxxxx-2",
+            "group_id":  "test",
+        },
+    }
+    endpointList = &meta.EndpointList{}
+    parseEndpoints(endpointGroupSlice, endpointList)
+    assert.Len(t, endpointList.GroupList, 0)
 }
 
 func TestParseAPIEVersions(t *testing.T) {
     versions := &meta.VersionDefinition{}
-    data := `{
-    "count": 0,
-    "versions": [],
-    "is_multiple_version": false
-}`
+    _, err := parseAPIEVersions([]byte("test"), versions)
+    assert.Contains(t, err.Error(), "[CLI_ERROR]获取服务version列表")
+
+    data := `{"testKey":"testValue"}`
+    _, err = parseAPIEVersions([]byte(data), versions)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field.")).Error())
+
+    data = `{"count":false}`
+    _, err = parseAPIEVersions([]byte(data), versions)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type.")).Error())
+
+    data = `{"count":2}`
+    _, err = parseAPIEVersions([]byte(data), versions)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field.")).Error())
+
+    data = `{"count":2, "is_multiple_version":123}`
+    _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type.")).Error())
+
+    data = `{"count":2, "is_multiple_version":false}`
+    _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field.")).Error())
+
+    data = `{"count":2, "is_multiple_version":false,"versions":123}`
+    _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array.")).Error())
+
+    versions = &meta.VersionDefinition{}
+    data = `{"count": 0,"versions": [],"is_multiple_version": false}`
     count, err := parseAPIEVersions([]byte(data), versions)
     assert.Nil(t, err)
     assert.Equal(t, uint16(0), count)
     assert.False(t, versions.IsMultipleVersion)
 
-    data = `{
-    "count": 2,
-    "versions": [
-        {
-            "name": "v2",
-            "description": "共享型"
-        },
-        {
-            "name": "v3",
-            "description": "独享型"
-        }
-    ],
-    "is_multiple_version": true
-}`
+    data = `{"count": 2,"versions": [ { "name": "v2","description": "共享型"},{"name": "v3","description": "独享型"}],"is_multiple_version": true}`
     count, err = parseAPIEVersions([]byte(data), versions)
     assert.Nil(t, err)
     assert.Equal(t, uint16(2), versions.Count)
     assert.True(t, versions.IsMultipleVersion)
     assert.Len(t, versions.Versions, 2)
+}
+
+func TestParseResponseBody(t *testing.T) {
+    _, err := parseResponseBody(nil, meta.ServiceCacheType)
+    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], "response is null")).Error())
+
+    _, err = parseResponseBody(&http.Response{Body: ioutil.NopCloser(bytes.NewBufferString(util.NullString))}, meta.ServiceCacheType)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))).Error())
+
+    body := "{\"error\": {\"error_code\": \"HWCloudCliTest.0005\",\"error_msg\": \"Requested resources not found.\"}}"
+    resp := &http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(body))}
+    _, err = parseResponseBody(resp, meta.ServiceCacheType)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], strings.TrimSuffix(body, util.NewlineSeparator))).Error())
+
+    bodyByte, err := parseResponseBody(&http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}, meta.ServiceCacheType)
+    assert.Nil(t, err)
+    assert.Equal(t, "test", string(bodyByte))
+}
+
+func TestSetParamNumRange(t *testing.T) {
+    var paramTmp meta.InnerParam
+    param := map[string]interface{}{minimum: float64(300)}
+    setParamNumRange(param, &paramTmp)
+    assert.Equal(t, float64(300), paramTmp.Minimum)
+    assert.Equal(t, float64(math.MaxInt64), paramTmp.Maximum)
+
+    paramTmp = meta.InnerParam{}
+    param = map[string]interface{}{maximum: float64(300)}
+    setParamNumRange(param, &paramTmp)
+    assert.Equal(t, float64(300), paramTmp.Maximum)
+    assert.Equal(t, float64(math.MinInt64), paramTmp.Minimum)
+
+    paramTmp = meta.InnerParam{}
+    param = map[string]interface{}{maximum: float64(300), minimum: float64(0)}
+    setParamNumRange(param, &paramTmp)
+    assert.Equal(t, float64(300), paramTmp.Maximum)
+    assert.Equal(t, float64(0), paramTmp.Minimum)
+
+    paramTmp = meta.InnerParam{}
+    param = map[string]interface{}{maximum: 300, minimum: 0}
+    setParamNumRange(param, &paramTmp)
+    assert.Equal(t, float64(math.MaxInt64), paramTmp.Maximum)
+    assert.Equal(t, float64(math.MinInt64), paramTmp.Minimum)
+}
+
+func TestSetParamArrayType(t *testing.T) {
+    inParam := meta.InnerParam{ParamType: string(arrayType)}
+    setParamArrayType(&inParam, string(integerType))
+    assert.Equal(t, string(arrayType), inParam.ParamType)
+
+    inParam.ParamType = string(arrayTempType)
+    setParamArrayType(&inParam, string(arrayType))
+    assert.Equal(t, fmt.Sprintf(string(arrayTempType), arrayTempType), inParam.ParamType)
+
+    inParam.ParamType = string(arrayTempType)
+    setParamArrayType(&inParam, string(stringType))
+    assert.Equal(t, fmt.Sprintf(string(arrayTempType), string(stringType)), inParam.ParamType)
+
+    inParam.ParamType = string(arrayTempType)
+    setParamArrayType(&inParam, util.ParamTypeNonFlag+string(integerType))
+    assert.Equal(t, fmt.Sprintf(string(arrayTempType), util.ParamTypeNonFlag+string(integerType)), inParam.ParamType)
+
+    inParam.ParamType = string(stringType)
+    setParamArrayType(&inParam, string(fileParamType))
+    assert.Equal(t, string(arrayType), inParam.ParamType)
 }

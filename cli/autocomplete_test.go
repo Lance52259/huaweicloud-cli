@@ -540,8 +540,12 @@ func TestCompleteRegionValue(t *testing.T) {
 
 func TestCompleteSysParamValues(t *testing.T) {
     command := &Command{service: configureOperate, operation: config.SetOperation}
-    complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "--lang"}
+    complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "test"}
     suggests := complete.completeSysParamValues(command)
+    assert.Len(t, suggests, 0)
+
+    complete.CurrentArgs = "--lang"
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 0)
 
     complete.CurrentArgs = "--="
