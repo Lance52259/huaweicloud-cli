@@ -141,26 +141,38 @@ func queryParamsInJsonInput(ctx *Context, t *testing.T) error {
 }
 
 func TestBuildHost(t *testing.T) {
-    ctx := initializeNewCLIContext()
-    ctx.command = &Command{service: "HWCloudCliTest"}
+    ctx := &Context{command: &Command{service: "HWCloudCliTest"}, debugRequest: meta.CLIRequest{Host: "cloud"}}
     ctx.headerParams = meta.UserParams{
         "test1": &meta.UserParamValue{Value: "test11", HasParsed: true},
         "test2": &meta.UserParamValue{Value: "test22", HasParsed: true},
         "Host":  &meta.UserParamValue{Value: "test22.huawei.com", HasParsed: true},
     }
-    cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{},
-        Host: "query",
-    }
+    cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}, Host: "query"}
     ctx.buildHost(cliRequest)
     assert.Equal(t, "query", cliRequest.Host)
+    assert.Equal(t, "cloud", ctx.debugRequest.Host)
 
     ctx.command.service = obsServer
     ctx.buildHost(cliRequest)
     assert.Equal(t, "test22.query", cliRequest.Host)
+    assert.Equal(t, "test22.cloud", ctx.debugRequest.Host)
+
+    cliRequest.Host = "query"
+    ctx.debugRequest.Host = "cloud"
+    ctx.headerParams[util.HeaderHost].IsEncrypt = true
+    ctx.buildHost(cliRequest)
+    assert.Equal(t, "test22.query", cliRequest.Host)
+    assert.Equal(t, "****.cloud", ctx.debugRequest.Host)
 
     ctx.headerParams = meta.UserParams{"Host": &meta.UserParamValue{Value: "test22.myself.com", HasParsed: true}}
     ctx.buildHost(cliRequest)
     assert.Equal(t, "test22", cliRequest.Host)
+    assert.Equal(t, "test22", ctx.debugRequest.Host)
+
+    ctx.headerParams[util.HeaderHost].IsEncrypt = true
+    ctx.buildHost(cliRequest)
+    assert.Equal(t, "test22", cliRequest.Host)
+    assert.Equal(t, util.AnonymousString, ctx.debugRequest.Host)
 }
 
 func TestBuildPath(t *testing.T) {

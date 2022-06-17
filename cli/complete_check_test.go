@@ -25,6 +25,12 @@ var (
 func TestGetHiddenParams(t *testing.T) {
     complete := Complete{Parameter: []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--test.test1=uu"}}
     context := initializeNewCLIContext()
+    itemParamMap := make(map[string]string, len(complete.Parameter))
+    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
+    context.inputParams = meta.UserParams{config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true}}
+    _, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "id.1")).Error())
+
     context.inputParams = meta.UserParams{
         config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true},
         "id.1":        &meta.UserParamValue{Value: "cc", HasParsed: true},
@@ -33,9 +39,7 @@ func TestGetHiddenParams(t *testing.T) {
     }
     context.command = &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
     parseCompleteParameter(complete.Parameter, context)
-    itemParamMap := make(map[string]string, len(complete.Parameter))
-    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-    _, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+    _, _, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
     assert.NotNil(t, err)
 
     complete.Parameter = []string{"--region=cc", "--id.{*}=ss", paramHelp, util.ParamDryRun}
@@ -182,35 +186,43 @@ func TestGetApiParamPrompts(t *testing.T) {
     prompts := complete.getApiParamPrompts(context, []prompt.Suggest{})
     assert.Len(t, prompts, 8)
 
+    compCommand.definition.Params = append(compCommand.definition.Params, meta.InnerParam{ParamName: config.SystemProjectId, ParamType: string(stringType)})
+    prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
+    assert.Len(t, prompts, 9)
+
+    compCommand.definition.Params = append(compCommand.definition.Params, meta.InnerParam{ParamName: "test", ParamType: util.ParamTypeNonFlag + string(stringType)})
+    prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
+    assert.Len(t, prompts, 10)
+
     complete.Parameter = []string{"--cli-region=aa"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 7)
+    assert.Len(t, prompts, 9)
 
     complete.Parameter = []string{"--region=aa"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 7)
+    assert.Len(t, prompts, 9)
 
     complete.Parameter = []string{"--region=aa", "--id.1=cc"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 7)
+    assert.Len(t, prompts, 9)
 
     complete.Parameter = []string{"--region=aa", "--id.1.1=cc"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 8)
+    assert.Len(t, prompts, 10)
 
     complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 6)
+    assert.Len(t, prompts, 8)
 
     complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test.{*}.1=yy"}
     parseCompleteParameter(complete.Parameter, context)
     prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
-    assert.Len(t, prompts, 6)
+    assert.Len(t, prompts, 8)
 
     complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test.{*}.bb=yy"}
     parseCompleteParameter(complete.Parameter, context)
@@ -245,9 +257,15 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
     assert.Equal(t, util.ParamDryRun, matchedParam)
     assert.False(t, isItemParam)
 
-    matchedParam, isItemParam, err = checkInputParamAllow(compContext, config.Region, paramValue)
-    assert.NotNil(t, err)
-    assert.Equal(t, config.Region, matchedParam)
+    _, _, err = checkInputParamAllow(compContext, config.Region, paramValue)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region)).Error())
+
+    _, _, err = checkInputParamAllow(compContext, userProjectId, paramValue)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, userProjectId)).Error())
+
+    matchedParam, isItemParam, err = checkInputParamAllow(compContext, userProjectId, &meta.UserParamValue{Value: "test", HasParsed: true})
+    assert.Nil(t, err)
+    assert.Equal(t, userProjectId, matchedParam)
     assert.False(t, isItemParam)
 
     compContext.inputParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-xxxx-3", IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -258,6 +276,13 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
     }
     assert.Equal(t, config.Region, matchedParam)
     assert.False(t, isItemParam)
+
+    _, _, err = checkInputParamAllow(compContext, config.RegionWithCli, paramValue)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli)).Error())
+
+    compContext.inputParams[config.AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true, IsEncrypt: false, HasParsed: false}
+    _, _, err = checkInputParamAllow(compContext, config.AccessKey, &meta.UserParamValue{Value: util.NullString, HasParsed: false, IsCustom: true})
+    assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 }
 
 func TestCheckInputParamAllowForApiParam(t *testing.T) {
@@ -354,6 +379,7 @@ func TestReplaceSpecialCharacters(t *testing.T) {
     characters = replaceSpecialCharacters("•测试特殊符号替换1,•测试特殊符号替换2")
     assert.Equal(t, "测试特殊符号替换1,测试特殊符号替换2", characters)
 }
+
 func TestCheckSysParamLegal(t *testing.T) {
     complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang",
         userParams: meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}}
@@ -375,7 +401,7 @@ func TestCheckSysParamLegal(t *testing.T) {
     complete.userParams = meta.UserParams{yes: &meta.UserParamValue{Value: util.NullString, IsCustom: false},
         util.ParamDebug: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
     complete.CurrentArgs = "--c"
-    legal = complete.checkSysParamLegal([]string{clear})
+    legal = complete.checkSysParamLegal([]string{config.OutputRows, clear})
     assert.True(t, legal)
 
     complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--cli-region=xx"}

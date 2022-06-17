@@ -78,25 +78,52 @@ func TestCheckDownloadPath(t *testing.T) {
 }
 
 func TestParseSamples(t *testing.T) {
-    _, err := parseSamples([]interface{}{}, "6b6a07a349ef415cb0d3c63fc2694c4c")
-    assert.NotNil(t, err)
+    templateId := "12345678901234567890123456789012"
+    _, err := parseSamples([]interface{}{}, templateId)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)).Error())
 
-    samples := []interface{}{
+    samples := []interface{}{"test"}
+    _, err = parseSamples(samples, templateId)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+
+    samples[0] = map[string]interface{}{
+        "id": templateId,
+    }
+    _, err = parseSamples(samples, templateId)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)).Error())
+
+    samples[0] = map[string]interface{}{
+        "codesamples_id": "12345678901234567890123456789234",
+    }
+    _, err = parseSamples(samples, templateId)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)).Error())
+
+    samples[0] = map[string]interface{}{
+        "codesamples_id": templateId,
+    }
+    _, err = parseSamples(samples, templateId)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+
+    samples[0] = map[string]interface{}{
+        "codesamples_id":    templateId,
+        "codesamples_title": 123,
+    }
+    _, err = parseSamples(samples, templateId)
+    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+
+    samples = []interface{}{
         map[string]interface{}{
-            "codesamples_id":    "6b6a07a349ef415cb0d3c63fc2694c4c",
+            "codesamples_id":    templateId,
             "codesamples_title": "template1",
         },
         map[string]interface{}{
-            "codesamples_id":    "ac498ff8db8a4a129e7f86f740c42027",
+            "codesamples_id":    "12345678901234567890123456781235",
             "codesamples_title": "template2",
         },
     }
-    result, err := parseSamples(samples, "6b6a07a349ef415cb0d3c63fc2694c4c")
+    result, err := parseSamples(samples, templateId)
     assert.Nil(t, err)
     assert.Equal(t, "template1", result)
-
-    _, err = parseSamples(samples, "12345678901234567890123456789012")
-    assert.NotNil(t, err)
 }
 
 func TestTemplateList(t *testing.T) {
@@ -111,4 +138,44 @@ func TestDoTemplate(t *testing.T) {
     context.command.operation = config.ListOperation
     context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
     doTemplate(context)
+}
+
+func TestAssembleTemplateAttributet(t *testing.T) {
+    templates := []interface{}{"test"}
+    _, err := assembleTemplateAttribute(templates)
+    assert.NotNil(t, err)
+
+    templates = []interface{}{map[string]interface{}{
+        "id": "12345678901234567890123456789012",
+    }}
+    _, err = assembleTemplateAttribute(templates)
+    assert.NotNil(t, err)
+
+    templates = []interface{}{map[string]interface{}{
+        "codesamples_id": "12345678901234567890123456789012",
+    }}
+    _, err = assembleTemplateAttribute(templates)
+    assert.NotNil(t, err)
+
+    templates = []interface{}{
+        map[string]interface{}{
+            "codesamples_id":          "12345678901234567890123456789012",
+            "codesamples_title":       "使用CLI便捷管理弹性负载均衡ELB",
+            "codesamples_description": "test",
+        },
+    }
+    res, err := assembleTemplateAttribute(templates)
+    assert.Nil(t, err)
+    expect := `{
+	"count": 1,
+	"templates": [
+		{
+			"description": "test",
+			"detail_url": "12345678901234567890123456789012",
+			"id": "12345678901234567890123456789012",
+			"title": "使用CLI便捷管理弹性负载均衡ELB"
+		}
+	]
+}`
+    assert.Equal(t, expect, res)
 }

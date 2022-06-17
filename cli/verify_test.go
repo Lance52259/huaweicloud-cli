@@ -101,6 +101,9 @@ func TestGetParamDetail(t *testing.T) {
     paramKey, paramValue = getParamDetail("--key= value")
     assert.Equal(t, "key", paramKey)
     assert.Equal(t, " value", paramValue)
+    paramKey, paramValue = getParamDetail("--key")
+    assert.Equal(t, "key", paramKey)
+    assert.Equal(t, util.NullString, paramValue)
 }
 
 func TestGetItemValueByName(t *testing.T) {
@@ -117,39 +120,53 @@ func TestCheckAndSetOutputParams(t *testing.T) {
     cliContext.options = meta.UserParams{}
     err := checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
 
-    cliContext.options[config.RegionWithCli] = &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "Name,CreationDate", HasParsed: true}
-    cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+    cliContext.options[config.Region] = &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", cliContext.command.Output.FilterExpression)
-    assert.Len(t, cliContext.command.Output.Fields, 3)
-
-    cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.NotNil(t, err)
 
     cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
     cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli))
 
-    delete(cliContext.options, config.RegionWithCli)
-    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "Name,CreationDate", HasParsed: true}
-    cliContext.options[config.OutputNum] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.NotNil(t, err)
-
-    cliContext.options = meta.UserParams{config.OutputNum: &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}}
+    cliContext.options[config.OutputColsWithCli].Value = "Name,CreationDate"
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
+
+    cliContext.options[config.OutputNum] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
+
+    cliContext.options[config.OutputNum].Value = util.TrueStr
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.Nil(t, err)
+    assert.Equal(t, util.TableFormat, cliContext.command.Output.OutputFormat)
+    assert.Equal(t, cliContext.options[config.OutputRowsWithCli].Value, cliContext.command.Output.FilterExpression)
+    assert.Equal(t, []string{"No.", "Name", "CreationDate",}, cliContext.command.Output.Fields)
+
+    cliContext.options[config.JsonFilter] = &meta.UserParamValue{Value: "vpcs[0].id", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.EqualError(t, err, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+
+    delete(cliContext.options, config.OutputColsWithCli)
+    delete(cliContext.options, config.OutputRowsWithCli)
+    delete(cliContext.options, config.OutputNum)
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.Nil(t, err)
+    assert.Equal(t, util.RawFormat, cliContext.command.Output.OutputFormat)
+    assert.Equal(t, cliContext.options[config.JsonFilter].Value, cliContext.command.Output.FilterExpression)
+
+    cliContext.options[config.QueryWithCli] = &meta.UserParamValue{Value: "vpcs[]", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.Nil(t, err)
+    assert.Equal(t, util.JsonFormat, cliContext.command.Output.QueryOutput.Format)
+    assert.Equal(t, cliContext.options[config.QueryWithCli].Value, cliContext.command.Output.QueryOutput.Query)
+
+    cliContext.options[config.OutputWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "vpcs[0].name", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, config.BracketSliceToString(config.OutputFormatList)))
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -173,6 +190,15 @@ func TestIsMetaCmdValid(t *testing.T) {
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
+    err := getParamMapAndCheck(&Context{command: &Command{service: "test"}})
+    assert.Nil(t, err)
+
+    err = getParamMapAndCheck(&Context{command: &Command{service: configureOperate, operation: config.TestOperation}})
+    assert.Nil(t, err)
+
+    err = getParamMapAndCheck(&Context{command: &Command{service: configureOperate, operation: "test01"}})
+    assert.Nil(t, err)
+
     cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -247,11 +273,41 @@ func TestGetRequiredParams(t *testing.T) {
     if err != nil {
         return
     }
-
+    defer util.RemovePath(meta.GetTemplateMetaPath())
     assert.False(t, command.hasProjectIdParam)
     params := getRequiredParams(command)
-    assert.Len(t, params, 0)
+    assert.Empty(t, params)
     assert.False(t, command.hasProjectIdParam)
+    assert.False(t, command.hasDomainIdParam)
+
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "CreateHook", "--namespace=test01", "--cli-region=br-iaas-odin1", "--project=test02", "--project_id=test03"}
+    command, _, err = getAndConstructCommandForTest(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, command.hasProjectIdParam)
+    params = getRequiredParams(command)
+    assert.Len(t, params, 3)
+    assert.True(t, command.hasProjectIdParam)
+    assert.False(t, command.hasDomainIdParam)
+
+    command.definition.Params = append(command.definition.Params, meta.InnerParam{Position: string(path), Required: true, ParamName: userDomainId})
+    temp := config.IsGlobalService
+    config.IsGlobalService = true
+    params = getRequiredParams(command)
+    assert.Len(t, params, 4)
+    assert.True(t, command.hasProjectIdParam)
+    assert.True(t, command.hasDomainIdParam)
+    config.IsGlobalService = temp
+
+    command.definition.Params = nil
+    params = getRequiredParams(command)
+    assert.Empty(t, params)
+
+    command.definition = nil
+    params = getRequiredParams(command)
+    assert.Empty(t, params)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
@@ -313,6 +369,10 @@ func TestIsJsonInput(t *testing.T) {
     }
     assert.True(t, result)
 
+    command = &Command{service: "Meeting", operation: "AddToPersonalSpace", isAutoComplete: false}
+    _, err = isJsonInput(command, userParams)
+    assert.EqualError(t, err, "[USE_ERROR]EOF")
+
     userParams = meta.UserParams{"jsonInPut": &meta.UserParamValue{Value: "test.json", HasParsed: true}}
     result, err = isJsonInput(command, userParams)
     assert.Nil(t, err)
@@ -337,9 +397,6 @@ func TestIsJsonInput(t *testing.T) {
     userParams = meta.UserParams{"key": &meta.UserParamValue{Value: "value", HasParsed: true}}
     result, err = isJsonInput(command, userParams)
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.False(t, result)
 }
 
@@ -359,35 +416,36 @@ func TestCheckRequiredParam(t *testing.T) {
         return
     }
     err = checkRequiredParam(command, userParams)
-    assert.NotNil(t, err)
-    if err != nil {
-        assert.Contains(t, err.Error(), "缺少必填参数:\nauth.identity.methods.[N]\nauth.identity.password.user.domain.name\nauth.identity.password.user.name\nauth.identity.password.user.password")
-    }
+    assert.Contains(t, err.Error(), "缺少必填参数:\nauth.identity.methods.[N]\nauth.identity.password.user.domain.name\nauth.identity.password.user.name\nauth.identity.password.user.password")
 
-    command, userParams, err = buildInputParamMapAndCommand([]string{util.CliShortName, "IAM", getAccountTokenApi,
-        "--auth.identity.methods.1=password", "--auth.identity.password.user.domain.name=xxx",
-        "--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx"})
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    userParams["auth.identity.methods.1"] = &meta.UserParamValue{Value: "password", HasParsed: true}
+    userParams["auth.identity.password.user.domain.name"] = &meta.UserParamValue{Value: "test01", HasParsed: true}
+    userParams["auth.identity.password.user.name"] = &meta.UserParamValue{Value: "test02", HasParsed: true}
+    userParams["auth.identity.password.user.password"] = &meta.UserParamValue{Value: "test03", HasParsed: true}
+    userParams["region"] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+    assert.Nil(t, checkRequiredParam(command, userParams))
 
-    region, regionIndex, err = getRegionForYaml(command, userParams)
-    if err != nil {
-        return
-    }
-    err = constructCommand(command, region, regionIndex)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-
+    delete(userParams, "auth.identity.password.user.name")
     err = checkRequiredParam(command, userParams)
-    assert.Nil(t, err)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "auth.identity.password.user.name")).Error())
+
+    userParams = meta.UserParams{}
+    command.definition.Params = append(command.definition.Params, []meta.InnerParam{{Required: true, Position: string(body), ParamName: "test01"},
+        {Required: true, Position: string(body), ParamName: "test02"}, {Required: true, Position: string(body), ParamName: "test03"},
+        {Required: true, Position: string(body), ParamName: "test04"}, {Required: true, Position: string(body), ParamName: "test05"},
+        {Required: true, Position: string(body), ParamName: "test06"}, {Required: true, Position: string(header), ParamName: contentTypeKey}}...)
+    err = checkRequiredParam(command, userParams)
+    assert.Contains(t, err.Error(), config.Ellipsis)
+
+    userParams[config.JsonInput] = &meta.UserParamValue{Value: "test.json"}
+    assert.Nil(t, checkRequiredParam(command, userParams))
+
+    userParams[config.JsonInput].Value = util.NullString
+    err = checkRequiredParam(command, userParams)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)).Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
-
     srcParam := "server.nics.2.subnet_id"
     dstParam := replaceDigits(srcParam)
     assert.Equal(t, "server.nics.[N].subnet_id", dstParam)
@@ -441,6 +499,10 @@ func TestCheckNotBodyParam(t *testing.T) {
     err = checkNotBodyParam("1.1", innerParam)
     assert.NotNil(t, err)
     err = checkNotBodyParam("1", innerParam)
+    assert.Nil(t, err)
+
+    innerParam.ParamType = util.ParamTypeNonFlag + string(numberType)
+    err = checkNotBodyParam("abc", innerParam)
     assert.Nil(t, err)
 }
 
@@ -518,6 +580,14 @@ func TestCheckAndSetParamValue(t *testing.T) {
         }
     }
     assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
+
+    innerParam.ParamType = util.ParamTypeNonFlag + string(stringType)
+    err := checkAndSetParamValue(&upItem, 0, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, innerParam)
+    assert.Nil(t, err)
+
+    upItem = "test"
+    err = checkAndSetParamValue(&upItem, 0, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, innerParam)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "testKey", innerParam.ParamType))
 }
 
 func TestCheckAndSetParamValueArray(t *testing.T) {
@@ -599,15 +669,36 @@ func TestGetContentTypeParam(t *testing.T) {
 }
 
 func TestHasDuplicateParam(t *testing.T) {
-    params := []string{"--cli-region=XXX", "--cli-project-id=XXX"}
-    err := hasDuplicateParam(params)
+    err := hasDuplicateParam([]string{"--cli-region=XXX"})
     assert.Nil(t, err)
+
+    params := []string{"--cli-region=XXX", "-y", "--debug", "--cli-project-id=XXX"}
+    err = hasDuplicateParam(params)
+    assert.Nil(t, err)
+
     params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
     err = hasDuplicateParam(params)
-    assert.NotNil(t, err)
-    params = []string{"--download-path=\"C:\\Users\\wwx751319\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, "cli-region", supportJsonInputUrl))
+
+    params = []string{"--server_id=XXX", "--debug", "--server_id=XXX"}
     err = hasDuplicateParam(params)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id"))
+
+    params = []string{"--region=XXX", "--debug", "--region=XXX"}
+    err = hasDuplicateParam(params)
+    assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName))
+
+    params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+    err = hasDuplicateParam(params)
+    assert.EqualError(t, err, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+
+    params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--secret-key=abcdefghj"}
+    err = hasDuplicateParam(params)
+    assert.EqualError(t, err, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+
+    params = []string{"--cli-region=XXX", "--debug", "--debug", "--cli-project-id=XXX"}
+    err = hasDuplicateParam(params)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "--debug"))
 }
 
 func TestPreProcessCommand(t *testing.T) {
@@ -744,7 +835,6 @@ func TestSetTimeoutByCondition(t *testing.T) {
     assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
     context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
     _, err = setTimeoutByCondition(context, config.ConnectTimeout)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
 }
 

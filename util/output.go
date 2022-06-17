@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -589,6 +589,7 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
     for ; col != nil; {
         cur, ok := col.Value.(*Column)
         if !ok {
+            col = col.Next()
             continue
         }
         resultMap[cur.Name] = cur.Width
@@ -763,7 +764,7 @@ func getBasicKindMaxLen(outputDef *OutputInfo, specifiedValue interface{}) map[s
     if len(colsFiled) > maxLengthMap[colsFiled] {
         maxLengthMap[colsFiled] = len(colsFiled)
     }
-    totalLen += len(fmt.Sprint(specifiedValue))
+    totalLen +=  maxLengthMap[colsFiled]
     maxLengthMap ["lineLen"] = totalLen
     return maxLengthMap
 }
@@ -775,6 +776,8 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
     for ; col != nil; {
         cur, ok := col.Value.(*Column)
         if !ok {
+            col = col.Next()
+            offset++
             continue
         }
         var fieldValues interface{}
@@ -913,6 +916,7 @@ func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool)
         row, ok := value.Value.([]string)
         // row表示各列表头下的行内容
         if !ok {
+            value = value.Next()
             continue
         }
         printTableBody(cols, row, frameLines)

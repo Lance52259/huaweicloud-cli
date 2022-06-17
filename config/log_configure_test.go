@@ -7,14 +7,24 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "path/filepath"
+    "os"
+    "strings"
     "testing"
+)
+
+var (
+    paramLog = meta.UserParams{
+        MaxFileSize:     &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10},
+        MaxFileNum:      &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3},
+        Level:           &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4},
+        RetentionPeriod: &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30},
+    }
 )
 
 func TestCheckLevel(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkLevel(Level, paramValue)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma)))
     paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkLevel(Level, paramValue)
     assert.Nil(t, err)
@@ -24,10 +34,10 @@ func TestCheckLevel(t *testing.T) {
 func TestCheckIntTypeParam(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkIntTypeParam(MaxFileSize, paramValue)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
     paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
     paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)
     assert.Nil(t, err)
@@ -35,30 +45,40 @@ func TestCheckIntTypeParam(t *testing.T) {
 }
 
 func TestSetLogConfig(t *testing.T) {
-    paramMap := make(meta.UserParams)
-    paramMap[MaxFileSize] = &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10}
-    paramMap[MaxFileNum] = &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3}
-    paramMap[Level] = &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4}
-    paramMap[RetentionPeriod] = &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30}
-    result := SetLogConfig(paramMap)
-    assert.Nil(t, result)
+    err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0644)
+    assert.Nil(t, err)
+    err = SetLogConfig(paramLog)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)).Error())
+    util.RemovePath(util.CliLogConfigName)
+
+    err = SetLogConfig(paramLog)
+    assert.Nil(t, err)
+    util.RemovePath(util.CliLogConfigName)
 }
 
 func TestGetLogConfig(t *testing.T) {
+    err := SetLogConfig(paramLog)
+    assert.Nil(t, err)
     result, err := GetLogConfig()
     assert.Nil(t, err)
     assert.Equal(t, logrus.InfoLevel, result.LogLevel)
     assert.Equal(t, int64(10), result.MaxFileSize)
     assert.Equal(t, 3, result.MaxFileNum)
     assert.Equal(t, 30, result.LogRetentionPeriod)
+    util.RemovePath(util.CliLogConfigName)
 }
 
 func TestShowLogConfig(t *testing.T) {
     write.Reset()
     ShowLogConfig(write)
+    assert.Empty(t, write.String())
+
+    err := SetLogConfig(paramLog)
+    assert.Nil(t, err)
+    ShowLogConfig(write)
     expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
     assert.Equal(t, expect, write.String())
-    util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
+    util.RemovePath(util.CliLogConfigName)
 }
 
 func TestLogOperationHelp(t *testing.T) {

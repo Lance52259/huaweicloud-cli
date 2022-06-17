@@ -39,11 +39,6 @@ func (c *Command) help(serviceCmd meta.UserParams, write io.Writer) {
     c.printHelpInfo(write)
 }
 
-func executeHCloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
-    context := initializeCLIContext(command, writer, inputCmd)
-    SystemHelp(context)
-}
-
 func getTimeRecordMessage() (TimeRecordFile, error) {
     var timeRecordFile TimeRecordFile
     filePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
@@ -103,7 +98,7 @@ func isConnectNetwork() bool {
 
 // 首次联网前确认
 func ConfirmAccessToNetwork() bool {
-    if util.CheckCloudShell() || util.CheckHcloudTookit() || !isFirstConnectNetwork() {
+    if util.CheckCloudShell() || util.CheckHcloudToolkit() || !isFirstConnectNetwork() {
         return true
     }
     // 不同环境提示不同信息

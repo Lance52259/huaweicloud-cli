@@ -624,7 +624,7 @@ func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerPara
         if maxNum, ok := originMaxNum.(float64); ok {
             paramTmp.Maximum = maxNum
         } else {
-            paramTmp.Maximum = math.MinInt64
+            paramTmp.Maximum = math.MaxInt64
         }
     } else {
         paramTmp.Maximum = math.MaxInt64

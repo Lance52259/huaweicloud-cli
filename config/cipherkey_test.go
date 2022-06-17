@@ -13,27 +13,23 @@ import (
 
 func TestCreateCipherKey(t *testing.T) {
     var cipher CipherKey
-
     cipherKey, err := createCipherKey()
     assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
     cipher.CryptComponent = cipherKey.CryptComponent
-
     assert.Equal(t, cipher, cipherKey)
     util.RemovePath(meta.RootKeyPath)
 }
 
 func TestLoadCipherKey(t *testing.T) {
     var cipher CipherKey
-
     util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
     cipherKey, err := LoadCipherKey()
     assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
     cipher.CryptComponent = cipherKey.CryptComponent
-
     assert.Equal(t, cipher, cipherKey)
     util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
@@ -66,20 +62,17 @@ func TestReadRootKeys(t *testing.T) {
 
 func TestSaveCipherKey(t *testing.T) {
     cipherKey, _ := createCipherKey()
-
     _, err := os.Stat(meta.RootsFilePath)
     if err != nil {
         assert.True(t, os.IsNotExist(err))
     }
-
     err = saveCipherKey(cipherKey)
     assert.Nil(t, err)
-
     _, err = os.Stat(meta.RootsFilePath)
-
     if err == nil {
         assert.False(t, os.IsNotExist(err))
     }
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestCreateRootCipher(t *testing.T) {
@@ -116,6 +109,7 @@ func TestCreateRootFile(t *testing.T) {
         util.RemovePath(meta.RootKeyPath)
     }
 }
+
 func TestUpdateCipher(t *testing.T) {
     util.SetCliLoggerFormat("configure", SetOperation)
     var cipher CipherKey
@@ -140,6 +134,7 @@ func TestResetRootKey(t *testing.T) {
     assert.Nil(t, err)
     assert.NotNil(t, cipherNew)
     assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, "root_bak", "cipher_bak.json")
 }
 
 func TestRollback(t *testing.T) {
@@ -151,4 +146,5 @@ func TestRollback(t *testing.T) {
     assert.Nil(t, err)
     assert.NotNil(t, cipherNew)
     assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }

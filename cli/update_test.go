@@ -109,3 +109,28 @@ func TestDecompressFile(t *testing.T) {
         removeTempCompressedPackage(tempPath)
     }
 }
+
+func TestCheckUpdateCmdParam(t *testing.T) {
+    context := Context{command: &Command{isHelp: true}, Write: new(bytes.Buffer)}
+    result := checkUpdateCmdParam(&context)
+    assert.True(t, result)
+
+    context.command.isHelp = false
+    context.command.operation = config.SetOperation
+    result = checkUpdateCmdParam(&context)
+    assert.True(t, result)
+
+    context.command.operation = util.NullString
+    context.command.service = updateOperate
+    context.inputParams = meta.UserParams{
+        config.Lang: &meta.UserParamValue{Value: util.FalseStr, HasParsed: true},
+    }
+    result = checkUpdateCmdParam(&context)
+    assert.True(t, result)
+
+    context.inputParams = meta.UserParams{
+        config.ReadTimeout: &meta.UserParamValue{Value: "5", HasParsed: true},
+    }
+    result = checkUpdateCmdParam(&context)
+    assert.False(t, result)
+}

@@ -9,7 +9,12 @@ import (
 )
 
 func TestChangeNonce(t *testing.T) {
-    newConfigure, err := CreateConfiguration()
+    newConfigure := Configuration{}
+    err := changeNonce(&newConfigure)
+    assert.Nil(t, err)
+    assert.Len(t, newConfigure.Nonce, util.WorkCrypterLen)
+
+    newConfigure, err = CreateConfiguration()
     assert.Nil(t, err)
     paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
         Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
@@ -36,11 +41,44 @@ func TestDecryptProfileProjectId(t *testing.T) {
     assert.Nil(t, err)
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
-    profile1 := Profile{ProfileName: "test1", config: &configuration}
-    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile1.config.Crypter), []byte(profile1.config.Nonce), util.GCM)
-    profile1.ProjectId = util.Base64Encode(cryptData)
-    configuration.Profiles = append(configuration.Profiles, profile1)
+
+    profile := Profile{ProfileName: "test1", config: &configuration}
+    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
+    profile.ProjectId = util.Base64Encode(cryptData)
+    configuration.Profiles = append(configuration.Profiles, profile)
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
     assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)
+
+    configuration.Profiles[0].ProjectId = "test"
+    err = decryptProfileProjectId(&configuration)
+    assert.NotNil(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+}
+
+func TestUpgradeOldConf(t *testing.T) {
+    _, err := upgradeOldConf(Configuration{})
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)).Error())
+
+    _, err = Set(paramMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    defer util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
+    configuration, err := GetConfiguration()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    _, err = upgradeOldConf(configuration)
+    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)).Error())
+
+    configuration.Profiles[0].ProjectId = util.NullString
+    _, err = upgradeOldConf(configuration)
+    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)).Error())
+
+    configuration.CryptKey = configuration.Crypter
+    conf, err := upgradeOldConf(configuration)
+    assert.Nil(t, err)
+    assert.Equal(t, util.NullString, conf.Profiles[0].ProjectId)
 }

@@ -540,8 +540,12 @@ func TestCompleteRegionValue(t *testing.T) {
 
 func TestCompleteSysParamValues(t *testing.T) {
     command := &Command{service: configureOperate, operation: config.SetOperation}
-    complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "--lang"}
+    complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "test"}
     suggests := complete.completeSysParamValues(command)
+    assert.Len(t, suggests, 0)
+
+    complete.CurrentArgs = "--lang"
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 0)
 
     complete.CurrentArgs = "--="
@@ -733,7 +737,6 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
         config.PasswordWithCli:  &meta.UserParamValue{Value: "aaa", HasParsed: true},
     }
     _, err := buildPromptProjectIdProfile(context, regionValue)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
 
     delete(context.inputParams, config.ModeWithCli)

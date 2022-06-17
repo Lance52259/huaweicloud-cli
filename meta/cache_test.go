@@ -9,12 +9,30 @@ import (
     "testing"
 )
 
+var (
+    operation = OperationList{
+        UpdateTime: 158,
+        IsMultiple: true,
+        ApiList: map[string]OperationDefinition{
+            "createamberservers": {
+                Name:     "CreateAmberServers",
+                Versions: []string{"v3", "v2", "v1"},
+                Suggests: map[string]string{"v1": "v1 desc", "v2": "v2 desc", "v3": "v3 desc"},
+            },
+        },
+    }
+    endpointsTemp = EndpointList{
+        Service:    "test",
+        UpdateTime: 158,
+        GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx.com"}},
+    }
+)
+
 func TestNewFileCache(t *testing.T) {
-    filePath := "service.json"
     fcData := &ServiceList{}
-    fCache := NewFileCache(ServiceCacheType, filePath, fcData, false)
+    fCache := NewFileCache(ServiceCacheType, ServiceListFile, fcData, false)
     assert.Equal(t, ServiceCacheType, fCache.FcType)
-    assert.Equal(t, filePath, fCache.filename)
+    assert.Equal(t, ServiceListFile, fCache.filename)
     assert.Equal(t, fcData, fCache.Data)
     assert.False(t, fCache.LoadFlag)
 }
@@ -217,4 +235,42 @@ func TestFileCacheSetCacheData(t *testing.T) {
         assert.False(t, fCache.IsExpired())
     }
     util.RemovePath(filePath)
+}
+
+func TestParse_OperationList(t *testing.T) {
+    list := OperationList{UpdateTime: 11111111111}
+    operationBytes, err := util.ToDefaultStyleByte(operation)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    updateTime, err := list.Parse(operationBytes)
+    assert.Nil(t, err)
+    assert.Equal(t, list.UpdateTime, updateTime)
+
+    operationErr := `{"UpdateTime":158,"apiList":{"createamberservers":{"Name":"CreateAmberServers","Versions":["v3","v2","v1"]}}}`
+    _, err = list.Parse([]byte(operationErr))
+    assert.EqualError(t, err, "API metadata format is invalid")
+
+    operationErr = `{"UpdateTime":158}`
+    list = OperationList{UpdateTime: 11111111111}
+    _, err = list.Parse([]byte(operationErr))
+    assert.EqualError(t, err, "no APIs available in the metadata file")
+}
+
+func TestParse_EndpointList(t *testing.T) {
+    list := EndpointList{UpdateTime: 11111111111}
+    endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    updateTime, err := list.Parse(endpointsBytes)
+    assert.Nil(t, err)
+    assert.Equal(t, list.UpdateTime, updateTime)
+
+    endpointErr := `{"UpdateTime":158}`
+    list = EndpointList{UpdateTime: 11111111111}
+    _, err = list.Parse([]byte(endpointErr))
+    assert.EqualError(t, err, "no endpoint available in the metadata file")
 }

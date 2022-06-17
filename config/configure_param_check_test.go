@@ -6,6 +6,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "strconv"
     "testing"
 )
 
@@ -28,13 +29,11 @@ func TestCheckSystemParamValue(t *testing.T) {
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
     params[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
     params[SecretKeyWithCli] = &meta.UserParamValue{Value: "Test", HasParsed: true}
@@ -53,10 +52,36 @@ func TestCheckSystemParamValue(t *testing.T) {
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Nil(t, err)
 
+    params[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName)).Error())
+
+    params[AgencyDomainName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    params[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")).Error())
+
     params[LangWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
+
+    params[LangWithCli] = &meta.UserParamValue{Value: util.LangCn, HasParsed: true}
+    params[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)).Error())
+
+    delete(params, SourceProfile)
+    err = CheckSystemParamValue(params, ConfigureSetParams, false)
+    assert.Nil(t, err)
+
+    params[ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)).Error())
+
+    params[CustomFlag] = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
+    params[customKey] = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customKey, CustomFlag)).Error())
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -93,47 +118,8 @@ func TestCheckRetryCount(t *testing.T) {
     assert.NotNil(t, result)
 }
 
-func TestCheckOutputFormatParams(t *testing.T) {
-    outputInfo := BuildInitOutputInfo()
-    outputValues := map[string]string{
-        OutputWithCli: "aa",
-    }
-    err := CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
-
-    outputValues[OutputWithCli] = "json"
-    outputValues[OutputRows] = "vpcs"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.Nil(t, err)
-
-    outputValues[OutputRows] = ""
-    outputValues[OutputCols] = "id"
-    outputValues[JsonFilter] = "vpcs[1]"
-    outputValues[OutputNum] = "false"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-
-    outputValues[OutputCols] = ""
-    outputValues[OutputWithCli] = "table"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.Nil(t, err)
-
-    outputValues[OutputNum] = "aa"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList)))
-
-    outputValues[OutputWithCli] = "tsv"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-
-    outputValues[OutputNum] = "true"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-}
-
 func TestCheckConfigureFormat(t *testing.T) {
     var paramMap meta.UserParams
-    util.RemovePath(meta.ConfigPath)
     CheckConfigureFormat(paramMap)
     assert.True(t, true)
     configuration, err := CreateConfiguration()
@@ -143,7 +129,83 @@ func TestCheckConfigureFormat(t *testing.T) {
         assert.Nil(t, err)
         if err == nil {
             CheckConfigureFormat(paramMap)
-            util.RemovePath(meta.ConfigPath)
+            util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
         }
     }
+}
+
+func TestCheckParams(t *testing.T) {
+    param := meta.UserParams{
+        Mode: &meta.UserParamValue{Value: "test"},
+    }
+    err := checkParams(param, ConfigureSetParams)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))).Error())
+
+    param[Mode].Value = string(meta.AkSk)
+    param[AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true}
+    err = checkParams(param, ConfigureSetParams)
+    assert.EqualError(t, err, InjectTwoMessageForExistError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName), util.MSG_CUSTOM_PARAM_PARSE_ERROR, AccessKey).Error())
+
+    _, err = setCustomProfileAndAddCustomParamForTest()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = checkParams(param, ConfigureSetParams)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", AccessKey, util.CliShortName, "testCustom")).Error())
+
+    param[AccessKey].Value = "custom.aa"
+    err = checkParams(param, ConfigureSetParams)
+    assert.Nil(t, err)
+
+    delete(param, AccessKey)
+    param[RetryCount] = &meta.UserParamValue{Value: "custom.bb", IsCustom: true}
+    err = checkParams(param, ConfigureSetParams)
+    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))).Error())
+    util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
+}
+
+func TestCheckSysParamValueValid(t *testing.T) {
+    param := &meta.UserParamValue{Value: "test"}
+    err := checkSysParamValueValid(Lang, LangWithCli, param)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList)))
+
+    err = checkSysParamValueValid(ConnectTimeout, ConnectTimeoutWithCli, param)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, ConnectTimeoutWithCli, fmt.Sprintf("Min.: %d", MinTimeout)))
+
+    err = checkSysParamValueValid(MaxFileSize, MaxFileSize, param)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
+
+    err = checkSysParamValueValid(SystemProjectId, SystemProjectIdWithCli, param)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectIdWithCli, SupportAuthUrl))
+
+    param = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM0102"}
+    err = checkSysParamValueValid(AccessKey, AccessKeyWithCli, param)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKeyWithCli, strconv.Itoa(configureParamsLen[AccessKey])))
+
+    param = &meta.UserParamValue{Value: "12"}
+    err = checkSysParamValueValid(RetryCount, RetryCountWithCli, param)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+
+    err = checkSysParamValueValid(ReadTimeout, ReadTimeoutWithCli, param)
+    assert.Nil(t, err)
+
+    param = &meta.UserParamValue{Value: util.TrueStr}
+    err = checkSysParamValueValid(SkipSecureVerify, SecretKeyWithCli, param)
+    assert.Nil(t, err)
+
+    param = &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    err = checkSysParamValueValid(SecretKey, SecretKeyWithCli, param)
+    assert.Nil(t, err)
+
+    param = &meta.UserParamValue{Value: "3"}
+    err = checkSysParamValueValid(RetryCount, RetryCountWithCli, param)
+    assert.Nil(t, err)
+
+    err = checkSysParamValueValid(MaxFileNum, MaxFileNum, param)
+    assert.Nil(t, err)
+
+    param = &meta.UserParamValue{Value: "387356xxxxxxxxxxxxxxxxxxxxe81228"}
+    err = checkSysParamValueValid(DomainId, DomainIdWithCli, param)
+    assert.Nil(t, err)
 }

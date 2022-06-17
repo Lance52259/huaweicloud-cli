@@ -955,7 +955,7 @@ func ProcessCommand(inputCmd []string) {
         if !command.isHelp && len(userParams) > 0 {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
         } else {
-            executeHCloudHelp(userParams, command, write)
+            SystemHelp(initializeCLIContext(command, write, userParams))
         }
         return
     }
