@@ -58,8 +58,8 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
             util.UseError.Errorln(err.Error())
             return
         }
-        Output := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[OutputNum]}
-        util.FormatOutput(Output, string(jsonStr), write)
+        output := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[OutputNum]}
+        util.FormatOutput(output, string(jsonStr), write)
     } else {
         if outputValues[OutputRows] == util.NullString && outputValues[OutputCols] == util.NullString {
             // 对json结果进行JMESPath查询过滤并输出

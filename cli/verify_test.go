@@ -276,7 +276,7 @@ func TestGetRequiredParams(t *testing.T) {
     defer util.RemovePath(meta.GetTemplateMetaPath())
     assert.False(t, command.hasProjectIdParam)
     params := getRequiredParams(command)
-    assert.Len(t, params, 0)
+    assert.Empty(t, params)
     assert.False(t, command.hasProjectIdParam)
     assert.False(t, command.hasDomainIdParam)
 
@@ -303,11 +303,11 @@ func TestGetRequiredParams(t *testing.T) {
 
     command.definition.Params = nil
     params = getRequiredParams(command)
-    assert.Len(t, params, 0)
+    assert.Empty(t, params)
 
     command.definition = nil
     params = getRequiredParams(command)
-    assert.Len(t, params, 0)
+    assert.Empty(t, params)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {

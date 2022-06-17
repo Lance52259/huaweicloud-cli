@@ -67,12 +67,16 @@ func TestIsFirstConnectNetwork(t *testing.T) {
 func TestConfirmAccessToNetwork(t *testing.T) {
     assert.True(t, ConfirmAccessToNetwork())
     file := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-    fileBak := filepath.Join(meta.RootPath, meta.TimeRecordFile+".bak")
+    fileBak := file + ".bak"
     err := os.Rename(file, fileBak)
     assert.Nil(t, err)
     if err != nil {
         return
     }
+    defer func() {
+        err = os.Rename(fileBak, file)
+        assert.Nil(t, err)
+    }()
     err = os.Setenv("STACK", "cloudshell")
     assert.Nil(t, err)
     assert.True(t, ConfirmAccessToNetwork())
@@ -87,6 +91,4 @@ func TestConfirmAccessToNetwork(t *testing.T) {
         return
     }
     assert.False(t, ConfirmAccessToNetwork())
-    err = os.Rename(fileBak, file)
-    assert.Nil(t, err)
 }

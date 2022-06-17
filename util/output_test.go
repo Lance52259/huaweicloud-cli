@@ -167,21 +167,20 @@ func TestPrintTableBody(t *testing.T) {
 }
 
 func TestGetSpecifiedValueForTable(t *testing.T) {
-    if _, err := getSpecifiedValueForTable("vpcs[0,2]", paramMap4, "output-rows"); err != nil {
-        assert.Equal(t, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"), err.Error())
-    }
-    _, err := getSpecifiedValueForTable("vpcs[12]", paramMap4, "output-rows")
-    assert.NotNil(t, err)
+    _, err := getSpecifiedValueForTable("vpcs[0,2]", paramMap4, "output-rows")
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
+
+    _, err = getSpecifiedValueForTable("vpcs[12]", paramMap4, "output-rows")
+    assert.EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
+
     _, err = getSpecifiedValueForTable("vpcs[1.2]", paramMap4, "output-rows")
-    assert.NotNil(t, err)
-    if _, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows"); err != nil {
-        assert.Equal(t, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"), err.Error())
-    }
+    assert.Contains(t, err.Error(), "参数output-rows的值不正确")
+
+    _, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows")
+    assert.EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
+
     result, err := getSpecifiedValueForTable("vpcs[0:2]", paramMap4, "output-rows")
     assert.Nil(t, err)
-    if err != nil {
-        return
-    }
     assert.Equal(t, []interface{}{paramMap1, paramMap2}, result)
 }
 
@@ -348,7 +347,7 @@ func TestRootElementHandle(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "hcloud", outputDef.FilterExpression)
+    assert.Equal(t, CliShortName, outputDef.FilterExpression)
     expect := map[string]interface{}{
         "hcloud": paramMap1,
     }
@@ -545,7 +544,7 @@ func TestGetCurLen(t *testing.T) {
 func TestGetBasicKindMaxLen(t *testing.T) {
     outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
     res := getBasicKindMaxLen(outputDef, paramMap1["enterprise_project_id"])
-    assert.Equal(t, map[string]int{"No.":3, "enterprise_project_id":21,"lineLen":24}, res)
+    assert.Equal(t, map[string]int{"No.": 3, "enterprise_project_id": 21, "lineLen": 24}, res)
 }
 
 func TestCompleteColumns(t *testing.T) {

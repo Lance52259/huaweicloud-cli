@@ -43,7 +43,7 @@ func TestGetConfiguration(t *testing.T) {
     assert.NotNil(t, err)
     assert.Equal(t, Configuration{}, config)
 
-    err = createConfigFile()
+    err = createConfigFileForTest()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -188,7 +188,7 @@ func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
     assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)).Error())
 
-    err = createConfigFile()
+    err = createConfigFileForTest()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -267,7 +267,7 @@ func TestGetInitParam(t *testing.T) {
 
 func TestList(t *testing.T) {
     listParam := meta.UserParams{}
-    err := createConfigFile()
+    err := createConfigFileForTest()
     assert.Nil(t, err)
     List(listParam)
     _, err = setCustomProfileAndAddCustomParamForTest()
@@ -277,7 +277,7 @@ func TestList(t *testing.T) {
     util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
-func createConfigFile() error {
+func createConfigFileForTest() error {
     newConfigure, err := CreateConfiguration()
     if err != nil {
         return err
@@ -299,7 +299,7 @@ func createConfigFile() error {
 }
 
 func TestShow(t *testing.T) {
-    err := createConfigFile()
+    err := createConfigFileForTest()
     assert.Nil(t, err)
     params := meta.UserParams{
         ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
@@ -329,14 +329,14 @@ func TestReadConfigureFile(t *testing.T) {
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
     assert.Empty(t, configuration.Crypter)
 
-    err = createConfigFile()
+    err = createConfigFileForTest()
     assert.Nil(t, err)
     if err != nil {
         return
     }
     err = readConfigureFile(meta.ConfigPath, &configuration)
     assert.Nil(t, err)
-    assert.True(t, len(configuration.Crypter) > 0)
+    assert.Len(t, configuration.Crypter, 64)
     util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
@@ -398,7 +398,7 @@ func TestSourceProfileValid(t *testing.T) {
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    err := createConfigFile()
+    err := createConfigFileForTest()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -466,7 +466,7 @@ func TestInteractiveInitConfig(t *testing.T) {
     assert.False(t, res)
     util.InteractiveMode = temp
 
-    err := createConfigFile()
+    err := createConfigFileForTest()
     assert.Nil(t, err)
     temp = IsMutual
     IsMutual = false
@@ -550,6 +550,7 @@ func TestDeleteProfile(t *testing.T) {
     assert.True(t, IsPathExist(meta.ConfigPath))
     var updateConf Configuration
     err = readConfigureFile(meta.ConfigPath, &updateConf)
+    assert.Nil(t, err)
     if err != nil {
         return
     }

@@ -235,12 +235,10 @@ func TestProcessUserConfirmation(t *testing.T) {
 func TestCheckNewSet(t *testing.T) {
     paramMap := meta.UserParams{}
     err := checkNewSet(paramMap)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
 
     paramMap[AgencyDomainId] = &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}
     err = checkNewSet(paramMap)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
 
     paramMap[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
@@ -260,7 +258,6 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, Mode)
     paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
     err = checkNewSet(paramMap)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))
 
     paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSK", HasParsed: true}
@@ -283,7 +280,6 @@ func TestCheckNewSet(t *testing.T) {
 
     delete(paramMap, XAuthTokenWithCli)
     err = checkNewSet(paramMap)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
 
     paramMap = meta.UserParams{ModeWithCli: &meta.UserParamValue{Value: string(meta.EcsAgency), HasParsed: true}}

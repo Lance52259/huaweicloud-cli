@@ -10,8 +10,7 @@ import (
 
 func TestChangeNonce(t *testing.T) {
     newConfigure := Configuration{}
-    var err error
-    err = changeNonce(&newConfigure)
+    err := changeNonce(&newConfigure)
     assert.Nil(t, err)
     assert.Len(t, newConfigure.Nonce, util.WorkCrypterLen)
 
@@ -43,10 +42,10 @@ func TestDecryptProfileProjectId(t *testing.T) {
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
 
-    profile1 := Profile{ProfileName: "test1", config: &configuration}
-    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile1.config.Crypter), []byte(profile1.config.Nonce), util.GCM)
-    profile1.ProjectId = util.Base64Encode(cryptData)
-    configuration.Profiles = append(configuration.Profiles, profile1)
+    profile := Profile{ProfileName: "test1", config: &configuration}
+    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
+    profile.ProjectId = util.Base64Encode(cryptData)
+    configuration.Profiles = append(configuration.Profiles, profile)
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
     assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)

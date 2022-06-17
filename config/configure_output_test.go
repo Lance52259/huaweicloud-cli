@@ -68,20 +68,20 @@ func TestCheckOutputFormatParams(t *testing.T) {
     err := CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
 
-    outputValues[OutputWithCli] = "json"
+    outputValues[OutputWithCli] = util.JsonFormat
     outputValues[OutputRows] = "vpcs"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.Nil(t, err)
 
-    outputValues[OutputRows] = ""
+    outputValues[OutputRows] = util.NullString
     outputValues[OutputCols] = "id"
     outputValues[JsonFilter] = "vpcs[1]"
-    outputValues[OutputNum] = "false"
+    outputValues[OutputNum] = util.FalseStr
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 
-    outputValues[OutputCols] = ""
-    outputValues[OutputWithCli] = "table"
+    outputValues[OutputCols] = util.NullString
+    outputValues[OutputWithCli] = util.TableFormat
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.Nil(t, err)
 
@@ -89,11 +89,11 @@ func TestCheckOutputFormatParams(t *testing.T) {
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList)))
 
-    outputValues[OutputWithCli] = "tsv"
+    outputValues[OutputWithCli] = util.TsvFormat
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 
-    outputValues[OutputNum] = "true"
+    outputValues[OutputNum] = util.TrueStr
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 }

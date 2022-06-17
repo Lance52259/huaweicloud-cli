@@ -507,14 +507,12 @@ func IsElemInSlice(elem string, sliceValue []string) bool {
 
 // 检查是否为cloud shell环境
 func CheckCloudShell() bool {
-    cloudShell := os.Getenv(specialEnvFlag)
-    return cloudShell == cloudShellValue
+    return os.Getenv(specialEnvFlag) == cloudShellValue
 }
 
 // 检查是否为hcloud toolkit环境
 func CheckHcloudToolkit() bool {
-    toolkit := os.Getenv(specialEnvFlag)
-    return toolkit == hcloudToolkitValue
+    return os.Getenv(specialEnvFlag) == hcloudToolkitValue
 }
 
 func IsSuccess(statusCode int) bool {

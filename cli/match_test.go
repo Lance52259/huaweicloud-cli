@@ -259,9 +259,11 @@ func TestIsRegionValid(t *testing.T) {
 }
 
 func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
-    for _, v := range []string{"online", "offline"} {
+    for _, v := range []string{"offline", "online"} {
         if strings.EqualFold(v, "offline") {
             setOfflineModeForTest()
+        } else {
+            setOnlineModeForTest()
         }
         if oper, ok := checkRegionValid[v]; ok {
             command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
@@ -273,9 +275,6 @@ func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
             command.service = "HWCloudCliTest123"
             err = oper(command, "br-iaas-odin1", config.RegionWithCli)
             assert.NotNil(t, err)
-        }
-        if strings.EqualFold(v, "offline") {
-            setOnlineModeForTest()
         }
     }
 }

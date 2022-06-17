@@ -388,7 +388,6 @@ func TestBuildTempAKSKProfile(t *testing.T) {
     ctx.command.hasProjectIdParam = true
     profile := &config.Profile{}
     err := buildTempAKSKProfile(ctx, profile)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli+util.Comma+config.SecurityTokenWithCli)))
 
     ctx.authParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
@@ -444,7 +443,6 @@ func TestBuildIAMApiCommand(t *testing.T) {
     assert.Equal(t, util.GetMethod, iamCommand.definition.Request.Method)
     iamCommand.operation = defaultRegionValue
     err = buildIAMApiCommand(iamCommand, defaultRegionValue)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
 }
 
@@ -486,7 +484,6 @@ func TestBuildIAMCommand(t *testing.T) {
     assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
     iamContext.command.operation = defaultRegionValue
     err = buildIAMCommand(defaultRegionValue, iamContext, currentRegion)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
 }
 

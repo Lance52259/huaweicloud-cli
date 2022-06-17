@@ -66,7 +66,7 @@ func TestGetOnlineServices(t *testing.T) {
     assert.True(t, isLocalCache)
     assert.Nil(t, err)
 
-    err = setCacheExpired(meta.GetServicesMetaPath(false))
+    err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -82,7 +82,7 @@ func TestGetOnlineServices(t *testing.T) {
     config.ServicesUrlBackup = "testbak"
     repoUrl := originRepoUrl
     originRepoUrl = "test"
-    err = setCacheExpired(meta.GetServicesMetaPath(false))
+    err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -99,7 +99,6 @@ func TestGetOnlineServices(t *testing.T) {
     config.ServicesUrl = servicesUrl
     config.ServicesUrlBackup = servicesUrlBak
     originRepoUrl = repoUrl
-    util.RemovePath(meta.GetMetadataPath())
 }
 
 func TestGetOfflineServices(t *testing.T) {
@@ -158,7 +157,7 @@ func TestGetOnlineOperations(t *testing.T) {
     assert.NotEmpty(t, operations)
     assert.True(t, isLocalCache)
 
-    err = setCacheExpired(fileName)
+    err = setCacheExpiredForTest(fileName)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -279,7 +278,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
     assert.True(t, isLocalCache)
 
     fileName := meta.GetFullFileName(command.service, meta.EndpointsCnFile)
-    err = setCacheExpired(meta.GetFullFileName(command.service, meta.EndpointsCnFile))
+    err = setCacheExpiredForTest(meta.GetFullFileName(command.service, meta.EndpointsCnFile))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -295,7 +294,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
     config.EndPointsUrlBackup = "testbak"
     repoUrl := originRepoUrl
     originRepoUrl = "test"
-    err = setCacheExpired(fileName)
+    err = setCacheExpiredForTest(fileName)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -354,9 +353,11 @@ func TestGetApiDetails(t *testing.T) {
 }
 
 func TestGetOfflineOrOnlineApiDetails(t *testing.T) {
-    for _, v := range []string{"online", "offline"} {
+    for _, v := range []string{"offline", "online"} {
         if strings.EqualFold(v, "offline") {
             setOfflineModeForTest()
+        } else {
+            setOnlineModeForTest()
         }
         if oper, ok := getApiDetail[v]; ok {
             command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v2", isMultiple: true}
@@ -372,9 +373,6 @@ func TestGetOfflineOrOnlineApiDetails(t *testing.T) {
             apiDefinition, err = oper(command)
             assert.Nil(t, err)
             assert.NotEmpty(t, apiDefinition.Params)
-        }
-        if strings.EqualFold(v, "offline") {
-            setOnlineModeForTest()
         }
     }
 }
@@ -661,7 +659,7 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func setCacheExpired(fileName string) error {
+func setCacheExpiredForTest(fileName string) error {
     dataByte, err := util.ReadFileWithLock(fileName)
     if err != nil {
         return err

@@ -29,13 +29,11 @@ func TestCheckSystemParamValue(t *testing.T) {
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
     params[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
     params[SecretKeyWithCli] = &meta.UserParamValue{Value: "Test", HasParsed: true}
@@ -65,13 +63,16 @@ func TestCheckSystemParamValue(t *testing.T) {
 
     params[LangWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
 
     params[LangWithCli] = &meta.UserParamValue{Value: util.LangCn, HasParsed: true}
     params[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)).Error())
+
+    delete(params, SourceProfile)
+    err = CheckSystemParamValue(params, ConfigureSetParams, false)
+    assert.Nil(t, err)
 
     params[ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)

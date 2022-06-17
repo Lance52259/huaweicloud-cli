@@ -436,42 +436,61 @@ func TestContestErrorCenterLinkWhenReturnErrorCenterHomePage(t *testing.T) {
 }
 
 func TestUnicodeToChinese(t *testing.T) {
-    input := `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2ud","description2":"\u4e5f\u50cfu7262狱
-\u91cc\u671f\u671b\u6709\u6551\u4e16\u4e3b\u591a兴奋&\u96be\u5f97\u548c枷锁\u5408\u79f0","description3":"\u6ce5\u5c18\u4e0b*
-\u5982\u877c\u8681\u5fc3\u96be\u85cf?\u65e0\u6cd5\u968f\u56de\u5fc6\u4e00\u8d77\u6b89\u846c\u0026\u9694\u4e16\u60c5\u7eea"}}`
+    input := `{"agency":{
+"description1":"last33\u534e\u4e3a\u4e91\u547d\u4ee4\u884c\u5de5\u5177\u670d\u52a1fd\u662f\u4e3a\u53d1\u5e03s2ud",
+"description2":"\u5728api explorer\u4e0a\u7684u7262\u534e\u4e3a\u4e91\u670d\u52a1api\u63d0\u4f9b\u7684\u547d\u4ee4\u884c&\u7ba1\u7406\u5de5\u5177",
+"description3":"\u53ef\u4ee5\u901a\u8fc7\u6b64\u5de5\u5177\u7ba1\u7406\u548c\u4f7f\u7528\u60a8\u7684\u5404\u7c7b?\u4e91\u670d\u52a1\u8d44\u6e90"}}`
     chinese, err := unicodeToChinese(input)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    exception := `{"agency":{"description1":"last33老板fd消费吗s2ud","description2":"也像u7262狱
-里期望有救世主多兴奋&难得和枷锁合称","description3":"泥尘下*
-如蝼蚁心难藏?无法随回忆一起殉葬&隔世情绪"}}`
+    exception := `{"agency":{
+"description1":"last33华为云命令行工具服务fd是为发布s2ud",
+"description2":"在api explorer上的u7262华为云服务api提供的命令行&管理工具",
+"description3":"可以通过此工具管理和使用您的各类?云服务资源"}}`
     assert.Equal(t, exception, chinese)
+
     input = `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
     chinese, err = unicodeToChinese(input)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, "invalid syntax")
     assert.Equal(t, NullString, chinese)
 }
 
 func TestCheckCloudShell(t *testing.T) {
-    isCloudShell := CheckCloudShell()
-    cloudShell := os.Getenv(specialEnvFlag)
-    if cloudShell == cloudShellValue {
-        assert.True(t, isCloudShell)
-    } else {
-        assert.False(t, isCloudShell)
+    err := os.Setenv(specialEnvFlag, cloudShellValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    isCloudShell := CheckCloudShell()
+    assert.True(t, isCloudShell)
+
+    err = os.Unsetenv(specialEnvFlag)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    isCloudShell = CheckCloudShell()
+    assert.False(t, isCloudShell)
 }
 
 func TestCheckHcloudToolkit(t *testing.T) {
-    isToolkit := CheckHcloudToolkit()
-    toolkit := os.Getenv(specialEnvFlag)
-    if toolkit == hcloudToolkitValue {
-        assert.True(t, isToolkit)
-    } else {
-        assert.False(t, isToolkit)
+    err := os.Setenv(specialEnvFlag, hcloudToolkitValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    isToolkit := CheckHcloudToolkit()
+    assert.True(t, isToolkit)
+
+    err = os.Unsetenv(specialEnvFlag)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    isToolkit = CheckHcloudToolkit()
+    assert.False(t, isToolkit)
 }
 
 func TestSetFormatLang(t *testing.T) {

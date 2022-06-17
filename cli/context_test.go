@@ -79,34 +79,43 @@ func TestPutParamToCtxByPosition(t *testing.T) {
     err = ctx.putParamToCtxByPosition(query, paramKey, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.queryParams, 1)
+    assert.Equal(t, paramValue.Value, ctx.queryParams[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition(option, config.UserName, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.authParams, 1)
+    assert.Equal(t, paramValue.Value, ctx.authParams[config.UserName].Value)
 
     err = ctx.putParamToCtxByPosition(option, config.Region, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.options, 1)
+    assert.Equal(t, paramValue.Value, ctx.options[config.Region].Value)
 
     err = ctx.putParamToCtxByPosition(path, userProjectId, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.authParams, 2)
+    assert.Equal(t, paramValue.Value, ctx.authParams[userProjectId].Value)
+    assert.Equal(t, paramValue.Value, ctx.pathParams[userProjectId].Value)
 
     err = ctx.putParamToCtxByPosition(path, paramKey, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.pathParams, 2)
+    assert.Equal(t, paramValue.Value, ctx.pathParams[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition(header, config.Lang, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.headerParams, 1)
+    assert.Equal(t, paramValue.Value, ctx.headerParams[config.Lang].Value)
 
     err = ctx.putParamToCtxByPosition(cookie, paramKey, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.cookieParams, 1)
+    assert.Equal(t, paramValue.Value, ctx.cookieParams[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition(formData, paramKey, &paramValue)
     assert.Nil(t, err)
     assert.Len(t, ctx.formData, 1)
+    assert.Equal(t, paramValue.Value, ctx.formData[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition("test", paramKey, &paramValue)
     assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, "test")).Error())
@@ -181,7 +190,7 @@ func TestGetInputJsonFile(t *testing.T) {
     filePath := filepath.Join(meta.RootPath, "test.json")
     ctx.command.jsonInputInfo.value = filePath
     err = ctx.getInputJsonFile()
-    assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, config.JsonInputWithCli))
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, config.JsonInputWithCli))
 
     err = os.MkdirAll(filePath, 0600)
     assert.Nil(t, err)
@@ -748,7 +757,7 @@ func TestWriteFileToLocal(t *testing.T) {
         return
     }
     defer func() {
-        err =srcFile.Close()
+        err = srcFile.Close()
         assert.Nil(t, err)
         if err != nil {
             return

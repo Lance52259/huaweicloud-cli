@@ -24,7 +24,6 @@ var (
 func TestCheckLevel(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkLevel(Level, paramValue)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma)))
     paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkLevel(Level, paramValue)
@@ -35,11 +34,9 @@ func TestCheckLevel(t *testing.T) {
 func TestCheckIntTypeParam(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkIntTypeParam(MaxFileSize, paramValue)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
     paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
     paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)

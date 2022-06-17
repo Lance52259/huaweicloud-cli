@@ -13,12 +13,7 @@ import (
 // 将字符串转为interface{}类型
 func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
-    err := json.Unmarshal(strData, v)
-    if err != nil {
-        return err
-    }
-
-    return nil
+    return json.Unmarshal(strData, v)
 }
 
 // 将interface{}转为字符串类型
