@@ -19,19 +19,19 @@ import (
 func ShowLogConfig(write io.Writer) {
     cliLogger, err := GetLogConfig()
     if err != nil {
-        util.UseError.Errorln(err)
+        util.Errorln(util.AddUseErrorTag(err))
         return
     }
     jsonStr, err := getJsonByte(cliLogger)
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+        util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         return
     }
     var logConfigStr bytes.Buffer
     err = json.Indent(&logConfigStr, jsonStr, util.NullString, util.SpaceStr)
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+        util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         return
     }
@@ -61,7 +61,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }
@@ -85,7 +85,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
     logConfigBytes, err := util.ToDefaultStyleByte(logFile)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
     path := filepath.Join(meta.RootPath, util.CliLogConfigName)
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
@@ -94,7 +94,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         return nil
     }
-    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
 }
 
 // 从根路径获取logConfig文件内容

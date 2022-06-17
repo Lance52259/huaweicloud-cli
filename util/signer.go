@@ -19,7 +19,7 @@ var obsNecessaryHeader = []string{headerContentMd5, HeaderContentType, headerDat
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, accessKey, secretKey, securityToken []byte) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return UseError.FormatError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
+        return AddUseErrorTag(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
     }
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
@@ -31,7 +31,7 @@ func GetCredentialAKSK(request *http.Request, accessKey, secretKey, securityToke
         signer := sign.Signer{Key: string(accessKey), Secret: string(secretKey)}
         err := signer.Sign(request)
         if err != nil {
-            return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
+            return AddCliErrorTag(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
         }
         return nil
     }
@@ -169,7 +169,7 @@ func doSignature(secretKey []byte, method, canonicalizeHeader, canonicalizeUrl s
 // 生成OBS_AKSK模式下凭证
 func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityToken []byte, debugRequestHost string) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return UseError.FormatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
+        return AddUseErrorTag(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
     request.Header.Add(headerDate, FormatUtcToRfc1123(time.Now().UTC()))
     // 如果之前之前buildHeader()中根据入参的Host值添加了Host的header,则在此处重新根据request.Host添加

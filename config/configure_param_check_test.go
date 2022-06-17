@@ -24,7 +24,7 @@ func TestCheckAKSKLen(t *testing.T) {
 func TestCheckSystemParamValue(t *testing.T) {
     params := meta.UserParams{}
     err := CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
+    assert.Equal(t, util.AddUseErrorTag(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)

@@ -303,7 +303,7 @@ func apiExplorerDictEN() {
 }
 
 func openApiDictEN() {
-    dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Command %s timed out. Cause: %s"
+    dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Command %s timed out. Cause: %s Check command status by job ID."
     dictEN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "Command timed out."
     dictEN[MSG_AUTH_FAILED_ERROR] = "Authentication failed. Cause: %s"
     dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access target API. Cause: %s"
@@ -381,7 +381,7 @@ func otherDictEN() {
     dictEN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input parameter %s does not exceed 20 MB."
     dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse file for the %s parameter. Cause: File contains invalid parameters."
     dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. G42 CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
+    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. G42 CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
     dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
     dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. In addition, API Explorer records your access time when you use this tool to call APIs, which is only used to collect statistics on user access traffic. The preceding data collection, storage, and destruction must comply with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue to use (y)/Disagree and exit (N): "
     dictEN[MSG_CONNECT_NETWORK_TIP] = "You have agreed and continue to use %s."

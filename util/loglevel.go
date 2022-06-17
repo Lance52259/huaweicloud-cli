@@ -176,23 +176,28 @@ func CliLogWarning(msg ...interface{}) {
 }
 
 // 记录ERROR级别日志
-func CliLogError(msg ...interface{}) {
+func CliLogError(msg interface{}) {
     if CliLog == nil {
         return
     }
-    CliLog.Error(msg...)
+    switch msg.(type) {
+    case CliErrorType:
+        CliLog.Error(msg.(CliErrorType).GetErrorMessage())
+    default:
+        CliLog.Error(msg)
+    }
 }
 
 // 记录ERROR级别日志、错误打印
-func CliLogErrorAndErrorln(msg ...interface{}) {
-    Errorln(msg...)
-    CliLogError(msg...)
+func CliLogErrorAndErrorln(msg interface{}) {
+    Errorln(msg)
+    CliLogError(msg)
 }
 
 // 记录ERROR级别日志、普通打印
-func CliLogErrorAndPrintln(msg ...interface{}) {
-    fmt.Println(msg...)
-    CliLogError(msg...)
+func CliLogErrorAndPrintln(msg interface{}) {
+    fmt.Println(msg)
+    CliLogError(msg)
 }
 
 // 设置debug, dry-run模式

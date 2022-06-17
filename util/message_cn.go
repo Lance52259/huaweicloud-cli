@@ -303,7 +303,7 @@ func apiExplorerDictCN() {
 }
 
 func openApiDictCN() {
-    dictCN[MSG_WAIT_TIMEOUT_ERROR] = "等待命令%s完成超时:%s"
+    dictCN[MSG_WAIT_TIMEOUT_ERROR] = "等待命令%s完成超时:%s根据job ID检查命令状态"
     dictCN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "等待命令完成超时"
     dictCN[MSG_AUTH_FAILED_ERROR] = "认证失败:%s"
     dictCN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "访问目标API失败:%s"

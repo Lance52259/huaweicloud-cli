@@ -580,8 +580,8 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
 
     meta.Environment = meta.G42GammaEnvironment
-    config.SupportBaseUrl = "intl/%s"
-    privacyStatementUrl = "intl/%s"
+    config.SupportBaseUrl = "intl/en-us"
+    privacyStatementUrl = "intl/en-us"
     tempLanguage := util.Language
     util.Language = util.LangCn
     SetSupportAndPrivacyStatement()
@@ -590,8 +590,8 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "intl/zh-cn/hcli_09.html", config.SupportAuthUrl)
     assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
 
-    config.SupportBaseUrl = "intl/%s"
-    privacyStatementUrl = "intl/%s"
+    config.SupportBaseUrl = "intl/zh-cn"
+    privacyStatementUrl = "intl/zh-cn"
     util.Language = util.LangEn
     SetSupportAndPrivacyStatement()
     assert.Equal(t, "intl/en-us/hcli_01.html", supportHomeUrl)

@@ -281,7 +281,7 @@ func TestCheckOriginFileShaValue(t *testing.T) {
         return
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderCn)
-    responseBodyBytes, err := sendRequestAndParse(request, meta.EndpointCacheType)
+    responseBodyBytes, err := sendRequestForApiE(request, meta.EndpointCacheType)
     assert.Nil(t, err)
     if err != nil {
         return

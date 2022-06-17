@@ -759,11 +759,11 @@ func TestGetRegionErrorMessage(t *testing.T) {
     err := getRegionErrorMessage(endpoints, config.RegionInCommandMark)
     assert.NotNil(t, err)
     regionStr := "\naaa\nbbb"
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
+    assert.Equal(t, util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
 
     err = getRegionErrorMessage(endpoints, config.CliRegionInCommandMark)
     assert.NotNil(t, err)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
+    assert.Equal(t, util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
 }
 
 func TestTransformMap(t *testing.T) {

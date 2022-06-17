@@ -3,7 +3,6 @@ package cli
 
 import (
     "bytes"
-    "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -24,19 +23,18 @@ type WaitContext struct {
 }
 
 func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
-
     waitCtx := new(WaitContext)
     waitCtx.profile = cliContext.profile
     waitCtx.debugRequest = cliContext.debugRequest
     bodyBytes, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
+        return waitCtx, util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
 
     var bodyMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
+        return waitCtx, util.AddOpenApiErrorTag(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
 
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
@@ -76,14 +74,14 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
 
         bodyBytes, err := ioutil.ReadAll(response.Body)
         if err != nil {
-            util.CliError.Errorln(err)
+            util.Errorln(util.AddCliErrorTag(err))
             break
         }
 
         var bodyMap = make(map[string]interface{})
         err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
         if err != nil {
-            util.CliError.Errorln(err)
+            util.Errorln(util.AddCliErrorTag(err))
             break
         }
 
@@ -96,14 +94,14 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
 
         err = response.Body.Close()
         if err != nil {
-            util.CliError.Errorln(err)
+            util.Errorln(util.AddCliErrorTag(err))
         }
     }
 
     if leftLoopCount > 0 {
-        util.CliError.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR))
+        util.Errorln(util.AddCliErrorTag(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR)))
     }
-    util.CliError.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR))
+    util.Errorln(util.AddCliErrorTag(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR)))
 }
 
 func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {

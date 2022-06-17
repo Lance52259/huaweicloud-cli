@@ -23,7 +23,7 @@ func checkAKSKLen(name string, inputStr []byte) error {
 // 校验系统命令的入参的value值是否规范
 func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetOperate bool) error {
     if isSetOperate && len(sysParam) > 0 && len(userParams) == 0 {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR))
+        return util.AddUseErrorTag(util.GetMessage(util.MSG_PARAM_NO_ERROR))
     }
     if err := checkParams(userParams, sysParam); err != nil {
         return err
@@ -34,27 +34,27 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
         profileFieldKey, _ := GetReservedParamValue(userParams, ProfileField)
         if profileFieldKey != util.NullString {
             if len(userParams) > 2 {
-                return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
+                return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
             }
         } else if len(userParams) > 1 {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, ProfileField))
+            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, ProfileField))
         }
     } else if flagValue.Value == FalseStr {
         // 当命令中有--custom-key=xx时，--custom的取值必须为true
         customParamKey, _ := GetReservedParamValue(userParams, customKey)
         if customParamKey != util.NullString {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
+            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
         }
     }
     // AK/SK必须同时传入
     if AnyTargetParamExist(AkSkAuthentication, userParams) {
         if err := AllParamForAkSkExist(userParams); err != nil {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
     }
     if AnyTargetParamExist(DelegatingAuthentication, userParams) {
         if err := AllParamForAgencyExist(userParams); err != nil {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
     }
     sourceProfileKey, sourceProfileName := GetReservedParamValue(userParams, SourceProfile)
@@ -76,14 +76,14 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         if !userParamValue.IsCustom {
             err = checkSysParamValueValid(standardParam, paramKey, userParamValue)
             if err != nil {
-                return util.UseError.FormatError(err.Error())
+                return util.AddUseErrorTag(err)
             }
             continue
         }
         if profile == nil {
             customProfile, err := getSystemCommandCustomProfile(userParams)
             if err != nil {
-                return InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey)
+                return util.AddUseErrorTag(util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error())))
             }
             profile = &customProfile
         }
@@ -94,7 +94,7 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         userParams[paramKey] = userParamValue
         err = checkSysParamValueValid(standardParam, paramKey, userParamValue)
         if err != nil {
-            return util.UseError.FormatError(err.Error())
+            return util.AddUseErrorTag(err)
         }
     }
     return nil

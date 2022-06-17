@@ -16,23 +16,23 @@ import (
     "strings"
 )
 
-func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
+func parseApiEResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
     if response == nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], "response is null"))
+        return nil, util.AddApiExplorerErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], "response is null"))
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], err.Error()))
+        return nil, util.AddApiExplorerErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], err.Error()))
     }
 
     defer response.Body.Close()
 
     if len(string(bodyByte)) == 0 {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
+        return nil, util.AddApiExplorerErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
     }
 
     if !util.IsSuccess(response.StatusCode) {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
+        return nil, util.AddApiExplorerErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
     }
 
     return bodyByte, nil
@@ -84,11 +84,11 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
     var services []meta.ServiceDefinition
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddApiExplorerErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return services, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+        return services, util.AddApiExplorerErrorTag(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
     }
     if dataArr, ok := servicesMap.([]interface{}); ok {
         for i := 0; i < len(dataArr); i++ {
@@ -105,7 +105,7 @@ func parseVersionsData(command *Command, responseBodyBytes []byte) ([]string, er
     var versionList []string
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-        return versionList, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return versionList, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     if isMultipleVersion, ok := dataMap["is_multiple_version"]; ok {
         if multiple, ok := isMultipleVersion.(bool); ok {
@@ -146,16 +146,16 @@ func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (u
     var endpointCount uint16
     endpointMap := make(map[string]interface{})
     if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-        return endpointCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+        return endpointCount, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     count, isExist := endpointMap["count"].(float64)
     if !isExist || count == 0 {
-        return endpointCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return endpointCount, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     endpointCount = uint16(count)
     endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
     if !ok {
-        return endpointCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return endpointCount, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     parseEndpoints(endpointGroupSlice, endpointList)
     return endpointCount, nil
@@ -165,11 +165,11 @@ func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (u
 func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) error {
     endpointMap := make(map[string]interface{})
     if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
     if !ok {
-        return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     parseEndpoints(endpointGroupSlice, endpointList)
     return nil
@@ -204,11 +204,11 @@ func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (ui
     var dataMap = make(map[string]interface{})
     err := util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
-        return apiCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+        return apiCount, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
     count, isExist := dataMap["count"].(float64)
     if !isExist {
-        return apiCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return apiCount, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     if count == 0 {
         return apiCount, nil
@@ -216,7 +216,7 @@ func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (ui
     apiCount = uint16(count)
     apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     if !ok {
-        return apiCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return apiCount, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     parseOperations(apiArr, operationList)
     return apiCount, nil
@@ -227,11 +227,11 @@ func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) e
     var dataMap = make(map[string]interface{})
     err := util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
     apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     if !ok {
-        return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     parseOperations(apiArr, operationList)
     return nil
@@ -280,7 +280,7 @@ func parseApiDetailsDate(responseBodyByte []byte) (*meta.ApiDefinition, error) {
     var dataMap = make(map[string]interface{})
     err := util.ConvertStrToMap(string(responseBodyByte), &dataMap)
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     return getApiDefinition(dataMap)
 }
@@ -421,14 +421,14 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
         refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
         if !ok {
             util.CLIDebug(fmt.Sprintf("Failed to obtain $ref parameter. Cause: %s does not exist.", refStr))
-            return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
+            return util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
         }
         return setSingleLevelParamValue(refMap, outParamArr, isSwaggerThree)
     }
 
     pos, ok := paramMapTmp[inStr].(string)
     if !ok {
-        return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
+        return util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
     }
 
     // 此接口处理非body param
@@ -453,7 +453,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     }
 
     if !isParamValid(paramTmpValue) {
-        return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, paramTmpValue.ParamName))
+        return util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, paramTmpValue.ParamName))
     }
 
     *outParamArr = append(*outParamArr, paramTmpValue)
@@ -814,7 +814,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     inParam.Position = pos
 
     if !isParamValid(inParam) {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.ParamName))
+        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.ParamName))
     }
 
     *outParamArr = append(*outParamArr, inParam)
@@ -842,7 +842,7 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
         valueArr, isExist := value.([]interface{})
         if !isExist {
             util.CLIDebug(fmt.Sprintf("Failed to merge %s parameter. Cause: Parameter is not an array.", paramName))
-            return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
+            return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         if len(tmpValueArr) == 0 {
             return value, nil
@@ -851,14 +851,14 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
 
         if !ok {
             util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", paramName))
-            return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
+            return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         for key := range tmpValueMap {
             if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
                 tmpV[key] = tmpValueMap[key]
             } else {
                 util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: Target parameter is not a map.", key))
-                return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
+                return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
             }
         }
     } else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
@@ -868,7 +868,7 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
                 tmpV[key] = tmpValueMap[key]
             } else {
                 util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", key))
-                return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
+                return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
             }
         }
     }
@@ -985,7 +985,7 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
     additionalMap, ok := paramMap[tagAdditionalProperties].(map[string]interface{})
     if !ok {
         util.CLIDebug("Failed to obtain additional properties parameter. Cause: Parameter does not exist.")
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
+        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
     }
 
     if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
@@ -1034,7 +1034,7 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
         return tmpMap, nil
     }
 
-    return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
+    return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
 }
 
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
@@ -1060,7 +1060,7 @@ func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerPar
         paramMapTmp, ok := paramArr[i].(map[string]interface{})
         if !ok {
             util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
 
         err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwaggerThree)
@@ -1228,7 +1228,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
         paramMapTmp, ok := paramArr[i].(map[string]interface{})
         if !ok {
             util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
 
         if refStr, ok := paramMapTmp[tagRef].(string); ok {
@@ -1236,7 +1236,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
             refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
             if !ok {
                 util.CLIDebug(fmt.Sprintf("Failed to obtain $ref parameter. Cause: %s does not exist.", refStr))
-                return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
+                return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
             }
 
             paramMapTmp = refMap
@@ -1244,7 +1244,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
 
         pos, ok := paramMapTmp[tagIn].(string)
         if !ok {
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
         }
 
         if schemaMap, ok := paramMapTmp[tagSchema].(map[string]interface{}); ok && pos == tagBody {
@@ -1269,7 +1269,7 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
         return tagRef, nil
     }
     util.CLIDebug("Incorrect response data. The API method does not exist.")
-    return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagMethod))
+    return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagMethod))
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
@@ -1281,7 +1281,7 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
     if len(keys) == 1 {
         return keys[0], nil
     }
-    return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
+    return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
 }
 
 func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
@@ -1295,28 +1295,28 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
         refStr, ok := pathValue[methodKey].(string)
         if !ok {
             util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s does not exist.", methodKey))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
         }
 
         refArr := strings.Split(refStr, util.RefSeparator)
         refValue, ok := resultMap[refArr[1]].(map[string]interface{})
         if !ok {
             util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s does not exist.", refArr[1]))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
         }
 
         methodKey = refArr[2]
         methodValue, ok = refValue[methodKey].(map[string]interface{})
         if !ok {
             util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s is not a map.", methodKey))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
         }
     } else {
         var isExist bool
         methodValue, isExist = pathValue[methodKey].(map[string]interface{})
         if !isExist {
             util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s is not a map.", methodKey))
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
         }
     }
 
@@ -1327,7 +1327,7 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
     pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
+        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
     }
     pathKey, err := getKeyFromMap(pathsMap)
     if err != nil {
@@ -1341,7 +1341,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug("Failed to parse path " + pathKey)
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
+        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
     }
 
     // 获取公共参数
@@ -1391,7 +1391,7 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
         comParaMap, ok := comPara.(map[string]interface{})
         if !ok {
             util.CLIDebug("Failed to convert common parameter to map type.")
-            return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
+            return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
         comName, ok := comParaMap[tagName].(string)
         if !ok {
@@ -1399,7 +1399,7 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
             comRefName, ok := comParaMap[tagRef].(string)
             if !ok {
                 util.CLIDebug("Parameter name and $ref do not exist.")
-                return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagName))
+                return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagName))
             }
             // 是ref引用的参数
             duplicate, err = checkParamExists(tagRef, comRefName, paramArr)
@@ -1425,7 +1425,7 @@ func checkParamExists(propertyName string, value string, paramArr []interface{})
         paraMap, ok := methodPara.(map[string]interface{})
         if !ok {
             util.CLIDebug("Failed to convert method parameter to map type.")
-            return false, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
+            return false, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
         v1, ok := paraMap[propertyName].(string)
         if !ok {

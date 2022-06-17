@@ -63,12 +63,7 @@ func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (strin
 // 将字符串转为interface{}类型
 func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
-    err := json.Unmarshal(strData, v)
-    if err != nil {
-        return err
-    }
-
-    return nil
+    return json.Unmarshal(strData, v)
 }
 
 // 将interface{}转为字符串类型
@@ -225,7 +220,7 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
     var formatJsonStr bytes.Buffer
     if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
         CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-        CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+        Errorln(AddCliErrorTag(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
         CliLogError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
     } else {
         jsonStr = formatJsonStr.String()
@@ -593,6 +588,9 @@ func CheckCloudShell() bool {
 // 检查是否为hcloud tookit环境
 func CheckHcloudTookit() bool {
     cloudShell := os.Getenv(specialEnvFlag)
+    fmt.Println(specialEnvFlag)
+    fmt.Println(cloudShell)
+    fmt.Println(hcloudToolkitValue)
     return cloudShell == hcloudToolkitValue
 }
 

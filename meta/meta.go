@@ -22,6 +22,7 @@ func GetLogPath() string {
 
 // 获取模板元数据存放路径
 func GetTemplateMetaPath() string {
+
     return TemplatePath
 }
 

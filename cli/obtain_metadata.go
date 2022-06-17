@@ -54,15 +54,15 @@ func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) 
 
 // 远程获取云服务列表
 func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
-    // 先调用APIE接口,失败则从远程仓库获取
-    apieServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
-    if apieErr != nil {
+    // 先调用APIExplorer接口,失败则从远程仓库获取
+    servicesDefinition, err := getServicesFromAPIERemote(config.ServicesUrl)
+    if err != nil {
         util.CLIDebug("Try to obtain service list from origin metadata…")
         if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
             return originServiceDefinitions, nil
         }
     }
-    return apieServiceDefinitions, apieErr
+    return servicesDefinition, err
 }
 
 func getServiceOperations(command *Command) (*meta.OperationList, bool, error) {
@@ -242,22 +242,22 @@ func getProductTemplate(command *Command) (*meta.ApiDefinition, error) {
 
 // 远程获取api参数列表
 func getApiDetailsFromRemote(command *Command, operationSplits []string) (*meta.ApiDefinition, error) {
-    apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
-    if apieErr != nil {
+    apiDetailDefinition, err := getApiDetailFromAPIERemote(command, operationSplits)
+    if err != nil {
         util.CLIDebug("Try to obtain API details from origin metadata…")
         if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {
             return originApiDefinition, nil
         }
     }
-    return apieApiDefinition, apieErr
+    return apiDetailDefinition, err
 }
 
-func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
+func sendRequestForApiE(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
     response, err := sendRequest(request, -1)
     if err != nil {
-        return nil, err
+        return nil, util.AddApiExplorerErrorTag(err)
     }
-    bodyByte, err := parseResponseBody(response, cacheType)
+    bodyByte, err := parseApiEResponseBody(response, cacheType)
     if err != nil {
         if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
             util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
@@ -290,18 +290,18 @@ func getRegionsFromEndpoints(endpoints *meta.EndpointList) []string {
     return regionList
 }
 
-// 调用APIE,远程获取云服务列表
+// 调用APIExplorer接口,远程获取云服务列表
 func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, error) {
     util.CLIDebug("ServicesUrl: " + requestUrl)
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    bodyByte, err := sendRequestAndParse(request, meta.ServiceCacheType)
+    bodyByte, err := sendRequestForApiE(request, meta.ServiceCacheType)
     if err != nil {
-        if requestUrl == config.ServicesUrl {
+        if requestUrl == config.ServicesUrl && config.ServicesUrl != config.ServicesUrlBackup {
             util.CLIDebug(err.Error())
             return getServicesFromAPIERemote(config.ServicesUrlBackup)
         }
@@ -310,7 +310,7 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
     return parseServicesDate(bodyByte)
 }
 
-// 调用APIE接口，远程获取服务版本号
+// 调用APIExplorer接口，远程获取服务版本号
 func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, error) {
     var responseBodyBytes []byte
     var err error
@@ -338,36 +338,36 @@ func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, 
 func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return 0, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return 0, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     if versionList.Count == 0 {
         count, isExist := dataMap["count"]
         if !isExist {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
+            return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
         }
         num, ok := count.(float64)
         if !ok {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
+            return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
         }
         versionList.Count = uint16(num)
 
         isMultipleVersion, isExist := dataMap["is_multiple_version"]
         if !isExist {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
+            return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
         }
         isMultiple, ok := isMultipleVersion.(bool)
         if !ok {
-            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
+            return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
         }
         versionList.IsMultipleVersion = isMultiple
     }
     versions, ok := dataMap["versions"]
     if !ok {
-        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
+        return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
     }
     versionsArr, ok := versions.([]interface{})
     if !ok {
-        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
+        return 0, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
     }
     versionList.Versions = append(versionList.Versions, versionsArr...)
     return versionList.Count, nil
@@ -376,12 +376,12 @@ func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (ui
 func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    responseBodyBytes, err := sendRequestAndParse(request, meta.VersionCacheType)
+    responseBodyBytes, err := sendRequestForApiE(request, meta.VersionCacheType)
     if err != nil {
-        if requestUrl == config.VersionListUrl {
+        if requestUrl == config.VersionListUrl && config.VersionListUrl != config.VersionListUrlBackup {
             util.CLIDebug(err.Error())
             return getVersionsFromAPIE(config.VersionListUrlBackup)
         }
@@ -390,7 +390,7 @@ func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     return responseBodyBytes, nil
 }
 
-// 调用APIE接口，获取"非多版本服务"的Operation列表
+// 调用APIExplorer接口，获取"非多版本服务"的Operation列表
 func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationList, error) {
     var responseBodyBytes []byte
     var err error
@@ -412,7 +412,7 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
         }
         if apiCount == 0 {
             // 非版本服务，遇到operation列表为空时，报错
-            return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+            return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
         }
         offset = offset + 100
         if apiCount <= offset {
@@ -422,7 +422,7 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
     return operationList, nil
 }
 
-// 调用APIE接口，获取"多版本服务"的Operation列表
+// 调用APIExplorer接口，获取"多版本服务"的Operation列表
 func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*meta.OperationList, error) {
     var responseBodyBytes []byte
     var err error
@@ -459,29 +459,30 @@ func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*
     }
     if !hasOperations {
         // 多版本服务，若所有版本都为空，提示错误
-        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     return operationList, nil
 }
 
-// 从APIE接口获取operation列表
+// 从APIExplorer接口获取operation列表
 func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, error) {
     operationsUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
     request, err := http.NewRequest(util.GetMethod, operationsUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    bodyByte, err := sendRequestAndParse(request, meta.OperationCacheType)
+    bodyByte, err := sendRequestForApiE(request, meta.OperationCacheType)
+    util.Errorln("----------------------从APIExplorer接口获取operation列表--------------------------")
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
             return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
         }
-        if hostUrl == config.ApiListUrl {
+        if hostUrl == config.ApiListUrl && config.ApiListUrl != config.ApiListUrlBackup {
             util.CLIDebug(err.Error())
             return getOperationsFromAPIE(command, config.ApiListUrlBackup, queryUrl)
         }
@@ -494,7 +495,6 @@ func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, 
 func getEndpointsFromAPIERemote(command *Command) (*meta.EndpointList, error) {
     var responseBodyBytes []byte
     var err error
-    // offset不是pageNum是偏移量从多少开始
     var offset uint16
     var queryUrl string
     util.CLIDebug("EndpointsUrl: " + config.EndPointsUrl)
@@ -522,19 +522,19 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
     url := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    bodyByte, err := sendRequestAndParse(request, meta.EndpointCacheType)
+    bodyByte, err := sendRequestForApiE(request, meta.EndpointCacheType)
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
             return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
         }
-        if hostUrl == config.EndPointsUrl {
+        if hostUrl == config.EndPointsUrl && config.EndPointsUrl != config.EndPointsUrlBackup {
             util.CLIDebug(err.Error())
             return getEndpointsFromAPIE(command, config.EndPointsUrlBackup, queryUrl)
         }
@@ -562,13 +562,14 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
     util.CLIDebug("ApiUrl: " + apiUrl)
     request, err := http.NewRequest(util.GetMethod, apiUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    responseBodyBytes, err := sendRequestAndParse(request, meta.ParamCacheType)
+    responseBodyBytes, err := sendRequestForApiE(request, meta.ParamCacheType)
+    util.Errorln("----------------------从APIE接口operation详情信息--------------------------")
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
@@ -688,15 +689,14 @@ func getApiDetailsFromOriginRemote(command *Command, operationSplits []string) (
 func getOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    responseBodyBytes, err := sendRequestAndParse(request, cacheType)
+    responseBodyBytes, err := sendRequestForApiE(request, cacheType)
     if err != nil {
         return nil, err
     }
     if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+ShaSuffix, cacheType); err != nil {
-        util.CliLogError(err)
         return nil, err
     }
     return responseBodyBytes, nil
@@ -711,11 +711,11 @@ func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) 
     }
     calValue, err := calShaValue(body)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+        return util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
             util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error())))
     }
     if calValue != shaValue {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
             util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR)))
     }
     return nil

@@ -95,7 +95,7 @@ func upgradeOldConf(configuration Configuration) (Configuration, error) {
     err := util.CopyFile(meta.ConfigPath, configPathBak)
     if err != nil {
         util.CLIDebug("Failed to copy file. Cause: " + err.Error())
-        return configuration, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
+        return configuration, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
     }
     defer util.RemovePath(configPathBak)
 
@@ -106,7 +106,7 @@ func upgradeOldConf(configuration Configuration) (Configuration, error) {
     if err != nil {
         util.CLIDebug("Failed to obtain project ID. Cause: " + err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return configuration, util.CliError.FormatError(err)
+        return configuration, util.AddCliErrorTag(err)
     }
     if err = saveConfiguration(configuration); err != nil {
         util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)

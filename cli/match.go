@@ -25,7 +25,7 @@ func isServiceValid(command *Command) error {
         return nil
     }
     if !isLocalCache {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
     }
 
     serviceDefinitionList, err = getServicesFromRemote()
@@ -45,7 +45,7 @@ func isServiceValid(command *Command) error {
         command.serviceCategory = category
         return nil
     }
-    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
 }
 
 // 根据用户输入，匹配对应的服务名
@@ -85,15 +85,15 @@ func isOperationValid(command *Command) (*meta.OperationList, error) {
 // 判断传入的api名称是否存在,存在时返回标准api名称(包含版本信息,版本号匹配不区分大小写);否则返回空字符串
 func matchOperation(command *Command, operations *meta.OperationList) error {
     if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
-        return util.CliError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return util.AddCliErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     split := strings.Split(command.operation, util.RefSeparator)
     if len(split) == 0 || len(split) > MultiOperStandardLen {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
     }
     opeDef, ok := operations.ApiList[strings.ToLower(split[0])]
     if !ok {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
     }
     if len(split) == 1 {
         if command.isMultiple {
@@ -114,7 +114,7 @@ func matchOperation(command *Command, operations *meta.OperationList) error {
             return nil
         }
     }
-    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
 }
 
 // 分别校验服务名和接口名是否正确
@@ -134,7 +134,7 @@ func checkServiceAndOperation(context *Context) bool {
             context.command.help(context.inputParams, context.Write)
             return false
         }
-        util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR))
+        util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, context.command.service)))
         return false
     }
@@ -151,14 +151,14 @@ func checkServiceAndOperation(context *Context) bool {
 // 根据region从endpoint列表中匹配获取服务的host
 func getHostByRegion(region string, endpointList *meta.EndpointList) (string, error) {
     if endpointList == nil || len(endpointList.GroupList) == 0 {
-        return util.NullString, util.CliError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return util.NullString, util.AddCliErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     for _, endpoint := range endpointList.GroupList {
         if region == endpoint.Region {
             return endpoint.Endpoint, nil
         }
     }
-    return util.NullString, util.CliError.FormatError(util.GetMessage(util.MSG_UNABLE_GET_ENDPOINT_BY_REGION_ERROR))
+    return util.NullString, util.AddCliErrorTag(util.GetMessage(util.MSG_UNABLE_GET_ENDPOINT_BY_REGION_ERROR))
 }
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中

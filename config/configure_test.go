@@ -442,7 +442,7 @@ func TestSourceProfileValid(t *testing.T) {
 
     _, err = SourceProfileValid(params, "testA")
     assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
+    assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
     sourceProfileMap := meta.UserParams{
         ProfileFieldWithCli:    &meta.UserParamValue{Value: "testA", HasParsed: true},
         ModeWithCli:            &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true},
@@ -516,14 +516,4 @@ func TestAllParamForAgencyExist(t *testing.T) {
     inputParams[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = AllParamForAgencyExist(inputParams)
     assert.Nil(t, err)
-}
-
-func TestInjectTwoMessageForExistError(t *testing.T) {
-    err := InjectTwoMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
-
-    err = InjectTwoMessageForExistError("sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
 }
