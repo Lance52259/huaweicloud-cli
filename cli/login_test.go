@@ -218,11 +218,11 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 
 func TestGetToken(t *testing.T) {
     _, err := getToken(nil)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null.")))
 
     resp := &http.Response{StatusCode: 200, Header: http.Header{xSubjectToken: []string{util.NullString}}}
     _, err = getToken(resp)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header.")))
 
     resp.Header[xSubjectToken][0] = "test"
     token, err := getToken(resp)
@@ -231,13 +231,13 @@ func TestGetToken(t *testing.T) {
 
     resp.StatusCode = 401
     token, err = getToken(resp)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
     assert.Equal(t, util.NullString, token)
 
     temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
     resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
     token, err = getToken(resp)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
     assert.Equal(t, util.NullString, token)
 }
 
@@ -252,7 +252,7 @@ func TestProcessAccountAuth(t *testing.T) {
     }
     context := initializeNewCLIContext()
     _, err = processAccountAuth(context, regionValue)
-    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 
     context.command = command
     context.inputParams = userParams
@@ -328,7 +328,7 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     ctx.options = meta.UserParams{config.Mode: &meta.UserParamValue{Value: AKSKAuthMode, HasParsed: true}}
     err := createAndSetProfileByToken(ctx, profile, regionValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
     delete(ctx.options, config.Mode)
 
     ctx.authParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "token1", HasParsed: true}}
@@ -388,7 +388,7 @@ func TestBuildTempAKSKProfile(t *testing.T) {
     ctx.command.hasProjectIdParam = true
     profile := &config.Profile{}
     err := buildTempAKSKProfile(ctx, profile)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli+util.Comma+config.SecurityTokenWithCli)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli+util.Comma+config.SecurityTokenWithCli)))
 
     ctx.authParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
     ctx.authParams[config.SecretKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
@@ -443,7 +443,7 @@ func TestBuildIAMApiCommand(t *testing.T) {
     assert.Equal(t, util.GetMethod, iamCommand.definition.Request.Method)
     iamCommand.operation = defaultRegionValue
     err = buildIAMApiCommand(iamCommand, defaultRegionValue)
-    assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
 }
 
 func TestBuildIAMCommand(t *testing.T) {
@@ -484,7 +484,7 @@ func TestBuildIAMCommand(t *testing.T) {
     assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
     iamContext.command.operation = defaultRegionValue
     err = buildIAMCommand(defaultRegionValue, iamContext, currentRegion)
-    assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
 }
 
 func TestGetCredential(t *testing.T) {
@@ -501,11 +501,11 @@ func TestGetCredential(t *testing.T) {
     profile := config.CreateProfile(config.DefaultProfile)
     profile.SetConfiguration(&conf)
     err = getCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 
     profile.XAuthToken = "tk"
     err = getCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
     err = profile.SetEncryptToken(config.XAuthToken, []byte("tk"))
     assert.Nil(t, err)
@@ -517,10 +517,10 @@ func TestGetCredential(t *testing.T) {
 
     profile.AccessKeyId = "tk"
     err = getCredential(request, &profile, meta.ObsAkSk, "debugRequestHost")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
     err = getCredential(request, &profile, meta.AkSk, "debugRequestHost")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
     err = profile.SetEncryptAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
     assert.Nil(t, err)

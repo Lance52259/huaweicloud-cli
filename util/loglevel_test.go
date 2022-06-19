@@ -73,11 +73,6 @@ func TestCliLogError(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestCliLogErrorAndErrorln(t *testing.T) {
-    CliLogErrorAndErrorln("----i am an error----")
-    assert.True(t, true)
-}
-
 func TestCliLogErrorAndPrintln(t *testing.T) {
     CliLogErrorAndPrintln("----i am an error----")
     assert.True(t, true)

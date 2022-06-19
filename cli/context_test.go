@@ -29,19 +29,19 @@ var (
 func TestNewCLIContext(t *testing.T) {
     serviceCmd := append(commonServiceCmd, "--retry-count=a")
     context, _, err := getContextForTest(serviceCmd)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))))
 
     serviceCmd = append(commonServiceCmd, "--output-rows=")
     context, _, err = getContextForTest(serviceCmd)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.OutputRows)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.OutputRows)))
 
     serviceCmd = append(commonServiceCmd, "--output-rows= ")
     context, _, err = getContextForTest(serviceCmd)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputRows)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputRows)))
 
     serviceCmd = []string{"hcloud", "vpc", "listvpcs", "--project-id=06057688bxxxxxxxxxxfc01fb35c740da", "--cli-region=br-iaas-odin1"}
     context, _, err = getContextForTest(serviceCmd)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
     serviceCmd = append(commonServiceCmd, "--cli-retry-count=4")
     context, _, err = getContextForTest(serviceCmd)
@@ -74,7 +74,7 @@ func TestPutParamToCtxByPosition(t *testing.T) {
     assert.Equal(t, util.ParamWithEmptyValue, ctx.bodyParams[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition(query, paramKey, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey)))
 
     err = ctx.putParamToCtxByPosition(query, paramKey, &paramValue)
     assert.Nil(t, err)
@@ -118,7 +118,7 @@ func TestPutParamToCtxByPosition(t *testing.T) {
     assert.Equal(t, paramValue.Value, ctx.formData[paramKey].Value)
 
     err = ctx.putParamToCtxByPosition("test", paramKey, &paramValue)
-    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, "test")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, "test")))
 }
 
 func TestIsAuthParamWithCli(t *testing.T) {
@@ -185,12 +185,12 @@ func TestGetInputJsonFile(t *testing.T) {
 
     ctx.command.jsonInputInfo = &jsonInputInfo{key: config.JsonInputWithCli, value: "test.txt", content: &JsonInputMap{}}
     err = ctx.getInputJsonFile()
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix)))
 
     filePath := filepath.Join(meta.RootPath, "test.json")
     ctx.command.jsonInputInfo.value = filePath
     err = ctx.getInputJsonFile()
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, config.JsonInputWithCli))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, config.JsonInputWithCli)))
 
     err = os.MkdirAll(filePath, 0600)
     assert.Nil(t, err)
@@ -208,7 +208,7 @@ func TestGetInputJsonFile(t *testing.T) {
     }
     defer util.RemovePath(filePath)
     err = ctx.getInputJsonFile()
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key)))
 
     err = os.WriteFile(filePath, []byte("{}"), 0600)
     assert.Nil(t, err)
@@ -216,7 +216,7 @@ func TestGetInputJsonFile(t *testing.T) {
         return
     }
     err = ctx.getInputJsonFile()
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl)))
 
     content := `{"formData":{"image_file":"images(1).jpg","attributes":"0,1,2,3"}}`
     err = os.WriteFile(filePath, []byte(content), 0600)
@@ -600,7 +600,7 @@ func TestSetProfile(t *testing.T) {
         }}
     region := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     err := context.setProfile(region)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
 
     context.authParams[config.SecretKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = context.setProfile(region)
@@ -623,15 +623,15 @@ func TestSetProfile(t *testing.T) {
 
     context.authParams[config.DomainId].Value = "test"
     err = context.setProfile(region)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, config.SupportAuthUrl)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, config.SupportAuthUrl)))
 
     context.authParams = meta.UserParams{config.SystemProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
     err = context.setProfile(region)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, config.SupportAuthUrl)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, config.SupportAuthUrl)))
 
     context.command.jsonInputInfo = &jsonInputInfo{content: &JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: util.NullString}}}
     err = context.setProfile(region)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.SystemProjectId)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.SystemProjectId)))
 }
 
 func TestGetParamKeyAndValue(t *testing.T) {

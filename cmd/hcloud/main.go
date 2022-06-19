@@ -34,7 +34,7 @@ func initCli() error {
 
 func main() {
     if err := initCli(); err != nil {
-        util.CliError.Errorln(err)
+        util.Errorln(util.AddCliErrorTag(err))
         return
     }
 

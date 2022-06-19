@@ -98,7 +98,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
         SystemProjectIdWithCli: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
     assert.True(t, isSetErr)
 
     paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true}
@@ -151,7 +151,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 
     p.SecretAccessKey = "plainText"
     _, err = p.GetEncryptSecretAccessKey()
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
@@ -304,7 +304,7 @@ func TestSetDomainId(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
     err = profile.SetDomainId(DomainId, "123")
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, SupportAuthUrl))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, SupportAuthUrl))
 }
 
 func TestSetReadTimeout(t *testing.T) {
@@ -314,7 +314,7 @@ func TestSetReadTimeout(t *testing.T) {
     assert.Equal(t, DefaultReadTimeout, profile.ReadTimeout)
 
     err = profile.setReadTimeout(ReadTimeout, "test")
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout))
 
     err = profile.setReadTimeout(ReadTimeout, "13")
     assert.Nil(t, err)
@@ -328,7 +328,7 @@ func TestSetConnectTimeout(t *testing.T) {
     assert.Equal(t, DefaultConnectTimeout, profile.ConnectTimeout)
 
     err = profile.setConnectTimeout(ConnectTimeout, "test")
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout))
 
     err = profile.setConnectTimeout(ConnectTimeout, "13")
     assert.Nil(t, err)
@@ -341,10 +341,10 @@ func TestSetSkipSecureVerify(t *testing.T) {
     assert.Nil(t, err)
 
     err = profile.SetSkipSecureVerify(SecretKeyWithCli, "test")
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, BracketSliceToString(BoolValueList)))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, BracketSliceToString(BoolValueList)))
 
     err = profile.SetSkipSecureVerify(SecretKeyWithCli, util.TrueStr)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+    util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 
     profile.SkipSecureVerify = util.TrueStr
     err = profile.SetSkipSecureVerify(SecretKeyWithCli, util.FalseStr)
@@ -374,15 +374,15 @@ func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
     tempErr := util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)
     profile.SecurityToken = "test"
     _, _, _, err = profile.GetProfileEncryptAKSKSecToken()
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, tempErr))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, tempErr))
 
     profile.SecretAccessKey = "test"
     _, _, _, err = profile.GetProfileEncryptAKSKSecToken()
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, tempErr))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, tempErr))
 
     profile.AccessKeyId = "test"
     _, _, _, err = profile.GetProfileEncryptAKSKSecToken()
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, tempErr))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, tempErr))
 }
 
 func TestSetRetryCount(t *testing.T) {
@@ -394,15 +394,15 @@ func TestSetRetryCount(t *testing.T) {
 
     retryCountParamValue.Value = util.TrueStr
     err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
 
     retryCountParamValue.Value = strconv.Itoa(MinRetryCount - 1)
     err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
 
     retryCountParamValue.Value = strconv.Itoa(MaxRetryCount + 1)
     err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
 
     retryCountParamValue.Value = strconv.Itoa(MaxRetryCount)
     err = profile.SetRetryCount(RetryCount, retryCountParamValue)
@@ -418,7 +418,7 @@ func TestSetProjectId(t *testing.T) {
     assert.Equal(t, util.NullString, profile.ProjectId)
 
     err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, SupportAuthUrl))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, SupportAuthUrl))
 
     err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value)
     assert.Nil(t, err)
@@ -444,7 +444,7 @@ func TestGetProjectId(t *testing.T) {
     profile.ProjectId = "test"
     res, err = profile.GetProjectId()
     assert.Equal(t, util.NullString, res)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 }
 
 func TestGetEncryptCustomValue(t *testing.T) {
@@ -463,5 +463,5 @@ func TestGetEncryptCustomValue(t *testing.T) {
     assert.Equal(t, "test", string(res))
 
     res, err = profile.GetEncryptCustomValue("plainText")
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
 }

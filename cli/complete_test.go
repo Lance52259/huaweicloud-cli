@@ -32,12 +32,12 @@ func TestInstallCompletion(t *testing.T) {
         return
     }
     err = bashShell.InstallCompletion("testA", "testB")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
 
     langTemp := util.Language
     util.Language = util.LangEn
     err = bashShell.InstallCompletion("testA", "testB")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
 
     util.Language = langTemp
     util.RemovePath("testBash.txt")
@@ -57,12 +57,12 @@ func TestUninstallCompletion(t *testing.T) {
     assert.Nil(t, err)
 
     err = bashShell.UninstallCompletion("test2", "test1")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
 
     langTemp := util.Language
     util.Language = util.LangEn
     err = bashShell.UninstallCompletion("test2", "test1")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
     util.Language = langTemp
 
     err = bashShell.UninstallCompletion("test1", "test2")

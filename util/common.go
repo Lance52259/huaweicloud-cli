@@ -41,20 +41,20 @@ func IsMacOS() bool {
 func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
     realPath, err := filepath.Abs(paramValue)
     if err != nil {
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+        return NullString, AddUseErrorTag(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
     }
     info, err := os.Stat(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
+            return NullString, AddUseErrorTag(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+        return NullString, AddUseErrorTag(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
     }
     if info.Size() > maxFileSize {
         if maxFileSize == MaxMetadataFileSize {
-            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
+            return NullString, AddUseErrorTag(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
+        return NullString, AddUseErrorTag(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
     }
     return realPath, nil
 }
@@ -172,8 +172,7 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
     var formatJsonStr bytes.Buffer
     if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
         CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-        CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
-        CliLogError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+        Errorln(AddCliErrorTag(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
     } else {
         jsonStr = formatJsonStr.String()
     }

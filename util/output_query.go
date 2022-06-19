@@ -44,7 +44,7 @@ func FormatOutput(outputInfo *Output, result string, write io.Writer) {
         return
     }
     if filterValue == nil || (!isBasicTypeValue(filterValue) && reflect.ValueOf(filterValue).Len() == 0) || filterValue == NullString {
-        UseError.Errorln(GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR))
+        Errorln(AddUseErrorTag(GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR)))
         return
     }
 
@@ -72,7 +72,7 @@ func JsonFormatPrint(filterResult interface{}, result string, write io.Writer) {
 func TableFormatPrint(filterValue interface{}, outputInfo *Output) {
     terminalWide, err := getTerminalWide()
     if err != nil {
-        CliError.Errorln(err)
+        Errorln(err)
         return
     }
     colValueKind := reflect.TypeOf(filterValue).Kind()
@@ -135,7 +135,7 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
         maxLengthMap, fields, err = getBasicValueMaxLength(outputInfo, filterData)
     }
     if err != nil {
-        UseError.Errorln(err.Error())
+        Errorln(AddUseErrorTag(err))
         return
     }
     colLengthMap := getColWides(maxLengthMap, terminalWide)
@@ -143,7 +143,7 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
     // 组装表头信息
     lineCols := list.New()
     if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
-        UseError.Errorln(err.Error())
+        Errorln(AddUseErrorTag(err))
         return
     }
 
@@ -172,7 +172,7 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
         return
     }
     if len(arrayData) <= 0 {
-        UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
+        Errorln(AddUseErrorTag(GetMessage(MSG_EMPTY_SLICE_ERROR)))
         return
     }
 
@@ -187,7 +187,7 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
     // 组装表头信息
     lineCols := list.New()
     if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
@@ -236,7 +236,7 @@ func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[
     }
     fields, err := handleRowNumber(outputInfo)
     if err != nil {
-        UseError.Errorln(err.Error())
+        Errorln(AddUseErrorTag(err))
         return nil, nil, specialPrint
     }
     if mapData, ok := filterData[0].(map[string]interface{}); ok {

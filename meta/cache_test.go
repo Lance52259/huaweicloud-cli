@@ -250,12 +250,12 @@ func TestParse_OperationList(t *testing.T) {
 
     operationErr := `{"UpdateTime":158,"apiList":{"createamberservers":{"Name":"CreateAmberServers","Versions":["v3","v2","v1"]}}}`
     _, err = list.Parse([]byte(operationErr))
-    assert.EqualError(t, err, "API metadata format is invalid")
+    util.EqualError(t, err, "API metadata format is invalid")
 
     operationErr = `{"UpdateTime":158}`
     list = OperationList{UpdateTime: 11111111111}
     _, err = list.Parse([]byte(operationErr))
-    assert.EqualError(t, err, "no APIs available in the metadata file")
+    util.EqualError(t, err, "no APIs available in the metadata file")
 }
 
 func TestParse_EndpointList(t *testing.T) {
@@ -272,5 +272,5 @@ func TestParse_EndpointList(t *testing.T) {
     endpointErr := `{"UpdateTime":158}`
     list = EndpointList{UpdateTime: 11111111111}
     _, err = list.Parse([]byte(endpointErr))
-    assert.EqualError(t, err, "no endpoint available in the metadata file")
+    util.EqualError(t, err, "no endpoint available in the metadata file")
 }

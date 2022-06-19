@@ -45,12 +45,12 @@ func serviceSupport(context *Context) {
     util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
     // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
     if err := checkTimeoutParams(context); err != nil {
-        util.Errorln(err.Error())
+        util.Errorln(err)
         return
     }
     serviceDefinitionList, err := getAllServices()
     if err != nil {
-        util.Errorln(err.Error())
+        util.Errorln(err)
         return
     }
     services := removeDupService(serviceDefinitionList)
@@ -415,7 +415,7 @@ func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, erro
     if isMultiple {
         if len(operation) < MultiOperStandardLen {
             // 如果服务是多版本服务，则接口调用时必须传入版本信息
-            return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+            return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
         }
         // 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
         // 入参的版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”

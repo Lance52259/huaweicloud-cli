@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -80,36 +81,36 @@ func TestCheckDownloadPath(t *testing.T) {
 func TestParseSamples(t *testing.T) {
     templateId := "12345678901234567890123456789012"
     _, err := parseSamples([]interface{}{}, templateId)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
 
     samples := []interface{}{"test"}
     _, err = parseSamples(samples, templateId)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
     samples[0] = map[string]interface{}{
         "id": templateId,
     }
     _, err = parseSamples(samples, templateId)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 
     samples[0] = map[string]interface{}{
         "codesamples_id": "12345678901234567890123456789234",
     }
     _, err = parseSamples(samples, templateId)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 
     samples[0] = map[string]interface{}{
         "codesamples_id": templateId,
     }
     _, err = parseSamples(samples, templateId)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
     samples[0] = map[string]interface{}{
         "codesamples_id":    templateId,
         "codesamples_title": 123,
     }
     _, err = parseSamples(samples, templateId)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
     samples = []interface{}{
         map[string]interface{}{

@@ -39,13 +39,13 @@ func listTemplate(keywords string) (*Templates, error) {
     urlStr := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
     get, err := GetBytes(urlStr)
     if err != nil {
-        util.Errorln("Can't decode json message", err)
+        util.Errorln(fmt.Sprint("Can't decode json message", err))
         return nil, err
     }
     msgs := new(Templates)
     err = json.Unmarshal(get, msgs)
     if err != nil {
-        util.Errorln("Can't decode json message", err)
+        util.Errorln(fmt.Sprint("Can't decode json message", err))
         return nil, err
     }
     if len(msgs.Templates) == 0 {
@@ -59,13 +59,13 @@ func detailTemplate(id string) (*Template, error) {
     urlStr := config.TemplateUrl + "/v1/templates/" + id
     get, err := GetBytes(urlStr)
     if err != nil {
-        util.Errorln("Can't decode json message", err)
+        util.Errorln(fmt.Sprint("Can't decode json message", err))
         return nil, err
     }
     msgs := new(Template)
     err = json.Unmarshal(get, msgs)
     if err != nil {
-        util.Errorln("Can't decode json message", err)
+        util.Errorln(fmt.Sprint("Can't decode json message", err))
         return nil, err
     }
     return msgs, nil
@@ -85,7 +85,7 @@ func runJob(param JobParam) (string, error) {
     // 提交请求
     request, err := http.NewRequest(post, urlStr, bytes.NewBuffer(jsonStr))
     if err != nil {
-        util.Errorln("response error", err)
+        util.Errorln(fmt.Sprint("response error", err))
         return util.NullString, err
     }
 
@@ -100,14 +100,14 @@ func runJob(param JobParam) (string, error) {
 
     result, err := ioutil.ReadAll(resp.Body)
     if err != nil {
-        util.Errorln("response error", err)
+        util.Errorln(fmt.Sprint("response error", err))
         return util.NullString, err
     }
 
     j := new(JobResult)
     err = json.Unmarshal(result, j)
     if err != nil {
-        util.Errorln("response error", err)
+        util.Errorln(fmt.Sprint("response error", err))
         return util.NullString, err
     }
     return j.JobId, nil
@@ -124,14 +124,14 @@ func GetBytes(url string) ([]byte, error) {
     setHeader(request)
 
     if err != nil {
-        util.Errorln("request error", err)
+        util.Errorln(fmt.Sprint("request error", err))
         return nil, err
     }
 
     // 处理返回结果
     response, respErr := client.Do(request)
     if respErr != nil {
-        util.Errorln("response error", err)
+        util.Errorln(fmt.Sprint("response error", err))
         return nil, err
     }
     defer response.Body.Close()
@@ -143,7 +143,7 @@ func GetBytes(url string) ([]byte, error) {
         if err != nil && err == io.EOF {
             break
         } else if err != nil {
-            util.Errorln("response error", err)
+            util.Errorln(fmt.Sprint("response error", err))
             return nil, err
         }
     }
@@ -172,7 +172,7 @@ func getJobStatus(jobId string) string {
     msgs := new(Job)
     err = json.Unmarshal(get, msgs)
     if err != nil {
-        util.Errorln("Can't decode json message", err)
+        util.Errorln(fmt.Sprint("Can't decode json message", err))
         return failed
     }
     return msgs.JobResult
@@ -190,7 +190,7 @@ func downloadApp(jobId string) bool {
     }
     dstFile, err := os.Create(dir + appzip)
     if err != nil {
-        util.Errorln(err.Error())
+        util.Errorln(err)
         return false
     }
     defer dstFile.Close()

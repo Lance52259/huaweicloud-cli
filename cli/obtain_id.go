@@ -63,7 +63,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     }
     response, err := sendRequest(request, 1)
     if err != nil {
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return response, nil
 }

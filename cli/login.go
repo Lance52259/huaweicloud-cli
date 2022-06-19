@@ -99,7 +99,7 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 func getAccountAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
     bodyParams, err := replaceObtainTokenParam(authParam, hasProjectIdParam, getTokenCtx.profile)
     if err != nil {
-        return util.UseError.FormatError(err)
+        return util.AddUseErrorTag(err)
     }
     getTokenCtx.bodyParams = bodyParams
     return buildIAMCommand(getAccountTokenApi, getTokenCtx, regionValue)
@@ -108,7 +108,7 @@ func getAccountAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getT
 func buildExchangeTokenCtx(hasProjectIdParam, forAgency bool, changeTokenCtx *Context, regionValue *meta.UserParamValue) error {
     bodyParam, err := replaceExchangeTokenParam(hasProjectIdParam, forAgency, changeTokenCtx.profile)
     if err != nil {
-        return util.UseError.FormatError(err)
+        return util.AddUseErrorTag(err)
     }
     changeTokenCtx.bodyParams = bodyParam
     return buildIAMCommand(exchangeTokenApi, changeTokenCtx, regionValue)
@@ -170,31 +170,31 @@ func buildIAMApiCommand(iamCommand *Command, apiName string) error {
         }
         return nil
     default:
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, apiName))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, apiName))
     }
 }
 
 func getToken(response *http.Response) (string, error) {
     if response == nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
+        return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
     }
     if util.IsSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
         if response.Header[xSubjectToken][0] != util.NullString {
             return response.Header[xSubjectToken][0], nil
         }
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
+        return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
     }
     if response.Body == nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(response.StatusCode)))
+        return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(response.StatusCode)))
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
 
     defer response.Body.Close()
 
-    return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
+    return util.NullString, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 
 // 构造获取token时的request
@@ -202,29 +202,29 @@ func buildTokenRequest(ctx *Context, regionValue *meta.UserParamValue) (*http.Re
     var request *http.Request
     // 构建api请求
     if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
-        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
+        return request, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
     }
     cliRequest := getCliRequestFromCtx(ctx)
 
     err := ctx.buildPath(&cliRequest, regionValue)
     if err != nil {
-        return request, util.UseError.FormatError(err)
+        return request, util.AddUseErrorTag(err)
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
     debugUrl := constructUrl(cliRequest.Scheme, ctx.debugRequest.Host, ctx.debugRequest.Path, ctx.debugRequest.Query)
     request, err = http.NewRequest(cliRequest.Method, url, body)
     if err != nil {
-        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("RequestUrl: " + debugUrl)
     return request, nil
@@ -237,7 +237,7 @@ func processAccountAuth(ctx *Context, regionValue *meta.UserParamValue) (string,
     }
     response, err := sendRequest(request, 1)
     if err != nil {
-        return util.NullString, err
+        return util.NullString, util.AddOpenApiErrorTag(err)
     }
     return getToken(response)
 }
@@ -287,7 +287,7 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
         return err
     }
     if err = profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
-        return util.CliError.FormatError(err)
+        return err
     }
     util.ClearStringMemory(token)
     util.CLIDebug("Token obtained.")
@@ -309,7 +309,7 @@ func exchangeCurrentToken(hasProjectId, forAgency bool, profile *config.Profile,
         return err
     }
     if err = profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
-        return util.CliError.FormatError(err)
+        return util.AddCliErrorTag(err)
     }
     util.ClearStringMemory(token)
     util.CLIDebug("Token exchanged.")
@@ -321,17 +321,17 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     case meta.XAuthToken:
         token, err := currentProfile.GetEncryptToken()
         if err != nil {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
+            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
         if token == nil {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
+            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
         }
         request.Header.Add(config.XAuthToken, string(token))
         util.ClearByteMemory(token)
     case meta.ObsAkSk:
         accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if obsAkSkErr != nil {
-            return util.UseError.FormatError(obsAkSkErr)
+            return util.AddUseErrorTag(obsAkSkErr)
         }
         err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
         util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
@@ -340,7 +340,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     default:
         accessKeyId, secretAccessKey, securityToken, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if akSkErr != nil {
-            return util.UseError.FormatError(akSkErr)
+            return util.AddUseErrorTag(akSkErr)
         }
         err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey, securityToken)
         util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
@@ -353,7 +353,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
 func createAndSetProfileByAKSK(cliContext *Context, tempProfile *config.Profile) error {
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if modeKey != util.NullString && modeValue.Value != string(meta.AkSk) {
-        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), modeKey, string(meta.AkSk)))
+        return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), modeKey, string(meta.AkSk)))
     }
     if err := buildTempAKSKProfile(cliContext, tempProfile); err != nil {
         return err
@@ -367,29 +367,25 @@ func createAndSetProfileByAKSK(cliContext *Context, tempProfile *config.Profile)
 func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) error {
     err := config.AllParamForAkSkExist(cliContext.authParams)
     if err != nil {
-        return util.UseError.FormatError(err)
+        return util.AddUseErrorTag(err)
     }
     tempProfile.AuthMode = meta.AkSk
     err = config.SetConfigKeyAndNonce(tempProfile)
     if err != nil {
-        return util.CliError.FormatError(err)
+        return util.AddCliErrorTag(err)
     }
-    err = config.SetAKSKAuthParam(cliContext.authParams, tempProfile)
-    if err != nil {
-        util.CliLogError(err)
-    }
-    return err
+    return config.SetAKSKAuthParam(cliContext.authParams, tempProfile)
 }
 
 // 根据命令中的用户名密码预构造临时profile
 func buildTempTokenProfile(cliContext *Context, tempProfile *config.Profile) error {
     err := allParamForAccountExist(cliContext.authParams)
     if err != nil {
-        return util.UseError.FormatError(err)
+        return util.AddUseErrorTag(err)
     }
     tempProfile.AuthMode = meta.XAuthToken
     if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
-        return util.CliError.FormatError(err)
+        return util.AddCliErrorTag(err)
     }
     return nil
 }
@@ -400,8 +396,7 @@ func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profi
         return err
     }
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
-        util.CliLogError("Failed to get token. Cause: " + err.Error())
-        util.CLIDebug("Failed to get token. Cause: " + err.Error())
+        util.DebugAndLog("Failed to get token. Cause: " + err.Error())
         return errors.New(util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), config.SupportAuthUrl))
     }
     cliContext.profile = tempProfile
@@ -412,11 +407,11 @@ func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profi
 func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile) error {
     tokenKey, tokenValue := config.GetReservedParamValue(cliContext.authParams, config.XAuthToken)
     if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
-        return util.CliError.FormatError(err)
+        return util.AddCliErrorTag(err)
     }
 
     if err := tempProfile.SetEncryptToken(tokenKey, []byte(tokenValue.Value)); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     tempProfile.AuthMode = meta.XAuthToken
     return nil
@@ -426,7 +421,7 @@ func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile
 func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if modeKey != util.NullString && modeValue.Value != string(meta.XAuthToken) {
-        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), modeKey, string(meta.XAuthToken)))
+        return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), modeKey, string(meta.XAuthToken)))
     }
     if err := buildTempInputTokenProfile(cliContext, tempProfile); err != nil {
         return err

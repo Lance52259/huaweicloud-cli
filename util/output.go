@@ -42,21 +42,21 @@ func TableOutput(body string, outputDef *OutputInfo) {
     // 根元素处理
     value, err := rootElementHandle(outputDef, value)
     if err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
     // 获取指定层级的值
     specifiedValue, err := getValue(outputDef, value)
     if err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
     // 获取终端宽度
     terminalWide, err := getTerminalWide()
     if err != nil {
-        CliError.Errorln(err)
+        Errorln(err)
         return
     }
 
@@ -65,7 +65,7 @@ func TableOutput(body string, outputDef *OutputInfo) {
         operationFunc(outputDef, specifiedValue, terminalWide)
     } else {
         // 不支持的类型
-        CliError.Errorln(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_ERROR, colValueKind.String()))
+        Errorln(AddCliErrorTag(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_ERROR, colValueKind.String())))
     }
 }
 
@@ -167,14 +167,14 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
     CLIDebug("Printing map data…")
     // 校验cols中字段
     if err := checkCols(specifiedValue, outputDef); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
     lineCols := list.New()
     // 组装表头信息
     if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
@@ -211,17 +211,17 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
     CLIDebug("Printing array or slice data…")
     count := reflect.ValueOf(specifiedValue).Len()
     if count <= 0 {
-        UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
+        Errorln(AddUseErrorTag(GetMessage(MSG_EMPTY_SLICE_ERROR)))
         return
     }
     if err := checkFields(outputDef, specifiedValue); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
     lineCols := list.New()
     // 组装表头信息
     if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
     // 获取列宽
@@ -309,25 +309,25 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
     lineCols := list.New()
     paths := strings.Split(outputDef.FilterExpression, Separator)
     if len(outputDef.Fields) == 0 {
-        UseError.Errorln(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, outputDef.TableColsKey))
+        Errorln(AddUseErrorTag(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, outputDef.TableColsKey)))
         return
     }
     if len(outputDef.Fields) == 1 && outputDef.Fields[0] != TableNum && outputDef.Fields[0] != paths[len(paths)-1] {
-        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[0]))
+        Errorln(AddUseErrorTag(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[0])))
         return
     }
     if len(outputDef.Fields) == 2 && outputDef.Fields[0] == TableNum && outputDef.Fields[1] != paths[len(paths)-1] {
-        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[1]))
+        Errorln(AddUseErrorTag(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[1])))
         return
     }
     if len(outputDef.Fields) == 2 && outputDef.Fields[0] != TableNum || len(outputDef.Fields) > 2 {
-        UseError.Errorln(GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, outputDef.TableColsKey))
+        Errorln(AddUseErrorTag(GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, outputDef.TableColsKey)))
         return
     }
 
     // 组装表头信息
     if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-        UseError.Errorln(err)
+        Errorln(AddUseErrorTag(err))
         return
     }
 
@@ -520,21 +520,12 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
     return val, nil
 }
 
-// 获取终端宽度
-func GetTermBoxWide() (int, error) {
-    termID := int(os.Stdout.Fd())
-    termWidth, _, termSizeErr := term.GetSize(termID)
-    if termSizeErr != nil {
-        return 0, termSizeErr
-    }
-    return termWidth, nil
-}
-
+// 获取终端宽度,获取失败时默认宽度120
 func getTerminalWide() (int, error) {
-    terminalWide, err := GetTermBoxWide()
+    terminalWide, _, err := term.GetSize(int(os.Stdout.Fd()))
     if err != nil {
         if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_GET_TERMINAL_WIDE_ERROR, err.Error()))
+            return -1, AddCliErrorTag(GetMessageWithOneParam(MSG_GET_TERMINAL_WIDE_ERROR, err.Error()))
         }
         Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
         terminalWide = 120
@@ -971,13 +962,13 @@ func printTableBody(cols *list.List, row []string, frameLines [2]strings.Builder
 func writeString(b *strings.Builder, s string) {
     _, err := b.WriteString(s)
     if err != nil {
-        CliError.Errorln(err)
+        Errorln(AddCliErrorTag(err))
     }
 }
 
 func writeRune(b *strings.Builder, r rune) {
     _, err := b.WriteRune(r)
     if err != nil {
-        CliError.Errorln(err)
+        Errorln(AddCliErrorTag(err))
     }
 }

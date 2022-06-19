@@ -3,7 +3,6 @@ package util
 
 import (
     "os"
-    "strings"
 )
 
 var DebugMode = false
@@ -17,13 +16,6 @@ func IsDebug() bool {
 func CLIDebug(str string) {
     if !IsDebug() {
         return
-    }
-    for _, tag := range []ErrTag{OpenApiError, UseError, CliError} {
-        tagStr := string(tag)
-        if strings.Contains(str, tagStr) {
-            str = tagStr + strings.ReplaceAll(str, tagStr, NullString)
-            break
-        }
     }
     if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
         debugLog.Println(str)

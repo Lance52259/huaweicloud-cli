@@ -198,7 +198,7 @@ func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}, 
         return bodyMap, nil
     }
     util.CLIDebug("The target request body is not a map.")
-    return nil, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
+    return nil, util.AddCliErrorTag(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
 func (ctx *Context) getRequestQuery() (string, string, error) {
@@ -265,11 +265,11 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.haveParsedJsonInput() && ctx.command.jsonInputInfo.content.Body != nil {
         bodyStr, err := util.ConvertMapToJsonStr(ctx.command.jsonInputInfo.content.Body)
         if err != nil {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
+            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
         }
         err = executionWhenCustomInJsonInput(ctx, bodyStr, true)
         if err != nil {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
 
         cliRequest.Body = bodyStr
@@ -278,7 +278,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     requestBody, err := getRequestTemplateBody(ctx.command.definition)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     if requestBody == nil {
@@ -295,13 +295,13 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         } else if bodyMap, ok := cliRequest.BodyMap[paramPositionBody].([]interface{}); ok {
             cliRequest.Body, err = xml.MarshalIndent(ApiRequestBodyItem(bodyMap), util.NullString, util.Tabs)
         } else {
-            return util.CliError.FormatError(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
+            return util.AddCliErrorTag(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
         }
     } else {
         cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     }
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     return
@@ -314,7 +314,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         for formDataKey, formDataValue := range ctx.command.jsonInputInfo.content.FormData {
             err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
             if err != nil {
-                return util.UseError.FormatError(err)
+                return util.AddUseErrorTag(err)
             }
             ctx.formData[formDataKey] = &meta.UserParamValue{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
         }
@@ -331,7 +331,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
     }
 
     if err := mpWriter.Close(); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff
@@ -343,12 +343,12 @@ func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
     for paramKey, paramValue := range ctx.formData {
         innerParam, err := getInnerParam(paramKey, ctx.command.definition.Params)
         if err != nil {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
 
         if innerParam.ParamType != string(fileParamType) {
             if err = mpWriter.WriteField(paramKey, valueForDryRun(paramValue)); err != nil {
-                return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
+                return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue
         }
@@ -363,19 +363,19 @@ func buildFileFormDataParams(mpWriter *multipart.Writer, paramKey string, paramV
     // 对文件名及文件大小进行校验
     realPath, err := util.CheckUploadFileSize(paramValue.Value, paramKey, util.MaxUploadFileSize)
     if err != nil {
-        return util.UseError.FormatError(err)
+        return err
     }
     formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
     if formFileErr != nil {
-        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
     }
     file, fileErr := os.Open(realPath)
     if fileErr != nil {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
+        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
     }
     defer file.Close()
     if _, fileCopyErr := io.Copy(formFile, file); fileCopyErr != nil {
-        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
     }
     return nil
 }
@@ -608,7 +608,7 @@ func (ctx *Context) getRequestCookie(cliRequest *meta.CLIRequest) error {
             continue
         }
         if paramTypeIsItem(v.ParamType) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
+            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
         }
         ctx.assembleCookieBasicParam(v, cliRequest)
     }

@@ -25,16 +25,16 @@ func TestCheckAKSKLen(t *testing.T) {
 func TestCheckSystemParamValue(t *testing.T) {
     params := meta.UserParams{}
     err := CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PARAM_NO_ERROR)))
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
 
     params[ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
     params[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
     params[SecretKeyWithCli] = &meta.UserParamValue{Value: "Test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
@@ -54,21 +54,21 @@ func TestCheckSystemParamValue(t *testing.T) {
 
     params[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName)))
 
     params[AgencyDomainName] = &meta.UserParamValue{Value: "test", HasParsed: true}
     params[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 
     params[LangWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
 
     params[LangWithCli] = &meta.UserParamValue{Value: util.LangCn, HasParsed: true}
     params[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)))
 
     delete(params, SourceProfile)
     err = CheckSystemParamValue(params, ConfigureSetParams, false)
@@ -76,12 +76,12 @@ func TestCheckSystemParamValue(t *testing.T) {
 
     params[ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, CustomFlag, ProfileField)))
 
     params[CustomFlag] = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
     params[customKey] = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
     err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customKey, CustomFlag)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customKey, CustomFlag)))
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -139,12 +139,12 @@ func TestCheckParams(t *testing.T) {
         Mode: &meta.UserParamValue{Value: "test"},
     }
     err := checkParams(param, ConfigureSetParams)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))))
 
     param[Mode].Value = string(meta.AkSk)
     param[AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true}
     err = checkParams(param, ConfigureSetParams)
-    assert.EqualError(t, err, InjectTwoMessageForExistError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName), util.MSG_CUSTOM_PARAM_PARSE_ERROR, AccessKey).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "access-key", util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
 
     _, err = setCustomProfileAndAddCustomParamForTest()
     assert.Nil(t, err)
@@ -152,7 +152,7 @@ func TestCheckParams(t *testing.T) {
         return
     }
     err = checkParams(param, ConfigureSetParams)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", AccessKey, util.CliShortName, "testCustom")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", AccessKey, util.CliShortName, "testCustom")))
 
     param[AccessKey].Value = "custom.aa"
     err = checkParams(param, ConfigureSetParams)
@@ -161,31 +161,31 @@ func TestCheckParams(t *testing.T) {
     delete(param, AccessKey)
     param[RetryCount] = &meta.UserParamValue{Value: "custom.bb", IsCustom: true}
     err = checkParams(param, ConfigureSetParams)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
     util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestCheckSysParamValueValid(t *testing.T) {
     param := &meta.UserParamValue{Value: "test"}
     err := checkSysParamValueValid(Lang, LangWithCli, param)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
 
     err = checkSysParamValueValid(ConnectTimeout, ConnectTimeoutWithCli, param)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, ConnectTimeoutWithCli, fmt.Sprintf("Min.: %d", MinTimeout)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, ConnectTimeoutWithCli, fmt.Sprintf("Min.: %d", MinTimeout))))
 
     err = checkSysParamValueValid(MaxFileSize, MaxFileSize, param)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 
     err = checkSysParamValueValid(SystemProjectId, SystemProjectIdWithCli, param)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectIdWithCli, SupportAuthUrl))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectIdWithCli, SupportAuthUrl)))
 
     param = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM0102"}
     err = checkSysParamValueValid(AccessKey, AccessKeyWithCli, param)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKeyWithCli, strconv.Itoa(configureParamsLen[AccessKey])))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKeyWithCli, strconv.Itoa(configureParamsLen[AccessKey]))))
 
     param = &meta.UserParamValue{Value: "12"}
     err = checkSysParamValueValid(RetryCount, RetryCountWithCli, param)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
 
     err = checkSysParamValueValid(ReadTimeout, ReadTimeoutWithCli, param)
     assert.Nil(t, err)

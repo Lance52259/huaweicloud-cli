@@ -59,14 +59,14 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 // 远程获取云服务列表
 func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
     // 先调用APIE接口,失败则从远程仓库获取
-    apieServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
-    if apieErr != nil {
+    apieServiceDefinitions, err := getServicesFromAPIERemote(config.ServicesUrl)
+    if err != nil {
         util.CLIDebug("Try to obtain service list from origin metadata…")
         if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
             return originServiceDefinitions, nil
         }
     }
-    return apieServiceDefinitions, apieErr
+    return apieServiceDefinitions, err
 }
 
 // 离线模式下，获取服务列表
@@ -228,7 +228,7 @@ func loadNonMultiOperationsFromOriginOffline(command *Command) (*meta.OperationL
 func loadMultiOperationsFromOriginOffline(command *Command, versions []string) (*meta.OperationList, error) {
     operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     if len(versions) == 0 {
-        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+        return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
     }
     var apiListName string
     var offlineFileBytes []byte
@@ -419,17 +419,16 @@ func loadApiDetailsFromOriginOffline(command *Command, operationSplits []string)
     return parseApiDetailsDate(offlineFileBytes)
 }
 
-func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
+func sendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
     response, err := sendRequest(request, -1)
     if err != nil {
         return nil, err
     }
-    bodyByte, err := parseResponseBody(response, cacheType)
+    bodyByte, err := parseApiEResponseBody(response, cacheType)
     if err != nil {
         if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
             util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
         }
-        return nil, err
     }
     return bodyByte, err
 }
@@ -462,17 +461,17 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
     util.CLIDebug("ServicesUrl: " + requestUrl)
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    bodyByte, err := sendRequestAndParse(request, meta.ServiceCacheType)
+    bodyByte, err := sendRequestAndParseForMetaData(request, meta.ServiceCacheType)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             util.CLIDebug(err.Error())
             return getServicesFromAPIERemote(config.ServicesUrlBackup)
         }
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return parseServicesDate(bodyByte)
 }
@@ -505,16 +504,16 @@ func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, 
 func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    responseBodyBytes, err := sendRequestAndParse(request, meta.VersionCacheType)
+    responseBodyBytes, err := sendRequestAndParseForMetaData(request, meta.VersionCacheType)
     if err != nil {
         if requestUrl == config.VersionListUrl {
             util.CLIDebug(err.Error())
             return getVersionsFromAPIE(config.VersionListUrlBackup)
         }
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return responseBodyBytes, nil
 }
@@ -541,7 +540,7 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
         }
         if apiCount == 0 {
             // 非版本服务，遇到operation列表为空时，报错
-            return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+            return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
         }
         offset = offset + 100
         if apiCount <= offset {
@@ -555,7 +554,7 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
 func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*meta.OperationList, error) {
     operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     if len(versions) == 0 {
-        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+        return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
     }
     var responseBodyBytes []byte
     var err error
@@ -591,7 +590,7 @@ func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*
     }
     if !hasOperations {
         // 多版本服务，若所有版本都为空，提示错误
-        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     return operationList, nil
 }
@@ -601,13 +600,13 @@ func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, 
     operationsUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
     request, err := http.NewRequest(util.GetMethod, operationsUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    bodyByte, err := sendRequestAndParse(request, meta.OperationCacheType)
+    bodyByte, err := sendRequestAndParseForMetaData(request, meta.OperationCacheType)
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
@@ -617,7 +616,7 @@ func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, 
             util.CLIDebug(err.Error())
             return getOperationsFromAPIE(command, config.ApiListUrlBackup, queryUrl)
         }
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return bodyByte, nil
 }
@@ -654,13 +653,13 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
     url := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    bodyByte, err := sendRequestAndParse(request, meta.EndpointCacheType)
+    bodyByte, err := sendRequestAndParseForMetaData(request, meta.EndpointCacheType)
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
@@ -670,7 +669,7 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
             util.CLIDebug(err.Error())
             return getEndpointsFromAPIE(command, config.EndPointsUrlBackup, queryUrl)
         }
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return bodyByte, nil
 }
@@ -694,13 +693,13 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
     util.CLIDebug("ApiUrl: " + apiUrl)
     request, err := http.NewRequest(util.GetMethod, apiUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     if command != nil && command.customProfile != nil {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
-    responseBodyBytes, err := sendRequestAndParse(request, meta.ParamCacheType)
+    responseBodyBytes, err := sendRequestAndParseForMetaData(request, meta.ParamCacheType)
     if err != nil {
         if command != nil && command.customProfile != nil {
             command.customProfile = nil
@@ -710,7 +709,7 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
             util.CLIDebug(err.Error())
             return getApiDetailFromAPIE(command, config.ApiUrlBackup, queryUrl)
         }
-        return nil, err
+        return nil, util.AddOpenApiErrorTag(err)
     }
     return responseBodyBytes, nil
 }
@@ -763,7 +762,7 @@ func getNonMultipleOperationsFromOriginRemote(command *Command) (*meta.Operation
 func getMultipleOperationsFromOriginRemote(command *Command, versions []string) (*meta.OperationList, error) {
     operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     if len(versions) == 0 {
-        return operationList, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+        return operationList, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
     }
     var apiListName string
     var operationsUrl string
@@ -823,16 +822,15 @@ func getApiDetailsFromOriginRemote(command *Command, operationSplits []string) (
 func getOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, tagApplicationJson)
-    responseBodyBytes, err := sendRequestAndParse(request, cacheType)
+    responseBodyBytes, err := sendRequestAndParseForMetaData(request, cacheType)
     if err != nil {
-        return nil, err
+        return nil, util.AddUseErrorTag(err)
     }
     if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+ShaSuffix, cacheType); err != nil {
-        util.CliLogError(err)
         return nil, err
     }
     return responseBodyBytes, nil
@@ -847,10 +845,10 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
     }
     calValue, err := calShaValue(body)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
     }
     if calValue != shaValue {
-        return util.CliError.FormatError(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR))
+        return util.AddCliErrorTag(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR))
     }
     return nil
 }
@@ -863,15 +861,15 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
         prefix, ok := responseBodyErrorPrefix[cacheType]
         if os.IsPermission(err) {
             if !ok {
-                return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
+                return result, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
             }
-            return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
+            return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
         } else if os.IsNotExist(err) {
             if !ok {
-                return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
+                return result, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
             }
             if downloadFlag || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-                return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
+                return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
             }
             util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
             if err := doDownload(); err != nil {
@@ -880,16 +878,16 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
             return getOriginOfflineFile(filePath, cacheType, true)
         }
         if !ok {
-            return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
+            return result, util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
         }
-        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+        return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
     }
     if info.Size() > util.MaxMetadataFileSize {
         prefix, ok := responseBodyErrorPrefix[cacheType]
         if !ok {
-            return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
+            return result, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
         }
-        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
+        return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
     }
     result, err = ioutil.ReadFile(filePath)
     if err == nil {
@@ -898,14 +896,14 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
     prefix, ok := responseBodyErrorPrefix[cacheType]
     if os.IsPermission(err) {
         if !ok {
-            return result, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
+            return result, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
         }
-        return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
+        return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
     }
     if !ok {
-        return result, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
+        return result, util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
     }
-    return result, util.UseError.FormatError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+    return result, util.AddUseErrorTag(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
 }
 
 // 根据需要,询问用户是否重新下载离线元数据包
@@ -917,7 +915,7 @@ func askIfDownloadOfflinePackage() bool {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
     inputStr, err := config.ReadUserConfirm()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+        util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error())))
         return false
     }
     if inputStr {
@@ -936,11 +934,11 @@ func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) 
     }
     calValue, err := calShaValue(body)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
             util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error())))
     }
     if calValue != shaValue {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+        return util.AddCliErrorTag(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
             util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR)))
     }
     return nil

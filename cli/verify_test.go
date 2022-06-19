@@ -128,7 +128,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
     cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
     cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli)))
 
     cliContext.options[config.OutputColsWithCli].Value = "Name,CreationDate"
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
@@ -136,7 +136,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
     cliContext.options[config.OutputNum] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList))))
 
     cliContext.options[config.OutputNum].Value = util.TrueStr
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
@@ -147,7 +147,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
     cliContext.options[config.JsonFilter] = &meta.UserParamValue{Value: "vpcs[0].id", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
 
     delete(cliContext.options, config.OutputColsWithCli)
     delete(cliContext.options, config.OutputRowsWithCli)
@@ -166,7 +166,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
     cliContext.options[config.OutputWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
     cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "vpcs[0].name", HasParsed: true}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, config.BracketSliceToString(config.OutputFormatList)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, config.BracketSliceToString(config.OutputFormatList))))
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -371,7 +371,7 @@ func TestIsJsonInput(t *testing.T) {
 
     command = &Command{service: "Meeting", operation: "AddToPersonalSpace", isAutoComplete: false}
     _, err = isJsonInput(command, userParams)
-    assert.EqualError(t, err, "[USE_ERROR]EOF")
+    util.EqualError(t, err, "[USE_ERROR]EOF")
 
     userParams = meta.UserParams{"jsonInPut": &meta.UserParamValue{Value: "test.json", HasParsed: true}}
     result, err = isJsonInput(command, userParams)
@@ -427,7 +427,7 @@ func TestCheckRequiredParam(t *testing.T) {
 
     delete(userParams, "auth.identity.password.user.name")
     err = checkRequiredParam(command, userParams)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "auth.identity.password.user.name")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "auth.identity.password.user.name")))
 
     userParams = meta.UserParams{}
     command.definition.Params = append(command.definition.Params, []meta.InnerParam{{Required: true, Position: string(body), ParamName: "test01"},
@@ -442,7 +442,7 @@ func TestCheckRequiredParam(t *testing.T) {
 
     userParams[config.JsonInput].Value = util.NullString
     err = checkRequiredParam(command, userParams)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)))
 }
 
 func TestReplaceDigits(t *testing.T) {
@@ -587,7 +587,7 @@ func TestCheckAndSetParamValue(t *testing.T) {
 
     upItem = "test"
     err = checkAndSetParamValue(&upItem, 0, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, innerParam)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "testKey", innerParam.ParamType))
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "testKey", innerParam.ParamType))
 }
 
 func TestCheckAndSetParamValueArray(t *testing.T) {
@@ -678,27 +678,27 @@ func TestHasDuplicateParam(t *testing.T) {
 
     params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, "cli-region", supportJsonInputUrl))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, "cli-region", supportJsonInputUrl)))
 
     params = []string{"--server_id=XXX", "--debug", "--server_id=XXX"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id"))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id")))
 
     params = []string{"--region=XXX", "--debug", "--region=XXX"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 
     params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
     params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--secret-key=abcdefghj"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
     params = []string{"--cli-region=XXX", "--debug", "--debug", "--cli-project-id=XXX"}
     err = hasDuplicateParam(params)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "--debug"))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "--debug")))
 }
 
 func TestPreProcessCommand(t *testing.T) {
@@ -835,7 +835,7 @@ func TestSetTimeoutByCondition(t *testing.T) {
     assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
     context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
     _, err = setTimeoutByCondition(context, config.ConnectTimeout)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
 }
 
 func TestIsSpecialCategory(t *testing.T) {

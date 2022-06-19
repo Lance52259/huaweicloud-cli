@@ -2,7 +2,6 @@
 package util
 
 import (
-    "errors"
     "fmt"
     "github.com/gookit/color"
     "io"
@@ -80,9 +79,16 @@ func GetMessageWithFourParam(msgCode string, str1, str2, str3, str4 string) stri
     return fmt.Sprintf(GetMessage(msgCode), str1, str2, str3, str4)
 }
 
-// Errorln 以 Error style 打印信息
-func Errorln(a ...interface{}) {
-    Error.Println(a...)
+// Errorln 以 Error style 打印信息并记录非USER_ERROR类型错误到日志文件中
+func Errorln(a interface{}) {
+    // 打印前记录日志
+    CliLogError(a)
+    switch a.(type) {
+    case CliErrorType:
+        Error.Println(fmt.Sprint(a.(CliErrorType).errTag, a.(CliErrorType).errMessage))
+    default:
+        Error.Println(a)
+    }
 }
 
 // Infoln 以 Info style 打印信息
@@ -117,30 +123,6 @@ func WarnPrintf(format string, a ...interface{}) {
 // Noteln 以 Note style 打印信息
 func Noteln(a ...interface{}) {
     Note.Println(a...)
-}
-
-// 控制台日志打印标识
-type ErrTag string
-
-const (
-    OpenApiError ErrTag = "[OPENAPI_ERROR]"
-    CliError     ErrTag = "[CLI_ERROR]"
-    UseError     ErrTag = "[USE_ERROR]"
-)
-
-// 错误日志分类打印
-func (errTag ErrTag) Errorln(a interface{}) {
-    defer func() {
-        if r := recover(); r != nil {
-            return
-        }
-    }()
-    Error.Println(fmt.Sprint(errTag, a))
-}
-
-// 错误日志加标签分类
-func (errTag ErrTag) FormatError(a interface{}) error {
-    return errors.New(fmt.Sprint(errTag, a))
 }
 
 // 以流的形式打印Warn信息

@@ -125,7 +125,7 @@ func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) ([]byt
 }
 
 func NoConfigExistError(errMess string) bool {
-    return errMess == fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+    return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)
 }
 
 // 获取指定profile信息
@@ -142,7 +142,7 @@ func GetProfile(name string) (Profile, error) {
 
     profile, ok := configuration.GetProfile(name)
     if !ok {
-        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
+        return profile, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
     }
     return profile, nil
 }
@@ -156,7 +156,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
+        return profile, util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
     }
     return profile, nil
 }
@@ -165,8 +165,7 @@ func LoadCurrentProfile() (Profile, error) {
 func NormalInit(paramMap meta.UserParams) {
     configuration, err := CreateConfiguration()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
+        util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
         return
     }
     skipValue := util.FalseStr
@@ -176,7 +175,7 @@ func NormalInit(paramMap meta.UserParams) {
 
     profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
     if err := setProfileValue(paramMap, &profile); err != nil {
-        util.Errorln(err.Error())
+        util.Errorln(err)
         return
     }
 
@@ -184,7 +183,7 @@ func NormalInit(paramMap meta.UserParams) {
     configuration.CurrentProfile = DefaultProfile
     if err = saveConfiguration(configuration); err != nil {
         util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-        util.Errorln(err.Error())
+        util.Errorln(err)
         return
     }
 
@@ -200,7 +199,7 @@ func GetConfiguration() (Configuration, error) {
     var configuration Configuration
     err := readConfigureFile(meta.ConfigPath, &configuration)
     if err != nil {
-        return configuration, util.UseError.FormatError(err)
+        return configuration, util.AddUseErrorTag(err)
     }
     saveFlag := assignDefaultValue(&configuration)
     _, err = os.Stat(meta.RootsFilePath)
@@ -225,8 +224,7 @@ func GetConfiguration() (Configuration, error) {
     rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
     cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
     if err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)))
-        return configuration, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
+        return configuration, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
     }
     // 给configuration的CryptKey字段赋值明文
     configuration.Crypter = string(cryptKey)
@@ -281,21 +279,21 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
         input, _, err = reader.ReadLine()
     }
     if err != nil {
-        return util.UseError.FormatError(err)
+        return util.AddUseErrorTag(err)
     }
     inputStr = strings.TrimSpace(string(input))
     if paramKey == Region && inputStr != util.NullString {
         isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
         if err != nil || !isMatch {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, "Region Name", SupportAuthUrl))
+            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, "Region Name", SupportAuthUrl))
         }
     }
     if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
         if inputStr == util.NullString {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
+            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
         }
         if err := checkAKSKLen(paramKey, []byte(inputStr)); err != nil {
-            return util.UseError.FormatError(err)
+            return util.AddUseErrorTag(err)
         }
     }
     paramMap[paramKey] = &meta.UserParamValue{Value: inputStr}
@@ -357,7 +355,7 @@ func isNeedInit() bool {
     }
     flag, err := ReadUserConfirm()
     if err != nil {
-        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return false
     }
     if !flag {
@@ -374,7 +372,7 @@ func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Pro
     configuration, err := GetConfiguration()
     if err != nil {
         if NoConfigExistError(err.Error()) {
-            return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+            return sourceProfile, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
         }
         return sourceProfile, err
     }
@@ -384,18 +382,18 @@ func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Pro
         profileFieldName.Value = configuration.CurrentProfile
     }
     if profileFieldName.Value == sourceProfileName {
-        return sourceProfile, util.UseError.FormatError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
+        return sourceProfile, util.AddUseErrorTag(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
     }
     var ok bool
     sourceProfile, ok = configuration.GetProfile(sourceProfileName)
     if !ok {
-        return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+        return sourceProfile, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
     }
     if sourceProfile.AuthMode == meta.Agency {
-        return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
+        return sourceProfile, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
     }
     if err := sourceProfile.IsValid(); err != nil {
-        return sourceProfile, util.UseError.FormatError(err)
+        return sourceProfile, util.AddUseErrorTag(err)
     }
     return sourceProfile, nil
 }
@@ -412,9 +410,9 @@ func AllParamForAkSkExist(paramMap meta.UserParams) error {
             secretKeyName = SecretKeyWithCli
         }
         if securityTokenKey, _ := GetReservedParamValue(paramMap, SecurityToken); securityTokenKey != util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
+            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
+        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
     }
     return nil
 }
@@ -433,20 +431,6 @@ func AllParamForAgencyExist(paramMap meta.UserParams) error {
     return nil
 }
 
-// 对于已存在的err,向其错误分类标志和内容之间插入新的信息,新的信息格式为xxx%sxxx:%s,并返回新的error
-func InjectTwoMessageForExistError(errMessage, injectMess, injectWord string) error {
-    if strings.Contains(errMessage, string(util.OpenApiError)) {
-        return util.OpenApiError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.OpenApiError), util.NullString)))
-    }
-    if strings.Contains(errMessage, string(util.UseError)) {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.UseError), util.NullString)))
-    }
-    if strings.Contains(errMessage, string(util.CliError)) {
-        return util.CliError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.CliError), util.NullString)))
-    }
-    return util.UseError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, errMessage))
-}
-
 // 查看配置项
 func Show(paramMap meta.UserParams) {
     configuration, err := GetConfiguration()
@@ -463,9 +447,9 @@ func Show(paramMap meta.UserParams) {
     profile, ok := configuration.GetProfile(profileName.Value)
     if !ok {
         if getCurrentProfile {
-            util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName))
+            util.Errorln(util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName)))
         } else {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+            util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
         }
         return
     }
@@ -477,8 +461,7 @@ func Show(paramMap meta.UserParams) {
         err = processSensitiveValue(&profile)
     }
     if err != nil {
-        util.CliError.Errorln(err)
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        util.Errorln(util.AddCliErrorTag(err))
         return
     }
     var jsonStr []byte
@@ -489,8 +472,7 @@ func Show(paramMap meta.UserParams) {
     }
     if err != nil {
         util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
-        util.CliError.Errorln(err.Error())
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        util.Errorln(util.AddCliErrorTag(err))
         return
     }
     printResultByOutPutParams(paramMap, jsonStr, nil)
@@ -543,8 +525,7 @@ func List(paramMap meta.UserParams) {
             profiles[i].config = &configuration
             err = processSensitiveCustomValue(&profiles[i])
             if err != nil {
-                util.CliError.Errorln(err)
-                util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+                util.Errorln(util.AddCliErrorTag(err))
                 return
             }
             customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
@@ -556,8 +537,7 @@ func List(paramMap meta.UserParams) {
             profiles[i].CustomParam = nil
             err = processSensitiveValue(&profiles[i])
             if err != nil {
-                util.CliError.Errorln(err)
-                util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+                util.Errorln(util.AddCliErrorTag(err))
                 return
             }
         }
@@ -572,8 +552,7 @@ func List(paramMap meta.UserParams) {
     }
     if err != nil {
         util.CLIDebug("Failed to marshal the configuration: " + err.Error())
-        util.CliError.Errorln(err.Error())
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        util.Errorln(util.AddCliErrorTag(err))
     }
     printResultByOutPutParams(paramMap, jsonStr, nil)
 }
@@ -587,12 +566,12 @@ func Delete(paramMap meta.UserParams) {
     }
     profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
     if profileKey == util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli))
+        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli)))
         return
     }
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(profileName.Value) == IndexInitValue {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
         return
     }
     _, customFlag := GetReservedParamValue(paramMap, CustomFlag)
@@ -606,7 +585,7 @@ func Delete(paramMap meta.UserParams) {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
         flag, err := ReadUserConfirm()
         if err != nil {
-            util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+            util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER)))
             return
         }
         if !flag {
@@ -632,7 +611,7 @@ func deleteProfile(configuration Configuration, profileName string) {
         }
         err := saveConfiguration(configuration)
         if err != nil {
-            util.Errorln(err.Error())
+            util.Errorln(err)
             return
         }
         util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
@@ -659,7 +638,7 @@ func clearAllConfigure(paramMap meta.UserParams) {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
     deleteAll, err := ReadUserConfirm()
     if err != nil {
-        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return
     }
     if !deleteAll {
@@ -674,7 +653,7 @@ func clearAllConfigure(paramMap meta.UserParams) {
         if os.IsPermission(err) {
             clearConfigureError(path)
         } else {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error()))
+            util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error())))
         }
         return
     }
@@ -684,11 +663,11 @@ func clearAllConfigure(paramMap meta.UserParams) {
 
 func clearConfigureError(path string) {
     if path == meta.RootKeyPath {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR, path))
+        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR, path)))
     } else if path == meta.ConfigPath {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path))
+        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path)))
     } else {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.RootPath))
+        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.RootPath)))
     }
 }
 

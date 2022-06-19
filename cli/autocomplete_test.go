@@ -737,7 +737,7 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
         config.PasswordWithCli:  &meta.UserParamValue{Value: "aaa", HasParsed: true},
     }
     _, err := buildPromptProjectIdProfile(context, regionValue)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
 
     delete(context.inputParams, config.ModeWithCli)
     currentProfile, err := buildPromptProjectIdProfile(context, regionValue)

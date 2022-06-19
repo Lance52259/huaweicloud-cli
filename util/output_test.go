@@ -168,16 +168,16 @@ func TestPrintTableBody(t *testing.T) {
 
 func TestGetSpecifiedValueForTable(t *testing.T) {
     _, err := getSpecifiedValueForTable("vpcs[0,2]", paramMap4, "output-rows")
-    assert.EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
+    EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
 
     _, err = getSpecifiedValueForTable("vpcs[12]", paramMap4, "output-rows")
-    assert.EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
+    EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
 
     _, err = getSpecifiedValueForTable("vpcs[1.2]", paramMap4, "output-rows")
     assert.Contains(t, err.Error(), "参数output-rows的值不正确")
 
     _, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows")
-    assert.EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
+    EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
 
     result, err := getSpecifiedValueForTable("vpcs[0:2]", paramMap4, "output-rows")
     assert.Nil(t, err)
@@ -524,12 +524,6 @@ func TestGetArrayIndexValue(t *testing.T) {
 
     _, err = getArrayIndexValue("vpcs[0]", paramMap4, paramKey)
     assert.Nil(t, err)
-}
-
-func TestGetTermBoxWide(t *testing.T) {
-    res, err := GetTermBoxWide()
-    assert.NotNil(t, err)
-    assert.Equal(t, 0, res)
 }
 
 func TestGetCurLen(t *testing.T) {

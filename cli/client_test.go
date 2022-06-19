@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -117,7 +118,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
     ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfile", HasParsed: true}
     flag, err = verificationSkipSecureVerify()
     assert.True(t, ClientSkipSecureVerify.isHandled)
-    assert.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
+    util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
     assert.False(t, flag)
 
     ClientSkipSecureVerify.command.customProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
@@ -138,7 +139,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
     ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
     flag, err = verificationSkipSecureVerify()
     assert.True(t, ClientSkipSecureVerify.isHandled)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
     assert.False(t, flag)
 }
 

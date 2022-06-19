@@ -546,10 +546,10 @@ func TestParseAPIEOperations(t *testing.T) {
     assert.Contains(t, err.Error(), "获取API列表失败")
 
     _, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
     _, err = parseAPIEOperations([]byte("{\"count\":12,\"api_basic_infos\":12}"), operationList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
     response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
         getServiceName("HWCloudCliTest") + "&offset=0&limit=100")
@@ -557,7 +557,7 @@ func TestParseAPIEOperations(t *testing.T) {
     if err != nil {
         return
     }
-    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
+    bodyByte, err := parseApiEResponseBody(response, meta.ParamCacheType)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -577,7 +577,7 @@ func TestParseOriginOperations(t *testing.T) {
     assert.Contains(t, err.Error(), "获取API列表失败")
 
     err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
     operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
     responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
@@ -892,21 +892,21 @@ func TestSetArrayParamValue(t *testing.T) {
     assert.Equal(t, tmpValue, targetValue)
 
     _, err = setArrayParamValue(tmpValue, []interface{}{}, util.NullString)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
 
     _, err = setArrayParamValue([]interface{}{}, map[string]interface{}{}, util.NullString)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
 
     targetValue1, err := setArrayParamValue([]interface{}{}, []interface{}{}, util.NullString)
     assert.Nil(t, err)
     assert.Len(t, targetValue1, 0)
 
     _, err = setArrayParamValue([]interface{}{"test"}, []interface{}{}, util.NullString)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
 
     tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
     _, err = setArrayParamValue(tmpValue1, []interface{}{"test"}, util.NullString)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
 
     value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
     targetValue1, err = setArrayParamValue(tmpValue1, value1, util.NullString)
@@ -1283,10 +1283,10 @@ func TestParseAPIEEndpoints(t *testing.T) {
     assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
 
     _, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
     _, err = parseAPIEEndpoints([]byte("{\"count\":120}"), endpointList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
     groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
         {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
@@ -1305,7 +1305,7 @@ func TestParseServicesDate(t *testing.T) {
     assert.Contains(t, err.Error(), "获取服务列表失败")
 
     _, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)))
 
     responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
 {"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},
@@ -1340,7 +1340,7 @@ func TestParseOriginEndpoints(t *testing.T) {
     assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
 
     _, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
     groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
         {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
@@ -1390,31 +1390,31 @@ func TestParseEndpoints(t *testing.T) {
 func TestParseAPIEVersions(t *testing.T) {
     versions := &meta.VersionDefinition{}
     _, err := parseAPIEVersions([]byte("test"), versions)
-    assert.Contains(t, err.Error(), "[CLI_ERROR]获取服务version列表")
+    assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[APIE_ERROR]获取服务version列表")
 
     data := `{"testKey":"testValue"}`
     _, err = parseAPIEVersions([]byte(data), versions)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field.")))
 
     data = `{"count":false}`
     _, err = parseAPIEVersions([]byte(data), versions)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type.")))
 
     data = `{"count":2}`
     _, err = parseAPIEVersions([]byte(data), versions)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field.")))
 
     data = `{"count":2, "is_multiple_version":123}`
     _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type.")))
 
     data = `{"count":2, "is_multiple_version":false}`
     _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field.")))
 
     data = `{"count":2, "is_multiple_version":false,"versions":123}`
     _, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array.")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array.")))
 
     versions = &meta.VersionDefinition{}
     data = `{"count": 0,"versions": [],"is_multiple_version": false}`
@@ -1431,19 +1431,19 @@ func TestParseAPIEVersions(t *testing.T) {
     assert.Len(t, versions.Versions, 2)
 }
 
-func TestParseResponseBody(t *testing.T) {
-    _, err := parseResponseBody(nil, meta.ServiceCacheType)
-    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], "response is null")).Error())
+func TestParseApiEResponseBody(t *testing.T) {
+    _, err := parseApiEResponseBody(nil, meta.ServiceCacheType)
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], "response is null")))
 
-    _, err = parseResponseBody(&http.Response{Body: ioutil.NopCloser(bytes.NewBufferString(util.NullString))}, meta.ServiceCacheType)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))).Error())
+    _, err = parseApiEResponseBody(&http.Response{Body: ioutil.NopCloser(bytes.NewBufferString(util.NullString))}, meta.ServiceCacheType)
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
 
     body := "{\"error\": {\"error_code\": \"HWCloudCliTest.0005\",\"error_msg\": \"Requested resources not found.\"}}"
     resp := &http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(body))}
-    _, err = parseResponseBody(resp, meta.ServiceCacheType)
-    assert.EqualError(t, err, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], strings.TrimSuffix(body, util.NewlineSeparator))).Error())
+    _, err = parseApiEResponseBody(resp, meta.ServiceCacheType)
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], strings.TrimSuffix(body, util.NewlineSeparator))))
 
-    bodyByte, err := parseResponseBody(&http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}, meta.ServiceCacheType)
+    bodyByte, err := parseApiEResponseBody(&http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}, meta.ServiceCacheType)
     assert.Nil(t, err)
     assert.Equal(t, "test", string(bodyByte))
 }
