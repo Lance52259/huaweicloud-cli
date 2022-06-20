@@ -248,7 +248,7 @@ func SetCliAbsPath() error {
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
         CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
-        return err
+        return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
     }
     cliName := filepath.Base(cmd)
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
@@ -274,5 +274,5 @@ func SetCliAbsPath() error {
             return nil
         }
     }
-    return fmt.Errorf("can't find %s", CliShortName)
+    return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
 }

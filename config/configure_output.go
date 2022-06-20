@@ -66,12 +66,12 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
             JMESPathAndPrintln(jsonStr, outputInfo, write)
         } else {
             if outputValues[JsonFilter] != util.NullString {
-                util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
+                util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
                 return
             }
             // 表格化输出
             if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-                util.Errorln(util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList))))
+                util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList))))
                 return
             }
             buildTableParamAndOutput(outputInfo, outputValues, string(jsonStr))
@@ -93,14 +93,14 @@ func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.Ou
     }
 
     if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
     }
     if len(outputValues[OutputNum]) != 0 {
         if outputValues[util.OutputWithCli] != util.TableFormat {
-            return util.AddUseErrorTag(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
+            return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
         }
         if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
         }
     }
     return nil

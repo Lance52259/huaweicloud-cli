@@ -84,7 +84,7 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
         paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
         if paramKey != util.NullString {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
-                return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+                return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
             outputValues[outputFormatParam] = paramValue.Value
             config.SetOutputParamKey(command.Output, paramKey)
@@ -109,13 +109,13 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
                 command.Output.FilterExpression = outputValues[config.JsonFilter]
                 return nil
             }
-            return util.AddUseErrorTag(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+            return util.UseTagError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
         if outputValues[config.OutputRows] == util.NullString && outputValues[config.OutputCols] == util.NullString {
             return nil
         }
         if outputValues[config.OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
-            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
         }
         command.Output.OutputFormat = util.TableFormat
         cols, rows := config.GetColAndRowValues(outputValues)
@@ -128,7 +128,7 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
 func isMetaCmdValid(metaCommand meta.UserParams) bool {
     for paramKey := range metaCommand {
         if !strings.EqualFold(paramKey, clear) {
-            util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey)))
+            util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey)))
             return false
         }
     }
@@ -160,12 +160,12 @@ func getParamMapAndCheck(ctx *Context) error {
 func checkMultiCmdInput(command *Command, allowOperations []string) bool {
     if command.operation == util.NullString {
         if !command.isHelp {
-            util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_OPERATION_NO_ERROR)))
+            util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NO_ERROR)))
         }
         return false
     }
     if !util.IsElemInSliceIgnoreCase(command.operation, allowOperations) {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.operation)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.operation)))
         return false
     }
 
@@ -244,7 +244,7 @@ func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
 func parseJsonInputParamValue(command *Command, inputParams meta.UserParams, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
     util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
     if jsonInputValue.Value == util.NullString {
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
     }
     if err := parseCustomParamValue(jsonInputValue, command, inputParams, jsonInputKey); err != nil {
         return err
@@ -284,13 +284,13 @@ func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
         return nil
     }
     if len(missedRequiredParam) == 1 {
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
     }
     if len(missedRequiredParam) >= maxParamPrintCount {
         missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], config.Ellipsis)
     }
     requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -359,7 +359,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
         if templateKeys[index] == util.ParamArray {
             counts++
             if len(digits) < counts {
-                util.Errorln(util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, srcString, templateString)))
+                util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, srcString, templateString)))
                 return util.NullString
             }
             dstString += util.Separator + digits[digitsIdx]
@@ -398,11 +398,11 @@ func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, para
 func getAndCheckArrayIdx(paraName, index string) (int, error) {
     arrayIdx, err := strconv.Atoi(index)
     if err != nil || arrayIdx < 0 {
-        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
+        return arrayIdx, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
     }
 
     if arrayIdx == 0 {
-        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, paraName))
+        return arrayIdx, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, paraName))
     }
 
     return arrayIdx, nil
@@ -427,29 +427,29 @@ func hasDuplicateParam(inputParams []string) error {
     for index := 0; index < len(tempParams)-1; index++ {
         paramKeyCur, paramValueCur := getParamDetail(tempParams[index])
         if strings.Contains(paramValueCur, " -") {
-            return util.AddUseErrorTag(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+            return util.UseTagError(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
         }
         if !isParam(tempParams[index]) || !isParam(tempParams[index+1]) {
             continue
         }
         if strings.EqualFold(tempParams[index], tempParams[index+1]) && isNoValueParam(tempParams[index]) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, tempParams[index]))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, tempParams[index]))
         }
         paramKeyPost, _ := getParamDetail(tempParams[index+1])
         if paramKeyCur == paramKeyPost {
             cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
             if cliReservedParam {
-                return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, supportJsonInputUrl))
+                return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, supportJsonInputUrl))
             }
             if nonCliReservedParam {
-                return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur], util.CliName))
+                return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur], util.CliName))
             }
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
         }
     }
     _, paramValue := getParamDetail(tempParams[len(tempParams)-1])
     if strings.Contains(paramValue, " -") {
-        return util.AddUseErrorTag(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+        return util.UseTagError(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
     }
     return nil
 }
@@ -579,7 +579,7 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta
 func setTimeout(paramName, standardTimeoutParam string, value *meta.UserParamValue) error {
     timeout, err := strconv.Atoi(value.Value)
     if err != nil || timeout <= 0 {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
     }
     config.TimeoutMap[standardTimeoutParam] = time.Duration(timeout) * time.Second
     value.IntValue = timeout
@@ -590,7 +590,7 @@ func setTimeout(paramName, standardTimeoutParam string, value *meta.UserParamVal
 func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
     if len(sysParam) == 0 {
         if len(userParams) > 0 {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
         }
         return nil
     }
@@ -610,19 +610,19 @@ func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
             }
         }
         if !flag {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
 
         if userParamValue.Value == util.NullString {
             cliUserKey, ok := config.ReservedParamLib[paramKey]
             if !ok {
-                return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+                return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             }
             cliUserValue, ok := userParams[cliUserKey]
             if !ok {
-                return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+                return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             } else if cliUserValue.Value == util.NullString {
-                return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
+                return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
             }
         }
     }

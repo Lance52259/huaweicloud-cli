@@ -2,7 +2,6 @@
 package meta
 
 import (
-    "fmt"
     "hwcloudcli/util"
     "io/ioutil"
     "math"
@@ -31,7 +30,7 @@ func GetTemplateMetaPath() string {
 func SetDefaultPath() error {
     homePath, err := util.GetHomePath()
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
     }
     RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
     LogPath = filepath.Join(RootPath, logPathName)

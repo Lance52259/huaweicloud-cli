@@ -9,60 +9,60 @@ import (
 
 func TestAddOpenApiErrorTag(t *testing.T) {
     err := errors.New("new error")
-    result := AddOpenApiErrorTag(err)
+    result := OpenApiTagError(err)
     assert.Equal(t, OpenApiError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 
     err = CliErrorType{errTag: UseError, errMessage: "new error"}
-    result = AddOpenApiErrorTag(err)
+    result = OpenApiTagError(err)
     assert.Equal(t, UseError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 }
 
 func TestAddCliErrorTag(t *testing.T) {
     err := errors.New("new error")
-    result := AddCliErrorTag(err)
+    result := CliTagError(err)
     assert.Equal(t, CliError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 
     err = CliErrorType{errTag: UseError, errMessage: "new error"}
-    result = AddCliErrorTag(err)
+    result = CliTagError(err)
     assert.Equal(t, UseError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 }
 
 func TestAddUseErrorTag(t *testing.T) {
     err := errors.New("new error")
-    result := AddUseErrorTag(err)
+    result := UseTagError(err)
     assert.Equal(t, UseError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 
     err = CliErrorType{errTag: CliError, errMessage: "new error"}
-    result = AddUseErrorTag(err)
+    result = UseTagError(err)
     assert.Equal(t, CliError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 }
 
 func TestAddApiExplorerErrorTag(t *testing.T) {
     err := errors.New("new error")
-    result := AddApiExplorerErrorTag(err)
+    result := ApiExplorerTagError(err)
     assert.Equal(t, ApiExplorerError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 
     err = CliErrorType{errTag: UseError, errMessage: "new error"}
-    result = AddApiExplorerErrorTag(err)
+    result = ApiExplorerTagError(err)
     assert.Equal(t, UseError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 }
 
 func TestAddNetWorkErrorTag(t *testing.T) {
     err := errors.New("new error")
-    result := AddNetWorkErrorTag(err)
+    result := NetWorkTagError(err)
     assert.Equal(t, NetWorkError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 
     err = CliErrorType{errTag: UseError, errMessage: "new error"}
-    result = AddNetWorkErrorTag(err)
+    result = NetWorkTagError(err)
     assert.Equal(t, UseError, result.(CliErrorType).errTag)
     assert.Equal(t, "new error", err.Error())
 }
@@ -73,6 +73,10 @@ func TestAddErrorTag(t *testing.T) {
     assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
 
     result = AddErrorTag("new error", CliError)
+    assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
+
+    err = CliErrorType{errMessage: "new error"}
+    result = AddErrorTag(err, CliError)
     assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
 
     err = CliErrorType{errTag: UseError, errMessage: "new error"}

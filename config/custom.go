@@ -36,7 +36,7 @@ type CustomList struct {
 func setCustomParam(userParams meta.UserParams) {
     var configuration Configuration
     if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
         ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
         return
     } else {
@@ -54,7 +54,7 @@ func setCustomParam(userParams meta.UserParams) {
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
         flag, err := ReadUserConfirm()
         if err != nil {
-            util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+            util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
             return
         }
         if !flag {
@@ -65,7 +65,7 @@ func setCustomParam(userParams meta.UserParams) {
     }
     profile, ok := configuration.GetProfile(profileName.Value)
     if !ok {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, profileName.Value)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, profileName.Value)))
         ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
         return
     }
@@ -144,7 +144,7 @@ func HandleEOFErr(err error) {
         if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
             fmt.Println()
         } else {
-            util.Errorln(util.AddUseErrorTag(err))
+            util.Errorln(util.UseTagError(err))
         }
     }
 }
@@ -203,12 +203,12 @@ func ReadPlainTextInput() (string, error) {
 func deleteProfileCustomParam(configuration Configuration, profileName, customParam string) {
     profile, ok := configuration.GetProfile(profileName)
     if !ok {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))
         return
     }
     if customParam != util.NullString {
         if _, ok = profile.CustomParam[customParam]; !ok {
-            util.Errorln(util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR, profileName, customParam)))
+            util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR, profileName, customParam)))
             return
         }
         delete(profile.CustomParam, customParam)
@@ -234,17 +234,17 @@ func deleteProfileCustomParam(configuration Configuration, profileName, customPa
 func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.UserParamValue) error {
     customs := profile.CustomParam
     if customs == nil {
-        return util.AddUseErrorTag(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
+        return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
     }
     custom, ok := customs[strings.TrimPrefix(customParam.Value, CustomPrefix)]
     if !ok {
-        return util.AddUseErrorTag(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
+        return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
     }
     if custom.IsEncrypted {
         customParam.IsEncrypt = true
         value, err := profile.GetEncryptCustomValue(custom.Value)
         if err != nil {
-            return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
+            return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
         }
         customParam.Value = string(value)
         util.ClearByteMemory(value)
@@ -286,10 +286,10 @@ func getSystemCommandCustomProfile(userParams meta.UserParams) (Profile, error) 
 // 当命令中的profile为系统参数时，根据profile的值获取当前的profile
 func GetCustomProfileByProfileName(profileKey string, profileName *meta.UserParamValue) (Profile, error) {
     if profileName.Value == util.NullString {
-        return Profile{}, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
+        return Profile{}, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
     }
     if profileName.IsCustom {
-        return Profile{}, util.AddUseErrorTag(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR))
+        return Profile{}, util.UseTagError(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR))
     }
     profileName.HasParsed = true
     return GetProfile(profileName.Value)

@@ -57,7 +57,7 @@ func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
         cryptData, err := util.AesEncrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt token.")
-            return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
+            return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
     }
@@ -210,7 +210,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
     if authModeValue != util.NullString {
         if !util.IsElemInSlice(authModeValue, ModeList) {
-            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, BracketSliceToString(ModeList)))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, BracketSliceToString(ModeList)))
         }
         p.AuthMode = meta.AuthMode(authModeValue)
     }

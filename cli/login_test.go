@@ -252,7 +252,7 @@ func TestProcessAccountAuth(t *testing.T) {
     }
     context := initializeNewCLIContext()
     _, err = processAccountAuth(context, regionValue)
-    util.EqualError(t, err, fmt.Sprint(util.CliError, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 
     context.command = command
     context.inputParams = userParams

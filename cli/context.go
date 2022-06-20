@@ -101,7 +101,7 @@ func NewCLIContext(cliContext *Context, regionValue *meta.UserParamValue) error 
     if len(retryCountKey) > 0 {
         retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
         if err != nil {
-            return util.AddUseErrorTag(err)
+            return util.UseTagError(err)
         }
         cliContext.profile.RetryCount = retryCountInt
     }
@@ -136,7 +136,7 @@ func (ctx *Context) transformInputParams(paramMap meta.UserParams) (err error) {
         }
     }
     if err = ctx.checkSingleAuthParamGroup(); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     return ctx.getInputJsonFile()
@@ -182,7 +182,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
         if paramPosition == body {
             paramValue.Value = util.ParamWithEmptyValue
         } else {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
         }
     }
     if paramPosition == option || paramKey == userProjectId {
@@ -208,7 +208,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
     case option:
         return nil
     default:
-        return util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
+        return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
     }
     return nil
 }
@@ -253,7 +253,7 @@ func (ctx *Context) getInputJsonFile() error {
     }
     // 校验文件类型
     if !strings.HasSuffix(ctx.command.jsonInputInfo.value, meta.JsonSuffix) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
     }
     realPath, err := util.CheckUploadFileSize(ctx.command.jsonInputInfo.value, ctx.command.jsonInputInfo.key, util.MaxMetadataFileSize)
     if err != nil {
@@ -262,18 +262,18 @@ func (ctx *Context) getInputJsonFile() error {
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, ctx.command.jsonInputInfo.key))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, ctx.command.jsonInputInfo.key))
         }
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.command.jsonInputInfo.key, err.Error()))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.command.jsonInputInfo.key, err.Error()))
     }
 
     err = json.Unmarshal(jsonBytes, &ctx.command.jsonInputInfo.content)
     if err != nil {
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key))
     }
     // 校验jsonInput文件的格式是否正确
     if isAllPropertiesEmpty(ctx.command.jsonInputInfo.content) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl))
     }
     return nil
 }
@@ -294,7 +294,7 @@ func (ctx *Context) setProfile(regionValue *meta.UserParamValue) error {
             return err
         }
         if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
-            return util.AddUseErrorTag(err)
+            return util.UseTagError(err)
         }
     }
     if ctx.command.hasDomainIdParam || config.IsGlobalService {
@@ -302,7 +302,7 @@ func (ctx *Context) setProfile(regionValue *meta.UserParamValue) error {
         if domainIdKey != util.NullString {
             ctx.domainIdParam = domainIdValue
             if err = tempProfile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
-                return util.AddUseErrorTag(err)
+                return util.UseTagError(err)
             }
         }
     }
@@ -336,11 +336,11 @@ func (ctx *Context) getInputProjectId() (string, string, error) {
     systemProjectIdKey, systemProjectIdValue := ctx.getJsonInputProjectId()
     if systemProjectIdKey != util.NullString {
         if systemProjectIdValue == util.NullString {
-            return systemProjectIdKey, systemProjectIdValue, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, systemProjectIdKey))
+            return systemProjectIdKey, systemProjectIdValue, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, systemProjectIdKey))
         }
         err := executionWhenCustomInJsonInput(ctx, systemProjectIdValue, false)
         if err != nil {
-            return systemProjectIdKey, systemProjectIdValue, util.AddUseErrorTag(err)
+            return systemProjectIdKey, systemProjectIdValue, util.UseTagError(err)
         }
         ctx.pathParams[userProjectId] = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
         ctx.projectIdParam = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -402,12 +402,12 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.
 
     err = ctx.buildPath(cliRequest, regionValue)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     err = ctx.buildQuery(cliRequest)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
     err = ctx.buildRequestBody(cliRequest)
     if err != nil {
@@ -421,12 +421,12 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.
 
     err = ctx.buildHeader(cliRequest)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     err = ctx.buildCookie(cliRequest)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     cliRequest.Scheme = tagHttps
@@ -465,7 +465,7 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, regionValue *
         cliRequest.Headers[xDomainId] = &meta.UserParamValue{Value: ctx.profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
         return nil
     }
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
@@ -557,7 +557,7 @@ func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.
     if isReservedParam || paramKey == userProjectId {
         return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
     }
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 解析，并向ctx添加：系统参数
@@ -586,12 +586,12 @@ func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.U
 func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
     err := checkNotBodyParam(paramValue.Value, innerParam)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
     if !containsParamObject {
         tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
         if err = transArrayQueryParam(tmpParamKey, paramValue.Value, &innerParam); err != nil {
-            return util.AddUseErrorTag(err)
+            return util.UseTagError(err)
         }
         return ctx.putParamToCtxByPosition(ParamPosition(innerParam.Position), paramKey, paramValue)
     } else {
@@ -713,7 +713,7 @@ func parseInputParamToUserParams(command *Command, inputParams []string) (meta.U
     for _, param := range inputParams {
         paramKey, paramValue := getParamKeyAndValue(param)
         if paramKey == util.NullString {
-            return userParams, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
+            return userParams, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
         }
         if strings.EqualFold(paramKey, paramHelp) && paramValue == util.NullString {
             command.isHelp = true

@@ -415,7 +415,7 @@ func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, erro
     if isMultiple {
         if len(operation) < MultiOperStandardLen {
             // 如果服务是多版本服务，则接口调用时必须传入版本信息
-            return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+            return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
         }
         // 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
         // 入参的版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”

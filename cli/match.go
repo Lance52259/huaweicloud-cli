@@ -54,7 +54,7 @@ func matchService(command *Command, serviceDefinitionList []meta.ServiceDefiniti
             return nil
         }
     }
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service))
 }
 
 // 校验用户传入的接口名是否正确
@@ -95,15 +95,15 @@ func isOperationValidForOnline(command *Command) (*meta.OperationList, error) {
 // 判断传入的api名称是否存在,存在时返回标准api名称(包含版本信息,版本号匹配不区分大小写);否则返回空字符串
 func matchOperation(command *Command, operations *meta.OperationList) error {
     if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
-        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+        return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
     split := strings.Split(command.operation, util.RefSeparator)
     if len(split) == 0 || len(split) > MultiOperStandardLen {
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
     }
     opeDef, ok := operations.ApiList[strings.ToLower(split[0])]
     if !ok {
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
     }
     if len(split) == 1 {
         if command.isMultiple {
@@ -124,7 +124,7 @@ func matchOperation(command *Command, operations *meta.OperationList) error {
             return nil
         }
     }
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
 }
 
 // 分别校验服务名和接口名是否正确
@@ -144,7 +144,7 @@ func checkServiceAndOperation(context *Context) bool {
             context.command.help(context.inputParams, context.Write)
             return false
         }
-        util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
+        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
         fmt.Println()
         util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, context.command.service))
         return false
@@ -166,9 +166,9 @@ func isRegionValid(command *Command, currentRegionValue, currentRegionKey string
             return nil
         }
         if currentRegionKey != util.NullString {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, currentRegionKey))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, currentRegionKey))
         }
-        return util.AddUseErrorTag(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+        return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
     }
     if util.Offline == util.TrueStr {
         return isRegionValidForOffline(command, currentRegionValue, currentRegionKey)
@@ -206,7 +206,7 @@ func isRegionValidForOnline(command *Command, currentRegionValue, currentRegionK
 // 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
 func checkRegionAndAssignHost(command *Command, endpoints *meta.EndpointList, currentRegionValue, currentRegionKey string) error {
     if endpoints == nil || len(endpoints.GroupList) == 0 {
-        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host;若非此情况,可正常校验并赋值
     if !meta.IsBetaEnv() || !strings.EqualFold(command.service, iamServer) {
@@ -243,10 +243,10 @@ func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) e
     regions := getRegionsFromEndpoints(endpoints)
     if currentRegionKey != util.NullString {
         // 如果有cli-region标识/region的值来自于配置项，提示cli-region参数不正确
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
             currentRegionKey, util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
     }
-    return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
         util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
 }
 

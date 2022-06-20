@@ -12,7 +12,7 @@ import (
 func buildEcsAgencyProfile() (*config.Profile, error) {
     agencyProfile := &config.Profile{AuthMode: meta.AkSk}
     if err := config.SetConfigKeyAndNonce(agencyProfile); err != nil {
-        return agencyProfile, util.AddCliErrorTag(err)
+        return agencyProfile, util.CliTagError(err)
     }
     if err := getEcsAgencyTempAKSK(agencyProfile); err != nil {
         return agencyProfile, err
@@ -25,19 +25,19 @@ func getEcsAgencyTempAKSK(agencyProfile *config.Profile) error {
     util.CLIDebug("Obtaining ECS agency credential…")
     request, err := http.NewRequest(util.GetMethod, ecsAgencyAKSKUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
     response, err := sendRequest(request, -1)
     if err != nil {
-        return util.AddUseErrorTag(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
+        return util.OpenApiTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
     }
     err = util.CheckResponseBody(response)
     if err != nil {
-        return util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
+        return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
     responseBody, err := ResponseBodyToMap(response)
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
     return getAgencyCredentialFromResponse(responseBody, agencyProfile)
 }
@@ -47,35 +47,35 @@ func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agency
     credential, ok := responseBody["credential"]
     if !ok {
         util.CLIDebug("Response body does not contain 'credential' field.")
-        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
+        return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
     }
     credentialMap, ok := credential.(map[string]interface{})
     if !ok {
         util.CLIDebug("The value of 'credential' in the response is not a map.")
-        return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
+        return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
     }
     credentialParams := make([]string, 3)
     for index, param := range []string{"access", "secret", "securitytoken"} {
         accessKey, ok := credentialMap[param]
         if !ok {
             util.CLIDebug("Response body does not contain '" + param + "' field.")
-            return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
+            return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
         }
         paramStr, ok := accessKey.(string)
         if !ok {
             util.CLIDebug("The value of '" + param + "' in the response is not a string.")
-            return util.AddOpenApiErrorTag(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
+            return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
         }
         credentialParams[index] = paramStr
     }
     agencyProfile.AuthMode = meta.AkSk
     err := agencyProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credentialParams[0]), []byte(credentialParams[1]))
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     err = agencyProfile.SetEncryptSecurityToken(config.SecurityTokenWithCli, []byte(credentialParams[2]))
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("ECS agency credential obtained.")
     return nil
@@ -97,17 +97,17 @@ func createAndSetProfileByAgency(cliContext *Context, tempProfile *config.Profil
 func buildTempAgencyProfile(cliContext *Context, tempProfile *config.Profile) error {
     if config.AnyTargetParamExist(config.DelegatingAuthentication, cliContext.authParams) {
         if err := config.AllParamForAgencyExist(cliContext.authParams); err != nil {
-            return util.AddUseErrorTag(err)
+            return util.UseTagError(err)
         }
     }
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if modeKey != util.NullString && modeValue.Value != string(meta.Agency) {
-        return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), modeKey, string(meta.Agency)))
+        return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), modeKey, string(meta.Agency)))
     }
 
     tempProfile.AuthMode = meta.XAuthToken
     if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
-        return util.AddCliErrorTag(err)
+        return util.CliTagError(err)
     }
     return nil
 }
@@ -135,7 +135,7 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
     if config.AnyTargetParamExist(config.AkSkAuthentication, cliContext.authParams) ||
         config.AnyTargetParamExist(config.AccountAuthentication, cliContext.authParams) ||
         config.AnyTargetParamExist(config.TokenAuthentication, cliContext.authParams) {
-        return util.AddUseErrorTag(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR))
+        return util.UseTagError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR))
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, sourceProfileName)
     if err != nil {
@@ -150,10 +150,10 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
             cliContext.command.customProfile = &tempProfile
         }
         if cliContext.command.customProfile.AgencyDomainId == util.NullString && cliContext.command.customProfile.AgencyDomainName == util.NullString {
-            return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName))
+            return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName))
         }
         if cliContext.command.customProfile.AgencyName == util.NullString {
-            return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.AgencyName))
+            return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.AgencyName))
         }
         if cliContext.command.customProfile.AgencyDomainId != util.NullString {
             cliContext.authParams[config.AgencyDomainId] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -220,7 +220,7 @@ func getAgencyTokenByProfile(cliContext *Context, tempProfile *config.Profile, r
         cliContext.command.customProfile = &tempProfile
     }
     if cliContext.command.customProfile.SourceProfile == util.NullString {
-        return util.AddUseErrorTag(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.SourceProfile))
+        return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), cliContext.command.customProfile.ProfileName, config.SourceProfile))
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, cliContext.command.customProfile.SourceProfile)
     if err != nil {
@@ -232,7 +232,7 @@ func getAgencyTokenByProfile(cliContext *Context, tempProfile *config.Profile, r
 // 命令中认证参数只有cli-profile/默认profile,且当前配置项为agency模式时,根据其委托参数获取agency委托方的token,将该token设置到当前配置项中,并切换当前的配置项为token认证模式
 func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.UserParamValue) error {
     if err := cliContext.command.customProfile.IsValid(); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, cliContext.command.customProfile.SourceProfile)
     if err != nil {
@@ -282,7 +282,7 @@ func obtainAgencyToken(cliContext *Context, tempProfile *config.Profile, regionV
     }
     tempProfile.AuthMode = meta.XAuthToken
     if err = tempProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
-        return util.AddCliErrorTag(err)
+        return util.CliTagError(err)
     }
     util.ClearStringMemory(token)
     util.CLIDebug("Agency token obtained.")
@@ -293,7 +293,7 @@ func obtainAgencyToken(cliContext *Context, tempProfile *config.Profile, regionV
 func getAgencyTokenParam(getAgencyTokenCtx *Context, authParam meta.UserParams, hasProjectId bool, regionValue *meta.UserParamValue) error {
     bodyParams, err := replaceObtainAgencyTokenParam(authParam, hasProjectId, getAgencyTokenCtx.profile)
     if err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
     getAgencyTokenCtx.bodyParams = bodyParams
     return buildIAMCommand(getAgencyTokenApi, getAgencyTokenCtx, regionValue)
@@ -346,7 +346,7 @@ func processAgencyToken(getAgencyTokenCtx *Context, regionValue *meta.UserParamV
     }
     response, err := sendRequest(request, 1)
     if err != nil {
-        return util.NullString, util.AddOpenApiErrorTag(err)
+        return util.NullString, util.OpenApiTagError(err)
     }
     return getToken(response)
 }

@@ -87,12 +87,12 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 
     retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
     if err := profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     skipSecureVerifyParamKey, skipSecureVerifyParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
     if err := profile.SetSkipSecureVerify(skipSecureVerifyParamKey, skipSecureVerifyParamValue.Value); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     _, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
@@ -100,24 +100,24 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 
     readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeout)
     if err := profile.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
     connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeout)
     if err := profile.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, SystemProjectId)
     if err := profile.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
-        return util.AddUseErrorTag(err)
+        return util.UseTagError(err)
     }
 
     if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainId); domainIdValue.Value != util.NullString {
         if profile.AuthMode != meta.AkSk {
-            return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
         }
         if err := profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
-            return util.AddUseErrorTag(err)
+            return util.UseTagError(err)
         }
     }
 
@@ -133,7 +133,7 @@ func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
     xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
     err = profile.SetEncryptToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
     if err != nil {
-        return util.AddCliErrorTag(err)
+        return util.CliTagError(err)
     }
     return nil
 }
@@ -154,14 +154,14 @@ func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
     secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
     if accessParamKey != util.NullString && secretParamKey != util.NullString {
         if err := checkOldAkSk([]byte(accessParamValue.Value), []byte(secretParamValue.Value), profile); err != nil {
-            return util.AddCliErrorTag(err)
+            return util.CliTagError(err)
         }
         if err := profile.SetEncryptAkAndSk(accessParamKey, secretParamKey, []byte(accessParamValue.Value), []byte(secretParamValue.Value)); err != nil {
-            return util.AddCliErrorTag(err)
+            return util.CliTagError(err)
         }
         securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
         if err := profile.SetEncryptSecurityToken(securityTokenKey, []byte(securityTokenValue.Value)); err != nil {
-            return util.AddCliErrorTag(err)
+            return util.CliTagError(err)
         }
     }
     return nil
@@ -195,15 +195,15 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
     err := ioutil.WriteFile(filename, data, perm)
     if err != nil {
         if os.IsPermission(err) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
         }
         if os.IsNotExist(err) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
         }
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
     return nil
 }
@@ -218,7 +218,7 @@ func saveConfiguration(configuration Configuration) error {
     if nonceStr == util.NullString || nonceStr == util.Nonce {
         // 使用新的盐值加密AK、SK、Token信息
         if err := changeNonce(&configuration); err != nil {
-            return util.AddCliErrorTag(err)
+            return util.CliTagError(err)
         }
     }
 
@@ -229,24 +229,24 @@ func saveConfiguration(configuration Configuration) error {
     cryptKey, err := getEncryptCryptKey([]byte(decryptCryptKey), []byte(rootCryptKey), []byte(nonceStr))
     if err != nil {
         util.CLIDebug("Failed to obtain message when saving configuration file.")
-        return util.AddCliErrorTag(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
+        return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
     configuration.Crypter = cryptKey
     configBytes, err := util.ToDefaultStyleByte(configuration)
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
+        return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
     if err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600); err != nil {
         if os.IsPermission(err) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
         }
         if os.IsNotExist(err) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
         }
-        return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
     return nil
 }
@@ -277,7 +277,7 @@ func Set(paramMap meta.UserParams) (bool, error) {
     if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
         configuration, err = CreateConfiguration()
         if err != nil {
-            return true, util.AddCliErrorTag(err)
+            return true, util.CliTagError(err)
         }
         if profileName.Value != util.NullString {
             configuration.CurrentProfile = profileName.Value
@@ -314,7 +314,7 @@ func processUserConfirmation(configuration Configuration, profileName string, pa
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
     flag, err := ReadUserConfirm()
     if err != nil {
-        return false, util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     if !flag {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
@@ -369,11 +369,11 @@ func checkNewSet(paramMap meta.UserParams) error {
         agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
         sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile)
         if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString || sourceProfileName == util.NullString {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
         }
         autoSetMode(paramMap, meta.Agency)
     } else if modeValue.Value == string(meta.Agency) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
     }
     if akSkExist {
         if err := AllParamForAkSkExist(paramMap); err != nil {
@@ -381,15 +381,15 @@ func checkNewSet(paramMap meta.UserParams) error {
         }
         autoSetMode(paramMap, meta.AkSk)
     } else if modeValue.Value == string(meta.AkSk) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
     }
     if tokenExist {
         autoSetMode(paramMap, meta.XAuthToken)
     } else if modeValue.Value == string(meta.XAuthToken) {
-        return util.AddUseErrorTag(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
     }
     if !agencyExist && !akSkExist && !tokenExist && modeValue.Value != string(meta.EcsAgency) {
-        return util.AddUseErrorTag(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
+        return util.UseTagError(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
     }
     return nil
 }

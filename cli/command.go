@@ -199,7 +199,7 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            util.Errorln(util.AddUseErrorTag(err))
+            util.Errorln(util.UseTagError(err))
             return
         }
     }

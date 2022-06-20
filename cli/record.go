@@ -85,7 +85,7 @@ func isFirstConnectNetwork() bool {
 func isConnectNetwork() bool {
     input, err := config.ReadUserConfirm()
     if err != nil {
-        util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return false
     }
     if !input {

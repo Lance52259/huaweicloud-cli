@@ -53,7 +53,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
     }
     jar, err := cookiejar.New(nil)
     if err != nil {
-        return nil, util.AddCliErrorTag(err)
+        return nil, util.CliTagError(err)
     }
     return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
@@ -70,7 +70,7 @@ func verificationSkipSecureVerify() (bool, error) {
         if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
             skipValue, err := config.AskSkipSecureVerify(false)
             if err != nil {
-                return false, util.AddUseErrorTag(err)
+                return false, util.UseTagError(err)
             }
             ClientSkipSecureVerify.isSkipSecureVerify = skipValue
             if skipValue {
@@ -214,8 +214,9 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.AddUseErrorTag(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+                return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
             } else {
+                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
                 return response, errors.New(getMaskingIpData(err.Error()))
             }
         } else if response != nil && isConnectError(response.StatusCode) {
@@ -224,6 +225,7 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
                 continue
             }
             if isTargetApi {
+                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
                 return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
                     strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
             }
@@ -231,10 +233,10 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
         return response, nil
     }
     if isTargetApi {
-        return nil, util.AddNetWorkErrorTag(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
+        return nil, util.NetWorkTagError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
             strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
     }
-    return nil, util.AddNetWorkErrorTag(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+    return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
 func isConnectError(statusCode int) bool {

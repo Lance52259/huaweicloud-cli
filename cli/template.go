@@ -91,38 +91,38 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     util.CLIDebug("List template URL is " + codelabsListCodeSamples)
     request, err := http.NewRequest(util.GetMethod, codelabsListCodeSamples, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
     response, err := sendTemplateReqAndCheckResp(request)
     if err != nil {
-        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
     responseBody, err := ResponseBodyToMap(response)
     if err != nil {
-        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
     body, ok := responseBody["response_body"]
     if !ok {
         util.CLIDebug("Response body does not contain 'response_body'.")
-        return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     bodyElement, ok := body.(map[string]interface{})
     if !ok {
         util.CLIDebug("The value of 'response_body' in the response is not a map.")
-        return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     products, ok := bodyElement["HCloud CLI"]
     if !ok {
         util.CLIDebug("Response body does not contain 'HCloud CLI'.")
-        return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     templates, ok := products.([]interface{})
     if !ok {
         util.CLIDebug("The value of 'HCloud CLI' in the response is not an array.")
-        return nil, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     if len(templates) <= 0 {
-        return nil, util.AddUseErrorTag(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+        return nil, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
     }
     return templates, nil
 }
@@ -133,12 +133,12 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
         template, ok := templateElement.(map[string]interface{})
         if !ok {
             util.CLIDebug("The value of 'HCloud CLI' element in the response is not a map.")
-            return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         id, ok := template["codesamples_id"]
         if !ok {
             util.CLIDebug("Response body does not contain 'codesamples_id'.")
-            return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         templateMap := make(map[string]interface{})
         templateMap["id"] = id
@@ -147,7 +147,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
             templateAttributeValue, ok := template[value]
             if !ok {
                 util.CLIDebug(fmt.Sprintf("Response body does not contain '%s'.", value))
-                return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+                return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             templateField := strings.TrimPrefix(value, "codesamples_")
             templateMap[templateField] = templateAttributeValue
@@ -159,7 +159,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
     result["templates"] = templatesArray
     templateBytes, err := util.ToEscapeByteWithIndent(result, util.NullString, util.Tabs)
     if err != nil {
-        return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
     return string(templateBytes), nil
 }
@@ -202,7 +202,7 @@ func ResponseBodyToMap(response *http.Response) (map[string]interface{}, error) 
 func templateDownload(paramMap meta.UserParams) {
     templateIdKey, templateIdValue := config.GetReservedParamValue(paramMap, config.TemplateId)
     if templateIdKey == util.NullString {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
         return
     }
     templateName, err := getTemplateName(templateIdValue.Value)
@@ -236,29 +236,29 @@ func getTemplateName(templateId string) (string, error) {
 
 func parseSamples(samples []interface{}, templateId string) (string, error) {
     if len(samples) <= 0 {
-        return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+        return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
     }
     for _, sampleElement := range samples {
         sampleMap, ok := sampleElement.(map[string]interface{})
         if !ok {
             util.CLIDebug("The value of 'HCloud CLI' element in the response is not a map.")
-            return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         if id, ok := sampleMap["codesamples_id"]; ok && id == templateId {
             title, ok := sampleMap["codesamples_title"]
             if !ok {
                 util.CLIDebug("Response body does not contain 'codesamples_title'.")
-                return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+                return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             result, ok := title.(string)
             if !ok {
                 util.CLIDebug("The value of 'codesamples_title' in the response is not a string.")
-                return util.NullString, util.AddOpenApiErrorTag(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+                return util.NullString, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             return result, nil
         }
     }
-    return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
+    return util.NullString, util.UseTagError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
 }
 
 func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, error) {
@@ -273,7 +273,7 @@ func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, e
     } else {
         dir, err := os.Getwd()
         if err != nil {
-            return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+            return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
         dirPath = dir
     }
@@ -282,7 +282,7 @@ func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, e
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
         inputStr, err := config.ReadUserConfirm()
         if err != nil {
-            return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+            return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
         if !inputStr {
             return util.NullString, nil
@@ -296,7 +296,7 @@ func checkInputPath(templatePath string) (string, error) {
     absPath, err := filepath.Abs(templatePath)
     if err != nil {
         util.CLIDebug("Failed to get absolute path of " + templatePath)
-        return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
+        return util.NullString, util.UseTagError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
     }
     file, err := os.Stat(absPath)
     if err == nil {
@@ -304,22 +304,22 @@ func checkInputPath(templatePath string) (string, error) {
             return absPath, nil
         }
         util.CLIDebug(fmt.Sprintf("Input download path %s is not a directory.", templatePath))
-        return util.NullString, util.AddUseErrorTag(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
+        return util.NullString, util.UseTagError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
     }
     if os.IsNotExist(err) {
         // 给当前用户读写执行权限，不给group和other任何权限
         if err = os.MkdirAll(absPath, os.ModePerm); err != nil {
             if os.IsPermission(err) {
-                return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, absPath))
+                return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, absPath))
             }
             if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-                return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, absPath))
+                return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, absPath))
             }
-            return util.NullString, util.AddCliErrorTag(util.GetMessageWithTwoParam(util.MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, absPath, err.Error()))
+            return util.NullString, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, absPath, err.Error()))
         }
         return absPath, nil
     }
-    return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 }
 
 func joinDirAndFileName(dirPath string, templateName string) string {
@@ -332,25 +332,25 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     util.CLIDebug("Template download URL: " + url)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     response, err := sendTemplateReqAndCheckResp(request)
     if err != nil {
-        return util.AddOpenApiErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     defer response.Body.Close()
     fileByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     if err = ioutil.WriteFile(dirPath, fileByte, 0644); err != nil {
         if os.IsPermission(err) {
-            return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
+            return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
         }
-        return util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     return nil
 }
@@ -361,7 +361,7 @@ func doTemplate(ctx *Context) {
     }
     // 若是国际化环境,不提示template命令
     if config.IsInternational() {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service)))
         fmt.Println()
         util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
         return

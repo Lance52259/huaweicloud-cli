@@ -91,7 +91,6 @@ const (
     DryRun                     = "dryrun"
     On                         = "on"
     Off                        = "off"
-    regionRegexp               = "^[a-z]{2}\\-[a-z]{2,9}\\-[a-z]{0,4}\\d$"
     projectIdRegexp            = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp             = "^[a-zA-Z0-9]{16,32}$"
     Method                     = "Method"
@@ -211,7 +210,6 @@ var (
     }
 
     ConfigureInitRegExp = map[string]string{
-        Region:          regionRegexp,
         SystemProjectId: projectIdRegexp,
         DomainId:        domainIdRegexp,
     }

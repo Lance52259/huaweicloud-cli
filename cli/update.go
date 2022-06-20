@@ -130,7 +130,7 @@ func decompressZipFile(zipFileName string, updateFlag bool) error {
     defer func() {
         err := reader.Close()
         if err != nil {
-            util.Errorln(util.AddCliErrorTag(err))
+            util.Errorln(util.CliTagError(err))
         }
     }()
     if updateFlag {
@@ -177,7 +177,7 @@ func decompressTarGzFile(fileName string, updateFlag bool) error {
     }
     defer func() {
         if err := srcFile.Close(); err != nil {
-            util.Errorln(util.AddCliErrorTag(err))
+            util.Errorln(util.CliTagError(err))
         }
     }()
 
@@ -187,7 +187,7 @@ func decompressTarGzFile(fileName string, updateFlag bool) error {
     }
     defer func() {
         if err := gr.Close(); err != nil {
-            util.Errorln(util.AddCliErrorTag(err))
+            util.Errorln(util.CliTagError(err))
         }
     }()
     if updateFlag {
@@ -204,19 +204,19 @@ func sendUpdateRequest(url string, contentType string, action remoteRepoAction) 
     }
     request, err := http.NewRequest(util.GetMethod, url, nil)
     if err != nil {
-        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(messageStr, err.Error()))
+        return nil, util.CliTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, contentType)
     response, err := sendRequest(request, -1)
     if err != nil {
-        return nil, util.AddOpenApiErrorTag(err)
+        return nil, util.OpenApiTagError(err)
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, util.AddCliErrorTag(util.GetMessageWithOneParam(messageStr, err.Error()))
+        return nil, util.CliTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     defer func() {
@@ -226,7 +226,7 @@ func sendUpdateRequest(url string, contentType string, action remoteRepoAction) 
     }()
 
     if !util.IsSuccess(response.StatusCode) {
-        return nil, util.AddOpenApiErrorTag(util.GetMessageWithOneParam(messageStr, "API response status code: "+strconv.Itoa(response.StatusCode)))
+        return nil, util.OpenApiTagError(util.GetMessageWithOneParam(messageStr, "API response status code: "+strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil
@@ -246,7 +246,7 @@ func calShaValue(body []byte) (string, error) {
     h := sha256.New()
     _, err := h.Write(body)
     if err != nil {
-        return util.NullString, util.AddCliErrorTag(err)
+        return util.NullString, util.CliTagError(err)
     }
     calValue := hex.EncodeToString(h.Sum(nil))
 
@@ -267,7 +267,7 @@ func checkUpdateShaValue(body []byte, url string) error {
     }
 
     if calValue != shaValue {
-        return util.AddCliErrorTag(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP))
+        return util.CliTagError(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP))
     }
 
     return nil
@@ -309,7 +309,7 @@ func upgrade() error {
     }
 
     if err != nil {
-        err = util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
+        err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
     }
     moveFileToUserPath()
     // 删除压缩包
@@ -341,20 +341,20 @@ func writePackageToTempPath(body []byte, fileName string, updateFlag bool) (stri
         removeTempPath(tempDir)
         if os.IsPermission(err) {
             if updateFlag {
-                return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+                return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
             }
-            return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, tempDir))
+            return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, tempDir))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
             if updateFlag {
-                return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+                return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
             }
-            return util.NullString, util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, tempDir))
+            return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, tempDir))
         }
         if updateFlag {
-            return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+            return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
         }
-        return util.NullString, util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, err.Error()))
+        return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, err.Error()))
     }
     return tempPath, nil
 }
@@ -364,7 +364,7 @@ func isNeedUpdate() bool {
     util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
     inputStr, err := config.ReadUserConfirm()
     if err != nil {
-        util.Errorln(util.AddCliErrorTag(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
+        util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
         return false
     }
 
@@ -473,7 +473,7 @@ func checkUpdateCmdParam(ctx *Context) bool {
         return true
     }
     if ctx.command.operation != util.NullString {
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation)))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation)))
         updateOperationHelp(ctx)
         return true
     }

@@ -577,7 +577,7 @@ func TestParseOriginOperations(t *testing.T) {
     assert.Contains(t, err.Error(), "获取API列表失败")
 
     err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
-    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
     operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
     responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)

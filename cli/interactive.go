@@ -36,9 +36,9 @@ func execPrompt(write io.Writer) {
         prompt.OptionMaxSuggestion(promptDefaultMaxNum),
     )
     defer func() {
-        if r := recover(); r != nil {
+        if err := recover(); err != nil {
             fmt.Println()
-            util.Errorln(util.AddCliErrorTag(util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR)))
+            util.Errorln(util.CliTagError(util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR)))
         }
     }()
     p.Run()
@@ -54,11 +54,7 @@ func Executor(s string) {
     }
     args, err := shlex.Split(cmdStr)
     if err != nil {
-        if strings.Contains(err.Error(), "EOF found when expecting closing quote") {
-            util.Errorln(util.AddUseErrorTag(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
-            return
-        }
-        util.Errorln(util.AddUseErrorTag(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error())))
+        printSplitError(err)
         return
     }
     util.SetCLIWorkMode(args)
@@ -72,10 +68,17 @@ func Executor(s string) {
     resetTimeoutMap()
     defer func() {
         if r := recover(); r != nil {
-            util.Errorln(util.AddCliErrorTag(r))
+            util.Errorln(util.CliTagError(r))
         }
     }()
     ProcessCommand(args)
+}
+
+func printSplitError(err error) {
+    if strings.Contains(err.Error(), "EOF found when expecting closing quote") {
+        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
+    }
+    util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error())))
 }
 
 func resetTimeoutMap() {

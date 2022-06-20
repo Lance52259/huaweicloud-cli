@@ -25,38 +25,39 @@ const (
 )
 
 // 错误信息添加OpenApiError分类标识
-func AddOpenApiErrorTag(err interface{}) error {
+func OpenApiTagError(err interface{}) error {
     return AddErrorTag(err, OpenApiError)
 }
 
 // 错误信息添加CliError分类标识
-func AddCliErrorTag(err interface{}) error {
+func CliTagError(err interface{}) error {
     return AddErrorTag(err, CliError)
 }
 
 // 错误信息添加UseError分类标识
-func AddUseErrorTag(err interface{}) error {
+func UseTagError(err interface{}) error {
     return AddErrorTag(err, UseError)
 }
 
 // 错误信息添加ApiExplorerError分类标识
-func AddApiExplorerErrorTag(err interface{}) error {
+func ApiExplorerTagError(err interface{}) error {
     return AddErrorTag(err, ApiExplorerError)
 }
 
 // 错误信息添加NetWorkError分类标识
-func AddNetWorkErrorTag(err interface{}) error {
+func NetWorkTagError(err interface{}) error {
     return AddErrorTag(err, NetWorkError)
 }
 
 // 错误信息添加分类标识
 func AddErrorTag(err interface{}, tag ErrTag) error {
-    errorType, ok := err.(CliErrorType)
+    cliError, ok := err.(CliErrorType)
     if ok {
-        if errorType.errTag == "" {
-            return CliErrorType{errTag: tag, errMessage: errorType.errMessage}
+        if cliError.errTag == NullString {
+            cliError.errTag = tag
+            return cliError
         }
-        return CliErrorType{errTag: errorType.errTag, errMessage: errorType.errMessage}
+        return cliError
     } else {
         return CliErrorType{errTag: tag, errMessage: fmt.Sprint(err)}
     }
@@ -64,10 +65,10 @@ func AddErrorTag(err interface{}, tag ErrTag) error {
 
 // 更新错误信息,保留tag标签
 func ResetErrorMessage(err interface{}, errMessage string) error {
-    switch err.(type) {
-    case CliErrorType:
-        return CliErrorType{errTag: err.(CliErrorType).errTag, errMessage: errMessage}
-    default:
+    if cliError, ok := err.(CliErrorType); ok {
+        cliError.errMessage = errMessage
+        return cliError
+    } else {
         return CliErrorType{errMessage: errMessage}
     }
 }
@@ -81,10 +82,9 @@ func (c CliErrorType) GetErrorMessage() string {
 }
 
 func EqualError(t *testing.T, err error, errString string, msgAndArgs ...interface{}) {
-    switch err.(type) {
-    case CliErrorType:
-        assert.EqualError(t, errors.New(err.(CliErrorType).GetErrorMessage()), errString, msgAndArgs)
-    default:
+    if cliError, ok := err.(CliErrorType); ok {
+        assert.EqualError(t, errors.New(cliError.GetErrorMessage()), errString, msgAndArgs)
+    } else {
         assert.EqualError(t, err, errString, msgAndArgs)
     }
 }
