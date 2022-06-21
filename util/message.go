@@ -83,10 +83,9 @@ func GetMessageWithFourParam(msgCode string, str1, str2, str3, str4 string) stri
 func Errorln(a interface{}) {
     // 打印前记录日志
     CliLogError(a)
-    switch a.(type) {
-    case CliErrorType:
-        Error.Println(fmt.Sprint(a.(CliErrorType).errTag, a.(CliErrorType).errMessage))
-    default:
+    if cliError, ok := a.(CliErrorType); ok {
+        Error.Println(fmt.Sprint(cliError.errTag, cliError.errMessage))
+    } else {
         Error.Println(a)
     }
 }

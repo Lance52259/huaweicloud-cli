@@ -51,8 +51,7 @@ func NetWorkTagError(err interface{}) error {
 
 // 错误信息添加分类标识
 func AddErrorTag(err interface{}, tag ErrTag) error {
-    cliError, ok := err.(CliErrorType)
-    if ok {
+    if cliError, ok := err.(CliErrorType); ok {
         if cliError.errTag == NullString {
             cliError.errTag = tag
             return cliError

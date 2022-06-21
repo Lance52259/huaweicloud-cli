@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
-    "fmt"
     "github.com/stretchr/testify/assert"
     "testing"
 )
@@ -18,7 +17,19 @@ func TestAesEncrypt(t *testing.T) {
     decryptData, err := AesDecrypt(encryptData, []byte(cryptKey), []byte(nonceStr), GCM)
     assert.Nil(t, err)
     assert.Equal(t, plainText, string(decryptData))
-    fmt.Println(decryptData)
+    encryptData, err = AesEncrypt([]byte(plainText), []byte(cryptKey), []byte(nonceStr), "test")
+    assert.Nil(t, err)
+    assert.Equal(t, plainText, string(decryptData))
+}
+
+func TestAesGcmEncrypt(t *testing.T) {
+    _, err := AesGcmEncrypt([]byte(NullString), []byte(NullString), []byte(NullString))
+    assert.Equal(t, "plainText is empty", err.Error())
+}
+
+func TestAesGcmDecrypt(t *testing.T) {
+    _, err := AesGcmDecrypt([]byte(NullString), []byte(NullString), []byte(NullString))
+    assert.Equal(t, "cryptData is empty", err.Error())
 }
 
 func TestCreateCryptKey(t *testing.T) {
@@ -39,6 +50,8 @@ func TestXorEncodeStr(t *testing.T) {
     assert.True(t, len(value) > 0)
     value = xorEncodeStr(NullString, "testAtestB")
     assert.True(t, len(value) == 0)
+    value = xorEncodeStr("test1", NullString)
+    assert.Equal(t, NullString, value)
 }
 
 func TestGenerateRandomData(t *testing.T) {

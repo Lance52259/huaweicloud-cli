@@ -2,7 +2,6 @@
 package util
 
 import (
-    "bytes"
     "container/list"
     "github.com/stretchr/testify/assert"
     "testing"
@@ -300,7 +299,7 @@ func TestIsBasicTypeValue(t *testing.T) {
 }
 
 func TestFormatOutput(t *testing.T) {
-    var write = new(bytes.Buffer)
+    write.Reset()
     outputInfo := &Output{Format: JsonFormat}
     data := `{"vpcs":[{"i`
     FormatOutput(outputInfo, data, write)
