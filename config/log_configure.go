@@ -19,20 +19,18 @@ import (
 func ShowLogConfig(write io.Writer) {
     cliLogger, err := GetLogConfig()
     if err != nil {
-        util.UseError.Errorln(err)
+        util.Errorln(err)
         return
     }
     jsonStr, err := getJsonByte(cliLogger)
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
+        util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         return
     }
     var logConfigStr bytes.Buffer
     err = json.Indent(&logConfigStr, jsonStr, util.NullString, util.SpaceStr)
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
+        util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         return
     }
     util.WritePrint(write, "%s\n", logConfigStr.String())
@@ -41,7 +39,7 @@ func ShowLogConfig(write io.Writer) {
 func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
     i, ok := levelParamMap[paramValue.Value]
     if !ok {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
     }
     paramValue.IntValue = i
     return nil
@@ -50,7 +48,7 @@ func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
 func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
     value, err := strconv.Atoi(paramValue.Value)
     if err != nil || value < 0 {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
     }
     paramValue.IntValue = value
     return nil
@@ -61,7 +59,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
-            return util.UseError.FormatError(err)
+            return err
         }
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }
@@ -84,8 +82,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
 
     logConfigBytes, err := util.ToDefaultStyleByte(logFile)
     if err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
     path := filepath.Join(meta.RootPath, util.CliLogConfigName)
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
@@ -94,7 +91,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         return nil
     }
-    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
 }
 
 // 从根路径获取logConfig文件内容
@@ -109,26 +106,26 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
     info, err := os.Stat(filePath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
         } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
         } else {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         }
     }
     if info.Size() > util.MaxMetadataFileSize {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
     }
     configBytes, err := ioutil.ReadFile(filePath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
 
     }
     if err = json.Unmarshal(configBytes, cliLogger); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))
     }
     return nil
 }

@@ -45,7 +45,7 @@ func TestIsServiceValidForOffline(t *testing.T) {
     assert.Contains(t, command.serviceCategory, "测试")
     command.service = "test"
     err = isServiceValidForOffline(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
     setOnlineModeForTest()
 }
 
@@ -66,7 +66,7 @@ func TestIsServiceValidForOnline(t *testing.T) {
     }
     command.service = "test"
     err = isServiceValidForOnline(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
 }
 
 func TestMatchService(t *testing.T) {
@@ -141,13 +141,13 @@ func TestIsOperationValidForOnline(t *testing.T) {
 
     command.operation = "CreatedCS"
     _, err = isOperationValidForOnline(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
     assert.True(t, command.isMultiple)
 
     util.RemovePath(apisName)
     command.operation = "CreatedCS"
     _, err = isOperationValidForOnline(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
     assert.True(t, command.isMultiple)
 }
 
@@ -241,14 +241,14 @@ func TestIsRegionValid(t *testing.T) {
     err := isRegionValid(command, "br-iaas-odin1", util.NullString)
     assert.Nil(t, err)
     err = isRegionValid(command, "test", util.NullString)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
         util.NewlineSeparator+"br-iaas-odin1")))
     command.isHelp = true
     err = isRegionValid(command, util.NullString, util.NullString)
     assert.Nil(t, err)
     command.isHelp = false
     err = isRegionValid(command, util.NullString, util.NullString)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
     command.service = "HWCloudCliTest123"
     err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
     assert.NotNil(t, err)
@@ -270,7 +270,7 @@ func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
             err := oper(command, "br-iaas-odin1", util.NullString)
             assert.Nil(t, err)
             err = oper(command, "test", util.NullString)
-            assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+            util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
                 util.NewlineSeparator+"br-iaas-odin1")))
             command.service = "HWCloudCliTest123"
             err = oper(command, "br-iaas-odin1", config.RegionWithCli)
@@ -301,15 +301,15 @@ func TestRegionErrorMessage(t *testing.T) {
     err := regionErrorMessage(endpoints, config.Region)
     assert.NotNil(t, err)
     regionStr := "\naaa\nbbb"
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)))
 
     err = regionErrorMessage(endpoints, config.RegionWithCli)
     assert.NotNil(t, err)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)))
 
     err = regionErrorMessage(endpoints, util.NullString)
     assert.NotNil(t, err)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)), err)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))
 }
 
 func TestGetHostByRegion(t *testing.T) {

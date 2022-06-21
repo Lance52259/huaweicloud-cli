@@ -3,6 +3,7 @@ package cli
 
 import (
     "crypto/tls"
+    "errors"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -29,7 +30,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
             } else if util.InteractiveMode {
                 panic(err)
             } else {
-                util.Errorln(err.Error())
+                util.Errorln(err)
                 os.Exit(0)
             }
         }
@@ -52,7 +53,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
     }
     jar, err := cookiejar.New(nil)
     if err != nil {
-        return nil, util.CliError.FormatError(err.Error())
+        return nil, util.CliTagError(err)
     }
     return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
@@ -69,7 +70,7 @@ func verificationSkipSecureVerify() (bool, error) {
         if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
             skipValue, err := config.AskSkipSecureVerify(false)
             if err != nil {
-                return false, util.UseError.FormatError(err.Error())
+                return false, util.UseTagError(err)
             }
             ClientSkipSecureVerify.isSkipSecureVerify = skipValue
             if skipValue {
@@ -210,31 +211,32 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     for i := 0; i < retryCount+1; i++ {
         response, err := client.Do(request)
         if err != nil {
-            util.CliLogError(getMaskingIpData(err.Error()))
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.UseError.FormatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+                return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
             } else {
-                return response, util.OpenApiError.FormatError(getMaskingIpData(err.Error()))
+                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+                return response, errors.New(getMaskingIpData(err.Error()))
             }
         } else if response != nil && isConnectError(response.StatusCode) {
-            util.CliLogError(fmt.Sprintf("%s %s: API response status code is %v", request.Method, request.URL.String(), response.Status))
+            util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v", request.Method, request.URL.String(), response.Status))
             if i < retryCount {
                 continue
             }
             if isTargetApi {
-                return nil, util.OpenApiError.FormatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
+                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+                return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
                     strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
             }
         }
         return response, nil
     }
     if isTargetApi {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
+        return nil, util.NetWorkTagError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
             strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
     }
-    return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+    return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
 func isConnectError(statusCode int) bool {

@@ -453,7 +453,7 @@ func TestUnicodeToChinese(t *testing.T) {
 
     input = `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
     chinese, err = unicodeToChinese(input)
-    assert.EqualError(t, err, "invalid syntax")
+    EqualError(t, err, "invalid syntax")
     assert.Equal(t, NullString, chinese)
 }
 
@@ -567,15 +567,15 @@ func TestGetFilteredJsonResult(t *testing.T) {
 
 func TestCheckResponseBody(t *testing.T) {
     err := CheckResponseBody(nil)
-    assert.EqualError(t, err, "response is null")
+    EqualError(t, err, "response is null")
 
     resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString("{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"))}
     err = CheckResponseBody(&resp)
-    assert.EqualError(t, err, fmt.Sprintf("API response status code is %v", resp.Status))
+    EqualError(t, err, fmt.Sprintf("API response status code is %v", resp.Status))
 
     resp = http.Response{StatusCode: 200}
     err = CheckResponseBody(&resp)
-    assert.EqualError(t, err, "response body is empty")
+    EqualError(t, err, "response body is empty")
 
     resp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"Bucket\": {\"Name\": \"roma\"}}"))
     err = CheckResponseBody(&resp)

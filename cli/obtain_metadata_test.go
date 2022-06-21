@@ -94,7 +94,7 @@ func TestGetOnlineServices(t *testing.T) {
 
     util.RemovePath(meta.GetServicesMetaPath(false))
     _, _, err = getOnlineServices()
-    assert.EqualError(t, err, "[OPENAPI_ERROR]Get \"testbak\": unsupported protocol scheme \"\"")
+    util.EqualError(t, err, "[OPENAPI_ERROR]Get \"testbak\": unsupported protocol scheme \"\"")
 
     config.ServicesUrl = servicesUrl
     config.ServicesUrlBackup = servicesUrlBak
@@ -511,7 +511,7 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 func TestGetOperationsFromAPIE(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isMultiple: false}
     _, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
-    assert.EqualError(t, err, "[OPENAPI_ERROR]获取API列表失败:{\"error_code\":\"APIEXPLORER.1041\",\"error_msg\":\"资源不存在\"}")
+    util.EqualError(t, err, "[APIE_ERROR]获取API列表失败:{\"error_code\":\"APIEXPLORER.1041\",\"error_msg\":\"资源不存在\"}")
     operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
@@ -524,7 +524,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
     assert.True(t, len(endpoints.GroupList) > 0)
     command.service = "test"
     endpoints, err = getEndpointsFromAPIERemote(command)
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
     assert.True(t, len(endpoints.GroupList) == 0)
 }
 
@@ -588,7 +588,7 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, util.NullString, apiDetails.Request.Host)
     _, err = getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance"})
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }
 
 func TestGetEndpointsFromOriginRemote(t *testing.T) {
@@ -612,7 +612,7 @@ func TestCheckOriginFileShaValue(t *testing.T) {
         return
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderCn)
-    responseBodyBytes, err := sendRequestAndParse(request, meta.EndpointCacheType)
+    responseBodyBytes, err := sendRequestAndParseForMetaData(request, meta.EndpointCacheType)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -649,7 +649,7 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
     downloadUrl := originRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
     checkUrl := downloadUrl + ".sha256"
     err := checkOfflinePackageShaValue([]byte("test"), checkUrl)
-    assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR)))
 
     body, err := sendUpdateRequest(downloadUrl, contentType, downloadOfflinePackage)
     if err != nil {

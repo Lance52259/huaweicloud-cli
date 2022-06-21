@@ -2,6 +2,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -57,7 +58,7 @@ func TestDecryptProfileProjectId(t *testing.T) {
 
 func TestUpgradeOldConf(t *testing.T) {
     _, err := upgradeOldConf(Configuration{})
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)))
 
     _, err = Set(paramMap)
     assert.Nil(t, err)
@@ -71,11 +72,11 @@ func TestUpgradeOldConf(t *testing.T) {
         return
     }
     _, err = upgradeOldConf(configuration)
-    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)))
 
     configuration.Profiles[0].ProjectId = util.NullString
     _, err = upgradeOldConf(configuration)
-    assert.EqualError(t, err, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)))
 
     configuration.CryptKey = configuration.Crypter
     conf, err := upgradeOldConf(configuration)

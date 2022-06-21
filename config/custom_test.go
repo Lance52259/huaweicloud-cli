@@ -2,6 +2,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -18,7 +19,7 @@ func TestSetCustomParam(t *testing.T) {
     defer util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
     setCustomParam(userParams)
     _, err = GetProfile(userParams[ProfileFieldWithCli].Value)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, userParams[ProfileFieldWithCli].Value)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, userParams[ProfileFieldWithCli].Value)))
 
     userParams[ProfileFieldWithCli].Value = "testCustom"
     setCustomParam(userParams)
@@ -44,7 +45,7 @@ func TestSetCustomParam(t *testing.T) {
     util.RemovePath(meta.RootKeyPath)
     setCustomParam(userParams)
     localConf, err = GetConfiguration()
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)))
 }
 
 func setCustomProfileForTest() error {
@@ -148,7 +149,7 @@ func TestGetCustomParamValue(t *testing.T) {
     }
     customValue := &meta.UserParamValue{Value: "custom.test"}
     err = GetCustomParamValue(Profile{CustomParam: nil, ProfileName: "test"}, "rr", customValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "test", "rr", util.CliShortName, "test")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "test", "rr", util.CliShortName, "test")))
 
     profile, err := GetProfile("testCustom")
     assert.Nil(t, err)
@@ -156,7 +157,7 @@ func TestGetCustomParamValue(t *testing.T) {
         return
     }
     err = GetCustomParamValue(profile, "rr", customValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", "rr", util.CliShortName, "testCustom")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", "rr", util.CliShortName, "testCustom")))
 
     customValue = &meta.UserParamValue{Value: "custom.bb"}
     err = GetCustomParamValue(profile, "rr", customValue)
@@ -230,11 +231,11 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
     }
     profileName := &meta.UserParamValue{Value: "custom.testCustom"}
     _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 
     profileName = &meta.UserParamValue{Value: util.NullString}
     _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ProfileFieldWithCli)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ProfileFieldWithCli)))
 
     profileName = &meta.UserParamValue{Value: "testCustom"}
     _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
@@ -242,6 +243,6 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
 
     profileName = &meta.UserParamValue{Value: "testCustom", IsCustom: true}
     _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR)))
     deleteCustomProfileForTest()
 }

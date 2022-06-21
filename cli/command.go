@@ -4,11 +4,13 @@ package cli
 import (
     "fmt"
     "github.com/c-bata/go-prompt"
+    "golang.org/x/term"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
     "net/http"
+    "os"
     "sort"
     "strings"
 )
@@ -197,14 +199,14 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            util.UseError.Errorln(err)
+            util.Errorln(util.UseTagError(err))
             return
         }
     }
 
     response, err := restInvoke(&cliRequest, &(cliContext.debugRequest), cliContext.profile, cliContext.Write)
     if err != nil {
-        util.CliLogErrorAndErrorln(err)
+        util.Errorln(err)
         return
     }
     if response == nil {
@@ -214,7 +216,7 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
     if waitOpera != nil && util.IsSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
         if err != nil {
-            fmt.Println(util.CliError.FormatError(err), " Check command status by job ID.")
+            util.Errorln(err)
             processResponse(response, cliContext)
             return
         }
@@ -268,7 +270,7 @@ func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
     if maxElemLen == 0 {
         return -1, -1
     }
-    wide, err := util.GetTermBoxWide()
+    wide, _, err := term.GetSize(int(os.Stdout.Fd()))
     if err != nil {
         return -1, -1
     }

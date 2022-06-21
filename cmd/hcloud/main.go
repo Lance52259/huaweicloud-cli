@@ -2,7 +2,6 @@
 package main
 
 import (
-    "fmt"
     "hwcloudcli/cli"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -17,7 +16,7 @@ func initCli() error {
     meta.SetCliName()
     // 设置可执行文件全路径  记录日志用全路径
     if err := util.SetCliAbsPath(); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FIND_HCLOUD_ERROR, util.CliShortName))
+        return err
     }
     if err := config.SetDefaultPathLanguageMataMode(); err != nil {
         return err
@@ -34,7 +33,7 @@ func initCli() error {
 
 func main() {
     if err := initCli(); err != nil {
-        util.CliError.Errorln(err)
+        util.Errorln(err)
         return
     }
 

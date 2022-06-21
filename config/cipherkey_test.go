@@ -2,6 +2,8 @@
 package config
 
 import (
+    "errors"
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -50,6 +52,21 @@ func TestGetCipherKey(t *testing.T) {
 
     assert.Equal(t, cipher, cipherKey)
     util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
+}
+
+func TestCheckGetCipherKeyError(t *testing.T) {
+    util.EqualError(t, checkGetCipherKeyError(os.ErrPermission), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath)))
+    util.EqualError(t, checkGetCipherKeyError(errors.New("error")), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+}
+
+func TestCheckRemoveRootKeyPathError(t *testing.T) {
+    util.EqualError(t, checkRemoveRootKeyPathError(os.ErrPermission), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.RootPath)))
+    util.EqualError(t, checkRemoveRootKeyPathError(errors.New("error")), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, "error")))
+}
+
+func TestCheckGetCipherBytesErrorError(t *testing.T) {
+    util.EqualError(t, checkGetCipherBytesError(os.ErrPermission), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.RootPath)))
+    util.EqualError(t, checkGetCipherBytesError(errors.New("error")), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, "error")))
 }
 
 func TestReadRootKeys(t *testing.T) {

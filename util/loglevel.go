@@ -176,23 +176,25 @@ func CliLogWarning(msg ...interface{}) {
 }
 
 // 记录ERROR级别日志
-func CliLogError(msg ...interface{}) {
+func CliLogError(msg interface{}) {
     if CliLog == nil {
         return
     }
-    CliLog.Error(msg...)
-}
-
-// 记录ERROR级别日志、错误打印
-func CliLogErrorAndErrorln(msg ...interface{}) {
-    Errorln(msg...)
-    CliLogError(msg...)
+    switch msg.(type) {
+    case CliErrorType:
+        // USE_ERROR不记录错误日志
+        if msg.(CliErrorType).errTag != UseError {
+            CliLog.Error(msg.(CliErrorType).GetErrorMessage())
+        }
+    default:
+        CliLog.Error(msg)
+    }
 }
 
 // 记录ERROR级别日志、普通打印
-func CliLogErrorAndPrintln(msg ...interface{}) {
-    fmt.Println(msg...)
-    CliLogError(msg...)
+func CliLogErrorAndPrintln(msg interface{}) {
+    fmt.Println(msg)
+    CliLogError(msg)
 }
 
 // 设置debug, dry-run模式
@@ -246,7 +248,7 @@ func SetCliAbsPath() error {
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
         CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
-        return err
+        return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
     }
     cliName := filepath.Base(cmd)
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
@@ -272,5 +274,5 @@ func SetCliAbsPath() error {
             return nil
         }
     }
-    return fmt.Errorf("can't find %s", CliShortName)
+    return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
 }

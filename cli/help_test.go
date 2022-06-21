@@ -96,6 +96,12 @@ func TestServiceSupport(t *testing.T) {
     serviceSupport(context)
     assert.Contains(t, write.String(), "IoTDA")
     assert.Contains(t, write.String(), "ELB")
+
+    write.Reset()
+    params[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "str", HasParsed: true}
+    context = initializeCLIContext(&Command{}, write, params)
+    serviceSupport(context)
+    assert.NotContains(t, write.String(), "IoTDA")
 }
 
 func TestSystemHelp(t *testing.T) {
@@ -185,6 +191,30 @@ func TestGetUsage(t *testing.T) {
     result = getUsage(&param, "Test", symbol)
     expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
     assert.Equal(t, expect, result)
+
+    param = meta.InnerParam{
+        Usage:     "项目Id。\n\n32位\n\n必填参数。\n-",
+        ParamName: config.SystemProjectId,
+        ParamType: "string",
+    }
+    result = getUsage(&param, "Test", symbol)
+    expect = "项目Id。\n    32位\n    必填参数。\n    -。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id"
+    assert.Equal(t, expect, result)
+}
+
+func TestAdditionalInfoForUsage(t *testing.T) {
+    param := &meta.InnerParam{
+        Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
+        ParamName: "charge_info.charge_mode.[N]",
+        ParamType: "string",
+        EnumValue: []interface{}{"prePaid", "postPaid"},
+    }
+    result := additionalInfoForUsage(param)
+    assert.Equal(t, "[prePaid|postPaid] 格式为:--charge_info.charge_mode.1=value1 ...", result)
+
+    param.EnumValue = []interface{}{'t'}
+    result = additionalInfoForUsage(param)
+    assert.Equal(t, "[] 格式为:--charge_info.charge_mode.1=value1 ...", result)
 }
 
 func TestGetRequired(t *testing.T) {
@@ -229,6 +259,13 @@ func TestAssociationService(t *testing.T) {
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
     }
+
+    command = &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: false}
+    AssociationService(write, command, operationList)
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "AddCorpPattern")
+        assert.Contains(t, write.String(), "AddFacesByBase64")
+    }
 }
 
 func TestGetMinValue(t *testing.T) {
@@ -245,7 +282,7 @@ func TestGetMinValue(t *testing.T) {
 func TestMetaCmdHelp(t *testing.T) {
     write.Reset()
     metaCmdHelp(write)
-    expect := "Description:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  "+util.CliShortName+" meta <operation>\n\nAvailable Operations:\n"
+    expect := "Description:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  " + util.CliShortName + " meta <operation>\n\nAvailable Operations:\n"
     assert.Contains(t, write.String(), expect)
     if util.IsWindows() {
         assert.NotContains(t, write.String(), config.DownloadOperation)
@@ -259,25 +296,25 @@ func TestMetaCmdHelp(t *testing.T) {
 func TestMetaOperationHelp(t *testing.T) {
     write.Reset()
     metaOperationHelp(config.ClearOperation, write)
-    expect := "Description:\n  清除本地元数据缓存\n\nUsage:\n  "+util.CliShortName+" meta clear\n"
+    expect := "Description:\n  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
     assert.Contains(t, write.String(), expect)
     write.Reset()
     metaOperationHelp(config.DownloadOperation, write)
-    expect = "Description:\n  下载离线元数据包\n\nUsage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n"
+    expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n"
     assert.Contains(t, write.String(), expect)
 }
 
 func TestMetaClearHelp(t *testing.T) {
     write.Reset()
     metaClearHelp(write)
-    expect := "  清除本地元数据缓存\n\nUsage:\n  "+util.CliShortName+" meta clear\n"
+    expect := "  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
     assert.Equal(t, expect, write.String())
 }
 
 func TestMetaDownloadHelp(t *testing.T) {
     write.Reset()
     metaDownloadHelp(write)
-    expect := "  下载离线元数据包\n\nUsage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n\nParams:\n  --cli-skip-secure-verify\n    optional    bool      跳过https请求证书验证(不建议)\n  --cli-profile\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
+    expect := "  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n\nParams:\n  --cli-skip-secure-verify\n    optional    bool      跳过https请求证书验证(不建议)\n  --cli-profile\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
     assert.Contains(t, write.String(), expect)
 }
 
@@ -287,6 +324,7 @@ func TestUserParamSliceLess(t *testing.T) {
         "--mapping.rules.1.local.2.user.name=LocalUser",
         "--mapping.rules.1.remote.1.type=orgPersonType",
         "--test.rules.1.local.3.user.name=LocalUser",
+        "--21.rules.1.local.5.user.name=LocalUser",
         "--21.rules.1.local.5.user.name=LocalUser",
         "--22.rules.1.local1.4.user.name=LocalUser",
         "--mapping1.rules.1.local.7.user.name=LocalUser",
@@ -299,6 +337,7 @@ func TestUserParamSliceLess(t *testing.T) {
     }
 
     expected := UserParamSlice{
+        "--21.rules.1.local.5.user.name=LocalUser",
         "--21.rules.1.local.5.user.name=LocalUser",
         "--22.rules.1.local1.4.user.name=LocalUser",
         "--mapping.rules.1.local.1.user.name=LocalUser",
@@ -314,7 +353,7 @@ func TestUserParamSliceLess(t *testing.T) {
         "--test.rules.1.local.3.user.name=LocalUser"}
 
     result := userParamCmd.Len()
-    assert.Equal(t, 13, result)
+    assert.Equal(t, 14, result)
 
     flag := userParamCmd.Less(2, 3)
     assert.True(t, flag)
@@ -322,6 +361,34 @@ func TestUserParamSliceLess(t *testing.T) {
     sort.Sort(userParamCmd)
 
     assert.Equal(t, expected, userParamCmd)
+}
+
+func TestApiDefinitionValid(t *testing.T) {
+    file := &meta.FileCache{}
+    assert.False(t, apiDefinitionValid(file))
+}
+
+func TestGetLangFormHeaderLang(t *testing.T) {
+    tempRequestHeaderLang := util.RequestHeaderLang
+    util.RequestHeaderLang = util.RequestHeaderEn
+    result := getLangFormHeaderLang()
+    assert.Equal(t, util.LangEn, result)
+    util.RequestHeaderLang = util.RequestHeaderCn
+    result = getLangFormHeaderLang()
+    assert.Equal(t, util.LangCn, result)
+    util.RequestHeaderLang = tempRequestHeaderLang
+}
+
+func TestCommandPrintHelpInfo(t *testing.T) {
+    write.Reset()
+    command := Command{}
+    command.printHelpInfo(write)
+    assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
+
+    write.Reset()
+    command.service = "test"
+    command.printHelpInfo(write)
+    assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 }
 
 func TestPrintCLILogo(t *testing.T) {

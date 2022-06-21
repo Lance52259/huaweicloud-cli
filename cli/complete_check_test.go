@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -29,7 +30,7 @@ func TestGetHiddenParams(t *testing.T) {
     userDefinedParamMap := make(map[string]string, len(complete.Parameter))
     context.inputParams = meta.UserParams{config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true}}
     _, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "id.1")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "id.1")))
 
     context.inputParams = meta.UserParams{
         config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true},
@@ -258,10 +259,10 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
     assert.False(t, isItemParam)
 
     _, _, err = checkInputParamAllow(compContext, config.Region, paramValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region)))
 
     _, _, err = checkInputParamAllow(compContext, userProjectId, paramValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, userProjectId)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, userProjectId)))
 
     matchedParam, isItemParam, err = checkInputParamAllow(compContext, userProjectId, &meta.UserParamValue{Value: "test", HasParsed: true})
     assert.Nil(t, err)
@@ -278,7 +279,7 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
     assert.False(t, isItemParam)
 
     _, _, err = checkInputParamAllow(compContext, config.RegionWithCli, paramValue)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli)))
 
     compContext.inputParams[config.AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true, IsEncrypt: false, HasParsed: false}
     _, _, err = checkInputParamAllow(compContext, config.AccessKey, &meta.UserParamValue{Value: util.NullString, HasParsed: false, IsCustom: true})

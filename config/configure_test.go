@@ -186,7 +186,7 @@ func TestDelete(t *testing.T) {
 
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
     err = createConfigFileForTest()
     assert.Nil(t, err)
@@ -194,7 +194,7 @@ func TestGetProfile(t *testing.T) {
         return
     }
     _, err = GetProfile(DefaultProfile)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, DefaultProfile)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, DefaultProfile)))
 
     profile, err := GetProfile(util.NullString)
     assert.Nil(t, err)
@@ -203,14 +203,14 @@ func TestGetProfile(t *testing.T) {
 }
 
 func TestNoConfigExistError(t *testing.T) {
-    message := fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+    message := util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)
     assert.True(t, NoConfigExistError(message))
     assert.False(t, NoConfigExistError("test"))
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
     _, err := LoadCurrentProfile()
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
     newConfig, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -236,7 +236,7 @@ func TestLoadCurrentProfile(t *testing.T) {
         return
     }
     _, err = LoadCurrentProfile()
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, "testerr", util.CliShortName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, "testerr", util.CliShortName)))
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
@@ -326,7 +326,7 @@ func TestGetJsonByte(t *testing.T) {
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
     err := readConfigureFile(meta.ConfigPath, &configuration)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
     assert.Empty(t, configuration.Crypter)
 
     err = createConfigFileForTest()
@@ -343,7 +343,7 @@ func TestReadConfigureFile(t *testing.T) {
 func TestSourceProfileValid(t *testing.T) {
     params := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
     _, err := SourceProfileValid(params, "test")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 
     _, err = Set(paramMap)
     assert.Nil(t, err)
@@ -352,10 +352,10 @@ func TestSourceProfileValid(t *testing.T) {
     }
     defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
     _, err = SourceProfileValid(params, "test")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR)))
 
     _, err = SourceProfileValid(params, "testA")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
+    assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
     sourceProfileMap := meta.UserParams{
         ProfileFieldWithCli:    &meta.UserParamValue{Value: "testA", HasParsed: true},
@@ -372,7 +372,7 @@ func TestSourceProfileValid(t *testing.T) {
         return
     }
     _, err = SourceProfileValid(params, "testA")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
 
     sourceProfileMap[ModeWithCli].Value = string(meta.AkSk)
     delete(sourceProfileMap, ProfileFieldWithCli)
@@ -382,7 +382,7 @@ func TestSourceProfileValid(t *testing.T) {
         return
     }
     _, err = SourceProfileValid(params, "testA")
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
     delete(sourceProfileMap, AgencyDomainId)
     delete(sourceProfileMap, AgencyName)
@@ -434,28 +434,14 @@ func TestAllParamForAgencyExist(t *testing.T) {
         AgencyDomainId: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     err := AllParamForAgencyExist(inputParams)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
 
     inputParams[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = AllParamForAgencyExist(inputParams)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
 
     inputParams[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
     assert.Nil(t, AllParamForAgencyExist(inputParams))
-}
-
-func TestInjectTwoMessageForExistError(t *testing.T) {
-    err := InjectTwoMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
-
-    err = InjectTwoMessageForExistError(string(util.CliError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
-
-    err = InjectTwoMessageForExistError(string(util.UseError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
-
-    err = InjectTwoMessageForExistError("sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
 }
 
 func TestInteractiveInitConfig(t *testing.T) {
@@ -499,7 +485,7 @@ func TestProcessSensitiveValue(t *testing.T) {
     profile.AccessKeyId = "testAK"
     profile.SecretAccessKey = "testSK"
     err = processSensitiveValue(profile)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+    util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
 
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -526,11 +512,11 @@ func TestProcessSensitiveValue(t *testing.T) {
 func TestAskSkipSecureVerify(t *testing.T) {
     res, err := AskSkipSecureVerify(true)
     assert.False(t, res)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+    util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 
     res, err = AskSkipSecureVerify(false)
     assert.False(t, res)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+    util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 }
 
 func TestDeleteProfile(t *testing.T) {

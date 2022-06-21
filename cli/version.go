@@ -25,12 +25,12 @@ func versionCmdParamValid(ctx *Context) bool {
         return false
     }
     if ctx.command.operation != util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation)))
         versionOperationHelp(ctx)
         return false
     }
     if len(ctx.inputParams) > 0 {
-        util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
         versionOperationHelp(ctx)
         return false
     }

@@ -129,6 +129,6 @@ func TestInterfaceToString(t *testing.T) {
 
     param = []int{12, 13}
     result, err = InterfaceToString(name, param)
-    assert.EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
+    EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
     assert.Empty(t, result)
 }

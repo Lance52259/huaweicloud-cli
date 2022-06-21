@@ -24,7 +24,7 @@ var (
 func TestCheckLevel(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkLevel(Level, paramValue)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
     paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkLevel(Level, paramValue)
     assert.Nil(t, err)
@@ -34,10 +34,10 @@ func TestCheckLevel(t *testing.T) {
 func TestCheckIntTypeParam(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err := checkIntTypeParam(MaxFileSize, paramValue)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
     paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)
-    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
     paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
     err = checkIntTypeParam(MaxFileSize, paramValue)
     assert.Nil(t, err)
@@ -48,7 +48,7 @@ func TestSetLogConfig(t *testing.T) {
     err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0644)
     assert.Nil(t, err)
     err = SetLogConfig(paramLog)
-    assert.EqualError(t, err, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)).Error())
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)))
     util.RemovePath(util.CliLogConfigName)
 
     err = SetLogConfig(paramLog)

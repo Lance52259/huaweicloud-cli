@@ -21,12 +21,11 @@ type completionInstaller interface {
 func openAutoComplete() {
     installers, bin, err := getInstallers()
     if err != nil {
-        util.CliError.Errorln(err)
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        util.Errorln(err)
         return
     }
     if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR))
+        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR)))
         return
     }
     for _, i := range installers {
@@ -47,11 +46,11 @@ func getInstallers() ([]completionInstaller, string, error) {
     var bin string
     bin, err = getCliPath()
     if err != nil {
-        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.CliShortName))
+        return installers, bin, util.CliTagError((util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.CliShortName)))
     }
     installers, err = getCompleteBash()
     if err != nil {
-        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+        return installers, bin, util.CliTagError((util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
     }
     return installers, bin, nil
 }
@@ -60,12 +59,11 @@ func getInstallers() ([]completionInstaller, string, error) {
 func closeAutoComplete() {
     installers, bin, err := getInstallers()
     if err != nil {
-        util.CliError.Errorln(err)
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        util.Errorln(err)
         return
     }
     if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName))
+        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
         return
     }
     for _, i := range installers {
@@ -90,11 +88,11 @@ type bashInstaller struct {
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
+        return util.UseTagError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 }
@@ -103,12 +101,12 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName))
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName))
     }
 
     err := removeContentFromFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 

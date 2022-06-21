@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "errors"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -56,7 +57,12 @@ func TestResetTimeoutMap(t *testing.T) {
     config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
 }
 
-func TestExecutor(t *testing.T)  {
+func TestPrintSplitError(t *testing.T) {
+    printSplitError(errors.New("EOF found when expecting closing quote"))
+    printSplitError(errors.New("error"))
+}
+
+func TestExecutor(t *testing.T) {
     Executor("configure list --help")
     assert.True(t, true)
 }

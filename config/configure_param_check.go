@@ -22,7 +22,7 @@ func checkAKSKLen(name string, inputStr []byte) error {
 // 校验系统命令的入参的value值是否规范
 func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetOperate bool) error {
     if isSetOperate && len(sysParam) > 0 && len(userParams) == 0 {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR))
+        return util.UseTagError(util.GetMessage(util.MSG_PARAM_NO_ERROR))
     }
     if err := checkParams(userParams, sysParam); err != nil {
         return err
@@ -33,27 +33,27 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
         profileFieldKey, _ := GetReservedParamValue(userParams, ProfileField)
         if profileFieldKey != util.NullString {
             if len(userParams) > 2 {
-                return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
+                return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
             }
         } else if len(userParams) > 1 {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, ProfileField))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, ProfileField))
         }
     } else if flagValue.Value == util.FalseStr {
         // 当命令中有--custom-key=xx时，--custom的取值必须为true
         customParamKey, _ := GetReservedParamValue(userParams, customKey)
         if customParamKey != util.NullString {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
         }
     }
     // AK/SK必须同时传入
     if AnyTargetParamExist(AkSkAuthentication, userParams) {
         if err := AllParamForAkSkExist(userParams); err != nil {
-            return util.UseError.FormatError(err)
+            return util.UseTagError(err)
         }
     }
     if AnyTargetParamExist(DelegatingAuthentication, userParams) {
         if err := AllParamForAgencyExist(userParams); err != nil {
-            return util.UseError.FormatError(err)
+            return util.UseTagError(err)
         }
     }
     sourceProfileKey, sourceProfileName := GetReservedParamValue(userParams, SourceProfile)
@@ -75,14 +75,14 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         if !userParamValue.IsCustom {
             err = checkSysParamValueValid(standardParam, paramKey, userParamValue)
             if err != nil {
-                return util.UseError.FormatError(err.Error())
+                return util.UseTagError(err)
             }
             continue
         }
         if profile == nil {
             customProfile, err := getSystemCommandCustomProfile(userParams)
             if err != nil {
-                return InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey)
+                return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
             }
             profile = &customProfile
         }
@@ -93,7 +93,7 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         userParams[paramKey] = userParamValue
         err = checkSysParamValueValid(standardParam, paramKey, userParamValue)
         if err != nil {
-            return util.UseError.FormatError(err.Error())
+            return util.UseTagError(err)
         }
     }
     return nil
@@ -109,11 +109,11 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
         allowValues, hasAllowValue = SystemParamValue[standardParam]
     }
     if hasAllowValue && !util.IsElemInSlice(userParamValue.Value, allowValues) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, BracketSliceToString(allowValues)))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, BracketSliceToString(allowValues)))
     }
     if keyLen, ok := configureParamsLen[standardParam]; ok {
         if len(userParamValue.Value) > keyLen {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, paramKey, strconv.Itoa(keyLen)))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, paramKey, strconv.Itoa(keyLen)))
         }
     }
     if err := checkTimeout(standardParam, paramKey, userParamValue); err != nil {
@@ -126,14 +126,13 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
         }
     }
     if operationFunc, ok := LogCheckOperations[standardParam]; ok {
-        err := operationFunc(paramKey, userParamValue)
-        if err != nil {
+        if err := operationFunc(paramKey, userParamValue); err != nil {
             return err
         }
     }
     if regExp, ok := ConfigureInitRegExp[standardParam]; ok {
         if isMatch, err := regexp.MatchString(regExp, userParamValue.Value); err != nil || !isMatch {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, SupportAuthUrl))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, SupportAuthUrl))
         }
     }
     return nil
@@ -143,7 +142,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
     if standardParam == ReadTimeout || standardParam == ConnectTimeout {
         timeout, err := strconv.Atoi(userParamValue.Value)
         if err != nil || timeout <= 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", MinTimeout)))
+            return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", MinTimeout)))
         }
         userParamValue.IntValue = timeout
     }
@@ -154,7 +153,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
 func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
     retryCount, err := strconv.Atoi(userParamValue.Value)
     if err != nil || retryCount < MinRetryCount || retryCount > MaxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+        return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
     }
     userParamValue.IntValue = retryCount
     return retryCount, nil

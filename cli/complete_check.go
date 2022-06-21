@@ -23,7 +23,7 @@ func (complete *Complete) getHiddenParams(compContext *Context, itemParamMap, us
         paramKey, _ := getParamDetail(param)
         paramValue, ok := compContext.inputParams[paramKey]
         if !ok {
-            return nil, hasRegion, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+            return nil, hasRegion, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
         // 校验已输入参数是否是允许输入的系统参数/接口参数
         originParamKey, isItemParam, err := checkInputParamAllow(compContext, paramKey, paramValue)
@@ -140,17 +140,17 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
     cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
     if cliReservedParam {
         if paramValue.Value == util.NullString {
-            return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
         }
         return paramKey, false, nil
     } else if nonCliReservedParam {
         if paramValue.Value == util.NullString {
             cliParamKey, ok := config.ReservedParamLib[paramKey]
             if !ok {
-                return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+                return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             }
             if _, ok := compContext.inputParams[cliParamKey]; !ok {
-                return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+                return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             }
         }
         return paramKey, false, nil
@@ -163,32 +163,32 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
                 return originParamKey, isItemParam, err
             }
             if innerParam.Position != paramPositionBody && paramValue.Value == util.NullString {
-                return originParamKey, isItemParam, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+                return originParamKey, isItemParam, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             }
             return originParamKey, isItemParam, nil
         }
     }
     if paramKey == userProjectId {
         if paramValue.Value == util.NullString {
-            return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
         }
         return paramKey, false, nil
     }
-    return util.NullString, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+    return util.NullString, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 校验入参中数组类型的参数的名字是否合法，即:保证参数名中的[N]被数字替代
 func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (string, bool, error) {
     if strings.Contains(innerParam.ParamName, util.ParamArray) {
         if innerParam.ParamName == paramName {
-            return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
+            return innerParam.ParamName, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
         }
         paramKeys := strings.Split(innerParam.ParamName, util.Separator)
         inputParamKeys := strings.Split(paramName, util.Separator)
         for k, v := range paramKeys {
             // 如果用户的入参中包含[N]没有被替换成数字，即认为参数输入错误，不再提示
             if v == util.ParamArray && inputParamKeys[k] == util.ParamArray {
-                return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
+                return innerParam.ParamName, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
             }
         }
         if strings.Contains(innerParam.ParamName, util.ParamObject) {

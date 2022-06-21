@@ -2,6 +2,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -66,7 +67,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
         OutputWithCli: "aa",
     }
     err := CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList))))
 
     outputValues[OutputWithCli] = util.JsonFormat
     outputValues[OutputRows] = "vpcs"
@@ -78,7 +79,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
     outputValues[JsonFilter] = "vpcs[1]"
     outputValues[OutputNum] = util.FalseStr
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
     outputValues[OutputCols] = util.NullString
     outputValues[OutputWithCli] = util.TableFormat
@@ -87,15 +88,15 @@ func TestCheckOutputFormatParams(t *testing.T) {
 
     outputValues[OutputNum] = "aa"
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList)))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList))))
 
     outputValues[OutputWithCli] = util.TsvFormat
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
     outputValues[OutputNum] = util.TrueStr
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 }
 
 func TestJMESPathAndPrintln(t *testing.T) {

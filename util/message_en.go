@@ -324,7 +324,7 @@ func apiExplorerDictEN() {
 }
 
 func openApiDictEN() {
-    dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Command %s timed out. Cause: %s"
+    dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Command %s timed out. Cause: %s Check command status by job ID."
     dictEN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "Command timed out."
     dictEN[MSG_AUTH_FAILED_ERROR] = "Authentication failed. Cause: %s"
     dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access target API. Cause: %s"
