@@ -98,7 +98,7 @@ setup() {
     fi
     ln -s ${hcloud_path}hcloud /usr/local/bin/
 
-    echo -e "\033[32mG42Cloud CLI installed. \033[0m"
+    echo -e "\033[32mKooCLI installed. \033[0m"
     exit
 }
 
