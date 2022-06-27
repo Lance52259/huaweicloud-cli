@@ -36,10 +36,18 @@ func TestNewDefaultLogger(t *testing.T) {
 }
 
 func TestNewCliLogger(t *testing.T) {
+    NewCliLogger(nil)
     defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
     assert.Equal(t, defaultLogger, CliLog.Out)
     assert.Equal(t, logrus.ErrorLevel, CliLog.Level)
+}
+
+func TestSetCliLoggerFormat(t *testing.T) {
+    defaultLogger := NewDefaultLogger(logPath)
+    NewCliLogger(defaultLogger)
+    SetCliLoggerFormat("serviceName", "apiName")
+    assert.Equal(t, &cliLogFormat{serviceName: "serviceName", apiName: "apiName"}, CliLog.Formatter)
 }
 
 func TestWrite(t *testing.T) {
@@ -57,6 +65,8 @@ func TestWrite(t *testing.T) {
 }
 
 func TestCliLogInfo(t *testing.T) {
+    CliLog = nil
+    CliLogInfo("----i am an info----")
     defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
     CliLogInfo("----i am an info----")
@@ -64,6 +74,10 @@ func TestCliLogInfo(t *testing.T) {
 }
 
 func TestCliLogWarning(t *testing.T) {
+    CliLog = nil
+    CliLogWarning("----i am a warning----")
+    defaultLogger := NewDefaultLogger(logPath)
+    NewCliLogger(defaultLogger)
     CliLogWarning("----i am a warning----")
     assert.True(t, true)
 }
@@ -75,6 +89,11 @@ func TestCliLogError(t *testing.T) {
 
 func TestCliLogErrorAndPrintln(t *testing.T) {
     CliLogErrorAndPrintln("----i am an error----")
+    assert.True(t, true)
+}
+
+func TestCliLogInfoAndDebug(t *testing.T) {
+    CliLogInfoAndDebug("----i am an info---")
     assert.True(t, true)
 }
 
@@ -99,6 +118,9 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
         }
     }
     defaultLogger := NewDefaultLogger(logPath)
+    defaultLogger.LogRetentionPeriod = 0
+    defaultLogger.removeUnnecessaryFile()
+    defaultLogger.LogRetentionPeriod = 90
     defaultLogger.MaxFileNum = 2
     defaultLogger.MaxFileSize = 20
     NewCliLogger(defaultLogger)
@@ -122,6 +144,21 @@ func TestSetCLIWorkMode(t *testing.T) {
     SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--debug"})
     assert.True(t, DebugMode)
     DebugMode = false
+    DryRunMode = false
+    SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun"})
+    assert.True(t, DryRunMode)
+    DryRunMode = false
+    SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun", "--debug", "--project=test"})
+    assert.True(t, DryRunMode)
+    assert.True(t, DebugMode)
+    DebugMode = false
+    DryRunMode = false
+}
+
+func TestSetLevel(t *testing.T) {
+    defaultLogger := NewDefaultLogger(logPath)
+    defaultLogger.SetLevel(4)
+    assert.Equal(t, logrus.InfoLevel, defaultLogger.LogLevel)
 }
 
 func TestMakeDirIfNotExist(t *testing.T) {
@@ -144,15 +181,15 @@ func TestMakeDirIfNotExist(t *testing.T) {
 func TestHandleError(t *testing.T) {
     errMessage := os.ErrPermission
     err := handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "dir")), err)
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "test"))
 
-    errMessage = errors.New("no space left on device")
+    errMessage = errors.New(NoSpaceToWritStr)
     err = handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test")), err)
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test"))
 
     errMessage = errors.New("new error")
     err = handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", err.Error())), err)
+    assert.EqualError(t, err, GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", "new error"))
 }
 
 func TestSetCliAbsPath(t *testing.T) {

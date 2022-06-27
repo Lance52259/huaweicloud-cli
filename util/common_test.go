@@ -3,6 +3,7 @@ package util
 
 import (
     "bytes"
+    "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
@@ -12,6 +13,10 @@ import (
     "strings"
     "testing"
 )
+
+func TestIsMacOS(t *testing.T) {
+    assert.False(t, IsMacOS())
+}
 
 func TestGetChineseWordCount(t *testing.T) {
     assert.Equal(t, 2, GetChineseWordCount("test中国"))
@@ -88,6 +93,38 @@ func TestReadFileWithLock(t *testing.T) {
     RemovePath(path)
 }
 
+func TestHandleOsStatError(t *testing.T) {
+    newError := handleOsStatError(os.ErrPermission, "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, "filename"))
+    newError = handleOsStatError(os.ErrNotExist, "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, "filename"))
+    newError = handleOsStatError(errors.New("error"), "filename")
+    EqualError(t, newError, GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, "filename", "error"))
+}
+
+func TestHandleOsOpenError(t *testing.T) {
+    newError := handleOsOpenError(os.ErrPermission, "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, "filename"))
+    newError = handleOsOpenError(errors.New("error"), "filename")
+    EqualError(t, newError, GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, "filename", "error"))
+}
+
+func TestHandleOsOpenForWriteError(t *testing.T) {
+    newError := handleOsOpenForWriteError(os.ErrPermission, "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, "filename"))
+    newError = handleOsOpenForWriteError(os.ErrNotExist, "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, "filename"))
+    newError = handleOsOpenForWriteError(errors.New("error"), "filename")
+    EqualError(t, newError, GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, "filename", "error"))
+}
+
+func TestHandleFdWriteError(t *testing.T) {
+    newError := handleFdWriteError(errors.New(NoSpaceToWritStr), "filename")
+    EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, "filename"))
+    newError = handleFdWriteError(errors.New("error"), "filename")
+    EqualError(t, newError, GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, "filename", "error"))
+}
+
 func TestWriteFileWithLock(t *testing.T) {
     if _, err := os.Stat(path); !os.IsNotExist(err) {
         err := os.RemoveAll(path)
@@ -146,6 +183,11 @@ func TestReplaceUnicode(t *testing.T) {
     _, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
     assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
 
+    input = `{"test": {"description":`
+    outputInfo = &OutputInfo{FilterExpression: JsonFormat}
+    _, errorCenterStr = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
+    assert.Equal(t, NullString, errorCenterStr)
+
     input = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
 no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FINISH"}`
     output = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
@@ -156,8 +198,11 @@ no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FI
 
 func TestPrintPrettyJson(t *testing.T) {
     input := `{"test":{"description":"laster\u5927\u53d1fd\u6253\u94b1sd","item":"12345\u5927\u53d1fd\u6253\u94b1sd","name":"\u5927哈哈\u53d1fd\u6253\u94b1100"}}`
-    write := new(bytes.Buffer)
+    write.Reset()
     outputInfo := &OutputInfo{FilterExpression: NullString}
+    PrintPrettyJson(outputInfo, NullString, write)
+    assert.Equal(t, NullString, write.String())
+
     PrintPrettyJson(outputInfo, input, write)
     expect := `{
   "test": {
@@ -259,6 +304,8 @@ func TestCheckUploadFileSize(t *testing.T) {
     if err != nil {
         return
     }
+    _, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", 0)
+    assert.NotNil(t, err)
     RemovePath(filepath.Join(filePath, fileName))
 }
 
@@ -510,7 +557,7 @@ func TestIsSuccess(t *testing.T) {
 }
 
 func TestPrintJsonResult(t *testing.T) {
-    write := new(bytes.Buffer)
+    write.Reset()
     jsonStr := `{"name":"test","mode":"modeTest","accessKeyId":"akTest","secretAccessKey":"skTest","securityToken":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
     FormatPrintJsonResult(jsonStr, write)
     except := `{
@@ -563,6 +610,12 @@ func TestGetFilteredJsonResult(t *testing.T) {
     outputInfo.FilterExpression = "length(@)"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "7", jsonResult)
+
+    //outputInfo.FilterExpression = "name"
+    //dateMapWrong := make(map[string]string)
+    //dateMapWrong["name"] = "{test"
+    //jsonResult = GetFilteredJsonResult(dateMapWrong, originStr, outputInfo)
+    //assert.Equal(t, "7", jsonResult)
 }
 
 func TestCheckResponseBody(t *testing.T) {
@@ -580,4 +633,12 @@ func TestCheckResponseBody(t *testing.T) {
     resp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"Bucket\": {\"Name\": \"roma\"}}"))
     err = CheckResponseBody(&resp)
     assert.Nil(t, err)
+}
+
+//func TestClearStringMemory(t *testing.T) {
+//    ClearStringMemory("test")
+//}
+
+func TestClearByteMemory(t *testing.T) {
+    ClearByteMemory([]byte("test"))
 }

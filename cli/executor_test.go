@@ -3,13 +3,17 @@ package cli
 
 import (
     "bytes"
+    "errors"
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "io/ioutil"
     "math"
+    "net/http"
     "os"
     "path/filepath"
     "strings"
@@ -241,15 +245,21 @@ Params:
 
 func TestDoConfigureCmd(t *testing.T) {
     util.RemovePath(meta.ConfigPath)
-
-    cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-access-key=testAK", "--cli-secret-key=testSK"}
     write.Reset()
+    context := &Context{Write: write}
+    doConfigureCmd(context)
+    cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-access-key=testAK", "--cli-secret-key=testSK", "--aa=bb"}
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    context := initializeCLIContext(command, write, userParams)
+    context = initializeCLIContext(command, write, userParams)
+    doConfigureCmd(context)
+    _, err = getCurrentProfile(nil)
+    util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
+    delete(context.inputParams, "aa")
+    context.command.operation = config.SetOperation
     doConfigureCmd(context)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
@@ -365,6 +375,18 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 func TestDoLogCmd(t *testing.T) {
     logConfigPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
     util.RemovePath(logConfigPath)
+    write.Reset()
+    context := &Context{Write: write}
+    context.command = nil
+    doLogCmd(context)
+    context.command = &Command{}
+    context.command.operation = util.NullString
+    doLogCmd(context)
+    assert.Contains(t, write.String(), "Description:\n  配置或查看日志相关参数")
+    context.command.isHelp = true
+    doLogCmd(context)
+    context.inputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
+    doLogCmd(context)
     cmd := []string{util.CliShortName, "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
@@ -372,7 +394,7 @@ func TestDoLogCmd(t *testing.T) {
     if err != nil {
         return
     }
-    context := initializeCLIContext(command, write, userParams)
+    context = initializeCLIContext(command, write, userParams)
     doLogCmd(context)
     cliLogger, err := config.GetLogConfig()
     assert.Nil(t, err)
@@ -480,6 +502,8 @@ func TestGetRegionForYaml(t *testing.T) {
 
 func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
+    context := &Context{Write: write}
+    doAutoCompleteCmd(context)
     paramMap := map[string][]string{
         "meta": {util.CliShortName, autoCompleteOperate},
         "help": {util.CliShortName, autoCompleteOperate, paramHelp},
@@ -491,7 +515,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
         if err != nil {
             return
         }
-        context := initializeCLIContext(command, write, userParams)
+        context = initializeCLIContext(command, write, userParams)
         doAutoCompleteCmd(context)
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
@@ -507,7 +531,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     if err != nil {
         return
     }
-    context := initializeCLIContext(command, write, userParams)
+    context = initializeCLIContext(command, write, userParams)
     doAutoCompleteCmd(context)
     assert.Equal(t, util.NullString, write.String())
 
@@ -528,6 +552,12 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     doAutoCompleteCmd(context)
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
+
+    context.Write.(*bytes.Buffer).Reset()
+    context.command.isHelp = false
+    context.inputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
+    doAutoCompleteCmd(context)
+    assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
 }
 
 func TestObsReadFile(t *testing.T) {
@@ -552,6 +582,19 @@ func TestObsReadFile(t *testing.T) {
     assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 
+func TestHandleIoUtilWriteFileForObs(t *testing.T) {
+    err := handleIoUtilWriteFileForObs(nil, "test")
+    assert.Nil(t, err)
+    err = handleIoUtilWriteFileForObs(os.ErrPermission, "test")
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, "test")))
+    err = handleIoUtilWriteFileForObs(os.ErrNotExist, "test")
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, "test")))
+    err = handleIoUtilWriteFileForObs(errors.New(util.NoSpaceToWritStr), "test")
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, "test")))
+    err = handleIoUtilWriteFileForObs(errors.New("error"), "test")
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, "error")))
+}
+
 func TestGetFileDirAndName(t *testing.T) {
     paramValue := "test.json"
     filePathTemp, err := os.Getwd()
@@ -574,13 +617,14 @@ func TestGetFileDirAndName(t *testing.T) {
 }
 
 func TestSetArray(t *testing.T) {
-    ms1 := map[string]interface{}{
-        "id":   "11",
-        "type": 0,
-    }
-    ms2 := make([]interface{}, 0)
-    ms2 = append(ms2, ms1)
-    assert.Equal(t, ms2, setArray(ms2))
+    bodyMap := make([]interface{}, 0)
+    assert.Equal(t, []interface{}{}, setArray(bodyMap))
+
+    bodyMap = append(bodyMap, map[interface{}]interface{}{"id": "11", "type": 0})
+    assert.Equal(t, []interface{}{map[string]interface{}{"id": "11", "type": 0}}, setArray(bodyMap))
+
+    bodyMap[0] = []interface{}{"id"}
+    assert.Equal(t, []interface{}{[]interface{}{"id"}}, setArray(bodyMap))
 }
 
 func TestTransArrayQueryParam(t *testing.T) {
@@ -685,9 +729,20 @@ func TestRestoringEmptyValue(t *testing.T) {
 }
 
 func TestTransformMap(t *testing.T) {
+    outputMap := transformMap(nil)
+    assert.Nil(t, outputMap)
+
     inputMap := map[interface{}]interface{}{}
-    outputMap := transformMap(inputMap)
+    outputMap = transformMap(inputMap)
     assert.Len(t, outputMap, 0)
+    inputMap["test"] = map[interface{}]interface{}{true: "test"}
+    outputMap = transformMap(inputMap)
+    assert.Equal(t, map[string]interface{}{"test": map[string]interface{}{"true": "test"}}, outputMap)
+
+    inputMap["test"] = []interface{}{map[interface{}]interface{}{true: "test"}}
+    outputMap = transformMap(inputMap)
+    assert.Equal(t, map[string]interface{}{"test": []interface{}{map[string]interface{}{"true": "test"}}}, outputMap)
+    delete(inputMap, "test")
 
     inputMap[1] = map[bool]interface{}{
         true: "ff", false: 3.3,
@@ -701,6 +756,37 @@ func TestTransformMap(t *testing.T) {
         "true": map[float64]interface{}{2.1: "ff",},
     }
     assert.Equal(t, except, outputMap)
+}
+
+func TestGetRequestTemplateBody(t *testing.T) {
+    mapBody, err := getRequestTemplateBody(nil)
+    assert.Nil(t, err)
+    assert.Nil(t, mapBody)
+
+    apiDefinition := &meta.ApiDefinition{Request: meta.CLIRequest{Body: util.NullString}}
+    mapBody, err = getRequestTemplateBody(apiDefinition)
+    assert.Nil(t, err)
+    assert.Nil(t, mapBody)
+
+    apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "test"}}
+    mapBody, err = getRequestTemplateBody(apiDefinition)
+    assert.Contains(t, err.Error(), "invalid character")
+    assert.Equal(t, map[string]interface{}{}, mapBody)
+
+    apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "{\"test\": \"test\"}"}}
+    mapBody, err = getRequestTemplateBody(apiDefinition)
+    assert.Nil(t, err)
+    assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
+
+    apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: map[interface{}]interface{}{"test": "test"}}}
+    mapBody, err = getRequestTemplateBody(apiDefinition)
+    assert.Nil(t, err)
+    assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
+
+    apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []interface{}{"test"}}}
+    mapBody, err = getRequestTemplateBody(apiDefinition)
+    assert.Nil(t, err)
+    assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
 
 func TestSetProfileFromConfig(t *testing.T) {
@@ -810,6 +896,7 @@ func TestSetObjectParamValue(t *testing.T) {
 }
 
 func TestOperatorMeta(t *testing.T) {
+    operatorMeta(&Context{})
     write.Reset()
     paramMap := [][]string{{util.CliShortName, metaOperate}, {util.CliShortName, metaOperate, "--a=", clear},
         {util.CliShortName, metaOperate, paramHelp, clear}, {util.CliShortName, metaOperate, "test"},
@@ -868,4 +955,69 @@ func TestSpinnerDuringBusy(t *testing.T) {
     sig <- struct{}{}
     wg.Wait()
     assert.True(t, true)
+}
+
+func TestFormatRequestData(t *testing.T) {
+    _, err := formatRequestData(nil)
+    assert.Nil(t, err)
+
+    body, err := formatRequestData("test")
+    assert.Equal(t, strings.NewReader("test"), body)
+    assert.Nil(t, err)
+
+    body, err = formatRequestData([]byte{'s'})
+    assert.Equal(t, bytes.NewReader([]byte{'s'}), body)
+    assert.Nil(t, err)
+
+    body, err = formatRequestData(bytes.NewReader([]byte{'a', 'a'}))
+    assert.Equal(t, bytes.NewReader([]byte{'a', 'a'}), body)
+    assert.Nil(t, err)
+
+    body, err = formatRequestData(1)
+    assert.Nil(t, body)
+    assert.EqualError(t, err, "invalid request data")
+}
+
+func TestGetContentType(t *testing.T) {
+    response := &http.Response{Header: http.Header{}}
+    contentType := getContentType(response)
+    assert.Equal(t, util.NullString, contentType)
+    response.Header["Content-Type"] = []string{"test"}
+    contentType = getContentType(response)
+    assert.Equal(t, "test", contentType)
+}
+
+func TestProcessResponse(t *testing.T) {
+    context := &Context{command: &Command{Output: &util.OutputInfo{}}}
+    processResponse(nil, context)
+    response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
+    processResponse(response, context)
+
+    response.Header = http.Header{"Content-Type": []string{"application/xml"}}
+    response.StatusCode = 203
+    processResponse(response, context)
+    response.Header.Del("Content-Type")
+    response.StatusCode = 500
+    processResponse(response, context)
+    response.Header["X-Request-Id"] = []string{"test"}
+    response.StatusCode = 700
+    processResponse(response, context)
+    response.Header["Content-Type"] = []string{"test"}
+    processResponse(response, context)
+}
+
+func TestBuildCommand(t *testing.T) {
+    command := &Command{}
+    params := buildCommand(command, []string{})
+    assert.Equal(t, []string{}, params)
+    params = buildCommand(command, []string{util.CliShortName, "--help"})
+    assert.Equal(t, []string{"--help"}, params)
+    params = buildCommand(command, []string{util.CliShortName, "ecs", "--help"})
+    assert.Equal(t, []string{"--help"}, params)
+    assert.Equal(t, "ecs", command.service)
+    assert.Equal(t, util.NullString, command.operation)
+    params = buildCommand(command, []string{util.CliShortName, "ecs", "test", "--help"})
+    assert.Equal(t, []string{"--help"}, params)
+    assert.Equal(t, "ecs", command.service)
+    assert.Equal(t, "test", command.operation)
 }

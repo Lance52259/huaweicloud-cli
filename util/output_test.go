@@ -541,6 +541,47 @@ func TestGetBasicKindMaxLen(t *testing.T) {
     assert.Equal(t, map[string]int{"No.": 3, "enterprise_project_id": 21, "lineLen": 24}, res)
 }
 
+func TestGetBasicKind(t *testing.T) {
+    outputDef := &OutputInfo{Fields: []string{}, FilterExpression: "enterprise_project_id"}
+    getBasicKind(outputDef, nil, 120)
+    outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "test"}
+    getBasicKind(outputDef, nil, 120)
+    outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
+    getBasicKind(outputDef, nil, 120)
+    outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "test"}
+    getBasicKind(outputDef, nil, 120)
+    outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id", "aa"}, FilterExpression: "test"}
+    getBasicKind(outputDef, nil, 120)
+}
+
+func TestGetTerminalWide(t *testing.T) {
+    terminalWide, err := getTerminalWide()
+    if IsWindows() {
+        assert.Nil(t, err)
+        assert.Equal(t, 120, terminalWide)
+    } else {
+        assert.NotNil(t, err)
+        assert.Equal(t, -1, terminalWide)
+    }
+}
+
+func TestGetTempLen(t *testing.T) {
+    result := getTempLen([]byte{252}, 0)
+    assert.Equal(t, 6, result)
+
+    result = getTempLen([]byte{248}, 0)
+    assert.Equal(t, 5, result)
+
+    result = getTempLen([]byte{240}, 0)
+    assert.Equal(t, 4, result)
+
+    result = getTempLen([]byte{224}, 0)
+    assert.Equal(t, 3, result)
+
+    result = getTempLen([]byte{1}, 0)
+    assert.Equal(t, 2, result)
+}
+
 func TestCompleteColumns(t *testing.T) {
     outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
     err := completeColumns(outputDef, paramMap1)

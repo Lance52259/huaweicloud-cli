@@ -780,7 +780,10 @@ func TestIsIntegerValueValid(t *testing.T) {
 
 func TestIsFloatValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{ParamName: "test", ParamType: string(floatType)}
-    _, err := IsFloatValueValid(&tmpParam, "22.2")
+    _, err := IsFloatValueValid(&tmpParam, "aa")
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, tmpParam.ParamName))
+
+    _, err = IsFloatValueValid(&tmpParam, "22.2")
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 
     tmpParam.EnumValue = []interface{}{1.1, 2.2, 3.3}
@@ -873,12 +876,92 @@ func TestSetItemBody(t *testing.T) {
     paramMap := map[string]interface{}{typeStr: string(arrayType)}
     tmpValue := setItemBody(paramMap, tagItems, "value")
     assert.Equal(t, "value", tmpValue.([]interface{})[0])
-    value := map[string]interface{}{"test1": "aaa", "test2": 22.2}
-    tmpValue = setItemBody(paramMap, tagItems, value)
+    mapValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
+    tmpValue = setItemBody(paramMap, tagItems, mapValue)
     assert.Len(t, tmpValue.([]interface{})[0].(map[string]interface{}), 2)
-    value = map[string]interface{}{util.NullString: "aaa"}
-    tmpValue = setItemBody(paramMap, tagItems, value)
+    mapValue = map[string]interface{}{util.NullString: "aaa"}
+    tmpValue = setItemBody(paramMap, tagItems, mapValue)
     assert.Len(t, tmpValue.([]interface{}), 1)
+    value := []interface{}{"aaa", "bbb"}
+    tmpValue = setItemBody(paramMap, tagItems, value)
+    assert.Equal(t, []interface{}{[]interface{}{"aaa", "bbb"}}, tmpValue)
+}
+
+func TestChangeParamType(t *testing.T) {
+    paramMap := map[string]interface{}{typeStr: "string"}
+    changeParamType(tagNot, paramMap)
+    assert.Equal(t, "!string", paramMap[typeStr])
+}
+
+func TestChangeParamName(t *testing.T) {
+    paramMap := map[string]interface{}{}
+    paramName := changeParamName(paramMap, "test")
+    assert.Equal(t, "test", paramName)
+    paramMap[tagXml] = map[string]interface{}{tagName: "paramName"}
+    paramName = changeParamName(paramMap, "test")
+    assert.Equal(t, "paramName", paramName)
+}
+
+func TestSwaggerStyle(t *testing.T) {
+    paramMap := map[string]interface{}{tagStyle: "test"}
+    inParam := &meta.InnerParam{}
+    swaggerStyle(paramMap, inParam)
+    assert.Equal(t, "test", inParam.Style)
+
+    delete(paramMap, tagStyle)
+    inParam.Position = paramPositionPath
+    swaggerStyle(paramMap, inParam)
+    assert.Equal(t, util.SwaggerThreeSimpleStyle, inParam.Style)
+    assert.False(t, inParam.Explode)
+
+    inParam.Position = paramPositionQuery
+    swaggerStyle(paramMap, inParam)
+    assert.Equal(t, util.SwaggerThreeFormStyle, inParam.Style)
+    assert.True(t, inParam.Explode)
+
+    paramMap[tagExplode] = false
+    swaggerStyle(paramMap, inParam)
+    assert.Equal(t, util.SwaggerThreeFormStyle, inParam.Style)
+    assert.False(t, inParam.Explode)
+}
+
+func TestGetBodyParamMap(t *testing.T) {
+    paramMap := []interface{}{"test"}
+    bodyParamMap, err := getBodyParamMap(paramMap)
+    assert.Nil(t, bodyParamMap)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
+
+    paramMap = []interface{}{map[string]interface{}{tagRef: "test"}}
+    bodyParamMap, err = getBodyParamMap(paramMap)
+    assert.Nil(t, bodyParamMap)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef)))
+
+    paramMap = []interface{}{map[string]interface{}{"tagRef": "test"}}
+    bodyParamMap, err = getBodyParamMap(paramMap)
+    assert.Nil(t, bodyParamMap)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position")))
+
+    paramMap = []interface{}{map[string]interface{}{tagIn: "body"}}
+    bodyParamMap, err = getBodyParamMap(paramMap)
+    assert.Nil(t, bodyParamMap)
+    assert.Nil(t, err)
+}
+
+func TestCheckParamExists(t *testing.T) {
+    paramMap := []interface{}{"test"}
+    flag, err := checkParamExists("aa", "bb", paramMap)
+    assert.False(t, flag)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
+
+    paramMap = []interface{}{map[string]interface{}{"test": "bb"}}
+    flag, err = checkParamExists("aa", "bb", paramMap)
+    assert.False(t, flag)
+    assert.Nil(t, err)
+
+    paramMap = []interface{}{map[string]interface{}{"aa": "bb"}}
+    flag, err = checkParamExists("aa", "bb", paramMap)
+    assert.True(t, flag)
+    assert.Nil(t, err)
 }
 
 func TestSetArrayParamValue(t *testing.T) {
@@ -1277,7 +1360,8 @@ func TestSetParamFormat(t *testing.T) {
     assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
 }
 
-func TestParseAPIEEndpoints(t *testing.T) {
+func
+TestParseAPIEEndpoints(t *testing.T) {
     endpointList := &meta.EndpointList{}
     _, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
     assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
@@ -1494,4 +1578,29 @@ func TestSetParamArrayType(t *testing.T) {
     inParam.ParamType = string(stringType)
     setParamArrayType(&inParam, string(fileParamType))
     assert.Equal(t, string(arrayType), inParam.ParamType)
+}
+
+func
+TestParseApiDetailsDate(t *testing.T) {
+    definition, err := parseApiDetailsDate([]byte{'r'})
+    assert.Nil(t, definition)
+    assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")
+}
+
+func
+TestSortParams(t *testing.T) {
+    inputParams := []meta.InnerParam{
+        {Position: paramPositionBody, ParamName: "testBody"},
+        {Position: paramPositionPath, ParamName: "testPath"},
+        {Position: paramPositionQuery, ParamName: "testQuery"},
+        {Position: paramPositionHeader, ParamName: "testHeader"},
+        {Position: paramPositionFormData, ParamName: "testFormData"},
+        {Position: paramPositionCookie, ParamName: "testCookie"}}
+    definition, err := sortParams(inputParams)
+    assert.Len(t, definition, 6)
+    assert.Nil(t, err)
+    inputParams = []meta.InnerParam{{Position: "wrongParamPosition", ParamName: "testWrong"}}
+    definition, err = sortParams(inputParams)
+    assert.Empty(t, definition)
+    util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, "testWrong", "wrongParamPosition"))
 }

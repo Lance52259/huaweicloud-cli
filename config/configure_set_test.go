@@ -2,10 +2,12 @@
 package config
 
 import (
+    "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "os"
     "path/filepath"
     "testing"
 )
@@ -21,10 +23,20 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
     assert.Equal(t, util.TrueStr, util.Offline)
     util.RemovePath(meta.ConfigPath)
     meta.Environment = meta.InternationalEnvironment
+    err = os.Setenv("STACK", "cloudshell")
+    assert.Nil(t, err)
+    SetLanguageAndMetaMode()
+    assert.Equal(t, util.LangCn, util.Language)
+    assert.Equal(t, util.FalseStr, util.Offline)
+    err = os.Setenv("STACK", "test")
+    assert.Nil(t, err)
     SetLanguageAndMetaMode()
     assert.Equal(t, util.LangCn, util.Language)
     assert.Equal(t, util.TrueStr, util.Offline)
     util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+    err = os.Unsetenv("STACK")
+    assert.Nil(t, err)
     meta.Environment = meta.BetaEnvironment
 }
 
@@ -41,6 +53,17 @@ func TestIsInternational(t *testing.T) {
     assert.True(t, flag)
 
     meta.Environment = meta.BetaEnvironment
+}
+
+func TestSetDefaultPathLanguageMataMode(t *testing.T) {
+    err := SetDefaultPathLanguageMataMode()
+    assert.Nil(t, err)
+}
+
+func TestSetOffline(t *testing.T) {
+    conf := Configuration{}
+    conf.setOffline(util.TrueStr)
+    assert.Equal(t, util.TrueStr, conf.Offline)
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -130,6 +153,40 @@ func TestWriteConfigureFileToLocal(t *testing.T) {
     err := writeConfigureFileToLocal(filepath.Join(meta.RootPath, "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
     util.RemovePath(filepath.Join(meta.RootPath, "test.txt"))
+}
+
+func TestHandleErrorForWriteConfFile(t *testing.T) {
+    err := handleErrorForWriteConfFile(nil)
+    assert.Nil(t, err)
+
+    err = handleErrorForWriteConfFile(os.ErrPermission)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath)))
+
+    err = handleErrorForWriteConfFile(os.ErrNotExist)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath)))
+
+    err = handleErrorForWriteConfFile(errors.New(util.NoSpaceToWritStr))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath)))
+
+    err = handleErrorForWriteConfFile(errors.New("error"))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, "error")))
+}
+
+func TestHandleWriteErrorForSaveConf(t *testing.T) {
+    err := handleWriteErrorForSaveConf(nil)
+    assert.Nil(t, err)
+
+    err = handleWriteErrorForSaveConf(os.ErrPermission)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath)))
+
+    err = handleWriteErrorForSaveConf(os.ErrNotExist)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath)))
+
+    err = handleWriteErrorForSaveConf(errors.New(util.NoSpaceToWritStr))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath)))
+
+    err = handleWriteErrorForSaveConf(errors.New("error"))
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, "error")))
 }
 
 func TestSetConfigure(t *testing.T) {

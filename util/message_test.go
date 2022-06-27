@@ -2,9 +2,12 @@
 package util
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
     "testing"
 )
+
+var write = new(bytes.Buffer)
 
 func TestGetMessageWithTwoParam(t *testing.T) {
     paramMap := make(map[string]string)
@@ -17,26 +20,60 @@ func TestGetMessageWithTwoParam(t *testing.T) {
     Language = LangCn
 }
 
-func TestWarnWithOutLineWrap(t *testing.T) {
-    WarnMode = false
-    WarnWithOutLineWrap("test")
-    WarnMode = true
-    WarnWithOutLineWrap("test")
-    assert.True(t, true)
+func TestErrorln(t *testing.T) {
+    Errorln(CliErrorType{})
+    Errorln("testErrorLn")
+}
+
+func TestNoteln(t *testing.T) {
+    Noteln("testNoteLn")
+}
+
+func TestInfoln(t *testing.T) {
+    Infoln("testInfoLn")
 }
 
 func TestWarnln(t *testing.T) {
     WarnMode = false
-    Warnln("test")
+    Warnln("testWarnLn")
     WarnMode = true
-    Warnln("test")
-    assert.True(t, true)
+    Warnln("testWarnLn")
+}
+
+func TestWarnWithOutLineWrap(t *testing.T) {
+    WarnMode = false
+    WarnWithOutLineWrap("testWarnWithOutLineWrap")
+    WarnMode = true
+    WarnWithOutLineWrap("testWarnWithOutLineWrap")
 }
 
 func TestWarnPrintf(t *testing.T) {
     WarnMode = false
-    WarnPrintf("test")
+    WarnPrintf("testWarnPrintf")
     WarnMode = true
-    WarnPrintf("test")
-    assert.True(t, true)
+    WarnPrintf("testWarnPrintf")
+}
+
+func TestWarnWrite(t *testing.T) {
+    write.Reset()
+    WarnWrite(write, "testWarnWrite")
+    if !IsWindows() {
+        assert.Equal(t, "testWarnWrite\n", write.String())
+    }
+}
+
+func TestNoteWrite(t *testing.T) {
+    write.Reset()
+    NoteWrite(write, "testNoteWrite")
+    if !IsWindows() {
+        assert.Equal(t, "testNoteWrite\n", write.String())
+    }
+}
+
+func TestInfoWrite(t *testing.T) {
+    write.Reset()
+    InfoWrite(write, "testInfoWrite")
+    if !IsWindows() {
+        assert.Equal(t, "testInfoWrite\n", write.String())
+    }
 }

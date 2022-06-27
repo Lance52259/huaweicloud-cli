@@ -513,7 +513,7 @@ func List(paramMap meta.UserParams) {
     var customsConfig CustomsConfig
     _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
     if customFlagValue.Value == util.TrueStr {
-        customsConfig = CustomsConfig{Language: configuration.Language, CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
+        customsConfig = CustomsConfig{CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
         for i := range profiles {
             profiles[i].config = &configuration
             err = processSensitiveCustomValue(&profiles[i])
@@ -696,7 +696,8 @@ func AskSkipSecureVerify(isConfig bool) (bool, error) {
     if isConfig {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
     } else {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
+        // 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
+        util.Warn.Print(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
     }
     skipValue, err := ReadUserConfirm()
     if err != nil {

@@ -23,7 +23,6 @@ function assert_flag {
     echo -n "$1 [Y/n] "
     read flag
     if [[ ! "${flag}" == "y" && ! "${flag}" == "Y" && ! "${flag}" == "" ]]; then
-        echo "'${flag}'"
         echo -e "\033[32m$3 \033[0m"
         exit 1
     fi
@@ -37,7 +36,6 @@ function assert_download_path {
     echo -n "$1 [Y/n] "
     read flag
     if [[ "${flag}" == "n" ]] || [[ "${flag}" == "N" ]]; then
-        echo "'${flag}'"
         read -ep "Specify an absolute path in '/xx/xx/xx/' format: " flag
         if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
             read -ep "Invalid directory. Specify an absolute path in '/xx/xx/xx/' format: " flag
@@ -50,7 +48,6 @@ function assert_download_path {
     elif [[ "${flag}" == "y" ]] || [[ "${flag}" == "Y" ]] || [[ "${flag}" == "" ]]; then
         return 0
     else
-        echo "'${flag}'"
         echo -e "\033[31mInstallation failed. Cause: Invalid characters. \033[0m"
         exit 1
     fi
@@ -77,28 +74,6 @@ function check_system {
         exit 1
     fi
 }
-
-function get_version {
-    get_current_version=$(/usr/local/bin/g42 version)
-    if [[ ${get_current_version} =~ "当前G42Cloud CLI版本:" ]]; then
-        current_version=${get_current_version#*:}
-    elif [[ ${get_current_version} =~ "Current G42Cloud CLI version: " ]]; then
-        current_version=${get_current_version#*: }
-    elif [[ ${get_current_version} =~ [0-9]{1,2}.([0-9]{1,2}.)?[0-9]{1,2}.[0-9]{1,2} ]]; then
-        current_version=${get_current_version}
-    else
-        current_version=''
-    fi
-}
-
-function final_message {
-    if [ -n "${current_version}" ]; then
-        echo -e "\033[32mG42Cloud CLI installed. Current version: ${current_version} \033[0m"
-    else
-        echo -e "\033[32mG42Cloud CLI installed. \033[0m"
-    fi
-}
-
 setup() {
     check_system
     g42_path="/usr/local/g42/"
@@ -122,25 +97,8 @@ setup() {
         fi
     fi
     ln -s ${g42_path}g42 /usr/local/bin/
-
-
-    assert_flag "Turn on autocomplete for G42Cloud CLI?" ${global_flag} "G42Cloud CLI installed. Run \`g42 auto-complete on\` to turn on autocomplete."
-    complete_flag=$(/usr/local/bin/g42 auto-complete on)
-    get_version
-    if [[ ${complete_flag} =~ "开启成功!自动补全仅支持bash,若未生效请执行\`bash\`命令" ]] || [[ ${complete_flag} =~ "Autocomplete (bash only) turned on. If it does not work, run the \`bash\` command." ]]; then
-        final_message
-        bash
-        exit
-    elif [[ ${complete_flag} =~ "[USE_ERROR]已开启自动补全" ]] || [[ ${complete_flag} =~ "[USE_ERROR]Autocomplete is already on." ]]; then
-        echo ${complete_flag}
-        final_message
-        exit
-    else
-        echo ${complete_flag}
-        final_message
-        exit 1
-    fi
-
+    echo -e "\033[32mG42Cloud CLI installed. \033[0m"
+    exit
 }
 
 # ensure the whole file is downloaded before executing

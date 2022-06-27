@@ -105,13 +105,7 @@ func GetLogConfig() (*util.CliLogger, error) {
 func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
     info, err := os.Stat(filePath)
     if err != nil {
-        if os.IsPermission(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
-        } else if os.IsNotExist(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
-        } else {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        }
+        return handleOsStatErrorForLogConfig(err, filePath)
     }
     if info.Size() > util.MaxMetadataFileSize {
         return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
@@ -128,6 +122,16 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
         return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))
     }
     return nil
+}
+
+func handleOsStatErrorForLogConfig(err error, filePath string) error {
+    if os.IsPermission(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+    } else if os.IsNotExist(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
+    } else {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+    }
 }
 
 // 日志帮助信息

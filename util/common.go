@@ -338,23 +338,14 @@ func IsSelfDefHost(hostStr string) bool {
 func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
-        if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
-        }
-        if os.IsNotExist(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
-        }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+        return nil, handleOsStatError(err, filename)
     }
     if info.Size() > MaxMetadataFileSize {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
     }
     fd, err := os.Open(filename)
     if err != nil {
-        if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
-        }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
+        return nil, handleOsOpenError(err, filename)
     }
     defer fd.Close()
 
@@ -376,17 +367,28 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     return fileByte, nil
 }
 
+func handleOsStatError(err error, filename string) error {
+    if os.IsPermission(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
+    }
+    if os.IsNotExist(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
+    }
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+}
+
+func handleOsOpenError(err error, filename string) error {
+    if os.IsPermission(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
+    }
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
+}
+
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
     fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
-        }
-        if os.IsNotExist(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
-        }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+        return handleOsOpenForWriteError(err, filename)
     }
     defer fd.Close()
 
@@ -402,17 +404,30 @@ func WriteFileWithLock(filename string, data []byte) error {
 
     n, err := fd.Write(data)
     if err != nil {
-        if strings.Contains(err.Error(), NoSpaceToWritStr) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
-        }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+        return handleFdWriteError(err, filename)
     }
 
     if n < len(data) {
         return fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_CONTENT_TO_FILE_ERROR, filename))
     }
-
     return nil
+}
+
+func handleOsOpenForWriteError(err error, filename string) error {
+    if os.IsPermission(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
+    }
+    if os.IsNotExist(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
+    }
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+}
+
+func handleFdWriteError(err error, filename string) error {
+    if strings.Contains(err.Error(), NoSpaceToWritStr) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
+    }
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)

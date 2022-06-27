@@ -709,7 +709,7 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
             util.DebugAndLog(err.Error())
             return getApiDetailFromAPIE(command, config.ApiUrlBackup, queryUrl)
         }
-        return nil, util.OpenApiTagError(err)
+        return nil, util.ApiExplorerTagError(err)
     }
     return responseBodyBytes, nil
 }
@@ -855,33 +855,11 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 
 // 读取离线元数据origin文件
 func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFlag bool) ([]byte, error) {
-    var result []byte
     info, err := os.Stat(filePath)
     if err != nil {
-        prefix, ok := responseBodyErrorPrefix[cacheType]
-        if os.IsPermission(err) {
-            if !ok {
-                return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
-            }
-            return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
-        } else if os.IsNotExist(err) {
-            if !ok {
-                return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
-            }
-            if downloadFlag || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-                return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
-            }
-            util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
-            if err := doDownload(); err != nil {
-                return result, err
-            }
-            return getOriginOfflineFile(filePath, cacheType, true)
-        }
-        if !ok {
-            return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
-        }
-        return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+        return handleOsStatErrForGetOfflineFile(filePath, cacheType, downloadFlag, err)
     }
+    var result []byte
     if info.Size() > util.MaxMetadataFileSize {
         prefix, ok := responseBodyErrorPrefix[cacheType]
         if !ok {
@@ -899,6 +877,33 @@ func getOriginOfflineFile(filePath string, cacheType meta.CacheType, downloadFla
             return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
         }
         return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
+    }
+    if !ok {
+        return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
+    }
+    return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+}
+
+func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType, downloadFlag bool, err error) ([]byte, error) {
+    var result []byte
+    prefix, ok := responseBodyErrorPrefix[cacheType]
+    if os.IsPermission(err) {
+        if !ok {
+            return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
+        }
+        return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
+    } else if os.IsNotExist(err) {
+        if !ok {
+            return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
+        }
+        if downloadFlag || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+            return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
+        }
+        util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
+        if err := doDownload(); err != nil {
+            return result, err
+        }
+        return getOriginOfflineFile(filePath, cacheType, true)
     }
     if !ok {
         return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))

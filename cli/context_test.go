@@ -4,6 +4,7 @@ package cli
 import (
     "archive/zip"
     "compress/gzip"
+    "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -791,4 +792,27 @@ func getZipOrTarGzForTest(fileType string) (string, error) {
         return util.NullString, err
     }
     return writePackageToTempPath(body, fileName, false)
+}
+
+func TestHandleWriteFileError(t *testing.T) {
+    err := handleWriteFileError(os.ErrPermission, "test")
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, "test"))
+
+    err = handleWriteFileError(os.ErrNotExist, "test")
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, "test"))
+
+    err = handleWriteFileError(errors.New("error"), "test")
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, "test", "error"))
+}
+
+func TestSetParamValueType(t *testing.T) {
+    paramValue := &meta.UserParamValue{}
+    setParamValueType(paramValue, true, false)
+    assert.Equal(t, meta.SystemTypeParam, paramValue.ParamType)
+
+    setParamValueType(paramValue, false, true)
+    assert.Equal(t, meta.SysAndApiTypeParam, paramValue.ParamType)
+
+    setParamValueType(paramValue, false, false)
+    assert.Equal(t, meta.ApiTypeParam, paramValue.ParamType)
 }

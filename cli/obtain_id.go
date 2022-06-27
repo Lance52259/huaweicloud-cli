@@ -290,12 +290,12 @@ func parseDomainId(response *http.Response) (string, error) {
     }
     domainIdMap, ok := domainIdList[0].(map[string]interface{})
     if !ok {
-        return util.NullString, err
+        return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
     }
     if domainIdStr, ok := domainIdMap["id"].(string); ok {
         return domainIdStr, nil
     }
-    return util.NullString, err
+    return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
 }
 
 func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
@@ -379,6 +379,9 @@ func parseNewProjectId(response *http.Response) (string, error) {
 
 func parsePublicRegionList(response *http.Response) ([]string, error) {
     dataMap, err := parseResponseToMap(response)
+    if err != nil {
+        return nil, err
+    }
     idInterface, ok := dataMap["regions"]
     if !ok {
         return nil, fmt.Errorf("incorrect response body")

@@ -172,7 +172,7 @@ var (
         config.DownloadOperation: templateDownloadHelp,
     }
 
-    templateOperations = map[string]func(paramMap meta.UserParams){
+    templateOperations = map[string]func(paramMap meta.UserParams) error{
         config.ListOperation:     templateList,
         config.DownloadOperation: templateDownload,
     }

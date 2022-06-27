@@ -8,6 +8,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
     "strings"
     "testing"
 )
@@ -47,6 +48,7 @@ func TestCheckIntTypeParam(t *testing.T) {
 func TestSetLogConfig(t *testing.T) {
     err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0644)
     assert.Nil(t, err)
+    meta.RootPath = util.NullString
     err = SetLogConfig(paramLog)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)))
     util.RemovePath(util.CliLogConfigName)
@@ -69,6 +71,7 @@ func TestGetLogConfig(t *testing.T) {
 }
 
 func TestShowLogConfig(t *testing.T) {
+    util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
     write.Reset()
     ShowLogConfig(write)
     assert.Empty(t, write.String())

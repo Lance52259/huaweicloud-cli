@@ -6,6 +6,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "os"
     "path/filepath"
     "runtime/debug"
@@ -41,10 +42,11 @@ func main() {
     complete := cli.ParseAutoCompletionForBash()
     if complete != nil {
         completion := complete.AutoCompletion()
+        w := io.Writer(os.Stdout)
         if util.CheckHcloudToolkit() {
-            cli.PrintAutoCompleteForToolKit(completion, complete.CurrentArgs)
+            cli.PrintAutoCompleteForToolKit(w, completion, complete.CurrentArgs)
         } else {
-            cli.PrintAutoComplete(completion, complete.CurrentArgs)
+            cli.PrintAutoComplete(w, completion, complete.CurrentArgs)
         }
         return
     }

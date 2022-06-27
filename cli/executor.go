@@ -91,20 +91,24 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     if err != nil {
         return util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
     }
-    err = ioutil.WriteFile(filepath.Join(dir, objectName), bodyByte, 0600)
-    if err != nil {
-        if os.IsPermission(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
-        }
-        if os.IsNotExist(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
-        }
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, err.Error()))
+    return handleIoUtilWriteFileForObs(ioutil.WriteFile(filepath.Join(dir, objectName), bodyByte, 0600), dir)
+}
+
+func handleIoUtilWriteFileForObs(err error, dir string) error {
+    if err == nil {
+        return nil
     }
-    return nil
+    if os.IsPermission(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
+    }
+    if os.IsNotExist(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
+    }
+    if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
+    }
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, err.Error()))
+
 }
 
 func initIamOperation(command *Command) {
@@ -923,6 +927,12 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
+        if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+            util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
+            if err = doDownload(); err != nil {
+                util.Warnln(err)
+            }
+        }
         util.InteractiveMode = true
         execPrompt(write)
         return

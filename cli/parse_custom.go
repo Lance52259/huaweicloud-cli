@@ -68,14 +68,7 @@ func getApiCommandCustomProfileByParam(profileKey string, command Command, profi
         if err != nil {
             return config.Profile{}, err
         }
-
-        if systemParam {
-            profileName.ParamType = meta.SystemTypeParam
-        } else if both {
-            profileName.ParamType = meta.SysAndApiTypeParam
-        } else {
-            profileName.ParamType = meta.ApiTypeParam
-        }
+        setParamValueType(profileName, systemParam, both)
     }
     if profileName.ParamType == meta.SystemTypeParam || profileName.ParamType == meta.SysAndApiTypeParam {
         return config.GetCustomProfileByProfileName(profileKey, profileName)

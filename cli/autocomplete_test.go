@@ -16,13 +16,17 @@ import (
 )
 
 func TestParseCompletion(t *testing.T) {
+    complete := ParseCompletion(util.NullString, "0")
+    assert.Nil(t, complete)
+    complete = ParseCompletion("test", "aa")
+    assert.Nil(t, complete)
+    complete = ParseCompletion(" ", "0")
+    assert.Equal(t, &Complete{}, complete)
     line := util.CliShortName + " --help css ShowPolicy "
-    complete := ParseCompletion(line, strconv.Itoa(len(line)))
+    complete = ParseCompletion(line, strconv.Itoa(len(line)))
     completion := &Complete{
-        Args: []string{"css",
-            "ShowPolicy",
-        },
-        CurrentArgs: "",
+        Args:        []string{"css", "ShowPolicy",},
+        CurrentArgs: util.NullString,
         Parameter:   []string{paramHelp},
     }
     assert.Equal(t, completion, complete)
@@ -176,10 +180,20 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 func TestGetServiceParam(t *testing.T) {
     tempLang := util.Language
     util.Language = util.LangCn
+    autoCommand := &Command{service: "test"}
     complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
         userParams: meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false}}}
-    autoCommand := &Command{service: "HWCloudCliTest", operation: "AddResource/v1"}
     result := complete.getServiceParam(autoCommand)
+    assert.Len(t, result, 0)
+    autoCommand = &Command{service: "HWCloudCliTest", operation: "test/v1"}
+    result = complete.getServiceParam(autoCommand)
+    assert.Len(t, result, 0)
+    autoCommand = &Command{service: "HWCloudCliTest", operation: "AddResource/v1"}
+    complete.CurrentArgs = "--project-id=test"
+    result = complete.getServiceParam(autoCommand)
+    assert.Len(t, result, 0)
+    complete.CurrentArgs = util.NullString
+    result = complete.getServiceParam(autoCommand)
     expectedResult := []prompt.Suggest{
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
         {Text: "--corp_id", Description: "(required) [string] 企业id"},
@@ -188,6 +202,9 @@ func TestGetServiceParam(t *testing.T) {
         {Text: "--1.type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
     }
     assert.Equal(t, expectedResult, result)
+    autoCommand.isHelp = true
+    result = complete.getServiceParam(autoCommand)
+    assert.Len(t, result, 0)
     util.Language = tempLang
 }
 
@@ -303,6 +320,22 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
     }
 }
 
+func TestGetSystemCommandParamForException(t *testing.T) {
+    complete := &Complete{}
+    var result []prompt.Suggest
+    autoCompleteCommand := &Command{}
+    result = complete.getSystemCommandParam(autoCompleteCommand)
+    assert.Len(t, result, 0)
+    autoCompleteCommand = &Command{service: configureOperate, operation: config.SetOperation}
+    complete.userParams = meta.UserParams{"test": &meta.UserParamValue{Value: "cn", HasParsed: true}}
+    result = complete.getSystemCommandParam(autoCompleteCommand)
+    assert.Len(t, result, 0)
+    complete.userParams = make(meta.UserParams, 0)
+    complete.CurrentArgs = "--cli-lang="
+    result = complete.getSystemCommandParam(autoCompleteCommand)
+    assert.Equal(t, []prompt.Suggest([]prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: ""}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}), result)
+}
+
 func TestGetSystemCommandParam(t *testing.T) {
     tempLang := util.Language
     complete := &Complete{}
@@ -408,7 +441,10 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    complete := Complete{CurrentArgs: "--flavor_id="}
+    complete := Complete{}
+    context := initializeNewCLIContext()
+    paramValues := complete.completeParamValues(context, &meta.UserParamValue{})
+    assert.Empty(t, paramValues)
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
     endpoints, err := getServiceEndpoints(command)
@@ -426,9 +462,12 @@ func TestCompleteParamValues(t *testing.T) {
     command.definition, err = getApiDetails(command)
     assert.Nil(t, err)
     command.definition.Request.Host = command.host
-    context := initializeNewCLIContext()
     context.command = command
-    paramValues := complete.completeParamValues(context, tmpRegion)
+    complete.CurrentArgs = "--="
+    paramValues = complete.completeParamValues(context, &meta.UserParamValue{})
+    assert.Empty(t, paramValues)
+    complete.CurrentArgs = "--flavor_id="
+    paramValues = complete.completeParamValues(context, tmpRegion)
     except := []prompt.Suggest{
         {Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
         {Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
@@ -452,40 +491,54 @@ func TestCompleteParamValues(t *testing.T) {
     paramValues = complete.completeParamValues(context, tmpRegion)
     except = []prompt.Suggest{{Text: "--subnet.ipv6_ra_mode=\"dhcpv6-stateful\""}}
     assert.Equal(t, except, paramValues)
+
+    complete.CurrentArgs = "--region="
+    context.inputParams = meta.UserParams{userProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
+    promptProjectIDs = []string{"test"}
+    paramValues = complete.completeParamValues(context, tmpRegion)
+    assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: ""}}, paramValues)
+    promptProjectIDs = []string{}
+
+    context.command.isHelp = true
+    paramValues = complete.completeParamValues(context, tmpRegion)
+    assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: ""}, prompt.Suggest{Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
+
+    complete.CurrentArgs = "--cli-lang="
+    context.command.isHelp = false
+    paramValues = complete.completeParamValues(context, tmpRegion)
+    assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: ""}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}, paramValues)
+
+    complete.CurrentArgs = "--cc="
+    paramValues = complete.completeParamValues(context, tmpRegion)
+    assert.Empty(t, paramValues)
+
+    complete.CurrentArgs = "--test="
+    context.command.definition = nil
+    paramValues = complete.completeParamValues(context, tmpRegion)
+    assert.Empty(t, paramValues)
 }
 
 func TestGetParamValueFromYaml(t *testing.T) {
-    param := meta.InnerParam{
-        ParamName: "test",
-        ParamType: string(booleanType),
-    }
+    param := meta.InnerParam{ParamName: "test", ParamType: string(booleanType)}
     paramValues := getParamValueFromYaml(param, "--test=")
-    except := []prompt.Suggest{
-        {Text: "--test=false"},
-        {Text: "--test=true"},
-    }
-    assert.Equal(t, except, paramValues)
-    param = meta.InnerParam{
-        ParamName: "test",
-        ParamType: string(stringType),
-        EnumValue: []interface{}{"zh-CN", "en-US"},
-    }
+    assert.Equal(t, []prompt.Suggest{{Text: "--test=false"}, {Text: "--test=true"}}, paramValues)
+    param.ParamType = string(stringType)
+    param.EnumValue = []interface{}{"zh-CN", "en-US"}
     paramValues = getParamValueFromYaml(param, "--test=")
-    except = []prompt.Suggest{
-        {Text: "--test=\"en-US\""},
-        {Text: "--test=\"zh-CN\""},
-    }
-    assert.Equal(t, except, paramValues)
-    param = meta.InnerParam{
-        ParamName: "test",
-        ParamType: string(stringType),
-        Default:   "chinaPR",
-    }
+    assert.Equal(t, []prompt.Suggest{{Text: "--test=\"en-US\""}, {Text: "--test=\"zh-CN\""}}, paramValues)
+    param.EnumValue = nil
+    param.Default = "chinaPR"
     paramValues = getParamValueFromYaml(param, "--test=")
-    except = []prompt.Suggest{
-        {Text: "--test=\"chinaPR\""},
-    }
-    assert.Equal(t, except, paramValues)
+    assert.Equal(t, []prompt.Suggest{{Text: "--test=\"chinaPR\""}}, paramValues)
+
+    param.ParamType = string(integerType)
+    param.Default = 1
+    paramValues = getParamValueFromYaml(param, "--test=")
+    assert.Equal(t, []prompt.Suggest{{Text: "--test=1"}}, paramValues)
+
+    param.Default = nil
+    paramValues = getParamValueFromYaml(param, "--test=")
+    assert.Empty(t, paramValues)
 }
 
 func TestCompleteRegionValue(t *testing.T) {
@@ -575,9 +628,13 @@ func TestCompleteSysParamValues(t *testing.T) {
 }
 
 func TestServiceAutoComplete(t *testing.T) {
-    autoCompleteCommand := &Command{service: logOperate, operation: config.SetOperation, isAutoComplete: true}
+    autoCompleteCommand := &Command{operation: config.SetOperation, isAutoComplete: true}
     complete := &Complete{Args: []string{logOperate, config.SetOperation}}
     suggest := complete.serviceAutoComplete(autoCompleteCommand)
+    assert.Len(t, suggest, 0)
+
+    autoCompleteCommand.service = logOperate
+    suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 4)
 
     complete = &Complete{Args: []string{logOperate, config.SetOperation}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
@@ -816,6 +873,10 @@ func TestProjectIdIsPrompted(t *testing.T) {
     hasPrompted = projectIdIsPrompted(params)
     assert.True(t, hasPrompted)
 
+    params[userProjectId] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    hasPrompted = projectIdIsPrompted(params)
+    assert.False(t, hasPrompted)
+
     hasPrompted = projectIdIsPrompted(meta.UserParams{})
     assert.False(t, hasPrompted)
     assert.Len(t, promptProjectIDs, 0)
@@ -823,14 +884,40 @@ func TestProjectIdIsPrompted(t *testing.T) {
 }
 
 func TestPrintAutoComplete(t *testing.T) {
+    write.Reset()
+    PrintAutoComplete(write, []prompt.Suggest{}, "sup")
+    assert.Equal(t, util.NullString, write.String())
     suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
-    PrintAutoComplete(suggests, "sup")
-    PrintAutoComplete(suggests, "sug")
-    PrintAutoComplete(suggests, "te")
-    assert.True(t, true)
+    PrintAutoComplete(write, suggests, "sup")
+    assert.Equal(t, util.NullString, write.String())
+    PrintAutoComplete(write, suggests, "sug")
+    assert.Equal(t, "suggest\n", write.String())
+    write.Reset()
+    PrintAutoComplete(write, suggests, "te")
+    assert.Equal(t, "text\n", write.String())
     suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
-    PrintAutoComplete(suggests, "--cli-mode=")
-    assert.True(t, true)
+    write.Reset()
+    PrintAutoComplete(write, suggests, "--cli-mode=")
+    assert.Equal(t, "\"AKSK\"\n\"token\"\n", write.String())
+}
+
+func TestPrintAutoCompleteForToolKit(t *testing.T) {
+    write.Reset()
+    PrintAutoCompleteForToolKit(write, []prompt.Suggest{}, "sup")
+    assert.Equal(t, util.NullString, write.String())
+    suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
+    PrintAutoCompleteForToolKit(write, suggests, "sup")
+    assert.Equal(t, "null\n", write.String())
+    write.Reset()
+    PrintAutoCompleteForToolKit(write, suggests, "sug")
+    assert.Equal(t, "[{\"Text\":\"suggest\",\"Description\":\"testA\"}]\n", write.String())
+    write.Reset()
+    PrintAutoCompleteForToolKit(write, suggests, "te")
+    assert.Equal(t, "[{\"Text\":\"text\",\"Description\":\"testB\"}]\n", write.String())
+    suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
+    write.Reset()
+    PrintAutoCompleteForToolKit(write, suggests, "--cli-mode=")
+    assert.Equal(t, "[{\"Text\":\"\\\"AKSK\\\"\",\"Description\":\"testA\"},{\"Text\":\"\\\"token\\\"\",\"Description\":\"testB\"}]\n", write.String())
 }
 
 func TestIsProfileFieldRequired(t *testing.T) {
