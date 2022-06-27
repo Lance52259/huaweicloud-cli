@@ -2,6 +2,7 @@
 package meta
 
 import (
+    "errors"
     "fmt"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
@@ -275,4 +276,13 @@ func TestGetOperationsMetaPath(t *testing.T) {
     operationsPath = GetOperationsMetaPath("HWCloudCLITest", true)
     assert.Contains(t, operationsPath, ApiListOriginEnFile)
     util.RequestHeaderLang = util.RequestHeaderCn
+}
+
+func TestRemoveRegionListSuccess(t *testing.T) {
+    flag := removeFileSuccess(os.ErrNotExist, "test")
+    assert.True(t, flag)
+    flag = removeFileSuccess(os.ErrPermission, "test")
+    assert.False(t, flag)
+    flag = removeFileSuccess(errors.New("error"), "test")
+    assert.False(t, flag)
 }

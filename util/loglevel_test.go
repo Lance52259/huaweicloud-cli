@@ -181,15 +181,15 @@ func TestMakeDirIfNotExist(t *testing.T) {
 func TestHandleError(t *testing.T) {
     errMessage := os.ErrPermission
     err := handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "dir")), err)
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "test"))
 
-    errMessage = errors.New("no space left on device")
+    errMessage = errors.New(NoSpaceToWritStr)
     err = handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test")), err)
+    assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test"))
 
     errMessage = errors.New("new error")
     err = handleError(errMessage, "test")
-    assert.Error(t, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", err.Error())), err)
+    assert.EqualError(t, err, GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", "new error"))
 }
 
 func TestSetCliAbsPath(t *testing.T) {

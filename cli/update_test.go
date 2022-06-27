@@ -3,6 +3,8 @@ package cli
 
 import (
     "bytes"
+    "errors"
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -133,4 +135,34 @@ func TestCheckUpdateCmdParam(t *testing.T) {
     }
     result = checkUpdateCmdParam(&context)
     assert.False(t, result)
+}
+
+func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
+    tempPath, err := handleIoUtilWriteFileForTempPath(nil, "tempPath", "tempDir", true)
+    assert.Nil(t, err)
+    assert.Equal(t, "tempPath", tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", true)
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, "tempDir")))
+    assert.Equal(t, util.NullString, tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", false)
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, "tempDir")))
+    assert.Equal(t, util.NullString, tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", true)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, "tempDir")))
+    assert.Equal(t, util.NullString, tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", false)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, "tempDir")))
+    assert.Equal(t, util.NullString, tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", true)
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, "error")))
+    assert.Equal(t, util.NullString, tempPath)
+
+    tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", false)
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, "error")))
+    assert.Equal(t, util.NullString, tempPath)
 }

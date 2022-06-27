@@ -2,11 +2,13 @@
 package cli
 
 import (
+    "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "os"
     "path/filepath"
     "testing"
@@ -129,15 +131,66 @@ func TestParseSamples(t *testing.T) {
 
 func TestTemplateList(t *testing.T) {
     userParams := meta.UserParams{}
-    templateList(userParams)
-    assert.True(t, true)
+    err := templateList(userParams)
+    assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+}
+
+func TestTemplateDownload(t *testing.T) {
+    userParams := meta.UserParams{}
+    err := templateDownload(userParams)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
+    userParams[config.TemplateId] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = templateDownload(userParams)
+    assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+}
+
+func TestGetTemplateName(t *testing.T) {
+    _, err := getTemplateName("test")
+    assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+}
+
+func TestParseTemplateListBody(t *testing.T) {
+    response := make(map[string]interface{})
+    _, err := parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+    response["response_body"] = "test"
+    _, err = parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+    response["response_body"] = map[string]interface{}{"test": "test"}
+    _, err = parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+    response["response_body"] = map[string]interface{}{"HCloud CLI": "test"}
+    _, err = parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+    response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{}}
+    _, err = parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+    response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"test"}}
+    result, err := parseTemplateListBody(response)
+    assert.Nil(t, err)
+    assert.Equal(t, []interface{}{"test"}, result)
 }
 
 func TestDoTemplate(t *testing.T) {
     context := initializeNewCLIContext()
+    context.Write = io.Writer(os.Stdout)
+    context.command = nil
+    doTemplate(context)
+    context.command = &Command{}
+    meta.Environment = meta.InternationalEnvironment
+    doTemplate(context)
+    meta.Environment = meta.BetaEnvironment
     context.command.service = templateOperate
     context.command.operation = config.ListOperation
+    context.command.isHelp = true
+    doTemplate(context)
+    context.command.isHelp = false
+    context.inputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+    doTemplate(context)
     context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+    doTemplate(context)
+    delete(context.inputParams, "aa")
+    delete(context.inputParams, config.ReadTimeoutWithCli)
     doTemplate(context)
 }
 
@@ -179,4 +232,29 @@ func TestAssembleTemplateAttributet(t *testing.T) {
 	]
 }`
     assert.Equal(t, expect, res)
+}
+
+func TestGetTemplateZipFromRemote(t *testing.T) {
+    err := getTemplateZipFromRemote("test", "test")
+    assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]下载模板失败")
+}
+
+func TestHandleIoUtilWriteFile(t *testing.T) {
+    err := handleIoUtilWriteFile(nil, "/test/")
+    assert.Nil(t, err)
+    err = handleIoUtilWriteFile(os.ErrPermission, "/test/")
+    if util.IsWindows() {
+        util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "\\test")))
+    } else {
+        util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "/test")))
+    }
+
+    err = handleIoUtilWriteFile(errors.New(util.NoSpaceToWritStr), "/test/")
+    if util.IsWindows() {
+        util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "\\test")))
+    } else {
+        util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "/test")))
+    }
+    err = handleIoUtilWriteFile(errors.New("error"), "/test/")
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "error")))
 }

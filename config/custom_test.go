@@ -2,6 +2,7 @@
 package config
 
 import (
+    "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -245,4 +246,10 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
     _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR)))
     deleteCustomProfileForTest()
+}
+
+func TestHandleEOFErr(t *testing.T) {
+    HandleEOFErr(errors.New("Interrupt"))
+    HandleEOFErr(errors.New("error"))
+    assert.True(t, true)
 }

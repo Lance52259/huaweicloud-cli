@@ -6,6 +6,7 @@ import (
     "archive/zip"
     "compress/gzip"
     "encoding/json"
+    "errors"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -529,13 +530,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
             if err != nil {
                 return err
             }
-            if systemParam {
-                paramValue.ParamType = meta.SystemTypeParam
-            } else if sysAndApi {
-                paramValue.ParamType = meta.SysAndApiTypeParam
-            } else {
-                paramValue.ParamType = meta.ApiTypeParam
-            }
+            setParamValueType(paramValue, systemParam, sysAndApi)
         }
         if paramValue.ParamType == meta.SystemTypeParam {
             return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
@@ -546,6 +541,16 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
         }
     }
     return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+}
+
+func setParamValueType(paramValue *meta.UserParamValue, systemParam bool, sysAndApi bool) {
+    if systemParam {
+        paramValue.ParamType = meta.SystemTypeParam
+    } else if sysAndApi {
+        paramValue.ParamType = meta.SysAndApiTypeParam
+    } else {
+        paramValue.ParamType = meta.ApiTypeParam
+    }
 }
 
 // 当参数已确认不属于目标API时，确定参数的归属位置
@@ -808,15 +813,19 @@ func copyFileFromZipToLocal(dstFile string, resourceFile *zip.File) error {
 func writeFileToLocal(dstPath string, resourceFile io.Reader) error {
     targetFile, err := os.OpenFile(dstPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, dstPath))
-        }
-        if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, dstPath))
-        }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, dstPath, err.Error()))
+        return handleWriteFileError(err, dstPath)
     }
     defer targetFile.Close()
     _, err = io.Copy(targetFile, resourceFile)
     return err
+}
+
+func handleWriteFileError(err error, dstPath string) error {
+    if os.IsPermission(err) {
+        return errors.New(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, dstPath))
+    }
+    if os.IsNotExist(err) {
+        return errors.New(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, dstPath))
+    }
+    return errors.New(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, dstPath, err.Error()))
 }

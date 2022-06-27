@@ -22,7 +22,6 @@ type CustomValue struct {
 }
 
 type CustomsConfig struct {
-    Language       string       `json:"language"`
     CurrentProfile string       `json:"current"`
     CustomList     []CustomList `json:"profiles"`
 }

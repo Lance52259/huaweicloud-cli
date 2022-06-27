@@ -235,6 +235,7 @@ func TestGetAgencyToken(t *testing.T) {
 }
 
 func TestGetAgencyTokenBySourceProfile(t *testing.T) {
+    util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
     context := initializeNewCLIContext()
     test := meta.UserParamValue{Value: "test", HasParsed: true}
     context.authParams[config.AccessKey] = &test

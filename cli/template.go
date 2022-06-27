@@ -73,18 +73,17 @@ func templateDownloadHelp(write io.Writer) {
 }
 
 // 列出所有模板的信息
-func templateList(paramMap meta.UserParams) {
+func templateList(paramMap meta.UserParams) error {
     samples, err := getTemplateListFromRemote()
     if err != nil {
-        util.Errorln(err)
-        return
+        return err
     }
     templates, err := assembleTemplateAttribute(samples)
     if err != nil {
-        util.Errorln(err)
-        return
+        return err
     }
     templatesTableOutput(paramMap, templates)
+    return nil
 }
 
 func getTemplateListFromRemote() ([]interface{}, error) {
@@ -101,6 +100,10 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     if err != nil {
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
+    return parseTemplateListBody(responseBody)
+}
+
+func parseTemplateListBody(responseBody map[string]interface{}) ([]interface{}, error) {
     body, ok := responseBody["response_body"]
     if !ok {
         util.CLIDebug("Response body does not contain 'response_body'.")
@@ -199,31 +202,28 @@ func ResponseBodyToMap(response *http.Response) (map[string]interface{}, error) 
 }
 
 // 下载指定模板到指定目录下
-func templateDownload(paramMap meta.UserParams) {
+func templateDownload(paramMap meta.UserParams) error {
     templateIdKey, templateIdValue := config.GetReservedParamValue(paramMap, config.TemplateId)
     if templateIdKey == util.NullString {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
-        return
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId))
     }
     templateName, err := getTemplateName(templateIdValue.Value)
     if err != nil {
-        util.Errorln(err)
-        return
+        return err
     }
     dirPath, err := checkDownloadPath(paramMap, templateName)
     if err != nil {
-        util.Errorln(err)
-        return
+        return err
     }
     if dirPath == util.NullString {
         util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
-        return
+        return nil
     }
     if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
-        util.Errorln(err)
-        return
+        return err
     }
     util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP, dirPath))
+    return nil
 }
 
 func getTemplateName(templateId string) (string, error) {
@@ -343,16 +343,20 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     if err != nil {
         return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    if err = ioutil.WriteFile(dirPath, fileByte, 0644); err != nil {
-        if os.IsPermission(err) {
-            return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
-        }
-        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    return handleIoUtilWriteFile(ioutil.WriteFile(dirPath, fileByte, 0644), dirPath)
+}
+
+func handleIoUtilWriteFile(err error, dirPath string) error {
+    if err == nil {
+        return nil
     }
-    return nil
+    if os.IsPermission(err) {
+        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
+    }
+    if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
+    }
+    return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 }
 
 func doTemplate(ctx *Context) {
@@ -389,6 +393,9 @@ func doTemplate(ctx *Context) {
         return
     }
     if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
-        operationFunc(ctx.inputParams)
+        if err := operationFunc(ctx.inputParams); err != nil {
+            util.Errorln(err)
+            return
+        }
     }
 }

@@ -23,8 +23,8 @@ func SetLanguageAndMetaMode() {
         } else {
             util.Language = util.LangEn
         }
-        // 根据当前站点设置默认MetaMode:国际站默认离线模式
-        if IsInternational() {
+        // 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
+        if IsInternational() && !util.CheckCloudShell() && !util.CheckHcloudToolkit() {
             util.Offline = util.TrueStr
         } else {
             util.Offline = util.FalseStr
@@ -193,19 +193,23 @@ func checkOldAkSk(accessParamValue, secretParamValue []byte, profile *Profile) e
 // 写入配置文件到本地，并根据异常返回相应信息
 func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) error {
     err := ioutil.WriteFile(filename, data, perm)
-    if err != nil {
-        if os.IsPermission(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
-        }
-        if os.IsNotExist(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
-        }
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+    return handleErrorForWriteConfFile(err)
+}
+
+func handleErrorForWriteConfFile(err error) error {
+    if err == nil {
+        return nil
     }
-    return nil
+    if os.IsPermission(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
+    }
+    if os.IsNotExist(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
+    }
+    if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
+    }
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
 }
 
 func saveConfiguration(configuration Configuration) error {
@@ -236,19 +240,24 @@ func saveConfiguration(configuration Configuration) error {
     if err != nil {
         return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
-    if err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600); err != nil {
-        if os.IsPermission(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
-        }
-        if os.IsNotExist(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
-        }
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+    err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
+    return handleWriteErrorForSaveConf(err)
+}
+
+func handleWriteErrorForSaveConf(err error) error {
+    if err == nil {
+        return nil
     }
-    return nil
+    if os.IsPermission(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
+    }
+    if os.IsNotExist(err) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
+    }
+    if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
+    }
+    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
 }
 
 // 增加或修改配置信息

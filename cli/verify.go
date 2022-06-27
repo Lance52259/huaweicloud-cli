@@ -148,12 +148,8 @@ func getParamMapAndCheck(ctx *Context) error {
     if err := checkSystemParamKey(ctx.inputParams, validParams); err != nil {
         return err
     }
-
-    if err := config.CheckSystemParamValue(ctx.inputParams, validParams, ctx.command.operation == config.SetOperation); err != nil {
-        // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
-        return err
-    }
-    return nil
+    // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
+    return config.CheckSystemParamValue(ctx.inputParams, validParams, ctx.command.operation == config.SetOperation)
 }
 
 // 校验系统命令的operation是否合法

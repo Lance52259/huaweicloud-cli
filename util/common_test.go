@@ -119,7 +119,7 @@ func TestHandleOsOpenForWriteError(t *testing.T) {
 }
 
 func TestHandleFdWriteError(t *testing.T) {
-    newError := handleFdWriteError(errors.New("no space left on device"), "filename")
+    newError := handleFdWriteError(errors.New(NoSpaceToWritStr), "filename")
     EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, "filename"))
     newError = handleFdWriteError(errors.New("error"), "filename")
     EqualError(t, newError, GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, "filename", "error"))
@@ -635,9 +635,9 @@ func TestCheckResponseBody(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestClearStringMemory(t *testing.T) {
-    ClearStringMemory("test")
-}
+//func TestClearStringMemory(t *testing.T) {
+//    ClearStringMemory("test")
+//}
 
 func TestClearByteMemory(t *testing.T) {
     ClearByteMemory([]byte("test"))

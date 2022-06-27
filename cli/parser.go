@@ -516,25 +516,23 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
     formParams := make([]meta.InnerParam, 0)
     cookieParams := make([]meta.InnerParam, 0)
 
-    for index := 0; index < len(inputParams); index++ {
-        item := inputParams[index]
-        paramPosition := item.Position
-
+    for _, inputParam := range inputParams {
+        paramPosition := inputParam.Position
         switch paramPosition {
         case paramPositionBody:
-            bodyParams = append(bodyParams, item)
+            bodyParams = append(bodyParams, inputParam)
         case paramPositionPath:
-            pathParams = append(pathParams, item)
+            pathParams = append(pathParams, inputParam)
         case paramPositionQuery:
-            queryParams = append(queryParams, item)
+            queryParams = append(queryParams, inputParam)
         case paramPositionHeader:
-            headerParams = append(headerParams, item)
+            headerParams = append(headerParams, inputParam)
         case paramPositionFormData:
-            formParams = append(formParams, item)
+            formParams = append(formParams, inputParam)
         case paramPositionCookie:
-            cookieParams = append(cookieParams, item)
+            cookieParams = append(cookieParams, inputParam)
         default:
-            return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, item.ParamName, item.Position))
+            return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, inputParam.ParamName, inputParam.Position))
         }
     }
 
@@ -1269,7 +1267,6 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
             util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
             return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
-
         if refStr, ok := paramMapTmp[tagRef].(string); ok {
             refTmpArr := strings.Split(refStr, util.RefSeparator)
             refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})

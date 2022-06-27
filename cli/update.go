@@ -337,6 +337,10 @@ func writePackageToTempPath(body []byte, fileName string, updateFlag bool) (stri
     tempDir := makeTempPath()
     tempPath := filepath.Join(tempDir, fileName)
     err := ioutil.WriteFile(tempPath, body, 0644)
+    return handleIoUtilWriteFileForTempPath(err, tempPath, tempDir, updateFlag)
+}
+
+func handleIoUtilWriteFileForTempPath(err error, tempPath string, tempDir string, updateFlag bool) (string, error) {
     if err != nil {
         removeTempPath(tempDir)
         if os.IsPermission(err) {

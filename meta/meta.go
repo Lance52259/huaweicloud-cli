@@ -67,14 +67,7 @@ func removeRegionList(apiPath string) bool {
     regionFilePath := filepath.Join(apiPath, RegionListDir)
     regionListPath, err := ioutil.ReadDir(regionFilePath)
     if err != nil {
-        if os.IsNotExist(err) {
-            return true
-        } else if os.IsPermission(err) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
-        } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
-        }
-        return false
+        return removeFileSuccess(err, regionFilePath)
     }
     for _, regionFile := range regionListPath {
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
@@ -85,20 +78,24 @@ func removeRegionList(apiPath string) bool {
     return true
 }
 
+func removeFileSuccess(err error, regionFilePath string) bool {
+    if os.IsNotExist(err) {
+        return true
+    } else if os.IsPermission(err) {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
+    } else {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+    }
+    return false
+}
+
 // 删除模板元数据目录下的所有缓存数据
 func removeTemplate() bool {
     cleanResult := true
     templateMetaPath := GetTemplateMetaPath()
     templatePath, err := ioutil.ReadDir(templateMetaPath)
     if err != nil {
-        if os.IsNotExist(err) {
-            return true
-        } else if os.IsPermission(err) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetTemplateMetaPath()))
-        } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
-        }
-        return false
+        return removeFileSuccess(err, GetTemplateMetaPath())
     }
     var tempFilePath string
     for _, serviceDir := range templatePath {
@@ -161,15 +158,7 @@ func removeSystemCache() bool {
     metadataPath := GetMetadataPath()
     metaPath, err := ioutil.ReadDir(metadataPath)
     if err != nil {
-        if os.IsNotExist(err) {
-            return true
-        }
-        if os.IsPermission(err) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetMetadataPath()))
-        } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
-        }
-        return false
+        return removeFileSuccess(err, GetMetadataPath())
     }
     for _, subMeta := range metaPath {
         if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {

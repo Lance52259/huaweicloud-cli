@@ -146,11 +146,10 @@ func isTheSameParam(inputParam, param string) bool {
     return inputParam == param
 }
 
-func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
+func PrintAutoComplete(w io.Writer, services []prompt.Suggest, currentArgs string) {
     if len(services) == 0 {
         return
     }
-    w := os.Stdout
     for _, service := range services {
         if !strings.HasPrefix(strings.ToLower(service.Text), strings.ToLower(currentArgs)) {
             continue
@@ -165,11 +164,10 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
     }
 }
 
-func PrintAutoCompleteForToolKit(services []prompt.Suggest, currentArgs string) {
+func PrintAutoCompleteForToolKit(w io.Writer, services []prompt.Suggest, currentArgs string) {
     if len(services) == 0 {
         return
     }
-    w := os.Stdout
     var newServices []prompt.Suggest
     for _, service := range services {
         if !strings.HasPrefix(strings.ToLower(service.Text), strings.ToLower(currentArgs)) {
@@ -566,7 +564,6 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
             return append(paramSlice, prompt.Suggest{Text: paramKey + fmt.Sprint(param.Default)})
         }
     }
-
     return paramSlice
 }
 
