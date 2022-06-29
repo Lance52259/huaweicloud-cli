@@ -109,25 +109,24 @@ func parseTemplateListBody(responseBody map[string]interface{}) ([]interface{}, 
         util.CLIDebug("Response body does not contain 'response_body'.")
         return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
-    bodyElement, ok := body.(map[string]interface{})
+    bodyElements, ok := body.(map[string]interface{})
     if !ok {
         util.CLIDebug("The value of 'response_body' in the response is not a map.")
         return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
-    products, ok := bodyElement["HCloud CLI"]
-    if !ok {
-        util.CLIDebug("Response body does not contain 'HCloud CLI'.")
-        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    allTemplateList := []interface{}{}
+    for serviceName, templates := range bodyElements {
+        templateList, ok := templates.([]interface{})
+        if !ok {
+            util.CLIDebug(fmt.Sprintf("The value of '%s' in the response is not an array.", serviceName))
+            return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        }
+        allTemplateList = append(allTemplateList, templateList...)
     }
-    templates, ok := products.([]interface{})
-    if !ok {
-        util.CLIDebug("The value of 'HCloud CLI' in the response is not an array.")
-        return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
-    }
-    if len(templates) <= 0 {
+    if len(allTemplateList) <= 0 {
         return nil, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
     }
-    return templates, nil
+    return allTemplateList, nil
 }
 
 func assembleTemplateAttribute(templates []interface{}) (string, error) {
