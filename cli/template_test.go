@@ -162,13 +162,20 @@ func TestParseTemplateListBody(t *testing.T) {
     response["response_body"] = map[string]interface{}{"HCloud CLI": "test"}
     _, err = parseTemplateListBody(response)
     util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+    response["response_body"] = map[string]interface{}{}
+    _, err = parseTemplateListBody(response)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
     response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{}}
     _, err = parseTemplateListBody(response)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
-    response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"test"}}
+    response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}}
     result, err := parseTemplateListBody(response)
     assert.Nil(t, err)
-    assert.Equal(t, []interface{}{"test"}, result)
+    assert.Equal(t, []interface{}{"HCloud CLI"}, result)
+    response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
+    result, err = parseTemplateListBody(response)
+    assert.Nil(t, err)
+    assert.Equal(t, []interface{}{"HCloud CLI", "KooCLI"}, result)
 }
 
 func TestDoTemplate(t *testing.T) {

@@ -59,7 +59,6 @@ const (
 )
 
 var (
-    codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
     codelabsDownloadTemplateUrl = config.DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
     ecsAgencyAKSKUrl            string
     supportHomeUrl              string // 用户手册链接
@@ -68,7 +67,7 @@ var (
     defaultIamHost              string
     originRepoUrl               string
     privacyStatementUrl         string
-    codelabsDomain              string
+    codelabsListCodeSamples     string
     codelabsTemplateDetailUrl   string
 )
 

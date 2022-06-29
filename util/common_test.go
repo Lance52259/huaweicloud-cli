@@ -181,7 +181,7 @@ func TestReplaceUnicode(t *testing.T) {
     unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
     _, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
+    assert.True(t, strings.Contains(errorCenterStr, "errorcode"))
 
     input = `{"test": {"description":`
     outputInfo = &OutputInfo{FilterExpression: JsonFormat}
