@@ -175,7 +175,7 @@ func TestParseTemplateListBody(t *testing.T) {
     response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
     result, err = parseTemplateListBody(response)
     assert.Nil(t, err)
-    assert.Equal(t, []interface{}{"HCloud CLI", "KooCLI"}, result)
+    assert.EqualValues(t, []interface{}{"HCloud CLI", "KooCLI"}, result)
 }
 
 func TestDoTemplate(t *testing.T) {

@@ -35,7 +35,11 @@ func SetLanguageAndMetaMode() {
         util.Language = c.Language
     }
     if len(c.Offline) > 0 && util.IsElemInSlice(c.Offline, OfflineList) {
-        util.Offline = c.Offline
+        if IsG42Environment() {
+            util.Offline = util.TrueStr
+        } else {
+            util.Offline = c.Offline
+        }
     }
 }
 

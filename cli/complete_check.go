@@ -212,6 +212,11 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
             if util.IsElemInSlice(param, config.ExpiredParams) {
                 continue
             }
+            // g42环境暂不支持在线模式，执行help命令时屏蔽cli-offline参数
+            if param == config.Offline && config.IsG42Environment() {
+                continue
+            }
+            
             param = withCliFirst(param)
             if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || isTheSameParam(inputParamKey, param) {
                 isAllowed = true
