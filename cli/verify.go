@@ -594,6 +594,11 @@ func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
     for paramKey, userParamValue := range userParams {
         flag = false
         for _, param := range sysParam {
+            // g42环境暂不支持在线模式，执行set命令时校验cli-offline参数报错处理
+            if paramKey == config.Offline && config.IsG42Environment() {
+                return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_THIS_VERSION_ERROR, util.CliName, paramKey))
+            }
+
             // 若参数等于系统参数或带cli-前缀的系统参数
             if paramKey == param {
                 flag = true

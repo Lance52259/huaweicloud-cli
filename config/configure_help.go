@@ -237,6 +237,12 @@ func configureHelpParamPrint(params []string, write io.Writer) {
         if standardParamWithCli, ok := ReservedParamLib[param]; ok {
             param = standardParamWithCli
         }
+
+        // g42环境暂不支持在线模式，执行help命令时屏蔽cli-offline参数
+        if param == Offline && IsG42Environment() {
+            continue
+        }
+
         PrintCliParamTipWhenHelp(write, param, reservedParamOptions)
     }
 }

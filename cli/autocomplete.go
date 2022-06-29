@@ -103,6 +103,12 @@ func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, auto
         if needSkipCustomFlag && suggestParam == config.CustomFlagWithCli {
             continue
         }
+
+        // g42环境暂不支持在线模式，执行help命令时屏蔽cli-offline参数
+        if suggestParam == config.Offline && config.IsG42Environment() {
+            continue
+        }
+
         for inputParamKey, inputParamValue := range complete.userParams {
             if isConflictParam(inputParamKey, inputParamValue.Value, suggestParam) {
                 flag = true
