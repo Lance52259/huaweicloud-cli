@@ -669,16 +669,15 @@ func processResponse(response *http.Response, cliContext *Context) {
     bodyStr := string(bodyByte)
     contentType := getContentType(response)
     util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+    util.RecordRequestId(response, true)
     if strings.Contains(contentType, xmlContentType) {
         if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-            util.RecordRequestId(response, true)
             util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
             fmt.Println(bodyStr)
             return
         }
     } else if util.IsFileContentType(contentType) {
         if err := util.HandleFileResponse(response); err != nil {
-            util.RecordRequestId(response, true)
             util.Errorln(err)
         }
         return
@@ -687,7 +686,6 @@ func processResponse(response *http.Response, cliContext *Context) {
         doOutput(bodyStr, response, cliContext)
         return
     }
-    util.RecordRequestId(response, true)
     if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
         util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
         return

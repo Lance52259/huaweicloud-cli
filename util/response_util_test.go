@@ -37,8 +37,10 @@ func TestHandleFileResponse(t *testing.T) {
 }
 
 func TestGetResponseFileName(t *testing.T) {
+    fileName := getResponseFileName(nil)
+    assert.Empty(t, fileName)
     resp := http.Header{}
-    fileName := getResponseFileName(resp)
+    fileName = getResponseFileName(resp)
     assert.Empty(t, fileName)
     resp["test"] = []string{"testA"}
     fileName = getResponseFileName(resp)
@@ -56,9 +58,14 @@ func TestCheckResponseBody(t *testing.T) {
     _, err := checkResponseBody(nil, true)
     EqualError(t, err, "response is null")
 
-    bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
-    resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+    resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(NullString))}
     body, err := checkResponseBody(&resp, true)
+    EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+    assert.Nil(t, body)
+
+    bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+    resp = http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+    body, err = checkResponseBody(&resp, true)
     EqualError(t, err, "API response body: {\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}")
     assert.Nil(t, body)
 
@@ -85,6 +92,8 @@ func TestRecordRequestId(t *testing.T) {
     resp.StatusCode = 403
     resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
     resp.Header = map[string][]string{"X-Request-Id": {"123"}}
+    RecordRequestId(resp, false)
+    resp.StatusCode = 300
     RecordRequestId(resp, false)
     resp.Request = &http.Request{URL: &url.URL{Host: "test.com", Scheme: "https", Path: "/aaa/"}}
     RecordRequestId(resp, true)

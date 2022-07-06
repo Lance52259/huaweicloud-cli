@@ -3,6 +3,7 @@ package cli
 
 import (
     "bytes"
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -984,4 +985,20 @@ func TestBuildCommand(t *testing.T) {
     assert.Equal(t, []string{"--help"}, params)
     assert.Equal(t, "ecs", command.service)
     assert.Equal(t, "test", command.operation)
+}
+
+func TestObsSaveFile(t *testing.T) {
+    context := &Context{}
+    bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+    resp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+    err := obsSaveFile(util.NullString, resp, context)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName)))
+    targetFileName := "TestObsSaveFile.txt"
+    context.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: targetFileName, HasParsed: true}}
+    err = obsSaveFile(util.NullString, resp, context)
+    assert.Nil(t, err)
+    info, err := os.Stat(targetFileName)
+    assert.Nil(t, err)
+    assert.NotZero(t, info.Size())
+    util.RemovePath(targetFileName)
 }

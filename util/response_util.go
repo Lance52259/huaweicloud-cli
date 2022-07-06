@@ -48,7 +48,7 @@ func getResponseFileName(header http.Header) string {
 
 // 请求失败时打印并日志记录请求头中的X-Request-Id
 func RecordRequestId(response *http.Response, debugFlag bool) {
-    if response == nil || response.Header == nil {
+    if response == nil || len(response.Header) == 0 {
         return
     }
     for _, header := range []string{"X-Request-Id", "X-Obs-Request-Id"} {
@@ -56,8 +56,10 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
             if debugFlag {
                 CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
             }
-            if response.Request != nil {
-                CliLogError(fmt.Sprintf("URL: %s, response X-Request-Id is %s, status code is %v.", response.Request.URL.String(), requestId, response.StatusCode))
+            if IsSuccess(response.StatusCode) {
+                CliLogInfo(fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode))
+            } else {
+                CliLogError(fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode))
             }
             break
         }

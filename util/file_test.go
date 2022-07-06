@@ -139,12 +139,17 @@ func TestDownloadFileToLocal(t *testing.T) {
         return
     }
     copyFileName := "TestDownloadFileToLocal1.txt"
+    defer func() {
+        if err := fileReader.Close(); err != nil {
+            return
+        }
+        RemovePath(fileName, copyFileName)
+    }()
     err = DownloadFileToLocal(copyFileName, fileReader)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    fileReader.Close()
     copyFileInfo, err := os.Stat(copyFileName)
     assert.Nil(t, err)
     if err != nil {
@@ -153,5 +158,5 @@ func TestDownloadFileToLocal(t *testing.T) {
     assert.NotZero(t, copyFileInfo.Size())
     err = DownloadFileToLocal(copyFileName, fileReader)
     EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_INVALID_PARAMETER)))
-    RemovePath(fileName, copyFileName)
+
 }

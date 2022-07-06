@@ -68,15 +68,11 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
 }
 
 func getResponseBodyMap(response *http.Response) (map[string]interface{}, error) {
-    bodyByte, err  := util.GetResponseBody(response, true)
+    bodyByte, err := util.GetResponseBody(response, true)
     if err != nil {
         return nil, err
     }
-    var dataMap map[string]interface{}
-    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, err
-    }
-    return dataMap, nil
+    return ResponseBodyToMap(bodyByte)
 }
 
 func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {

@@ -102,7 +102,8 @@ func DownloadFileToLocal(fileName string, reader io.Reader) error {
     if err != nil {
         return CliTagError(GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error()))
     }
-    if err = HandleDownloadFile(ioutil.WriteFile(targetPath, bodyByte, 0600), dir); err == nil {
+    err = ioutil.WriteFile(targetPath, bodyByte, 0600)
+    if err = HandleDownloadFile(err, dir); err == nil {
         Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP, targetPath))
         return nil
     }
