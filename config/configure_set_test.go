@@ -222,18 +222,18 @@ func TestSetConfigure(t *testing.T) {
     util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
     paramMap[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
     SetConfigure(paramMap)
-    assert.False(t, IsPathExist(meta.ConfigPath))
+    assert.False(t, util.IsPathExist(meta.ConfigPath))
 
     temp := util.InteractiveMode
     util.InteractiveMode = true
     SetConfigure(paramMap)
-    assert.False(t, IsPathExist(meta.ConfigPath))
+    assert.False(t, util.IsPathExist(meta.ConfigPath))
     util.InteractiveMode = temp
 }
 
 func TestSet(t *testing.T) {
     if util.CheckCloudShell() {
-        IsMutual = true
+        util.IsMutual = true
     }
     defaultProfile, paramMap := getProfileAndParamMapForTest("default", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile("default", defaultProfile)

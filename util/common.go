@@ -7,7 +7,6 @@ import (
     "fmt"
     "io"
     "io/ioutil"
-    "net/http"
     "os"
     "os/user"
     "path/filepath"
@@ -512,22 +511,6 @@ func IsSuccess(statusCode int) bool {
     return statusCode >= 200 && statusCode < 400
 }
 
-func CheckResponseBody(response *http.Response) error {
-    if response == nil {
-        return fmt.Errorf("response is null")
-    }
-    if !IsSuccess(response.StatusCode) {
-        if bodyByte, err := ioutil.ReadAll(response.Body); err == nil {
-            CLIDebug("API response body: " + strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr)))
-        }
-        return fmt.Errorf("API response status code is %v", response.Status)
-    }
-    if response.Body == nil {
-        return fmt.Errorf("response body is empty")
-    }
-    return nil
-}
-
 func SetRequestHeaderLang() {
     RequestHeaderLang = RequestHeaderCn
     if Language == LangEn {
@@ -550,4 +533,13 @@ func ClearByteMemory(sensitiveData ...[]byte) {
             data[i] = 0
         }
     }
+}
+
+// 参数值去引号
+func UnquoteValue(value string) string {
+    unquoteParamValue, err := strconv.Unquote(value)
+    if err == nil {
+        value = unquoteParamValue
+    }
+    return value
 }

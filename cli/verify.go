@@ -509,7 +509,7 @@ func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
 func SetCliIsMutual(commandStr []string) {
     for i := 0; i < len(commandStr); i++ {
         if strings.EqualFold(commandStr[i], yes) {
-            config.IsMutual = true
+            util.IsMutual = true
             break
         }
     }

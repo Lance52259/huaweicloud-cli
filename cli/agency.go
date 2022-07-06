@@ -31,11 +31,11 @@ func getEcsAgencyTempAKSK(agencyProfile *config.Profile) error {
     if err != nil {
         return util.OpenApiTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
     }
-    err = util.CheckResponseBody(response)
+    responseByte, err := util.GetResponseBody(response, true)
     if err != nil {
         return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    responseBody, err := ResponseBodyToMap(response)
+    responseBody, err := ResponseBodyToMap(responseByte)
     if err != nil {
         return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }

@@ -740,15 +740,15 @@ func TestRemoveSystemParam(t *testing.T) {
 func TestSetCliIsMutual(t *testing.T) {
     cmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser"}
     SetCliIsMutual(cmd)
-    assert.False(t, config.IsMutual)
+    assert.False(t, util.IsMutual)
 
     cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-y"}
     SetCliIsMutual(cmd)
-    assert.True(t, config.IsMutual)
+    assert.True(t, util.IsMutual)
 
     cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
-    assert.True(t, config.IsMutual)
+    assert.True(t, util.IsMutual)
 }
 
 func prepareAkSkProfileForTest() {

@@ -8,7 +8,6 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-    "log"
     "net/http"
     "time"
 )
@@ -60,24 +59,16 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
     for ; leftLoopCount > 0; leftLoopCount-- {
         // wait 5s
         time.Sleep(5 * time.Second)
-
         response, err := restInvoke(&(wCtx.WaitRequest), &(wCtx.debugRequest), wCtx.profile, write)
         if err != nil {
             util.Errorln(err)
             break
         }
-
-        if !util.IsSuccess(response.StatusCode) {
-            log.Println(response.Status)
-            break
-        }
-
-        bodyBytes, err := ioutil.ReadAll(response.Body)
+        bodyBytes, err := util.GetResponseBody(response, true)
         if err != nil {
-            util.Errorln(util.CliTagError(err))
+            util.Errorln(err)
             break
         }
-
         var bodyMap = make(map[string]interface{})
         err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
         if err != nil {
@@ -90,11 +81,6 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
             response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
             wCtx.Response = response
             return
-        }
-
-        err = response.Body.Close()
-        if err != nil {
-            util.Errorln(util.CliTagError(err))
         }
     }
 

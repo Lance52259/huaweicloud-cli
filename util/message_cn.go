@@ -361,6 +361,8 @@ func openApiDictCN() {
     dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
     dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
     dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
+    dictCN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP] = "下载成功,文件存放位置:%s"
+    dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:无法获取文件名称"
 }
 
 func otherDictCN() {
@@ -398,7 +400,6 @@ func otherDictCN() {
     dictCN[MSG_NO_CONFIGURE_TO_CLEAR_TIP] = "尚不存在配置文件,无需删除"
     dictCN[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL] = "初始化将会覆盖所有配置(包括默认添加配置项'default'),是否继续?(y/N): "
     dictCN[MSG_ASK_SURE_SET_CLOUDSHELL] = "将修改默认添加的配置项'default',是否继续(y/N)?(建议使用其他配置项): "
-    dictCN[MSG_DOWNLOAD_FILE_STATEMENT] = "当前目录存在同名文件,下载将会覆盖原同名文件,是否继续?(y/N): "
     dictCN[MSG_GET_CURRENT_FILE_PATH_ERROR] = "获取当前文件目录失败:%s"
     dictCN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "使用%s调用时,输入参数%s的大小不能超过20M.利用SDK、代码等方式调用此API时则无此输入限制"
     dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"

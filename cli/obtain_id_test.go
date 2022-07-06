@@ -85,13 +85,13 @@ func TestSendRequestForId(t *testing.T) {
     assert.EqualError(t, err, "failed to obtain API details")
 }
 
-func TestParseResponseToMap(t *testing.T) {
+func TestGetResponseBodyMap(t *testing.T) {
     response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
-    bodyMap, err := parseResponseToMap(response)
+    bodyMap, err := getResponseBodyMap(response)
     assert.Nil(t, bodyMap)
     assert.Contains(t, err.Error(), "invalid character")
     response.Body = io.NopCloser(strings.NewReader("{\"ss\":\"bb\"}"))
-    bodyMap, err = parseResponseToMap(response)
+    bodyMap, err = getResponseBodyMap(response)
     assert.Equal(t, map[string]interface{}{"ss": "bb"}, bodyMap)
     assert.Nil(t, err)
 }

@@ -20,22 +20,6 @@ import (
     "time"
 )
 
-// 获取文件目录和文件名
-func getFileDirAndName(paramValue string) (string, string, error) {
-    paramValue = filepath.FromSlash(paramValue)
-    dir := filepath.Dir(paramValue)
-    fileName := filepath.Base(paramValue)
-
-    if dir == util.Separator {
-        filePathTemp, err := os.Getwd()
-        if err != nil {
-            return dir, fileName, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_FILE_PATH_ERROR, err.Error()))
-        }
-        return filePathTemp, fileName, nil
-    }
-    return dir, fileName, nil
-}
-
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     paramValue, ok := cliContext.pathParams[objectName]
     if !ok {
@@ -45,7 +29,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     if err != nil {
         return err
     }
-    _, filename, err := getFileDirAndName(realPath)
+    _, filename, err := util.GetFileDirAndName(realPath)
     if err != nil {
         return err
     }
@@ -65,50 +49,11 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
     processOutput(result, cliContext)
-
     paramValue, ok := cliContext.pathParams[objectName]
     if !ok {
         return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
     }
-    dir, objectName, err := getFileDirAndName(paramValue.Value)
-    if err != nil {
-        return util.UseTagError(err)
-    }
-
-    if config.IsPathExist(filepath.Join(dir, objectName)) && !config.IsMutual {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
-        inputStr, err := config.ReadUserConfirm()
-        if err != nil {
-            return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
-        }
-        if !inputStr {
-            util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
-            return nil
-        }
-    }
-    config.IsMutual = false
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
-    }
-    return handleIoUtilWriteFileForObs(ioutil.WriteFile(filepath.Join(dir, objectName), bodyByte, 0600), dir)
-}
-
-func handleIoUtilWriteFileForObs(err error, dir string) error {
-    if err == nil {
-        return nil
-    }
-    if os.IsPermission(err) {
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
-    }
-    if os.IsNotExist(err) {
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
-    }
-    if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
-    }
-    return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, err.Error()))
-
+    return util.DownloadFileToLocal(paramValue.Value, response.Body)
 }
 
 func initIamOperation(command *Command) {
@@ -718,35 +663,31 @@ func processResponse(response *http.Response, cliContext *Context) {
         util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
         return
     }
-
     defer response.Body.Close()
-
     // body maybe read more than one times
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
-
     bodyStr := string(bodyByte)
-
     contentType := getContentType(response)
-    util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
+    util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
     if strings.Contains(contentType, xmlContentType) {
         if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
+            util.RecordRequestId(response, true)
             util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
             fmt.Println(bodyStr)
             return
         }
+    } else if util.IsFileContentType(contentType) {
+        if err := util.HandleFileResponse(response); err != nil {
+            util.RecordRequestId(response, true)
+            util.Errorln(err)
+        }
+        return
     }
-
     if util.IsSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
         return
     }
-
-    if response.Header != nil {
-        if requestId, ok := response.Header["X-Request-Id"]; ok && len(requestId) > 0 {
-            util.DebugAndLog(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
-        }
-    }
-
+    util.RecordRequestId(response, true)
     if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
         util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
         return

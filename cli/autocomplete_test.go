@@ -810,14 +810,6 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
     assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
 }
 
-func TestUnquoteValue(t *testing.T) {
-    value := unquoteValue("ss")
-    assert.Equal(t, "ss", value)
-    value = unquoteValue("\"ss\"")
-    assert.Equal(t, "ss", value)
-    value = unquoteValue("\"ss")
-    assert.Equal(t, "\"ss", value)
-}
 
 func TestBuildCtxParam(t *testing.T) {
     getProjectIdCtx := initializeNewCLIContext()

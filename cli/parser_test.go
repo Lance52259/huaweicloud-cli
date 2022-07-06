@@ -9,7 +9,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "io/ioutil"
     "math"
     "net/http"
     "strings"
@@ -543,8 +542,10 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 func TestParseAPIEOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     _, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
-    assert.Contains(t, err.Error(), "获取API列表失败")
-
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Contains(t, err.Error(), "获取API列表失败")
+    }
     _, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
     util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
@@ -557,7 +558,7 @@ func TestParseAPIEOperations(t *testing.T) {
     if err != nil {
         return
     }
-    bodyByte, err := parseApiEResponseBody(response, meta.ParamCacheType)
+    bodyByte, err := util.GetResponseBody(response, true)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -574,7 +575,10 @@ func TestParseAPIEOperations(t *testing.T) {
 func TestParseOriginOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     err := parseOriginOperations([]byte("\"id\":12"), operationList)
-    assert.Contains(t, err.Error(), "获取API列表失败")
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Contains(t, err.Error(), "获取API列表失败")
+    }
 
     err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
     util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
@@ -1364,8 +1368,10 @@ func
 TestParseAPIEEndpoints(t *testing.T) {
     endpointList := &meta.EndpointList{}
     _, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
-    assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
-
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
+    }
     _, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
     util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
@@ -1386,7 +1392,10 @@ TestParseAPIEEndpoints(t *testing.T) {
 
 func TestParseServicesDate(t *testing.T) {
     _, err := parseServicesDate([]byte("\"id\":\"123\""))
-    assert.Contains(t, err.Error(), "获取服务列表失败")
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Contains(t, err.Error(), "获取服务列表失败")
+    }
 
     _, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
     util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)))
@@ -1515,23 +1524,6 @@ func TestParseAPIEVersions(t *testing.T) {
     assert.Len(t, versions.Versions, 2)
 }
 
-func TestParseApiEResponseBody(t *testing.T) {
-    _, err := parseApiEResponseBody(nil, meta.ServiceCacheType)
-    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], "response is null")))
-
-    _, err = parseApiEResponseBody(&http.Response{Body: ioutil.NopCloser(bytes.NewBufferString(util.NullString))}, meta.ServiceCacheType)
-    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
-
-    body := "{\"error\": {\"error_code\": \"HWCloudCliTest.0005\",\"error_msg\": \"Requested resources not found.\"}}"
-    resp := &http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(body))}
-    _, err = parseApiEResponseBody(resp, meta.ServiceCacheType)
-    util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.ServiceCacheType], strings.TrimSuffix(body, util.NewlineSeparator))))
-
-    bodyByte, err := parseApiEResponseBody(&http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}, meta.ServiceCacheType)
-    assert.Nil(t, err)
-    assert.Equal(t, "test", string(bodyByte))
-}
-
 func TestSetParamNumRange(t *testing.T) {
     var paramTmp meta.InnerParam
     param := map[string]interface{}{minimum: float64(300)}
@@ -1580,15 +1572,13 @@ func TestSetParamArrayType(t *testing.T) {
     assert.Equal(t, string(arrayType), inParam.ParamType)
 }
 
-func
-TestParseApiDetailsDate(t *testing.T) {
+func TestParseApiDetailsDate(t *testing.T) {
     definition, err := parseApiDetailsDate([]byte{'r'})
     assert.Nil(t, definition)
     assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")
 }
 
-func
-TestSortParams(t *testing.T) {
+func TestSortParams(t *testing.T) {
     inputParams := []meta.InnerParam{
         {Position: paramPositionBody, ParamName: "testBody"},
         {Position: paramPositionPath, ParamName: "testPath"},

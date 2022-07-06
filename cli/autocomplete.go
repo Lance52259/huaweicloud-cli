@@ -461,7 +461,7 @@ func projectIdIsPrompted(params meta.UserParams) bool {
         return false
     }
     for _, projectId := range promptProjectIDs {
-        if unquoteValue(projectValue.Value) == projectId {
+        if util.UnquoteValue(projectValue.Value) == projectId {
             return true
         }
     }
@@ -515,7 +515,7 @@ func buildCtxParam(compContext *Context, getProjectIdCtx *Context) error {
             if paramKey == util.NullString {
                 continue
             }
-            paramValue.Value = unquoteValue(paramValue.Value)
+            paramValue.Value = util.UnquoteValue(paramValue.Value)
             err = parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey)
             if err != nil {
                 return err
@@ -531,15 +531,6 @@ func buildCtxParam(compContext *Context, getProjectIdCtx *Context) error {
         }
     }
     return nil
-}
-
-// 参数值去引号
-func unquoteValue(value string) string {
-    unquoteParamValue, err := strconv.Unquote(value)
-    if err == nil {
-        value = unquoteParamValue
-    }
-    return value
 }
 
 // 自动补全时提示参数的value值选项，包括：bool类型，枚举类型，默认值

@@ -660,7 +660,7 @@ func TestHandleOsStatErrForGetOfflineFile(t *testing.T) {
 }
 
 func TestAskIfDownloadOfflinePackage(t *testing.T) {
-    config.IsMutual = true
+    util.IsMutual = true
     assert.True(t, askIfDownloadOfflinePackage())
 }
 

@@ -254,7 +254,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
         currentParamGroup = config.IndexInitValue
         suggestParamGroup = config.IndexInitValue
     }
-    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == util.TrueStr {
+    if currentParamKey == config.CustomFlagWithCli && util.UnquoteValue(currentParamValue) == util.TrueStr {
         if suggestParam == config.ProfileFieldWithCli {
             return false
         }

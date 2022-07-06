@@ -7,7 +7,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
-    "os"
     "strconv"
     "strings"
 )
@@ -66,19 +65,6 @@ func BracketSliceToString(list []string) string {
     buffer.WriteString(strings.Join(list, util.VerticalLine))
     buffer.WriteString(util.RightBracket)
     return buffer.String()
-}
-
-// 判断是否存在该路径
-func IsPathExist(paths ...string) bool {
-    for _, path := range paths {
-        if _, err := os.Stat(path); !os.IsNotExist(err) {
-            if err != nil {
-                util.CLIDebug("Failed to check whether the file path exists.")
-            }
-            return true
-        }
-    }
-    return false
 }
 
 // 判断map中某个key是否存在及它的值是否为空

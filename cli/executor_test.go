@@ -3,8 +3,6 @@ package cli
 
 import (
     "bytes"
-    "errors"
-    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -582,40 +580,6 @@ func TestObsReadFile(t *testing.T) {
     assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 
-func TestHandleIoUtilWriteFileForObs(t *testing.T) {
-    err := handleIoUtilWriteFileForObs(nil, "test")
-    assert.Nil(t, err)
-    err = handleIoUtilWriteFileForObs(os.ErrPermission, "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(os.ErrNotExist, "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(errors.New(util.NoSpaceToWritStr), "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(errors.New("error"), "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, "error")))
-}
-
-func TestGetFileDirAndName(t *testing.T) {
-    paramValue := "test.json"
-    filePathTemp, err := os.Getwd()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    dir, fileName, err := getFileDirAndName(paramValue)
-    assert.Nil(t, err)
-    assert.Equal(t, filePathTemp, dir)
-    assert.Equal(t, paramValue, fileName)
-
-    paramValue2 := "D:/TEST/test.json"
-    dir, fileName, err = getFileDirAndName(paramValue2)
-    assert.Nil(t, err)
-    splits := strings.Split(dir, string(os.PathSeparator))
-    assert.Equal(t, "D:", splits[0])
-    assert.Equal(t, "TEST", splits[1])
-    assert.Equal(t, "test.json", fileName)
-}
-
 func TestSetArray(t *testing.T) {
     bodyMap := make([]interface{}, 0)
     assert.Equal(t, []interface{}{}, setArray(bodyMap))
@@ -940,9 +904,9 @@ func TestDoDownload(t *testing.T) {
 }
 
 func TestIsNeedDownload(t *testing.T) {
-    config.IsMutual = true
+    util.IsMutual = true
     assert.True(t, isNeedDownload())
-    assert.False(t, config.IsMutual)
+    assert.False(t, util.IsMutual)
 }
 
 func TestSpinnerDuringBusy(t *testing.T) {

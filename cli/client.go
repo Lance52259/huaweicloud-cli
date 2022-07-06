@@ -178,6 +178,7 @@ func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Dur
 }
 
 func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration, needCheckSkip bool) (*http.Response, error) {
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     client, err := BuildHttpClient(needCheckSkip, readTimeout, connectTimeout)
     if err != nil {
         return nil, err
@@ -220,7 +221,7 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
                 return response, errors.New(getMaskingIpData(err.Error()))
             }
         } else if response != nil && isConnectError(response.StatusCode) {
-            util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v", request.Method, request.URL.String(), response.Status))
+            util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", request.Method, request.URL.String(), response.Status))
             if i < retryCount {
                 continue
             }

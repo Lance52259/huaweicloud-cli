@@ -7,7 +7,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "io/ioutil"
     "math"
     "net/http"
     "regexp"
@@ -15,28 +14,6 @@ import (
     "strconv"
     "strings"
 )
-
-func parseApiEResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
-    if response == nil {
-        return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], "response is null"))
-    }
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], err.Error()))
-    }
-
-    defer response.Body.Close()
-
-    if len(string(bodyByte)) == 0 {
-        return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
-    }
-
-    if !util.IsSuccess(response.StatusCode) {
-        return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
-    }
-
-    return bodyByte, nil
-}
 
 func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     serviceArr, ok := resultMap["products"].([]interface{})
@@ -1735,12 +1712,6 @@ func convertMinAndMaxValue(min, max float64) string {
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
-    if response.Header != nil {
-        if requestId, ok := response.Header["X-Request-Id"]; ok && len(requestId) > 0 {
-            util.CliLogInfo(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
-            util.CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
-        }
-    }
     if notNeedPrintBody(cliContext.command.service, cliContext.command.operation) {
         result = util.NullString
     }
