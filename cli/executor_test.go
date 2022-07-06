@@ -575,9 +575,17 @@ func TestObsReadFile(t *testing.T) {
     cliContext := initializeNewCLIContext()
     cliContext.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
-    _ = obsReadFile(cliContext, cliRequest)
-    util.RemovePath(filepath.Join(filePath, fileName))
+    err = obsReadFile(cliContext, cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, bodyByte, cliRequest.Body)
+    assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
+    fileName = "Test.tar."
+    err = obsReadFile(cliContext, cliRequest)
+    assert.Nil(t, err)
+    util.RemovePath(filepath.Join(filePath, fileName))
     assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 

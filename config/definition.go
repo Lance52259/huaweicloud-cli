@@ -189,21 +189,21 @@ var (
 )
 
 var (
-    ContentType = map[string]string{
-        "asp":  "text/asp",
-        "avi":  "video/avi",
-        "css":  "text/css",
-        "csv":  "text/csv",
-        "gif":  "image/gif",
-        "html": "text/html",
-        "jpeg": "image/jpeg",
-        "json": "application/json",
-        "mp3":  "audio/mp3",
-        "png":  "image/png",
-        "xml":  "text/xml",
-        "yaml": "text/yaml",
-        "zip":  "application/zip",
-        "gz":   "application/gzip",
+    ContentTypeMap = map[string]string{
+        ".asp":  "text/asp",
+        ".avi":  "video/avi",
+        ".css":  "text/css",
+        ".csv":  "text/csv",
+        ".gif":  "image/gif",
+        ".html": "text/html",
+        ".jpeg": "image/jpeg",
+        ".json": "application/json",
+        ".mp3":  "audio/mp3",
+        ".png":  "image/png",
+        ".xml":  "text/xml",
+        ".yaml": "text/yaml",
+        ".zip":  "application/zip",
+        ".gz":   "application/gzip",
     }
 
     ConfigureInitRegExp = map[string]string{

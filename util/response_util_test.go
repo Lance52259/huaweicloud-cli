@@ -86,19 +86,33 @@ func TestCheckResponseBody(t *testing.T) {
 }
 
 func TestRecordRequestId(t *testing.T) {
+    RemovePath(logFileForTest)
     resp := &http.Response{}
+    setInfoLevelLogForTest()
     RecordRequestId(resp, true)
     bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
-    resp.StatusCode = 403
+    resp.StatusCode = 300
     resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
     resp.Header = map[string][]string{"X-Request-Id": {"123"}}
-    RecordRequestId(resp, false)
-    resp.StatusCode = 300
-    RecordRequestId(resp, false)
-    resp.Request = &http.Request{URL: &url.URL{Host: "test.com", Scheme: "https", Path: "/aaa/"}}
     RecordRequestId(resp, true)
-    assert.True(t, true)
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "INFO [][] - API response X-Request-Id is 123, status code is 300.")
+
+    resp.StatusCode = 403
+    resp.Request = &http.Request{URL: &url.URL{Host: "test.com", Scheme: "https", Path: "/aaa/"}}
+    RecordRequestId(resp, false)
+    file, err = ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "ERROR [][] - URL: https://test.com/aaa/, API response X-Request-Id is 123, status code is 403.")
 }
+
 func TestGetResponseBody(t *testing.T) {
     resp := &http.Response{}
     responseBody, err := GetResponseBody(resp, false)
@@ -110,4 +124,13 @@ func TestGetResponseBody(t *testing.T) {
     responseBody, err = GetResponseBody(resp, false)
     assert.Nil(t, err)
     assert.Equal(t, []byte(bodyStr), responseBody)
+}
+
+func TestStandardDownloadFileName(t *testing.T) {
+    name := standardDownloadFileName("\"file.txt\"")
+    assert.Equal(t, "file.txt", name)
+    name = standardDownloadFileName("\"-1959714607\\aa.zip\"")
+    assert.Equal(t, "-1959714607_aa.zip", name)
+    name = standardDownloadFileName("\"test\"The*new<file|name.txt\"")
+    assert.Equal(t, "testThe_new_file_name.txt", name)
 }

@@ -33,15 +33,16 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     if err != nil {
         return err
     }
-
-    suffix := filename[strings.LastIndex(filename, util.Separator)+1:]
-    cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
+    cliRequest.ContentType, ok = config.ContentTypeMap[strings.ToLower(filepath.Ext(filename))]
+    if !ok {
+        cliRequest.ContentType = tagApplicationJson
+    }
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
+            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
         }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
+        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -664,7 +665,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         return
     }
     defer response.Body.Close()
-    // body maybe read more than one times
+    // 把response的body内容重新写入，供后续读取
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
     bodyStr := string(bodyByte)
     contentType := getContentType(response)

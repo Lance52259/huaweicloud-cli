@@ -35,7 +35,7 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
     if err != nil {
         return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
-
+    // 把response的body内容重新写入，供后续读取
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
     waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
@@ -77,7 +77,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         }
 
         if isJobFinish(bodyMap, wCtx.WaitOpera) {
-            // Restore the io.ReadCloser to its original state
+            // 把response的body内容重新写入，供后续读取
             response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
             wCtx.Response = response
             return

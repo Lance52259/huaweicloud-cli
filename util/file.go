@@ -3,7 +3,6 @@ package util
 
 import (
     "bufio"
-    "fmt"
     "io"
     "io/ioutil"
     "os"
@@ -40,7 +39,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
     if dir == Separator {
         filePathTemp, err := os.Getwd()
         if err != nil {
-            return dir, fileName, fmt.Errorf(GetMessageWithOneParam(MSG_GET_CURRENT_FILE_PATH_ERROR, err.Error()))
+            return dir, fileName, UseTagError(GetMessageWithOneParam(MSG_GET_CURRENT_FILE_PATH_ERROR, err.Error()))
         }
         return filePathTemp, fileName, nil
     }

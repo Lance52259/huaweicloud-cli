@@ -64,7 +64,6 @@ type ApiDefinition struct {
     Params      []InnerParam
     Description string
     Request     CLIRequest
-    // Response    CLIResponse
     GroupId     string
     UpdateTime  int64
     CLIVersion  string

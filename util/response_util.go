@@ -38,12 +38,22 @@ func getResponseFileName(header http.Header) string {
             if strings.Contains(content, fileName) {
                 name := strings.Split(content, fileName)
                 if len(name) == 2 && len(name[1]) > 0 {
-                    return UnquoteValue(strings.ReplaceAll(name[1], "\\", "_"))
+                    return standardDownloadFileName(name[1])
                 }
             }
         }
     }
     return NullString
+}
+
+// 对要下载的文件的名称格式化处理
+func standardDownloadFileName(fileName string) string {
+    for _, char := range []string{"\\", "/", "<", ":", "*", "?", ">", "|"} {
+        fileName = strings.ReplaceAll(fileName, char, "_")
+    }
+    fileName = UnquoteValue(fileName)
+    // 当引号不成对出现时，UnquoteValue方法无效，此时手工删除名称中的双引号
+    return strings.ReplaceAll(fileName, "\"", NullString)
 }
 
 // 请求失败时打印并日志记录请求头中的X-Request-Id
@@ -53,13 +63,16 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
     }
     for _, header := range []string{"X-Request-Id", "X-Obs-Request-Id"} {
         if requestId := response.Header.Get(header); requestId != NullString {
+            logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
             if debugFlag {
                 CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
+            } else if response.Request != nil {
+                logStr = fmt.Sprintf("URL: %s, %s", response.Request.URL.String(), logStr)
             }
             if IsSuccess(response.StatusCode) {
-                CliLogInfo(fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode))
+                CliLogInfo(logStr)
             } else {
-                CliLogError(fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode))
+                CliLogError(logStr)
             }
             break
         }
