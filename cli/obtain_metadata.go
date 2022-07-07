@@ -425,6 +425,9 @@ func sendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheT
     }
     bodyByte, err := util.GetResponseBody(response, false)
     if err != nil {
+        if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
+            util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+        }
         return bodyByte, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
     return bodyByte, nil

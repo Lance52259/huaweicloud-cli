@@ -66,7 +66,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         }
         bodyBytes, err := util.GetResponseBody(response, true)
         if err != nil {
-            util.Errorln(err)
+            util.Errorln(util.OpenApiTagError(err))
             break
         }
         var bodyMap = make(map[string]interface{})
