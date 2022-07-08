@@ -3,7 +3,6 @@ package cli
 
 import (
     "bytes"
-    "errors"
     "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
@@ -576,44 +575,18 @@ func TestObsReadFile(t *testing.T) {
     cliContext := initializeNewCLIContext()
     cliContext.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
-    _ = obsReadFile(cliContext, cliRequest)
-    util.RemovePath(filepath.Join(filePath, fileName))
-    assert.Equal(t, bodyByte, cliRequest.Body)
-    assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
-}
-
-func TestHandleIoUtilWriteFileForObs(t *testing.T) {
-    err := handleIoUtilWriteFileForObs(nil, "test")
-    assert.Nil(t, err)
-    err = handleIoUtilWriteFileForObs(os.ErrPermission, "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(os.ErrNotExist, "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(errors.New(util.NoSpaceToWritStr), "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, "test")))
-    err = handleIoUtilWriteFileForObs(errors.New("error"), "test")
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, "error")))
-}
-
-func TestGetFileDirAndName(t *testing.T) {
-    paramValue := "test.json"
-    filePathTemp, err := os.Getwd()
+    err = obsReadFile(cliContext, cliRequest)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    dir, fileName, err := getFileDirAndName(paramValue)
+    assert.Equal(t, bodyByte, cliRequest.Body)
+    assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
+    fileName = "Test.tar."
+    err = obsReadFile(cliContext, cliRequest)
     assert.Nil(t, err)
-    assert.Equal(t, filePathTemp, dir)
-    assert.Equal(t, paramValue, fileName)
-
-    paramValue2 := "D:/TEST/test.json"
-    dir, fileName, err = getFileDirAndName(paramValue2)
-    assert.Nil(t, err)
-    splits := strings.Split(dir, string(os.PathSeparator))
-    assert.Equal(t, "D:", splits[0])
-    assert.Equal(t, "TEST", splits[1])
-    assert.Equal(t, "test.json", fileName)
+    util.RemovePath(filepath.Join(filePath, fileName))
+    assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 
 func TestSetArray(t *testing.T) {
@@ -940,9 +913,9 @@ func TestDoDownload(t *testing.T) {
 }
 
 func TestIsNeedDownload(t *testing.T) {
-    config.IsMutual = true
+    util.IsMutual = true
     assert.True(t, isNeedDownload())
-    assert.False(t, config.IsMutual)
+    assert.False(t, util.IsMutual)
 }
 
 func TestSpinnerDuringBusy(t *testing.T) {
@@ -1020,4 +993,20 @@ func TestBuildCommand(t *testing.T) {
     assert.Equal(t, []string{"--help"}, params)
     assert.Equal(t, "ecs", command.service)
     assert.Equal(t, "test", command.operation)
+}
+
+func TestObsSaveFile(t *testing.T) {
+    context := &Context{}
+    bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+    resp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+    err := obsSaveFile(util.NullString, resp, context)
+    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName)))
+    targetFileName := "TestObsSaveFile.txt"
+    context.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: targetFileName, HasParsed: true}}
+    err = obsSaveFile(util.NullString, resp, context)
+    assert.Nil(t, err)
+    info, err := os.Stat(targetFileName)
+    assert.Nil(t, err)
+    assert.NotZero(t, info.Size())
+    util.RemovePath(targetFileName)
 }

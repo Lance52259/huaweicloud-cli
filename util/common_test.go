@@ -2,12 +2,10 @@
 package util
 
 import (
-    "bytes"
     "errors"
     "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
-    "net/http"
     "os"
     "path/filepath"
     "strings"
@@ -554,35 +552,17 @@ func TestGetFilteredJsonResult(t *testing.T) {
     outputInfo.FilterExpression = "length(@)"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "7", jsonResult)
-
-    //outputInfo.FilterExpression = "name"
-    //dateMapWrong := make(map[string]string)
-    //dateMapWrong["name"] = "{test"
-    //jsonResult = GetFilteredJsonResult(dateMapWrong, originStr, outputInfo)
-    //assert.Equal(t, "7", jsonResult)
 }
-
-func TestCheckResponseBody(t *testing.T) {
-    err := CheckResponseBody(nil)
-    EqualError(t, err, "response is null")
-
-    resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString("{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"))}
-    err = CheckResponseBody(&resp)
-    EqualError(t, err, fmt.Sprintf("API response status code is %v", resp.Status))
-
-    resp = http.Response{StatusCode: 200}
-    err = CheckResponseBody(&resp)
-    EqualError(t, err, "response body is empty")
-
-    resp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"Bucket\": {\"Name\": \"roma\"}}"))
-    err = CheckResponseBody(&resp)
-    assert.Nil(t, err)
-}
-
-//func TestClearStringMemory(t *testing.T) {
-//    ClearStringMemory("test")
-//}
 
 func TestClearByteMemory(t *testing.T) {
     ClearByteMemory([]byte("test"))
+}
+
+func TestUnquoteValue(t *testing.T) {
+    value := UnquoteValue("ss")
+    assert.Equal(t, "ss", value)
+    value = UnquoteValue("\"ss\"")
+    assert.Equal(t, "ss", value)
+    value = UnquoteValue("\"ss")
+    assert.Equal(t, "\"ss", value)
 }

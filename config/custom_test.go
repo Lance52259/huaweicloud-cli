@@ -13,7 +13,7 @@ import (
 func TestSetCustomParam(t *testing.T) {
     userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom01", HasParsed: true}}
     setCustomParam(userParams)
-    assert.False(t, IsPathExist(meta.ConfigPath))
+    assert.False(t, util.IsPathExist(meta.ConfigPath))
 
     err := setCustomProfileForTest()
     assert.Nil(t, err)

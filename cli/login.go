@@ -177,12 +177,14 @@ func getToken(response *http.Response) (string, error) {
     if response == nil {
         return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
     }
+    util.RecordRequestId(response, true)
     if util.IsSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
         if response.Header[xSubjectToken][0] != util.NullString {
             return response.Header[xSubjectToken][0], nil
         }
         return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
     }
+    util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
     if response.Body == nil {
         return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(response.StatusCode)))
     }
@@ -190,9 +192,7 @@ func getToken(response *http.Response) (string, error) {
     if err != nil {
         return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-
     defer response.Body.Close()
-
     return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 

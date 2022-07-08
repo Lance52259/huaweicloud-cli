@@ -10,7 +10,6 @@ import (
     "io/ioutil"
     "net/http"
     "os"
-    "strconv"
     "strings"
 )
 
@@ -424,13 +423,14 @@ func sendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheT
     if err != nil {
         return nil, err
     }
-    bodyByte, err := parseApiEResponseBody(response, cacheType)
+    bodyByte, err := util.GetResponseBody(response, false)
     if err != nil {
         if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
-            util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
+            util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
         }
+        return bodyByte, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
     }
-    return bodyByte, err
+    return bodyByte, nil
 }
 
 // 从endpoints中收集服务支持的region列表
@@ -913,12 +913,12 @@ func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType,
 
 // 根据需要,询问用户是否重新下载离线元数据包
 func askIfDownloadOfflinePackage() bool {
-    if config.IsMutual {
-        config.IsMutual = false
+    if util.IsMutual {
+        util.IsMutual = false
         return true
     }
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
-    inputStr, err := config.ReadUserConfirm()
+    inputStr, err := util.ReadUserConfirm()
     if err != nil {
         util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error())))
         return false

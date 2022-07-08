@@ -81,7 +81,6 @@ const (
     TestOperation              = "test"
     ClearOperation             = "clear"
     DownloadOperation          = "download"
-    Operation                  = "Operation"
     Description                = "Description"
     Params                     = "Params"
     Usage                      = "Usage"
@@ -105,7 +104,6 @@ const (
     UpdaterDiff                = 31536000
     IndexInitValue             = -1
     No                         = "n"
-    Yes                        = "y"
     ATip                       = "a"
     BTip                       = "b"
     CTip                       = "c"
@@ -120,8 +118,8 @@ const (
     MinTimeout                 = 1
     UserAgentKey               = "User-Agent"
     CustomPrefix               = "custom."
-    maxInputCommandLen         = int(32 * 1024)
-    maxCustomParamKeyLen       = int(128)
+
+    maxCustomParamKeyLen = int(128)
 )
 
 var (
@@ -148,7 +146,6 @@ var (
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarTemplateDomain + "/template"
     IsGlobalService          = false
-    IsMutual                 = false // 是否是无交互模式
     UserAgentHCloud          = "HCloud-CLI/%s"
     UserAgentCloudShell      = "CloudShell-CLI/%s"
     UserAgentG42Cloud        = "G42Cloud-CLI/%s"
@@ -192,21 +189,21 @@ var (
 )
 
 var (
-    ContentType = map[string]string{
-        "asp":  "text/asp",
-        "avi":  "video/avi",
-        "css":  "text/css",
-        "csv":  "text/csv",
-        "gif":  "image/gif",
-        "html": "text/html",
-        "jpeg": "image/jpeg",
-        "json": "application/json",
-        "mp3":  "audio/mp3",
-        "png":  "image/png",
-        "xml":  "text/xml",
-        "yaml": "text/yaml",
-        "zip":  "application/zip",
-        "gz":   "application/gzip",
+    ContentTypeMap = map[string]string{
+        ".asp":  "text/asp",
+        ".avi":  "video/avi",
+        ".css":  "text/css",
+        ".csv":  "text/csv",
+        ".gif":  "image/gif",
+        ".html": "text/html",
+        ".jpeg": "image/jpeg",
+        ".json": "application/json",
+        ".mp3":  "audio/mp3",
+        ".png":  "image/png",
+        ".xml":  "text/xml",
+        ".yaml": "text/yaml",
+        ".zip":  "application/zip",
+        ".gz":   "application/gzip",
     }
 
     ConfigureInitRegExp = map[string]string{

@@ -36,7 +36,7 @@ func paramDictEN() {
     dictEN[MSG_PARAM_INVALID_POSITION_ERROR] = "%s is in an incorrect position: %s"
     dictEN[MSG_PARAM_NO_ERROR] = "No parameters are specified."
     dictEN[MSG_PARAM_INVALID_ERROR] = "Invalid parameter: %s"
-    dictEN[MSG_PARAM_INVALID_THIS_VERSION_ERROR] = "This version of %s are not supported parameter: %s"
+    dictEN[MSG_PARAM_INVALID_THIS_VERSION_ERROR] = "Current version of %s does not support the parameter: %s."
     dictEN[MSG_PARAMETER_CONVERSION_ERROR] = "Failed to convert the %s parameter."
     dictEN[MSG_OPERATION_INVALID_ERROR] = "Unsupported operation: %s. See the 'Available Operations' listed below."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "Unsupported operation: %s"
@@ -361,6 +361,8 @@ func openApiDictEN() {
     dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "HTTPS certificate verification configured in profile %s. Calling APIs with this profile requires certificate verification."
     dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
     dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nYou are advised to use AKSK authentication (%s)."
+    dictEN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP] = "File downloaded. The file is stored in %s."
+    dictEN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "File download failed: Unable to get file name."
 }
 
 func otherDictEN() {
@@ -398,7 +400,6 @@ func otherDictEN() {
     dictEN[MSG_NO_CONFIGURE_TO_CLEAR_TIP] = "No configuration file available."
     dictEN[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL] = "All profiles (including the 'default' profile) will be overridden during the initialization. Continue? (y/N): "
     dictEN[MSG_ASK_SURE_SET_CLOUDSHELL] = "Modify the 'default' profile (y/N)? (You are advised to use another profile): "
-    dictEN[MSG_DOWNLOAD_FILE_STATEMENT] = "A file with the same name exists in the current directory. Overwrite the existing file? (y/N): "
     dictEN[MSG_GET_CURRENT_FILE_PATH_ERROR] = "Failed to obtain current directory. Cause: %s"
     dictEN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input parameter %s does not exceed 20 MB."
     dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse file for the %s parameter. Cause: File contains invalid parameters."

@@ -48,15 +48,15 @@ func TestGetFileMode(t *testing.T) {
 func TestUpdateCli(t *testing.T) {
     err := util.SetCliAbsPath()
     assert.Nil(t, err)
-    tempIsMutual := config.IsMutual
-    config.IsMutual = true
+    tempIsMutual := util.IsMutual
+    util.IsMutual = true
     write := new(bytes.Buffer)
     context := initializeNewCLIContext()
     context.Write = write
     context.command.service = updateOperate
     updateCli(context)
     assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-    config.IsMutual = tempIsMutual
+    util.IsMutual = tempIsMutual
 }
 
 func TestPromptUpdate(t *testing.T) {

@@ -13,13 +13,6 @@ func TestBracketSliceToString(t *testing.T) {
     assert.Equal(t, "[cn|en]", langListStr)
 }
 
-func TestIsPathExist(t *testing.T) {
-    assert.False(t, IsPathExist(meta.RootsFilePath))
-    _, err := LoadCipherKey()
-    assert.Nil(t, err)
-    assert.True(t, IsPathExist(meta.RootsFilePath))
-    util.RemovePath(meta.RootKeyPath, meta.RootsFilePath)
-}
 
 func TestIsKeyEmpty(t *testing.T) {
     paramMap := make(map[string]string)

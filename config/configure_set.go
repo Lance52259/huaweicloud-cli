@@ -307,10 +307,10 @@ func Set(paramMap meta.UserParams) (bool, error) {
         hasDefaultProfileInCloudShell := util.CheckCloudShell() && configuration.getProfileIndex(DefaultProfile) != IndexInitValue
         isModifyDefaultProfile := profileName.Value == DefaultProfile || (configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
         if hasDefaultProfileInCloudShell && isModifyDefaultProfile {
-            if !IsMutual {
+            if !util.IsMutual {
                 return processUserConfirmation(configuration, profileName.Value, paramMap)
             }
-            IsMutual = false
+            util.IsMutual = false
         }
 
     }
@@ -325,7 +325,7 @@ func Set(paramMap meta.UserParams) (bool, error) {
 // CloudShell环境下询问用户,确认后修改配置项default
 func processUserConfirmation(configuration Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-    flag, err := ReadUserConfirm()
+    flag, err := util.ReadUserConfirm()
     if err != nil {
         return false, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }

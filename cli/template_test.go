@@ -175,7 +175,8 @@ func TestParseTemplateListBody(t *testing.T) {
     response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
     result, err = parseTemplateListBody(response)
     assert.Nil(t, err)
-    assert.EqualValues(t, []interface{}{"HCloud CLI", "KooCLI"}, result)
+    assert.Contains(t, result, "HCloud CLI")
+    assert.Contains(t, result, "KooCLI")
 }
 
 func TestDoTemplate(t *testing.T) {
@@ -246,22 +247,22 @@ func TestGetTemplateZipFromRemote(t *testing.T) {
     assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]下载模板失败")
 }
 
-func TestHandleIoUtilWriteFile(t *testing.T) {
-    err := handleIoUtilWriteFile(nil, "/test/")
+func TestHandleWriteTemplateFile(t *testing.T) {
+    err := handleWriteTemplateFile(nil, "/test/")
     assert.Nil(t, err)
-    err = handleIoUtilWriteFile(os.ErrPermission, "/test/")
+    err = handleWriteTemplateFile(os.ErrPermission, "/test/")
     if util.IsWindows() {
         util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "\\test")))
     } else {
         util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "/test")))
     }
 
-    err = handleIoUtilWriteFile(errors.New(util.NoSpaceToWritStr), "/test/")
+    err = handleWriteTemplateFile(errors.New(util.NoSpaceToWritStr), "/test/")
     if util.IsWindows() {
         util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "\\test")))
     } else {
         util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "/test")))
     }
-    err = handleIoUtilWriteFile(errors.New("error"), "/test/")
+    err = handleWriteTemplateFile(errors.New("error"), "/test/")
     util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "error")))
 }

@@ -13,7 +13,8 @@ import (
 )
 
 var logPath string
-var LogFileName string
+var logFileName string
+var logFileForTest string
 
 func TestMain(m *testing.M) {
     homePath, err := GetHomePath()
@@ -21,7 +22,9 @@ func TestMain(m *testing.M) {
         return
     }
     logPath = filepath.Join(homePath, Separator+CliShortName, "log")
-    LogFileName = fmt.Sprintf(CliLogFileName, CliShortName)
+    logFileName = fmt.Sprintf(CliLogFileName, CliShortName)
+    logFileForTest = filepath.Join(logPath, logFileName)
+    setInfoLevelLogForTest()
     exitCode := m.Run()
     os.Exit(exitCode)
 }
@@ -61,40 +64,83 @@ func TestWrite(t *testing.T) {
         return
     }
     assert.Equal(t, 4, lenByte)
-    RemovePath(filepath.Join(logPath, LogFileName))
+    RemovePath(filepath.Join(logPath, logFileName))
+}
+
+func setInfoLevelLogForTest() {
+    defaultLogger := NewDefaultLogger(logPath)
+    defaultLogger.SetLevel(4)
+    NewCliLogger(defaultLogger)
 }
 
 func TestCliLogInfo(t *testing.T) {
+    RemovePath(logFileForTest)
     CliLog = nil
     CliLogInfo("----i am an info----")
-    defaultLogger := NewDefaultLogger(logPath)
-    NewCliLogger(defaultLogger)
+    _, err := os.Stat(logFileForTest)
+    assert.True(t, os.IsNotExist(err))
+    setInfoLevelLogForTest()
     CliLogInfo("----i am an info----")
-    assert.True(t, true)
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "INFO [][] - ----i am an info----")
+    RemovePath(logFileForTest)
 }
 
 func TestCliLogWarning(t *testing.T) {
+    RemovePath(logFileForTest)
     CliLog = nil
     CliLogWarning("----i am a warning----")
-    defaultLogger := NewDefaultLogger(logPath)
-    NewCliLogger(defaultLogger)
+    _, err := os.Stat(logFileForTest)
+    assert.True(t, os.IsNotExist(err))
+    setInfoLevelLogForTest()
     CliLogWarning("----i am a warning----")
-    assert.True(t, true)
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "WARNING [][] - ----i am a warning----")
+    RemovePath(logFileForTest)
 }
 
 func TestCliLogError(t *testing.T) {
+    RemovePath(logFileForTest)
     CliLogError("----i am an error----")
-    assert.True(t, true)
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "ERROR [][] - ----i am an error----")
+    RemovePath(logFileForTest)
 }
 
 func TestCliLogErrorAndPrintln(t *testing.T) {
+    RemovePath(logFileForTest)
     CliLogErrorAndPrintln("----i am an error----")
-    assert.True(t, true)
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "ERROR [][] - ----i am an error----")
+    RemovePath(logFileForTest)
 }
 
 func TestCliLogInfoAndDebug(t *testing.T) {
-    CliLogInfoAndDebug("----i am an info---")
-    assert.True(t, true)
+    RemovePath(logFileForTest)
+    CliLogInfoAndDebug("----i am an info----")
+    file, err := ioutil.ReadFile(logFileForTest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Contains(t, string(file), "INFO [][] - ----i am an info----")
+    RemovePath(logFileForTest)
 }
 
 func TestRemoveUnnecessaryFile(t *testing.T) {
@@ -104,7 +150,7 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
     if err != nil {
         return
     }
-    fileNames := []string{filepath.Join(logPath, LogFileName), filepath.Join(logPath, LogFileName+".1"), filepath.Join(logPath, LogFileName+".2"), filepath.Join(logPath, LogFileName+".3")}
+    fileNames := []string{filepath.Join(logPath, logFileName), filepath.Join(logPath, logFileName+".1"), filepath.Join(logPath, logFileName+".2"), filepath.Join(logPath, logFileName+".3")}
     for _, file := range fileNames {
         logfile, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
         assert.Nil(t, err)

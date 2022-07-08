@@ -57,6 +57,7 @@ var (
     CliVersion         = "0.1"
     CliLogFileName     = "%s.log"
     errorCenterBaseUrl = ""
+    IsMutual           = false // 是否是无交互模式
 )
 
 type AlignMode int
@@ -96,6 +97,7 @@ const (
     ParamInteractive    = "--interactive"
     MaxUploadFileSize   = int64(20 * 1024 * 1024)
     MaxMetadataFileSize = int64(600 * 1024)
+    maxInputCommandLen  = int(16 * 1024)
     CompLine            = "COMP_LINE"
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
@@ -150,6 +152,7 @@ var (
         3: logrus.WarnLevel,
         2: logrus.ErrorLevel,
     }
+    fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
     ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
     getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
         reflect.Map:     getMapKind,

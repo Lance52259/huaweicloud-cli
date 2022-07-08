@@ -18,7 +18,6 @@ import (
     "os/exec"
     "path/filepath"
     "runtime"
-    "strconv"
     "strings"
     "time"
 )
@@ -213,22 +212,10 @@ func sendUpdateRequest(url string, contentType string, action remoteRepoAction) 
     if err != nil {
         return nil, util.OpenApiTagError(err)
     }
-
-    body, err := ioutil.ReadAll(response.Body)
+    body, err := util.GetResponseBody(response, true)
     if err != nil {
-        return nil, util.CliTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
+        return nil, util.OpenApiTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
-
-    defer func() {
-        if response != nil {
-            _ = response.Body.Close()
-        }
-    }()
-
-    if !util.IsSuccess(response.StatusCode) {
-        return nil, util.OpenApiTagError(util.GetMessageWithOneParam(messageStr, "API response status code: "+strconv.Itoa(response.StatusCode)))
-    }
-
     return body, nil
 }
 
@@ -366,7 +353,7 @@ func handleIoUtilWriteFileForTempPath(err error, tempPath string, tempDir string
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
     util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
-    inputStr, err := config.ReadUserConfirm()
+    inputStr, err := util.ReadUserConfirm()
     if err != nil {
         util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
         return false
@@ -408,10 +395,10 @@ func updateCli(ctx *Context) {
         return
     }
 
-    if !config.IsMutual && !isNeedUpdate() {
+    if !util.IsMutual && !isNeedUpdate() {
         return
     }
-    config.IsMutual = false
+    util.IsMutual = false
 
     if err = upgrade(); err != nil {
         util.Errorln(err)

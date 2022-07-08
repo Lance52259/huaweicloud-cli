@@ -83,7 +83,7 @@ func isFirstConnectNetwork() bool {
 
 // 跟用户确认是否联网
 func isConnectNetwork() bool {
-    input, err := config.ReadUserConfirm()
+    input, err := util.ReadUserConfirm()
     if err != nil {
         util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return false

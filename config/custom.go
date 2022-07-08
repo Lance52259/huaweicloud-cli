@@ -2,7 +2,6 @@
 package config
 
 import (
-    "bufio"
     "bytes"
     "fmt"
     "golang.org/x/term"
@@ -51,7 +50,7 @@ func setCustomParam(userParams meta.UserParams) {
     if profileKey == util.NullString {
         profileName.Value = configuration.CurrentProfile
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
-        flag, err := ReadUserConfirm()
+        flag, err := util.ReadUserConfirm()
         if err != nil {
             util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
             return
@@ -89,7 +88,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
         if _, ok := profile.CustomParam[paramKey]; ok {
             // 同名文件询问是否覆盖
             util.WarnWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
-            if override, err = ReadUserConfirm(); err != nil {
+            if override, err = util.ReadUserConfirm(); err != nil {
                 HandleEOFErr(err)
                 return
             }
@@ -98,7 +97,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
             }
         }
         fmt.Print(util.GetMessage(util.MSG_WHETHER_ENCRYPT_CUSTOM_VALUE_TIP))
-        if valueEncrypt, err = ReadUserConfirm(); err != nil {
+        if valueEncrypt, err = util.ReadUserConfirm(); err != nil {
             HandleEOFErr(err)
             return
         }
@@ -108,7 +107,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
                 paramValue, err = profile.SetEncryptCustomValue(paramKey, originParamValue)
             }
         } else {
-            paramValue, err = ReadPlainTextInput()
+            paramValue, err = util.ReadPlainTextInput()
         }
         if err != nil {
             HandleEOFErr(err)
@@ -150,7 +149,7 @@ func HandleEOFErr(err error) {
 
 // 读取用户输入的custom参数的名称
 func readCustomParamName() (string, error) {
-    paramKey, err := ReadPlainTextInput()
+    paramKey, err := util.ReadPlainTextInput()
     if err != nil {
         return util.NullString, err
     }
@@ -176,26 +175,6 @@ func readCustomParamEncryptValue() (string, error) {
         fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
     }
     return inputStr, nil
-}
-
-// 读取用户输入的 y/N
-func ReadUserConfirm() (bool, error) {
-    paramValueEncrypt, err := ReadPlainTextInput()
-    if err != nil {
-        return false, err
-    }
-
-    return strings.EqualFold(paramValueEncrypt, Yes), nil
-}
-
-// 非匿名方式读取用户输入内容
-func ReadPlainTextInput() (string, error) {
-    reader := bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
-    input, _, err := reader.ReadLine()
-    if err != nil {
-        return util.NullString, err
-    }
-    return strings.TrimSpace(string(input)), nil
 }
 
 // 删除profile中的custom参数

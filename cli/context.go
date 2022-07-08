@@ -724,7 +724,7 @@ func parseInputParamToUserParams(command *Command, inputParams []string) (meta.U
             command.isHelp = true
         }
         if command.isAutoComplete {
-            paramValue = unquoteValue(paramValue)
+            paramValue = util.UnquoteValue(paramValue)
         }
         userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
     }
@@ -752,16 +752,17 @@ func getParamKeyAndValue(param string) (paramKey, paramValue string) {
 func saveFilesFromZip(reader *zip.ReadCloser, rootPath string) error {
     var fileInfo fs.FileInfo
     var fileName string
+    var err error
     for _, readerFile := range reader.File {
         fileInfo = readerFile.FileInfo()
         fileName = filepath.Join(rootPath, readerFile.Name)
         if fileInfo.IsDir() {
-            if err := util.MakeDirIfNotExist(fileName); err != nil {
+            if err = util.MakeDirIfNotExist(fileName); err != nil {
                 return err
             }
         } else {
             // 保存在本地
-            if err := copyFileFromZipToLocal(fileName, readerFile); err != nil {
+            if err = copyFileFromZipToLocal(fileName, readerFile); err != nil {
                 return err
             }
         }
@@ -774,8 +775,10 @@ func saveFilesFromTarGz(gr *gzip.Reader, rootPath string) error {
     fileReader := tar.NewReader(gr)
     var fileInfo fs.FileInfo
     var fileName string
+    var readerHeader *tar.Header
+    var err error
     for {
-        readerHeader, err := fileReader.Next()
+        readerHeader, err = fileReader.Next()
         if err != nil {
             if err == io.EOF {
                 break
@@ -786,12 +789,12 @@ func saveFilesFromTarGz(gr *gzip.Reader, rootPath string) error {
         fileInfo = readerHeader.FileInfo()
         fileName = filepath.Join(rootPath, readerHeader.Name)
         if fileInfo.IsDir() {
-            if err := util.MakeDirIfNotExist(fileName); err != nil {
+            if err = util.MakeDirIfNotExist(fileName); err != nil {
                 return err
             }
         } else {
             // 保存在本地
-            if err := writeFileToLocal(fileName, fileReader); err != nil {
+            if err = writeFileToLocal(fileName, fileReader); err != nil {
                 return err
             }
         }

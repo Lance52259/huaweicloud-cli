@@ -8,7 +8,6 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-    "log"
     "net/http"
     "time"
 )
@@ -36,7 +35,7 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
     if err != nil {
         return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
-
+    // 把response的body内容重新写入，供后续读取
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
     waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
@@ -60,24 +59,16 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
     for ; leftLoopCount > 0; leftLoopCount-- {
         // wait 5s
         time.Sleep(5 * time.Second)
-
         response, err := restInvoke(&(wCtx.WaitRequest), &(wCtx.debugRequest), wCtx.profile, write)
         if err != nil {
             util.Errorln(err)
             break
         }
-
-        if !util.IsSuccess(response.StatusCode) {
-            log.Println(response.Status)
-            break
-        }
-
-        bodyBytes, err := ioutil.ReadAll(response.Body)
+        bodyBytes, err := util.GetResponseBody(response, true)
         if err != nil {
-            util.Errorln(util.CliTagError(err))
+            util.Errorln(util.OpenApiTagError(err))
             break
         }
-
         var bodyMap = make(map[string]interface{})
         err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
         if err != nil {
@@ -86,15 +77,10 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         }
 
         if isJobFinish(bodyMap, wCtx.WaitOpera) {
-            // Restore the io.ReadCloser to its original state
+            // 把response的body内容重新写入，供后续读取
             response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
             wCtx.Response = response
             return
-        }
-
-        err = response.Body.Close()
-        if err != nil {
-            util.Errorln(util.CliTagError(err))
         }
     }
 

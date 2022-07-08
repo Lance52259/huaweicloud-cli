@@ -31,15 +31,11 @@ func getEcsAgencyTempAKSK(agencyProfile *config.Profile) error {
     if err != nil {
         return util.OpenApiTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
     }
-    err = util.CheckResponseBody(response)
+    bodyMap, err := getResponseBodyMap(response)
     if err != nil {
         return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    responseBody, err := ResponseBodyToMap(response)
-    if err != nil {
-        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
-    }
-    return getAgencyCredentialFromResponse(responseBody, agencyProfile)
+    return getAgencyCredentialFromResponse(bodyMap, agencyProfile)
 }
 
 // 从response中获取ECS委托的临时AK/SK和securityToken

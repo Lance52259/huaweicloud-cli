@@ -107,7 +107,7 @@ func TestNormalInit(t *testing.T) {
     p, paramMap := getProfileAndParamMapForTest(profileName, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile(profileName, p)
 
-    isPathExist := IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+    isPathExist := util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     if isPathExist {
         util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     }
@@ -143,26 +143,26 @@ func TestDelete(t *testing.T) {
     assert.Nil(t, err)
     deleteMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true}}
     Delete(deleteMap)
-    assert.True(t, IsPathExist(meta.ConfigPath))
+    assert.True(t, util.IsPathExist(meta.ConfigPath))
 
     deleteMap[ProfileField].Value = DefaultProfile
-    temp := IsMutual
-    IsMutual = false
+    temp := util.IsMutual
+    util.IsMutual = false
     err = os.Setenv("STACK", "cloudshell")
     assert.Nil(t, err)
     Delete(deleteMap)
-    assert.True(t, IsPathExist(meta.ConfigPath))
-    IsMutual = temp
+    assert.True(t, util.IsPathExist(meta.ConfigPath))
+    util.IsMutual = temp
     err = os.Unsetenv("STACK")
     assert.Nil(t, err)
 
     deleteMap[customKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
     Delete(deleteMap)
-    assert.True(t, IsPathExist(meta.ConfigPath))
+    assert.True(t, util.IsPathExist(meta.ConfigPath))
 
     delete(deleteMap, customKey)
     Delete(deleteMap)
-    assert.False(t, IsPathExist(meta.ConfigPath))
+    assert.False(t, util.IsPathExist(meta.ConfigPath))
 
     _, err = Set(paramMap)
     assert.Nil(t, err)
@@ -404,7 +404,7 @@ func TestClearAllConfigure(t *testing.T) {
         return
     }
     clearAllConfigure(meta.UserParams{})
-    assert.True(t, IsPathExist(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath))
+    assert.True(t, util.IsPathExist(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath))
 
     for _, path := range []string{meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath} {
         err := os.RemoveAll(path)
@@ -448,31 +448,31 @@ func TestInteractiveInitConfig(t *testing.T) {
     temp := util.InteractiveMode
     util.InteractiveMode = true
     InteractiveInitConfig(meta.UserParams{})
-    res := IsPathExist(meta.ConfigPath)
+    res := util.IsPathExist(meta.ConfigPath)
     assert.False(t, res)
     util.InteractiveMode = temp
 
     err := createConfigFileForTest()
     assert.Nil(t, err)
-    temp = IsMutual
-    IsMutual = false
+    temp = util.IsMutual
+    util.IsMutual = false
     InteractiveInitConfig(meta.UserParams{})
-    res = IsPathExist(meta.ConfigPath)
+    res = util.IsPathExist(meta.ConfigPath)
     assert.True(t, res)
 
     err = os.Setenv("STACK", "cloudshell")
     assert.Nil(t, err)
     InteractiveInitConfig(meta.UserParams{})
-    res = IsPathExist(meta.ConfigPath)
+    res = util.IsPathExist(meta.ConfigPath)
     assert.True(t, res)
     err = os.Unsetenv("STACK")
     assert.Nil(t, err)
 
-    IsMutual = true
+    util.IsMutual = true
     InteractiveInitConfig(meta.UserParams{})
-    res = IsPathExist(meta.ConfigPath)
+    res = util.IsPathExist(meta.ConfigPath)
     assert.False(t, res)
-    IsMutual = temp
+    util.IsMutual = temp
 }
 
 func TestProcessSensitiveValue(t *testing.T) {
@@ -533,7 +533,7 @@ func TestDeleteProfile(t *testing.T) {
         return
     }
     deleteProfile(conf, "test02")
-    assert.True(t, IsPathExist(meta.ConfigPath))
+    assert.True(t, util.IsPathExist(meta.ConfigPath))
     var updateConf Configuration
     err = readConfigureFile(meta.ConfigPath, &updateConf)
     assert.Nil(t, err)
@@ -542,5 +542,5 @@ func TestDeleteProfile(t *testing.T) {
     }
     assert.Equal(t, "test01", updateConf.CurrentProfile)
     deleteProfile(updateConf, "test01")
-    assert.False(t, IsPathExist(meta.ConfigPath))
+    assert.False(t, util.IsPathExist(meta.ConfigPath))
 }

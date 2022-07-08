@@ -6,7 +6,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "io/ioutil"
     "net/http"
     "strings"
 )
@@ -68,21 +67,12 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     return response, nil
 }
 
-func parseResponseToMap(response *http.Response) (map[string]interface{}, error) {
-    if err := util.CheckResponseBody(response); err != nil {
-        return nil, err
-    }
-    bodyByte, err := ioutil.ReadAll(response.Body)
+func getResponseBodyMap(response *http.Response) (map[string]interface{}, error) {
+    bodyByte, err := util.GetResponseBody(response, true)
     if err != nil {
         return nil, err
     }
-
-    defer response.Body.Close()
-    var dataMap map[string]interface{}
-    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, err
-    }
-    return dataMap, nil
+    return ResponseBodyToMap(bodyByte)
 }
 
 func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {
@@ -273,7 +263,7 @@ func getPublicRegionList(profile *config.Profile, regionValue *meta.UserParamVal
 }
 
 func parseDomainId(response *http.Response) (string, error) {
-    dataMap, err := parseResponseToMap(response)
+    dataMap, err := getResponseBodyMap(response)
     if err != nil {
         return util.NullString, err
     }
@@ -299,7 +289,7 @@ func parseDomainId(response *http.Response) (string, error) {
 }
 
 func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
-    dataMap, err := parseResponseToMap(response)
+    dataMap, err := getResponseBodyMap(response)
     if err != nil {
         return nil, err
     }
@@ -357,7 +347,7 @@ func parseParentProjectId(response *http.Response) (string, bool, error) {
 }
 
 func parseNewProjectId(response *http.Response) (string, error) {
-    dataMap, err := parseResponseToMap(response)
+    dataMap, err := getResponseBodyMap(response)
     if err != nil {
         return util.NullString, err
     }
@@ -378,7 +368,7 @@ func parseNewProjectId(response *http.Response) (string, error) {
 }
 
 func parsePublicRegionList(response *http.Response) ([]string, error) {
-    dataMap, err := parseResponseToMap(response)
+    dataMap, err := getResponseBodyMap(response)
     if err != nil {
         return nil, err
     }

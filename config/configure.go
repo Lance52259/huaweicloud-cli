@@ -302,17 +302,16 @@ func InteractiveInitConfig(params meta.UserParams) {
         util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
         return
     }
-    if IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath) {
-        if !IsMutual {
+    if util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath) {
+        if !util.IsMutual {
             if !isNeedInit() {
                 return
             }
         } else {
             util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-            IsMutual = false
+            util.IsMutual = false
         }
     }
-
     util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
     util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
     key := configureInitParams
@@ -346,7 +345,7 @@ func isNeedInit() bool {
     } else {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
     }
-    flag, err := ReadUserConfirm()
+    flag, err := util.ReadUserConfirm()
     if err != nil {
         util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return false
@@ -574,9 +573,9 @@ func Delete(paramMap meta.UserParams) {
         return
     }
     // cloushell场景下删除'default'配置项时进行确认
-    if !IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
+    if !util.IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
-        flag, err := ReadUserConfirm()
+        flag, err := util.ReadUserConfirm()
         if err != nil {
             util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
             return
@@ -587,7 +586,7 @@ func Delete(paramMap meta.UserParams) {
             return
         }
     }
-    IsMutual = false
+    util.IsMutual = false
     deleteProfile(configuration, profileName.Value)
 }
 
@@ -629,7 +628,7 @@ func clearAllConfigure(paramMap meta.UserParams) {
         return
     }
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
-    deleteAll, err := ReadUserConfirm()
+    deleteAll, err := util.ReadUserConfirm()
     if err != nil {
         util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
         return
@@ -699,7 +698,7 @@ func AskSkipSecureVerify(isConfig bool) (bool, error) {
         // 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
         util.Warn.Print(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
     }
-    skipValue, err := ReadUserConfirm()
+    skipValue, err := util.ReadUserConfirm()
     if err != nil {
         return skipValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }

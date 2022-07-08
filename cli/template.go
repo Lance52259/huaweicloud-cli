@@ -92,11 +92,11 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     if err != nil {
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    response, err := sendTemplateReqAndCheckResp(request)
+    response, err := sendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout], true)
     if err != nil {
         return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    responseBody, err := ResponseBodyToMap(response)
+    responseBody, err := getResponseBodyMap(response)
     if err != nil {
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
@@ -178,23 +178,21 @@ func templatesTableOutput(paramMap meta.UserParams, result string) {
     config.OutputInFormat(outputValues, []byte(result), outputInfo, nil)
 }
 
-func sendTemplateReqAndCheckResp(request *http.Request) (*http.Response, error) {
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
     response, err := sendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout], true)
     if err != nil {
         return nil, err
     }
-    return response, util.CheckResponseBody(response)
-}
-
-func ResponseBodyToMap(response *http.Response) (map[string]interface{}, error) {
-    bodyByte, err := ioutil.ReadAll(response.Body)
+    result, err := util.GetResponseBody(response, true)
     if err != nil {
         return nil, err
     }
-    defer response.Body.Close()
+    return result, nil
+}
+
+func ResponseBodyToMap(bodyByte []byte) (map[string]interface{}, error) {
     var sample map[string]interface{}
-    if err = util.ConvertStrToMap(string(bodyByte), &sample); err != nil {
+    if err := util.ConvertStrToMap(string(bodyByte), &sample); err != nil {
         return nil, err
     }
     return sample, nil
@@ -279,7 +277,7 @@ func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, e
     dirPath = joinDirAndFileName(dirPath, templateName)
     if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
-        inputStr, err := config.ReadUserConfirm()
+        inputStr, err := util.ReadUserConfirm()
         if err != nil {
             return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
@@ -333,19 +331,14 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     if err != nil {
         return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    response, err := sendTemplateReqAndCheckResp(request)
+    fileByte, err := sendTemplateReqAndCheckResp(request)
     if err != nil {
         return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    defer response.Body.Close()
-    fileByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
-    }
-    return handleIoUtilWriteFile(ioutil.WriteFile(dirPath, fileByte, 0644), dirPath)
+    return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0644), dirPath)
 }
 
-func handleIoUtilWriteFile(err error, dirPath string) error {
+func handleWriteTemplateFile(err error, dirPath string) error {
     if err == nil {
         return nil
     }
