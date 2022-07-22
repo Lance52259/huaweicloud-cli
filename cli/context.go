@@ -389,6 +389,13 @@ func (ctx *Context) getAuthMode() meta.AuthMode {
     if strings.EqualFold(obsServer, ctx.command.service) {
         return meta.ObsAkSk
     }
+    // iotda服务用户指定endpoint时需要使用衍生AKSK认证方式
+    if strings.EqualFold("iotda", ctx.command.service) {
+        endpointKey, _ := config.GetReservedParamValue(ctx.options, "cli-endpoint")
+        if len(endpointKey) > 0 {
+            return meta.DerivedAkSk
+        }
+    }
     return ctx.profile.AuthMode
 }
 
@@ -399,6 +406,7 @@ func (ctx *Context) haveParsedJsonInput() bool {
 
 func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) (err error) {
     // Host,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
+    ctx.buildEndpoint(cliRequest)
     ctx.buildHost(cliRequest)
 
     err = ctx.buildPath(cliRequest, regionValue)

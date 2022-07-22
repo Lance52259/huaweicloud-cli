@@ -580,8 +580,16 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
-    url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
-    debugUrl := constructUrl(preRequest.Scheme, debugPreRequest.Host, debugPreRequest.Path, debugPreRequest.Query)
+    host := preRequest.Endpoint
+    debugHost := debugPreRequest.Endpoint
+    if host == util.NullString {
+        host = preRequest.Host
+    }
+    if debugHost == util.NullString {
+        debugHost = debugPreRequest.Host
+    }
+    url := constructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
+    debugUrl := constructUrl(preRequest.Scheme, debugHost, debugPreRequest.Path, debugPreRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))

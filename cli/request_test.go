@@ -140,6 +140,22 @@ func queryParamsInJsonInput(ctx *Context, t *testing.T) error {
     return nil
 }
 
+func TestBuildEndpoint(t *testing.T) {
+    ctx := &Context{command: &Command{service: "HWCloudCliTest"}, debugRequest: meta.CLIRequest{}}
+    ctx.options = meta.UserParams{
+        "cli-endpoint": &meta.UserParamValue{Value: "test1", HasParsed: true, IsEncrypt: true},
+    }
+    cliRequest := &meta.CLIRequest{Endpoint: "test"}
+    ctx.buildEndpoint(cliRequest)
+    assert.Equal(t, "test1", cliRequest.Endpoint)
+    assert.Equal(t, util.AnonymousString, ctx.debugRequest.Endpoint)
+    ctx.options["cli-endpoint"].IsEncrypt = false
+    ctx.options["cli-endpoint"].Value = "test2"
+    ctx.buildEndpoint(cliRequest)
+    assert.Equal(t, "test2", cliRequest.Endpoint)
+    assert.Equal(t, "test2", ctx.debugRequest.Endpoint)
+}
+
 func TestBuildHost(t *testing.T) {
     ctx := &Context{command: &Command{service: "HWCloudCliTest"}, debugRequest: meta.CLIRequest{Host: "cloud"}}
     ctx.headerParams = meta.UserParams{
