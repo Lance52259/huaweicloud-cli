@@ -157,7 +157,7 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     for index := 0; index < len(paramsLib); index++ {
         param = paramsLib[index]
         // 若为不需要用户输入的参数，则help命令不显示该参数
-        if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) {
+        if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(header) {
             continue
         }
         if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {

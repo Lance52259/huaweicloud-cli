@@ -603,12 +603,12 @@ func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, 
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    if command != nil && command.customProfile != nil {
+    if command != nil && command.customProfile != nil && !config.IsInternational() {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
     bodyByte, err := sendRequestAndParseForMetaData(request, meta.OperationCacheType)
     if err != nil {
-        if command != nil && command.customProfile != nil {
+        if command != nil && command.customProfile != nil && !config.IsInternational() {
             command.customProfile = nil
             return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
         }
@@ -656,12 +656,12 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    if command != nil && command.customProfile != nil {
+    if command != nil && command.customProfile != nil && !config.IsInternational() {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
     bodyByte, err := sendRequestAndParseForMetaData(request, meta.EndpointCacheType)
     if err != nil {
-        if command != nil && command.customProfile != nil {
+        if command != nil && command.customProfile != nil && !config.IsInternational() {
             command.customProfile = nil
             return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
         }
@@ -696,12 +696,12 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    if command != nil && command.customProfile != nil {
+    if command != nil && command.customProfile != nil && !config.IsInternational() {
         _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
     }
     responseBodyBytes, err := sendRequestAndParseForMetaData(request, meta.ParamCacheType)
     if err != nil {
-        if command != nil && command.customProfile != nil {
+        if command != nil && command.customProfile != nil && !config.IsInternational() {
             command.customProfile = nil
             return getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
         }
