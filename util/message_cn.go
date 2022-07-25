@@ -229,6 +229,7 @@ func usageDictCN() {
     dictCN[MSG_DEBUG_USAGE_TIP] = "打印调试信息"
     dictCN[MSG_INTERACTIVE_USAGE_TIP] = "进入交互式模式"
     dictCN[MSG_REGION_USAGE_TIP] = "区域"
+    dictCN[MSG_ENDPOINT_USAGE_TIP] = "自定义请求域名"
     dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIP] = "非"
     dictCN[MSG_PROJECTID_USAGE_TIP] = "项目ID"
     dictCN[MSG_JSONINPUT_USAGE_TIP] = "通过JSON文件方式传入参数"

@@ -19,6 +19,7 @@ func GetSysParamDescTip() map[string]string {
         Debug:                  util.GetMessage(util.MSG_DEBUG_USAGE_TIP),
         Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP),
         RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIP),
+        EndpointWithCli:        util.GetMessage(util.MSG_ENDPOINT_USAGE_TIP),
         SystemProjectIdWithCli: util.GetMessage(util.MSG_PROJECTID_USAGE_TIP),
         Help:                   util.GetMessage(util.MSG_HELP_USAGE_TIP),
         JsonInputWithCli:       util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP),

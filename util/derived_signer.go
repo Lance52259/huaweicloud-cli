@@ -17,7 +17,15 @@ import (
 )
 
 // 衍生AKSK认证方式生成认证信息
-func SignDerivedAKSK(request *http.Request, ak string, sk string, derivedAuthServiceName string, regionId string) error {
+func SignDerivedAKSK(request *http.Request, accessKey []byte, secretKey []byte, securityToken []byte, derivedAuthServiceName string, regionId string) error {
+    if len(accessKey) == 0 || len(secretKey) == 0 {
+        return UseTagError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
+    }
+    if len(securityToken) > 0 {
+        // 添加临时token：临时token必须和临时AKSK同时使用
+        request.Header.Add(SecurityTokenHeader, string(securityToken))
+    }
+
     // step1: 获取基准时间并添加header
     t := setBasicDateForHeader(request)
 
@@ -34,7 +42,7 @@ func SignDerivedAKSK(request *http.Request, ak string, sk string, derivedAuthSer
         return err
     }
 
-    derivedSk, err := GetDerivationKey(ak, sk, info)
+    derivedSk, err := GetDerivationKey(accessKey, secretKey, info)
     if err != nil {
         return err
     }
@@ -43,7 +51,7 @@ func SignDerivedAKSK(request *http.Request, ak string, sk string, derivedAuthSer
         return err
     }
 
-    request.Header[HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", DerivationAlgorithm, ak, info, SignedHeaderStr(signedHeaderKeys), signature)}
+    request.Header[HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", DerivationAlgorithm, accessKey, info, SignedHeaderStr(signedHeaderKeys), signature)}
     return nil
 }
 
@@ -75,12 +83,12 @@ func SignedHeaderStr(signedHeaders []string) string {
 
 // 获取request method/url/query/header/body的规范化信息
 func CanonicalRequest(r *http.Request, signedHeaders []string) (string, error) {
-    var hexEncode string
+    var canonicalBodyStr string
     var err error
     if hex, ok := r.Header[HeaderContentSha256]; ok && len(hex) > 0 {
-        hexEncode = hex[0]
+        canonicalBodyStr = hex[0]
     } else {
-        hexEncode, err = CanonicalBody(r)
+        canonicalBodyStr, err = CanonicalBody(r)
         if err != nil {
             return "", err
         }
@@ -91,7 +99,7 @@ func CanonicalRequest(r *http.Request, signedHeaders []string) (string, error) {
         CanonicalURL(r.URL.Path),
         r.URL.RawQuery,
         CanonicalHeaders(r, signedHeaders),
-        SignedHeaderStr(signedHeaders), hexEncode), nil
+        SignedHeaderStr(signedHeaders), canonicalBodyStr), nil
 }
 
 // 获取规范化request header字符串信息
@@ -214,8 +222,8 @@ func hmacsha256(key []byte, data string) ([]byte, error) {
 }
 
 // Get the derivation key for derived credential.
-func GetDerivationKey(accessKey string, secretKey string, info string) (string, error) {
-    derivationKeyReader := hkdf.New(sha256.New, []byte(secretKey), []byte(accessKey), []byte(info))
+func GetDerivationKey(accessKey []byte, secretKey []byte, info string) (string, error) {
+    derivationKeyReader := hkdf.New(sha256.New, secretKey, accessKey, []byte(info))
     derivationKey := make([]byte, 32)
     _, err := io.ReadFull(derivationKeyReader, derivationKey)
     return hex.EncodeToString(derivationKey), err

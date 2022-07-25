@@ -335,13 +335,12 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
         util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.DerivedAkSk:
-        accessKeyId, secretAccessKey, _, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
+        accessKeyId, secretAccessKey, securityToken, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if akSkErr != nil {
             return util.UseTagError(akSkErr)
         }
-        request.Header.Add(util.HeaderHost, "test")
-        err = util.SignDerivedAKSK(request, string(accessKeyId), string(secretAccessKey), "iotdm", currentProfile.Region)
-        util.ClearByteMemory(accessKeyId, secretAccessKey)
+        err = util.SignDerivedAKSK(request, accessKeyId, secretAccessKey, securityToken, "iotdm", currentProfile.Region)
+        util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:

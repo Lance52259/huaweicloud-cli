@@ -52,6 +52,7 @@ const (
     SecretKeyWithCli           = "cli-secret-key"
     DomainIdWithCli            = "cli-domain-id"
     RegionWithCli              = "cli-region"
+    EndpointWithCli            = "cli-endpoint"
     OutputRowsWithCli          = "cli-output-rows"
     OutputColsWithCli          = "cli-output-cols"
     OutputNumWithCli           = "cli-output-num"
