@@ -229,15 +229,6 @@ func TestGetRequired(t *testing.T) {
     assert.Equal(t, "required", result)
 }
 
-func TestIsHiddenParam(t *testing.T) {
-    result := isHiddenParam("test")
-    assert.False(t, result)
-    result = isHiddenParam("X-Auth-Token")
-    assert.True(t, result)
-    result = isHiddenParam("authorization")
-    assert.True(t, result)
-}
-
 func TestAssociationService(t *testing.T) {
     write.Reset()
     operationList := &meta.OperationList{

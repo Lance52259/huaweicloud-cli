@@ -48,6 +48,9 @@ func getResponseFileName(header http.Header) string {
 
 // 对要下载的文件的名称格式化处理
 func standardDownloadFileName(fileName string) string {
+    if strings.HasPrefix(fileName, ParamOnePrefix) {
+        strings.Replace(fileName, ParamOnePrefix, "_", 1)
+    }
     for _, char := range []string{"\\", "/", "<", ":", "*", "?", ">", "|"} {
         fileName = strings.ReplaceAll(fileName, char, "_")
     }

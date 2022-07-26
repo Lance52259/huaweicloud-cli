@@ -224,10 +224,6 @@ func getRegionOrProjectUsage(name string) string {
     return util.GetMessage(util.MSG_REGION_ID_TIP)
 }
 
-func isHiddenParam(name string) bool {
-    return util.IsElemInSliceIgnoreCase(name, hiddenParams)
-}
-
 // 当operation无效时给出关联性的提示
 func AssociationService(write io.Writer, command *Command, operations *meta.OperationList) {
     if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {

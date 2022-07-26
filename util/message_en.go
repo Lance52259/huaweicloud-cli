@@ -36,7 +36,6 @@ func paramDictEN() {
     dictEN[MSG_PARAM_INVALID_POSITION_ERROR] = "%s is in an incorrect position: %s"
     dictEN[MSG_PARAM_NO_ERROR] = "No parameters are specified."
     dictEN[MSG_PARAM_INVALID_ERROR] = "Invalid parameter: %s"
-    dictEN[MSG_PARAM_INVALID_THIS_VERSION_ERROR] = "Current version of %s does not support the parameter: %s."
     dictEN[MSG_PARAMETER_CONVERSION_ERROR] = "Failed to convert the %s parameter."
     dictEN[MSG_OPERATION_INVALID_ERROR] = "Unsupported operation: %s. See the 'Available Operations' listed below."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "Unsupported operation: %s"
