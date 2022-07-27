@@ -308,11 +308,17 @@ func TestGetAuthMode(t *testing.T) {
     ctx := &Context{command: command}
     authMode := ctx.getAuthMode()
     assert.Equal(t, meta.ObsAkSk, authMode)
+
     profile := &config.Profile{AuthMode: meta.AkSk}
     ctx.profile = profile
     ctx.command.service = "iam"
     authMode = ctx.getAuthMode()
     assert.Equal(t, meta.AkSk, authMode)
+
+    ctx.options = meta.UserParams{"cli-endpoint": &meta.UserParamValue{Value: "test1", HasParsed: true}}
+    ctx.command.service = "iotda"
+    authMode = ctx.getAuthMode()
+    assert.Equal(t, meta.DerivedAkSk, authMode)
 }
 
 func TestAddDomainIdHeader(t *testing.T) {

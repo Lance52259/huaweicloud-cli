@@ -535,4 +535,7 @@ func TestGetCredential(t *testing.T) {
 
     err = getCredential(request, &profile, util.NullString, "debugRequestHost")
     assert.Nil(t, err)
+
+    err = getCredential(request, &profile, meta.DerivedAkSk, "debugRequestHost")
+    assert.Nil(t, err)
 }

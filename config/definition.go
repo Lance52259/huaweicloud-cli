@@ -52,6 +52,7 @@ const (
     SecretKeyWithCli           = "cli-secret-key"
     DomainIdWithCli            = "cli-domain-id"
     RegionWithCli              = "cli-region"
+    EndpointWithCli            = "cli-endpoint"
     OutputRowsWithCli          = "cli-output-rows"
     OutputColsWithCli          = "cli-output-cols"
     OutputNumWithCli           = "cli-output-num"
@@ -178,7 +179,7 @@ var (
     TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
     UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
     MetaDownloadParams       = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}
+    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile, "cli-endpoint"}
     OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
     DelegatingAuthentication = []string{AgencyDomainId, AgencyDomainName, AgencyName}
     AgencyAuthentication     = []string{AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}
