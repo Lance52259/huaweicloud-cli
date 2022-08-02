@@ -194,6 +194,11 @@ func downloadApp(jobId string) bool {
         return false
     }
     defer dstFile.Close()
+    err = dstFile.Chmod(0644)
+    if err != nil {
+        util.Errorln(err)
+        return false
+    }
     util.Infoln(success)
     util.Infoln("File has been downloaded to: " + dir + appzip)
     written, err := io.Copy(dstFile, bytes.NewReader(code))

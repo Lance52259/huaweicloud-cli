@@ -29,7 +29,6 @@ const (
     tagHttps              = "https"
     typeStr               = "type"
     inStr                 = "in"
-    defaultRegionValue    = "cn-north-7"
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
     floatCount            = 64
     addSign               = "&"

@@ -18,7 +18,7 @@ import (
 )
 
 func (ctx *Context) buildEndpoint(cliRequest *meta.CLIRequest) {
-    endpointKey, endpointValue := config.GetReservedParamValue(ctx.options, "cli-endpoint")
+    endpointKey, endpointValue := config.GetReservedParamValue(ctx.options, config.EndpointWithCli)
     if len(endpointKey) > 0 {
         cliRequest.Endpoint = endpointValue.Value
         if endpointValue.IsEncrypt {

@@ -861,13 +861,23 @@ func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
     context.command.customProfile = tempContext.profile
 }
 
+func interactiveCommand(write io.Writer) {
+    if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+        util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
+        if err := doDownload(); err != nil {
+            util.Warnln(err)
+        }
+    }
+    util.InteractiveMode = true
+    execPrompt(write)
+}
+
 func ProcessCommand(inputCmd []string) {
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
 
     // 校验参数是否重复
-    err := hasDuplicateParam(inputCmd)
-    if err != nil {
+    if err := hasDuplicateParam(inputCmd); err != nil {
         util.Errorln(err)
         return
     }
@@ -875,14 +885,7 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
-        if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-            util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
-            if err = doDownload(); err != nil {
-                util.Warnln(err)
-            }
-        }
-        util.InteractiveMode = true
-        execPrompt(write)
+        interactiveCommand(write)
         return
     }
 

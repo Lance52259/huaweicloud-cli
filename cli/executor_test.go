@@ -26,17 +26,11 @@ func TestMain(m *testing.M) {
     defaultIamHost = os.Getenv("defaultIamHost")
     config.DepositoryUrl = os.Getenv("Depository")
     config.ApiExplorerDomain = os.Getenv("Api_Url")
-    config.ApiExplorerBackup = os.Getenv("Api_Url_BackUp")
     config.ServicesUrl = config.ApiExplorerDomain + "/v4/products?online_cli=true"
-    config.ServicesUrlBackup = config.ApiExplorerBackup + "/v4/products?online_cli=true"
     config.ApiListUrl = config.ApiExplorerDomain + "/v3/apis"
-    config.ApiListUrlBackup = config.ApiExplorerBackup + "/v3/apis"
     config.ApiUrl = config.ApiExplorerDomain + "/v4/apis/detail"
-    config.ApiUrlBackup = config.ApiExplorerBackup + "/v4/apis/detail"
     config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
-    config.EndPointsUrlBackup = config.ApiExplorerBackup + "/v1/groups"
     config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
-    config.VersionListUrlBackup = config.ApiExplorerBackup + "/v2/versions"
     _ = config.SetDefaultPathLanguageMataMode()
     saveTimeRecord(networkPromptType)
     exitCode := m.Run()
@@ -272,14 +266,8 @@ func TestDoConfigureCmd(t *testing.T) {
         return
     }
 
-    expectProfile := config.Profile{
-        ProfileName:      "test",
-        AuthMode:         "AKSK",
-        AccessKeyId:      "testAK",
-        SecretAccessKey:  "testSK",
-        SkipSecureVerify: util.TrueStr,
-        ConnectTimeout:   5,
-        ReadTimeout:      10}
+    expectProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "testAK", SecretAccessKey: "testSK",
+        SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
     assert.Nil(t, err)
@@ -481,13 +469,13 @@ func TestGetRegionForYaml(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
     assert.Equal(t, config.Region, currentRegionKey)
 
-    userParams[config.RegionWithCli] = &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    userParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     currentRegionValue, currentRegionKey, err = getRegionForYaml(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Equal(t, defaultRegionValue, currentRegionValue.Value)
+    assert.Equal(t, "cn-north-7", currentRegionValue.Value)
     assert.Equal(t, config.RegionWithCli, currentRegionKey)
 
     delete(userParams, config.RegionWithCli)
@@ -503,11 +491,8 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     context := &Context{Write: write}
     doAutoCompleteCmd(context)
-    paramMap := map[string][]string{
-        "meta": {util.CliShortName, autoCompleteOperate},
-        "help": {util.CliShortName, autoCompleteOperate, paramHelp},
-        "a":    {util.CliShortName, autoCompleteOperate, clear},
-    }
+    paramMap := map[string][]string{"meta": {util.CliShortName, autoCompleteOperate}, "help": {util.CliShortName, autoCompleteOperate, paramHelp},
+        "a": {util.CliShortName, autoCompleteOperate, clear}}
     for _, value := range paramMap {
         command, userParams, err := buildInputParamMapAndCommand(value)
         assert.Nil(t, err)
@@ -766,8 +751,8 @@ func TestSetProfileFromConfig(t *testing.T) {
     prepareAkSkProfileForTest()
     context := initializeNewCLIContext()
     context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}
-    tempProfile := &config.Profile{Region: defaultRegionValue, ProjectId: "xxx"}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    tempProfile := &config.Profile{Region: "cn-north-7", ProjectId: "xxx"}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := setProfileFromConfig(context, tempProfile, regionValue)
     assert.Nil(t, err)
     if err != nil {

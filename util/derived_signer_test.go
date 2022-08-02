@@ -19,7 +19,7 @@ func TestSignDerivedAKSK(t *testing.T) {
         Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test"))),
     }
     request.Header.Add(HeaderContentSha256, "test")
-    err := SignDerivedAKSK(request, "testAK", "testSK", "iotda", "test")
+    err := SignDerivedAKSK(request, []byte("testAK"), []byte("testSK"), []byte(NullString), "iotda", "test")
     assert.Nil(t, err)
     assert.Contains(t, request.Header.Get(HeaderAuth), "V11-HMAC-SHA256 Credential=testAK/")
     assert.Contains(t, request.Header.Get(HeaderAuth), "/test/iotda, SignedHeaders=x-sdk-content-sha256;x-sdk-date,")
@@ -45,8 +45,7 @@ func TestCanonicalRequest(t *testing.T) {
     request := &http.Request{
         Header: make(http.Header),
         URL:    &url.URL{Path: "/"},
-        Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test"))),
-    }
+        Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test")))}
     signerHeaders := []string{}
     canonicalRequest, err := CanonicalRequest(request, signerHeaders)
     assert.Nil(t, err)
@@ -68,13 +67,10 @@ func TestCanonicalHeaders(t *testing.T) {
     assert.Equal(t, "\n", headerStr)
 
     signerHeaders = append(signerHeaders, HeaderHost)
-    //headerStr = CanonicalHeaders(request, signerHeaders)
-    //assert.Equal(t, "testHost\n", headerStr)
-
     request.Header.Add(HeaderHost, "test")
     request.Header.Add("Test01", "test02")
     headerStr = CanonicalHeaders(request, signerHeaders)
-    assert.Equal(t, "host:test\n", headerStr)
+    assert.Equal(t, "host:testHost\n", headerStr)
 
     signerHeaders = append(signerHeaders, "Test01")
     headerStr = CanonicalHeaders(request, signerHeaders)
@@ -149,7 +145,7 @@ func TestHmacsha256(t *testing.T) {
 }
 
 func TestGetDerivationKey(t *testing.T) {
-    key, err := GetDerivationKey("testAK", "testSK", "testInfo")
+    key, err := GetDerivationKey([]byte("testAK"), []byte("testSK"), "testInfo")
     assert.Nil(t, err)
     assert.Contains(t, key, "51859e")
 }

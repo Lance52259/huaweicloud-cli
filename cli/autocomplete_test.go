@@ -429,6 +429,10 @@ func createFile(name string, content string) error {
         return err
     }
     defer f.Close()
+    err = f.Chmod(0644)
+    if err != nil {
+        return err
+    }
     _, err = f.WriteString(fmt.Sprintf("%s\n", content))
     return err
 }
@@ -440,31 +444,38 @@ func TestCombApiAndVersion(t *testing.T) {
     assert.Equal(t, "aa/", version)
 }
 
-func TestCompleteParamValues(t *testing.T) {
-    complete := Complete{}
+func buildContextForCompleteParamValuesTest() *Context {
     context := initializeNewCLIContext()
-    paramValues := complete.completeParamValues(context, &meta.UserParamValue{})
-    assert.Empty(t, paramValues)
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
     endpoints, err := getServiceEndpoints(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+    if err != nil || len(endpoints.GroupList) == 0 {
+        return nil
     }
-    assert.Len(t, endpoints.GroupList, 1)
-    assert.Equal(t, tmpRegion.Value, endpoints.GroupList[0].Region)
-    command.host = getHostByRegion(tmpRegion.Value, endpoints)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+    command.host = getIamHostByRegion(tmpRegion.Value, endpoints)
+    if command.host == util.NullString {
+        return nil
     }
     command.definition, err = getApiDetails(command)
-    assert.Nil(t, err)
+    if err != nil {
+        return nil
+    }
     command.definition.Request.Host = command.host
     context.command = command
-    complete.CurrentArgs = "--="
-    paramValues = complete.completeParamValues(context, &meta.UserParamValue{})
+    return context
+}
+
+func TestCompleteParamValues_empty(t *testing.T) {
+    complete := Complete{}
+    paramValues := complete.completeParamValues(initializeNewCLIContext(), &meta.UserParamValue{})
+    assert.Empty(t, paramValues)
+}
+
+func TestCompleteParamValues(t *testing.T) {
+    context := buildContextForCompleteParamValuesTest()
+    tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
+    complete := Complete{CurrentArgs: "--="}
+    paramValues := complete.completeParamValues(context, &meta.UserParamValue{})
     assert.Empty(t, paramValues)
     complete.CurrentArgs = "--flavor_id="
     paramValues = complete.completeParamValues(context, tmpRegion)
@@ -476,6 +487,7 @@ func TestCompleteParamValues(t *testing.T) {
 
     complete.CurrentArgs = "--region="
     context.command = &Command{service: "vpc", operation: "NeutronCreateSubnet/v2", isMultiple: false}
+    var err error
     context.command.definition, err = getApiDetails(context.command)
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(context, tmpRegion)
@@ -783,7 +795,7 @@ func TestCompleteProjectIDValue(t *testing.T) {
 }
 
 func TestBuildPromptProjectIdProfile(t *testing.T) {
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     context := initializeNewCLIContext()
     context.inputParams = meta.UserParams{
         config.SecretKeyWithCli: &meta.UserParamValue{Value: "sss", HasParsed: true},
@@ -809,7 +821,6 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
 }
-
 
 func TestBuildCtxParam(t *testing.T) {
     getProjectIdCtx := initializeNewCLIContext()

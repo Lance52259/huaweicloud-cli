@@ -120,16 +120,11 @@ func buildIAMCommand(apiName string, iamContext *Context, regionValue *meta.User
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{
             Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
-    region := regionValue
-    if meta.IsBetaEnv() {
-        region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-    }
     if iamApiHost == util.NullString {
-        iamApiHost = buildIAMServiceHost(iamCommand, region.Value)
+        iamApiHost = buildIAMServiceHost(iamCommand, regionValue.Value)
     }
     iamCommand.definition.Request.Host = iamApiHost
-    err := buildIAMApiCommand(iamCommand, apiName)
-    if err != nil {
+    if err := buildIAMApiCommand(iamCommand, apiName); err != nil {
         return err
     }
     if len(iamContext.bodyParams) > 0 {
@@ -339,7 +334,8 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if akSkErr != nil {
             return util.UseTagError(akSkErr)
         }
-        err = util.SignDerivedAKSK(request, accessKeyId, secretAccessKey, securityToken, "iotdm", currentProfile.Region)
+        // 目前仅iotda服务使用此种认证模式
+        err = util.SignDerivedAKSK(request, util.DerivedAKSKAuth{AccessKey: accessKeyId, SecretKey: secretAccessKey, SecurityToken: securityToken, DerivedAuthServiceName: "iotdm", RegionId: currentProfile.Region})
         util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough

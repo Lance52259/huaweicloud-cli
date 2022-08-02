@@ -11,7 +11,6 @@ import (
     "io/ioutil"
     "net/http"
     "strconv"
-    "strings"
     "testing"
 )
 
@@ -173,7 +172,7 @@ func TestGetAccountAuthParam(t *testing.T) {
     context := initializeNewCLIContext()
     context.profile = &config.Profile{}
     authParams := parseInputUserParamToMap(input)
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := getAccountAuthParam(authParams, true, context, regionValue)
     assert.NotNil(t, err)
     context.profile.ProjectId = "xxx"
@@ -208,7 +207,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
         return
     }
     config.IsGlobalService = false
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     ctx := initializeNewCLIContext()
     ctx.profile = &anonymousProfile
     err = buildExchangeTokenCtx(true, false, ctx, regionValue)
@@ -242,7 +241,7 @@ func TestGetToken(t *testing.T) {
 }
 
 func TestProcessAccountAuth(t *testing.T) {
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     inputCmd := []string{util.CliShortName, "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
     assert.Nil(t, err)
@@ -263,7 +262,7 @@ func TestProcessAccountAuth(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
     err := prepareTokenProfileForTest(&anonymousProfile)
@@ -315,7 +314,7 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
     }
     cliContext.inputParams = userParams
     cliContext.command = command
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     profile := &config.Profile{Region: "x", ProjectId: "xxx"}
     err = createAndSetProfileByAccount(cliContext, profile, regionValue)
     assert.NotNil(t, err)
@@ -325,7 +324,7 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
     ctx := initializeNewCLIContext()
     ctx.command.hasProjectIdParam = true
     profile := &config.Profile{Region: "cn-north-7", ProjectId: "123456"}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     ctx.options = meta.UserParams{config.Mode: &meta.UserParamValue{Value: AKSKAuthMode, HasParsed: true}}
     err := createAndSetProfileByToken(ctx, profile, regionValue)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
@@ -406,8 +405,8 @@ func TestGetIamToken(t *testing.T) {
         config.Password: &meta.UserParamValue{Value: "yyy", HasParsed: true},
         config.Domain:   &meta.UserParamValue{Value: "zzz", HasParsed: true},
     }
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    profile := &config.Profile{ProfileName: "test", Region: defaultRegionValue, ProjectId: "rrr"}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+    profile := &config.Profile{ProfileName: "test", Region: "cn-north-7", ProjectId: "rrr"}
     err := getIamToken(authParam, true, profile, regionValue)
     assert.NotNil(t, err)
 }
@@ -441,9 +440,9 @@ func TestBuildIAMApiCommand(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "/v3/regions", iamCommand.definition.Request.Path)
     assert.Equal(t, util.GetMethod, iamCommand.definition.Request.Method)
-    iamCommand.operation = defaultRegionValue
-    err = buildIAMApiCommand(iamCommand, defaultRegionValue)
-    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
+    iamCommand.operation = "cn-north-7"
+    err = buildIAMApiCommand(iamCommand, "cn-north-7")
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, "cn-north-7")))
 }
 
 func TestBuildIAMCommand(t *testing.T) {
@@ -452,16 +451,12 @@ func TestBuildIAMCommand(t *testing.T) {
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{
             Scheme: tagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
-    currentRegion := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    currentRegion := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     err := buildIAMCommand(getAccountTokenApi, iamContext, currentRegion)
     assert.Nil(t, err)
     assert.Equal(t, "/v3/auth/tokens", iamContext.command.definition.Request.Path)
     assert.Equal(t, util.PostMethod, iamContext.command.definition.Request.Method)
-    split := strings.Split(iamContext.command.definition.Request.Host, util.Separator)
-    assert.Len(t, split, 4)
-    assert.Equal(t, iamServer, split[0])
-    assert.Equal(t, defaultRegionValue, split[1])
-    assert.Equal(t, "myhuaweicloud", split[2])
+    assert.Equal(t, defaultIamHost, iamContext.command.definition.Request.Host)
     iamContext.command.operation = getDomainIdApi
     err = buildIAMCommand(getDomainIdApi, iamContext, currentRegion)
     assert.Nil(t, err)
@@ -482,9 +477,9 @@ func TestBuildIAMCommand(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "/v3/regions", iamContext.command.definition.Request.Path)
     assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
-    iamContext.command.operation = defaultRegionValue
-    err = buildIAMCommand(defaultRegionValue, iamContext, currentRegion)
-    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
+    iamContext.command.operation = "cn-north-7"
+    err = buildIAMCommand("cn-north-7", iamContext, currentRegion)
+    util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, "cn-north-7")))
 }
 
 func TestGetCredential(t *testing.T) {

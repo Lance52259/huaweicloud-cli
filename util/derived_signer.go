@@ -16,14 +16,22 @@ import (
     "time"
 )
 
+type DerivedAKSKAuth struct {
+    AccessKey              []byte
+    SecretKey              []byte
+    SecurityToken          []byte
+    DerivedAuthServiceName string
+    RegionId               string
+}
+
 // 衍生AKSK认证方式生成认证信息
-func SignDerivedAKSK(request *http.Request, accessKey []byte, secretKey []byte, securityToken []byte, derivedAuthServiceName string, regionId string) error {
-    if len(accessKey) == 0 || len(secretKey) == 0 {
+func SignDerivedAKSK(request *http.Request, derivedAKSKAuth DerivedAKSKAuth) error {
+    if len(derivedAKSKAuth.AccessKey) == 0 || len(derivedAKSKAuth.SecretKey) == 0 {
         return UseTagError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
     }
-    if len(securityToken) > 0 {
+    if len(derivedAKSKAuth.SecurityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
-        request.Header.Add(SecurityTokenHeader, string(securityToken))
+        request.Header.Add(SecurityTokenHeader, string(derivedAKSKAuth.SecurityToken))
     }
 
     // step1: 获取基准时间并添加header
@@ -36,13 +44,13 @@ func SignDerivedAKSK(request *http.Request, accessKey []byte, secretKey []byte, 
         return err
     }
 
-    info := t.UTC().Format(DerivedDateFormat) + "/" + regionId + "/" + derivedAuthServiceName
+    info := t.UTC().Format(DerivedDateFormat) + RefSeparator + derivedAKSKAuth.RegionId + RefSeparator + derivedAKSKAuth.DerivedAuthServiceName
     stringToSign, err := StringToSignDerived(canonicalRequest, info, t)
     if err != nil {
         return err
     }
 
-    derivedSk, err := GetDerivationKey(accessKey, secretKey, info)
+    derivedSk, err := GetDerivationKey(derivedAKSKAuth.AccessKey, derivedAKSKAuth.SecretKey, info)
     if err != nil {
         return err
     }
@@ -51,7 +59,7 @@ func SignDerivedAKSK(request *http.Request, accessKey []byte, secretKey []byte, 
         return err
     }
 
-    request.Header[HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", DerivationAlgorithm, accessKey, info, SignedHeaderStr(signedHeaderKeys), signature)}
+    request.Header[HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", DerivationAlgorithm, derivedAKSKAuth.AccessKey, info, SignedHeaderStr(signedHeaderKeys), signature)}
     return nil
 }
 
@@ -163,13 +171,13 @@ func setBasicDateForHeader(request *http.Request) time.Time {
 // 获取标准化URI信息
 func CanonicalURL(path string) string {
     var uri []string
-    for _, v := range strings.Split(path, "/") {
+    for _, v := range strings.Split(path, RefSeparator) {
         uri = append(uri, escape(v))
     }
 
-    urlPath := strings.Join(uri, "/")
+    urlPath := strings.Join(uri, RefSeparator)
     if len(urlPath) == 0 || urlPath[len(urlPath)-1] != '/' {
-        urlPath = urlPath + "/"
+        urlPath = urlPath + RefSeparator
     }
     return urlPath
 }

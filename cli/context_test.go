@@ -315,7 +315,7 @@ func TestGetAuthMode(t *testing.T) {
     authMode = ctx.getAuthMode()
     assert.Equal(t, meta.AkSk, authMode)
 
-    ctx.options = meta.UserParams{"cli-endpoint": &meta.UserParamValue{Value: "test1", HasParsed: true}}
+    ctx.options = meta.UserParams{config.EndpointWithCli: &meta.UserParamValue{Value: "test1", HasParsed: true}}
     ctx.command.service = "iotda"
     authMode = ctx.getAuthMode()
     assert.Equal(t, meta.DerivedAkSk, authMode)
@@ -326,7 +326,7 @@ func TestAddDomainIdHeader(t *testing.T) {
     contextTemp.profile = &config.Profile{DomainId: util.NullString}
     contextTemp.domainIdParam = &meta.UserParamValue{Value: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID", HasParsed: true}
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := contextTemp.addDomainIdHeader(cliRequest, regionValue)
     assert.Nil(t, err)
     if err != nil {
@@ -364,7 +364,7 @@ func TestAddProjectIdHeader(t *testing.T) {
         return
     }
     config.IsGlobalService = true
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     cliRequest, _ := ctx.constructCLIRequest(regionValue)
     config.IsGlobalService = false
     ctx.command.hasProjectIdParam = true
@@ -605,7 +605,7 @@ func TestSetProfile(t *testing.T) {
         authParams: meta.UserParams{
             config.AccessKey: &meta.UserParamValue{Value: "test", HasParsed: true},
         }}
-    region := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    region := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := context.setProfile(region)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
 

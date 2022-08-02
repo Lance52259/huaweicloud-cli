@@ -208,34 +208,13 @@ func checkRegionAndAssignHost(command *Command, endpoints *meta.EndpointList, cu
     if endpoints == nil || len(endpoints.GroupList) == 0 {
         return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
-    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host;若非此情况,可正常校验并赋值
-    if !meta.IsBetaEnv() || !strings.EqualFold(command.service, iamServer) {
-        for _, definition := range endpoints.GroupList {
-            if definition.Region == currentRegionValue {
-                command.host = definition.Endpoint
-                return nil
-            }
-        }
-        return regionErrorMessage(endpoints, currentRegionKey)
-    }
-    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host
-    var regionValid bool
     for _, definition := range endpoints.GroupList {
         if definition.Region == currentRegionValue {
-            regionValid = true
-        }
-        if definition.Region == defaultRegionValue {
             command.host = definition.Endpoint
-            if regionValid {
-                return nil
-            }
+            return nil
         }
     }
-    if regionValid {
-        return nil
-    } else {
-        return regionErrorMessage(endpoints, currentRegionKey)
-    }
+    return regionErrorMessage(endpoints, currentRegionKey)
 }
 
 // 获取region报错信息
@@ -251,7 +230,7 @@ func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) e
 }
 
 // 根据region从endpoint列表中匹配获取服务的host
-func getHostByRegion(region string, endpointList *meta.EndpointList) string {
+func getIamHostByRegion(region string, endpointList *meta.EndpointList) string {
     if endpointList == nil || len(endpointList.GroupList) == 0 {
         util.DebugAndLog("No endpoints available for IAM service, the default endpoint will be used.")
         return defaultIamHost
@@ -267,7 +246,7 @@ func getHostByRegion(region string, endpointList *meta.EndpointList) string {
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
 func buildIAMServiceHost(command *Command, regionValue string) string {
-    if config.IsG42Environment() {
+    if config.IsG42Environment() || meta.Environment == meta.BetaEnvironment {
         return defaultIamHost
     }
     endpointList, err := getServiceEndpoints(command)
@@ -276,5 +255,5 @@ func buildIAMServiceHost(command *Command, regionValue string) string {
         util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
         return defaultIamHost
     }
-    return getHostByRegion(regionValue, endpointList)
+    return getIamHostByRegion(regionValue, endpointList)
 }

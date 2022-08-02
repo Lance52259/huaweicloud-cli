@@ -268,6 +268,10 @@ func createFile(path, documentContent string) error {
         return err
     }
     defer f.Close()
+    err = f.Chmod(0644)
+    if err != nil {
+        return err
+    }
     _, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
     return err
 }

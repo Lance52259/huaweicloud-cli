@@ -467,10 +467,6 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     bodyByte, err := sendRequestAndParseForMetaData(request, meta.ServiceCacheType)
     if err != nil {
-        if requestUrl == config.ServicesUrl && config.ServicesUrl != config.ServicesUrlBackup {
-            util.DebugAndLog(err.Error())
-            return getServicesFromAPIERemote(config.ServicesUrlBackup)
-        }
         return nil, util.OpenApiTagError(err)
     }
     return parseServicesDate(bodyByte)
@@ -509,10 +505,6 @@ func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     responseBodyBytes, err := sendRequestAndParseForMetaData(request, meta.VersionCacheType)
     if err != nil {
-        if requestUrl == config.VersionListUrl && config.VersionListUrl != config.VersionListUrlBackup {
-            util.DebugAndLog(err.Error())
-            return getVersionsFromAPIE(config.VersionListUrlBackup)
-        }
         return nil, util.OpenApiTagError(err)
     }
     return responseBodyBytes, nil
@@ -612,10 +604,6 @@ func getOperationsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, 
             command.customProfile = nil
             return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
         }
-        if hostUrl == config.ApiListUrl && config.ApiListUrl != config.ApiListUrlBackup {
-            util.DebugAndLog(err.Error())
-            return getOperationsFromAPIE(command, config.ApiListUrlBackup, queryUrl)
-        }
         return nil, util.OpenApiTagError(err)
     }
     return bodyByte, nil
@@ -665,10 +653,6 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
             command.customProfile = nil
             return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
         }
-        if hostUrl == config.EndPointsUrl && config.EndPointsUrl != config.EndPointsUrlBackup {
-            util.DebugAndLog(err.Error())
-            return getEndpointsFromAPIE(command, config.EndPointsUrlBackup, queryUrl)
-        }
         return nil, util.OpenApiTagError(err)
     }
     return bodyByte, nil
@@ -704,10 +688,6 @@ func getApiDetailFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
         if command != nil && command.customProfile != nil && !config.IsInternational() {
             command.customProfile = nil
             return getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
-        }
-        if hostUrl == config.ApiUrl && config.ApiUrl != config.ApiUrlBackup {
-            util.DebugAndLog(err.Error())
-            return getApiDetailFromAPIE(command, config.ApiUrlBackup, queryUrl)
         }
         return nil, util.ApiExplorerTagError(err)
     }

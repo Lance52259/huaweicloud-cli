@@ -124,7 +124,6 @@ const (
 )
 
 var (
-    ApiExplorerBackup     string
     ApiExplorerDomain     string
     DepositoryUrl         string
     DevStarTemplateDomain string
@@ -135,15 +134,10 @@ var (
 
 var (
     ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
-    ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
     VersionListUrl           = ApiExplorerDomain + "/v2/versions"
-    VersionListUrlBackup     = ApiExplorerBackup + "/v2/versions"
     ApiListUrl               = ApiExplorerDomain + "/v3/apis"
-    ApiListUrlBackup         = ApiExplorerBackup + "/v3/apis"
     EndPointsUrl             = ApiExplorerDomain + "/v1/groups"
-    EndPointsUrlBackup       = ApiExplorerBackup + "/v1/groups"
     ApiUrl                   = ApiExplorerDomain + "/v4/apis/detail"
-    ApiUrlBackup             = ApiExplorerBackup + "/v4/apis/detail"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarTemplateDomain + "/template"
     IsGlobalService          = false
@@ -179,7 +173,7 @@ var (
     TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
     UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
     MetaDownloadParams       = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile, "cli-endpoint"}
+    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile, EndpointWithCli}
     OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
     DelegatingAuthentication = []string{AgencyDomainId, AgencyDomainName, AgencyName}
     AgencyAuthentication     = []string{AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}

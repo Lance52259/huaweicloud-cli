@@ -390,8 +390,8 @@ func (ctx *Context) getAuthMode() meta.AuthMode {
         return meta.ObsAkSk
     }
     // iotda服务用户指定endpoint时需要使用衍生AKSK认证方式
-    if strings.EqualFold("iotda", ctx.command.service) {
-        endpointKey, _ := config.GetReservedParamValue(ctx.options, "cli-endpoint")
+    if strings.EqualFold("iotda", ctx.command.service) && ctx.profile.AuthMode == meta.AkSk {
+        endpointKey, _ := config.GetReservedParamValue(ctx.options, config.EndpointWithCli)
         if len(endpointKey) > 0 {
             return meta.DerivedAkSk
         }

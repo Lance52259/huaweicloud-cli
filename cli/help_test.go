@@ -21,6 +21,8 @@ var cliHelp = `参数选项:
     进入交互式模式
   --cli-region
     区域
+  --cli-endpoint
+    自定义请求域名
   --cli-access-key
     AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
   --cli-secret-key
@@ -140,37 +142,20 @@ func TestSystemHelp(t *testing.T) {
 }
 
 func TestGetUsage(t *testing.T) {
-    param := meta.InnerParam{
-        Usage:     "校验query中枚举适配的参数",
-        ParamName: "mountain",
-        ParamType: "string",
-    }
+    param := meta.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
     symbol := "。"
     result := getUsage(&param, "Test", symbol)
     assert.Equal(t, "校验query中枚举适配的参数。", result)
 
-    param = meta.InnerParam{
-        Usage:     "项目ID",
-        ParamName: "project_id",
-        ParamType: "string",
-    }
+    param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
     result = getUsage(&param, "Test", symbol)
     assert.Equal(t, "项目ID。", result)
 
-    param = meta.InnerParam{
-        Usage:     "项目ID",
-        ParamName: "project_id",
-        ParamType: "string",
-        Position:  string(path),
-    }
+    param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string", Position: string(path)}
     result = getUsage(&param, "Test", symbol)
     assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
 
-    param = meta.InnerParam{
-        Usage:     "项目ID",
-        ParamName: "project_id",
-        ParamType: "string",
-    }
+    param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
     result = getUsage(&param, "DevCloud", symbol)
     assert.Equal(t, "项目ID。", result)
 

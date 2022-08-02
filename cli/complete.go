@@ -264,7 +264,10 @@ func removeContentToTempFile(name, content string) (string, error) {
         return util.NullString, err
     }
     defer wf.Close()
-
+    err = wf.Chmod(0644)
+    if err != nil {
+        return util.NullString, err
+    }
     r := bufio.NewReader(rf)
     var prefix []byte
     for {
