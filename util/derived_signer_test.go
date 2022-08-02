@@ -19,7 +19,7 @@ func TestSignDerivedAKSK(t *testing.T) {
         Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test"))),
     }
     request.Header.Add(HeaderContentSha256, "test")
-    err := SignDerivedAKSK(request, []byte("testAK"), []byte("testSK"), []byte(NullString), "iotda", "test")
+    err := SignDerivedAKSK(request, DerivedAKSKAuth{[]byte("testAK"), []byte("testSK"), []byte(NullString), "iotda", "test"})
     assert.Nil(t, err)
     assert.Contains(t, request.Header.Get(HeaderAuth), "V11-HMAC-SHA256 Credential=testAK/")
     assert.Contains(t, request.Header.Get(HeaderAuth), "/test/iotda, SignedHeaders=x-sdk-content-sha256;x-sdk-date,")

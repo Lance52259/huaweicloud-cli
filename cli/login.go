@@ -335,7 +335,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
             return util.UseTagError(akSkErr)
         }
         // 目前仅iotda服务使用此种认证模式
-        err = util.SignDerivedAKSK(request, util.DerivedAKSKAuth{AccessKey: accessKeyId, SecretKey: secretAccessKey, SecurityToken: securityToken, DerivedAuthServiceName: "iotdm", RegionId: currentProfile.Region})
+        err = util.SignDerivedAKSK(request, util.DerivedAKSKAuth{accessKeyId, secretAccessKey, securityToken, "iotdm", currentProfile.Region})
         util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough

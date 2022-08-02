@@ -306,19 +306,27 @@ func TestGetJsonInputProjectId(t *testing.T) {
 func TestGetAuthMode(t *testing.T) {
     command := &Command{service: "obs"}
     ctx := &Context{command: command}
-    authMode := ctx.getAuthMode()
-    assert.Equal(t, meta.ObsAkSk, authMode)
+    cliRequest := &meta.CLIRequest{}
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.ObsAkSk, cliRequest.AuthMode)
 
-    profile := &config.Profile{AuthMode: meta.AkSk}
+    profile := &config.Profile{AuthMode: meta.XAuthToken}
     ctx.profile = profile
     ctx.command.service = "iam"
-    authMode = ctx.getAuthMode()
-    assert.Equal(t, meta.AkSk, authMode)
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
 
-    ctx.options = meta.UserParams{config.EndpointWithCli: &meta.UserParamValue{Value: "test1", HasParsed: true}}
     ctx.command.service = "iotda"
-    authMode = ctx.getAuthMode()
-    assert.Equal(t, meta.DerivedAkSk, authMode)
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
+
+    profile.AuthMode = meta.AkSk
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode)
+
+    cliRequest.Host = "iotda.cn-north-7.myhuaweicloud.com"
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.AkSk, cliRequest.AuthMode)
 }
 
 func TestAddDomainIdHeader(t *testing.T) {

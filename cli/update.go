@@ -63,7 +63,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
             if err != nil {
                 return err
             }
-            err = w.Chmod(0644)
+            err = w.Chmod(0640)
             if err != nil {
                 return err
             }
@@ -159,7 +159,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
             if err != nil {
                 return err
             }
-            err = w.Chmod(0644)
+            err = w.Chmod(0640)
             if err != nil {
                 return err
             }
@@ -331,7 +331,7 @@ func moveFileToUserPath() {
 func writePackageToTempPath(body []byte, fileName string, updateFlag bool) (string, error) {
     tempDir := makeTempPath()
     tempPath := filepath.Join(tempDir, fileName)
-    err := ioutil.WriteFile(tempPath, body, 0644)
+    err := ioutil.WriteFile(tempPath, body, 0640)
     return handleIoUtilWriteFileForTempPath(err, tempPath, tempDir, updateFlag)
 }
 

@@ -264,7 +264,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         return util.NullString, err
     }
     defer wf.Close()
-    err = wf.Chmod(0644)
+    err = wf.Chmod(0640)
     if err != nil {
         return util.NullString, err
     }

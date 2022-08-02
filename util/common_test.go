@@ -268,7 +268,7 @@ func createFile(path, documentContent string) error {
         return err
     }
     defer f.Close()
-    err = f.Chmod(0644)
+    err = f.Chmod(0640)
     if err != nil {
         return err
     }

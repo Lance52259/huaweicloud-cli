@@ -194,7 +194,7 @@ func downloadApp(jobId string) bool {
         return false
     }
     defer dstFile.Close()
-    err = dstFile.Chmod(0644)
+    err = dstFile.Chmod(0640)
     if err != nil {
         util.Errorln(err)
         return false

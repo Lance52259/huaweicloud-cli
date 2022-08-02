@@ -46,7 +46,7 @@ func TestCheckIntTypeParam(t *testing.T) {
 }
 
 func TestSetLogConfig(t *testing.T) {
-    err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0644)
+    err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0640)
     assert.Nil(t, err)
     meta.RootPath = util.NullString
     err = SetLogConfig(paramLog)
