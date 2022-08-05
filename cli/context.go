@@ -16,6 +16,7 @@ import (
     "io/ioutil"
     "os"
     "path/filepath"
+    "regexp"
     "strings"
 )
 
@@ -384,12 +385,24 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
     return projectIdKey, projectIdValue
 }
 
-func (ctx *Context) getAuthMode() meta.AuthMode {
+func (ctx *Context) buildAuthMode(cliRequest *meta.CLIRequest) {
     // obs服务只支持特定AKSK模式
     if strings.EqualFold(obsServer, ctx.command.service) {
-        return meta.ObsAkSk
+        cliRequest.AuthMode = meta.ObsAkSk
+        return
     }
-    return ctx.profile.AuthMode
+    // iotda服务用户指定endpoint时需要使用衍生AKSK认证方式
+    if strings.EqualFold("iotda", ctx.command.service) && ctx.profile.AuthMode == meta.AkSk {
+        host := cliRequest.Endpoint
+        if host == util.NullString {
+            host = cliRequest.Host
+        }
+        if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
+            cliRequest.AuthMode = meta.DerivedAkSk
+            return
+        }
+    }
+    cliRequest.AuthMode = ctx.profile.AuthMode
 }
 
 // 校验用户是否已经使用jsonInput传入参数
@@ -399,6 +412,7 @@ func (ctx *Context) haveParsedJsonInput() bool {
 
 func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) (err error) {
     // Host,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
+    ctx.buildEndpoint(cliRequest)
     ctx.buildHost(cliRequest)
 
     err = ctx.buildPath(cliRequest, regionValue)
@@ -431,8 +445,8 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.
     }
 
     cliRequest.Scheme = tagHttps
-    authMode := ctx.getAuthMode()
-    cliRequest.AuthMode = authMode
+    ctx.buildAuthMode(cliRequest)
+
     if ctx.profile.AuthMode == meta.XAuthToken {
         return nil
     }

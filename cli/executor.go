@@ -580,8 +580,16 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
-    url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
-    debugUrl := constructUrl(preRequest.Scheme, debugPreRequest.Host, debugPreRequest.Path, debugPreRequest.Query)
+    host := preRequest.Endpoint
+    debugHost := debugPreRequest.Endpoint
+    if host == util.NullString {
+        host = preRequest.Host
+    }
+    if debugHost == util.NullString {
+        debugHost = debugPreRequest.Host
+    }
+    url := constructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
+    debugUrl := constructUrl(preRequest.Scheme, debugHost, debugPreRequest.Path, debugPreRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
         return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
@@ -853,13 +861,23 @@ func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
     context.command.customProfile = tempContext.profile
 }
 
+func interactiveCommand(write io.Writer) {
+    if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+        util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
+        if err := doDownload(); err != nil {
+            util.Warnln(err)
+        }
+    }
+    util.InteractiveMode = true
+    execPrompt(write)
+}
+
 func ProcessCommand(inputCmd []string) {
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
 
     // 校验参数是否重复
-    err := hasDuplicateParam(inputCmd)
-    if err != nil {
+    if err := hasDuplicateParam(inputCmd); err != nil {
         util.Errorln(err)
         return
     }
@@ -867,14 +885,7 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
-        if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-            util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
-            if err = doDownload(); err != nil {
-                util.Warnln(err)
-            }
-        }
-        util.InteractiveMode = true
-        execPrompt(write)
+        interactiveCommand(write)
         return
     }
 

@@ -63,6 +63,10 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
             if err != nil {
                 return err
             }
+            err = w.Chmod(0640)
+            if err != nil {
+                return err
+            }
             _, err = io.Copy(w, r)
         } else {
             err = fileUpdate(r, fileMode, util.CliFileAbsPath)
@@ -152,6 +156,10 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
         if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
             // 保存在本地
             w, err := os.Create(filepath.Join(util.CliHome, heard.Name))
+            if err != nil {
+                return err
+            }
+            err = w.Chmod(0640)
             if err != nil {
                 return err
             }
@@ -323,7 +331,7 @@ func moveFileToUserPath() {
 func writePackageToTempPath(body []byte, fileName string, updateFlag bool) (string, error) {
     tempDir := makeTempPath()
     tempPath := filepath.Join(tempDir, fileName)
-    err := ioutil.WriteFile(tempPath, body, 0644)
+    err := ioutil.WriteFile(tempPath, body, 0640)
     return handleIoUtilWriteFileForTempPath(err, tempPath, tempDir, updateFlag)
 }
 

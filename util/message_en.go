@@ -228,6 +228,7 @@ func usageDictEN() {
     dictEN[MSG_DEBUG_USAGE_TIP] = "Print debugging information."
     dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enter interactive mode."
     dictEN[MSG_REGION_USAGE_TIP] = "Region."
+    dictEN[MSG_ENDPOINT_USAGE_TIP] = "Custom Request Domain Name."
     dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIP] = "Non-"
     dictEN[MSG_PROJECTID_USAGE_TIP] = "Project ID."
     dictEN[MSG_JSONINPUT_USAGE_TIP] = "Enter parameters by specifying a JSON file."

@@ -69,7 +69,8 @@ func TestCheckDownloadPath(t *testing.T) {
     if err != nil {
         return
     }
-    err = zipFile.Close()
+    defer zipFile.Close()
+    err = zipFile.Chmod(0755)
     assert.Nil(t, err)
     if err != nil {
         return

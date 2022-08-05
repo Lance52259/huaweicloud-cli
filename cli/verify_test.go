@@ -404,7 +404,7 @@ func TestCheckRequiredParam(t *testing.T) {
     command := &Command{service: "IAM", operation: getAccountTokenApi, isMultiple: false}
     userParams := meta.UserParams{
         "X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
-        config.RegionWithCli: &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true},
+        config.RegionWithCli: &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
     }
     region, regionIndex, err := getRegionForYaml(command, userParams)
     if err != nil {

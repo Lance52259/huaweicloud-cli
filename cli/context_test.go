@@ -306,13 +306,27 @@ func TestGetJsonInputProjectId(t *testing.T) {
 func TestGetAuthMode(t *testing.T) {
     command := &Command{service: "obs"}
     ctx := &Context{command: command}
-    authMode := ctx.getAuthMode()
-    assert.Equal(t, meta.ObsAkSk, authMode)
-    profile := &config.Profile{AuthMode: meta.AkSk}
+    cliRequest := &meta.CLIRequest{}
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.ObsAkSk, cliRequest.AuthMode)
+
+    profile := &config.Profile{AuthMode: meta.XAuthToken}
     ctx.profile = profile
     ctx.command.service = "iam"
-    authMode = ctx.getAuthMode()
-    assert.Equal(t, meta.AkSk, authMode)
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
+
+    ctx.command.service = "iotda"
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
+
+    profile.AuthMode = meta.AkSk
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode)
+
+    cliRequest.Host = "iotda.cn-north-7.myhuaweicloud.com"
+    ctx.buildAuthMode(cliRequest)
+    assert.Equal(t, meta.AkSk, cliRequest.AuthMode)
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
@@ -320,7 +334,7 @@ func TestAddDomainIdHeader(t *testing.T) {
     contextTemp.profile = &config.Profile{DomainId: util.NullString}
     contextTemp.domainIdParam = &meta.UserParamValue{Value: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID", HasParsed: true}
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := contextTemp.addDomainIdHeader(cliRequest, regionValue)
     assert.Nil(t, err)
     if err != nil {
@@ -358,7 +372,7 @@ func TestAddProjectIdHeader(t *testing.T) {
         return
     }
     config.IsGlobalService = true
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     cliRequest, _ := ctx.constructCLIRequest(regionValue)
     config.IsGlobalService = false
     ctx.command.hasProjectIdParam = true
@@ -599,7 +613,7 @@ func TestSetProfile(t *testing.T) {
         authParams: meta.UserParams{
             config.AccessKey: &meta.UserParamValue{Value: "test", HasParsed: true},
         }}
-    region := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    region := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := context.setProfile(region)
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
 

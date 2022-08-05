@@ -17,6 +17,14 @@ import (
     "strings"
 )
 
+func (ctx *Context) buildEndpoint(cliRequest *meta.CLIRequest) {
+    endpointKey, endpointValue := config.GetReservedParamValue(ctx.options, config.EndpointWithCli)
+    if len(endpointKey) > 0 {
+        cliRequest.Endpoint = endpointValue.Value
+        ctx.debugRequest.Endpoint = valueForDebug(endpointValue)
+    }
+}
+
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
     if !strings.EqualFold(obsServer, ctx.command.service) {
         return

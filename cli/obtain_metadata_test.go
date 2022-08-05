@@ -80,8 +80,6 @@ func TestGetOnlineServices(t *testing.T) {
 
     servicesUrl := config.ServicesUrl
     config.ServicesUrl = "test"
-    servicesUrlBak := config.ServicesUrlBackup
-    config.ServicesUrlBackup = "testbak"
     repoUrl := originRepoUrl
     originRepoUrl = "test"
     err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
@@ -96,10 +94,9 @@ func TestGetOnlineServices(t *testing.T) {
 
     util.RemovePath(meta.GetServicesMetaPath(false))
     _, _, err = getOnlineServices()
-    util.EqualError(t, err, "[OPENAPI_ERROR]Get \"testbak\": unsupported protocol scheme \"\"")
+    util.EqualError(t, err, "[OPENAPI_ERROR]Get \"test\": unsupported protocol scheme \"\"")
 
     config.ServicesUrl = servicesUrl
-    config.ServicesUrlBackup = servicesUrlBak
     originRepoUrl = repoUrl
 }
 
@@ -166,8 +163,6 @@ func TestGetOnlineOperations(t *testing.T) {
     }
     apiListUrl := config.ApiListUrl
     config.ApiListUrl = "test"
-    apiListUrlBak := config.ApiListUrlBackup
-    config.ApiListUrlBackup = "testbak"
     repoUrl := originRepoUrl
     originRepoUrl = "test"
     operations, isLocalCache, err = getOnlineOperations(command)
@@ -180,7 +175,6 @@ func TestGetOnlineOperations(t *testing.T) {
     assert.Contains(t, err.Error(), "unsupported protocol scheme ")
 
     config.ApiListUrl = apiListUrl
-    config.ApiListUrlBackup = apiListUrlBak
     originRepoUrl = repoUrl
 }
 
@@ -292,8 +286,6 @@ func TestGetOnlineEndpoints(t *testing.T) {
 
     endPointsUrl := config.EndPointsUrl
     config.EndPointsUrl = "test"
-    endPointsUrlBak := config.EndPointsUrlBackup
-    config.EndPointsUrlBackup = "testbak"
     repoUrl := originRepoUrl
     originRepoUrl = "test"
     err = setCacheExpiredForTest(fileName)
@@ -311,7 +303,6 @@ func TestGetOnlineEndpoints(t *testing.T) {
     assert.Contains(t, err.Error(), "unsupported protocol scheme")
 
     config.EndPointsUrl = endPointsUrl
-    config.EndPointsUrlBackup = endPointsUrlBak
     originRepoUrl = repoUrl
 }
 

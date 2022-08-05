@@ -140,6 +140,22 @@ func queryParamsInJsonInput(ctx *Context, t *testing.T) error {
     return nil
 }
 
+func TestBuildEndpoint(t *testing.T) {
+    ctx := &Context{command: &Command{service: "HWCloudCliTest"}, debugRequest: meta.CLIRequest{}}
+    ctx.options = meta.UserParams{
+        config.EndpointWithCli: &meta.UserParamValue{Value: "test1", HasParsed: true, IsEncrypt: true},
+    }
+    cliRequest := &meta.CLIRequest{Endpoint: "test"}
+    ctx.buildEndpoint(cliRequest)
+    assert.Equal(t, "test1", cliRequest.Endpoint)
+    assert.Equal(t, util.AnonymousString, ctx.debugRequest.Endpoint)
+    ctx.options[config.EndpointWithCli].IsEncrypt = false
+    ctx.options[config.EndpointWithCli].Value = "test2"
+    ctx.buildEndpoint(cliRequest)
+    assert.Equal(t, "test2", cliRequest.Endpoint)
+    assert.Equal(t, "test2", ctx.debugRequest.Endpoint)
+}
+
 func TestBuildHost(t *testing.T) {
     ctx := &Context{command: &Command{service: "HWCloudCliTest"}, debugRequest: meta.CLIRequest{Host: "cloud"}}
     ctx.headerParams = meta.UserParams{
@@ -180,7 +196,7 @@ func TestBuildPath(t *testing.T) {
     ctx.command = &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{}}
     // 无路径参数
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}, Path: "v1/path/"}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := ctx.buildPath(cliRequest, regionValue)
     assert.Nil(t, err)
 
@@ -314,7 +330,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     write := new(bytes.Buffer)
     buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
     assert.Contains(t, write.String(), "POST")
-    assert.Contains(t, write.String(), "apiexplorer."+defaultRegionValue+".myhuaweicloud")
+    assert.Contains(t, write.String(), "apiexplorer.cn-north-7.myhuaweicloud")
     assert.Contains(t, write.String(), "key1: value1a;value1b")
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
@@ -483,7 +499,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
     context.profile = &config.Profile{}
     templateCtx := map[string]string{}
     debugTemplateCtx := map[string]string{}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := getProjectIdFromCtx(context, templateCtx, debugTemplateCtx, regionValue)
     assert.Nil(t, err)
     if err != nil {
@@ -523,7 +539,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
     context.profile = &config.Profile{}
     templateCtx := map[string]string{}
     debugTemplateCtx := map[string]string{}
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
     err := getDomainIdFromCtx(context, templateCtx, debugTemplateCtx, regionValue)
     assert.Nil(t, err)
     if err != nil {

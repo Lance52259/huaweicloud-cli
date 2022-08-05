@@ -23,7 +23,7 @@ var (
 
 func TestSetDomainIdByRemote(t *testing.T) {
     context := initializeNewCLIContext()
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     setDomainIdByRemote(context, tmpProfile, regionValue)
     assert.Equal(t, util.NullString, tmpProfile.DomainId)
     context.command.customProfile = &config.Profile{DomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
@@ -33,7 +33,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 
 func TestSetProjectIdByRemote(t *testing.T) {
     context := initializeNewCLIContext()
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     setProjectIdByRemote(context, tmpProfile, regionValue)
     assert.Equal(t, util.NullString, tmpProfile.ProjectId)
     context.command.customProfile = &config.Profile{ProjectId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
@@ -49,7 +49,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
     assert.Equal(t, util.NullString, projectIdFromRemote)
     assert.Nil(t, projectIdContext)
 
-    regionValue = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue = &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(context, tmpProfile, regionValue)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, projectIdFromRemote)
@@ -58,21 +58,21 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
     context := initializeNewCLIContext()
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectIdsFromRemote := getProjectIdsFromRemote(context, tmpProfile, regionValue)
     assert.Len(t, projectIdsFromRemote, 0)
 }
 
 func TestCreateProjectId(t *testing.T) {
     context := initializeNewCLIContext()
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectId, err := createProjectId(context, tmpProfile, regionValue)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, projectId)
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "cn-north-7", IsCustom: false, IsEncrypt: false, HasParsed: true}
     publicRegionList, err := getPublicRegionList(tmpProfile, regionValue)
     assert.NotNil(t, err)
     assert.Nil(t, publicRegionList)

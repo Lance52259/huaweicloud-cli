@@ -282,15 +282,15 @@ func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
 func TestCheckRegionAndAssignHost(t *testing.T) {
     command := &Command{}
     endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
-        {Region: defaultRegionValue, Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
-    err := checkRegionAndAssignHost(command, endpoints, defaultRegionValue, config.RegionWithCli)
+        {Region: "aa", Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
+    err := checkRegionAndAssignHost(command, endpoints, "aa", config.RegionWithCli)
     assert.Nil(t, err)
     err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
     assert.NotNil(t, err)
     command.service = iamServer
     err = checkRegionAndAssignHost(command, endpoints, "bb", config.RegionWithCli)
     assert.Nil(t, err)
-    assert.Equal(t, "test.aa.com", command.host)
+    assert.Equal(t, "test.bb.com", command.host)
     err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
     assert.NotNil(t, err)
 }
@@ -312,16 +312,14 @@ func TestRegionErrorMessage(t *testing.T) {
     util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))
 }
 
-func TestGetHostByRegion(t *testing.T) {
+func TestGetIamHostByRegion(t *testing.T) {
     endpointList := &meta.EndpointList{Service: "test"}
-    host := getHostByRegion(defaultRegionValue, endpointList)
+    host := getIamHostByRegion("wrong-region", endpointList)
     assert.Equal(t, defaultIamHost, host)
     endpointList.GroupList = []meta.EndpointDefinition{
         {Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
         {Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
-    host = getHostByRegion(defaultRegionValue, endpointList)
-    assert.Equal(t, defaultIamHost, host)
-    host = getHostByRegion("cn-test-1", endpointList)
+    host = getIamHostByRegion("cn-test-1", endpointList)
     assert.Equal(t, "xx.xxxxx.com", host)
 }
 
@@ -331,16 +329,15 @@ func TestBuildIAMServiceHost(t *testing.T) {
             Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
     meta.Environment = meta.G42GammaEnvironment
-    host := buildIAMServiceHost(iamCommand, defaultRegionValue)
+    host := buildIAMServiceHost(iamCommand, "wrong-region")
+    assert.Equal(t, defaultIamHost, host)
+    meta.Environment = meta.InternationalEnvironment
+    host = buildIAMServiceHost(iamCommand, "cn-north-7")
     assert.Equal(t, defaultIamHost, host)
     meta.Environment = meta.BetaEnvironment
-    host = buildIAMServiceHost(iamCommand, defaultRegionValue)
-    split := strings.Split(host, util.Separator)
-    assert.Len(t, split, 4)
-    assert.Equal(t, iamServer, split[0])
-    assert.Equal(t, defaultRegionValue, split[1])
-    assert.Equal(t, "myhuaweicloud", split[2])
+    host = buildIAMServiceHost(iamCommand, "wrong-region")
+    assert.Equal(t, defaultIamHost, host)
     iamCommand.service = "test"
-    host = buildIAMServiceHost(iamCommand, defaultRegionValue)
+    host = buildIAMServiceHost(iamCommand, "wrong-region")
     assert.Equal(t, defaultIamHost, host)
 }

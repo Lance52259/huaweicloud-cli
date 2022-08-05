@@ -335,7 +335,7 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     if err != nil {
         return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0644), dirPath)
+    return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0640), dirPath)
 }
 
 func handleWriteTemplateFile(err error, dirPath string) error {
