@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
 package util
 
 import (
@@ -78,23 +79,16 @@ func SignedHeaders(headers http.Header) []string {
 
 // 获取header中除"content-type"外的key值字符串，以;分隔
 func SignedHeaderStr(signedHeaders []string) string {
-    var signedHeaderStr string
-    for index, key := range signedHeaders {
-        if index == len(signedHeaders)-1 {
-            signedHeaderStr = signedHeaderStr + strings.ToLower(key)
-        } else {
-            signedHeaderStr = signedHeaderStr + strings.ToLower(key) + ";"
-        }
-    }
-    return signedHeaderStr
+    return strings.ToLower(strings.Join(signedHeaders, ";"))
 }
 
 // 获取request method/url/query/header/body的规范化信息
 func CanonicalRequest(r *http.Request, signedHeaders []string) (string, error) {
     var canonicalBodyStr string
     var err error
-    if hex, ok := r.Header[HeaderContentSha256]; ok && len(hex) > 0 {
-        canonicalBodyStr = hex[0]
+
+    if contentValue := r.Header.Get(HeaderContentSha256); contentValue != NullString {
+        canonicalBodyStr = contentValue
     } else {
         canonicalBodyStr, err = CanonicalBody(r)
         if err != nil {
@@ -115,7 +109,7 @@ func CanonicalHeaders(r *http.Request, signerHeaders []string) string {
     var headerList []string
     for _, key := range signerHeaders {
         if strings.EqualFold(key, HeaderHost) {
-            r.Header[HeaderHost] = []string{r.URL.Host}
+            r.Header[key] = []string{r.URL.Host}
         }
         value := r.Header[key]
         sort.Strings(value)

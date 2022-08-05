@@ -14,7 +14,7 @@ type CLIRequest struct {
     XApiExplorerAuth bool                                               // 标志当前API是否使用IAM+APIG方式认证
     ContentType      string                                             // 内容格式 默认application/json
     Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
-    Endpoint         string                 `json:"Host,omitempty"`     // 自定义请求的URL
+    Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
     AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的认证模式
     Headers          UserParams             `json:"Headers,omitempty"`  // 请求头参数
     Cookie           UserParams             `json:"Cookie,omitempty"`   // 请求的cookie位置参数

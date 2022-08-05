@@ -21,11 +21,7 @@ func (ctx *Context) buildEndpoint(cliRequest *meta.CLIRequest) {
     endpointKey, endpointValue := config.GetReservedParamValue(ctx.options, config.EndpointWithCli)
     if len(endpointKey) > 0 {
         cliRequest.Endpoint = endpointValue.Value
-        if endpointValue.IsEncrypt {
-            ctx.debugRequest.Endpoint = util.AnonymousString
-        } else {
-            ctx.debugRequest.Endpoint = endpointValue.Value
-        }
+        ctx.debugRequest.Endpoint = valueForDebug(endpointValue)
     }
 }
 
