@@ -2,213 +2,213 @@
 package util
 
 import (
-    "container/list"
-    "github.com/sirupsen/logrus"
-    "reflect"
+	"container/list"
+	"github.com/sirupsen/logrus"
+	"reflect"
 )
 
 // 表格一列显示数据的属性
 type Column struct {
-    Name    string    `yaml:"column"`
-    Label   string    `yaml:"label"`
-    ColPath string    `yaml:"colPath"`
-    Align   AlignMode `yaml:"align"`
-    Width   int       `yaml:"width"`
-    Max     int       `yaml:"max"`
+	Name    string    `yaml:"column"`
+	Label   string    `yaml:"label"`
+	ColPath string    `yaml:"colPath"`
+	Align   AlignMode `yaml:"align"`
+	Width   int       `yaml:"width"`
+	Max     int       `yaml:"max"`
 }
 
 type OutputInfo struct {
-    OutputFormat     string
-    JsonFilterKey    string
-    TableRowsKey     string
-    TableColsKey     string
-    TableNumKey      string
-    Fields           []string // 表格化输出指定的字段
-    FilterExpression string   // 表格化输出指定的层级
-    QueryOutput      *Output  // 输出相关的信息
+	OutputFormat     string
+	JsonFilterKey    string
+	TableRowsKey     string
+	TableColsKey     string
+	TableNumKey      string
+	Fields           []string // 表格化输出指定的字段
+	FilterExpression string   // 表格化输出指定的层级
+	QueryOutput      *Output  // 输出相关的信息
 }
 
 type Output struct {
-    Format    string
-    Query     string
-    RowNumber string
+	Format    string
+	Query     string
+	RowNumber string
 }
 
 type RowDefinition struct {
-    cols   *list.List     // 表格的列属性
-    value  interface{}    // 待打印的数据
-    num    int            // 行值
-    colLen map[string]int // 各列的列宽
+	cols   *list.List     // 表格的列属性
+	value  interface{}    // 待打印的数据
+	num    int            // 行值
+	colLen map[string]int // 各列的列宽
 }
 
 type ColDefinition struct {
-    cols  *list.List  // 表格的列属性
-    value interface{} // 待打印的数据
-    count int         // 总行数
-    path  string      // 待打印的层级
+	cols  *list.List  // 表格的列属性
+	value interface{} // 待打印的数据
+	count int         // 总行数
+	path  string      // 待打印的层级
 }
 
 var (
-    Offline            = TrueStr
-    Language           = LangCn
-    RequestHeaderLang  = RequestHeaderCn
-    CliShortName       = "hcloud"
-    CliName            = "KooCLI"
-    CliVersion         = "0.1"
-    CliLogFileName     = "%s.log"
-    errorCenterBaseUrl = ""
-    IsMutual           = false // 是否是无交互模式
+	Offline            = TrueStr
+	Language           = LangCn
+	RequestHeaderLang  = RequestHeaderCn
+	CliShortName       = "hcloud"
+	CliName            = "KooCLI"
+	CliVersion         = "0.1"
+	CliLogFileName     = "%s.log"
+	errorCenterBaseUrl = ""
+	IsMutual           = false // 是否是无交互模式
 )
 
 type AlignMode int
 
 const (
-    alignLeft AlignMode = iota
-    AlignCentre
-    alignRight
+	alignLeft AlignMode = iota
+	AlignCentre
+	alignRight
 )
 
 const (
-    TrueStr             = "true"
-    FalseStr            = "false"
-    TableNum            = "No."
-    EqualSign           = "="
-    ParamPrefix         = "--"
-    ArraySuffix         = ".[N]"
-    AnonymousString     = "****"
-    Asterisk            = "*"
-    ParamArray          = "[N]"
-    ParamObject         = "{*}"
-    Separator           = "."
-    NewlineSeparator    = "\n"
-    Comma               = ","
-    Semicolon           = ";"
-    RefSeparator        = "/"
-    ParamOnePrefix      = "-"
-    ParamTypeNonFlag    = "!"
-    NullString          = ""
-    OneSpaceStr         = " "
-    SpaceStr            = "  "
-    FourSpaceStr        = "    "
-    binarySuffix        = ".exe"
-    pathEnvironmentVar  = "PATH"
-    ParamDebug          = "--debug"
-    ParamDryRun         = "--dryrun"
-    ParamInteractive    = "--interactive"
-    MaxUploadFileSize   = int64(20 * 1024 * 1024)
-    MaxMetadataFileSize = int64(600 * 1024)
-    maxInputCommandLen  = int(16 * 1024)
-    CompLine            = "COMP_LINE"
-    CompPoint           = "COMP_POINT"
-    Tabs                = "\t"
-    VerticalLine        = "|"
-    LeftBracket         = "["
-    RightBracket        = "]"
-    NoSpaceToWritStr    = "no space left on device"
-    LangCn              = "cn"
-    LangEn              = "en"
-    cliOld              = ".%s.exe.old"
-    ParamWithEmptyValue = "$"
-    SecurityTokenHeader = "X-Security-Token"
-    RawFormat           = "raw"
-    TableFormat         = "table"
-    TsvFormat           = "tsv"
-    JsonFormat          = "json"
-    OutputWithCli       = "cli-output"
-    QueryWithCli        = "cli-query"
-    NumberWithCli       = "cli-output-num"
+	TrueStr             = "true"
+	FalseStr            = "false"
+	TableNum            = "No."
+	EqualSign           = "="
+	ParamPrefix         = "--"
+	ArraySuffix         = ".[N]"
+	AnonymousString     = "****"
+	Asterisk            = "*"
+	ParamArray          = "[N]"
+	ParamObject         = "{*}"
+	Separator           = "."
+	NewlineSeparator    = "\n"
+	Comma               = ","
+	Semicolon           = ";"
+	RefSeparator        = "/"
+	ParamOnePrefix      = "-"
+	ParamTypeNonFlag    = "!"
+	NullString          = ""
+	OneSpaceStr         = " "
+	SpaceStr            = "  "
+	FourSpaceStr        = "    "
+	binarySuffix        = ".exe"
+	pathEnvironmentVar  = "PATH"
+	ParamDebug          = "--debug"
+	ParamDryRun         = "--dryrun"
+	ParamInteractive    = "--interactive"
+	MaxUploadFileSize   = int64(20 * 1024 * 1024)
+	MaxMetadataFileSize = int64(600 * 1024)
+	maxInputCommandLen  = int(16 * 1024)
+	CompLine            = "COMP_LINE"
+	CompPoint           = "COMP_POINT"
+	Tabs                = "\t"
+	VerticalLine        = "|"
+	LeftBracket         = "["
+	RightBracket        = "]"
+	NoSpaceToWritStr    = "no space left on device"
+	LangCn              = "cn"
+	LangEn              = "en"
+	cliOld              = ".%s.exe.old"
+	ParamWithEmptyValue = "$"
+	SecurityTokenHeader = "X-Security-Token"
+	RawFormat           = "raw"
+	TableFormat         = "table"
+	TsvFormat           = "tsv"
+	JsonFormat          = "json"
+	OutputWithCli       = "cli-output"
+	QueryWithCli        = "cli-query"
+	NumberWithCli       = "cli-output-num"
 )
 
 const (
-    obsAuthPrefix           = "OBS"
-    headerDate              = "Date"
-    headerDateLower         = "date"
-    headerDateObs           = "x-obs-date"
-    HeaderContentType       = "content-type"
-    HeaderHost              = "Host"
-    BasicDateFormat         = "20060102T150405Z"
-    Algorithm               = "SDK-HMAC-SHA256"
-    HeaderContentSha256     = "X-Sdk-Content-Sha256"
-    DerivationAlgorithm     = "V11-HMAC-SHA256"
-    DerivedDateFormat       = "20060102"
-    headerContentMd5        = "content-md5"
-    HeaderAuth              = "Authorization"
-    headerPrefixObs         = "x-obs-"
-    headerPrefixMetaObs     = "x-obs-meta-"
-    HeaderStsTokenObs       = "x-obs-security-token"
-    obsHostPrefix           = "obs"
-    InfoLevel               = "info"
-    WarningLevel            = "warning"
-    ErrorLevel              = "error"
-    CliLogConfigName        = "logConfig.json"
-    saveAllFiles            = 0
-    SwaggerThreeSimpleStyle = "simple"
-    SwaggerThreeLabelStyle  = "label"
-    SwaggerThreeMatrixStyle = "matrix"
-    SwaggerThreeFormStyle   = "form"
-    specialEnvFlag          = "STACK"
-    cloudShellValue         = "cloudshell"
-    hcloudToolkitValue      = "hcloud-toolkit"
+	obsAuthPrefix           = "OBS"
+	headerDate              = "Date"
+	headerDateLower         = "date"
+	headerDateObs           = "x-obs-date"
+	HeaderContentType       = "content-type"
+	HeaderHost              = "Host"
+	BasicDateFormat         = "20060102T150405Z"
+	Algorithm               = "SDK-HMAC-SHA256"
+	HeaderContentSha256     = "X-Sdk-Content-Sha256"
+	DerivationAlgorithm     = "V11-HMAC-SHA256"
+	DerivedDateFormat       = "20060102"
+	headerContentMd5        = "content-md5"
+	HeaderAuth              = "Authorization"
+	headerPrefixObs         = "x-obs-"
+	headerPrefixMetaObs     = "x-obs-meta-"
+	HeaderStsTokenObs       = "x-obs-security-token"
+	obsHostPrefix           = "obs"
+	InfoLevel               = "info"
+	WarningLevel            = "warning"
+	ErrorLevel              = "error"
+	CliLogConfigName        = "logConfig.json"
+	saveAllFiles            = 0
+	SwaggerThreeSimpleStyle = "simple"
+	SwaggerThreeLabelStyle  = "label"
+	SwaggerThreeMatrixStyle = "matrix"
+	SwaggerThreeFormStyle   = "form"
+	specialEnvFlag          = "STACK"
+	cloudShellValue         = "cloudshell"
+	hcloudToolkitValue      = "hcloud-toolkit"
 )
 
 var (
-    levelMap = map[int]logrus.Level{
-        4: logrus.InfoLevel,
-        3: logrus.WarnLevel,
-        2: logrus.ErrorLevel,
-    }
-    fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
-    ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
-    getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
-        reflect.Map:     getMapKind,
-        reflect.Array:   getArrayKind,
-        reflect.Slice:   getArrayKind,
-        reflect.String:  getBasicKind,
-        reflect.Int:     getBasicKind,
-        reflect.Int8:    getBasicKind,
-        reflect.Int16:   getBasicKind,
-        reflect.Int32:   getBasicKind,
-        reflect.Int64:   getBasicKind,
-        reflect.Bool:    getBasicKind,
-        reflect.Float32: getBasicKind,
-        reflect.Float64: getBasicKind,
-        reflect.Uint8:   getBasicKind,
-    }
+	levelMap = map[int]logrus.Level{
+		4: logrus.InfoLevel,
+		3: logrus.WarnLevel,
+		2: logrus.ErrorLevel,
+	}
+	fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
+	ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
+	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
+		reflect.Map:     getMapKind,
+		reflect.Array:   getArrayKind,
+		reflect.Slice:   getArrayKind,
+		reflect.String:  getBasicKind,
+		reflect.Int:     getBasicKind,
+		reflect.Int8:    getBasicKind,
+		reflect.Int16:   getBasicKind,
+		reflect.Int32:   getBasicKind,
+		reflect.Int64:   getBasicKind,
+		reflect.Bool:    getBasicKind,
+		reflect.Float32: getBasicKind,
+		reflect.Float64: getBasicKind,
+		reflect.Uint8:   getBasicKind,
+	}
 )
 
 const (
-    CollectionFormatCSV   string = "csv"
-    collectionFormatSSV   string = "ssv"
-    collectionFormatTSV   string = "tsv"
-    collectionFormatPipes string = "pipes"
+	CollectionFormatCSV   string = "csv"
+	collectionFormatSSV   string = "ssv"
+	collectionFormatTSV   string = "tsv"
+	collectionFormatPipes string = "pipes"
 )
 
 var (
-    CollectionFormat = map[string]string{
-        CollectionFormatCSV:   Comma,
-        collectionFormatSSV:   OneSpaceStr,
-        collectionFormatTSV:   Tabs,
-        collectionFormatPipes: VerticalLine,
-    }
-    StyleMap = map[string]string{
-        SwaggerThreeSimpleStyle: Comma,
-        SwaggerThreeLabelStyle:  Separator,
-    }
+	CollectionFormat = map[string]string{
+		CollectionFormatCSV:   Comma,
+		collectionFormatSSV:   OneSpaceStr,
+		collectionFormatTSV:   Tabs,
+		collectionFormatPipes: VerticalLine,
+	}
+	StyleMap = map[string]string{
+		SwaggerThreeSimpleStyle: Comma,
+		SwaggerThreeLabelStyle:  Separator,
+	}
 )
 
 const (
-    GetMethod     = "GET"
-    PostMethod    = "POST"
-    PutMethod     = "PUT"
-    PatchMethod   = "PATCH"
-    DeleteMethod  = "DELETE"
-    HeadMethod    = "HEAD"
-    OptionsMethod = "OPTIONS"
-    TraceMethod   = "TRACE"
+	GetMethod     = "GET"
+	PostMethod    = "POST"
+	PutMethod     = "PUT"
+	PatchMethod   = "PATCH"
+	DeleteMethod  = "DELETE"
+	HeadMethod    = "HEAD"
+	OptionsMethod = "OPTIONS"
+	TraceMethod   = "TRACE"
 )
 
 const (
-    XLanguage       = "X-language"
-    RequestHeaderCn = "zh-cn"
-    RequestHeaderEn = "en-us"
+	XLanguage       = "X-language"
+	RequestHeaderCn = "zh-cn"
+	RequestHeaderEn = "en-us"
 )

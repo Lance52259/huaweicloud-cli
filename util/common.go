@@ -2,441 +2,441 @@
 package util
 
 import (
-    "bytes"
-    "encoding/json"
-    "fmt"
-    "io"
-    "io/ioutil"
-    "os"
-    "os/user"
-    "path/filepath"
-    "runtime"
-    "strconv"
-    "strings"
-    "unicode"
-    "unsafe"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/ioutil"
+	"os"
+	"os/user"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"unicode"
+	"unsafe"
 )
 
 // 获取当前用户的家路径
 func GetHomePath() (string, error) {
-    usr, err := user.Current()
-    if err != nil {
-        return NullString, err
-    }
-    return usr.HomeDir, nil
+	usr, err := user.Current()
+	if err != nil {
+		return NullString, err
+	}
+	return usr.HomeDir, nil
 }
 
 // 判断是否是windows系统
 func IsWindows() bool {
-    return runtime.GOOS == "windows"
+	return runtime.GOOS == "windows"
 }
 
 // 判断是否是mac系统
 func IsMacOS() bool {
-    return runtime.GOOS == "darwin"
+	return runtime.GOOS == "darwin"
 }
 
 // 校验被上传文件的大小,不超过20M; jsonInput文件不超过600KB
 func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
-    realPath, err := filepath.Abs(paramValue)
-    if err != nil {
-        return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
-    }
-    info, err := os.Stat(realPath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
-        }
-        return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
-    }
-    if info.Size() > maxFileSize {
-        if maxFileSize == MaxMetadataFileSize {
-            return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
-        }
-        return NullString, UseTagError(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
-    }
-    return realPath, nil
+	realPath, err := filepath.Abs(paramValue)
+	if err != nil {
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+	}
+	info, err := os.Stat(realPath)
+	if err != nil {
+		if os.IsPermission(err) {
+			return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
+		}
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+	}
+	if info.Size() > maxFileSize {
+		if maxFileSize == MaxMetadataFileSize {
+			return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
+		}
+		return NullString, UseTagError(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
+	}
+	return realPath, nil
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象
 func DeepCopyObjItems(srcObj interface{}) interface{} {
-    if objMap, ok := srcObj.(map[string]interface{}); ok {
-        newMap := make(map[string]interface{})
-        for key, value := range objMap {
-            newMap[key] = DeepCopyObjItems(value)
-        }
+	if objMap, ok := srcObj.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for key, value := range objMap {
+			newMap[key] = DeepCopyObjItems(value)
+		}
 
-        // maybe nil
-        return newMap
-    } else if objSlice, ok := srcObj.([]interface{}); ok {
-        newSlice := make([]interface{}, len(objSlice))
-        for index, value := range objSlice {
-            newSlice[index] = DeepCopyObjItems(value)
-        }
+		// maybe nil
+		return newMap
+	} else if objSlice, ok := srcObj.([]interface{}); ok {
+		newSlice := make([]interface{}, len(objSlice))
+		for index, value := range objSlice {
+			newSlice[index] = DeepCopyObjItems(value)
+		}
 
-        // maybe nil
-        return newSlice
-    }
+		// maybe nil
+		return newSlice
+	}
 
-    // 普通类型
-    return NullString
+	// 普通类型
+	return NullString
 }
 
 func isEmpty(obj interface{}) bool {
-    if objMap, ok := obj.(map[string]interface{}); ok {
-        if len(objMap) == 0 {
-            return true
-        }
-        for _, v := range objMap {
-            if !isEmpty(v) {
-                return false
-            }
-        }
+	if objMap, ok := obj.(map[string]interface{}); ok {
+		if len(objMap) == 0 {
+			return true
+		}
+		for _, v := range objMap {
+			if !isEmpty(v) {
+				return false
+			}
+		}
 
-        return true
-    } else if objSlice, ok := obj.([]interface{}); ok {
-        if len(objSlice) == 0 {
-            return true
-        }
-        for _, v := range objSlice {
-            if !isEmpty(v) {
-                return false
-            }
-        }
+		return true
+	} else if objSlice, ok := obj.([]interface{}); ok {
+		if len(objSlice) == 0 {
+			return true
+		}
+		for _, v := range objSlice {
+			if !isEmpty(v) {
+				return false
+			}
+		}
 
-        return true
-    }
+		return true
+	}
 
-    return obj == nil || obj == NullString
+	return obj == nil || obj == NullString
 }
 
 // 拷贝非空值
 func CopyValidObjItem(value interface{}) interface{} {
-    if valueMap, ok := value.(map[string]interface{}); ok {
-        newMap := make(map[string]interface{})
-        for k, v := range valueMap {
-            // 去除key值为空的 value中存在填充的默认值情况
-            if k == NullString {
-                continue
-            }
-            var tmpVar = CopyValidObjItem(v)
-            if !isEmpty(tmpVar) {
-                newMap[k] = tmpVar
-            }
-        }
+	if valueMap, ok := value.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for k, v := range valueMap {
+			// 去除key值为空的 value中存在填充的默认值情况
+			if k == NullString {
+				continue
+			}
+			var tmpVar = CopyValidObjItem(v)
+			if !isEmpty(tmpVar) {
+				newMap[k] = tmpVar
+			}
+		}
 
-        return newMap
-    } else if valueSlice, ok := value.([]interface{}); ok {
-        newSlice := make([]interface{}, 0)
-        for _, v := range valueSlice {
-            var tmpVar = CopyValidObjItem(v)
-            if !isEmpty(tmpVar) {
-                newSlice = append(newSlice, tmpVar)
-            }
-        }
+		return newMap
+	} else if valueSlice, ok := value.([]interface{}); ok {
+		newSlice := make([]interface{}, 0)
+		for _, v := range valueSlice {
+			var tmpVar = CopyValidObjItem(v)
+			if !isEmpty(tmpVar) {
+				newSlice = append(newSlice, tmpVar)
+			}
+		}
 
-        return newSlice
-    }
+		return newSlice
+	}
 
-    // 普通类型
-    return value
+	// 普通类型
+	return value
 }
 
 func isDigit(char byte) bool {
-    return (char <= '9') && (char >= '0')
+	return (char <= '9') && (char >= '0')
 }
 
 // 判断字符串中字符是否全为数字
 func IsDigits(input string) bool {
-    for index := 0; index < len(input); index++ {
-        if !isDigit(input[index]) {
-            return false
-        }
-    }
+	for index := 0; index < len(input); index++ {
+		if !isDigit(input[index]) {
+			return false
+		}
+	}
 
-    return true
+	return true
 }
 
 // 以json形式输出
 func PrintPrettyJson(outputDef *OutputInfo, input string, write io.Writer) {
-    if len(input) == 0 {
-        return
-    }
-    replacedInput, _ := replaceUnicodeAndFilterResult(outputDef, input, NullString)
-    FormatPrintJsonResult(replacedInput, write)
+	if len(input) == 0 {
+		return
+	}
+	replacedInput, _ := replaceUnicodeAndFilterResult(outputDef, input, NullString)
+	FormatPrintJsonResult(replacedInput, write)
 }
 
 // 对json结果格式化并输出
 func FormatPrintJsonResult(jsonStr string, write io.Writer) {
-    var formatJsonStr bytes.Buffer
-    if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
-        CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-        Errorln(CliTagError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
-    } else {
-        jsonStr = formatJsonStr.String()
-    }
-    WritePrint(write, "%s\n", jsonStr)
+	var formatJsonStr bytes.Buffer
+	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
+		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
+		Errorln(CliTagError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
+	} else {
+		jsonStr = formatJsonStr.String()
+	}
+	WritePrint(write, "%s\n", jsonStr)
 }
 
 // 根据write对象是否为空，输出参数内容
 func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
-    if write == nil {
-        fmt.Println(outputStr...)
-    } else {
-        fmt.Fprintf(write, format, outputStr...)
-    }
+	if write == nil {
+		fmt.Println(outputStr...)
+	} else {
+		fmt.Fprintf(write, format, outputStr...)
+	}
 }
 
 // 处理response内容，对其内容过滤并从中拼接出错误中心链接
 func GetPrettyJson(outputDef *OutputInfo, input, service string) (string, string) {
-    replacedUnicode, errorCenterLink := replaceUnicodeAndFilterResult(outputDef, input, service)
-    var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replacedUnicode), NullString, SpaceStr)
-    if err != nil {
-        return replacedUnicode, errorCenterLink
-    }
-    return prettyJson.String(), errorCenterLink
+	replacedUnicode, errorCenterLink := replaceUnicodeAndFilterResult(outputDef, input, service)
+	var prettyJson bytes.Buffer
+	err := json.Indent(&prettyJson, []byte(replacedUnicode), NullString, SpaceStr)
+	if err != nil {
+		return replacedUnicode, errorCenterLink
+	}
+	return prettyJson.String(), errorCenterLink
 }
 
 // 将response.Body中的unicode编码转成中文显示
 func unicodeToChinese(raw string) (string, error) {
-    return strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
+	return strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
 }
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
 func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service string) (string, string) {
-    originValue, err := unicodeToChinese(originStr)
-    if err != nil {
-        originValue = originStr
-    }
+	originValue, err := unicodeToChinese(originStr)
+	if err != nil {
+		originValue = originStr
+	}
 
-    if service == NullString && outputDef.FilterExpression == NullString {
-        return originValue, NullString
-    }
-    var dateMap interface{}
-    err = ConvertStrToMap(originStr, &dateMap)
-    if err != nil {
-        CLIDebug("Failed to convert string to map. Cause: " + err.Error())
-        if service != NullString {
-            return originValue, GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-        }
-        return originValue, NullString
-    }
-    return GetFilteredJsonResult(dateMap, originValue, outputDef), contestErrorCenterLink(dateMap, service)
+	if service == NullString && outputDef.FilterExpression == NullString {
+		return originValue, NullString
+	}
+	var dateMap interface{}
+	err = ConvertStrToMap(originStr, &dateMap)
+	if err != nil {
+		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
+		if service != NullString {
+			return originValue, GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+		}
+		return originValue, NullString
+	}
+	return GetFilteredJsonResult(dateMap, originValue, outputDef), contestErrorCenterLink(dateMap, service)
 }
 
 // 根据jsonFilter的值对json结果进行过滤
 func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *OutputInfo) string {
-    if outputInfo.OutputFormat != RawFormat || outputInfo.FilterExpression == NullString {
-        return originValue
-    }
-    result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
-    if err != nil {
-        CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
-        Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-        return originValue
-    }
-    marshal, err := ConvertMapToJsonStr(result)
-    if err != nil {
-        CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
-        Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-        return originValue
-    }
-    return marshal
+	if outputInfo.OutputFormat != RawFormat || outputInfo.FilterExpression == NullString {
+		return originValue
+	}
+	result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
+	if err != nil {
+		CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
+		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
+		return originValue
+	}
+	marshal, err := ConvertMapToJsonStr(result)
+	if err != nil {
+		CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
+		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
+		return originValue
+	}
+	return marshal
 }
 
 // 根据返回体拼装错误中心访问链接
 func contestErrorCenterLink(body interface{}, service string) string {
-    if service == NullString {
-        return NullString
-    }
-    bodyMap, ok := body.(map[string]interface{})
-    if !ok {
-        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-    }
+	if service == NullString {
+		return NullString
+	}
+	bodyMap, ok := body.(map[string]interface{})
+	if !ok {
+		return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+	}
 
-    for _, v := range ErrorCodeSlice {
-        split := strings.Split(v, Separator)
-        errorCodeValue, containsOne := bodyMap[split[0]]
-        if !containsOne {
-            continue
-        }
-        if len(split) == 1 {
-            // 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
-            errorCodeString, isString := errorCodeValue.(string)
-            if isString {
-                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
-            }
-            // 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
-            errorCodeSet, isSet := errorCodeValue.([]interface{})
-            if !isSet {
-                continue
-            }
-            if errorCodeSetString, isSetString := errorCodeSet[0].(string); isSetString {
-                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeSetString, service)
-            }
-            // 都不是的情况下，返回链接为服务的错误中心主页
-            return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-        }
-        // 长度为2时，从第一次结果中取第二层的参数
-        errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
-        if !isMap {
-            return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-        }
-        errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
-        if !containsTwo {
-            continue
-        }
-        errorCodeString, isString := errorCodeValue.(string)
-        if !isString {
-            // 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
-            errorCodeFloat, isFloat := errorCodeValue.(float64)
-            if isFloat && errorCodeFloat > 999 {
-                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
-            }
-            continue
-        }
+	for _, v := range ErrorCodeSlice {
+		split := strings.Split(v, Separator)
+		errorCodeValue, containsOne := bodyMap[split[0]]
+		if !containsOne {
+			continue
+		}
+		if len(split) == 1 {
+			// 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
+			errorCodeString, isString := errorCodeValue.(string)
+			if isString {
+				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
+			}
+			// 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
+			errorCodeSet, isSet := errorCodeValue.([]interface{})
+			if !isSet {
+				continue
+			}
+			if errorCodeSetString, isSetString := errorCodeSet[0].(string); isSetString {
+				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeSetString, service)
+			}
+			// 都不是的情况下，返回链接为服务的错误中心主页
+			return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+		}
+		// 长度为2时，从第一次结果中取第二层的参数
+		errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
+		if !isMap {
+			return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+		}
+		errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
+		if !containsTwo {
+			continue
+		}
+		errorCodeString, isString := errorCodeValue.(string)
+		if !isString {
+			// 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
+			errorCodeFloat, isFloat := errorCodeValue.(float64)
+			if isFloat && errorCodeFloat > 999 {
+				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
+			}
+			continue
+		}
 
-        return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
-    }
-    // 咩都冇，则返回链接为服务的错误中心主页
-    return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+		return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
+	}
+	// 咩都冇，则返回链接为服务的错误中心主页
+	return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
 }
 
 // 判断是否包含--help参数
 func IsHelp(commandStr []string) bool {
-    for index := 0; index < len(commandStr); index++ {
-        if strings.EqualFold(commandStr[index], "--help") {
-            return true
-        }
-    }
-    return false
+	for index := 0; index < len(commandStr); index++ {
+		if strings.EqualFold(commandStr[index], "--help") {
+			return true
+		}
+	}
+	return false
 }
 
 // 计算字符串中的中文个数
 func GetChineseWordCount(str string) int {
-    var count int
-    for _, v := range str {
-        if unicode.Is(unicode.Han, v) {
-            count++
-        }
-    }
-    return count
+	var count int
+	for _, v := range str {
+		if unicode.Is(unicode.Han, v) {
+			count++
+		}
+	}
+	return count
 }
 
 // 判断是否为自定义host
 func IsSelfDefHost(hostStr string) bool {
-    // obs normal endpoint
-    if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
-        return false
-    }
-    return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
+	// obs normal endpoint
+	if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
+		return false
+	}
+	return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
 }
 
 // 加锁读取文件
 func ReadFileWithLock(filename string) ([]byte, error) {
-    info, err := os.Stat(filename)
-    if err != nil {
-        return nil, handleOsStatError(err, filename)
-    }
-    if info.Size() > MaxMetadataFileSize {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
-    }
-    fd, err := os.Open(filename)
-    if err != nil {
-        return nil, handleOsOpenError(err, filename)
-    }
-    defer fd.Close()
+	info, err := os.Stat(filename)
+	if err != nil {
+		return nil, handleOsStatError(err, filename)
+	}
+	if info.Size() > MaxMetadataFileSize {
+		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
+	}
+	fd, err := os.Open(filename)
+	if err != nil {
+		return nil, handleOsOpenError(err, filename)
+	}
+	defer fd.Close()
 
-    if err := GetFileLock(fd); err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
-    }
+	if err := GetFileLock(fd); err != nil {
+		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+	}
 
-    defer func() {
-        if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
-        }
-    }()
+	defer func() {
+		if err := ReleaseFileLock(fd); err != nil {
+			CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
+		}
+	}()
 
-    fileByte, err := ioutil.ReadAll(fd)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
-    }
+	fileByte, err := ioutil.ReadAll(fd)
+	if err != nil {
+		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+	}
 
-    return fileByte, nil
+	return fileByte, nil
 }
 
 func handleOsStatError(err error, filename string) error {
-    if os.IsPermission(err) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
-    }
-    if os.IsNotExist(err) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
-    }
-    return fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+	if os.IsPermission(err) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
+	}
+	if os.IsNotExist(err) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
+	}
+	return fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
 }
 
 func handleOsOpenError(err error, filename string) error {
-    if os.IsPermission(err) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
-    }
-    return fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
+	if os.IsPermission(err) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
+	}
+	return fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
 }
 
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
-    fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
-    if err != nil {
-        return handleOsOpenForWriteError(err, filename)
-    }
-    defer fd.Close()
+	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	if err != nil {
+		return handleOsOpenForWriteError(err, filename)
+	}
+	defer fd.Close()
 
-    err = GetFileLock(fd)
-    if err != nil {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
-    }
-    defer func() {
-        if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
-        }
-    }()
+	err = GetFileLock(fd)
+	if err != nil {
+		return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	}
+	defer func() {
+		if err := ReleaseFileLock(fd); err != nil {
+			CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
+		}
+	}()
 
-    n, err := fd.Write(data)
-    if err != nil {
-        return handleFdWriteError(err, filename)
-    }
+	n, err := fd.Write(data)
+	if err != nil {
+		return handleFdWriteError(err, filename)
+	}
 
-    if n < len(data) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_CONTENT_TO_FILE_ERROR, filename))
-    }
-    return nil
+	if n < len(data) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_CONTENT_TO_FILE_ERROR, filename))
+	}
+	return nil
 }
 
 func handleOsOpenForWriteError(err error, filename string) error {
-    if os.IsPermission(err) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
-    }
-    if os.IsNotExist(err) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
-    }
-    return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	if os.IsPermission(err) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
+	}
+	if os.IsNotExist(err) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
+	}
+	return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
 }
 
 func handleFdWriteError(err error, filename string) error {
-    if strings.Contains(err.Error(), NoSpaceToWritStr) {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
-    }
-    return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	if strings.Contains(err.Error(), NoSpaceToWritStr) {
+		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
+	}
+	return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)
 func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
-    for _, tempElem := range sliceValue {
-        if strings.EqualFold(elem, tempElem) {
-            return true
-        }
-    }
-    return false
+	for _, tempElem := range sliceValue {
+		if strings.EqualFold(elem, tempElem) {
+			return true
+		}
+	}
+	return false
 }
 
 // 用于自定义参数输入判断paths.{*}.{*}.operationId
@@ -444,102 +444,102 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 // targetParamArr 包含{*}的自定义参数项
 // 判断对于参数originParamKey是否满足targetParamArr描述的自定义参数要求
 func IsParameterMatchName(originParamKey, targetParam string) bool {
-    inputParamArr := strings.Split(originParamKey, Separator)
-    targetParamArr := strings.Split(targetParam, Separator)
-    if len(inputParamArr) != len(targetParamArr) {
-        return false
-    }
-    for index, value := range targetParamArr {
-        if value != inputParamArr[index] {
-            if value == ParamObject || (value == ParamArray && IsDigits(inputParamArr[index])) {
-                continue
-            }
-            return false
-        }
-    }
-    return true
+	inputParamArr := strings.Split(originParamKey, Separator)
+	targetParamArr := strings.Split(targetParam, Separator)
+	if len(inputParamArr) != len(targetParamArr) {
+		return false
+	}
+	for index, value := range targetParamArr {
+		if value != inputParamArr[index] {
+			if value == ParamObject || (value == ParamArray && IsDigits(inputParamArr[index])) {
+				continue
+			}
+			return false
+		}
+	}
+	return true
 }
 
 // 拷贝文件
 func CopyFile(srcPath, dstPath string) error {
-    in, err := os.Open(srcPath)
-    if err != nil {
-        return err
-    }
-    defer in.Close()
-    out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
-    if err != nil {
-        return err
-    }
-    defer out.Close()
-    _, err = io.Copy(out, in)
-    return err
+	in, err := os.Open(srcPath)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	_, err = io.Copy(out, in)
+	return err
 }
 
 // 对私密信息进行脱敏处理
 func Anonymize(plainByte []byte) string {
-    if len(plainByte) > 6 {
-        return string(plainByte[0:3]) + AnonymousString + string(plainByte[len(plainByte)-3:])
-    } else if len(plainByte) > 2 {
-        return string(plainByte[0:1]) + strings.Repeat(Asterisk, len(plainByte)-2) + string(plainByte[len(plainByte)-1:])
-    } else {
-        return strings.Repeat(Asterisk, len(plainByte))
-    }
+	if len(plainByte) > 6 {
+		return string(plainByte[0:3]) + AnonymousString + string(plainByte[len(plainByte)-3:])
+	} else if len(plainByte) > 2 {
+		return string(plainByte[0:1]) + strings.Repeat(Asterisk, len(plainByte)-2) + string(plainByte[len(plainByte)-1:])
+	} else {
+		return strings.Repeat(Asterisk, len(plainByte))
+	}
 }
 
 // 判断元素是否在切片中
 func IsElemInSlice(elem string, sliceValue []string) bool {
-    for _, tempElem := range sliceValue {
-        if elem == tempElem {
-            return true
-        }
-    }
-    return false
+	for _, tempElem := range sliceValue {
+		if elem == tempElem {
+			return true
+		}
+	}
+	return false
 }
 
 // 检查是否为cloud shell环境
 func CheckCloudShell() bool {
-    return os.Getenv(specialEnvFlag) == cloudShellValue
+	return os.Getenv(specialEnvFlag) == cloudShellValue
 }
 
 // 检查是否为hcloud toolkit环境
 func CheckHcloudToolkit() bool {
-    return os.Getenv(specialEnvFlag) == hcloudToolkitValue
+	return os.Getenv(specialEnvFlag) == hcloudToolkitValue
 }
 
 func IsSuccess(statusCode int) bool {
-    return statusCode >= 200 && statusCode < 400
+	return statusCode >= 200 && statusCode < 400
 }
 
 func SetRequestHeaderLang() {
-    RequestHeaderLang = RequestHeaderCn
-    if Language == LangEn {
-        RequestHeaderLang = RequestHeaderEn
-    }
+	RequestHeaderLang = RequestHeaderCn
+	if Language == LangEn {
+		RequestHeaderLang = RequestHeaderEn
+	}
 }
 
 func ClearStringMemory(sensitiveData ...string) {
-    for _, data := range sensitiveData {
-        bs := *(*[]byte)(unsafe.Pointer(&data))
-        for i := 0; i < len(bs); i++ {
-            bs[i] = 0
-        }
-    }
+	for _, data := range sensitiveData {
+		bs := *(*[]byte)(unsafe.Pointer(&data))
+		for i := 0; i < len(bs); i++ {
+			bs[i] = 0
+		}
+	}
 }
 
 func ClearByteMemory(sensitiveData ...[]byte) {
-    for _, data := range sensitiveData {
-        for i := 0; i < len(data); i++ {
-            data[i] = 0
-        }
-    }
+	for _, data := range sensitiveData {
+		for i := 0; i < len(data); i++ {
+			data[i] = 0
+		}
+	}
 }
 
 // 参数值去引号
 func UnquoteValue(value string) string {
-    unquoteParamValue, err := strconv.Unquote(value)
-    if err == nil {
-        value = unquoteParamValue
-    }
-    return value
+	unquoteParamValue, err := strconv.Unquote(value)
+	if err == nil {
+		value = unquoteParamValue
+	}
+	return value
 }

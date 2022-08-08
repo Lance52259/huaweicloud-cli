@@ -2,1171 +2,1171 @@
 package cli
 
 import (
-    "bytes"
-    "encoding/json"
-    "fmt"
-    "hwcloudcli/config"
-    "hwcloudcli/devstar"
-    "hwcloudcli/meta"
-    "hwcloudcli/util"
-    "io"
-    "io/ioutil"
-    "net/http"
-    "os"
-    "path/filepath"
-    "strconv"
-    "strings"
-    "sync"
-    "time"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/devstar"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"io"
+	"io/ioutil"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
 )
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-    paramValue, ok := cliContext.pathParams[objectName]
-    if !ok {
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
-    }
-    realPath, err := util.CheckUploadFileSize(paramValue.Value, objectName, util.MaxUploadFileSize)
-    if err != nil {
-        return err
-    }
-    _, filename, err := util.GetFileDirAndName(realPath)
-    if err != nil {
-        return err
-    }
-    cliRequest.ContentType, ok = config.ContentTypeMap[strings.ToLower(filepath.Ext(filename))]
-    if !ok {
-        cliRequest.ContentType = tagApplicationJson
-    }
-    jsonBytes, err := ioutil.ReadFile(realPath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
-        }
-        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
-    }
-    cliRequest.Body = jsonBytes
-    return nil
+	paramValue, ok := cliContext.pathParams[objectName]
+	if !ok {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
+	}
+	realPath, err := util.CheckUploadFileSize(paramValue.Value, objectName, util.MaxUploadFileSize)
+	if err != nil {
+		return err
+	}
+	_, filename, err := util.GetFileDirAndName(realPath)
+	if err != nil {
+		return err
+	}
+	cliRequest.ContentType, ok = config.ContentTypeMap[strings.ToLower(filepath.Ext(filename))]
+	if !ok {
+		cliRequest.ContentType = tagApplicationJson
+	}
+	jsonBytes, err := ioutil.ReadFile(realPath)
+	if err != nil {
+		if os.IsPermission(err) {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
+		}
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
+	}
+	cliRequest.Body = jsonBytes
+	return nil
 }
 
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
-    processOutput(result, cliContext)
-    paramValue, ok := cliContext.pathParams[objectName]
-    if !ok {
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
-    }
-    return util.DownloadFileToLocal(paramValue.Value, response.Body)
+	processOutput(result, cliContext)
+	paramValue, ok := cliContext.pathParams[objectName]
+	if !ok {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
+	}
+	return util.DownloadFileToLocal(paramValue.Value, response.Body)
 }
 
 func initIamOperation(command *Command) {
-    operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsElemInSliceIgnoreCase(strings.Split(command.operation, util.RefSeparator)[0], operations) {
-        command.HandleAfterRequest = iamPrintToken
-    }
+	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
+	if util.IsElemInSliceIgnoreCase(strings.Split(command.operation, util.RefSeparator)[0], operations) {
+		command.HandleAfterRequest = iamPrintToken
+	}
 }
 
 func initObsOperation(command *Command) {
-    splits := strings.Split(command.operation, util.RefSeparator)
-    if strings.EqualFold(splits[0], "GetObject") {
-        command.HandleAfterRequest = obsSaveFile
-    } else if strings.EqualFold(splits[0], "PutObject") {
-        command.HandleBeforeRequest = obsReadFile
-    }
+	splits := strings.Split(command.operation, util.RefSeparator)
+	if strings.EqualFold(splits[0], "GetObject") {
+		command.HandleAfterRequest = obsSaveFile
+	} else if strings.EqualFold(splits[0], "PutObject") {
+		command.HandleBeforeRequest = obsReadFile
+	}
 }
 
 func constructCommand(command *Command, currentRegionValue *meta.UserParamValue, currentRegionKey string) error {
-    command.commandType = service
-    var err error
-    if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
-        return err
-    }
-    if command.definition, err = getApiDetails(command); err != nil {
-        return err
-    }
-    // yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
-    command.definition.Request.Host = command.host
-    command.setServiceCustomOperation()
-    return nil
+	command.commandType = service
+	var err error
+	if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
+		return err
+	}
+	if command.definition, err = getApiDetails(command); err != nil {
+		return err
+	}
+	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
+	command.definition.Request.Host = command.host
+	command.setServiceCustomOperation()
+	return nil
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 // string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
 func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, string, error) {
-    regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
-    if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
-        (regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
-        // 命令中有cli-region时,直接返回cli-region的值,并返回region参数的key(cli-region),方便校验region时的错误提示
-        err := parseCustomParamValue(regionValue, command, params, regionKey)
-        return regionValue, regionKey, err
-    }
-    if regionKey == config.Region {
-        if command.isAutoComplete || command.isHelp {
-            // 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
-            err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, regionKey, err
-        }
-        regionConflictApi, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-        if !regionConflictApi {
-            regionValue.ParamType = meta.SysAndApiTypeParam
-            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并返回region参数的key(region),方便校验region时的错误提示
-            err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, regionKey, err
-        }
-        systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
-        if err != nil {
-            return regionValue, regionKey, err
-        }
-        if systemParam {
-            // 特殊接口,经用户确认将region作为系统参数,则返回当前region值及标识值0,同时标识当前region参数是系统参数,避免transformParam()时再次询问用户
-            regionValue.ParamType = meta.SystemTypeParam
-            err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, regionKey, err
-        }
-        if both {
-            regionValue.ParamType = meta.SysAndApiTypeParam
-            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并返回region参数的key(region),方便校验region时的错误提示
-            err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, regionKey, err
-        }
-        regionValue.ParamType = meta.ApiTypeParam
-    }
-    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回region参数的key(空字符串）,方便校验region时的错误提示
-    if command.customProfile == nil {
-        profile, err := getApiCommandCustomProfile(*command, params, config.Region)
-        if err != nil {
-            if command.isHelp {
-                return &meta.UserParamValue{}, regionKey, nil
-            }
-            return &meta.UserParamValue{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
-        }
-        command.customProfile = &profile
-    }
-    return &meta.UserParamValue{Value: command.customProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
+	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
+	if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
+		(regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
+		// 命令中有cli-region时,直接返回cli-region的值,并返回region参数的key(cli-region),方便校验region时的错误提示
+		err := parseCustomParamValue(regionValue, command, params, regionKey)
+		return regionValue, regionKey, err
+	}
+	if regionKey == config.Region {
+		if command.isAutoComplete || command.isHelp {
+			// 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
+			err := parseCustomParamValue(regionValue, command, params, regionKey)
+			return regionValue, regionKey, err
+		}
+		regionConflictApi, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+		if !regionConflictApi {
+			regionValue.ParamType = meta.SysAndApiTypeParam
+			// 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并返回region参数的key(region),方便校验region时的错误提示
+			err := parseCustomParamValue(regionValue, command, params, regionKey)
+			return regionValue, regionKey, err
+		}
+		systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
+		if err != nil {
+			return regionValue, regionKey, err
+		}
+		if systemParam {
+			// 特殊接口,经用户确认将region作为系统参数,则返回当前region值及标识值0,同时标识当前region参数是系统参数,避免transformParam()时再次询问用户
+			regionValue.ParamType = meta.SystemTypeParam
+			err := parseCustomParamValue(regionValue, command, params, regionKey)
+			return regionValue, regionKey, err
+		}
+		if both {
+			regionValue.ParamType = meta.SysAndApiTypeParam
+			// 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并返回region参数的key(region),方便校验region时的错误提示
+			err := parseCustomParamValue(regionValue, command, params, regionKey)
+			return regionValue, regionKey, err
+		}
+		regionValue.ParamType = meta.ApiTypeParam
+	}
+	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回region参数的key(空字符串）,方便校验region时的错误提示
+	if command.customProfile == nil {
+		profile, err := getApiCommandCustomProfile(*command, params, config.Region)
+		if err != nil {
+			if command.isHelp {
+				return &meta.UserParamValue{}, regionKey, nil
+			}
+			return &meta.UserParamValue{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		}
+		command.customProfile = &profile
+	}
+	return &meta.UserParamValue{Value: command.customProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
 }
 
 func doLogCmd(ctx *Context) {
-    if ctx.command == nil {
-        return
-    }
-    if !checkMultiCmdInput(ctx.command, config.LogCmd) {
-        config.LogOperationHelp(ctx.Write)
-        return
-    }
-    ctx.command.operation = strings.ToLower(ctx.command.operation)
-    if ctx.command.isHelp {
-        config.LogDetailOperationHelp(ctx.command.operation, ctx.Write)
-        return
-    }
-    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
-    if err := getParamMapAndCheck(ctx); err != nil {
-        util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
-        return
-    }
-    if ctx.command.operation == config.ShowOperation {
-        config.ShowLogConfig(ctx.Write)
-        return
-    }
-    if err := config.SetLogConfig(ctx.inputParams); err != nil {
-        util.Errorln(err)
-    }
+	if ctx.command == nil {
+		return
+	}
+	if !checkMultiCmdInput(ctx.command, config.LogCmd) {
+		config.LogOperationHelp(ctx.Write)
+		return
+	}
+	ctx.command.operation = strings.ToLower(ctx.command.operation)
+	if ctx.command.isHelp {
+		config.LogDetailOperationHelp(ctx.command.operation, ctx.Write)
+		return
+	}
+	util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+	if err := getParamMapAndCheck(ctx); err != nil {
+		util.Errorln(err)
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+		return
+	}
+	if ctx.command.operation == config.ShowOperation {
+		config.ShowLogConfig(ctx.Write)
+		return
+	}
+	if err := config.SetLogConfig(ctx.inputParams); err != nil {
+		util.Errorln(err)
+	}
 }
 
 func doConfigureCmd(ctx *Context) {
-    if ctx.command == nil {
-        return
-    }
-    if !checkMultiCmdInput(ctx.command, config.ConfigureCmd) {
-        config.ConfigureHelp(ctx.Write)
-        return
-    }
-    ctx.command.operation = strings.ToLower(ctx.command.operation)
-    if ctx.command.isHelp {
-        config.ConfigureOperationHelp(strings.ToLower(ctx.command.operation), ctx.Write)
-        return
-    }
+	if ctx.command == nil {
+		return
+	}
+	if !checkMultiCmdInput(ctx.command, config.ConfigureCmd) {
+		config.ConfigureHelp(ctx.Write)
+		return
+	}
+	ctx.command.operation = strings.ToLower(ctx.command.operation)
+	if ctx.command.isHelp {
+		config.ConfigureOperationHelp(strings.ToLower(ctx.command.operation), ctx.Write)
+		return
+	}
 
-    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
-    if err := getParamMapAndCheck(ctx); err != nil {
-        util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
-        return
-    }
-    if operationFunc, ok := config.ConfigureOperations[ctx.command.operation]; ok {
-        operationFunc(ctx.inputParams)
-        return
-    }
-    util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.command.operation)))
-    config.ConfigureHelp(ctx.Write)
+	util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+	if err := getParamMapAndCheck(ctx); err != nil {
+		util.Errorln(err)
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+		return
+	}
+	if operationFunc, ok := config.ConfigureOperations[ctx.command.operation]; ok {
+		operationFunc(ctx.inputParams)
+		return
+	}
+	util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.command.operation)))
+	config.ConfigureHelp(ctx.Write)
 }
 
 func doAutoCompleteCmd(ctx *Context) {
-    if ctx.command == nil {
-        return
-    }
-    if !checkMultiCmdInput(ctx.command, config.CompleteCmd) {
-        autoCompleteHelp(ctx.Write)
-        return
-    }
-    ctx.command.operation = strings.ToLower(ctx.command.operation)
-    if ctx.command.isHelp {
-        autoCompleteOperationHelp(ctx.command.operation, ctx.Write)
-        return
-    }
+	if ctx.command == nil {
+		return
+	}
+	if !checkMultiCmdInput(ctx.command, config.CompleteCmd) {
+		autoCompleteHelp(ctx.Write)
+		return
+	}
+	ctx.command.operation = strings.ToLower(ctx.command.operation)
+	if ctx.command.isHelp {
+		autoCompleteOperationHelp(ctx.command.operation, ctx.Write)
+		return
+	}
 
-    if len(ctx.inputParams) > 0 {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
-        return
-    }
+	if len(ctx.inputParams) > 0 {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
+		return
+	}
 
-    if strings.EqualFold(ctx.command.operation, config.On) {
-        util.SetCliLoggerFormat(autoCompleteOperate, config.On)
-        openAutoComplete()
-        return
-    }
-    util.SetCliLoggerFormat(autoCompleteOperate, config.Off)
-    closeAutoComplete()
+	if strings.EqualFold(ctx.command.operation, config.On) {
+		util.SetCliLoggerFormat(autoCompleteOperate, config.On)
+		openAutoComplete()
+		return
+	}
+	util.SetCliLoggerFormat(autoCompleteOperate, config.Off)
+	closeAutoComplete()
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
-    if mapInterface == nil {
-        return nil
-    }
+	if mapInterface == nil {
+		return nil
+	}
 
-    mapString := make(map[string]interface{})
-    for key, value := range mapInterface {
-        strKey := fmt.Sprintf("%v", key)
-        if next, ok := value.(map[interface{}]interface{}); ok {
-            value = transformMap(next)
-            mapString[strKey] = value
-            continue
-        }
-        next, ok := value.([]interface{})
-        if !ok {
-            mapString[strKey] = value
-            continue
-        }
-        tmpValue := make([]interface{}, 1)
-        value = tmpValue
-        for index := 0; index < len(next); index++ {
-            if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
-                tmpValue[index] = transformMap(nextMap)
-            }
-        }
-        mapString[strKey] = value
-    }
+	mapString := make(map[string]interface{})
+	for key, value := range mapInterface {
+		strKey := fmt.Sprintf("%v", key)
+		if next, ok := value.(map[interface{}]interface{}); ok {
+			value = transformMap(next)
+			mapString[strKey] = value
+			continue
+		}
+		next, ok := value.([]interface{})
+		if !ok {
+			mapString[strKey] = value
+			continue
+		}
+		tmpValue := make([]interface{}, 1)
+		value = tmpValue
+		for index := 0; index < len(next); index++ {
+			if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
+				tmpValue[index] = transformMap(nextMap)
+			}
+		}
+		mapString[strKey] = value
+	}
 
-    return mapString
+	return mapString
 }
 
 // 获取API请求的模板body体， 部分API可能没有body体
 func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
-    var templateBody = make(map[string]interface{})
-    var err error
+	var templateBody = make(map[string]interface{})
+	var err error
 
-    if apiDefinition == nil || apiDefinition.Request.Body == nil {
-        return nil, nil
-    }
+	if apiDefinition == nil || apiDefinition.Request.Body == nil {
+		return nil, nil
+	}
 
-    if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
+	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
 
-        if bodyStr == util.NullString {
-            return nil, nil
-        }
+		if bodyStr == util.NullString {
+			return nil, nil
+		}
 
-        var body interface{}
-        err = util.ConvertStrToMap(bodyStr, &body)
-        if err == nil {
-            templateBody[tagBody] = body
-        }
-        util.CLIDebug("Failed to obtain request template body.")
-    } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
-        templateBody[tagBody] = bodyMap
-    } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
-        templateBody[tagBody] = transformMap(bodyMap)
-    } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-        templateBody[tagBody] = setArray(bodyMap)
-    }
-    return templateBody, err
+		var body interface{}
+		err = util.ConvertStrToMap(bodyStr, &body)
+		if err == nil {
+			templateBody[tagBody] = body
+		}
+		util.CLIDebug("Failed to obtain request template body.")
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
+		templateBody[tagBody] = bodyMap
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
+		templateBody[tagBody] = transformMap(bodyMap)
+	} else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
+		templateBody[tagBody] = setArray(bodyMap)
+	}
+	return templateBody, err
 }
 
 func setArray(bodyMap []interface{}) interface{} {
-    res := make([]interface{}, 0)
-    for _, val := range bodyMap {
-        if valMap, ok := val.(map[interface{}]interface{}); ok {
-            res = append(res, transformMap(valMap))
-        } else if valArray, ok := val.([]interface{}); ok {
-            res = append(res, valArray)
-        }
-    }
-    if len(res) == 0 {
-        return bodyMap
-    } else {
-        return res
-    }
+	res := make([]interface{}, 0)
+	for _, val := range bodyMap {
+		if valMap, ok := val.(map[interface{}]interface{}); ok {
+			res = append(res, transformMap(valMap))
+		} else if valArray, ok := val.([]interface{}); ok {
+			res = append(res, valArray)
+		}
+	}
+	if len(res) == 0 {
+		return bodyMap
+	} else {
+		return res
+	}
 }
 
 func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) error {
-    if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != query {
-        return nil
-    }
-    paramKeys := strings.Split(paramKey, util.Separator)
-    num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
-    if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-    }
+	if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != query {
+		return nil
+	}
+	paramKeys := strings.Split(paramKey, util.Separator)
+	num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
+	if err != nil {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+	}
 
-    // 数组元素校验
-    if innerParam.ParamType == string(arrayStringType) {
-        err = IsStringValueValid(innerParam, paramValue)
-    } else if innerParam.ParamType == string(arrayIntegerType) {
-        _, err = IsIntegerValueValid(innerParam, paramValue)
-    } else if innerParam.ParamType == string(arrayBooleanType) {
-        err = IsBoolValueValid(innerParam, paramValue)
-    } else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
-        _, err = IsFloatValueValid(innerParam, paramValue)
-    }
-    if err != nil {
-        return err
-    }
+	// 数组元素校验
+	if innerParam.ParamType == string(arrayStringType) {
+		err = IsStringValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayIntegerType) {
+		_, err = IsIntegerValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayBooleanType) {
+		err = IsBoolValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
+		_, err = IsFloatValueValid(innerParam, paramValue)
+	}
+	if err != nil {
+		return err
+	}
 
-    // 数组元素个数校验
-    if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
-    }
+	// 数组元素个数校验
+	if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
+		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+	}
 
-    return nil
+	return nil
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, both bool, err error) {
-    var inputStr string
-    if isCustomize {
-        util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
-    } else {
-        util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
-    }
-    _, err = fmt.Scanln(&inputStr)
-    if err == nil {
-        inputStr = strings.TrimSpace(inputStr)
-        if strings.EqualFold(inputStr, config.ATip) {
-            util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
-            return true, false, nil
-        }
-        if strings.EqualFold(inputStr, config.BTip) {
-            if paramKey != config.JsonInput {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
-            }
-            return false, false, nil
-        }
-        if strings.EqualFold(inputStr, config.CTip) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
-            return false, true, nil
-        }
-        return false, false, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
-    }
-    return false, false, util.UseTagError(err)
+	var inputStr string
+	if isCustomize {
+		util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+	} else {
+		util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+	}
+	_, err = fmt.Scanln(&inputStr)
+	if err == nil {
+		inputStr = strings.TrimSpace(inputStr)
+		if strings.EqualFold(inputStr, config.ATip) {
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
+			return true, false, nil
+		}
+		if strings.EqualFold(inputStr, config.BTip) {
+			if paramKey != config.JsonInput {
+				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
+			}
+			return false, false, nil
+		}
+		if strings.EqualFold(inputStr, config.CTip) {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
+			return false, true, nil
+		}
+		return false, false, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+	}
+	return false, false, util.UseTagError(err)
 }
 
 func getCurrentProfile(options meta.UserParams) (config.Profile, error) {
-    profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
-    if len(profileKey) > 0 {
-        return config.GetCustomProfileByProfileName(profileKey, profileName)
-    }
-    return config.LoadCurrentProfile()
+	profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
+	if len(profileKey) > 0 {
+		return config.GetCustomProfileByProfileName(profileKey, profileName)
+	}
+	return config.LoadCurrentProfile()
 }
 
 func setObjectParamValue(paramKey string, paramValue *meta.UserParamValue, upItem map[string]interface{}) {
-    var paramMap interface{}
-    var strData = []byte(valueForDryRun(paramValue))
-    // 如果不是json字符串，转换失败，直接作为字符串赋给对应key
-    if json.Unmarshal(strData, &paramMap) != nil {
-        upItem[paramKey] = valueForDryRun(paramValue)
-    } else {
-        upItem[paramKey] = paramMap
-    }
+	var paramMap interface{}
+	var strData = []byte(valueForDryRun(paramValue))
+	// 如果不是json字符串，转换失败，直接作为字符串赋给对应key
+	if json.Unmarshal(strData, &paramMap) != nil {
+		upItem[paramKey] = valueForDryRun(paramValue)
+	} else {
+		upItem[paramKey] = paramMap
+	}
 }
 
 func getKeyFromKeys(keys, paramKey []string) string {
-    keysLen := len(keys)
-    tempKey := keys[keysLen-1]
-    if util.IsDigits(tempKey) && len(paramKey) >= keysLen && paramKey[keysLen-1] == util.ParamArray {
-        tempKey = keys[keysLen-2]
-    }
-    return tempKey
+	keysLen := len(keys)
+	tempKey := keys[keysLen-1]
+	if util.IsDigits(tempKey) && len(paramKey) >= keysLen && paramKey[keysLen-1] == util.ParamArray {
+		tempKey = keys[keysLen-2]
+	}
+	return tempKey
 }
 
 // 遇到数值时 构造数组对象处理
 func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, previousItem *[]interface{}) (int, error) {
-    // 遇到数字表示当前项目为数组
-    param := strings.TrimPrefix(strings.Join(keys, util.Separator), "body.")
-    itemSlice, ok := (*item).([]interface{})
-    if !ok {
-        return 0, util.CliTagError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
-    }
-    arrayLen := len(itemSlice)
-    arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
-    if err != nil {
-        return 0, err
-    }
+	// 遇到数字表示当前项目为数组
+	param := strings.TrimPrefix(strings.Join(keys, util.Separator), "body.")
+	itemSlice, ok := (*item).([]interface{})
+	if !ok {
+		return 0, util.CliTagError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
+	}
+	arrayLen := len(itemSlice)
+	arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
+	if err != nil {
+		return 0, err
+	}
 
-    if arrayIdx <= arrayLen {
-        // array has been build
-        *previousItem = itemSlice
-        *item = itemSlice[arrayIdx-1]
-    } else {
-        if (arrayIdx - arrayLen) > 1 {
-            // 如果当前索引与已有的数组长度差异大于1，说明入参不连续，索引位出现跳跃式增长，不允许
-            return 0, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, param))
-        }
+	if arrayIdx <= arrayLen {
+		// array has been build
+		*previousItem = itemSlice
+		*item = itemSlice[arrayIdx-1]
+	} else {
+		if (arrayIdx - arrayLen) > 1 {
+			// 如果当前索引与已有的数组长度差异大于1，说明入参不连续，索引位出现跳跃式增长，不允许
+			return 0, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, param))
+		}
 
-        // 以数组中索引为为0的内容为模板，克隆一份其空内容（value值清空），作为待添加的新索引位的目标参数
-        var newItem = util.DeepCopyObjItems(itemSlice[0])
-        if itemMap, ok := (*upItem).(map[string]interface{}); ok {
-            itemSlice = append(itemSlice, newItem)
-            itemMap[keys[idx-1]] = itemSlice
-            *item = itemSlice[arrayIdx-1]
-        } else if _, ok := (*upItem).([]interface{}); ok {
-            itemSlice = append(itemSlice, newItem)
-            *upItem = itemSlice
-            if preItemLen := len(*previousItem); preItemLen > 0 {
-                (*previousItem)[preItemLen-1] = *upItem
-            }
-            *item = itemSlice[arrayIdx-1]
-        } else {
-            util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
-            return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
-        }
-    }
-    return arrayIdx, nil
+		// 以数组中索引为为0的内容为模板，克隆一份其空内容（value值清空），作为待添加的新索引位的目标参数
+		var newItem = util.DeepCopyObjItems(itemSlice[0])
+		if itemMap, ok := (*upItem).(map[string]interface{}); ok {
+			itemSlice = append(itemSlice, newItem)
+			itemMap[keys[idx-1]] = itemSlice
+			*item = itemSlice[arrayIdx-1]
+		} else if _, ok := (*upItem).([]interface{}); ok {
+			itemSlice = append(itemSlice, newItem)
+			*upItem = itemSlice
+			if preItemLen := len(*previousItem); preItemLen > 0 {
+				(*previousItem)[preItemLen-1] = *upItem
+			}
+			*item = itemSlice[arrayIdx-1]
+		} else {
+			util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
+			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+		}
+	}
+	return arrayIdx, nil
 }
 
 // 构建body值
 func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
-    objName := util.NullString
-    var item, upItem interface{}
-    var previousItem []interface{}
-    var index int
-    keys := strings.Split(paramKey, util.Separator)
-    if bodyMap == nil {
-        util.CLIDebug("BodyMap is null.")
-        return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
-    }
-    splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
-    item = bodyMap
-    upItem = bodyMap
-    for i := 0; i < len(keys); i++ {
-        objName += keys[i] + util.Separator
-        if util.IsDigits(keys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
-            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
-                return err
-            }
-            if i != len(keys)-1 {
-                upItem = item
-            }
-            continue
-        }
-        upItem = item
-        val, ok := item.(map[string]interface{})
-        if !ok {
-            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
-                return err
-            }
-            continue
-        }
-        if item = val[keys[i]]; item == nil {
-            // 如果是自定义名字的对象 先通过空字符串获取到对象
-            newItem := val[util.NullString]
-            item = util.DeepCopyObjItems(newItem)
-            if item == nil {
-                return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
-            }
-            // 然后将对应的自定义名字设置上
-            upItem.(map[string]interface{})[keys[i]] = item
-        }
-    }
-    if err := checkAndSetParamValue(&upItem, index, getKeyFromKeys(keys, splitParamKey), paramValue, innerParam); err != nil {
-        return util.UseTagError(err)
-    }
-    return nil
+	objName := util.NullString
+	var item, upItem interface{}
+	var previousItem []interface{}
+	var index int
+	keys := strings.Split(paramKey, util.Separator)
+	if bodyMap == nil {
+		util.CLIDebug("BodyMap is null.")
+		return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+	}
+	splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
+	item = bodyMap
+	upItem = bodyMap
+	for i := 0; i < len(keys); i++ {
+		objName += keys[i] + util.Separator
+		if util.IsDigits(keys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
+			if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
+				return err
+			}
+			if i != len(keys)-1 {
+				upItem = item
+			}
+			continue
+		}
+		upItem = item
+		val, ok := item.(map[string]interface{})
+		if !ok {
+			if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
+				return err
+			}
+			continue
+		}
+		if item = val[keys[i]]; item == nil {
+			// 如果是自定义名字的对象 先通过空字符串获取到对象
+			newItem := val[util.NullString]
+			item = util.DeepCopyObjItems(newItem)
+			if item == nil {
+				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+			}
+			// 然后将对应的自定义名字设置上
+			upItem.(map[string]interface{})[keys[i]] = item
+		}
+	}
+	if err := checkAndSetParamValue(&upItem, index, getKeyFromKeys(keys, splitParamKey), paramValue, innerParam); err != nil {
+		return util.UseTagError(err)
+	}
+	return nil
 }
 
 func getInnerParam(paramKey string, paramLib []meta.InnerParam) (meta.InnerParam, error) {
-    for _, innerParam := range paramLib {
-        if paramMach, _ := checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
-            return innerParam, nil
-        }
-    }
-    return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+	for _, innerParam := range paramLib {
+		if paramMach, _ := checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
+			return innerParam, nil
+		}
+	}
+	return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
 func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
-    var validBody interface{}
-    var param string
-    var paramKey string
-    for index := 0; index < len(bodyParams); index++ {
-        param = bodyParams[index]
-        // 获取参数的key值
-        paramKey, _ = getParamDetail(param)
-        innerParam, err := getInnerParam(paramKey, paramLib)
-        if err != nil {
-            return nil, util.UseTagError(err)
-        }
-        value, ok := userBodyParams[paramKey]
-        if !ok {
-            continue
-        }
-        err = setParamValue(addBodyPrefix(paramKey), value, bodyMap, innerParam)
-        if err != nil {
-            return nil, err
-        }
-    }
-    // 清理body中的因自定义参数key即{*}而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体key及value被追加其后
-    validBody = util.CopyValidObjItem(bodyMap)
+	var validBody interface{}
+	var param string
+	var paramKey string
+	for index := 0; index < len(bodyParams); index++ {
+		param = bodyParams[index]
+		// 获取参数的key值
+		paramKey, _ = getParamDetail(param)
+		innerParam, err := getInnerParam(paramKey, paramLib)
+		if err != nil {
+			return nil, util.UseTagError(err)
+		}
+		value, ok := userBodyParams[paramKey]
+		if !ok {
+			continue
+		}
+		err = setParamValue(addBodyPrefix(paramKey), value, bodyMap, innerParam)
+		if err != nil {
+			return nil, err
+		}
+	}
+	// 清理body中的因自定义参数key即{*}而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体key及value被追加其后
+	validBody = util.CopyValidObjItem(bodyMap)
 
-    return restoringEmptyValue(validBody), nil
+	return restoringEmptyValue(validBody), nil
 }
 
 func restoringEmptyValue(value interface{}) interface{} {
-    if valueMap, ok := value.(map[string]interface{}); ok {
-        newMap := make(map[string]interface{})
-        for k, v := range valueMap {
-            var tmpVar = restoringEmptyValue(v)
-            if tmpVar == util.ParamWithEmptyValue {
-                tmpVar = util.NullString
-            }
-            newMap[k] = tmpVar
-        }
-        return newMap
-    } else if valueSlice, ok := value.([]interface{}); ok {
-        newSlice := make([]interface{}, 0)
-        for _, v := range valueSlice {
-            var tmpVar = restoringEmptyValue(v)
-            if tmpVar == util.ParamWithEmptyValue {
-                tmpVar = util.NullString
-            }
-            newSlice = append(newSlice, tmpVar)
-        }
-        return newSlice
-    }
-    // 普通类型
-    return value
+	if valueMap, ok := value.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for k, v := range valueMap {
+			var tmpVar = restoringEmptyValue(v)
+			if tmpVar == util.ParamWithEmptyValue {
+				tmpVar = util.NullString
+			}
+			newMap[k] = tmpVar
+		}
+		return newMap
+	} else if valueSlice, ok := value.([]interface{}); ok {
+		newSlice := make([]interface{}, 0)
+		for _, v := range valueSlice {
+			var tmpVar = restoringEmptyValue(v)
+			if tmpVar == util.ParamWithEmptyValue {
+				tmpVar = util.NullString
+			}
+			newSlice = append(newSlice, tmpVar)
+		}
+		return newSlice
+	}
+	// 普通类型
+	return value
 }
 
 func addBodyPrefix(inParam string) string {
-    return "body." + inParam
+	return "body." + inParam
 }
 
 func constructUrl(scheme, host, path, query string) string {
-    return scheme + "://" + host + path + query
+	return scheme + "://" + host + path + query
 }
 
 func formatRequestData(data interface{}) (body io.Reader, err error) {
-    if data != nil {
-        if dataStr, ok := data.(string); ok {
-            body = strings.NewReader(dataStr)
-        } else if dataByte, ok := data.([]byte); ok {
-            body = bytes.NewReader(dataByte)
-        } else if dataReader, ok := data.(io.Reader); ok {
-            body = dataReader
-        } else {
-            return nil, fmt.Errorf("invalid request data")
-        }
-    } else {
-        body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
-    }
+	if data != nil {
+		if dataStr, ok := data.(string); ok {
+			body = strings.NewReader(dataStr)
+		} else if dataByte, ok := data.([]byte); ok {
+			body = bytes.NewReader(dataByte)
+		} else if dataReader, ok := data.(io.Reader); ok {
+			body = dataReader
+		} else {
+			return nil, fmt.Errorf("invalid request data")
+		}
+	} else {
+		body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
+	}
 
-    return body, nil
+	return body, nil
 }
 
 func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
-    host := preRequest.Endpoint
-    debugHost := debugPreRequest.Endpoint
-    if host == util.NullString {
-        host = preRequest.Host
-    }
-    if debugHost == util.NullString {
-        debugHost = debugPreRequest.Host
-    }
-    url := constructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
-    debugUrl := constructUrl(preRequest.Scheme, debugHost, debugPreRequest.Path, debugPreRequest.Query)
-    body, err := formatRequestData(preRequest.Body)
-    if err != nil {
-        return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
-    }
+	host := preRequest.Endpoint
+	debugHost := debugPreRequest.Endpoint
+	if host == util.NullString {
+		host = preRequest.Host
+	}
+	if debugHost == util.NullString {
+		debugHost = debugPreRequest.Host
+	}
+	url := constructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
+	debugUrl := constructUrl(preRequest.Scheme, debugHost, debugPreRequest.Path, debugPreRequest.Query)
+	body, err := formatRequestData(preRequest.Body)
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+	}
 
-    request, err := http.NewRequest(strings.ToUpper(preRequest.Method), url, body)
-    if err != nil {
-        return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
-    }
+	request, err := http.NewRequest(strings.ToUpper(preRequest.Method), url, body)
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+	}
 
-    buildCookie(preRequest.Cookie, request)
-    if !getContentTypeParam(preRequest.Headers) {
-        if len(preRequest.ContentType) == 0 {
-            request.Header.Add(contentTypeKey, tagApplicationJson)
-        } else {
-            request.Header.Add(contentTypeKey, preRequest.ContentType)
-        }
-    }
-    for itemKey, itemValue := range preRequest.Headers {
-        request.Header.Add(itemKey, valueForDryRun(itemValue))
-    }
-    if preRequest.XApiExplorerAuth {
-        err = getCredential(request, profile, preRequest.AuthMode, debugPreRequest.Host)
-        if err != nil {
-            return nil, err
-        }
-    }
-    if isDryRun() {
-        buildRequestWhenDryRun(request, preRequest, debugUrl, write)
-        return nil, nil
-    }
-    util.CliLogInfoAndDebug("URL: " + debugUrl)
-    response, err := sendRequest(request, profile.RetryCount)
-    if err != nil {
-        return nil, util.OpenApiTagError(err)
-    }
-    return response, nil
+	buildCookie(preRequest.Cookie, request)
+	if !getContentTypeParam(preRequest.Headers) {
+		if len(preRequest.ContentType) == 0 {
+			request.Header.Add(contentTypeKey, tagApplicationJson)
+		} else {
+			request.Header.Add(contentTypeKey, preRequest.ContentType)
+		}
+	}
+	for itemKey, itemValue := range preRequest.Headers {
+		request.Header.Add(itemKey, valueForDryRun(itemValue))
+	}
+	if preRequest.XApiExplorerAuth {
+		err = getCredential(request, profile, preRequest.AuthMode, debugPreRequest.Host)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if isDryRun() {
+		buildRequestWhenDryRun(request, preRequest, debugUrl, write)
+		return nil, nil
+	}
+	util.CliLogInfoAndDebug("URL: " + debugUrl)
+	response, err := sendRequest(request, profile.RetryCount)
+	if err != nil {
+		return nil, util.OpenApiTagError(err)
+	}
+	return response, nil
 
 }
 
 func isServerError(statusCode int) bool {
-    return statusCode >= 500 && statusCode < 600
+	return statusCode >= 500 && statusCode < 600
 }
 
 func notNeedPrintBody(service, operation string) bool {
-    splits := strings.Split(operation, util.RefSeparator)
-    return strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0])
+	splits := strings.Split(operation, util.RefSeparator)
+	return strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0])
 }
 
 func getContentType(response *http.Response) string {
-    if len(response.Header["Content-Type"]) > 0 {
-        return response.Header["Content-Type"][0]
-    }
-    return util.NullString
+	if len(response.Header["Content-Type"]) > 0 {
+		return response.Header["Content-Type"][0]
+	}
+	return util.NullString
 }
 
 func iamPrintToken(result string, response *http.Response, cliContext *Context) error {
-    headerByte, err := util.ToEscapeByte(response.Header)
-    if err != nil {
-        util.Errorln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
-        for k, v := range response.Header {
-            fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
-        }
-        util.PrintPrettyJson(cliContext.command.Output, result, nil)
-    } else {
-        result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
-        processOutput(result, cliContext)
-    }
+	headerByte, err := util.ToEscapeByte(response.Header)
+	if err != nil {
+		util.Errorln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
+		for k, v := range response.Header {
+			fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
+		}
+		util.PrintPrettyJson(cliContext.command.Output, result, nil)
+	} else {
+		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
+		processOutput(result, cliContext)
+	}
 
-    return nil
+	return nil
 }
 
 func processResponse(response *http.Response, cliContext *Context) {
-    if response == nil {
-        util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
-        return
-    }
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
-        return
-    }
-    defer response.Body.Close()
-    // 把response的body内容重新写入，供后续读取
-    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
-    bodyStr := string(bodyByte)
-    contentType := getContentType(response)
-    util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-    util.RecordRequestId(response, true)
-    if strings.Contains(contentType, xmlContentType) {
-        if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-            util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
-            fmt.Println(bodyStr)
-            return
-        }
-    } else if util.IsFileContentType(contentType) {
-        if err := util.HandleFileResponse(response); err != nil {
-            util.Errorln(err)
-        }
-        return
-    }
-    if util.IsSuccess(response.StatusCode) {
-        doOutput(bodyStr, response, cliContext)
-        return
-    }
-    if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
-        util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
-        return
-    }
-    if bodyStr == util.NullString {
-        return
-    }
-    if contentType == util.NullString {
-        util.CliLogErrorAndPrintln(bodyStr)
-    } else {
-        result, errorCenterLink := util.GetPrettyJson(cliContext.command.Output, bodyStr, cliContext.command.service)
-        util.CliLogErrorAndPrintln(result)
-        if errorCenterLink != util.NullString {
-            util.Warnln(errorCenterLink)
-        }
-    }
+	if response == nil {
+		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
+		return
+	}
+	bodyByte, err := ioutil.ReadAll(response.Body)
+	if err != nil {
+		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
+		return
+	}
+	defer response.Body.Close()
+	// 把response的body内容重新写入，供后续读取
+	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	bodyStr := string(bodyByte)
+	contentType := getContentType(response)
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+	util.RecordRequestId(response, true)
+	if strings.Contains(contentType, xmlContentType) {
+		if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
+			util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
+			fmt.Println(bodyStr)
+			return
+		}
+	} else if util.IsFileContentType(contentType) {
+		if err := util.HandleFileResponse(response); err != nil {
+			util.Errorln(err)
+		}
+		return
+	}
+	if util.IsSuccess(response.StatusCode) {
+		doOutput(bodyStr, response, cliContext)
+		return
+	}
+	if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
+		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
+		return
+	}
+	if bodyStr == util.NullString {
+		return
+	}
+	if contentType == util.NullString {
+		util.CliLogErrorAndPrintln(bodyStr)
+	} else {
+		result, errorCenterLink := util.GetPrettyJson(cliContext.command.Output, bodyStr, cliContext.command.service)
+		util.CliLogErrorAndPrintln(result)
+		if errorCenterLink != util.NullString {
+			util.Warnln(errorCenterLink)
+		}
+	}
 }
 
 func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
-    // 根据命令行输入的--profile字段的值加载profile信息
-    if cliContext.command.customProfile == nil {
-        tempProfile, err := getCurrentProfile(cliContext.options)
-        if err != nil {
-            agencyProfile, agencyErr := buildEcsAgencyProfile()
-            if agencyErr != nil {
-                return err
-            }
-            cliContext.command.customProfile = agencyProfile
-        } else {
-            cliContext.command.customProfile = &tempProfile
-        }
-    }
-    modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
-    if err := cliContext.command.customProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
-        return err
-    }
-    if tempProfile.Region != util.NullString {
-        cliContext.command.customProfile.Region = tempProfile.Region
-    }
-    if tempProfile.ProjectId != util.NullString {
-        cliContext.command.customProfile.ProjectId = tempProfile.ProjectId
-    }
-    if tempProfile.DomainId != util.NullString {
-        cliContext.command.customProfile.DomainId = tempProfile.DomainId
-    }
-    if cliContext.command.customProfile.AuthMode == meta.EcsAgency {
-        if err := getEcsAgencyTempAKSK(cliContext.command.customProfile); err != nil {
-            return err
-        }
-    }
-    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, cliContext.command.customProfile, regionValue); err != nil {
-        logWhenExchangeTokenFailed(err)
-    }
-    if cliContext.command.customProfile.AuthMode == meta.Agency {
-        if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
-            return err
-        }
-    }
-    if err := cliContext.command.customProfile.IsValid(); err != nil {
-        return util.UseTagError(err)
-    }
-    cliContext.profile = cliContext.command.customProfile
-    return nil
+	// 根据命令行输入的--profile字段的值加载profile信息
+	if cliContext.command.customProfile == nil {
+		tempProfile, err := getCurrentProfile(cliContext.options)
+		if err != nil {
+			agencyProfile, agencyErr := buildEcsAgencyProfile()
+			if agencyErr != nil {
+				return err
+			}
+			cliContext.command.customProfile = agencyProfile
+		} else {
+			cliContext.command.customProfile = &tempProfile
+		}
+	}
+	modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
+	if err := cliContext.command.customProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
+		return err
+	}
+	if tempProfile.Region != util.NullString {
+		cliContext.command.customProfile.Region = tempProfile.Region
+	}
+	if tempProfile.ProjectId != util.NullString {
+		cliContext.command.customProfile.ProjectId = tempProfile.ProjectId
+	}
+	if tempProfile.DomainId != util.NullString {
+		cliContext.command.customProfile.DomainId = tempProfile.DomainId
+	}
+	if cliContext.command.customProfile.AuthMode == meta.EcsAgency {
+		if err := getEcsAgencyTempAKSK(cliContext.command.customProfile); err != nil {
+			return err
+		}
+	}
+	if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, cliContext.command.customProfile, regionValue); err != nil {
+		logWhenExchangeTokenFailed(err)
+	}
+	if cliContext.command.customProfile.AuthMode == meta.Agency {
+		if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
+			return err
+		}
+	}
+	if err := cliContext.command.customProfile.IsValid(); err != nil {
+		return util.UseTagError(err)
+	}
+	cliContext.profile = cliContext.command.customProfile
+	return nil
 }
 
 // 切换token失败时,打印warning,debug信息,记录日志
 func logWhenExchangeTokenFailed(err error) {
-    util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-    util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-    util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+	util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+	util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
+	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
 }
 
 func processServiceCommand(context *Context) {
-    // 入参中移除某些参数(--dryrun)
-    removeSystemParam(context.inputParams, util.ParamDryRun)
-    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-    if err := checkTimeoutParams(context); err != nil {
-        util.Errorln(err)
-        return
-    }
-    // 获取region的值
-    regionValue, regionKey, getRegionErr := getRegionForYaml(context.command, context.inputParams)
-    // 备份customProfile值
-    backProfile := context.command.customProfile
+	// 入参中移除某些参数(--dryrun)
+	removeSystemParam(context.inputParams, util.ParamDryRun)
+	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+	if err := checkTimeoutParams(context); err != nil {
+		util.Errorln(err)
+		return
+	}
+	// 获取region的值
+	regionValue, regionKey, getRegionErr := getRegionForYaml(context.command, context.inputParams)
+	// 备份customProfile值
+	backProfile := context.command.customProfile
 
-    if getRegionErr == nil && !config.IsInternational() {
-        // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
-        buildTempProfile(context, regionValue)
-    }
+	if getRegionErr == nil && !config.IsInternational() {
+		// 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
+		buildTempProfile(context, regionValue)
+	}
 
-    originOperation := context.command.operation
-    if !checkServiceAndOperation(context) {
-        return
-    }
+	originOperation := context.command.operation
+	if !checkServiceAndOperation(context) {
+		return
+	}
 
-    if getRegionErr != nil {
-        util.Errorln(getRegionErr)
-        return
-    }
-    if err := constructCommand(context.command, regionValue, regionKey); err != nil {
-        util.Errorln(err)
-        return
-    }
+	if getRegionErr != nil {
+		util.Errorln(getRegionErr)
+		return
+	}
+	if err := constructCommand(context.command, regionValue, regionKey); err != nil {
+		util.Errorln(err)
+		return
+	}
 
-    if context.command.isHelp {
-        context.command.help(context.inputParams, context.Write)
-        return
-    }
-    context.command.customProfile = backProfile
-    // 校验必填参数
-    if err := checkRequiredParam(context.command, context.inputParams); err != nil {
-        util.Errorln(err)
-        // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
-        if len(context.command.operation) >= len(originOperation) {
-            fmt.Println()
-            util.Warnln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, context.command.service, context.command.operation[:len(originOperation)]))
-        }
-        return
-    }
+	if context.command.isHelp {
+		context.command.help(context.inputParams, context.Write)
+		return
+	}
+	context.command.customProfile = backProfile
+	// 校验必填参数
+	if err := checkRequiredParam(context.command, context.inputParams); err != nil {
+		util.Errorln(err)
+		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
+		if len(context.command.operation) >= len(originOperation) {
+			fmt.Println()
+			util.Warnln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, context.command.service, context.command.operation[:len(originOperation)]))
+		}
+		return
+	}
 
-    if err := NewCLIContext(context, regionValue); err != nil {
-        util.Errorln(err)
-        return
-    }
-    context.command.execute(context, regionValue)
+	if err := NewCLIContext(context, regionValue); err != nil {
+		util.Errorln(err)
+		return
+	}
+	context.command.execute(context, regionValue)
 }
 
 func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
-    if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-        return
-    }
-    tempDebugMode := util.DebugMode
-    tempWarnMode := util.WarnMode
-    util.DebugMode = false
-    util.WarnMode = false
-    defer func() {
-        util.DebugMode = tempDebugMode
-        util.WarnMode = tempWarnMode
-    }()
-    tempContext := initializeNewCLIContext()
-    if err := buildCtxParam(context, tempContext); err != nil {
-        return
-    }
-    // 使用未经校验的参数构造profile用于apie（全局服务）接口调用，此处赋值为true
-    config.IsGlobalService = true
-    err := buildTempProfileByParams(tempContext, &config.Profile{Region: regionValue.Value}, regionValue)
-    if err != nil || tempContext.profile == nil && tempContext.profile.IsValid() != nil {
-        return
-    }
-    // 是否跳过认证需要用到command.customProfile，此处赋值skip参数
-    if config.AnyTargetParamExist(allAuthentication, tempContext.authParams) {
-        skipSecureVerifyValue := util.FalseStr
-        _, profileValue := config.GetReservedParamValue(tempContext.options, config.ProfileField)
-        profile, err := config.GetProfile(profileValue.Value)
-        if err == nil {
-            skipSecureVerifyValue = profile.SkipSecureVerify
-        } else {
-            if meta.IsBetaEnv() {
-                skipSecureVerifyValue = util.TrueStr
-            }
-        }
-        tempContext.profile.SkipSecureVerify = skipSecureVerifyValue
-    }
-    context.command.customProfile = tempContext.profile
+	if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+		return
+	}
+	tempDebugMode := util.DebugMode
+	tempWarnMode := util.WarnMode
+	util.DebugMode = false
+	util.WarnMode = false
+	defer func() {
+		util.DebugMode = tempDebugMode
+		util.WarnMode = tempWarnMode
+	}()
+	tempContext := initializeNewCLIContext()
+	if err := buildCtxParam(context, tempContext); err != nil {
+		return
+	}
+	// 使用未经校验的参数构造profile用于apie（全局服务）接口调用，此处赋值为true
+	config.IsGlobalService = true
+	err := buildTempProfileByParams(tempContext, &config.Profile{Region: regionValue.Value}, regionValue)
+	if err != nil || tempContext.profile == nil && tempContext.profile.IsValid() != nil {
+		return
+	}
+	// 是否跳过认证需要用到command.customProfile，此处赋值skip参数
+	if config.AnyTargetParamExist(allAuthentication, tempContext.authParams) {
+		skipSecureVerifyValue := util.FalseStr
+		_, profileValue := config.GetReservedParamValue(tempContext.options, config.ProfileField)
+		profile, err := config.GetProfile(profileValue.Value)
+		if err == nil {
+			skipSecureVerifyValue = profile.SkipSecureVerify
+		} else {
+			if meta.IsBetaEnv() {
+				skipSecureVerifyValue = util.TrueStr
+			}
+		}
+		tempContext.profile.SkipSecureVerify = skipSecureVerifyValue
+	}
+	context.command.customProfile = tempContext.profile
 }
 
 func interactiveCommand(write io.Writer) {
-    if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-        util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
-        if err := doDownload(); err != nil {
-            util.Warnln(err)
-        }
-    }
-    util.InteractiveMode = true
-    execPrompt(write)
+	if util.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
+		if err := doDownload(); err != nil {
+			util.Warnln(err)
+		}
+	}
+	util.InteractiveMode = true
+	execPrompt(write)
 }
 
 func ProcessCommand(inputCmd []string) {
-    // 把非参数字段移动到参数前
-    preProcessCommand(inputCmd)
+	// 把非参数字段移动到参数前
+	preProcessCommand(inputCmd)
 
-    // 校验参数是否重复
-    if err := hasDuplicateParam(inputCmd); err != nil {
-        util.Errorln(err)
-        return
-    }
+	// 校验参数是否重复
+	if err := hasDuplicateParam(inputCmd); err != nil {
+		util.Errorln(err)
+		return
+	}
 
-    write := io.Writer(os.Stdout)
-    // 判断是否进入交互式模式
-    if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
-        interactiveCommand(write)
-        return
-    }
+	write := io.Writer(os.Stdout)
+	// 判断是否进入交互式模式
+	if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
+		interactiveCommand(write)
+		return
+	}
 
-    // 根据入参构造command对象，并将入参转为map类型
-    command, userParams, err := buildInputParamMapAndCommand(inputCmd)
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
+	// 根据入参构造command对象，并将入参转为map类型
+	command, userParams, err := buildInputParamMapAndCommand(inputCmd)
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
 
-    // 移除某些参数(--debug,-y,--help)
-    removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
+	// 移除某些参数(--debug,-y,--help)
+	removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
 
-    // 构建ClientSkipSecureVerify便于后续处理
-    if needSkipParam(command) {
-        if err = buildSkipSecureVerify(userParams, command); err != nil {
-            util.Errorln(err)
-            return
-        }
-    }
+	// 构建ClientSkipSecureVerify便于后续处理
+	if needSkipParam(command) {
+		if err = buildSkipSecureVerify(userParams, command); err != nil {
+			util.Errorln(err)
+			return
+		}
+	}
 
-    // 提示用户更新工具
-    promptUpdate()
+	// 提示用户更新工具
+	promptUpdate()
 
-    if command.service == util.NullString {
-        if !command.isHelp && len(userParams) > 0 {
-            util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams))))
-        } else {
-            SystemHelp(initializeCLIContext(command, write, userParams))
-        }
-        return
-    }
+	if command.service == util.NullString {
+		if !command.isHelp && len(userParams) > 0 {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams))))
+		} else {
+			SystemHelp(initializeCLIContext(command, write, userParams))
+		}
+		return
+	}
 
-    if strings.ToLower(command.service) == initializeOperate {
-        // 若是国际化环境,不提示initializr命令
-        if config.IsInternational() {
-            util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate)))
-        } else {
-            devstar.ProcessInitializrCommand(inputCmd, write)
-        }
-        return
-    }
+	if strings.ToLower(command.service) == initializeOperate {
+		// 若是国际化环境,不提示initializr命令
+		if config.IsInternational() {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate)))
+		} else {
+			devstar.ProcessInitializrCommand(inputCmd, write)
+		}
+		return
+	}
 
-    context := initializeCLIContext(command, write, userParams)
-    if operationFunc, ok := cmdOperations[strings.ToLower(command.service)]; ok {
-        context.command.service = strings.ToLower(command.service)
-        util.SetCliLoggerFormat(context.command.service, util.NullString)
-        operationFunc(context)
-        return
-    }
-    processServiceCommand(context)
+	context := initializeCLIContext(command, write, userParams)
+	if operationFunc, ok := cmdOperations[strings.ToLower(command.service)]; ok {
+		context.command.service = strings.ToLower(command.service)
+		util.SetCliLoggerFormat(context.command.service, util.NullString)
+		operationFunc(context)
+		return
+	}
+	processServiceCommand(context)
 }
 
 func needSkipParam(command *Command) bool {
-    notNeedSkipParamOperateList := []string{configureOperate, versionOperate, autoCompleteOperate, logOperate}
-    if util.IsElemInSliceIgnoreCase(command.service, notNeedSkipParamOperateList) {
-        return false
-    }
-    // meta download且非help命令的时候，需要处理跳过证书验证逻辑
-    return !strings.EqualFold(command.service, metaOperate) || (!command.isHelp && strings.EqualFold(command.operation, config.DownloadOperation))
+	notNeedSkipParamOperateList := []string{configureOperate, versionOperate, autoCompleteOperate, logOperate}
+	if util.IsElemInSliceIgnoreCase(command.service, notNeedSkipParamOperateList) {
+		return false
+	}
+	// meta download且非help命令的时候，需要处理跳过证书验证逻辑
+	return !strings.EqualFold(command.service, metaOperate) || (!command.isHelp && strings.EqualFold(command.operation, config.DownloadOperation))
 }
 
 func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
-    ClientSkipSecureVerify = &SkipSecureVerify{command: command}
-    if !command.isAutoComplete {
-        if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
-            ClientSkipSecureVerify.skipSecureVerifyParam = skipSecureVerifyValue
-            delete(inputCmd, config.SkipSecureVerify)
-        }
-    }
+	ClientSkipSecureVerify = &SkipSecureVerify{command: command}
+	if !command.isAutoComplete {
+		if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
+			ClientSkipSecureVerify.skipSecureVerifyParam = skipSecureVerifyValue
+			delete(inputCmd, config.SkipSecureVerify)
+		}
+	}
 
-    if profileValue, ok := inputCmd[config.ProfileField]; ok {
-        ClientSkipSecureVerify.profileParam = profileValue
-    }
-    if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
-        ClientSkipSecureVerify.cliProfileParam = cliProfileValue
-    }
+	if profileValue, ok := inputCmd[config.ProfileField]; ok {
+		ClientSkipSecureVerify.profileParam = profileValue
+	}
+	if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
+		ClientSkipSecureVerify.cliProfileParam = cliProfileValue
+	}
 
-    if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-        return setSkipSecureVerify(ClientSkipSecureVerify)
-    }
-    return nil
+	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
+		return setSkipSecureVerify(ClientSkipSecureVerify)
+	}
+	return nil
 }
 
 func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
-    skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
-    if skipParam.IsCustom && !skipParam.HasParsed {
-        if ClientSkipSecureVerify.command.customProfile == nil {
-            _, err := setProfileForCommandByParam()
-            if err != nil {
-                return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify, err.Error()))
-            }
-        }
-        command := ClientSkipSecureVerify.command
-        err := config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
-        if err != nil {
-            return err
-        }
-        skipParam.HasParsed = true
-    }
-    if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
-        return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
-    }
-    return nil
+	skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
+	if skipParam.IsCustom && !skipParam.HasParsed {
+		if ClientSkipSecureVerify.command.customProfile == nil {
+			_, err := setProfileForCommandByParam()
+			if err != nil {
+				return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify, err.Error()))
+			}
+		}
+		command := ClientSkipSecureVerify.command
+		err := config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
+		if err != nil {
+			return err
+		}
+		skipParam.HasParsed = true
+	}
+	if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
+	}
+	return nil
 }
 
 // 根据入参构造command
 func buildCommand(command *Command, inputCmd []string) []string {
-    if len(inputCmd) <= 1 {
-        return []string{}
-    }
-    if isParam(inputCmd[1]) || isNoValueParam(inputCmd[1]) {
-        return inputCmd[1:]
-    }
-    command.service = inputCmd[1]
-    if len(inputCmd) > 2 {
-        if isParam(inputCmd[2]) || isNoValueParam(inputCmd[2]) {
-            return inputCmd[2:]
-        }
-        command.operation = inputCmd[2]
-        if len(inputCmd) > 3 {
-            return inputCmd[3:]
-        }
-    }
-    return []string{}
+	if len(inputCmd) <= 1 {
+		return []string{}
+	}
+	if isParam(inputCmd[1]) || isNoValueParam(inputCmd[1]) {
+		return inputCmd[1:]
+	}
+	command.service = inputCmd[1]
+	if len(inputCmd) > 2 {
+		if isParam(inputCmd[2]) || isNoValueParam(inputCmd[2]) {
+			return inputCmd[2:]
+		}
+		command.operation = inputCmd[2]
+		if len(inputCmd) > 3 {
+			return inputCmd[3:]
+		}
+	}
+	return []string{}
 }
 
 // 根据入参构建command对象，并将入参转为map类型
 func buildInputParamMapAndCommand(inputCmd []string) (*Command, meta.UserParams, error) {
-    command := &Command{}
-    params := buildCommand(command, inputCmd)
-    userParams, err := parseInputParamToUserParams(command, params)
-    return command, userParams, err
+	command := &Command{}
+	params := buildCommand(command, inputCmd)
+	userParams, err := parseInputParamToUserParams(command, params)
+	return command, userParams, err
 }
 
 // 初始化CliLog对象
 func SetCliLogger() {
-    logConfig, err := config.GetLogConfig()
-    if err != nil {
-        logConfig = util.NewDefaultLogger(meta.GetLogPath())
-    } else {
-        logConfig.Path = meta.GetLogPath()
-    }
-    util.NewCliLogger(logConfig)
+	logConfig, err := config.GetLogConfig()
+	if err != nil {
+		logConfig = util.NewDefaultLogger(meta.GetLogPath())
+	} else {
+		logConfig.Path = meta.GetLogPath()
+	}
+	util.NewCliLogger(logConfig)
 }
 
 // 系统meta命令
 func operatorMeta(ctx *Context) {
-    if ctx.command == nil {
-        return
-    }
-    // 保留原有的meta --clear命令
-    if ctx.command.operation == util.NullString {
-        if len(ctx.inputParams) == 0 || ctx.command.isHelp || !isMetaCmdValid(ctx.inputParams) {
-            metaCmdHelp(ctx.Write)
-            return
-        }
-        meta.ClearMeta()
-        return
-    }
-    if !checkMultiCmdInput(ctx.command, config.MetaCmd) {
-        metaCmdHelp(ctx.Write)
-        return
-    }
-    ctx.command.operation = strings.ToLower(ctx.command.operation)
-    if ctx.command.isHelp {
-        metaOperationHelp(ctx.command.operation, ctx.Write)
-        return
-    }
-    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
-    if err := getParamMapAndCheck(ctx); err != nil {
-        util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
-        return
-    }
-    if ctx.command.operation == config.ClearOperation {
-        meta.ClearMeta()
-        return
-    }
-    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-    if err := checkTimeoutParams(ctx); err != nil {
-        util.Errorln(err)
-        return
-    }
-    // 从obs下载离线元数据包
+	if ctx.command == nil {
+		return
+	}
+	// 保留原有的meta --clear命令
+	if ctx.command.operation == util.NullString {
+		if len(ctx.inputParams) == 0 || ctx.command.isHelp || !isMetaCmdValid(ctx.inputParams) {
+			metaCmdHelp(ctx.Write)
+			return
+		}
+		meta.ClearMeta()
+		return
+	}
+	if !checkMultiCmdInput(ctx.command, config.MetaCmd) {
+		metaCmdHelp(ctx.Write)
+		return
+	}
+	ctx.command.operation = strings.ToLower(ctx.command.operation)
+	if ctx.command.isHelp {
+		metaOperationHelp(ctx.command.operation, ctx.Write)
+		return
+	}
+	util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+	if err := getParamMapAndCheck(ctx); err != nil {
+		util.Errorln(err)
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+		return
+	}
+	if ctx.command.operation == config.ClearOperation {
+		meta.ClearMeta()
+		return
+	}
+	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+	if err := checkTimeoutParams(ctx); err != nil {
+		util.Errorln(err)
+		return
+	}
+	// 从obs下载离线元数据包
 
-    if !isNeedDownload() {
-        return
-    }
-    if err := doDownload(); err != nil {
-        util.Errorln(err)
-        return
-    }
-    util.Infoln(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
+	if !isNeedDownload() {
+		return
+	}
+	if err := doDownload(); err != nil {
+		util.Errorln(err)
+		return
+	}
+	util.Infoln(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
 }
 
 // 若离线元数据包已存在,交互式判断是否需要重新下载
 func isNeedDownload() bool {
-    if meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-        return askIfDownloadOfflinePackage()
-    }
-    return true
+	if meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+		return askIfDownloadOfflinePackage()
+	}
+	return true
 }
 
 // 下载离线元数据包:校验sha256文件,解压到“.hcloud/metaOrigin/”目录下
 func doDownload() error {
-    metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
-    util.CLIDebug("DepositoryUrl is " + originRepoUrl)
-    _, fileType, contentType := getDownloadParam()
-    fileName := meta.OfflineMetaRepo + util.Separator + fileType
-    url := originRepoUrl + latestVersion + fileName
-    util.CLIDebug("Downloading offline metadata package…")
-    body, err := sendUpdateRequest(url, contentType, downloadOfflinePackage)
-    if err != nil {
-        return err
-    }
-    if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
-        return err
-    }
-    tempPath, err := writePackageToTempPath(body, fileName, false)
-    if err != nil {
-        return err
-    }
-    // 解压前,备份原文件
-    metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
-    util.RenamePath(metaOriginPath, metaOriginPathBak)
-    util.CLIDebug("Decompressing offline metadata package…")
-    wg := &sync.WaitGroup{}
-    wg.Add(1)
-    // 用来通知协程结束
-    sig := make(chan struct{})
-    defer close(sig)
-    go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-    err = decompressPackage(fileType, tempPath)
-    // 向通道发送数据，通知spinner停止，并删除等待打印痕迹
-    sig <- struct{}{}
-    wg.Wait()
-    if err != nil {
-        // 解压失败,恢复原备份
-        util.RemovePath(metaOriginPath)
-        util.RenamePath(metaOriginPathBak, metaOriginPath)
-        removeTempCompressedPackage(tempPath)
-        return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
-    }
-    // 原metaOrigin目录下有文件时，提示移除原备份；否则不提示
-    if meta.IsAnyFileExistInDir(meta.RootPath, "metaOrigin_bak") {
-        util.CLIDebug("Removing original metadata package…")
-    }
-    util.RemovePath(metaOriginPathBak)
-    removeTempCompressedPackage(tempPath)
-    util.CLIDebug("Succeeded to download offline metadata package.")
-    util.CliLogInfo(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
-    return nil
+	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
+	util.CLIDebug("DepositoryUrl is " + originRepoUrl)
+	_, fileType, contentType := getDownloadParam()
+	fileName := meta.OfflineMetaRepo + util.Separator + fileType
+	url := originRepoUrl + latestVersion + fileName
+	util.CLIDebug("Downloading offline metadata package…")
+	body, err := sendUpdateRequest(url, contentType, downloadOfflinePackage)
+	if err != nil {
+		return err
+	}
+	if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
+		return err
+	}
+	tempPath, err := writePackageToTempPath(body, fileName, false)
+	if err != nil {
+		return err
+	}
+	// 解压前,备份原文件
+	metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
+	util.RenamePath(metaOriginPath, metaOriginPathBak)
+	util.CLIDebug("Decompressing offline metadata package…")
+	wg := &sync.WaitGroup{}
+	wg.Add(1)
+	// 用来通知协程结束
+	sig := make(chan struct{})
+	defer close(sig)
+	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+	err = decompressPackage(fileType, tempPath)
+	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
+	sig <- struct{}{}
+	wg.Wait()
+	if err != nil {
+		// 解压失败,恢复原备份
+		util.RemovePath(metaOriginPath)
+		util.RenamePath(metaOriginPathBak, metaOriginPath)
+		removeTempCompressedPackage(tempPath)
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+	}
+	// 原metaOrigin目录下有文件时，提示移除原备份；否则不提示
+	if meta.IsAnyFileExistInDir(meta.RootPath, "metaOrigin_bak") {
+		util.CLIDebug("Removing original metadata package…")
+	}
+	util.RemovePath(metaOriginPathBak)
+	removeTempCompressedPackage(tempPath)
+	util.CLIDebug("Succeeded to download offline metadata package.")
+	util.CliLogInfo(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
+	return nil
 }
 
 func decompressPackage(fileType, tempPath string) error {
-    if fileType == "zip" {
-        return decompressZipFile(tempPath, false)
-    } else if fileType == "tar.gz" {
-        return decompressTarGzFile(tempPath, false)
-    }
-    return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
+	if fileType == "zip" {
+		return decompressZipFile(tempPath, false)
+	} else if fileType == "tar.gz" {
+		return decompressTarGzFile(tempPath, false)
+	}
+	return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 }
 
 // 解压时输出动画,提醒用户持续响应中
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
-    util.WarnWithOutLineWrap(massage)
-    defer wg.Done()
-    ticker := time.NewTicker(1 * time.Second)
-    for i := 1; ; i++ {
-        select {
-        case <-done:
-            util.WarnPrintf("\r%s   \n", massage)
-            return
-        case <-ticker.C:
-            if i%4 == 0 {
-                util.WarnPrintf("\b\b\b%3c\b\b\b", ' ')
-            } else {
-                util.WarnPrintf("%c", '.')
-            }
-        }
+	util.WarnWithOutLineWrap(massage)
+	defer wg.Done()
+	ticker := time.NewTicker(1 * time.Second)
+	for i := 1; ; i++ {
+		select {
+		case <-done:
+			util.WarnPrintf("\r%s   \n", massage)
+			return
+		case <-ticker.C:
+			if i%4 == 0 {
+				util.WarnPrintf("\b\b\b%3c\b\b\b", ' ')
+			} else {
+				util.WarnPrintf("%c", '.')
+			}
+		}
 
-    }
+	}
 }

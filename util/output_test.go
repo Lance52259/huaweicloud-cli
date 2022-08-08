@@ -2,599 +2,599 @@
 package util
 
 import (
-    "container/list"
-    "fmt"
-    "github.com/stretchr/testify/assert"
-    "strings"
-    "testing"
+	"container/list"
+	"fmt"
+	"github.com/stretchr/testify/assert"
+	"strings"
+	"testing"
 )
 
 var (
-    paramMap1 = map[string]interface{}{
-        "enterprise_project_id": "0",
-        "id":                    "572f8f24-xxxx-xxxx-xxxx-b6d992ca2907",
-        "name":                  "vpcTemp",
-        "status":                "OK",
-    }
-    paramMap2 = map[string]interface{}{
-        "enterprise_project_id": "0",
-        "id":                    "8ebec58f-xxxx-xxxx-xxxx-ce8383df85c7",
-        "name":                  "amber",
-        "status":                "OK",
-    }
-    paramMap3 = map[string]interface{}{
-        "enterprise_project_id": "0",
-        "id":                    "dea077a2-xxxx-xxxx-xxxx-4bcf29bbc04f",
-        "name":                  nil,
-        "status":                "OK",
-    }
-    paramMap4 = map[string]interface{}{
-        "request_id": "df66a52xxxxxxxxxxxxxxxx87250e176",
-        "vpcs": []interface{}{
-            paramMap1,
-            paramMap2,
-            paramMap3,
-        },
-    }
-    paramKey = "output-rows"
+	paramMap1 = map[string]interface{}{
+		"enterprise_project_id": "0",
+		"id":                    "572f8f24-xxxx-xxxx-xxxx-b6d992ca2907",
+		"name":                  "vpcTemp",
+		"status":                "OK",
+	}
+	paramMap2 = map[string]interface{}{
+		"enterprise_project_id": "0",
+		"id":                    "8ebec58f-xxxx-xxxx-xxxx-ce8383df85c7",
+		"name":                  "amber",
+		"status":                "OK",
+	}
+	paramMap3 = map[string]interface{}{
+		"enterprise_project_id": "0",
+		"id":                    "dea077a2-xxxx-xxxx-xxxx-4bcf29bbc04f",
+		"name":                  nil,
+		"status":                "OK",
+	}
+	paramMap4 = map[string]interface{}{
+		"request_id": "df66a52xxxxxxxxxxxxxxxx87250e176",
+		"vpcs": []interface{}{
+			paramMap1,
+			paramMap2,
+			paramMap3,
+		},
+	}
+	paramKey = "output-rows"
 )
 
 func TestDuplicate(t *testing.T) {
-    var r = 'a'
-    result := duplicate(r, 6)
-    assert.Equal(t, "aaaaaa", result)
+	var r = 'a'
+	result := duplicate(r, 6)
+	assert.Equal(t, "aaaaaa", result)
 }
 
 func TestAlignCellOfTable(t *testing.T) {
-    result := alignCellOfTable("id", AlignCentre, 2)
-    assert.Equal(t, "id ", result)
+	result := alignCellOfTable("id", AlignCentre, 2)
+	assert.Equal(t, "id ", result)
 
-    result = alignCellOfTable("NO.", AlignCentre, 3)
-    assert.Equal(t, "NO.", result)
+	result = alignCellOfTable("NO.", AlignCentre, 3)
+	assert.Equal(t, "NO.", result)
 
-    result = alignCellOfTable("CreationDate", AlignCentre, 24)
-    assert.Equal(t, "      CreationDate      ", result)
+	result = alignCellOfTable("CreationDate", AlignCentre, 24)
+	assert.Equal(t, "      CreationDate      ", result)
 
-    result = alignCellOfTable("StorageClassNameOfSafe", AlignCentre, 20)
-    assert.Equal(t, "StorageClassNameOfSa\nfe", result)
+	result = alignCellOfTable("StorageClassNameOfSafe", AlignCentre, 20)
+	assert.Equal(t, "StorageClassNameOfSa\nfe", result)
 
-    result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", AlignCentre, 77)
-    assert.Equal(t, "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发 ", result)
+	result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", AlignCentre, 77)
+	assert.Equal(t, "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发 ", result)
 
-    result = alignCellOfTable("射点e发khj射点,发射点e", AlignCentre, 77)
-    assert.Equal(t, "                           射点e发khj射点,发射点e                            ", result)
+	result = alignCellOfTable("射点e发khj射点,发射点e", AlignCentre, 77)
+	assert.Equal(t, "                           射点e发khj射点,发射点e                            ", result)
 }
 
 func TestGetPadding(t *testing.T) {
-    result := getPadding(AlignCentre, 5, 3)
-    assert.Equal(t, 1, result)
+	result := getPadding(AlignCentre, 5, 3)
+	assert.Equal(t, 1, result)
 
-    result = getPadding(alignLeft, 5, 3)
-    assert.Equal(t, 0, result)
+	result = getPadding(alignLeft, 5, 3)
+	assert.Equal(t, 0, result)
 
-    result = getPadding(alignRight, 5, 3)
-    assert.Equal(t, 2, result)
+	result = getPadding(alignRight, 5, 3)
+	assert.Equal(t, 2, result)
 }
 
 func TestSplitValue(t *testing.T) {
-    value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
-    str := splitValue(value, 10)
-    assert.Len(t, str, 13)
+	value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
+	str := splitValue(value, 10)
+	assert.Len(t, str, 13)
 
-    value = "f5283fc"
-    str = splitValue(value, 7)
-    assert.Len(t, str, 1)
+	value = "f5283fc"
+	str = splitValue(value, 7)
+	assert.Len(t, str, 1)
 }
 
 func TestGetColWides(t *testing.T) {
-    wideMap := map[string]int{
-        "Name":         4,
-        "CreationDate": 24,
-        "Location":     10,
-        "lineLen":      38,
-    }
-    resultMap := getColWides(wideMap, 120)
-    delete(wideMap, "lineLen")
-    assert.Equal(t, wideMap, resultMap)
+	wideMap := map[string]int{
+		"Name":         4,
+		"CreationDate": 24,
+		"Location":     10,
+		"lineLen":      38,
+	}
+	resultMap := getColWides(wideMap, 120)
+	delete(wideMap, "lineLen")
+	assert.Equal(t, wideMap, resultMap)
 
-    wideMap = map[string]int{
-        "Name":         3,
-        "CreationDate": 240,
-        "Location":     10,
-        "lineLen":      253,
-    }
-    resultMap = getColWides(wideMap, 120)
-    assert.Equal(t, 100, resultMap["CreationDate"])
+	wideMap = map[string]int{
+		"Name":         3,
+		"CreationDate": 240,
+		"Location":     10,
+		"lineLen":      253,
+	}
+	resultMap = getColWides(wideMap, 120)
+	assert.Equal(t, 100, resultMap["CreationDate"])
 }
 
 func TestSubstrByByte(t *testing.T) {
-    value := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
-    result := substrByByte(value, 77)
-    str := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发"
-    assert.Equal(t, result, str)
+	value := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
+	result := substrByByte(value, 77)
+	str := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发"
+	assert.Equal(t, result, str)
 
-    value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
-    result = substrByByte(value, 77)
-    str = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人"
-    assert.Equal(t, result, str)
+	value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
+	result = substrByByte(value, 77)
+	str = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人"
+	assert.Equal(t, result, str)
 
-    value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
-    result = substrByByte(value, 77)
-    str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
-    assert.Equal(t, result, str)
+	value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
+	result = substrByByte(value, 77)
+	str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
+	assert.Equal(t, result, str)
 
-    value = "test"
-    result = substrByByte(value, 0)
-    assert.Equal(t, NullString, result)
+	value = "test"
+	result = substrByByte(value, 0)
+	assert.Equal(t, NullString, result)
 }
 
 func TestPrintTableBody(t *testing.T) {
-    columns := []Column{
-        {
-            Name:    "NO.",
-            ColPath: "@index",
-            Align:   AlignCentre,
-            Width:   3,
-            Max:     0,
-        },
-        {
-            Name:    "domainId",
-            ColPath: "{{this.domainId}}",
-            Align:   AlignCentre,
-            Width:   9,
-            Max:     0,
-        },
-        {
-            Name:    "readTimeout",
-            ColPath: "{{this.readTimeout}}",
-            Align:   AlignCentre,
-            Width:   9,
-            Max:     0,
-        },
-    }
-    cols := list.New()
-    for index := 0; index < len(columns); index++ {
-        column := columns[index]
-        cols.PushBack(&column)
-    }
-    row := []string{"1", "38735671c\n2*******5\n1*******e\n81228", "10"}
-    frameLines := [2]strings.Builder{}
-    writeString(&frameLines[0], "+---+---------+---------+")
-    fmt.Println(frameLines[0].String())
-    printTableBody(cols, row, frameLines)
-    fmt.Println(frameLines[0].String())
-    assert.True(t, true)
+	columns := []Column{
+		{
+			Name:    "NO.",
+			ColPath: "@index",
+			Align:   AlignCentre,
+			Width:   3,
+			Max:     0,
+		},
+		{
+			Name:    "domainId",
+			ColPath: "{{this.domainId}}",
+			Align:   AlignCentre,
+			Width:   9,
+			Max:     0,
+		},
+		{
+			Name:    "readTimeout",
+			ColPath: "{{this.readTimeout}}",
+			Align:   AlignCentre,
+			Width:   9,
+			Max:     0,
+		},
+	}
+	cols := list.New()
+	for index := 0; index < len(columns); index++ {
+		column := columns[index]
+		cols.PushBack(&column)
+	}
+	row := []string{"1", "38735671c\n2*******5\n1*******e\n81228", "10"}
+	frameLines := [2]strings.Builder{}
+	writeString(&frameLines[0], "+---+---------+---------+")
+	fmt.Println(frameLines[0].String())
+	printTableBody(cols, row, frameLines)
+	fmt.Println(frameLines[0].String())
+	assert.True(t, true)
 }
 
 func TestGetSpecifiedValueForTable(t *testing.T) {
-    _, err := getSpecifiedValueForTable("vpcs[0,2]", paramMap4, "output-rows")
-    EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
+	_, err := getSpecifiedValueForTable("vpcs[0,2]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
 
-    _, err = getSpecifiedValueForTable("vpcs[12]", paramMap4, "output-rows")
-    EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
+	_, err = getSpecifiedValueForTable("vpcs[12]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
 
-    _, err = getSpecifiedValueForTable("vpcs[1.2]", paramMap4, "output-rows")
-    assert.Contains(t, err.Error(), "参数output-rows的值不正确")
+	_, err = getSpecifiedValueForTable("vpcs[1.2]", paramMap4, "output-rows")
+	assert.Contains(t, err.Error(), "参数output-rows的值不正确")
 
-    _, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows")
-    EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
+	_, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
 
-    result, err := getSpecifiedValueForTable("vpcs[0:2]", paramMap4, "output-rows")
-    assert.Nil(t, err)
-    assert.Equal(t, []interface{}{paramMap1, paramMap2}, result)
+	result, err := getSpecifiedValueForTable("vpcs[0:2]", paramMap4, "output-rows")
+	assert.Nil(t, err)
+	assert.Equal(t, []interface{}{paramMap1, paramMap2}, result)
 }
 
 func TestTableHeaderAssemble(t *testing.T) {
-    colArray := []string{"cidr", "description", "enterprise_project_id", "id", "name", "routes", "status"}
-    err := tableHeaderAssemble(list.New(), colArray, 120, "output-cols")
-    assert.Nil(t, err)
-    err = tableHeaderAssemble(nil, colArray, 12, "output-cols")
-    assert.NotNil(t, err)
-    err = tableHeaderAssemble(nil, nil, 12, "output-cols")
-    assert.NotNil(t, err)
-    err = tableHeaderAssemble(nil, []string{"No."}, 12, "output-cols")
-    assert.NotNil(t, err)
+	colArray := []string{"cidr", "description", "enterprise_project_id", "id", "name", "routes", "status"}
+	err := tableHeaderAssemble(list.New(), colArray, 120, "output-cols")
+	assert.Nil(t, err)
+	err = tableHeaderAssemble(nil, colArray, 12, "output-cols")
+	assert.NotNil(t, err)
+	err = tableHeaderAssemble(nil, nil, 12, "output-cols")
+	assert.NotNil(t, err)
+	err = tableHeaderAssemble(nil, []string{"No."}, 12, "output-cols")
+	assert.NotNil(t, err)
 }
 
 func TestGetMaxLength(t *testing.T) {
-    param := map[string]interface{}{
-        CliShortName: []interface{}{paramMap1, paramMap2},
-    }
-    lineCols := list.New()
-    for _, val := range []string{"No.", "id", "name", "enterprise_project_id", "status", "test[,]"} {
-        column := Column{
-            Name:  val,
-            Label: strings.Title(val),
-            Width: len(val),
-            Align: AlignCentre,
-        }
-        lineCols.PushBack(&column)
-    }
-    lineCols.PushBack("test")
-    colParam := ColDefinition{
-        cols:  lineCols,
-        value: param,
-        count: 2,
-        path:  CliShortName + "[*].",
-    }
-    resultMap := getMaxLength(colParam, "output-cols")
-    expectMap := map[string]int{
-        "No.":                   3,
-        "id":                    36,
-        "name":                  7,
-        "enterprise_project_id": 21,
-        "status":                6,
-        "test[,]":               7,
-        "lineLen":               80,
-    }
-    assert.Equal(t, expectMap, resultMap)
+	param := map[string]interface{}{
+		CliShortName: []interface{}{paramMap1, paramMap2},
+	}
+	lineCols := list.New()
+	for _, val := range []string{"No.", "id", "name", "enterprise_project_id", "status", "test[,]"} {
+		column := Column{
+			Name:  val,
+			Label: strings.Title(val),
+			Width: len(val),
+			Align: AlignCentre,
+		}
+		lineCols.PushBack(&column)
+	}
+	lineCols.PushBack("test")
+	colParam := ColDefinition{
+		cols:  lineCols,
+		value: param,
+		count: 2,
+		path:  CliShortName + "[*].",
+	}
+	resultMap := getMaxLength(colParam, "output-cols")
+	expectMap := map[string]int{
+		"No.":                   3,
+		"id":                    36,
+		"name":                  7,
+		"enterprise_project_id": 21,
+		"status":                6,
+		"test[,]":               7,
+		"lineLen":               80,
+	}
+	assert.Equal(t, expectMap, resultMap)
 }
 
 func TestGetColsRowValue(t *testing.T) {
-    lineCols := list.New()
-    column0 := Column{
-        Name:  "No.",
-        Width: 3,
-    }
-    lineCols.PushBack(&column0)
-    column1 := Column{
-        Name:  "Names",
-        Width: 4,
-    }
-    lineCols.PushBack(&column1)
-    column2 := Column{
-        Name:  "Location",
-        Width: 7,
-    }
-    lineCols.PushBack(&column2)
-    lineCols.PushBack("test")
-    val := map[string]interface{}{
-        "Name":     "abv202006180909",
-        "Location": "cn-north-7",
-    }
-    colLengthMap := map[string]int{
-        "No.":      3,
-        "Name":     15,
-        "Location": 8,
-    }
-    rowParam := RowDefinition{
-        cols:   lineCols,
-        value:  val,
-        num:    1,
-        colLen: colLengthMap,
-    }
-    rowValue := getColsRowValue(rowParam, "output-cols")
-    assert.Equal(t, []string{"1", NullString, "cn-north\n-7", NullString}, rowValue)
+	lineCols := list.New()
+	column0 := Column{
+		Name:  "No.",
+		Width: 3,
+	}
+	lineCols.PushBack(&column0)
+	column1 := Column{
+		Name:  "Names",
+		Width: 4,
+	}
+	lineCols.PushBack(&column1)
+	column2 := Column{
+		Name:  "Location",
+		Width: 7,
+	}
+	lineCols.PushBack(&column2)
+	lineCols.PushBack("test")
+	val := map[string]interface{}{
+		"Name":     "abv202006180909",
+		"Location": "cn-north-7",
+	}
+	colLengthMap := map[string]int{
+		"No.":      3,
+		"Name":     15,
+		"Location": 8,
+	}
+	rowParam := RowDefinition{
+		cols:   lineCols,
+		value:  val,
+		num:    1,
+		colLen: colLengthMap,
+	}
+	rowValue := getColsRowValue(rowParam, "output-cols")
+	assert.Equal(t, []string{"1", NullString, "cn-north\n-7", NullString}, rowValue)
 }
 
 func TestGetSpecifiedValueForJson(t *testing.T) {
-    inputStruct := map[string]interface{}{
-        "response_header": map[string]interface{}{
-            "Cache-Control": []interface{}{"no-cache", "no-store", "must-revalidate",},
-            "Connection":    []interface{}{"keep-alive",},
-        },
-        "response_body": map[string]interface{}{
-            "token": map[string]interface{}{
-                "expires_at": "2021-08-07T07:39:58.055000Z",
-                "methods": []interface{}{
-                    "password",},},},
-    }
-    valueForJson, err := getSpecifiedValueForJson("response_header.Cache-Control[0]", inputStruct, "json-filter")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "no-cache", valueForJson)
+	inputStruct := map[string]interface{}{
+		"response_header": map[string]interface{}{
+			"Cache-Control": []interface{}{"no-cache", "no-store", "must-revalidate"},
+			"Connection":    []interface{}{"keep-alive"},
+		},
+		"response_body": map[string]interface{}{
+			"token": map[string]interface{}{
+				"expires_at": "2021-08-07T07:39:58.055000Z",
+				"methods": []interface{}{
+					"password"}}},
+	}
+	valueForJson, err := getSpecifiedValueForJson("response_header.Cache-Control[0]", inputStruct, "json-filter")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "no-cache", valueForJson)
 
-    valueForJson, err = getSpecifiedValueForJson("response_header.Cache-Control", inputStruct, "json-filter")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, []interface{}{"no-cache", "no-store", "must-revalidate"}, valueForJson)
+	valueForJson, err = getSpecifiedValueForJson("response_header.Cache-Control", inputStruct, "json-filter")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, []interface{}{"no-cache", "no-store", "must-revalidate"}, valueForJson)
 
-    _, err = getSpecifiedValueForJson("test", inputStruct, "json-filter")
-    assert.NotNil(t, err)
+	_, err = getSpecifiedValueForJson("test", inputStruct, "json-filter")
+	assert.NotNil(t, err)
 
-    _, err = getSpecifiedValueForJson("response_header.Cache-Control[", inputStruct, "json-filter")
-    assert.NotNil(t, err)
+	_, err = getSpecifiedValueForJson("response_header.Cache-Control[", inputStruct, "json-filter")
+	assert.NotNil(t, err)
 
-    res, err := getSpecifiedValueForJson("response_body.token.expires_at", inputStruct, "json-filter")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "2021-08-07T07:39:58.055000Z", res)
+	res, err := getSpecifiedValueForJson("response_body.token.expires_at", inputStruct, "json-filter")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "2021-08-07T07:39:58.055000Z", res)
 
-    _, err = getSpecifiedValueForJson("response_header.-Connection?", inputStruct, "json-filter")
-    assert.NotNil(t, err)
+	_, err = getSpecifiedValueForJson("response_header.-Connection?", inputStruct, "json-filter")
+	assert.NotNil(t, err)
 }
 
 func TestGetValue(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"NO."}, FilterExpression: "vpc[2],[5]"}
-    _, err := getValue(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"NO."}, FilterExpression: "vpc[2],[5]"}
+	_, err := getValue(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs[0],[1],[2]"
-    res, err := getValue(outputDef, paramMap4)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, paramMap4["vpcs"], res)
+	outputDef.FilterExpression = "vpcs[0],[1],[2]"
+	res, err := getValue(outputDef, paramMap4)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, paramMap4["vpcs"], res)
 
-    outputDef.FilterExpression = "vpc.id"
-    _, err = getValue(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef.FilterExpression = "vpc.id"
+	_, err = getValue(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "request_id"
-    res, err = getValue(outputDef, paramMap4)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, paramMap4["request_id"], res)
+	outputDef.FilterExpression = "request_id"
+	res, err = getValue(outputDef, paramMap4)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, paramMap4["request_id"], res)
 }
 
 func TestRootElementHandle(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"test"}}
-    _, err := rootElementHandle(outputDef, paramMap1)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"test"}}
+	_, err := rootElementHandle(outputDef, paramMap1)
+	assert.NotNil(t, err)
 
-    outputDef.Fields = []string{"No.", "id"}
-    res, err := rootElementHandle(outputDef, paramMap1)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, CliShortName, outputDef.FilterExpression)
-    expect := map[string]interface{}{
-        "hcloud": paramMap1,
-    }
-    assert.Equal(t, expect, res)
+	outputDef.Fields = []string{"No.", "id"}
+	res, err := rootElementHandle(outputDef, paramMap1)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, CliShortName, outputDef.FilterExpression)
+	expect := map[string]interface{}{
+		"hcloud": paramMap1,
+	}
+	assert.Equal(t, expect, res)
 
-    outputDef.FilterExpression = "id"
-    res, err = rootElementHandle(outputDef, paramMap1)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, paramMap1, res)
+	outputDef.FilterExpression = "id"
+	res, err = rootElementHandle(outputDef, paramMap1)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, paramMap1, res)
 }
 
 func TestCompatibleInput(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "vpcs[[1],[2]]"}
-    _, err := compatibleInput(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "vpcs[[1],[2]]"}
+	_, err := compatibleInput(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs1],[2]"
-    _, err = compatibleInput(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef.FilterExpression = "vpcs1],[2]"
+	_, err = compatibleInput(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs[1],[2]"
-    temp := map[string]interface{}{
-        "vpcs": "test01",
-    }
-    _, err = compatibleInput(outputDef, temp)
-    assert.NotNil(t, err)
+	outputDef.FilterExpression = "vpcs[1],[2]"
+	temp := map[string]interface{}{
+		"vpcs": "test01",
+	}
+	_, err = compatibleInput(outputDef, temp)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs[a],[2]"
-    _, err = compatibleInput(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef.FilterExpression = "vpcs[a],[2]"
+	_, err = compatibleInput(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs[5],[2]"
-    _, err = compatibleInput(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef.FilterExpression = "vpcs[5],[2]"
+	_, err = compatibleInput(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.FilterExpression = "vpcs[1],[2]"
-    res, err := compatibleInput(outputDef, paramMap4)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, []interface{}{paramMap2, paramMap3}, res)
+	outputDef.FilterExpression = "vpcs[1],[2]"
+	res, err := compatibleInput(outputDef, paramMap4)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, []interface{}{paramMap2, paramMap3}, res)
 }
 
 func TestGetRealPath(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "a[1],[3]"}
-    _, _, err := getRealPath("a.b[[1],[]", outputDef)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "a[1],[3]"}
+	_, _, err := getRealPath("a.b[[1],[]", outputDef)
+	assert.NotNil(t, err)
 
-    _, _, err = getRealPath("a[1],[3,]", outputDef)
-    assert.NotNil(t, err)
+	_, _, err = getRealPath("a[1],[3,]", outputDef)
+	assert.NotNil(t, err)
 
-    res1, res2, err := getRealPath("a[1],[3]", outputDef)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "a[1],[3]", res1)
-    assert.Equal(t, []string{"1", "3"}, res2)
+	res1, res2, err := getRealPath("a[1],[3]", outputDef)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "a[1],[3]", res1)
+	assert.Equal(t, []string{"1", "3"}, res2)
 }
 
 func TestCheckFields(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table"}
-    err := checkFields(outputDef, paramMap4)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table"}
+	err := checkFields(outputDef, paramMap4)
+	assert.NotNil(t, err)
 
-    outputDef.Fields = []string{"No."}
-    err = checkFields(outputDef, paramMap4["vpcs"])
-    assert.Nil(t, err)
-    assert.Contains(t, outputDef.Fields, "name")
+	outputDef.Fields = []string{"No."}
+	err = checkFields(outputDef, paramMap4["vpcs"])
+	assert.Nil(t, err)
+	assert.Contains(t, outputDef.Fields, "name")
 
-    outputDef.Fields = []string{"No.", "id", "name"}
-    err = checkFields(outputDef, paramMap4["vpcs"])
-    assert.Nil(t, err)
+	outputDef.Fields = []string{"No.", "id", "name"}
+	err = checkFields(outputDef, paramMap4["vpcs"])
+	assert.Nil(t, err)
 }
 
 func TestCheckCols(t *testing.T) {
-    outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"id"}}
-    err := checkCols(paramMap4, outputDef)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"id"}}
+	err := checkCols(paramMap4, outputDef)
+	assert.NotNil(t, err)
 
-    outputDef.Fields = []string{"No.", "vpcs"}
-    err = checkCols(paramMap4, outputDef)
-    assert.Nil(t, err)
+	outputDef.Fields = []string{"No.", "vpcs"}
+	err = checkCols(paramMap4, outputDef)
+	assert.Nil(t, err)
 
-    err = checkCols("test", outputDef)
-    assert.Nil(t, err)
+	err = checkCols("test", outputDef)
+	assert.Nil(t, err)
 
-    err = checkCols(paramMap4["vpcs"], outputDef)
-    assert.NotNil(t, err)
+	err = checkCols(paramMap4["vpcs"], outputDef)
+	assert.NotNil(t, err)
 
-    outputDef.Fields = []string{"id", "name"}
-    err = checkCols(paramMap4["vpcs"], outputDef)
-    assert.Nil(t, err)
+	outputDef.Fields = []string{"id", "name"}
+	err = checkCols(paramMap4["vpcs"], outputDef)
+	assert.Nil(t, err)
 }
 
 func TestGetPathValue(t *testing.T) {
-    res, err := getPathValue("test", paramMap4, paramKey)
-    assert.Nil(t, err)
-    assert.Nil(t, res)
+	res, err := getPathValue("test", paramMap4, paramKey)
+	assert.Nil(t, err)
+	assert.Nil(t, res)
 
-    res, err = getPathValue("vpcs[].id", paramMap4, paramKey)
-    assert.Nil(t, err)
-    assert.NotNil(t, res)
+	res, err = getPathValue("vpcs[].id", paramMap4, paramKey)
+	assert.Nil(t, err)
+	assert.NotNil(t, res)
 
-    _, err = getPathValue("vpcs[.id", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getPathValue("vpcs[.id", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getPathValue("vpcs[].id]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getPathValue("vpcs[].id]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getPathValue("vpcs[].id?", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getPathValue("vpcs[].id?", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getPathValue("vpcs[1,2]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getPathValue("vpcs[1,2]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getPathValue("vpcs[1", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getPathValue("vpcs[1", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getPathValue("vpcs[1:2", paramMap4, paramKey)
-    assert.Nil(t, err)
+	_, err = getPathValue("vpcs[1:2", paramMap4, paramKey)
+	assert.Nil(t, err)
 }
 
 func TestHandleIncorrectFiled(t *testing.T) {
-    err := handleIncorrectFiled("vpcs", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	err := handleIncorrectFiled("vpcs", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    err = handleIncorrectFiled("vpcs[", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	err = handleIncorrectFiled("vpcs[", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    err = handleIncorrectFiled("id[2]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	err = handleIncorrectFiled("id[2]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    err = handleIncorrectFiled("1[2]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	err = handleIncorrectFiled("1[2]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    err = handleIncorrectFiled("vpcs[2].name", paramMap4, paramKey)
-    assert.Nil(t, err)
+	err = handleIncorrectFiled("vpcs[2].name", paramMap4, paramKey)
+	assert.Nil(t, err)
 }
 
 func TestHandleArrayIndexError(t *testing.T) {
-    err := handleArrayIndexError(paramMap4, "1", paramKey, "vpcs[1]")
-    assert.NotNil(t, err)
+	err := handleArrayIndexError(paramMap4, "1", paramKey, "vpcs[1]")
+	assert.NotNil(t, err)
 
-    err = handleArrayIndexError(paramMap4["vpcs"], "a", paramKey, "vpcs[a]")
-    assert.NotNil(t, err)
+	err = handleArrayIndexError(paramMap4["vpcs"], "a", paramKey, "vpcs[a]")
+	assert.NotNil(t, err)
 
-    err = handleArrayIndexError(paramMap4["vpcs"], "4", paramKey, "vpcs[4]")
-    assert.NotNil(t, err)
+	err = handleArrayIndexError(paramMap4["vpcs"], "4", paramKey, "vpcs[4]")
+	assert.NotNil(t, err)
 
-    err = handleArrayIndexError(paramMap4["vpcs"], "0", paramKey, "vpcs[0]")
-    assert.Nil(t, err)
+	err = handleArrayIndexError(paramMap4["vpcs"], "0", paramKey, "vpcs[0]")
+	assert.Nil(t, err)
 }
 
 func TestGetArrayIndexValue(t *testing.T) {
-    _, err := getArrayIndexValue("vpcs", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err := getArrayIndexValue("vpcs", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getArrayIndexValue("test[1]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getArrayIndexValue("test[1]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getArrayIndexValue("vpcs[1", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getArrayIndexValue("vpcs[1", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getArrayIndexValue("vpcs[?]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getArrayIndexValue("vpcs[?]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getArrayIndexValue("vpcs[1[]", paramMap4, paramKey)
-    assert.NotNil(t, err)
+	_, err = getArrayIndexValue("vpcs[1[]", paramMap4, paramKey)
+	assert.NotNil(t, err)
 
-    _, err = getArrayIndexValue("vpcs[0]", paramMap4, paramKey)
-    assert.Nil(t, err)
+	_, err = getArrayIndexValue("vpcs[0]", paramMap4, paramKey)
+	assert.Nil(t, err)
 }
 
 func TestGetCurLen(t *testing.T) {
-    cur := &Column{Width: 3}
-    res := getCurLen(cur, paramMap4)
-    assert.Equal(t, 327, res)
+	cur := &Column{Width: 3}
+	res := getCurLen(cur, paramMap4)
+	assert.Equal(t, 327, res)
 
-    res = getCurLen(cur, paramMap4["vpcs"])
-    assert.Equal(t, 91, res)
+	res = getCurLen(cur, paramMap4["vpcs"])
+	assert.Equal(t, 91, res)
 }
 
 func TestGetBasicKindMaxLen(t *testing.T) {
-    outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
-    res := getBasicKindMaxLen(outputDef, paramMap1["enterprise_project_id"])
-    assert.Equal(t, map[string]int{"No.": 3, "enterprise_project_id": 21, "lineLen": 24}, res)
+	outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
+	res := getBasicKindMaxLen(outputDef, paramMap1["enterprise_project_id"])
+	assert.Equal(t, map[string]int{"No.": 3, "enterprise_project_id": 21, "lineLen": 24}, res)
 }
 
 func TestGetBasicKind(t *testing.T) {
-    outputDef := &OutputInfo{Fields: []string{}, FilterExpression: "enterprise_project_id"}
-    getBasicKind(outputDef, nil, 120)
-    outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "test"}
-    getBasicKind(outputDef, nil, 120)
-    outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
-    getBasicKind(outputDef, nil, 120)
-    outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "test"}
-    getBasicKind(outputDef, nil, 120)
-    outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id", "aa"}, FilterExpression: "test"}
-    getBasicKind(outputDef, nil, 120)
+	outputDef := &OutputInfo{Fields: []string{}, FilterExpression: "enterprise_project_id"}
+	getBasicKind(outputDef, nil, 120)
+	outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "test"}
+	getBasicKind(outputDef, nil, 120)
+	outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
+	getBasicKind(outputDef, nil, 120)
+	outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "test"}
+	getBasicKind(outputDef, nil, 120)
+	outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id", "aa"}, FilterExpression: "test"}
+	getBasicKind(outputDef, nil, 120)
 }
 
 func TestGetTerminalWide(t *testing.T) {
-    terminalWide, err := getTerminalWide()
-    if IsWindows() {
-        assert.Nil(t, err)
-        assert.Equal(t, 120, terminalWide)
-    } else {
-        assert.NotNil(t, err)
-        assert.Equal(t, -1, terminalWide)
-    }
+	terminalWide, err := getTerminalWide()
+	if IsWindows() {
+		assert.Nil(t, err)
+		assert.Equal(t, 120, terminalWide)
+	} else {
+		assert.NotNil(t, err)
+		assert.Equal(t, -1, terminalWide)
+	}
 }
 
 func TestGetTempLen(t *testing.T) {
-    result := getTempLen([]byte{252}, 0)
-    assert.Equal(t, 6, result)
+	result := getTempLen([]byte{252}, 0)
+	assert.Equal(t, 6, result)
 
-    result = getTempLen([]byte{248}, 0)
-    assert.Equal(t, 5, result)
+	result = getTempLen([]byte{248}, 0)
+	assert.Equal(t, 5, result)
 
-    result = getTempLen([]byte{240}, 0)
-    assert.Equal(t, 4, result)
+	result = getTempLen([]byte{240}, 0)
+	assert.Equal(t, 4, result)
 
-    result = getTempLen([]byte{224}, 0)
-    assert.Equal(t, 3, result)
+	result = getTempLen([]byte{224}, 0)
+	assert.Equal(t, 3, result)
 
-    result = getTempLen([]byte{1}, 0)
-    assert.Equal(t, 2, result)
+	result = getTempLen([]byte{1}, 0)
+	assert.Equal(t, 2, result)
 }
 
 func TestCompleteColumns(t *testing.T) {
-    outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
-    err := completeColumns(outputDef, paramMap1)
-    assert.NotNil(t, err)
+	outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
+	err := completeColumns(outputDef, paramMap1)
+	assert.NotNil(t, err)
 
-    var param []interface{}
-    err = completeColumns(outputDef, param)
-    assert.NotNil(t, err)
+	var param []interface{}
+	err = completeColumns(outputDef, param)
+	assert.NotNil(t, err)
 
-    err = completeColumns(outputDef, paramMap4["vpcs"])
-    assert.Nil(t, err)
+	err = completeColumns(outputDef, paramMap4["vpcs"])
+	assert.Nil(t, err)
 
-    param = append(param, "test")
-    err = completeColumns(outputDef, param)
-    assert.Nil(t, err)
+	param = append(param, "test")
+	err = completeColumns(outputDef, param)
+	assert.Nil(t, err)
 }

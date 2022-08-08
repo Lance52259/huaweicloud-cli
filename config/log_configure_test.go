@@ -2,104 +2,104 @@
 package config
 
 import (
-    "fmt"
-    "github.com/sirupsen/logrus"
-    "github.com/stretchr/testify/assert"
-    "hwcloudcli/meta"
-    "hwcloudcli/util"
-    "os"
-    "path/filepath"
-    "strings"
-    "testing"
+	"fmt"
+	"github.com/sirupsen/logrus"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
 )
 
 var (
-    paramLog = meta.UserParams{
-        MaxFileSize:     &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10},
-        MaxFileNum:      &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3},
-        Level:           &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4},
-        RetentionPeriod: &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30},
-    }
+	paramLog = meta.UserParams{
+		MaxFileSize:     &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10},
+		MaxFileNum:      &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3},
+		Level:           &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4},
+		RetentionPeriod: &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30},
+	}
 )
 
 func TestCheckLevel(t *testing.T) {
-    paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err := checkLevel(Level, paramValue)
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
-    paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err = checkLevel(Level, paramValue)
-    assert.Nil(t, err)
-    assert.Equal(t, 4, paramValue.IntValue)
+	paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err := checkLevel(Level, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
+	paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkLevel(Level, paramValue)
+	assert.Nil(t, err)
+	assert.Equal(t, 4, paramValue.IntValue)
 }
 
 func TestCheckIntTypeParam(t *testing.T) {
-    paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err := checkIntTypeParam(MaxFileSize, paramValue)
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-    paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err = checkIntTypeParam(MaxFileSize, paramValue)
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-    paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err = checkIntTypeParam(MaxFileSize, paramValue)
-    assert.Nil(t, err)
-    assert.Equal(t, 10, paramValue.IntValue)
+	paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err := checkIntTypeParam(MaxFileSize, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
+	paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkIntTypeParam(MaxFileSize, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
+	paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkIntTypeParam(MaxFileSize, paramValue)
+	assert.Nil(t, err)
+	assert.Equal(t, 10, paramValue.IntValue)
 }
 
 func TestSetLogConfig(t *testing.T) {
-    err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0640)
-    assert.Nil(t, err)
-    meta.RootPath = util.NullString
-    err = SetLogConfig(paramLog)
-    util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)))
-    util.RemovePath(util.CliLogConfigName)
+	err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0640)
+	assert.Nil(t, err)
+	meta.RootPath = util.NullString
+	err = SetLogConfig(paramLog)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)))
+	util.RemovePath(util.CliLogConfigName)
 
-    err = SetLogConfig(paramLog)
-    assert.Nil(t, err)
-    util.RemovePath(util.CliLogConfigName)
+	err = SetLogConfig(paramLog)
+	assert.Nil(t, err)
+	util.RemovePath(util.CliLogConfigName)
 }
 
 func TestGetLogConfig(t *testing.T) {
-    err := SetLogConfig(paramLog)
-    assert.Nil(t, err)
-    result, err := GetLogConfig()
-    assert.Nil(t, err)
-    assert.Equal(t, logrus.InfoLevel, result.LogLevel)
-    assert.Equal(t, int64(10), result.MaxFileSize)
-    assert.Equal(t, 3, result.MaxFileNum)
-    assert.Equal(t, 30, result.LogRetentionPeriod)
-    util.RemovePath(util.CliLogConfigName)
+	err := SetLogConfig(paramLog)
+	assert.Nil(t, err)
+	result, err := GetLogConfig()
+	assert.Nil(t, err)
+	assert.Equal(t, logrus.InfoLevel, result.LogLevel)
+	assert.Equal(t, int64(10), result.MaxFileSize)
+	assert.Equal(t, 3, result.MaxFileNum)
+	assert.Equal(t, 30, result.LogRetentionPeriod)
+	util.RemovePath(util.CliLogConfigName)
 }
 
 func TestShowLogConfig(t *testing.T) {
-    util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
-    write.Reset()
-    ShowLogConfig(write)
-    assert.Empty(t, write.String())
+	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
+	write.Reset()
+	ShowLogConfig(write)
+	assert.Empty(t, write.String())
 
-    err := SetLogConfig(paramLog)
-    assert.Nil(t, err)
-    ShowLogConfig(write)
-    expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
-    assert.Equal(t, expect, write.String())
-    util.RemovePath(util.CliLogConfigName)
+	err := SetLogConfig(paramLog)
+	assert.Nil(t, err)
+	ShowLogConfig(write)
+	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
+	assert.Equal(t, expect, write.String())
+	util.RemovePath(util.CliLogConfigName)
 }
 
 func TestLogOperationHelp(t *testing.T) {
-    write.Reset()
-    LogOperationHelp(write)
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  " +
-        "配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
-    if util.IsWindows() {
-        assert.Equal(t, expect, write.String())
-    } else {
-        assert.Equal(t, expect+"  set\n  show\n", write.String())
-    }
+	write.Reset()
+	LogOperationHelp(write)
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  " +
+		"配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
+	if util.IsWindows() {
+		assert.Equal(t, expect, write.String())
+	} else {
+		assert.Equal(t, expect+"  set\n  show\n", write.String())
+	}
 }
 
 func TestLogDetailOperationHelp(t *testing.T) {
-    write.Reset()
-    LogDetailOperationHelp(SetOperation, write)
-    expect := `
+	write.Reset()
+	LogDetailOperationHelp(SetOperation, write)
+	expect := `
 Params:
   --level
     optional    string    日志记录级别[info|warning|error]
@@ -110,12 +110,12 @@ Params:
   --retention-period
     optional    int       日志文件保留时间(天)(0表示永久保留)
 `
-    assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
-    assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
-    assert.Contains(t, write.String(), expect)
+	assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
+	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
+	assert.Contains(t, write.String(), expect)
 
-    write.Reset()
-    LogDetailOperationHelp(ShowOperation, write)
-    assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
-    assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
+	write.Reset()
+	LogDetailOperationHelp(ShowOperation, write)
+	assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
+	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
 }
