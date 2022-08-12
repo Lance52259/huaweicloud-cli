@@ -2,27 +2,27 @@
 package util
 
 import (
-    "os"
+	"os"
 )
 
 var DebugMode = false
 
 // 判断是否是debug模式
 func IsDebug() bool {
-    return DebugMode
+	return DebugMode
 }
 
 // debug模式下输出debug信息
 func CLIDebug(str string) {
-    if !IsDebug() {
-        return
-    }
-    if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
-        debugLog.Println(str)
-    }
+	if !IsDebug() {
+		return
+	}
+	if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
+		debugLog.Println(str)
+	}
 }
 
 func DebugAndLog(str string) {
-    CLIDebug(str)
-    CliLogError(str)
+	CLIDebug(str)
+	CliLogError(str)
 }

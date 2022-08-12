@@ -2,264 +2,264 @@
 package cli
 
 import (
-    "crypto/tls"
-    "errors"
-    "fmt"
-    "hwcloudcli/config"
-    "hwcloudcli/meta"
-    "hwcloudcli/util"
-    "net"
-    "net/http"
-    "net/http/cookiejar"
-    "os"
-    "regexp"
-    "strconv"
-    "strings"
-    "time"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"net"
+	"net/http"
+	"net/http/cookiejar"
+	"os"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
 )
 
 func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
-    tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-    skipFlag := meta.IsBetaEnv()
-    if needCheckSkip {
-        var err error
-        skipFlag, err = verificationSkipSecureVerify()
-        if err != nil {
-            if ClientSkipSecureVerify.command.isAutoComplete {
-                return nil, err
-            } else if util.InteractiveMode {
-                panic(err)
-            } else {
-                util.Errorln(err)
-                os.Exit(0)
-            }
-        }
-    }
-    if skipFlag {
-        tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
-    }
-    if meta.IsBetaEnv() {
-        client := &http.Client{
-            Timeout: readTimeout,
-            Transport: &http.Transport{
-                DialContext: (&net.Dialer{
-                    // 拨号等待连接完成的最大时间，零表示没有超时
-                    Timeout: connectTimeout,
-                }).DialContext,
-                TLSClientConfig: tlsClientConfig,
-            },
-        }
-        return client, nil
-    }
-    jar, err := cookiejar.New(nil)
-    if err != nil {
-        return nil, util.CliTagError(err)
-    }
-    return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
+	tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
+	skipFlag := meta.IsBetaEnv()
+	if needCheckSkip {
+		var err error
+		skipFlag, err = verificationSkipSecureVerify()
+		if err != nil {
+			if ClientSkipSecureVerify.command.isAutoComplete {
+				return nil, err
+			} else if util.InteractiveMode {
+				panic(err)
+			} else {
+				util.Errorln(err)
+				os.Exit(0)
+			}
+		}
+	}
+	if skipFlag {
+		tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+	if meta.IsBetaEnv() {
+		client := &http.Client{
+			Timeout: readTimeout,
+			Transport: &http.Transport{
+				DialContext: (&net.Dialer{
+					// 拨号等待连接完成的最大时间，零表示没有超时
+					Timeout: connectTimeout,
+				}).DialContext,
+				TLSClientConfig: tlsClientConfig,
+			},
+		}
+		return client, nil
+	}
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		return nil, util.CliTagError(err)
+	}
+	return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
 
 func verificationSkipSecureVerify() (bool, error) {
-    if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-        return meta.IsBetaEnv(), nil
-    }
-    if ClientSkipSecureVerify.isHandled {
-        return ClientSkipSecureVerify.isSkipSecureVerify, nil
-    }
-    ClientSkipSecureVerify.isHandled = true
-    if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-        if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
-            skipValue, err := config.AskSkipSecureVerify(false)
-            if err != nil {
-                return false, util.UseTagError(err)
-            }
-            ClientSkipSecureVerify.isSkipSecureVerify = skipValue
-            if skipValue {
-                recordSkipLog()
-            }
-        } else {
-            ClientSkipSecureVerify.isSkipSecureVerify = false
-        }
-        return ClientSkipSecureVerify.isSkipSecureVerify, nil
-    }
-    if ClientSkipSecureVerify.command.customProfile == nil {
-        noConfig, err := setProfileForCommandByParam()
-        if err != nil {
-            if noConfig {
-                ClientSkipSecureVerify.isSkipSecureVerify = meta.IsBetaEnv()
-                return ClientSkipSecureVerify.isSkipSecureVerify, nil
-            }
-            return false, err
-        }
-    }
-    ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == util.TrueStr
-    return ClientSkipSecureVerify.isSkipSecureVerify, nil
+	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
+		return meta.IsBetaEnv(), nil
+	}
+	if ClientSkipSecureVerify.isHandled {
+		return ClientSkipSecureVerify.isSkipSecureVerify, nil
+	}
+	ClientSkipSecureVerify.isHandled = true
+	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
+		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
+			skipValue, err := config.AskSkipSecureVerify(false)
+			if err != nil {
+				return false, util.UseTagError(err)
+			}
+			ClientSkipSecureVerify.isSkipSecureVerify = skipValue
+			if skipValue {
+				recordSkipLog()
+			}
+		} else {
+			ClientSkipSecureVerify.isSkipSecureVerify = false
+		}
+		return ClientSkipSecureVerify.isSkipSecureVerify, nil
+	}
+	if ClientSkipSecureVerify.command.customProfile == nil {
+		noConfig, err := setProfileForCommandByParam()
+		if err != nil {
+			if noConfig {
+				ClientSkipSecureVerify.isSkipSecureVerify = meta.IsBetaEnv()
+				return ClientSkipSecureVerify.isSkipSecureVerify, nil
+			}
+			return false, err
+		}
+	}
+	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == util.TrueStr
+	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
 // 跳过证书时，记录日志
 func recordSkipLog() {
-    tempCommand := ClientSkipSecureVerify.command
-    if tempCommand == nil {
-        return
-    }
-    if tempCommand.service == util.NullString || tempCommand.service == templateOperate || tempCommand.service == updateOperate {
-        util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
-    } else if tempCommand.operation == util.NullString {
-        util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.service))
-    } else {
-        util.CliLogError(util.GetMessageWithTwoParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API, tempCommand.service, tempCommand.operation))
-    }
+	tempCommand := ClientSkipSecureVerify.command
+	if tempCommand == nil {
+		return
+	}
+	if tempCommand.service == util.NullString || tempCommand.service == templateOperate || tempCommand.service == updateOperate {
+		util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
+	} else if tempCommand.operation == util.NullString {
+		util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.service))
+	} else {
+		util.CliLogError(util.GetMessageWithTwoParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API, tempCommand.service, tempCommand.operation))
+	}
 }
 
 // 通过profile以及cli-profile参数给command的customProfile属性赋值
 func setProfileForCommandByParam() (bool, error) {
-    var profileKey string
-    var profileValue *meta.UserParamValue
-    if !ClientSkipSecureVerify.command.isAutoComplete {
-        promptProfilePriority()
-    }
-    if ClientSkipSecureVerify.cliProfileParam != nil {
-        profileKey = config.ProfileFieldWithCli
-        profileValue = ClientSkipSecureVerify.cliProfileParam
-    } else if ClientSkipSecureVerify.profileParam != nil {
-        profileKey = config.ProfileField
-        profileValue = ClientSkipSecureVerify.profileParam
-    }
-    var err error
-    var profile config.Profile
-    if profileKey == util.NullString || profileValue == nil {
-        profile, err = config.LoadCurrentProfile()
-        if err != nil {
-            // 此处的true标识未设置配置项
-            return config.NoConfigExistError(err.Error()), err
-        }
-    } else {
-        profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)
-        if err != nil {
-            return false, err
-        }
-    }
-    ClientSkipSecureVerify.command.customProfile = &profile
-    return false, nil
+	var profileKey string
+	var profileValue *meta.UserParamValue
+	if !ClientSkipSecureVerify.command.isAutoComplete {
+		promptProfilePriority()
+	}
+	if ClientSkipSecureVerify.cliProfileParam != nil {
+		profileKey = config.ProfileFieldWithCli
+		profileValue = ClientSkipSecureVerify.cliProfileParam
+	} else if ClientSkipSecureVerify.profileParam != nil {
+		profileKey = config.ProfileField
+		profileValue = ClientSkipSecureVerify.profileParam
+	}
+	var err error
+	var profile config.Profile
+	if profileKey == util.NullString || profileValue == nil {
+		profile, err = config.LoadCurrentProfile()
+		if err != nil {
+			// 此处的true标识未设置配置项
+			return config.NoConfigExistError(err.Error()), err
+		}
+	} else {
+		profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)
+		if err != nil {
+			return false, err
+		}
+	}
+	ClientSkipSecureVerify.command.customProfile = &profile
+	return false, nil
 }
 
 // 判断是否需要提示cli-profile优先
 func promptProfilePriority() {
-    if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil && ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
-        util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
-        ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
-    }
+	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil && ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
+		ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
+	}
 }
 
 func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Duration, jar *cookiejar.Jar) *http.Client {
-    return &http.Client{
-        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
-        Timeout: readTimeout,
-        Transport: &http.Transport{
-            Proxy: http.ProxyFromEnvironment,
-            DialContext: (&net.Dialer{
-                // 拨号等待连接完成的最大时间，零表示没有超时
-                Timeout: connectTimeout,
-                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
-                KeepAlive: 30 * time.Second,
-                DualStack: true,
-            }).DialContext,
-            ForceAttemptHTTP2: true,
-            MaxIdleConns:      100,
-            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
-            IdleConnTimeout: 90 * time.Second,
-            // 等待TLS握手的最大时长，零表示没有超时
-            TLSHandshakeTimeout: 10 * time.Second,
-            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
-            ExpectContinueTimeout: 1 * time.Second,
-            TLSClientConfig:       tlsClientConfig,
-        },
-        Jar: jar,
-    }
+	return &http.Client{
+		// 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
+		Timeout: readTimeout,
+		Transport: &http.Transport{
+			Proxy: http.ProxyFromEnvironment,
+			DialContext: (&net.Dialer{
+				// 拨号等待连接完成的最大时间，零表示没有超时
+				Timeout: connectTimeout,
+				// 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
+				KeepAlive: 30 * time.Second,
+				DualStack: true,
+			}).DialContext,
+			ForceAttemptHTTP2: true,
+			MaxIdleConns:      100,
+			// 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
+			IdleConnTimeout: 90 * time.Second,
+			// 等待TLS握手的最大时长，零表示没有超时
+			TLSHandshakeTimeout: 10 * time.Second,
+			// 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
+			ExpectContinueTimeout: 1 * time.Second,
+			TLSClientConfig:       tlsClientConfig,
+		},
+		Jar: jar,
+	}
 }
 
 func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration, needCheckSkip bool) (*http.Response, error) {
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    client, err := BuildHttpClient(needCheckSkip, readTimeout, connectTimeout)
-    if err != nil {
-        return nil, err
-    }
-    request.Header.Add(config.UserAgentKey, getUserAgentValue())
-    return client.Do(request)
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	client, err := BuildHttpClient(needCheckSkip, readTimeout, connectTimeout)
+	if err != nil {
+		return nil, err
+	}
+	request.Header.Add(config.UserAgentKey, getUserAgentValue())
+	return client.Do(request)
 }
 
 func getUserAgentValue() string {
-    if util.CheckCloudShell() {
-        return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
-    }
-    if config.IsG42Environment() {
-        return fmt.Sprintf(config.UserAgentG42Cloud, util.CliVersion)
-    }
-    return fmt.Sprintf(config.UserAgentHCloud, util.CliVersion)
+	if util.CheckCloudShell() {
+		return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
+	}
+	if config.IsG42Environment() {
+		return fmt.Sprintf(config.UserAgentG42Cloud, util.CliVersion)
+	}
+	return fmt.Sprintf(config.UserAgentHCloud, util.CliVersion)
 }
 
 func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {
-    var isTargetApi bool
-    if retryCount != -1 {
-        isTargetApi = true
-    } else {
-        retryCount = 0
-    }
-    request.Header.Add(config.UserAgentKey, getUserAgentValue())
-    client, err := BuildHttpClient(true, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
-    if err != nil {
-        return nil, err
-    }
-    for i := 0; i < retryCount+1; i++ {
-        response, err := client.Do(request)
-        if err != nil {
-            if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
-                continue
-            } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
-            } else {
-                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
-                return response, errors.New(getMaskingIpData(err.Error()))
-            }
-        } else if response != nil && isConnectError(response.StatusCode) {
-            util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", request.Method, request.URL.String(), response.Status))
-            if i < retryCount {
-                continue
-            }
-            if isTargetApi {
-                // 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
-                return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
-                    strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
-            }
-        }
-        return response, nil
-    }
-    if isTargetApi {
-        return nil, util.NetWorkTagError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
-            strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
-    }
-    return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+	var isTargetApi bool
+	if retryCount != -1 {
+		isTargetApi = true
+	} else {
+		retryCount = 0
+	}
+	request.Header.Add(config.UserAgentKey, getUserAgentValue())
+	client, err := BuildHttpClient(true, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	if err != nil {
+		return nil, err
+	}
+	for i := 0; i < retryCount+1; i++ {
+		response, err := client.Do(request)
+		if err != nil {
+			if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
+				continue
+			} else if strings.Contains(err.Error(), "Client.Timeout") {
+				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+			} else {
+				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+				return response, errors.New(getMaskingIpData(err.Error()))
+			}
+		} else if response != nil && isConnectError(response.StatusCode) {
+			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", request.Method, request.URL.String(), response.Status))
+			if i < retryCount {
+				continue
+			}
+			if isTargetApi {
+				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+				return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
+					strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
+			}
+		}
+		return response, nil
+	}
+	if isTargetApi {
+		return nil, util.NetWorkTagError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
+			strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
+	}
+	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
 func isConnectError(statusCode int) bool {
-    return statusCode == 503
+	return statusCode == 503
 }
 
 // 对调用API返回的错误信息中的IP地址脱敏
 func getMaskingIpData(message string) string {
-    ipv4Exp := "(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})(\\.(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})){3}"
-    ipv6Exp := "([\\da-fA-F]{1,4})(:([\\da-fA-F]{1,4})){7}"
-    ipv4Compile, err := regexp.Compile(ipv4Exp)
-    if err != nil {
-        ipv6Compile, err := regexp.Compile(ipv6Exp)
-        if err != nil {
-            return message
-        }
-        return string(ipv6Compile.ReplaceAll([]byte(message), []byte("*:*:*:*:*:*:*:*")))
-    }
-    replacedIpv4 := ipv4Compile.ReplaceAll([]byte(message), []byte("*.*.*.*"))
-    ipv6Compile, err := regexp.Compile(ipv6Exp)
-    if err != nil {
-        return string(replacedIpv4)
-    }
-    return string(ipv6Compile.ReplaceAll(replacedIpv4, []byte("*:*:*:*:*:*:*:*")))
+	ipv4Exp := "(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})(\\.(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})){3}"
+	ipv6Exp := "([\\da-fA-F]{1,4})(:([\\da-fA-F]{1,4})){7}"
+	ipv4Compile, err := regexp.Compile(ipv4Exp)
+	if err != nil {
+		ipv6Compile, err := regexp.Compile(ipv6Exp)
+		if err != nil {
+			return message
+		}
+		return string(ipv6Compile.ReplaceAll([]byte(message), []byte("*:*:*:*:*:*:*:*")))
+	}
+	replacedIpv4 := ipv4Compile.ReplaceAll([]byte(message), []byte("*.*.*.*"))
+	ipv6Compile, err := regexp.Compile(ipv6Exp)
+	if err != nil {
+		return string(replacedIpv4)
+	}
+	return string(ipv6Compile.ReplaceAll(replacedIpv4, []byte("*:*:*:*:*:*:*:*")))
 }

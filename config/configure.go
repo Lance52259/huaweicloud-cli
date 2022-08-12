@@ -2,708 +2,708 @@
 package config
 
 import (
-    "bufio"
-    "encoding/json"
-    "fmt"
-    "golang.org/x/term"
-    "hwcloudcli/meta"
-    "hwcloudcli/util"
-    "io/ioutil"
-    "os"
-    "strings"
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"golang.org/x/term"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"io/ioutil"
+	"os"
+	"strings"
 )
 
 type Configuration struct {
-    CryptKey       string    `json:"cryptKey,omitempty"`
-    Crypter        string    `json:"crypter,omitempty"`
-    Nonce          string    `json:"nonce,omitempty"`
-    Language       string    `json:"language"`
-    Offline        string    `json:"offline"`
-    CurrentProfile string    `json:"current"`
-    Profiles       []Profile `json:"profiles"`
+	CryptKey       string    `json:"cryptKey,omitempty"`
+	Crypter        string    `json:"crypter,omitempty"`
+	Nonce          string    `json:"nonce,omitempty"`
+	Language       string    `json:"language"`
+	Offline        string    `json:"offline"`
+	CurrentProfile string    `json:"current"`
+	Profiles       []Profile `json:"profiles"`
 }
 
 var (
-    formatWithOutParam   = "%s\n\n%s\n%s\n"
-    FormatWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
-    FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
+	formatWithOutParam   = "%s\n\n%s\n%s\n"
+	FormatWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
+	FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
 // 创建Configuration对象
 func CreateConfiguration() (Configuration, error) {
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate key when creating configuration file.")
-        return Configuration{}, err
-    }
+	key, err := util.GenerateRandomData(util.WorkCrypterLen)
+	if err != nil {
+		util.CLIDebug("Failed to generate key when creating configuration file.")
+		return Configuration{}, err
+	}
 
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate nonce when creating configuration file.")
-        return Configuration{}, err
-    }
+	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+	if err != nil {
+		util.CLIDebug("Failed to generate nonce when creating configuration file.")
+		return Configuration{}, err
+	}
 
-    return Configuration{
-        Crypter:  key,
-        Nonce:    nonceStr,
-        Language: util.Language,
-        Offline:  util.Offline,
-    }, nil
+	return Configuration{
+		Crypter:  key,
+		Nonce:    nonceStr,
+		Language: util.Language,
+		Offline:  util.Offline,
+	}, nil
 }
 
 // 获取指定的Profile
 func (conf *Configuration) GetProfile(name string) (Profile, bool) {
-    for _, pf := range conf.Profiles {
-        if pf.ProfileName == name {
-            pf.config = conf
-            return pf, true
-        }
-    }
-    skipValue := util.FalseStr
-    if meta.IsBetaEnv() {
-        skipValue = util.TrueStr
-    }
-    return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
+	for _, pf := range conf.Profiles {
+		if pf.ProfileName == name {
+			pf.config = conf
+			return pf, true
+		}
+	}
+	skipValue := util.FalseStr
+	if meta.IsBetaEnv() {
+		skipValue = util.TrueStr
+	}
+	return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {
-    for index, pf := range conf.Profiles {
-        if pf.ProfileName == name {
-            idx = index
-            return
-        }
-    }
+	for index, pf := range conf.Profiles {
+		if pf.ProfileName == name {
+			idx = index
+			return
+		}
+	}
 
-    return IndexInitValue
+	return IndexInitValue
 }
 
 func (conf *Configuration) modifyProfile(profile Profile) {
-    profileIdx := conf.getProfileIndex(profile.ProfileName)
-    if profileIdx < 0 {
-        conf.Profiles = append(conf.Profiles, profile)
-        return
-    }
+	profileIdx := conf.getProfileIndex(profile.ProfileName)
+	if profileIdx < 0 {
+		conf.Profiles = append(conf.Profiles, profile)
+		return
+	}
 
-    conf.Profiles[profileIdx] = profile
+	conf.Profiles[profileIdx] = profile
 }
 
 func (conf *Configuration) deleteProfile(profileName string) {
-    profileIdx := conf.getProfileIndex(profileName)
-    if profileIdx < 0 {
-        return
-    }
+	profileIdx := conf.getProfileIndex(profileName)
+	if profileIdx < 0 {
+		return
+	}
 
-    conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
+	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
 }
 
 func (conf *Configuration) isEmpty() bool {
-    return len(conf.Profiles) == 0
+	return len(conf.Profiles) == 0
 }
 
 // 获取Crypter字段的密文信息
 func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
-    cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
-    if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
-    }
-    return util.Base64Encode(cryptData), nil
+	cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
+	if err != nil {
+		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+	}
+	return util.Base64Encode(cryptData), nil
 }
 
 // 获取Crypter字段的明文信息
 func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) ([]byte, error) {
-    decode, err := util.Base64Decode(configuration.Crypter)
-    if err != nil {
-        return nil, err
-    }
-    plainText, err := util.AesDecrypt(decode, rootCryptKey, []byte(configuration.Nonce), util.GCM)
-    if err != nil {
-        return nil, err
-    }
+	decode, err := util.Base64Decode(configuration.Crypter)
+	if err != nil {
+		return nil, err
+	}
+	plainText, err := util.AesDecrypt(decode, rootCryptKey, []byte(configuration.Nonce), util.GCM)
+	if err != nil {
+		return nil, err
+	}
 
-    return plainText, nil
+	return plainText, nil
 }
 
 func NoConfigExistError(errMess string) bool {
-    return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)
+	return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)
 }
 
 // 获取指定profile信息
 func GetProfile(name string) (Profile, error) {
-    var profile Profile
-    configuration, err := GetConfiguration()
-    if err != nil {
-        return profile, err
-    }
+	var profile Profile
+	configuration, err := GetConfiguration()
+	if err != nil {
+		return profile, err
+	}
 
-    if name == util.NullString {
-        name = configuration.CurrentProfile
-    }
+	if name == util.NullString {
+		name = configuration.CurrentProfile
+	}
 
-    profile, ok := configuration.GetProfile(name)
-    if !ok {
-        return profile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
-    }
-    return profile, nil
+	profile, ok := configuration.GetProfile(name)
+	if !ok {
+		return profile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
+	}
+	return profile, nil
 }
 
 // 加载当前的profile信息
 func LoadCurrentProfile() (Profile, error) {
-    var profile Profile
-    configuration, err := GetConfiguration()
-    if err != nil {
-        return profile, err
-    }
-    profile, ok := configuration.GetProfile(configuration.CurrentProfile)
-    if !ok {
-        return profile, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
-    }
-    return profile, nil
+	var profile Profile
+	configuration, err := GetConfiguration()
+	if err != nil {
+		return profile, err
+	}
+	profile, ok := configuration.GetProfile(configuration.CurrentProfile)
+	if !ok {
+		return profile, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
+	}
+	return profile, nil
 }
 
 // 将初始化信息缓存至本地并给出操作提示
 func NormalInit(paramMap meta.UserParams) {
-    configuration, err := CreateConfiguration()
-    if err != nil {
-        util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
-        return
-    }
-    skipValue := util.FalseStr
-    if meta.IsBetaEnv() {
-        skipValue = util.TrueStr
-    }
+	configuration, err := CreateConfiguration()
+	if err != nil {
+		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
+		return
+	}
+	skipValue := util.FalseStr
+	if meta.IsBetaEnv() {
+		skipValue = util.TrueStr
+	}
 
-    profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
-    if err := setProfileValue(paramMap, &profile); err != nil {
-        util.Errorln(err)
-        return
-    }
+	profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
+	if err := setProfileValue(paramMap, &profile); err != nil {
+		util.Errorln(err)
+		return
+	}
 
-    configuration.modifyProfile(profile)
-    configuration.CurrentProfile = DefaultProfile
-    if err = saveConfiguration(configuration); err != nil {
-        util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-        util.Errorln(err)
-        return
-    }
+	configuration.modifyProfile(profile)
+	configuration.CurrentProfile = DefaultProfile
+	if err = saveConfiguration(configuration); err != nil {
+		util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+		util.Errorln(err)
+		return
+	}
 
-    starStr := strings.Repeat(util.Asterisk, 56)
-    ms := strings.Repeat(util.Asterisk, 5) + strings.Repeat(util.OneSpaceStr, 46) + strings.Repeat(util.Asterisk, 5)
-    tip := util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS)
-    util.Infoln(fmt.Sprintf("\n%s\n%s\n%s\n%s\n%s\n", starStr, ms, tip, ms, starStr))
-    util.CliLogInfo(tip)
+	starStr := strings.Repeat(util.Asterisk, 56)
+	ms := strings.Repeat(util.Asterisk, 5) + strings.Repeat(util.OneSpaceStr, 46) + strings.Repeat(util.Asterisk, 5)
+	tip := util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS)
+	util.Infoln(fmt.Sprintf("\n%s\n%s\n%s\n%s\n%s\n", starStr, ms, tip, ms, starStr))
+	util.CliLogInfo(tip)
 }
 
 // 从根路径获取config文件内容
 func GetConfiguration() (Configuration, error) {
-    var configuration Configuration
-    err := readConfigureFile(meta.ConfigPath, &configuration)
-    if err != nil {
-        return configuration, util.UseTagError(err)
-    }
-    saveFlag := assignDefaultValue(&configuration)
-    _, err = os.Stat(meta.RootsFilePath)
+	var configuration Configuration
+	err := readConfigureFile(meta.ConfigPath, &configuration)
+	if err != nil {
+		return configuration, util.UseTagError(err)
+	}
+	saveFlag := assignDefaultValue(&configuration)
+	_, err = os.Stat(meta.RootsFilePath)
 
-    // 给盐值赋值安全随机数
-    nonceStr := configuration.Nonce
-    if nonceStr == util.NullString {
-        configuration.Nonce = util.Nonce
-        saveFlag = true
-    }
+	// 给盐值赋值安全随机数
+	nonceStr := configuration.Nonce
+	if nonceStr == util.NullString {
+		configuration.Nonce = util.Nonce
+		saveFlag = true
+	}
 
-    // 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-    if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
-        return upgradeOldConf(configuration)
-    }
+	// 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
+	if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
+		return upgradeOldConf(configuration)
+	}
 
-    cipherKey, err := getCipherKey()
-    if err != nil {
-        return configuration, err
-    }
+	cipherKey, err := getCipherKey()
+	if err != nil {
+		return configuration, err
+	}
 
-    rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
-    cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
-    if err != nil {
-        return configuration, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
-    }
-    // 给configuration的CryptKey字段赋值明文
-    configuration.Crypter = string(cryptKey)
-    if saveFlag {
-        if err = saveConfiguration(configuration); err != nil {
-            return configuration, err
-        }
-    }
-    util.ClearByteMemory(cryptKey)
-    return configuration, nil
+	rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
+	cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
+	if err != nil {
+		return configuration, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
+	}
+	// 给configuration的CryptKey字段赋值明文
+	configuration.Crypter = string(cryptKey)
+	if saveFlag {
+		if err = saveConfiguration(configuration); err != nil {
+			return configuration, err
+		}
+	}
+	util.ClearByteMemory(cryptKey)
+	return configuration, nil
 }
 
 func assignDefaultValue(configuration *Configuration) bool {
-    var saveFlag bool
-    if configuration.Offline == util.NullString {
-        configuration.Offline = util.Offline
-        saveFlag = true
-    }
-    for i, v := range configuration.Profiles {
-        if v.ConnectTimeout == 0 {
-            configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
-            saveFlag = true
-        }
-        if v.ReadTimeout == 0 {
-            configuration.Profiles[i].ReadTimeout = DefaultReadTimeout
-            saveFlag = true
-        }
-        if v.SkipSecureVerify == util.NullString {
-            if meta.IsBetaEnv() {
-                configuration.Profiles[i].SkipSecureVerify = util.TrueStr
-            } else {
-                configuration.Profiles[i].SkipSecureVerify = util.FalseStr
-            }
-            saveFlag = true
-        }
-    }
-    return saveFlag
+	var saveFlag bool
+	if configuration.Offline == util.NullString {
+		configuration.Offline = util.Offline
+		saveFlag = true
+	}
+	for i, v := range configuration.Profiles {
+		if v.ConnectTimeout == 0 {
+			configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
+			saveFlag = true
+		}
+		if v.ReadTimeout == 0 {
+			configuration.Profiles[i].ReadTimeout = DefaultReadTimeout
+			saveFlag = true
+		}
+		if v.SkipSecureVerify == util.NullString {
+			if meta.IsBetaEnv() {
+				configuration.Profiles[i].SkipSecureVerify = util.TrueStr
+			} else {
+				configuration.Profiles[i].SkipSecureVerify = util.FalseStr
+			}
+			saveFlag = true
+		}
+	}
+	return saveFlag
 }
 
 func getInitParam(paramMap meta.UserParams, paramKey string) error {
-    var inputStr string
-    var input []byte
-    var err error
+	var inputStr string
+	var input []byte
+	var err error
 
-    if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
-        fmt.Print(value)
-    }
-    if paramKey == SecretKey {
-        input, err = term.ReadPassword(int(os.Stdin.Fd()))
-    } else {
-        reader := bufio.NewReader(os.Stdin)
-        input, _, err = reader.ReadLine()
-    }
-    if err != nil {
-        return util.UseTagError(err)
-    }
-    inputStr = strings.TrimSpace(string(input))
-    if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
-        if inputStr == util.NullString {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
-        }
-        if err := checkAKSKLen(paramKey, []byte(inputStr)); err != nil {
-            return util.UseTagError(err)
-        }
-    }
-    paramMap[paramKey] = &meta.UserParamValue{Value: inputStr}
-    if paramKey == SecretKey {
-        fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
-    }
-    return nil
+	if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
+		fmt.Print(value)
+	}
+	if paramKey == SecretKey {
+		input, err = term.ReadPassword(int(os.Stdin.Fd()))
+	} else {
+		reader := bufio.NewReader(os.Stdin)
+		input, _, err = reader.ReadLine()
+	}
+	if err != nil {
+		return util.UseTagError(err)
+	}
+	inputStr = strings.TrimSpace(string(input))
+	if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
+		if inputStr == util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
+		}
+		if err := checkAKSKLen(paramKey, []byte(inputStr)); err != nil {
+			return util.UseTagError(err)
+		}
+	}
+	paramMap[paramKey] = &meta.UserParamValue{Value: inputStr}
+	if paramKey == SecretKey {
+		fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
+	}
+	return nil
 }
 
 // 交互式初始化配置
 func InteractiveInitConfig(params meta.UserParams) {
-    if util.InteractiveMode {
-        util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
-        return
-    }
-    if util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath) {
-        if !util.IsMutual {
-            if !isNeedInit() {
-                return
-            }
-        } else {
-            util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-            util.IsMutual = false
-        }
-    }
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-    util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-    key := configureInitParams
-    length := len(key)
-    paramMap := make(meta.UserParams, length)
-    for index := 0; index < length; index++ {
-        for flag := 0; ; flag++ {
-            err := getInitParam(paramMap, key[index])
-            if err == nil {
-                break
-            }
-            if key[index] == SecretKey {
-                fmt.Println()
-            }
-            if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
-                fmt.Println()
-                return
-            }
-            util.Errorln(err)
-            if flag == 1 {
-                return
-            }
-        }
-    }
-    NormalInit(paramMap)
+	if util.InteractiveMode {
+		util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+		return
+	}
+	if util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath) {
+		if !util.IsMutual {
+			if !isNeedInit() {
+				return
+			}
+		} else {
+			util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+			util.IsMutual = false
+		}
+	}
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
+	key := configureInitParams
+	length := len(key)
+	paramMap := make(meta.UserParams, length)
+	for index := 0; index < length; index++ {
+		for flag := 0; ; flag++ {
+			err := getInitParam(paramMap, key[index])
+			if err == nil {
+				break
+			}
+			if key[index] == SecretKey {
+				fmt.Println()
+			}
+			if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
+				fmt.Println()
+				return
+			}
+			util.Errorln(err)
+			if flag == 1 {
+				return
+			}
+		}
+	}
+	NormalInit(paramMap)
 }
 
 func isNeedInit() bool {
-    if util.CheckCloudShell() {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
-    } else {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
-    }
-    flag, err := util.ReadUserConfirm()
-    if err != nil {
-        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
-        return false
-    }
-    if !flag {
-        util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
-        return false
-    }
-    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-    return true
+	if util.CheckCloudShell() {
+		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
+	} else {
+		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
+	}
+	flag, err := util.ReadUserConfirm()
+	if err != nil {
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		return false
+	}
+	if !flag {
+		util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
+		return false
+	}
+	util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+	return true
 }
 
 // 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
 func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Profile, error) {
-    var sourceProfile Profile
-    configuration, err := GetConfiguration()
-    if err != nil {
-        if NoConfigExistError(err.Error()) {
-            return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
-        }
-        return sourceProfile, err
-    }
+	var sourceProfile Profile
+	configuration, err := GetConfiguration()
+	if err != nil {
+		if NoConfigExistError(err.Error()) {
+			return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+		}
+		return sourceProfile, err
+	}
 
-    profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
-    if profileFieldKey == util.NullString {
-        profileFieldName.Value = configuration.CurrentProfile
-    }
-    if profileFieldName.Value == sourceProfileName {
-        return sourceProfile, util.UseTagError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
-    }
-    var ok bool
-    sourceProfile, ok = configuration.GetProfile(sourceProfileName)
-    if !ok {
-        return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
-    }
-    if sourceProfile.AuthMode == meta.Agency {
-        return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
-    }
-    if err := sourceProfile.IsValid(); err != nil {
-        return sourceProfile, util.UseTagError(err)
-    }
-    return sourceProfile, nil
+	profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
+	if profileFieldKey == util.NullString {
+		profileFieldName.Value = configuration.CurrentProfile
+	}
+	if profileFieldName.Value == sourceProfileName {
+		return sourceProfile, util.UseTagError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
+	}
+	var ok bool
+	sourceProfile, ok = configuration.GetProfile(sourceProfileName)
+	if !ok {
+		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+	}
+	if sourceProfile.AuthMode == meta.Agency {
+		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
+	}
+	if err := sourceProfile.IsValid(); err != nil {
+		return sourceProfile, util.UseTagError(err)
+	}
+	return sourceProfile, nil
 }
 
 // 已知存在AKSK相关认证参数的情况下,检查与AKSK认证模式相关的参数是否输入完整
 func AllParamForAkSkExist(paramMap meta.UserParams) error {
-    accessKeyName, _ := GetReservedParamValue(paramMap, AccessKey)
-    secretKeyName, _ := GetReservedParamValue(paramMap, SecretKey)
-    if accessKeyName == util.NullString || secretKeyName == util.NullString {
-        if accessKeyName == util.NullString {
-            accessKeyName = AccessKeyWithCli
-        }
-        if secretKeyName == util.NullString {
-            secretKeyName = SecretKeyWithCli
-        }
-        if securityTokenKey, _ := GetReservedParamValue(paramMap, SecurityToken); securityTokenKey != util.NullString {
-            return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
-        }
-        return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
-    }
-    return nil
+	accessKeyName, _ := GetReservedParamValue(paramMap, AccessKey)
+	secretKeyName, _ := GetReservedParamValue(paramMap, SecretKey)
+	if accessKeyName == util.NullString || secretKeyName == util.NullString {
+		if accessKeyName == util.NullString {
+			accessKeyName = AccessKeyWithCli
+		}
+		if secretKeyName == util.NullString {
+			secretKeyName = SecretKeyWithCli
+		}
+		if securityTokenKey, _ := GetReservedParamValue(paramMap, SecurityToken); securityTokenKey != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
+		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
+	}
+	return nil
 }
 
 // 已知存在agency相关认证参数的情况下,检查与agency认证模式相关的参数是否输入完整
 func AllParamForAgencyExist(paramMap meta.UserParams) error {
-    agencyDomainIdKey, _ := GetReservedParamValue(paramMap, AgencyDomainId)
-    agencyDomainNameKey, _ := GetReservedParamValue(paramMap, AgencyDomainName)
-    agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
-    if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString {
-        if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
-        }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
-    }
-    return nil
+	agencyDomainIdKey, _ := GetReservedParamValue(paramMap, AgencyDomainId)
+	agencyDomainNameKey, _ := GetReservedParamValue(paramMap, AgencyDomainName)
+	agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
+	if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString {
+		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+		}
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
+	}
+	return nil
 }
 
 // 查看配置项
 func Show(paramMap meta.UserParams) {
-    configuration, err := GetConfiguration()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
-    var getCurrentProfile bool
-    profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
-    if profileKey == util.NullString {
-        getCurrentProfile = true
-        profileName.Value = configuration.CurrentProfile
-    }
-    profile, ok := configuration.GetProfile(profileName.Value)
-    if !ok {
-        if getCurrentProfile {
-            util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName)))
-        } else {
-            util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
-        }
-        return
-    }
-    _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
-    if customFlagValue.Value == util.TrueStr {
-        err = processSensitiveCustomValue(&profile)
-    } else {
-        profile.CustomParam = nil
-        err = processSensitiveValue(&profile)
-    }
-    if err != nil {
-        util.Errorln(util.CliTagError(err))
-        return
-    }
-    var jsonStr []byte
-    if customFlagValue.Value == util.TrueStr {
-        jsonStr, err = getJsonByte(profile.CustomParam)
-    } else {
-        jsonStr, err = getJsonByte(profile)
-    }
-    if err != nil {
-        util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
-        util.Errorln(util.CliTagError(err))
-        return
-    }
-    printResultByOutPutParams(paramMap, jsonStr, nil)
+	configuration, err := GetConfiguration()
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
+	var getCurrentProfile bool
+	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+	if profileKey == util.NullString {
+		getCurrentProfile = true
+		profileName.Value = configuration.CurrentProfile
+	}
+	profile, ok := configuration.GetProfile(profileName.Value)
+	if !ok {
+		if getCurrentProfile {
+			util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName)))
+		} else {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
+		}
+		return
+	}
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
+	if customFlagValue.Value == util.TrueStr {
+		err = processSensitiveCustomValue(&profile)
+	} else {
+		profile.CustomParam = nil
+		err = processSensitiveValue(&profile)
+	}
+	if err != nil {
+		util.Errorln(util.CliTagError(err))
+		return
+	}
+	var jsonStr []byte
+	if customFlagValue.Value == util.TrueStr {
+		jsonStr, err = getJsonByte(profile.CustomParam)
+	} else {
+		jsonStr, err = getJsonByte(profile)
+	}
+	if err != nil {
+		util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
+		util.Errorln(util.CliTagError(err))
+		return
+	}
+	printResultByOutPutParams(paramMap, jsonStr, nil)
 }
 
 func processSensitiveValue(profile *Profile) error {
-    if profile.AccessKeyId != util.NullString {
-        accessKey, err := profile.GetEncryptAccessKeyId()
-        if err != nil {
-            return err
-        }
-        profile.AccessKeyId = util.Anonymize(accessKey)
-        util.ClearByteMemory(accessKey)
-    }
-    if profile.SecretAccessKey != util.NullString {
-        profile.SecretAccessKey = util.AnonymousString
-    }
-    if profile.XAuthToken != util.NullString {
-        profile.XAuthToken = util.AnonymousString
-    }
-    if profile.SecurityToken != util.NullString {
-        profile.SecurityToken = util.AnonymousString
-    }
-    return nil
+	if profile.AccessKeyId != util.NullString {
+		accessKey, err := profile.GetEncryptAccessKeyId()
+		if err != nil {
+			return err
+		}
+		profile.AccessKeyId = util.Anonymize(accessKey)
+		util.ClearByteMemory(accessKey)
+	}
+	if profile.SecretAccessKey != util.NullString {
+		profile.SecretAccessKey = util.AnonymousString
+	}
+	if profile.XAuthToken != util.NullString {
+		profile.XAuthToken = util.AnonymousString
+	}
+	if profile.SecurityToken != util.NullString {
+		profile.SecurityToken = util.AnonymousString
+	}
+	return nil
 }
 
 func getJsonByte(config interface{}) ([]byte, error) {
-    jsonByte, err := util.ToEscapeByte(config) // 转换成JSON返回的是byte[]
-    if err != nil {
-        util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
-        return nil, err
-    }
-    return jsonByte, nil
+	jsonByte, err := util.ToEscapeByte(config) // 转换成JSON返回的是byte[]
+	if err != nil {
+		util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
+		return nil, err
+	}
+	return jsonByte, nil
 }
 
 // 配置项列表查询
 func List(paramMap meta.UserParams) {
-    configuration, err := GetConfiguration()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
+	configuration, err := GetConfiguration()
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
 
-    profiles := configuration.Profiles
-    var customsConfig CustomsConfig
-    _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
-    if customFlagValue.Value == util.TrueStr {
-        customsConfig = CustomsConfig{CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
-        for i := range profiles {
-            profiles[i].config = &configuration
-            err = processSensitiveCustomValue(&profiles[i])
-            if err != nil {
-                util.Errorln(util.CliTagError(err))
-                return
-            }
-            customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
-                Customs: profiles[i].CustomParam})
-        }
-    } else {
-        for i := range profiles {
-            profiles[i].config = &configuration
-            profiles[i].CustomParam = nil
-            err = processSensitiveValue(&profiles[i])
-            if err != nil {
-                util.Errorln(util.CliTagError(err))
-                return
-            }
-        }
-    }
-    var jsonStr []byte
-    if customFlagValue.Value == util.TrueStr {
-        jsonStr, err = getJsonByte(customsConfig)
-    } else {
-        configuration.Crypter = util.NullString
-        configuration.Nonce = util.NullString
-        jsonStr, err = getJsonByte(configuration)
-    }
-    if err != nil {
-        util.CLIDebug("Failed to marshal the configuration: " + err.Error())
-        util.Errorln(util.CliTagError(err))
-    }
-    printResultByOutPutParams(paramMap, jsonStr, nil)
+	profiles := configuration.Profiles
+	var customsConfig CustomsConfig
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
+	if customFlagValue.Value == util.TrueStr {
+		customsConfig = CustomsConfig{CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
+		for i := range profiles {
+			profiles[i].config = &configuration
+			err = processSensitiveCustomValue(&profiles[i])
+			if err != nil {
+				util.Errorln(util.CliTagError(err))
+				return
+			}
+			customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
+				Customs: profiles[i].CustomParam})
+		}
+	} else {
+		for i := range profiles {
+			profiles[i].config = &configuration
+			profiles[i].CustomParam = nil
+			err = processSensitiveValue(&profiles[i])
+			if err != nil {
+				util.Errorln(util.CliTagError(err))
+				return
+			}
+		}
+	}
+	var jsonStr []byte
+	if customFlagValue.Value == util.TrueStr {
+		jsonStr, err = getJsonByte(customsConfig)
+	} else {
+		configuration.Crypter = util.NullString
+		configuration.Nonce = util.NullString
+		jsonStr, err = getJsonByte(configuration)
+	}
+	if err != nil {
+		util.CLIDebug("Failed to marshal the configuration: " + err.Error())
+		util.Errorln(util.CliTagError(err))
+	}
+	printResultByOutPutParams(paramMap, jsonStr, nil)
 }
 
 // 删除指定配置项或其custom参数
 func Delete(paramMap meta.UserParams) {
-    configuration, err := GetConfiguration()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
-    profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
-    if profileKey == util.NullString {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli)))
-        return
-    }
-    // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
-    if configuration.getProfileIndex(profileName.Value) == IndexInitValue {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
-        return
-    }
-    _, customFlag := GetReservedParamValue(paramMap, CustomFlag)
-    customParamKey, customParamValue := GetReservedParamValue(paramMap, customKey)
-    if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
-        deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
-        return
-    }
-    // cloushell场景下删除'default'配置项时进行确认
-    if !util.IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
-        flag, err := util.ReadUserConfirm()
-        if err != nil {
-            util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
-            return
-        }
-        if !flag {
-            util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
-            util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
-            return
-        }
-    }
-    util.IsMutual = false
-    deleteProfile(configuration, profileName.Value)
+	configuration, err := GetConfiguration()
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
+	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+	if profileKey == util.NullString {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli)))
+		return
+	}
+	// 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
+	if configuration.getProfileIndex(profileName.Value) == IndexInitValue {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
+		return
+	}
+	_, customFlag := GetReservedParamValue(paramMap, CustomFlag)
+	customParamKey, customParamValue := GetReservedParamValue(paramMap, customKey)
+	if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
+		deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
+		return
+	}
+	// cloushell场景下删除'default'配置项时进行确认
+	if !util.IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
+		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
+		flag, err := util.ReadUserConfirm()
+		if err != nil {
+			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+			return
+		}
+		if !flag {
+			util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
+			util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
+			return
+		}
+	}
+	util.IsMutual = false
+	deleteProfile(configuration, profileName.Value)
 }
 
 func deleteProfile(configuration Configuration, profileName string) {
-    configuration.deleteProfile(profileName)
-    if configuration.isEmpty() {
-        util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
-        util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
-        util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
-    } else {
-        if profileName == configuration.CurrentProfile {
-            // 将第一个profile设为当前的
-            configuration.CurrentProfile = configuration.Profiles[0].ProfileName
-        }
-        err := saveConfiguration(configuration)
-        if err != nil {
-            util.Errorln(err)
-            return
-        }
-        util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
-        util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
-    }
+	configuration.deleteProfile(profileName)
+	if configuration.isEmpty() {
+		util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+		util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+	} else {
+		if profileName == configuration.CurrentProfile {
+			// 将第一个profile设为当前的
+			configuration.CurrentProfile = configuration.Profiles[0].ProfileName
+		}
+		err := saveConfiguration(configuration)
+		if err != nil {
+			util.Errorln(err)
+			return
+		}
+		util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
+		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
+	}
 }
 
 // 删除所有配置项及其custom参数
 func clearAllConfigure(paramMap meta.UserParams) {
-    var needRemovePath []string
-    var notExistPathNum int
-    for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
-        _, err := os.Stat(path)
-        if err != nil && os.IsNotExist(err) {
-            notExistPathNum++
-            continue
-        }
-        needRemovePath = append(needRemovePath, path)
-    }
-    if notExistPathNum == configFileOrDirPathNub {
-        util.Warnln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIP))
-        return
-    }
-    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
-    deleteAll, err := util.ReadUserConfirm()
-    if err != nil {
-        util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
-        return
-    }
-    if !deleteAll {
-        util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_ALL_PROFILES))
-        return
-    }
-    for _, path := range needRemovePath {
-        err := os.RemoveAll(path)
-        if err == nil {
-            continue
-        }
-        if os.IsPermission(err) {
-            clearConfigureError(path)
-        } else {
-            util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error())))
-        }
-        return
-    }
-    util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
-    util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+	var needRemovePath []string
+	var notExistPathNum int
+	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
+		_, err := os.Stat(path)
+		if err != nil && os.IsNotExist(err) {
+			notExistPathNum++
+			continue
+		}
+		needRemovePath = append(needRemovePath, path)
+	}
+	if notExistPathNum == configFileOrDirPathNub {
+		util.Warnln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIP))
+		return
+	}
+	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
+	deleteAll, err := util.ReadUserConfirm()
+	if err != nil {
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		return
+	}
+	if !deleteAll {
+		util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_ALL_PROFILES))
+		return
+	}
+	for _, path := range needRemovePath {
+		err := os.RemoveAll(path)
+		if err == nil {
+			continue
+		}
+		if os.IsPermission(err) {
+			clearConfigureError(path)
+		} else {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error())))
+		}
+		return
+	}
+	util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 }
 
 func clearConfigureError(path string) {
-    if path == meta.RootKeyPath {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR, path)))
-    } else if path == meta.ConfigPath {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path)))
-    } else {
-        util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.RootPath)))
-    }
+	if path == meta.RootKeyPath {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR, path)))
+	} else if path == meta.ConfigPath {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path)))
+	} else {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.RootPath)))
+	}
 }
 
 // 读取文件，根据文件类型封装
 func readConfigureFile(filePath string, configuration *Configuration) error {
-    info, err := os.Stat(filePath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
-        } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
-        }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
-    }
-    if info.Size() > util.MaxMetadataFileSize {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, filePath))
-    }
-    configBytes, err := ioutil.ReadFile(filePath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, filePath))
-        }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
-    }
-    if err = json.Unmarshal(configBytes, configuration); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
-    }
-    return nil
+	info, err := os.Stat(filePath)
+	if err != nil {
+		if os.IsPermission(err) {
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+		} else if os.IsNotExist(err) {
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+		}
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
+	}
+	if info.Size() > util.MaxMetadataFileSize {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, filePath))
+	}
+	configBytes, err := ioutil.ReadFile(filePath)
+	if err != nil {
+		if os.IsPermission(err) {
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, filePath))
+		}
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
+	}
+	if err = json.Unmarshal(configBytes, configuration); err != nil {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
+	}
+	return nil
 }
 
 // 跟用户确认是否跳过认证
 func AskSkipSecureVerify(isConfig bool) (bool, error) {
-    if isConfig {
-        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
-    } else {
-        // 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
-        util.Warn.Print(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
-    }
-    skipValue, err := util.ReadUserConfirm()
-    if err != nil {
-        return skipValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
-    }
-    if !skipValue {
-        util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
-    }
-    return skipValue, nil
+	if isConfig {
+		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
+	} else {
+		// 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
+		util.Warn.Print(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
+	}
+	skipValue, err := util.ReadUserConfirm()
+	if err != nil {
+		return skipValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
+	}
+	if !skipValue {
+		util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
+	}
+	return skipValue, nil
 }
