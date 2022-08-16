@@ -49,8 +49,6 @@ type ColDefinition struct {
 }
 
 var (
-	Offline            = TrueStr
-	Language           = LangCn
 	RequestHeaderLang  = RequestHeaderCn
 	CliShortName       = "hcloud"
 	CliName            = "KooCLI"

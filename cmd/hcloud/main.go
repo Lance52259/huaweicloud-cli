@@ -5,6 +5,7 @@ import (
 	"hwcloudcli/cli"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -12,28 +13,32 @@ import (
 	"runtime/debug"
 )
 
-func initCli() error {
+func initCli() (*model.Context, error) {
+	ctx := model.InitializeNewCLIContext()
 	util.SetCLIWorkMode(os.Args)
 	meta.SetCliName()
 	// 设置可执行文件全路径  记录日志用全路径
 	if err := util.SetCliAbsPath(); err != nil {
-		return err
+		return ctx, err
 	}
-	if err := config.SetDefaultPathLanguageMataMode(); err != nil {
-		return err
+	err := model.SetDefaultPathLanguageMataMode(ctx.Command)
+	if err != nil {
+		return ctx, err
 	}
+
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
 	meta.SetMetaExpireTime()
 	cli.SetCliIsMutual(os.Args)
-	cli.SetSupportAndPrivacyStatement()
-	util.SetRequestHeaderLang()
+	cli.SetSupportAndPrivacyStatement(ctx.Command.Conf.Language)
+	util.SetRequestHeaderLang(ctx.Command.Conf.Language)
 	debug.SetTraceback("crash")
 	cli.SetCliLogger()
-	return nil
+	return ctx, nil
 }
 
 func main() {
-	if err := initCli(); err != nil {
+	ctx, err := initCli()
+	if err != nil {
 		util.Errorln(err)
 		return
 	}
@@ -41,7 +46,7 @@ func main() {
 	// 进行命令自动补全
 	complete := cli.ParseAutoCompletionForBash()
 	if complete != nil {
-		completion := complete.AutoCompletion()
+		completion := complete.AutoCompletion(ctx)
 		w := io.Writer(os.Stdout)
 		if util.CheckHcloudToolkit() {
 			cli.PrintAutoCompleteForToolKit(w, completion, complete.CurrentArgs)
@@ -57,7 +62,7 @@ func main() {
 	}
 
 	// 如果文件cipher.json存在，检查是否需要更新
-	config.UpdateCipher()
+	config.UpdateCipher(ctx.Command.Conf)
 
-	cli.ProcessCommand(os.Args)
+	cli.ProcessCommand(ctx, os.Args)
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"sort"
 	"strconv"
@@ -12,16 +13,16 @@ import (
 )
 
 // 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compContext *Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
+func (complete *Complete) getHiddenParams(compContext *model.Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
 	var hasRegion bool
 	printHiddenParams := hiddenParams
-	if util.IsElemInSliceIgnoreCase(compContext.command.service, denyAkSkService) {
+	if util.IsElemInSliceIgnoreCase(compContext.Command.Service, denyAkSkService) {
 		printHiddenParams = denyAkSkHiddenParams
 	}
 	sort.Sort(UserParamSlice(complete.Parameter))
 	for _, param := range complete.Parameter {
-		paramKey, _ := getParamDetail(param)
-		paramValue, ok := compContext.inputParams[paramKey]
+		paramKey, _ := model.GetParamDetail(param)
+		paramValue, ok := compContext.InputParams[paramKey]
 		if !ok {
 			return nil, hasRegion, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 		}
@@ -49,7 +50,7 @@ func (complete *Complete) getHiddenParams(compContext *Context, itemParamMap, us
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
-func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []prompt.Suggest) []prompt.Suggest {
+func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
 	// 处理参数，非必要参数不展示
@@ -62,12 +63,12 @@ func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []
 		paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
 	}
 	var description string
-	for _, param := range compContext.command.definition.Params {
+	for _, param := range compContext.Command.Definition.Params {
 		if param.ParamName == util.NullString || util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) {
 			continue
 		}
 		description = replaceSpecialCharacters(param.Usage)
-		if isNeedChangeDescription(&param, compContext.command.serviceCategory) {
+		if isNeedChangeDescription(&param, compContext.Command.ServiceCategory) {
 			description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
 		}
 		if param.ParamType != util.NullString {
@@ -130,14 +131,14 @@ func ItemParamKey(itemParamMap map[string]string, param meta.InnerParam, descrip
 }
 
 // 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数;同时校验参数值是否为空
-func checkInputParamAllow(compContext *Context, paramKey string, paramValue *meta.UserParamValue) (string, bool, error) {
-	if err := parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey); err != nil {
+func checkInputParamAllow(compContext *model.Context, paramKey string, paramValue *meta.UserParamValue) (string, bool, error) {
+	if err := compContext.ParseCustomParamValue(paramValue, paramKey); err != nil {
 		return paramKey, false, err
 	}
 	if util.IsElemInSliceIgnoreCase(paramKey, apiNoValueParamList) {
 		return paramKey, false, nil
 	}
-	cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
+	cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKey)
 	if cliReservedParam {
 		if paramValue.Value == util.NullString {
 			return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
@@ -149,26 +150,26 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
 			if !ok {
 				return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 			}
-			if _, ok := compContext.inputParams[cliParamKey]; !ok {
+			if _, ok := compContext.InputParams[cliParamKey]; !ok {
 				return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 			}
 		}
 		return paramKey, false, nil
 	}
 	var paramMach bool
-	for _, innerParam := range compContext.command.definition.Params {
-		if paramMach, _ = checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
+	for _, innerParam := range compContext.Command.Definition.Params {
+		if paramMach, _ = model.CheckIsParamObject(innerParam.ParamName, paramKey); paramMach {
 			originParamKey, isItemParam, err := checkItemParamKeyValid(paramKey, innerParam)
 			if err != nil {
 				return originParamKey, isItemParam, err
 			}
-			if innerParam.Position != paramPositionBody && paramValue.Value == util.NullString {
+			if innerParam.Position != model.ParamPositionBody && paramValue.Value == util.NullString {
 				return originParamKey, isItemParam, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 			}
 			return originParamKey, isItemParam, nil
 		}
 	}
-	if paramKey == userProjectId {
+	if paramKey == model.UserProjectId {
 		if paramValue.Value == util.NullString {
 			return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 		}
@@ -200,13 +201,13 @@ func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (strin
 }
 
 // 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
-func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
-	if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
-		paramKey, paramValue := getParamDetail(complete.CurrentArgs)
-		complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
+	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
+		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
+		ctx.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
-	for inputParamKey := range complete.userParams {
+	for inputParamKey := range ctx.InputParams {
 		isAllowed = false
 		for _, param := range paramCommand {
 			if util.IsElemInSlice(param, config.ExpiredParams) {
@@ -237,10 +238,10 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 	suggestParamGroup := config.IndexInitValue
 	for _, conflictParams := range [][][]string{outputConflict, authConflict} {
 		for index, group := range conflictParams {
-			if isContainReservedParam(currentParamKey, group) != util.NullString {
+			if model.IsContainReservedParam(currentParamKey, group) != util.NullString {
 				currentParamGroup = index
 			}
-			if isContainReservedParam(suggestParam, group) != util.NullString {
+			if model.IsContainReservedParam(suggestParam, group) != util.NullString {
 				suggestParamGroup = index
 			}
 			if currentParamGroup != config.IndexInitValue && suggestParamGroup != config.IndexInitValue {
@@ -254,19 +255,19 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		if suggestParam == config.ProfileFieldWithCli {
 			return false
 		}
-		return isContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString
+		return model.IsContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString
 	}
-	if currentParamKey != config.ProfileFieldWithCli && isContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString {
+	if currentParamKey != config.ProfileFieldWithCli && model.IsContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString {
 		return currentParamKey == config.CustomFlagWithCli
 	}
 	return false
 }
 
 // 仅输入系统命令service的情况下，判断已输入的参数是否合法
-func (complete *Complete) checkSysParamLegalWhenOnlyService(service string) bool {
-	paramList, ok := systemParamMap[service]
+func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
+	paramList, ok := model.SystemParamMap[ctx.Command.Service]
 	if !ok {
-		return complete.checkSysParamLegal(cliSysParamWhiteList)
+		return complete.checkSysParamLegal(ctx, cliSysParamWhiteList)
 	}
 	var allowParams []string
 	allParams := map[string]bool{}
@@ -280,5 +281,5 @@ func (complete *Complete) checkSysParamLegalWhenOnlyService(service string) bool
 			allowParams = append(allowParams, param)
 		}
 	}
-	return complete.checkSysParamLegal(allowParams)
+	return complete.checkSysParamLegal(ctx, allowParams)
 }

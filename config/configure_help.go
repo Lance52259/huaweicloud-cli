@@ -125,7 +125,7 @@ func GetReservedParamValue(paramMap meta.UserParams, param string) (string, *met
 }
 
 // 获取入参中的目标系统参数值和其对应的key,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
-func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
+func GetReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
 	userParamValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {

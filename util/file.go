@@ -31,7 +31,7 @@ func RenamePath(oldPath, newPath string) {
 	}
 }
 
-// 获取文件目录和文件名
+// 获取用户输入的文件目录和文件名
 func GetFileDirAndName(paramValue string) (string, string, error) {
 	paramValue = filepath.FromSlash(paramValue)
 	dir := filepath.Dir(paramValue)

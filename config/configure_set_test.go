@@ -12,34 +12,6 @@ import (
 	"testing"
 )
 
-func TestSetLanguageAndMetaMode(t *testing.T) {
-	util.RemovePath(meta.ConfigPath)
-	conf, err := CreateConfiguration()
-	assert.Nil(t, err)
-	err = saveConfiguration(conf)
-	assert.Nil(t, err)
-	SetLanguageAndMetaMode()
-	assert.Equal(t, util.LangCn, util.Language)
-	assert.Equal(t, util.TrueStr, util.Offline)
-	util.RemovePath(meta.ConfigPath)
-	meta.Environment = meta.InternationalEnvironment
-	err = os.Setenv("STACK", "cloudshell")
-	assert.Nil(t, err)
-	SetLanguageAndMetaMode()
-	assert.Equal(t, util.LangCn, util.Language)
-	assert.Equal(t, util.FalseStr, util.Offline)
-	err = os.Setenv("STACK", "test")
-	assert.Nil(t, err)
-	SetLanguageAndMetaMode()
-	assert.Equal(t, util.LangCn, util.Language)
-	assert.Equal(t, util.TrueStr, util.Offline)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
-	err = os.Unsetenv("STACK")
-	assert.Nil(t, err)
-	meta.Environment = meta.BetaEnvironment
-}
-
 func TestIsInternational(t *testing.T) {
 	flag := IsInternational()
 	assert.False(t, flag)
@@ -53,11 +25,6 @@ func TestIsInternational(t *testing.T) {
 	assert.True(t, flag)
 
 	meta.Environment = meta.BetaEnvironment
-}
-
-func TestSetDefaultPathLanguageMataMode(t *testing.T) {
-	err := SetDefaultPathLanguageMataMode()
-	assert.Nil(t, err)
 }
 
 func TestSetOffline(t *testing.T) {
@@ -191,7 +158,6 @@ func TestHandleWriteErrorForSaveConf(t *testing.T) {
 
 func TestSetConfigure(t *testing.T) {
 	profileName := "testdnc6b2pQvjomf"
-	configuration, err := GetConfiguration()
 	paramMap := meta.UserParams{
 		ProfileField:    &meta.UserParamValue{Value: profileName, HasParsed: true},
 		Mode:            &meta.UserParamValue{Value: "AKSK", HasParsed: true},
@@ -200,33 +166,22 @@ func TestSetConfigure(t *testing.T) {
 		Region:          &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
 		SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
 	}
-	var currentProfile string
-	if err == nil {
-		currentProfile = configuration.CurrentProfile
-		configuration.deleteProfile(profileName)
-		profile, isProfileExist := configuration.GetProfile(profileName)
-		assert.Equal(t, profileName, profile.ProfileName)
-		assert.False(t, isProfileExist)
-	}
-	SetConfigure(paramMap)
-	configuration, err = GetConfiguration()
-	assert.Nil(t, err)
-	profile, isProfileExist := configuration.GetProfile(profileName)
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	SetConfigure(conf, paramMap)
+	profile, isProfileExist := conf.Configuration.GetProfile(profileName)
 	assert.Equal(t, profileName, profile.ProfileName)
 	assert.True(t, isProfileExist)
-	configuration.deleteProfile(profileName)
-	configuration.CurrentProfile = currentProfile
-	err = saveConfiguration(configuration)
-	assert.Nil(t, err)
+	conf.Configuration.deleteProfile(profileName)
 
+	conf = &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
 	paramMap[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
-	SetConfigure(paramMap)
+	SetConfigure(conf, paramMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
 	temp := util.InteractiveMode
 	util.InteractiveMode = true
-	SetConfigure(paramMap)
+	SetConfigure(conf, paramMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.InteractiveMode = temp
 }
@@ -236,10 +191,10 @@ func TestSet(t *testing.T) {
 		util.IsMutual = true
 	}
 	defaultProfile, paramMap := getProfileAndParamMapForTest("default", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	configuration := getConfigurationWithProfile("default", defaultProfile)
-
+	configuration := getConfigurationWithProfileForTest("default", defaultProfile)
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	isSetErr, err := Set(paramMap)
+	isSetErr, err := Set(conf, paramMap)
 	assert.Nil(t, err)
 	assert.False(t, isSetErr)
 	config, err := GetConfiguration()
@@ -259,7 +214,7 @@ func TestSet(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
-	isSetErr, err = Set(paramMap)
+	isSetErr, err = Set(conf, paramMap)
 	assert.Nil(t, err)
 	assert.False(t, isSetErr)
 	config, err = GetConfiguration()
@@ -362,7 +317,7 @@ func TestCheckOldAksk(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile := CreateProfile("default")
-	profile.config = &conf
+	profile.config = conf
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
 	assert.Nil(t, err)
 
@@ -373,12 +328,12 @@ func TestCheckOldAksk(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestModifyConfiguration(t *testing.T) {
+func TestModifyAndSaveConfiguration(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
 	conf.CurrentProfile = "test"
 	paramMap[Lang] = &meta.UserParamValue{Value: util.LangEn}
-	err = ModifyConfiguration(conf, util.NullString, paramMap)
+	err = ModifyAndSaveConfiguration(conf, util.NullString, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -387,7 +342,7 @@ func TestModifyConfiguration(t *testing.T) {
 
 	paramMap[Lang].Value = util.LangCn
 	paramMap[Mode] = &meta.UserParamValue{Value: "test"}
-	err = ModifyConfiguration(conf, DefaultProfile, paramMap)
+	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))))
 
 	paramMap[AgencyName] = &meta.UserParamValue{Value: "test"}
@@ -401,7 +356,7 @@ func TestModifyConfiguration(t *testing.T) {
 func TestSetProfileValue(t *testing.T) {
 	config, err := CreateConfiguration()
 	assert.Nil(t, err)
-	profile := Profile{config: &config, AccessKeyId: "ak"}
+	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(meta.UserParams{Mode: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))))
 

@@ -1,0 +1,520 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+package cli
+
+import (
+	"bytes"
+	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+	"net/http"
+	"strings"
+)
+
+// 获取服务列表
+func getAllServices(offlineMode string) ([]meta.ServiceDefinition, error) {
+	if offlineMode == util.TrueStr {
+		return getOfflineServices()
+	}
+	serviceDefinitions, _, err := getOnlineServices()
+	return serviceDefinitions, err
+}
+
+// 在线模式下，获取服务列表
+func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
+	isLocalCache := false
+	fileName := meta.GetServicesMetaPath(false)
+	fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
+	fileErr := fileCache.Load()
+	if fileErr == nil && !fileCache.IsExpired() {
+		item, ok := fileCache.Data.(*meta.ServiceList)
+		if ok && item.Items != nil {
+			isLocalCache = true
+			return item.Items, isLocalCache, nil
+		}
+	}
+	remoteServices, err := getServicesFromRemote()
+	if err == nil {
+		meta.RefreshServiceLocalCache(fileName, remoteServices)
+		return remoteServices, isLocalCache, nil
+	}
+
+	if fileErr == nil && fileCache.IsExpired() {
+		fileCache.Write()
+		item, ok := fileCache.Data.(*meta.ServiceList)
+		if ok && len(item.Items) > 0 {
+			isLocalCache = true
+			util.CLIDebug(err.Error())
+			util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
+			return item.Items, isLocalCache, nil
+		}
+	}
+
+	return nil, isLocalCache, err
+}
+
+// 远程获取云服务列表
+func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
+	// 先调用APIE接口,失败则从远程仓库获取
+	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
+	// G42环境暂不支持服务降级
+	if apieErr != nil && !config.IsG42Environment() {
+		if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
+			return originServiceDefinitions, nil
+		}
+	}
+	return apiEServiceDefinitions, apieErr
+}
+
+// 获取服务的operation列表
+func getServiceOperations(command *model.Command) (*meta.OperationList, error) {
+	if command.Conf.Offline == util.TrueStr {
+		return getOfflineOperations(command)
+	}
+	operationList, _, err := getOnlineOperations(command)
+	return operationList, err
+}
+
+// 在线模式下，获取服务的operation列表
+func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, error) {
+	isLocalCache := false
+	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.Service, false), &meta.OperationList{}, false)
+	fileErr := fileCache.Load()
+	if fileErr == nil && !fileCache.IsExpired() {
+		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+			isLocalCache = true
+			command.IsMultiple = item.IsMultiple
+			return item, isLocalCache, nil
+		}
+	}
+
+	remoteOperations, err := getVersionsAndOperationsFromRemote(command)
+	if err == nil {
+		meta.RefreshLocalCache(command.Service, meta.OperationCacheType, remoteOperations)
+		return remoteOperations, isLocalCache, nil
+	}
+
+	if fileErr == nil && fileCache.IsExpired() {
+		fileCache.Write()
+		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+			isLocalCache = true
+			util.CLIDebug(err.Error())
+			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
+			return item, isLocalCache, nil
+		}
+	}
+	return nil, isLocalCache, err
+}
+
+// 在线模式下，远程获取服务版本号
+func getVersionsFromRemote(command *model.Command) ([]string, error) {
+	apieVersionList, apieErr := getVersionsFromAPIERemote(command, config.VersionListUrl)
+	// G42环境暂不支持服务降级
+	if apieErr != nil && !config.IsG42Environment() {
+		util.CLIDebug("Try to obtain version list from origin metadata…")
+		if originVersionList, originErr := getVersionsFromOriginRemote(command); originErr == nil {
+			return originVersionList, nil
+		}
+	}
+	return apieVersionList, apieErr
+}
+
+// 远程获取operation列表
+func getVersionsAndOperationsFromRemote(command *model.Command) (*meta.OperationList, error) {
+	versionList, err := getVersionsFromRemote(command)
+	if err != nil {
+		return nil, err
+	}
+	return getOperationsFromRemote(command, versionList)
+}
+
+// 远程获取服务operation列表
+func getOperationsFromRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
+	if command.IsMultiple {
+		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
+		// G42环境暂不支持服务降级
+		if apieErr != nil && !config.IsG42Environment() {
+			util.CLIDebug("Try to obtain operation list from origin metadata…")
+			if originOperations, originErr := getMultipleOperationsFromOriginRemote(command, versions); originErr == nil {
+				return originOperations, nil
+			}
+		}
+		return apieOperations, apieErr
+	}
+	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(command)
+	// G42环境暂不支持服务降级
+	if apieErr != nil && !config.IsG42Environment() {
+		util.CLIDebug("Try to obtain operation list from origin metadata…")
+		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(command); originErr == nil {
+			return originOperations, nil
+		}
+	}
+	return apieOperations, apieErr
+}
+
+// 获取服务的endpoint列表信息
+func getServiceEndpoints(command *model.Command) (*meta.EndpointList, error) {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+		return getOfflineEndpoints(command)
+	} else {
+		endpoints, _, err := getOnlineEndpoints(command)
+		return endpoints, err
+	}
+}
+
+// 在线模式，获取服务的endpoint列表信息
+func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error) {
+	isLocalCache := false
+	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
+	fileErr := fileCache.Load()
+	if fileErr == nil && !fileCache.IsExpired() {
+		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+			isLocalCache = true
+			return item, isLocalCache, nil
+		}
+	}
+	remoteEndpoints, err := getEndpointsFromRemote(command)
+	if err == nil {
+		meta.RefreshLocalCache(command.Service, meta.EndpointCacheType, remoteEndpoints)
+		return remoteEndpoints, isLocalCache, nil
+	}
+
+	if fileErr == nil && fileCache.IsExpired() {
+		fileCache.Write()
+		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+			isLocalCache = true
+			util.CLIDebug(err.Error())
+			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
+			return item, isLocalCache, nil
+		}
+	}
+	return nil, isLocalCache, err
+}
+
+// 远程获取服务的endpoint列表
+func getEndpointsFromRemote(command *model.Command) (endpointList *meta.EndpointList, err error) {
+	apieEndpointList, apieErr := getEndpointsFromAPIERemote(command)
+	if apieErr != nil {
+		util.CLIDebug("Try to obtain endpoint list from origin metadata…")
+		if originEndpointList, originErr := getEndpointsFromOriginRemote(command); originErr == nil {
+			return originEndpointList, nil
+		}
+	}
+	return apieEndpointList, apieErr
+}
+
+func getApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
+	if command.Conf.Offline == util.TrueStr {
+		return getOfflineApiDetails(command)
+	}
+	return getOnlineApiDetails(command)
+}
+
+// 在线模式下，获取api详情信息
+func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
+	operationSplits := strings.Split(command.Operation, util.RefSeparator)
+	yamlName, err := getYamlName(operationSplits, command.IsMultiple, false)
+	if err != nil {
+		return nil, err
+	}
+	yamlPath := meta.GetFullFileName(command.Service, yamlName)
+	fileCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, &meta.ApiDefinition{}, false)
+	fileErr := fileCache.Load()
+	if fileErr == nil && apiDefinitionValid(fileCache) {
+		return fileCache.Data.(*meta.ApiDefinition), nil
+	}
+
+	remoteApiDef, err := getApiDetailsFromRemote(command, operationSplits)
+	if err == nil {
+		remoteApiDef.CLIVersion = util.CliVersion
+		if util.MakeDirIfNotExist(meta.GetServicePath(command.Service)) == nil {
+			newCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, remoteApiDef, true)
+			newCache.Write()
+		}
+		return remoteApiDef, nil
+	}
+
+	if fileErr == nil && fileCache.IsExpired() {
+		fileCache.Write()
+		util.CLIDebug(err.Error())
+		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
+		return fileCache.Data.(*meta.ApiDefinition), nil
+	}
+
+	return nil, err
+}
+
+// 在线模式下，远程获取api详情信息
+func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
+	// G42环境暂不支持服务降级
+	if apieErr != nil && !config.IsG42Environment() {
+		util.CLIDebug("Try to obtain API details from origin metadata…")
+		if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {
+			return originApiDefinition, nil
+		}
+	}
+	return apieApiDefinition, apieErr
+}
+
+// 从endpoints中收集服务支持的region列表
+func getServiceRegions(command *model.Command) ([]string, error) {
+	endpointList, err := getServiceEndpoints(command)
+	if err != nil {
+		return nil, err
+	}
+	return getRegionsFromEndpoints(endpointList), nil
+}
+
+// 解析endpoint列表，从中获取region列表
+func getRegionsFromEndpoints(endpoints *meta.EndpointList) []string {
+	// endpoint列表中可能存在重复的region,故要对其去重
+	regions := make(map[string]bool, len(endpoints.GroupList))
+	var regionList []string
+	for _, definition := range endpoints.GroupList {
+		if _, ok := regions[definition.Region]; !ok {
+			regions[definition.Region] = true
+			regionList = append(regionList, definition.Region)
+		}
+	}
+	return regionList
+}
+
+// 调用APIE,远程获取云服务列表
+func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, error) {
+	util.CLIDebug("ServicesUrl: " + requestUrl)
+	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+	}
+
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.ServiceCacheType)
+	if err != nil {
+		return nil, util.OpenApiTagError(err)
+	}
+	return parseServicesDate(bodyByte)
+}
+
+// 调用APIE接口，远程获取服务版本号
+func getVersionsFromAPIERemote(command *model.Command, versionsUrl string) ([]string, error) {
+	var responseBodyBytes []byte
+	var err error
+	var offset uint16
+	util.CLIDebug("VersionListUrl: " + versionsUrl)
+	definition := &meta.VersionDefinition{}
+	for {
+		responseBodyBytes, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100", versionsUrl, model.GetServiceName(command.Service), offset))
+		if err != nil {
+			return nil, err
+		}
+		count, err := parseAPIEVersions(responseBodyBytes, definition)
+		if err != nil {
+			return nil, err
+		}
+		offset = offset + 100
+		if count <= offset {
+			break
+		}
+	}
+	command.IsMultiple = definition.IsMultipleVersion
+	return parseVersions(definition.Versions), nil
+}
+
+func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
+	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+	}
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	responseBodyBytes, err := model.SendRequestAndParseForMetaData(request, meta.VersionCacheType)
+	if err != nil {
+		return nil, util.OpenApiTagError(err)
+	}
+	return responseBodyBytes, nil
+}
+
+// 调用APIE接口，获取"非多版本服务"的Operation列表
+func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.OperationList, error) {
+	var responseBodyBytes []byte
+	var err error
+	// offset不是pageNum是偏移量从多少开始
+	var offset uint16
+	var apiCount uint16
+	var queryUrl string
+	util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
+	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	for {
+		queryUrl = fmt.Sprintf("product_short=%s&offset=%v&limit=100", model.GetServiceName(command.Service), offset)
+		responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+		if err != nil {
+			return operationList, err
+		}
+		apiCount, err = parseAPIEOperations(responseBodyBytes, operationList)
+		if err != nil {
+			return operationList, err
+		}
+		if apiCount == 0 {
+			// 非版本服务，遇到operation列表为空时，报错
+			return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+		}
+		offset = offset + 100
+		if apiCount <= offset {
+			break
+		}
+	}
+	return operationList, nil
+}
+
+// 调用APIE接口，获取"多版本服务"的Operation列表
+func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*meta.OperationList, error) {
+	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	if len(versions) == 0 {
+		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+	}
+	var responseBodyBytes []byte
+	var err error
+	// offset不是pageNum是偏移量从多少开始
+	var offset uint16
+	var apiCount uint16
+	var queryUrl string
+	var hasOperations bool
+	util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
+	for _, currentVersion := range versions {
+		offset = 0
+		apiCount = 0
+		for {
+			queryUrl = fmt.Sprintf("product_short=%s&info_version=%s&offset=%v&limit=100", model.GetServiceName(command.Service), currentVersion, offset)
+			responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+			if err != nil {
+				return operationList, err
+			}
+			apiCount, err = parseAPIEOperations(responseBodyBytes, operationList)
+			if err != nil {
+				return operationList, err
+			}
+			if apiCount == 0 {
+				// 多版本服务，若遇到某个版本的operation列表为空，则直接break当前版本
+				break
+			}
+			hasOperations = true
+			offset = offset + 100
+			if apiCount <= offset {
+				break
+			}
+		}
+	}
+	if !hasOperations {
+		// 多版本服务，若所有版本都为空，提示错误
+		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+	}
+	return operationList, nil
+}
+
+// 从APIE接口获取operation列表
+func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
+	operationsUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
+	request, err := http.NewRequest(util.GetMethod, operationsUrl, bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+	}
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	if command != nil && command.Profile != nil && !config.IsInternational() {
+		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+	}
+	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
+	if err != nil {
+		if command != nil && command.Profile != nil && !config.IsInternational() {
+			command.Profile = nil
+			return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+		}
+		return nil, util.OpenApiTagError(err)
+	}
+	return bodyByte, nil
+}
+
+// 从APIE接口获取endpoint列表
+func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, error) {
+	var responseBodyBytes []byte
+	var err error
+	// offset不是pageNum是偏移量从多少开始
+	var offset uint16
+	var queryUrl string
+	util.CLIDebug("EndpointsUrl: " + config.EndPointsUrl)
+	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
+	for {
+		queryUrl = fmt.Sprintf("productshort=%s&limit=100&offset=%v", model.GetServiceName(command.Service), offset)
+		responseBodyBytes, err = getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
+		if err != nil {
+			return endpointList, err
+		}
+		endpointCount, err := parseAPIEEndpoints(responseBodyBytes, endpointList)
+		if err != nil {
+			return endpointList, err
+		}
+		offset = offset + 100
+		if endpointCount <= offset {
+			break
+		}
+	}
+	return endpointList, nil
+}
+
+// 调用APIE接口,远程获取endpoint列表
+func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
+	url := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
+	request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+	}
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	if command != nil && command.Profile != nil && !config.IsInternational() {
+		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+	}
+	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	if err != nil {
+		if command != nil && command.Profile != nil && !config.IsInternational() {
+			command.Profile = nil
+			return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
+		}
+		return nil, util.OpenApiTagError(err)
+	}
+	return bodyByte, nil
+}
+
+// 调用APIE接口,远程获取api参数列表
+func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+	queryUrl := fmt.Sprintf("product_short=%s&name=%s", command.Service, operationSplits[0])
+	if len(operationSplits) == 2 {
+		queryUrl += "&info_version=" + operationSplits[1]
+	}
+	responseBodyBytes, err := getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
+	if err != nil {
+		return nil, err
+	}
+	return parseApiDetailsDate(responseBodyBytes)
+}
+
+// 从APIE接口operation详情信息
+func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
+	apiUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
+	util.CLIDebug("ApiUrl: " + apiUrl)
+	request, err := http.NewRequest(util.GetMethod, apiUrl, bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+	}
+	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	if command != nil && command.Profile != nil && !config.IsInternational() {
+		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+	}
+	responseBodyBytes, err := model.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
+	if err != nil {
+		if command != nil && command.Profile != nil && !config.IsInternational() {
+			command.Profile = nil
+			return getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
+		}
+		return nil, util.ApiExplorerTagError(err)
+	}
+	return responseBodyBytes, nil
+}

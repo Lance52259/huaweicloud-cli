@@ -184,7 +184,7 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 }
 
 // 密匙组件超时时更新密匙
-func UpdateCipher() {
+func UpdateCipher(conf *Conf) {
 	if _, err := os.Stat(meta.RootsFilePath); os.IsNotExist(err) {
 		return
 	}
@@ -224,8 +224,7 @@ func UpdateCipher() {
 	defer util.RemovePath(configPathBak)
 
 	// 如果存在文件config.json，先进行解密再重新生成密钥文件
-	configuration, err := GetConfiguration()
-	if err == nil {
+	if conf.ConfigureErr == nil {
 		// 更新根密钥
 		_, err = resetRootKey()
 		if err != nil {
@@ -233,7 +232,7 @@ func UpdateCipher() {
 		}
 		defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
-		if err = saveConfiguration(configuration); err != nil {
+		if err = saveConfiguration(conf.Configuration); err != nil {
 			util.CLIDebug(err.Error())
 			rollback()
 			return

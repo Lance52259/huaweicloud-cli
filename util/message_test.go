@@ -10,14 +10,12 @@ import (
 var write = new(bytes.Buffer)
 
 func TestGetMessageWithTwoParam(t *testing.T) {
-	paramMap := make(map[string]string)
-	paramMap["profile"] = "default"
-	mesg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, paramMap["profile"], "test")
-	assert.Equal(t, "删除配置项default成功,默认配置项为test", mesg)
-	Language = LangEn
-	mesg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, paramMap["profile"], "test")
+	SetMessageDict(LangEn)
+	mesg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
 	assert.Equal(t, "Profile default deleted. The default profile is test.", mesg)
-	Language = LangCn
+	SetMessageDict(LangCn)
+	mesg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "删除配置项default成功,默认配置项为test", mesg)
 }
 
 func TestErrorln(t *testing.T) {

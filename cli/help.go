@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"sort"
@@ -26,7 +27,7 @@ func optionHelp(write io.Writer, flag bool) {
 	reservedParamOptions := config.GetSysParamDescTip()
 	for index := 0; index < len(params); index++ {
 		param := params[index]
-		if isNoValueParam(util.ParamPrefix + param) {
+		if model.IsNoValueParam(util.ParamPrefix + param) {
 			util.WritePrint(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
 		} else if param == config.SkipSecureVerify {
 			util.WritePrint(write, "  --%v"+splitTag, param)
@@ -41,14 +42,14 @@ func optionHelp(write io.Writer, flag bool) {
 	}
 }
 
-func serviceSupport(context *Context) {
+func serviceSupport(context *model.Context) {
 	util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
 	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := checkTimeoutParams(context); err != nil {
+	if err := model.CheckTimeoutParams(context); err != nil {
 		util.Errorln(err)
 		return
 	}
-	serviceDefinitionList, err := getAllServices()
+	serviceDefinitionList, err := getAllServices(context.Command.Conf.Offline)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -63,9 +64,9 @@ func serviceSupport(context *Context) {
 }
 
 // 系统级帮助信息
-func SystemHelp(context *Context) {
+func SystemHelp(context *model.Context) {
 	config.ShowCliInfo(context.Write)
-	if !context.command.isHelp {
+	if !context.Command.IsHelp {
 		if config.IsG42Environment() {
 			printG42Logo(context.Write)
 		} else {
@@ -78,15 +79,15 @@ func SystemHelp(context *Context) {
 	simpleDetail := util.SpaceStr + util.CliShortName + " ECS NovaListServers --cli-region=xxx"
 	util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
 	sysCommands := getSysCommandByEnv()
-	if context.command.isHelp {
-		optionHelp(context.Write, context.command.isHelp)
+	if context.Command.IsHelp {
+		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
 		serviceSupport(context)
 	} else {
 		util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
-		optionHelp(context.Write, context.command.isHelp)
+		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		serviceSupport(context)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
@@ -104,7 +105,7 @@ func getSysCommandByEnv() []string {
 	// 若是国际化环境,不提示template命令
 	var internalSysCommands []string
 	for _, sysCommand := range systemCommand {
-		if sysCommand != templateOperate {
+		if sysCommand != model.TemplateOperate {
 			internalSysCommands = append(internalSysCommands, sysCommand)
 		}
 	}
@@ -225,17 +226,17 @@ func getRegionOrProjectUsage(name string) string {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, command *Command, operations *meta.OperationList) {
+func AssociationService(write io.Writer, command *model.Command, operations *meta.OperationList) {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return
 	}
-	split := strings.Split(command.operation, util.RefSeparator)
+	split := strings.Split(command.Operation, util.RefSeparator)
 	var serviceParamSlice []string
 	for apiName, opeDef := range operations.ApiList {
 		if !strings.Contains(apiName, strings.ToLower(split[0])) {
 			continue
 		}
-		if !command.isMultiple {
+		if !command.IsMultiple {
 			serviceParamSlice = append(serviceParamSlice, opeDef.Name)
 			continue
 		}
@@ -257,10 +258,10 @@ func AssociationService(write io.Writer, command *Command, operations *meta.Oper
 				util.NoteWrite(write, util.SpaceStr+serviceParam)
 			}
 		}
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.service)))
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service)))
 		return
 	}
-	util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.service))
+	util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.Service))
 }
 
 type ParamSlice []meta.InnerParam
@@ -306,8 +307,8 @@ func (u UserParamSlice) Swap(i, j int) {
 
 // 重写排序方法
 func (u UserParamSlice) Less(i, j int) bool {
-	iParamKey, _ := getParamDetail(u[i])
-	jParamKey, _ := getParamDetail(u[j])
+	iParamKey, _ := model.GetParamDetail(u[i])
+	jParamKey, _ := model.GetParamDetail(u[j])
 	iList := strings.Split(iParamKey, util.Separator)
 	jList := strings.Split(jParamKey, util.Separator)
 	length := getMinValue(len(iList), len(jList))
@@ -344,48 +345,6 @@ func getMinValue(a, b int) int {
 		return a
 	}
 	return b
-}
-
-// 输出meta命令的帮助信息
-func metaCmdHelp(write io.Writer) {
-	config.ShowCliInfo(write)
-	completeTip := util.GetMessage(util.MSG_META_USAGE_TIP)
-	completeCommand := util.CliShortName + " meta <operation>"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
-	for _, command := range config.MetaCmd {
-		util.NoteWrite(write, util.SpaceStr+command)
-	}
-}
-
-// meta命令级帮助信息
-func metaOperationHelp(operation string, write io.Writer) {
-	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
-	if operationFunc, ok := metaOperationHelpMap[operation]; ok {
-		operationFunc(write)
-		return
-	}
-}
-
-// 打印meta clear命令的帮助信息
-func metaClearHelp(write io.Writer) {
-	metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)
-	metaClearCommand := util.CliShortName + " meta clear"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(metaClearTip, metaClearCommand))
-}
-
-// 打印meta download命令的帮助信息
-func metaDownloadHelp(write io.Writer) {
-	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)
-	metaDownloadCommand := util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
-	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range config.MetaDownloadParams {
-		if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
-			param = standardParamWithCli
-		}
-		config.PrintCliParamTipWhenHelp(write, param, reservedParamOptions)
-	}
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
@@ -434,24 +393,23 @@ func getLangFormHeaderLang() string {
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
-	if version, ok := resultMap[versionOperate].(string); ok && strings.Split(version, util.Separator)[0] == openApiV3 {
+	if version, ok := resultMap[model.VersionOperate].(string); ok && strings.Split(version, util.Separator)[0] == openApiV3 {
 		return true
 	}
 	return false
 }
 
-func (c *Command) printHelpInfo(write io.Writer) {
-	service := c.service
-	if len(service) == 0 {
+func printHelpInfo(command *model.Command, write io.Writer) {
+	if len(command.Service) == 0 {
 		config.ShowCliInfo(write)
 		return
 	}
-	if len(c.operation) == 0 {
+	if len(command.Operation) == 0 {
 		// service帮助信息
 		config.ShowCliInfo(write)
-		printServiceUsage(service, write)
-		printServiceInfo(service, write)
-		err := printServiceOperations(c, write)
+		printServiceUsage(command.Service, write)
+		printServiceInfo(command.Service, write)
+		err := printServiceOperations(command, write)
 		if err != nil {
 			fmt.Println()
 			util.Errorln(err)
@@ -459,9 +417,9 @@ func (c *Command) printHelpInfo(write io.Writer) {
 	} else {
 		// operation帮助信息
 		config.ShowCliInfo(write)
-		printServiceInfo(service, write)
-		printOperationDescription(c.definition.Description, write)
-		printOperationMethod(c.definition.Request.Method, write)
-		printOperationParams(service, c.serviceCategory, c.definition.Params, write)
+		printServiceInfo(command.Service, write)
+		printOperationDescription(command.Definition.Description, write)
+		printOperationMethod(command.Definition.Request.Method, write)
+		printOperationParams(command, write)
 	}
 }

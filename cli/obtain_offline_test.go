@@ -1,0 +1,215 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package cli
+
+import (
+	"fmt"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+	"strings"
+	"testing"
+)
+
+func TestGetOfflineServices(t *testing.T) {
+	setOfflineModeForTest()
+	util.RemovePath(meta.GetServicesMetaPath(false))
+	services, err := getOfflineServices()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, services)
+
+	services, err = getOfflineServices()
+	assert.Nil(t, err)
+	assert.NotEmpty(t, services)
+	setOnlineModeForTest()
+}
+
+func TestLoadServicesFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	fileName := meta.GetServicesMetaPath(false)
+	serviceDefinition, err := loadServicesFromOriginOffline(fileName)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, serviceDefinition)
+	setOnlineModeForTest()
+}
+
+func TestGetOfflineOperations(t *testing.T) {
+	setOfflineModeForTest()
+	command := model.InitCommand()
+	command.Service = "HWCloudCliTestTriple"
+	util.RemovePath(meta.GetOperationsMetaPath(command.Service, false))
+	operations, err := getOfflineOperations(command)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, operations)
+	assert.False(t, operations.IsMultiple)
+	command.Service = "HWCloudCliTest"
+	operations, err = getOfflineOperations(command)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, operations)
+	assert.True(t, operations.IsMultiple)
+	setOnlineModeForTest()
+}
+
+func TestLoadVersionsFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest"}
+	versions, err := loadVersionsFromOriginOffline(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, versions)
+	setOnlineModeForTest()
+}
+
+func TestGetOfflineApiDetails(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	operation := strings.Split(command.Operation, util.RefSeparator)
+
+	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
+	apiDefinition, err := getOfflineApiDetails(command)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, apiDefinition.Params)
+	apiDefinition, err = getOfflineApiDetails(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, apiDefinition.Params)
+	setOnlineModeForTest()
+}
+
+func TestGetOnlineApiDetails(t *testing.T) {
+	setOnlineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	operation := strings.Split(command.Operation, util.RefSeparator)
+	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
+	apiDefinition, err := getOnlineApiDetails(command)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, apiDefinition.Params)
+	apiDefinition, err = getOnlineApiDetails(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, apiDefinition.Params)
+}
+
+func TestLoadNonMultipleOperationsFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTestTriple"}
+	versions, err := loadNonMultiOperationsFromOriginOffline(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, versions)
+	setOnlineModeForTest()
+}
+
+func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	command := model.InitCommand()
+	command.Service = "HWCloudCliTest"
+	command.IsMultiple = true
+	operations, err := loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
+	assert.Nil(t, err)
+	assert.NotEmpty(t, operations.ApiList)
+	assert.True(t, operations.IsMultiple)
+	setOnlineModeForTest()
+}
+
+func TestGetOfflineEndpoints(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest"}
+	util.RemovePath(meta.GetEndpointsMetaPath(command.Service, false))
+	endpointList, err := getOfflineEndpoints(command)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, endpointList.GroupList)
+	endpointList, err = getOfflineEndpoints(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, endpointList.GroupList)
+	setOnlineModeForTest()
+}
+
+func TestLoadEndpointsFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest"}
+	endpointList, err := loadEndpointsFromOriginOffline(command)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, endpointList.GroupList)
+	setOnlineModeForTest()
+}
+
+func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
+	setOfflineModeForTest()
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	operation := strings.Split(command.Operation, util.RefSeparator)
+	apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, apiDefinition.Params)
+	setOnlineModeForTest()
+}
+
+func TestGetServicesFromOriginRemote(t *testing.T) {
+	serviceDefinitions, err := getServicesFromOriginRemote()
+	assert.Nil(t, err)
+	assert.NotNil(t, serviceDefinitions)
+}
+
+func TestGetVersionsFromOriginRemote(t *testing.T) {
+	command := &model.Command{Service: "HWCloudCliTest"}
+	versions, err := getVersionsFromOriginRemote(command)
+	assert.Nil(t, err)
+	assert.True(t, command.IsMultiple)
+	assert.True(t, len(versions) > 0)
+	command.Service = "test"
+	versions, err = getVersionsFromOriginRemote(command)
+	assert.NotNil(t, err)
+}
+
+func TestGetNonMultipleOperationsFromOriginRemote(t *testing.T) {
+	command := &model.Command{Service: model.IamServer, IsMultiple: false}
+	operations, err := getNonMultipleOperationsFromOriginRemote(command)
+	assert.Nil(t, err)
+	assert.True(t, len(operations.ApiList) > 0)
+}
+
+func TestGetMultipleOperationsFromOriginRemote(t *testing.T) {
+	command := &model.Command{Service: "HWCloudCliTest", IsMultiple: false}
+	versions, err := getVersionsFromRemote(command)
+	assert.Nil(t, err)
+	assert.True(t, len(versions) > 0)
+	assert.True(t, command.IsMultiple)
+	operations, err := getMultipleOperationsFromOriginRemote(command, versions)
+	assert.Nil(t, err)
+	assert.True(t, len(operations.ApiList) > 0)
+}
+
+func TestGetEndpointsFromOriginRemote(t *testing.T) {
+	command := &model.Command{Service: "HWCloudCliTest"}
+	endpoints, err := getEndpointsFromOriginRemote(command)
+	assert.Nil(t, err)
+	assert.True(t, len(endpoints.GroupList) > 0)
+	command.Service = "test"
+	endpoints, err = getEndpointsFromOriginRemote(command)
+	assert.NotNil(t, err)
+	assert.True(t, len(endpoints.GroupList) == 0)
+}
+
+func TestGetApiDetailsFromOriginRemote(t *testing.T) {
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", IsMultiple: true}
+	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance", "v1"})
+	assert.Nil(t, err)
+	assert.Equal(t, util.NullString, apiDetails.Request.Host)
+	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance"})
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
+}

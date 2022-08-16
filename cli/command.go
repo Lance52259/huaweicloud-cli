@@ -7,32 +7,13 @@ import (
 	"golang.org/x/term"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
-	"net/http"
 	"os"
 	"sort"
 	"strings"
 )
-
-type Command struct {
-	commandType         CmdType                                      // 命令类型 系统命令 业务命令
-	service             string                                       // 服务名称
-	serviceCategory     string                                       // 服务类别
-	isMultiple          bool                                         // 服务是否是多版本
-	operation           string                                       // 具体操作
-	hasProjectIdParam   bool                                         // 接口的project_id参数含义是否与系统参数project-id相同
-	hasDomainIdParam    bool                                         // 接口的domain_id参数含义是否与系统参数domain-id相同
-	definition          *meta.ApiDefinition                          // 命令模板
-	isHelp              bool                                         // 是否是 帮助命令
-	isAutoComplete      bool                                         // 是否是 自动补全
-	host                string                                       // 从endpoint列表中根据region获取的host值
-	Output              *util.OutputInfo                             // 输出格式相关的信息
-	customProfile       *config.Profile                              // 记录保存了custom参数的profile
-	jsonInputInfo       *jsonInputInfo                               // jsonInput结构体
-	HandleBeforeRequest func(*Context, *meta.CLIRequest) error       // context解析后接口调用前调用
-	HandleAfterRequest  func(string, *http.Response, *Context) error // 接口调用后调用
-}
 
 func printServiceUsage(service string, write io.Writer) {
 	util.WritePrint(write, "%s:\n  %s %s%s\n\n", config.Usage, util.CliShortName, service, " <operation> --param1=value1 --param2=value2 ...")
@@ -42,7 +23,7 @@ func printServiceInfo(service string, write io.Writer) {
 	util.WritePrint(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(command *Command, write io.Writer) error {
+func printServiceOperations(command *model.Command, write io.Writer) error {
 	operations, err := getServiceOperations(command)
 	if err != nil {
 		return err
@@ -55,7 +36,7 @@ func printServiceOperations(command *Command, write io.Writer) error {
 		}
 	}
 	fmt.Println()
-	util.WarnWrite(write, util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.service))
+	util.WarnWrite(write, util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
 	return nil
 }
 
@@ -138,26 +119,26 @@ func printOperationMethod(method string, write io.Writer) {
 	util.WritePrint(write, "%s%s\n\n", util.SpaceStr, method)
 }
 
-func printOperationParams(service, serviceCategory string, paramsLib []meta.InnerParam, write io.Writer) {
+func printOperationParams(command *model.Command, write io.Writer) {
 	var params []string
 	paramInfo := regionHelpStr + getRegionOrProjectUsage(config.RegionWithCli)
 	params = append(params, paramInfo)
-
+	paramsLib := command.Definition.Params
 	sort.Sort(ParamSlice(paramsLib))
 	printHiddenParams := hiddenParams
-	if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
+	if util.IsElemInSliceIgnoreCase(command.Service, denyAkSkService) {
 		printHiddenParams = denyAkSkHiddenParams
 	}
 	var paramType string
 	var param meta.InnerParam
 	symbol := "。"
-	if util.Language == util.LangEn {
+	if command.Conf.Language == util.LangEn {
 		symbol = util.Separator
 	}
 	for index := 0; index < len(paramsLib); index++ {
 		param = paramsLib[index]
 		// 若为不需要用户输入的参数，则help命令不显示该参数
-		if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(header) {
+		if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header) {
 			continue
 		}
 		if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
@@ -165,7 +146,8 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
 		} else {
 			paramType = param.ParamType
 		}
-		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName, getRequired(&param), paramType, param.Position, getUsage(&param, serviceCategory, symbol))
+		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName,
+			getRequired(&param), paramType, param.Position, getUsage(&param, command.ServiceCategory, symbol))
 		params = append(params, paramInfo)
 	}
 
@@ -178,24 +160,13 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
 	}
 }
 
-// 对obs服务和iam服务做特殊处理
-func (c *Command) setServiceCustomOperation() {
-	serviceName := strings.ToLower(c.service)
-	switch serviceName {
-	case iamServer:
-		initIamOperation(c)
-	case obsServer:
-		initObsOperation(c)
-	}
-}
-
-func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue) {
-	cliRequest, err := cliContext.constructCLIRequest(regionValue)
+func execute(cliContext *model.Context, regionValue *meta.UserParamValue) {
+	cliRequest, err := constructCLIRequest(cliContext, regionValue)
 	if err != nil {
 		util.Errorln(err)
 		return
 	}
-
+	c := cliContext.Command
 	if c.HandleBeforeRequest != nil {
 		err = c.HandleBeforeRequest(cliContext, &cliRequest)
 		if err != nil {
@@ -204,7 +175,7 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
 		}
 	}
 
-	response, err := restInvoke(&cliRequest, &(cliContext.debugRequest), cliContext.profile, cliContext.Write)
+	response, err := restInvoke(&cliRequest, &(cliContext.DebugRequest), cliContext.Command.Profile, cliContext.Write)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -212,7 +183,7 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
 	if response == nil {
 		return
 	}
-	waitOpera := c.definition.Wait
+	waitOpera := c.Definition.Wait
 	if waitOpera != nil && util.IsSuccess(response.StatusCode) {
 		waitCtx, err := buildWaitContext(cliContext, response)
 		if err != nil {

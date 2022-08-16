@@ -2,9 +2,11 @@
 package cli
 
 import (
+	"bytes"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"sort"
 	"testing"
@@ -90,34 +92,36 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 
 func TestServiceSupport(t *testing.T) {
 	write.Reset()
-	params := meta.UserParams{
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.InputParams = meta.UserParams{
 		config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
 	}
-	context := initializeCLIContext(&Command{}, write, params)
-	serviceSupport(context)
+	ctx.Write = write
+	serviceSupport(ctx)
 	assert.Contains(t, write.String(), "IoTDA")
 	assert.Contains(t, write.String(), "ELB")
 
-	write.Reset()
-	params[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "str", HasParsed: true}
-	context = initializeCLIContext(&Command{}, write, params)
-	serviceSupport(context)
+	ctx.Write.(*bytes.Buffer).Reset()
+	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "str", HasParsed: true}
+	serviceSupport(ctx)
 	assert.NotContains(t, write.String(), "IoTDA")
 }
 
 func TestSystemHelp(t *testing.T) {
 	write.Reset()
-	params := meta.UserParams{
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.InputParams = meta.UserParams{
 		config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
 	}
-	context := initializeCLIContext(&Command{isHelp: false}, write, params)
+	ctx.Command.IsHelp = false
+	ctx.Write = write
 	for _, env := range []string{meta.G42GammaEnvironment, meta.BetaEnvironment} {
 		write.Reset()
 		meta.Environment = env
 		meta.SetCliName()
-		SystemHelp(context)
+		SystemHelp(ctx)
 		assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 		assert.Contains(t, write.String(), "IAM")
@@ -134,8 +138,8 @@ func TestSystemHelp(t *testing.T) {
 	}
 
 	write.Reset()
-	context.command.isHelp = true
-	SystemHelp(context)
+	ctx.Command.IsHelp = true
+	SystemHelp(ctx)
 	assert.Contains(t, write.String(), "APIExplorer")
 	assert.Contains(t, write.String(), "APIG")
 	assert.Contains(t, write.String(), "ProjectMan")
@@ -151,7 +155,7 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(&param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string", Position: string(path)}
+	param.Position = string(model.Path)
 	result = getUsage(&param, "Test", symbol)
 	assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
 
@@ -159,29 +163,18 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(&param, "DevCloud", symbol)
 	assert.Equal(t, "项目ID。", result)
 
-	param = meta.InnerParam{
-		Usage:     "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name.{*}",
-		ParamType: "object",
-	}
+	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
+		ParamName: "restore_point.database_name.{*}", ParamType: "object"}
 	result = getUsage(&param, "Test", symbol)
 	assert.Equal(t, param.Usage+"。格式为:--restore_point.database_name.key1=value1 ...", result)
 
-	param = meta.InnerParam{
-		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode",
-		ParamType: "string",
-		EnumValue: []interface{}{"prePaid", "postPaid"},
-	}
+	param = meta.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
+		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
 	result = getUsage(&param, "Test", symbol)
 	expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
 	assert.Equal(t, expect, result)
 
-	param = meta.InnerParam{
-		Usage:     "项目Id。\n\n32位\n\n必填参数。\n-",
-		ParamName: config.SystemProjectId,
-		ParamType: "string",
-	}
+	param = meta.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
 	result = getUsage(&param, "Test", symbol)
 	expect = "项目Id。\n    32位\n    必填参数。\n    -。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id"
 	assert.Equal(t, expect, result)
@@ -220,7 +213,7 @@ func TestAssociationService(t *testing.T) {
 		ApiList: map[string]meta.OperationDefinition{
 			"addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
 			"addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
-	command := &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultiple: true}
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")
@@ -229,14 +222,14 @@ func TestAssociationService(t *testing.T) {
 
 	operationList.ApiList = map[string]meta.OperationDefinition{
 		"showkeystonemetadatafile": {Name: "ShowKeystoneMetadataFile", Versions: []string{"v2", "v1"}}}
-	command.operation = "ShowKeystone"
+	command.Operation = "ShowKeystone"
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
 		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
 	}
 
-	command = &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: false}
+	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultiple: false}
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")
@@ -253,45 +246,6 @@ func TestGetMinValue(t *testing.T) {
 
 	result = getMinValue(2, 2)
 	assert.Equal(t, 2, result)
-}
-
-func TestMetaCmdHelp(t *testing.T) {
-	write.Reset()
-	metaCmdHelp(write)
-	expect := "Description:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  " + util.CliShortName + " meta <operation>\n\nAvailable Operations:\n"
-	assert.Contains(t, write.String(), expect)
-	if util.IsWindows() {
-		assert.NotContains(t, write.String(), config.DownloadOperation)
-		assert.NotContains(t, write.String(), config.ClearOperation)
-	} else {
-		assert.Contains(t, write.String(), config.DownloadOperation)
-		assert.Contains(t, write.String(), config.ClearOperation)
-	}
-}
-
-func TestMetaOperationHelp(t *testing.T) {
-	write.Reset()
-	metaOperationHelp(config.ClearOperation, write)
-	expect := "Description:\n  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
-	assert.Contains(t, write.String(), expect)
-	write.Reset()
-	metaOperationHelp(config.DownloadOperation, write)
-	expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n"
-	assert.Contains(t, write.String(), expect)
-}
-
-func TestMetaClearHelp(t *testing.T) {
-	write.Reset()
-	metaClearHelp(write)
-	expect := "  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
-	assert.Equal(t, expect, write.String())
-}
-
-func TestMetaDownloadHelp(t *testing.T) {
-	write.Reset()
-	metaDownloadHelp(write)
-	expect := "  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n\nParams:\n  --cli-skip-secure-verify\n    optional    bool      跳过https请求证书验证(不建议)\n  --cli-profile\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
-	assert.Contains(t, write.String(), expect)
 }
 
 func TestUserParamSliceLess(t *testing.T) {
@@ -357,13 +311,13 @@ func TestGetLangFormHeaderLang(t *testing.T) {
 
 func TestCommandPrintHelpInfo(t *testing.T) {
 	write.Reset()
-	command := Command{}
-	command.printHelpInfo(write)
+	command := model.InitCommand()
+	printHelpInfo(command, write)
 	assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
 
 	write.Reset()
-	command.service = "test"
-	command.printHelpInfo(write)
+	command.Service = "test"
+	printHelpInfo(command, write)
 	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 }
 

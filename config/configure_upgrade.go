@@ -89,29 +89,29 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
 	return newProfiles, nil
 }
 
-func upgradeOldConf(configuration Configuration) (Configuration, error) {
+func upgradeOldConf(configuration *Configuration) error {
 	// 将旧的config.json备份
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
 	err := util.CopyFile(meta.ConfigPath, configPathBak)
 	if err != nil {
 		util.CLIDebug("Failed to copy file. Cause: " + err.Error())
-		return configuration, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
 	}
 	defer util.RemovePath(configPathBak)
 
 	configuration.Crypter = configuration.CryptKey
 	configuration.CryptKey = util.NullString
 	// 将projectId转换为明文存储
-	err = decryptProfileProjectId(&configuration)
+	err = decryptProfileProjectId(configuration)
 	if err != nil {
 		util.CLIDebug("Failed to obtain project ID. Cause: " + err.Error())
-		return configuration, util.CliTagError(err)
+		return util.CliTagError(err)
 	}
 	if err = saveConfiguration(configuration); err != nil {
 		util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 		util.RenamePath(configPathBak, meta.ConfigPath)
 	}
-	return configuration, err
+	return err
 }
 
 func decryptProfileProjectId(conf *Configuration) error {

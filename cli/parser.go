@@ -3,9 +3,9 @@ package cli
 
 import (
 	"fmt"
-	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"math"
 	"net/http"
@@ -15,313 +15,11 @@ import (
 	"strings"
 )
 
-func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
-	serviceArr, ok := resultMap["products"].([]interface{})
-	if !ok {
-		return nil
-	}
-	category, ok := resultMap["name"].(string)
-	if !ok {
-		category = util.NullString
-	}
-	serviceDefinition := meta.ServiceDefinition{Category: category}
-	var serviceDefinitionList []meta.ServiceDefinition
-	var serviceSuggest prompt.Suggest
-	var serviceShortName string
-	var serviceDescription string
-	var hasData bool
-	var isGlobal bool
-	for index := 0; index < len(serviceArr); index++ {
-		if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
-			serviceShortName, ok = serviceMap["productshort"].(string)
-			if !ok || serviceShortName == util.NullString {
-				continue
-			}
-			if hasData, ok = serviceMap["has_data"].(bool); !ok || !hasData {
-				continue
-			}
-			serviceDescription, ok = serviceMap["name"].(string)
-			if !ok || serviceDescription == util.NullString {
-				serviceDescription = serviceShortName
-			}
-			serviceSuggest.Text = serviceShortName
-			serviceSuggest.Description = serviceDescription
-			serviceDefinition.Service = serviceSuggest
-			if isGlobal, ok = serviceMap["is_global"].(bool); ok {
-				serviceDefinition.IsGlobal = isGlobal
-			}
-			serviceDefinitionList = append(serviceDefinitionList, serviceDefinition)
-		}
-	}
-	return serviceDefinitionList
-}
-
-// 解析获取service列表的返回数据
-func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, error) {
-	var services []meta.ServiceDefinition
-	var dataMap map[string]interface{}
-	if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
-	}
-	servicesMap, ok := dataMap[groupsStr]
-	if !ok {
-		return services, util.ApiExplorerTagError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
-	}
-	if dataArr, ok := servicesMap.([]interface{}); ok {
-		for i := 0; i < len(dataArr); i++ {
-			if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-				services = append(services, parseServices(resultMap)...)
-			}
-		}
-	}
-	return services, nil
-}
-
-// 解析调用APIE接口远程获取的version列表
-func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
-	var dataMap map[string]interface{}
-	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
-	}
-	if versionList.Count == 0 {
-		count, isExist := dataMap["count"]
-		if !isExist {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
-		}
-		num, ok := count.(float64)
-		if !ok {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
-		}
-		versionList.Count = uint16(num)
-
-		isMultipleVersion, isExist := dataMap["is_multiple_version"]
-		if !isExist {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
-		}
-		isMultiple, ok := isMultipleVersion.(bool)
-		if !ok {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
-		}
-		versionList.IsMultipleVersion = isMultiple
-	}
-	versions, ok := dataMap["versions"]
-	if !ok {
-		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
-	}
-	versionsArr, ok := versions.([]interface{})
-	if !ok {
-		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
-	}
-	versionList.Versions = append(versionList.Versions, versionsArr...)
-	return versionList.Count, nil
-}
-
-// 解析从OBS的Origin文件获取的version列表
-func parseOriginVersions(command *Command, responseBodyBytes []byte) ([]string, error) {
-	var versionList []string
-	var dataMap map[string]interface{}
-	if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-		return versionList, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
-	}
-	if isMultipleVersion, ok := dataMap["is_multiple_version"]; ok {
-		if multiple, ok := isMultipleVersion.(bool); ok {
-			command.isMultiple = multiple
-		}
-	}
-	if versions, ok := dataMap["versions"]; ok {
-		if versionSlice, ok := versions.([]interface{}); ok {
-			versionList = parseVersions(versionSlice)
-		}
-	}
-	return versionList, nil
-}
-
-// 从获取version列表的返回体中取出version列表
-func parseVersions(versions []interface{}) []string {
-	var versionList []string
-	for _, versionStruct := range versions {
-		versionMap, ok := versionStruct.(map[string]interface{})
-		if !ok {
-			continue
-		}
-		version, ok := versionMap["name"]
-		if !ok {
-			continue
-		}
-		if versionStr, ok := version.(string); ok {
-			versionList = append(versionList, versionStr)
-		}
-	}
-	// 按字母顺序倒序保存
-	sort.Sort(sort.Reverse(sort.StringSlice(versionList)))
-	return versionList
-}
-
-// 解析调用APIE接口获取的endpoints列表数据
-func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (uint16, error) {
-	var endpointCount uint16
-	endpointMap := make(map[string]interface{})
-	if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-		return endpointCount, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
-	}
-	count, isExist := endpointMap["count"].(float64)
-	if !isExist || count == 0 {
-		return endpointCount, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-	}
-	endpointCount = uint16(count)
-	endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
-	if !ok {
-		return endpointCount, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-	}
-	parseEndpoints(endpointGroupSlice, endpointList)
-	return endpointCount, nil
-}
-
-// 解析从OBS的Origin文件获取的endpoints列表数据
-func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) error {
-	endpointMap := make(map[string]interface{})
-	if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-		return util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
-	}
-	endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
-	if !ok {
-		return util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-	}
-	parseEndpoints(endpointGroupSlice, endpointList)
-	return nil
-}
-
-// 解析获取的endpoints列表数据
-func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.EndpointList) {
-	var endpointDefinition meta.EndpointDefinition
-	for _, item := range endpointGroupSlice {
-		if itemMap, ok := item.(map[string]interface{}); ok {
-			endpointDefinition.Region, ok = itemMap["region_id"].(string)
-			if !ok {
-				continue
-			}
-			endpointDefinition.Endpoint, ok = itemMap["domain_url"].(string)
-			if !ok {
-				continue
-			}
-			endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
-			if !ok {
-				endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-				continue
-			}
-			endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-		}
-	}
-}
-
-// 调用APIE接口返回的operation列表信息保存在入参的operationList中
-func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (uint16, error) {
-	var apiCount uint16
-	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(bodyByte), &dataMap)
-	if err != nil {
-		return apiCount, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
-	}
-	count, isExist := dataMap["count"].(float64)
-	if !isExist {
-		return apiCount, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-	}
-	if count == 0 {
-		return apiCount, nil
-	}
-	apiCount = uint16(count)
-	apiArr, ok := dataMap["api_basic_infos"].([]interface{})
-	if !ok {
-		return apiCount, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-	}
-	parseOperations(apiArr, operationList)
-	return apiCount, nil
-}
-
-// 把从OBS的Origin元数据中拿到的Operation列表保存在入参operationList中
-func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) error {
-	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(bodyByte), &dataMap)
-	if err != nil {
-		return util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
-	}
-	apiArr, ok := dataMap["api_basic_infos"].([]interface{})
-	if !ok {
-		return util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-	}
-	parseOperations(apiArr, operationList)
-	return nil
-}
-
-func parseOperations(OperationArr []interface{}, operationList *meta.OperationList) {
-	var opeDef meta.OperationDefinition
-	var opeToLow string
-	var desc string
-	var version string
-	for _, operation := range OperationArr {
-		// 接口版本切片
-		apiMap, ok := operation.(map[string]interface{})
-		if !ok {
-			continue
-		}
-		operation, ok := apiMap["name"].(string)
-		if !ok {
-			continue
-		}
-		desc, ok = apiMap["summary"].(string)
-		if !ok {
-			desc = operation
-		}
-		version, ok = apiMap["info_version"].(string)
-		if !ok {
-			version = util.NullString
-		}
-		// 尚无api信息，就构造一个并赋值当前值
-		opeToLow = strings.ToLower(operation)
-		opeDef, ok = operationList.ApiList[opeToLow]
-		if !ok {
-			opeDef.Name = operation
-			opeDef.Versions = []string{version}
-			opeDef.Suggests = map[string]string{version: desc}
-		} else {
-			// 在接口opeDef结构体的Versions中添加接口所有版本;Suggests中添加{版本:描述}
-			compOperationDefinition(&opeDef, version, desc)
-		}
-		operationList.ApiList[opeToLow] = opeDef
-	}
-}
-
-// 解析operation详情信息的返回体
-func parseApiDetailsDate(responseBodyByte []byte) (*meta.ApiDefinition, error) {
-	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(responseBodyByte), &dataMap)
-	if err != nil {
-		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
-	}
-	return getApiDefinition(dataMap)
-}
-
 func compOperationDefinition(opeDef *meta.OperationDefinition, version, desc string) {
 	opeDef.Versions = addApiVersion(opeDef.Versions, version)
 	if _, ok := opeDef.Suggests[version]; !ok {
 		opeDef.Suggests[version] = desc
 	}
-}
-
-func getServiceName(service string) string {
-	var name string
-	if strings.Contains(service, util.OneSpaceStr) {
-		arr := strings.Split(service, util.OneSpaceStr)
-		for i := 0; i < len(arr); i++ {
-			name += arr[i]
-			if i != len(arr)-1 {
-				name += "%20"
-			}
-		}
-	} else {
-		name = service
-	}
-	return name
 }
 
 // 将接口的版本号信息保存在接口下的切片中
@@ -454,7 +152,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
 	setParamInfo(paramMapTmp, &paramTmpValue, isSwaggerThree)
 
-	if pos == paramPositionQuery || pos == paramPositionPath || pos == paramPositionHeader || pos == paramPositionFormData {
+	if pos == model.ParamPositionQuery || pos == model.ParamPositionPath || pos == model.ParamPositionHeader || pos == model.ParamPositionFormData {
 		// swagger v2
 		if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
 			return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
@@ -494,19 +192,18 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	cookieParams := make([]meta.InnerParam, 0)
 
 	for _, inputParam := range inputParams {
-		paramPosition := inputParam.Position
-		switch paramPosition {
-		case paramPositionBody:
+		switch inputParam.Position {
+		case model.ParamPositionBody:
 			bodyParams = append(bodyParams, inputParam)
-		case paramPositionPath:
+		case model.ParamPositionPath:
 			pathParams = append(pathParams, inputParam)
-		case paramPositionQuery:
+		case model.ParamPositionQuery:
 			queryParams = append(queryParams, inputParam)
-		case paramPositionHeader:
+		case model.ParamPositionHeader:
 			headerParams = append(headerParams, inputParam)
-		case paramPositionFormData:
+		case model.ParamPositionFormData:
 			formParams = append(formParams, inputParam)
-		case paramPositionCookie:
+		case model.ParamPositionCookie:
 			cookieParams = append(cookieParams, inputParam)
 		default:
 			return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, inputParam.ParamName, inputParam.Position))
@@ -634,25 +331,25 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 	}
 
 	if inParamType == util.NullString {
-		if paramType == string(arrayType) {
-			paramTmp.ParamType = string(arrayTempType)
+		if paramType == string(model.ArrayType) {
+			paramTmp.ParamType = string(model.ArrayTempType)
 			setParamArray(paramMap, paramTmp)
 		} else {
 			paramTmp.ParamType = paramType
 		}
 	} else {
-		if paramTypeIsItem(inParamType) {
+		if model.ParamTypeIsItem(inParamType) {
 			// 拼接array类型的参数类型
 			setParamArrayType(paramTmp, strings.ToLower(paramType))
 		}
-		if paramType == string(arrayType) && !isLastLevel {
-			if !paramTypeIsItem(inParamType) {
-				paramTmp.ParamType = string(arrayTempType)
+		if paramType == string(model.ArrayType) && !isLastLevel {
+			if !model.ParamTypeIsItem(inParamType) {
+				paramTmp.ParamType = string(model.ArrayTempType)
 			}
 			// 拼接array类型的参数名称及其取值范围
 			setParamArray(paramMap, paramTmp)
 		}
-		if inParamType != paramType && isLastLevel && !paramTypeIsItem(inParamType) && paramType != string(arrayType) {
+		if inParamType != paramType && isLastLevel && !model.ParamTypeIsItem(inParamType) && paramType != string(model.ArrayType) {
 			// 修改additionProperties的参数类型
 			paramTmp.ParamType = paramType
 		}
@@ -666,16 +363,11 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 
 // 根据参数类型，设置其取值范围
 func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
-	if paramType == string(stringType) {
+	if paramType == string(model.StringType) {
 		setParamLengthRange(paramMap, paramTmp)
 	} else if util.IsElemInSliceIgnoreCase(paramType, numberTypeList) {
 		setParamNumRange(paramMap, paramTmp)
 	}
-}
-
-// 判断当前参数是否是数组类型的参数
-func paramTypeIsItem(paramType string) bool {
-	return strings.HasPrefix(paramType, string(arrayType))
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
@@ -695,7 +387,7 @@ func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
 }
 
 func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
-	if paramTypeIsItem(paramTmp.ParamType) {
+	if model.ParamTypeIsItem(paramTmp.ParamType) {
 		if paramTmp.ParamName == util.NullString {
 			paramTmp.ParamName += util.ParamArray
 		} else {
@@ -781,11 +473,11 @@ func getDefaultValue(param meta.InnerParam) interface{} {
 }
 
 func setParamArrayType(inParam *meta.InnerParam, paramType string) {
-	if inParam.ParamType == string(arrayType) {
+	if inParam.ParamType == string(model.ArrayType) {
 		return
 	}
-	if paramType == string(arrayType) {
-		inParam.ParamType = fmt.Sprintf(inParam.ParamType, arrayTempType)
+	if paramType == string(model.ArrayType) {
+		inParam.ParamType = fmt.Sprintf(inParam.ParamType, model.ArrayTempType)
 		return
 	}
 
@@ -798,7 +490,7 @@ func setParamArrayType(inParam *meta.InnerParam, paramType string) {
 			return
 		}
 	}
-	inParam.ParamType = string(arrayType)
+	inParam.ParamType = string(model.ArrayType)
 }
 
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
@@ -892,7 +584,7 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
 func setItemBody(paramMap map[string]interface{}, tagName string, value interface{}) interface{} {
 	// 这里使用value为string类型来判断是否最后倒数第二层
 	paramType, ok := paramMap[typeStr].(string)
-	if ok && tagName == tagItems && paramType == string(arrayType) {
+	if ok && tagName == tagItems && paramType == string(model.ArrayType) {
 		if str, ok := value.(string); ok {
 			tmpValue := make([]interface{}, 1)
 			value = tmpValue
@@ -1142,7 +834,7 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "}", "}}")
 
 	if apiDef.Request.Scheme == util.NullString {
-		apiDef.Request.Scheme = tagHttps
+		apiDef.Request.Scheme = model.TagHttps
 	}
 }
 
@@ -1176,7 +868,7 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
 	}
 	// v3.0不在此处处理query/path/header位置有item的参数类型组装；解决array重复添加[N]
 	if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
-		if pos, ok := paramMap[inStr].(string); !ok || (pos != paramPositionQuery && pos != paramPositionPath && pos != paramPositionHeader) {
+		if pos, ok := paramMap[inStr].(string); !ok || (pos != model.ParamPositionQuery && pos != model.ParamPositionPath && pos != model.ParamPositionHeader) {
 			return true
 		}
 		if _, ok := schemaMap[tagItems].(map[string]interface{}); ok {
@@ -1216,9 +908,9 @@ func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 	if style, ok := paramMap[tagStyle].(string); ok {
 		inParam.Style = style
 	} else {
-		if inParam.Position == paramPositionPath || inParam.Position == paramPositionHeader {
+		if inParam.Position == model.ParamPositionPath || inParam.Position == model.ParamPositionHeader {
 			inParam.Style = util.SwaggerThreeSimpleStyle
-		} else if inParam.Position == paramPositionQuery || inParam.Position == paramPositionCookie {
+		} else if inParam.Position == model.ParamPositionQuery || inParam.Position == model.ParamPositionCookie {
 			inParam.Style = util.SwaggerThreeFormStyle
 		}
 	}
@@ -1232,7 +924,7 @@ func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 	if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
 		inParam.CollectionFormat = collectionFormat
-	} else if paramType, ok := paramMap[tagType].(string); ok && paramTypeIsItem(paramType) {
+	} else if paramType, ok := paramMap[tagType].(string); ok && model.ParamTypeIsItem(paramType) {
 		inParam.CollectionFormat = util.CollectionFormatCSV
 	}
 }
@@ -1393,10 +1085,12 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
 	return paramArr, nil
 }
 
-// 合并公共参数和接口参数
-// 取出公共参数的name 如果有则遍历接口参数通过name判断是否存在
-// 如果没有name 则看是否有$ref 如果有则通过$ref 判断
-// 如果都没有直接报错 参数不正确
+/*
+合并公共参数和接口参数
+取出公共参数的name 如果有则遍历接口参数通过name判断是否存在
+如果没有name 则看是否有$ref 如果有则通过$ref 判断
+如果都没有直接报错 参数不正确
+*/
 func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{}, error) {
 	for _, comPara := range commonParamArr {
 		duplicate := false
@@ -1480,7 +1174,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 }
 
 func parseStringAndFile(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if err := IsStringValueValid(&innerParam, paramValue.Value); err != nil {
+	if err := model.IsStringValueValid(&innerParam, paramValue.Value); err != nil {
 		return err
 	}
 
@@ -1489,7 +1183,7 @@ func parseStringAndFile(upItem map[string]interface{}, paramKey string, paramVal
 }
 
 func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	value, err := IsIntegerValueValid(&innerParam, paramValue.Value)
+	value, err := model.IsIntegerValueValid(&innerParam, paramValue.Value)
 	if err != nil {
 		return err
 	}
@@ -1502,7 +1196,7 @@ func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *me
 }
 
 func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	value, err := IsFloatValueValid(&innerParam, paramValue.Value)
+	value, err := model.IsFloatValueValid(&innerParam, paramValue.Value)
 	if err != nil {
 		return err
 	}
@@ -1557,11 +1251,11 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey string, p
 
 // 获取数组类型参数的最里层的参数类型
 func getArrayParamType(paramType string) string {
-	if !paramTypeIsItem(paramType) {
+	if !model.ParamTypeIsItem(paramType) {
 		return paramType
 	}
 	compile := regexp.MustCompile("array<(.*)>")
-	for paramTypeIsItem(paramType) {
+	for model.ParamTypeIsItem(paramType) {
 		subMatch := compile.FindStringSubmatch(paramType)
 		if len(subMatch) == 2 {
 			paramType = subMatch[1]
@@ -1592,104 +1286,6 @@ func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey string, para
 	return nil
 }
 
-// 校验string类型的参数的枚举值和长度
-func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
-	if paramValue == util.ParamWithEmptyValue {
-		paramValue = util.NullString
-	}
-	if len(paramStruct.EnumValue) > 0 {
-		return checkEnumValue(paramStruct, paramValue)
-	}
-
-	if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
-		return nil
-	}
-	valueLen := len(paramValue)
-	if paramStruct.MinLength > 0 && paramStruct.MaxLength <= 0 {
-		if float64(valueLen) < paramStruct.MinLength {
-			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.MinLength)))
-		}
-		return nil
-	}
-	if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.MinLength, paramStruct.MaxLength)))
-	}
-	return nil
-}
-
-// 校验是否符合枚举值
-func checkEnumValue(paramStruct *meta.InnerParam, paramValue string) error {
-	enumList := make([]string, len(paramStruct.EnumValue))
-	for key, enumValue := range paramStruct.EnumValue {
-		enumStr, err := util.InterfaceToString(paramStruct.ParamName, enumValue)
-		if err != nil {
-			continue
-		}
-		enumList[key] = enumStr
-		if paramValue == enumStr {
-			return nil
-		}
-	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, config.BracketSliceToString(enumList)))
-}
-
-// 校验Integer类型参数的最大和最小值
-func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (int, error) {
-	value, err := strconv.Atoi(paramValue)
-	if err != nil {
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
-	}
-	if len(paramStruct.EnumValue) > 0 {
-		return value, checkEnumValue(paramStruct, paramValue)
-	}
-	if paramStruct.Minimum != math.MinInt64 && float64(value) < paramStruct.Minimum {
-		if paramStruct.Maximum == math.MaxInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
-		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
-	}
-	if paramStruct.Maximum != math.MaxInt64 && float64(value) > paramStruct.Maximum {
-		if paramStruct.Minimum == math.MinInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMaxValue(paramStruct.Maximum)))
-		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
-	}
-	return value, nil
-}
-
-// 校验float类型参数的最大和最小值
-func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (float64, error) {
-	value, err := strconv.ParseFloat(paramValue, floatCount)
-	if err != nil {
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
-	}
-	if len(paramStruct.EnumValue) > 0 {
-		return value, checkEnumValue(paramStruct, paramValue)
-	}
-	if paramStruct.Minimum != math.MinInt64 && value < paramStruct.Minimum {
-		if paramStruct.Maximum == math.MaxInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
-		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
-	}
-	if paramStruct.Maximum != math.MaxInt64 && value > paramStruct.Maximum {
-		if paramStruct.Minimum == math.MinInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMaxValue(paramStruct.Maximum)))
-		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
-	}
-	return value, nil
-}
-
-// 校验bool类型的参数
-func IsBoolValueValid(paramStruct *meta.InnerParam, paramValue string) error {
-	_, err := strconv.ParseBool(paramValue)
-	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
-	}
-	return nil
-}
-
 // 数组元素个数校验
 func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, paramKey string) error {
 	itemLen := len(paramValue)
@@ -1699,44 +1295,18 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, p
 	return nil
 }
 
-func convertMinValue(min float64) string {
-	return fmt.Sprintf("Min.: %s", strconv.FormatFloat(min, 'f', -1, 64))
-}
-
-func convertMaxValue(min float64) string {
-	return fmt.Sprintf("Max.: %s", strconv.FormatFloat(min, 'f', -1, 64))
-}
-
-func convertMinAndMaxValue(min, max float64) string {
-	return fmt.Sprintf("Min.: %s; max.: %s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
-}
-
-func doOutput(result string, response *http.Response, cliContext *Context) {
-	if notNeedPrintBody(cliContext.command.service, cliContext.command.operation) {
+func doOutput(result string, response *http.Response, cliContext *model.Context) {
+	if notNeedPrintBody(cliContext.Command.Service, cliContext.Command.Operation) {
 		result = util.NullString
 	}
 
-	if cliContext.command.HandleAfterRequest != nil {
-		err := cliContext.command.HandleAfterRequest(result, response, cliContext)
+	if cliContext.Command.HandleAfterRequest != nil {
+		err := cliContext.Command.HandleAfterRequest(result, response, cliContext)
 		if err != nil {
 			util.Errorln(err)
 			return
 		}
 	} else {
-		processOutput(result, cliContext)
-	}
-}
-
-// 格式化输出：表格打印或json打印
-func processOutput(body string, cliContext *Context) {
-	if len(body) == 0 {
-		return
-	}
-	if cliContext.command.Output.QueryOutput != nil {
-		util.FormatOutput(cliContext.command.Output.QueryOutput, body, cliContext.Write)
-	} else if cliContext.command.Output.OutputFormat == util.TableFormat {
-		util.TableOutput(body, cliContext.command.Output)
-	} else {
-		util.PrintPrettyJson(cliContext.command.Output, body, cliContext.Write)
+		model.ProcessOutput(result, cliContext)
 	}
 }

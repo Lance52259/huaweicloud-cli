@@ -9,49 +9,11 @@ import (
 	"io/ioutil"
 	"os"
 	"strings"
-	"time"
 )
-
-// 设置语言,元数据使用模式
-func SetLanguageAndMetaMode() {
-	c, err := GetConfiguration()
-	if err != nil {
-		// 根据时区设置默认Lang
-		localTime := time.Now().Local().String()
-		if strings.HasSuffix(localTime, "+0800 CST") {
-			util.Language = util.LangCn
-		} else {
-			util.Language = util.LangEn
-		}
-		// 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
-		if IsInternational() && !util.CheckCloudShell() && !util.CheckHcloudToolkit() {
-			util.Offline = util.TrueStr
-		} else {
-			util.Offline = util.FalseStr
-		}
-		return
-	}
-	if len(c.Language) > 0 && util.IsElemInSlice(c.Language, LangList) {
-		util.Language = c.Language
-	}
-	if len(c.Offline) > 0 && util.IsElemInSlice(c.Offline, OfflineList) {
-		util.Offline = c.Offline
-	}
-}
 
 // 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
 func IsInternational() bool {
 	return meta.Environment == meta.InternationalEnvironment || IsG42Environment()
-}
-
-// 设置用户数据目录,语言,元数据使用模式
-func SetDefaultPathLanguageMataMode() error {
-	if err := meta.SetDefaultPath(); err != nil {
-		return err
-	}
-	SetLanguageAndMetaMode()
-	meta.SetMetadataPath()
-	return nil
 }
 
 func (conf *Configuration) setLanguage(language string) {
@@ -212,7 +174,7 @@ func handleErrorForWriteConfFile(err error) error {
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
 }
 
-func saveConfiguration(configuration Configuration) error {
+func saveConfiguration(configuration *Configuration) error {
 	// 修改明文字段为密文
 	cipherKey, err := LoadCipherKey()
 	if err != nil {
@@ -221,11 +183,10 @@ func saveConfiguration(configuration Configuration) error {
 	nonceStr := configuration.Nonce
 	if nonceStr == util.NullString || nonceStr == util.Nonce {
 		// 使用新的盐值加密AK、SK、Token信息
-		if err := changeNonce(&configuration); err != nil {
+		if err := changeNonce(configuration); err != nil {
 			return util.CliTagError(err)
 		}
 	}
-
 	// 获取用于加密的根密钥
 	nonceStr = configuration.Nonce
 	rootCryptKey := util.CreateCryptKey(cipherKey.roots, nonceStr)
@@ -240,6 +201,8 @@ func saveConfiguration(configuration Configuration) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
 	}
+	// 加密保存后，把其Crypter恢复，避免重复加密
+	configuration.Crypter = decryptCryptKey
 	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
 	return handleWriteErrorForSaveConf(err)
 }
@@ -261,16 +224,16 @@ func handleWriteErrorForSaveConf(err error) error {
 }
 
 // 增加或修改配置信息
-func SetConfigure(paramMap meta.UserParams) {
+func SetConfigure(conf *Conf, paramMap meta.UserParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
 			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 			return
 		}
-		setCustomParam(paramMap)
+		setCustomParam(conf, paramMap)
 		return
 	}
-	isSetErr, err := Set(paramMap)
+	isSetErr, err := Set(conf, paramMap)
 	if err != nil {
 		util.Errorln(err)
 		if isSetErr {
@@ -280,37 +243,34 @@ func SetConfigure(paramMap meta.UserParams) {
 }
 
 // set分为新建profile和修改profile
-func Set(paramMap meta.UserParams) (bool, error) {
+func Set(conf *Conf, paramMap meta.UserParams) (bool, error) {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
-	var configuration Configuration
 	if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
-		configuration, err = CreateConfiguration()
-		if err != nil {
-			return true, util.CliTagError(err)
+		conf.Configuration, conf.ConfigureErr = CreateConfiguration()
+		if conf.ConfigureErr != nil {
+			return true, util.CliTagError(conf.ConfigureErr)
 		}
 		if profileName.Value != util.NullString {
-			configuration.CurrentProfile = profileName.Value
+			conf.Configuration.CurrentProfile = profileName.Value
 		} else {
-			configuration.CurrentProfile = DefaultProfile
+			conf.Configuration.CurrentProfile = DefaultProfile
 		}
 	} else {
-		configuration, err = GetConfiguration()
-		if err != nil {
+		if conf.ConfigureErr != nil {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
-			return true, err
+			return true, conf.ConfigureErr
 		}
 		// cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
-		hasDefaultProfileInCloudShell := util.CheckCloudShell() && configuration.getProfileIndex(DefaultProfile) != IndexInitValue
-		isModifyDefaultProfile := profileName.Value == DefaultProfile || (configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
+		hasDefaultProfileInCloudShell := util.CheckCloudShell() && conf.Configuration.getProfileIndex(DefaultProfile) != IndexInitValue
+		isModifyDefaultProfile := profileName.Value == DefaultProfile || (conf.Configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
 		if hasDefaultProfileInCloudShell && isModifyDefaultProfile {
 			if !util.IsMutual {
-				return processUserConfirmation(configuration, profileName.Value, paramMap)
+				return processUserConfirmation(conf.Configuration, profileName.Value, paramMap)
 			}
 			util.IsMutual = false
 		}
-
 	}
-	if err := ModifyConfiguration(configuration, profileName.Value, paramMap); err != nil {
+	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
 		return true, err
 	}
 	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -319,7 +279,7 @@ func Set(paramMap meta.UserParams) (bool, error) {
 }
 
 // CloudShell环境下询问用户,确认后修改配置项default
-func processUserConfirmation(configuration Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
+func processUserConfirmation(configuration *Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
 	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
 	flag, err := util.ReadUserConfirm()
 	if err != nil {
@@ -329,7 +289,7 @@ func processUserConfirmation(configuration Configuration, profileName string, pa
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 	} else {
-		if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
+		if err := ModifyAndSaveConfiguration(configuration, profileName, paramMap); err != nil {
 			return true, err
 		}
 		util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -339,7 +299,7 @@ func processUserConfirmation(configuration Configuration, profileName string, pa
 }
 
 // 修改配置文件
-func ModifyConfiguration(configuration Configuration, profileName string, paramMap meta.UserParams) error {
+func ModifyConfiguration(configuration *Configuration, profileName string, paramMap meta.UserParams) error {
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile
 	}
@@ -363,6 +323,14 @@ func ModifyConfiguration(configuration Configuration, profileName string, paramM
 		return err
 	}
 	configuration.modifyAndSetCurrentProfile(profile)
+	return nil
+}
+
+// 修改配置文件并保存
+func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.UserParams) error {
+	if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
+		return err
+	}
 	return saveConfiguration(configuration)
 }
 

@@ -330,8 +330,8 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 }
 
 // 添加配置信息
-func (p *Profile) SetConfiguration(conf *Configuration) {
-	p.config = conf
+func (p *Profile) SetConfiguration(config *Configuration) {
+	p.config = config
 }
 
 // 校验配置项的AK和SK是否为空

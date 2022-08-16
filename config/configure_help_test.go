@@ -55,7 +55,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 		ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
 		ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := getReservedParamAndDeleteRedundant(userParams, ProfileField)
+	paramKey, paramValue := GetReservedParamAndDeleteRedundant(userParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 	assert.Len(t, userParams, 1)

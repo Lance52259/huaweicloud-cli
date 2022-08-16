@@ -130,17 +130,30 @@ func TestCreateRootFile(t *testing.T) {
 func TestUpdateCipher(t *testing.T) {
 	util.SetCliLoggerFormat("configure", SetOperation)
 	var cipher CipherKey
-	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
-
-	cipher, err := LoadCipherKey()
-	if err == nil {
-		cipher.CreateTime = 159
-		_ = saveCipherKey(cipher)
-		assert.Nil(t, err)
-		UpdateCipher()
+	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
+	configuration, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
 	}
+	conf := &Conf{Configuration: configuration}
+	cipher, err = LoadCipherKey()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cipher.CreateTime = 159
+	_ = saveCipherKey(cipher)
+	assert.Nil(t, err)
+	UpdateCipher(conf)
 
-	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
+	err = saveConfiguration(configuration)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	UpdateCipher(conf)
+	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
 }
 
 func TestResetRootKey(t *testing.T) {

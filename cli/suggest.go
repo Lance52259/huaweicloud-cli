@@ -4,6 +4,7 @@ package cli
 import (
 	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"sort"
 	"strings"
@@ -75,13 +76,13 @@ func buildLogOperateMap() []prompt.Suggest {
 
 func buildSystemCommandSuggest() []prompt.Suggest {
 	systemCommandSuggest := []prompt.Suggest{
-		{Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-		{Text: updateOperate, Description: util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)},
-		{Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-		{Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
-		{Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
-		{Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
-		{Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
+		{Text: model.ConfigureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
+		{Text: model.UpdateOperate, Description: util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)},
+		{Text: model.MetaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
+		{Text: model.VersionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
+		{Text: model.AutoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
+		{Text: model.LogOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
+		{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
 	}
 	if config.IsInternational() {
 		return systemCommandSuggest[:len(systemCommandSuggest)-1]

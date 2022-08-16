@@ -26,25 +26,29 @@ func TestMain(m *testing.M) {
 }
 
 func TestCreateConfiguration(t *testing.T) {
-	configuration := Configuration{
+	configuration := &Configuration{
 		Language: util.LangCn,
-		Offline:  util.Offline,
+		Offline:  util.FalseStr,
 	}
 	config, err := CreateConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
 	configuration.Crypter = config.Crypter
 	configuration.Nonce = config.Nonce
-	assert.Equal(t, config, configuration)
+	assert.Equal(t, configuration, config)
 }
 
 func TestGetConfiguration(t *testing.T) {
 	config, err := GetConfiguration()
 	assert.NotNil(t, err)
-	assert.Equal(t, Configuration{}, config)
-
-	err = createConfigFileForTest()
+	assert.Equal(t, &Configuration{}, config)
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err = createConfigFileForTest(conf)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = saveConfiguration(conf.Configuration)
 	if err != nil {
 		return
 	}
@@ -90,10 +94,10 @@ func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byt
 	return p, paramMap
 }
 
-func getConfigurationWithProfile(profileName string, p Profile) Configuration {
-	return Configuration{
+func getConfigurationWithProfileForTest(profileName string, p Profile) *Configuration {
+	return &Configuration{
 		Language:       util.LangCn,
-		Offline:        util.Offline,
+		Offline:        util.FalseStr,
 		CurrentProfile: profileName,
 		Profiles: []Profile{
 			p,
@@ -105,7 +109,7 @@ func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
 	profileName := "default"
 	p, paramMap := getProfileAndParamMapForTest(profileName, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	configuration := getConfigurationWithProfile(profileName, p)
+	configuration := getConfigurationWithProfileForTest(profileName, p)
 
 	isPathExist := util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
 	if isPathExist {
@@ -139,10 +143,11 @@ func TestNormalInit(t *testing.T) {
 
 func TestDelete(t *testing.T) {
 	_, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	_, err := Set(paramMap)
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	_, err := Set(conf, paramMap)
 	assert.Nil(t, err)
 	deleteMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	Delete(deleteMap)
+	Delete(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	deleteMap[ProfileField].Value = DefaultProfile
@@ -150,26 +155,26 @@ func TestDelete(t *testing.T) {
 	util.IsMutual = false
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	Delete(deleteMap)
+	Delete(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
-	deleteMap[customKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	Delete(deleteMap)
+	deleteMap[CustomKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	Delete(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
-	delete(deleteMap, customKey)
-	Delete(deleteMap)
+	delete(deleteMap, CustomKey)
+	Delete(conf, deleteMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
-	_, err = Set(paramMap)
+	_, err = Set(conf, paramMap)
 	assert.Nil(t, err)
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	_, err = Set(paramMap)
+	_, err = Set(conf, paramMap)
 	assert.Nil(t, err)
-	Delete(deleteMap)
+	Delete(conf, deleteMap)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
@@ -185,20 +190,22 @@ func TestDelete(t *testing.T) {
 }
 
 func TestGetProfile(t *testing.T) {
-	_, err := GetProfile("test")
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err := GetProfile(conf, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
-	err = createConfigFileForTest()
+	conf.ConfigureErr = nil
+	err = createConfigFileForTest(conf)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = GetProfile(DefaultProfile)
+	err = GetProfile(conf, DefaultProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, DefaultProfile)))
 
-	profile, err := GetProfile(util.NullString)
+	err = GetProfile(conf, util.NullString)
 	assert.Nil(t, err)
-	assert.Equal(t, "test", profile.ProfileName)
+	assert.Equal(t, "test", conf.CustomProfile.ProfileName)
 	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
@@ -209,7 +216,8 @@ func TestNoConfigExistError(t *testing.T) {
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
-	_, err := LoadCurrentProfile()
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err := LoadCurrentProfile(conf)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
 	newConfig, err := CreateConfiguration()
@@ -220,22 +228,13 @@ func TestLoadCurrentProfile(t *testing.T) {
 	newConfig.CurrentProfile = "test"
 	newProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
 	newConfig.Profiles = append(newConfig.Profiles, newProfile)
-	err = saveConfiguration(newConfig)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
-	_, err = LoadCurrentProfile()
+	conf.ConfigureErr = nil
+	conf.Configuration = newConfig
+	err = LoadCurrentProfile(conf)
 	assert.Nil(t, err)
 
-	newConfig.CurrentProfile = "testerr"
-	err = saveConfiguration(newConfig)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	_, err = LoadCurrentProfile()
+	conf.Configuration.CurrentProfile = "testerr"
+	err = LoadCurrentProfile(conf)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, "testerr", util.CliShortName)))
 }
 
@@ -267,17 +266,17 @@ func TestGetInitParam(t *testing.T) {
 
 func TestList(t *testing.T) {
 	listParam := meta.UserParams{}
-	err := createConfigFileForTest()
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err := createConfigFileForTest(conf)
 	assert.Nil(t, err)
-	List(listParam)
-	_, err = setCustomProfileAndAddCustomParamForTest()
+	List(conf, listParam)
+	_, err = setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
-	List(listParam)
+	List(conf, listParam)
 	assert.True(t, true)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
-func createConfigFileForTest() error {
+func createConfigFileForTest(conf *Conf) error {
 	newConfigure, err := CreateConfiguration()
 	if err != nil {
 		return err
@@ -288,25 +287,27 @@ func createConfigFileForTest() error {
 		AccessKey:    &meta.UserParamValue{Value: "TestAK", HasParsed: true},
 		SecretKey:    &meta.UserParamValue{Value: "TestSK", HasParsed: true},
 	}
-	profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
+	profile := Profile{config: newConfigure, AuthMode: meta.AkSk}
 	err = setProfileValue(paramMap, &profile)
 	if err != nil {
 		return err
 	}
 	newConfigure.CurrentProfile = paramMap[ProfileField].Value
 	newConfigure.modifyProfile(profile)
-	return saveConfiguration(newConfigure)
+	conf.Configuration = newConfigure
+	conf.ConfigureErr = nil
+	return nil
 }
 
 func TestShow(t *testing.T) {
-	err := createConfigFileForTest()
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err := createConfigFileForTest(conf)
 	assert.Nil(t, err)
 	params := meta.UserParams{
 		ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
 	}
-	Show(params)
+	Show(conf, params)
 	assert.True(t, true)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestGetJsonByte(t *testing.T) {
@@ -329,8 +330,13 @@ func TestReadConfigureFile(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Empty(t, configuration.Crypter)
 
-	err = createConfigFileForTest()
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err = createConfigFileForTest(conf)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = saveConfiguration(conf.Configuration)
 	if err != nil {
 		return
 	}
@@ -342,19 +348,26 @@ func TestReadConfigureFile(t *testing.T) {
 
 func TestSourceProfileValid(t *testing.T) {
 	params := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	_, err := SourceProfileValid(params, "test")
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	_, err := SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 
-	_, err = Set(paramMap)
+	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
-	_, err = SourceProfileValid(params, "test")
+	err = ModifyConfiguration(configuration, "test", paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf.Configuration = configuration
+	conf.ConfigureErr = nil
+	_, err = SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR)))
 
-	_, err = SourceProfileValid(params, "testA")
+	_, err = SourceProfileValid(conf, params, "testA")
 	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
 	sourceProfileMap := meta.UserParams{
@@ -366,44 +379,50 @@ func TestSourceProfileValid(t *testing.T) {
 		SourceProfile:          &meta.UserParamValue{Value: "testC", HasParsed: true},
 		SystemProjectIdWithCli: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
 	}
-	_, err = Set(sourceProfileMap)
+	err = ModifyConfiguration(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = SourceProfileValid(params, "testA")
+	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
 
 	sourceProfileMap[ModeWithCli].Value = string(meta.AkSk)
 	delete(sourceProfileMap, ProfileFieldWithCli)
-	_, err = Set(sourceProfileMap)
+	err = ModifyConfiguration(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = SourceProfileValid(params, "testA")
+	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
 	delete(sourceProfileMap, AgencyDomainId)
 	delete(sourceProfileMap, AgencyName)
 	delete(sourceProfileMap, SourceProfile)
 	sourceProfileMap[ModeWithCli] = &meta.UserParamValue{Value: string(meta.EcsAgency), HasParsed: true}
-	_, err = Set(sourceProfileMap)
+	err = ModifyConfiguration(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = SourceProfileValid(params, "testA")
+	_, err = SourceProfileValid(conf, params, "testA")
 	assert.Nil(t, err)
 }
 
 func TestClearAllConfigure(t *testing.T) {
-	err := createConfigFileForTest()
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	err := createConfigFileForTest(conf)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	clearAllConfigure(meta.UserParams{})
+	err = saveConfiguration(conf.Configuration)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	clearAllConfigure(conf, meta.UserParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath))
 
 	for _, path := range []string{meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath} {
@@ -413,7 +432,7 @@ func TestClearAllConfigure(t *testing.T) {
 			return
 		}
 	}
-	clearAllConfigure(meta.UserParams{})
+	clearAllConfigure(conf, meta.UserParams{})
 	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
 		_, err := os.Stat(path)
 		assert.NotNil(t, err)
@@ -447,29 +466,38 @@ func TestAllParamForAgencyExist(t *testing.T) {
 func TestInteractiveInitConfig(t *testing.T) {
 	temp := util.InteractiveMode
 	util.InteractiveMode = true
-	InteractiveInitConfig(meta.UserParams{})
+	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	InteractiveInitConfig(conf, meta.UserParams{})
 	res := util.IsPathExist(meta.ConfigPath)
 	assert.False(t, res)
 	util.InteractiveMode = temp
 
-	err := createConfigFileForTest()
+	err := createConfigFileForTest(conf)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = saveConfiguration(conf.Configuration)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	temp = util.IsMutual
 	util.IsMutual = false
-	InteractiveInitConfig(meta.UserParams{})
+	InteractiveInitConfig(conf, meta.UserParams{})
 	res = util.IsPathExist(meta.ConfigPath)
 	assert.True(t, res)
 
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	InteractiveInitConfig(meta.UserParams{})
+	InteractiveInitConfig(conf, meta.UserParams{})
 	res = util.IsPathExist(meta.ConfigPath)
 	assert.True(t, res)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	util.IsMutual = true
-	InteractiveInitConfig(meta.UserParams{})
+	InteractiveInitConfig(conf, meta.UserParams{})
 	res = util.IsPathExist(meta.ConfigPath)
 	assert.False(t, res)
 	util.IsMutual = temp
@@ -492,7 +520,7 @@ func TestProcessSensitiveValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile.config = &conf
+	profile.config = conf
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
@@ -534,8 +562,8 @@ func TestDeleteProfile(t *testing.T) {
 	}
 	deleteProfile(conf, "test02")
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
-	var updateConf Configuration
-	err = readConfigureFile(meta.ConfigPath, &updateConf)
+	updateConf := &Configuration{}
+	err = readConfigureFile(meta.ConfigPath, updateConf)
 	assert.Nil(t, err)
 	if err != nil {
 		return

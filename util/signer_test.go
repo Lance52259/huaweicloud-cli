@@ -113,20 +113,20 @@ func TestGetSignHeader(t *testing.T) {
 	tempHeader, signMembers := getSignHeader(paramMap)
 
 	expectedTempHeader := map[string][]string{
-		"content-md5":  {NullString},
-		"content-type": {"application/json;charset=UTF-8"},
-		"date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
+		"content-md5":     {NullString},
+		HeaderContentType: {"application/json;charset=UTF-8"},
+		"date":            {"Tue, 25 Aug 2020 08:51:59 GMT"},
 	}
-	expectedSignMembers := []string{"content-md5", "content-type", "date"}
+	expectedSignMembers := []string{"content-md5", HeaderContentType, "date"}
 	assert.Equal(t, expectedTempHeader, tempHeader)
 	assert.Equal(t, expectedSignMembers, signMembers)
 
 	paramMap["content-md5"] = []string{"content-md5"}
 	tempHeader, signMembers = getSignHeader(paramMap)
 	expectedTempHeader = map[string][]string{
-		"content-md5":  {"content-md5"},
-		"content-type": {"application/json;charset=UTF-8"},
-		"date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
+		"content-md5":     {"content-md5"},
+		HeaderContentType: {"application/json;charset=UTF-8"},
+		"date":            {"Tue, 25 Aug 2020 08:51:59 GMT"},
 	}
 	assert.Equal(t, expectedTempHeader, tempHeader)
 	assert.Equal(t, expectedSignMembers, signMembers)

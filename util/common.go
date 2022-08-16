@@ -511,9 +511,9 @@ func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
 
-func SetRequestHeaderLang() {
+func SetRequestHeaderLang(lang string) {
 	RequestHeaderLang = RequestHeaderCn
-	if Language == LangEn {
+	if lang == LangEn {
 		RequestHeaderLang = RequestHeaderEn
 	}
 }

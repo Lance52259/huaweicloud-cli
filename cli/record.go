@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -35,8 +38,8 @@ func isAlreadyTimeOut() bool {
 	return timeRecordFile.PromptUpdate.Before(compareTime)
 }
 
-func (c *Command) help(serviceCmd meta.UserParams, write io.Writer) {
-	c.printHelpInfo(write)
+func help(command *model.Command, write io.Writer) {
+	printHelpInfo(command, write)
 }
 
 func getTimeRecordMessage() (TimeRecordFile, error) {
@@ -110,4 +113,21 @@ func ConfirmAccessToNetwork() bool {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))
 	}
 	return isConnectNetwork()
+}
+
+func promptUpdate() {
+	if !util.InteractiveMode && isAlreadyTimeOut() {
+		tempReadTimeout := config.TimeoutMap[config.ReadTimeout]
+		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeout]
+		config.TimeoutMap[config.ReadTimeout] = time.Second
+		config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
+		if latestVersion, err := system.GetLatestVersion(); err == nil {
+			if !strings.EqualFold(util.CliVersion, latestVersion) {
+				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIP, util.CliShortName, util.CliName, latestVersion))
+			}
+			saveTimeRecord(updatePromptType)
+		}
+		config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
+		config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
+	}
 }
