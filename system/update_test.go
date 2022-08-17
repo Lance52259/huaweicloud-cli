@@ -27,25 +27,44 @@ func TestGetFileMode(t *testing.T) {
 }
 
 func TestUpdateCli(t *testing.T) {
-	err := util.SetCliAbsPath()
+	fileType := "zip"
+	if !util.IsWindows() {
+		fileType = "tar.gz"
+	}
+	err := createOldCLIForTest(fileType)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	tempIsMutual := util.IsMutual
 	util.IsMutual = true
 	write := new(bytes.Buffer)
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
 	context.Write = write
-	context.Command.Service = model.UpdateOperate
 	UpdateCli(context)
 	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "6", HasParsed: true}}
+
+	context.Command.Service = model.UpdateOperate
+	UpdateCli(context)
 	util.IsMutual = tempIsMutual
+	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
 }
 
 func getZipOrTarGzForTest(fileType string) (string, error) {
 	fileName, originFileType, contentType := getUpdateFileName()
-	if fileType == "tar.gz" {
-		fileName = strings.ReplaceAll(fileName, "windows", "linux")
+	if util.IsWindows() {
+		if fileType == "tar.gz" {
+			fileName = strings.ReplaceAll(fileName, "windows", "linux")
+			fileName = strings.ReplaceAll(fileName, originFileType, fileType)
+			contentType = "application/gzip"
+		}
+	} else if fileType == "zip" {
+		fileName = strings.ReplaceAll(fileName, "linux", "windows")
 		fileName = strings.ReplaceAll(fileName, originFileType, fileType)
-		contentType = "application/gzip"
+		contentType = "application/zip"
 	}
 	downloadUrl := config.DepositoryUrl + model.LatestVersion + fileName
 	body, err := model.SendUpdateRequest(downloadUrl, contentType, model.DownloadTool)
@@ -109,5 +128,28 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 		config.ReadTimeout: &meta.UserParamValue{Value: "5", HasParsed: true},
 	}
 	result = checkUpdateCmdParam(&context)
+	assert.False(t, result)
+}
+
+func TestUpgrade(t *testing.T) {
+	fileType := "zip"
+	if !util.IsWindows() {
+		fileType = "tar.gz"
+	}
+	err := createOldCLIForTest(fileType)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = upgrade()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
+}
+
+func TestIsNeedUpdate(t *testing.T) {
+	result := isNeedUpdate()
 	assert.False(t, result)
 }

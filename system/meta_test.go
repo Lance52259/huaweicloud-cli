@@ -32,20 +32,6 @@ func TestOperatorMetaHelp(t *testing.T) {
 	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
 }
 
-func TestOperatorMetaClear(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	context.Command = &model.Command{Service: model.MetaOperate}
-	context.InputParams = meta.UserParams{model.Clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
-	OperatorMeta(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-	context.Command.Operation = config.ClearOperation
-	context.InputParams = meta.UserParams{}
-	OperatorMeta(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-}
-
 func TestOperatorMetaNoOperation(t *testing.T) {
 	write.Reset()
 	context := model.InitializeNewCLIContext()
@@ -65,6 +51,24 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  clear\n  download\n")
 		}
 	}
+}
+
+func TestOperatorMetaDownload(t *testing.T) {
+	write.Reset()
+	context := model.InitializeNewCLIContext()
+	context.Write = write
+	context.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
+	context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true}}
+	tempIsMutual := util.IsMutual
+	util.IsMutual = true
+	OperatorMeta(context)
+	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	util.IsMutual = true
+	model.OriginRepoUrl = os.Getenv("originRepoUrl")
+	OperatorMeta(context)
+	util.IsMutual = tempIsMutual
+	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -96,6 +100,8 @@ func TestIsNeedDownload(t *testing.T) {
 func TestAskIfDownloadOfflinePackage(t *testing.T) {
 	util.IsMutual = true
 	assert.True(t, askIfDownloadOfflinePackage())
+	util.IsMutual = false
+	assert.False(t, askIfDownloadOfflinePackage())
 }
 
 func TestClearMeta(t *testing.T) {
@@ -109,6 +115,28 @@ func TestClearMeta(t *testing.T) {
 func TestRemoveTemplate(t *testing.T) {
 	for _, value := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(value)
+		serviceDir := filepath.Join(meta.TemplatePath, "testemoveTemplate")
+		regionDir := filepath.Join(serviceDir, meta.RegionListDir)
+		err := os.Mkdir(serviceDir, 0700)
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		err = os.Mkdir(regionDir, 0700)
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		err = createFileForTest(filepath.Join(serviceDir, "testemoveTemplate.yaml"), "testemoveTemplate.json")
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		err = createFileForTest(filepath.Join(regionDir, "testemoveTemplate_regionlist.json"), "testemoveTemplate.json")
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		result := removeTemplate()
 		assert.True(t, result)
 	}

@@ -363,7 +363,6 @@ func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	}
 	cliRequest.ContentType = mpWriter.FormDataContentType()
 	cliRequest.Body = formDataBuff
-
 	return nil
 }
 

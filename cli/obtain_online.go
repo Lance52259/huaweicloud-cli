@@ -60,6 +60,7 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
 	// G42环境暂不支持服务降级
 	if apieErr != nil && !config.IsG42Environment() {
+		util.CLIDebug("Try to obtain service list from origin metadata…")
 		if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
 			return originServiceDefinitions, nil
 		}

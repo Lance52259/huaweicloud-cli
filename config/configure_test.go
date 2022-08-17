@@ -272,6 +272,7 @@ func TestList(t *testing.T) {
 	List(conf, listParam)
 	_, err = setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
+	listParam[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
 	List(conf, listParam)
 	assert.True(t, true)
 }

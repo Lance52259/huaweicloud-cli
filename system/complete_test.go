@@ -25,11 +25,15 @@ func TestOpenAutoComplete(t *testing.T) {
 }
 
 func createFileForTest(name string, content string) error {
-	f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
+	f, err := os.Create(name)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
+	err = f.Chmod(0640)
+	if err != nil {
+		return err
+	}
 	_, err = f.WriteString(fmt.Sprintf("%s\n", content))
 	return err
 }

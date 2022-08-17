@@ -598,3 +598,11 @@ func TestCompleteColumns(t *testing.T) {
 	err = completeColumns(outputDef, param)
 	assert.Nil(t, err)
 }
+
+func TestTableOutput(t *testing.T) {
+	result := `{"request_id":"bfd9b98a8625fdce0cc07728e91d10e9","vpcs":[{"id":"0447fb2d-****-****-****-e51567f5d62c","name":"vpc-55cb"},
+{"id":"118d7bf2-****-****-****-d261e8735293","name":"huaweicloud_vpc_01"},{"id":"13e83409-****-****-****-cda674bd27a0","name":"demo_vpc"}],
+"page_info":{"previous_marker":"0447fb2d-1a9a-461d-987a-e51567f5d62c","current_count":18}}`
+	outputTable := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{"No.", "id"}, FilterExpression: "vpcs[]"}
+	TableOutput(result, outputTable)
+}

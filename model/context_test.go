@@ -59,3 +59,37 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 	assert.NotNil(t, err)
 	assert.Len(t, userParams, 1)
 }
+
+func TestGetCliRequestFromCtx(t *testing.T) {
+	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
+		Scheme: TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+	cliRequest := GetCliRequestFromCtx(ctx)
+	assert.NotNil(t, cliRequest.Cookie)
+}
+
+func TestHaveParsedJsonInput(t *testing.T) {
+	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	has := ctx.HaveParsedJsonInput()
+	assert.False(t, has)
+	ctx.Command.JsonInputInfo = &JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &JsonInputMap{
+		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
+	has = ctx.HaveParsedJsonInput()
+	assert.True(t, has)
+}
+
+func TestReplaceLastDigits(t *testing.T) {
+	digits := ReplaceLastDigits("test.1")
+	assert.Equal(t, "test.[N]", digits)
+}
+
+func TestSetCustomProfile(t *testing.T) {
+	command := InitCommand()
+	command.Conf.Configuration = &config.Configuration{Profiles: []config.Profile{}}
+	userParams := meta.UserParams{}
+	err := command.SetCustomProfile(userParams)
+	assert.NotNil(t, err)
+	command.Conf.CustomProfile = &config.Profile{}
+	err = command.SetCustomProfile(userParams)
+	assert.Nil(t, err)
+}

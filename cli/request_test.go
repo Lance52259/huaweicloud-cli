@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -10,6 +11,7 @@ import (
 	"hwcloudcli/util"
 	"mime/multipart"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 )
@@ -516,7 +518,10 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "xx", paramMap[model.UserProjectId])
-
+	context.Command.ServiceCategory = "DevCloud"
+	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	assert.NotNil(t, err)
+	context.Command.ServiceCategory = util.NullString
 	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001"}
 	context.Command.Profile.ProjectId = "ww"
 	context.ProjectIdParam.Value = util.NullString
@@ -584,15 +589,14 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 }
 
 func TestBuildFormDataParams(t *testing.T) {
-	context := model.InitializeNewCLIContext()
-	context.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
 		{ParamName: "aaa", ParamType: string(model.StringType)},
-		{ParamName: "bbb", ParamType: string(model.FileParamType)},
-	}}
+		{ParamName: "bbb", ParamType: string(model.FileParamType)}}}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
-	context.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
-	err := buildFormDataParams(context, mpWriter)
+	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	err := buildFormDataParams(ctx, mpWriter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -600,9 +604,9 @@ func TestBuildFormDataParams(t *testing.T) {
 	assert.Contains(t, formDataBuff.String(), "xxx")
 	assert.Contains(t, formDataBuff.String(), "Content-Disposition: form-data; name=\"aaa\"")
 
-	context.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true},
+	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true},
 		"bbb": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
-	err = buildFormDataParams(context, mpWriter)
+	err = buildFormDataParams(ctx, mpWriter)
 	assert.NotNil(t, err)
 
 	err = mpWriter.Close()
@@ -626,4 +630,70 @@ func TestBuildEndpoint(t *testing.T) {
 	buildEndpoint(ctx, cliRequest)
 	assert.Equal(t, "test2", cliRequest.Endpoint)
 	assert.Equal(t, "test2", ctx.DebugRequest.Endpoint)
+}
+
+func TestBuildCookieParams(t *testing.T) {
+	cookies := meta.UserParams{"test": &meta.UserParamValue{Value: "testValue", HasParsed: true}}
+	request, err := http.NewRequest(util.GetMethod, "", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	buildCookieParams(cookies, request)
+	assert.Contains(t, request.Header.Get("Cookie"), "testValue")
+}
+
+func TestBuildRequestBody_jsonInput(t *testing.T) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
+		Scheme: model.TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
+	cliRequest := model.GetCliRequestFromCtx(ctx)
+	err := buildRequestBody(ctx, &cliRequest)
+	assert.Nil(t, err)
+	assert.Equal(t, "{\"test1\":\"test\",\"test2\":[[\"Aa\",\"cc\"],[\"ff\",\"kk\"]]}", cliRequest.Body)
+}
+
+func TestBuildFormData_jsonInput(t *testing.T) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
+		Scheme: model.TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
+		{ParamName: "aaa", ParamType: string(model.StringType)}}}
+
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+		FormData: map[string]string{"aaa": "test1Value"}}}
+	cliRequest := model.GetCliRequestFromCtx(ctx)
+	err := buildFormData(ctx, &cliRequest)
+	assert.Nil(t, err)
+	assert.Equal(t, "test1Value", ctx.FormData["aaa"].Value)
+
+	err = createFileForTest("testBuildFormData.txt", "testBuildFormData.txt")
+	assert.Nil(t, err)
+	defer util.RemovePath("testBuildFormData.txt")
+	ctx.Command.Definition.Params = []meta.InnerParam{
+		{ParamName: "aaa", ParamType: string(model.StringType)},
+		{ParamName: "bbb", ParamType: string(model.FileParamType)}}
+	ctx.Command.JsonInputInfo.Content.FormData = map[string]string{"aaa": "test1Value", "bbb": "testBuildFormData.txt"}
+	err = buildFormData(ctx, &cliRequest)
+	assert.Nil(t, err)
+	buffer, ok := cliRequest.Body.(*bytes.Buffer)
+	assert.True(t, ok)
+	if ok {
+		assert.Contains(t, buffer.String(), "filename=\"testBuildFormData.txt\"")
+	}
+}
+
+func createFileForTest(path, documentContent string) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	err = f.Chmod(0640)
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
+	return err
 }

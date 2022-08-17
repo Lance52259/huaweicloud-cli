@@ -2,8 +2,12 @@
 package model
 
 import (
+	"bytes"
+	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"os"
@@ -66,4 +70,29 @@ func TestGetResponseBodyMap(t *testing.T) {
 	bodyMap, err = GetResponseBodyMap(response)
 	assert.Equal(t, map[string]interface{}{"ss": "bb"}, bodyMap)
 	assert.Nil(t, err)
+}
+
+func TestSendSimpleRequest(t *testing.T) {
+	request, err := http.NewRequest(util.GetMethod, util.NullString, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	bodyMap, err := SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	assert.Nil(t, bodyMap)
+	if err != nil {
+		assert.Contains(t, err.Error(), "unsupported protocol scheme")
+	}
+
+	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	request.Header.Add(util.HeaderContentType, TagApplicationJson)
+	bodyMap, err = SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	assert.Nil(t, err)
+	assert.NotNil(t, bodyMap.Body)
 }

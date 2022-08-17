@@ -137,16 +137,24 @@ func TestUpdateCipher(t *testing.T) {
 		return
 	}
 	conf := &Conf{Configuration: configuration}
-	cipher, err = LoadCipherKey()
+	cipher, err = createCipherKey()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	cipher.CreateTime = 159
-	_ = saveCipherKey(cipher)
+	err = saveCipherKey(cipher)
 	assert.Nil(t, err)
 	UpdateCipher(conf)
-
+	util.RemovePath(meta.RootsFilePath)
+	cipher, err = createCipherKey()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cipher.CreateTime = 159
+	err = saveCipherKey(cipher)
+	assert.Nil(t, err)
 	err = saveConfiguration(configuration)
 	assert.Nil(t, err)
 	if err != nil {

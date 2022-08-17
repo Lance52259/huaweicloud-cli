@@ -99,6 +99,11 @@ func TestCommand(t *testing.T) {
 		return
 	}
 	execute(context, region)
+	context.Command.Service = model.ObsServer
+	context.Command.Operation = "PutObject"
+	context.Command.SetServiceCustomOperation()
+	execute(context, region)
+	assert.True(t, true)
 }
 
 func getContextForTest(serviceCmd []string) (*model.Context, *meta.UserParamValue, error) {

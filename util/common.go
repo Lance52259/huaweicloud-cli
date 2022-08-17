@@ -520,6 +520,11 @@ func SetRequestHeaderLang(lang string) {
 
 func ClearStringMemory(sensitiveData ...string) {
 	for _, data := range sensitiveData {
+		// 对单个字符表示的字符串，Go的runtime实现的字符串共享字符数据，位于统一的一个staticbytes数组中
+		// 所以禁止清除它，否则程序后面运行时所有从单个字符解析出的字符串为'\0'值；避免设置口令、密码等敏感信息的长度小于等于1
+		if len(data) <= 1 {
+			return
+		}
 		bs := *(*[]byte)(unsafe.Pointer(&data))
 		for i := 0; i < len(bs); i++ {
 			bs[i] = 0

@@ -331,3 +331,18 @@ func TestCheckNeedAskUser(t *testing.T) {
 	askUser = checkNeedAskUser(config.UserName, false, false)
 	assert.False(t, askUser)
 }
+
+func TestTransformInputParams(t *testing.T) {
+	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		Configuration: &config.Configuration{Profiles: []config.Profile{}}}, &config.Profile{})
+	params := meta.UserParams{
+		config.ModeWithCli: &meta.UserParamValue{Value: aKSKAuthMode, HasParsed: true}}
+	err := ctx.TransformInputParams(params)
+	assert.Nil(t, err)
+	params[config.ModeWithCli] = &meta.UserParamValue{Value: "custom.aa", HasParsed: true}
+	err = ctx.TransformInputParams(params)
+	assert.Nil(t, err)
+	params["test"] = &meta.UserParamValue{Value: aKSKAuthMode, HasParsed: true}
+	err = ctx.TransformInputParams(params)
+	assert.NotNil(t, err)
+}

@@ -189,3 +189,12 @@ func TestParseCustomParamValue(t *testing.T) {
 	assert.NotNil(t, err)
 	assert.Equal(t, "testTime01", context.Command.Conf.CustomProfile.ProfileName)
 }
+
+func TestIsInCustomizeBody(t *testing.T) {
+	systemParam, both, err := IsInCustomizeBody("testKey", "testValue", false)
+	assert.NotNil(t, err)
+	assert.False(t, systemParam, both)
+	systemParam, both, err = IsInCustomizeBody("testKey", "testValue", true)
+	assert.NotNil(t, err)
+	assert.False(t, systemParam, both)
+}

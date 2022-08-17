@@ -72,6 +72,23 @@ func TestInitIamOperation(t *testing.T) {
 	assert.Nil(t, cmd.HandleAfterRequest)
 }
 
+func TestIamPrintToken(t *testing.T) {
+	ctx := InitializeNewCLIContext()
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: "response_body.error_code"}
+	result := "{\"error_msg\":\"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second\",\"error_code\":\"APIGW.03xx\",\"request_id\":\"81exxxxx2a1\"}"
+	response := &http.Response{Header: map[string][]string{config.XAuthToken: {"test"}}}
+	err := IamPrintToken(result, response, ctx)
+	assert.Nil(t, err)
+
+	ctx.Command.Output.FilterExpression = "response_header.X-Auth-Token"
+	err = IamPrintToken(result, response, ctx)
+	assert.Nil(t, err)
+
+	ctx.Command.Output.FilterExpression = "response_body.error_code,response_header.X-Auth-Token"
+	err = IamPrintToken(result, response, ctx)
+	assert.Nil(t, err)
+}
+
 func TestInitObsOperation(t *testing.T) {
 	cmd := Command{Operation: "GetObject"}
 	initObsOperation(&cmd)

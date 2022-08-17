@@ -101,7 +101,7 @@ func TestConvertXMLtoJson(t *testing.T) {
 	res, err := ConvertXMLtoJson(xmlStr)
 	assert.Nil(t, err)
 	assert.NotContains(t, res, "<?xml")
-	assert.Contains(t, res, "\"Buckets\": {\"Bucket\": [{")
+	assert.Contains(t, res, "\"Buckets\":{\"Bucket\":[{")
 }
 
 func TestInterfaceToString(t *testing.T) {

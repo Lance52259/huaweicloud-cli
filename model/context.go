@@ -100,7 +100,7 @@ func ReplaceLastDigits(srcString string) string {
 
 // 若command的customProfile属性为空，则向其设置
 func (c *Command) SetCustomProfile(options meta.UserParams) error {
-	if c.Conf.CustomProfile != nil {
+	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
 	profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
@@ -115,7 +115,7 @@ func (c *Command) SetCustomProfile(options meta.UserParams) error {
 
 // 在transformInputParam方法之前根据当前命令行的参数获取profile
 func (c *Command) SetApiCustomProfile(params meta.UserParams, paramKey string) error {
-	if c != nil && c.Conf != nil && c.Conf.CustomProfile != nil {
+	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
 	var profileKey string

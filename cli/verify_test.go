@@ -116,11 +116,11 @@ func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.Us
 		return ctx.Command, userParams, err
 	}
 	ctx.InputParams = userParams
-	region, regionIndex, err := getRegionForYaml(ctx)
+	region, regionKey, err := getRegionForYaml(ctx)
 	if err != nil {
 		return ctx.Command, userParams, err
 	}
-	err = constructCommand(ctx.Command, region, regionIndex)
+	err = constructCommand(ctx.Command, region, regionKey)
 	return ctx.Command, userParams, err
 }
 

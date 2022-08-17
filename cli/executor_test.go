@@ -42,6 +42,9 @@ func TestConstructCommand(t *testing.T) {
 	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
 	assert.Equal(t, service, command.CommandType)
 	assert.False(t, command.IsHelp)
+	region := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	err = constructCommand(command, region, config.RegionWithCli)
+	assert.NotNil(t, err)
 }
 
 var (
@@ -264,6 +267,15 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
+	delete(ctx.InputParams, config.ProfileFieldWithCli)
+	ctx.InputParams[config.Region] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+
+	ctx.Command.Service = "RDS"
+	ctx.Command.Operation = "CreateInstance/v3"
+	ctx.Command.IsAutoComplete = false
+	ctx.Command.IsHelp = false
+	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
+	assert.NotNil(t, err)
 }
 
 func TestSetArray(t *testing.T) {
