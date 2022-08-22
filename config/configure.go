@@ -57,18 +57,16 @@ func GetLangByZone() string {
 	localTime := time.Now().Local().String()
 	if strings.HasSuffix(localTime, "+0800 CST") {
 		return util.LangCn
-	} else {
-		return util.LangEn
 	}
+	return util.LangEn
 }
 
 // 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
 func GetOfflineByRegion() string {
 	if IsInternational() && !util.CheckCloudShell() && !util.CheckHcloudToolkit() {
 		return util.TrueStr
-	} else {
-		return util.FalseStr
 	}
+	return util.FalseStr
 }
 
 // 获取指定的Profile

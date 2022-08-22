@@ -102,7 +102,7 @@ func getAccountAuthParam(getTokenCtx *model.Context, authParam meta.UserParams, 
 		return util.UseTagError(err)
 	}
 	getTokenCtx.BodyParams = bodyParams
-	return buildIAMCommand(getTokenCtx, getAccountTokenApi)
+	return buildIamCommand(getTokenCtx, getAccountTokenApi)
 }
 
 func buildExchangeTokenCtx(changeTokenCtx *model.Context, hasProjectIdParam, forAgency bool) error {
@@ -111,10 +111,10 @@ func buildExchangeTokenCtx(changeTokenCtx *model.Context, hasProjectIdParam, for
 		return util.UseTagError(err)
 	}
 	changeTokenCtx.BodyParams = bodyParam
-	return buildIAMCommand(changeTokenCtx, exchangeTokenApi)
+	return buildIamCommand(changeTokenCtx, exchangeTokenApi)
 }
 
-func completeIAMCommand(iamCommand *model.Command, apiName string) {
+func completeIamCommand(iamCommand *model.Command, apiName string) {
 	iamCommand.Service = model.IamServer
 	iamCommand.Operation = apiName
 	iamCommand.IsAutoComplete = util.InteractiveMode
@@ -123,13 +123,13 @@ func completeIAMCommand(iamCommand *model.Command, apiName string) {
 }
 
 // 构建访问iam服务时使用的command对象
-func buildIAMCommand(iamCtx *model.Context, apiName string) error {
-	completeIAMCommand(iamCtx.Command, apiName)
+func buildIamCommand(iamCtx *model.Context, apiName string) error {
+	completeIamCommand(iamCtx.Command, apiName)
 	if model.IamApiHost == util.NullString {
-		model.IamApiHost = buildIAMServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
+		model.IamApiHost = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
 	}
 	iamCtx.Command.Definition.Request.Host = model.IamApiHost
-	if err := buildIAMApiCommand(iamCtx.Command, apiName); err != nil {
+	if err := buildIamApiCommand(iamCtx.Command, apiName); err != nil {
 		return err
 	}
 	if len(iamCtx.BodyParams) > 0 {
@@ -139,7 +139,7 @@ func buildIAMCommand(iamCtx *model.Context, apiName string) error {
 }
 
 // 构建调用IAM服务的API所需的请求模板
-func buildIAMApiCommand(iamCommand *model.Command, apiName string) error {
+func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 	switch apiName {
 	case getAccountTokenApi, exchangeTokenApi, getAgencyTokenApi:
 		iamCommand.Definition.Request.Path = "/v3/auth/tokens"
@@ -315,10 +315,7 @@ func createAndSetProfileByAKSK(cliContext *model.Context) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.AkSk); err != nil {
 		return err
 	}
-	if err := buildTempAKSKProfile(cliContext, cliContext.Command.Profile); err != nil {
-		return err
-	}
-	return nil
+	return buildTempAKSKProfile(cliContext, cliContext.Command.Profile)
 }
 
 // 根据认证参数校验cli-mode的取值
@@ -398,8 +395,9 @@ func createAndSetProfileByToken(cliContext *model.Context, regionValue *meta.Use
 }
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
-func buildIAMServiceHost(command *model.Command, regionValue string) string {
+func buildIamServiceHost(command *model.Command, regionValue string) string {
 	if config.IsG42Environment() || meta.Environment == meta.BetaEnvironment {
+		util.CLIDebug("The default endpoint will be used.")
 		return defaultIamHost
 	}
 	// 获取endpoints时可能会因上报删除其profile值，故在此之前备份并恢复
@@ -437,19 +435,17 @@ func logWhenExchangeTokenFailed(err error) {
 }
 
 func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamValue) error {
-	var err error
 	if config.AnyTargetParamExist(config.AgencyAuthentication, ctx.AuthParams) {
-		err = createAndSetProfileByAgency(ctx, regionValue)
+		return createAndSetProfileByAgency(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
-		err = createAndSetProfileByAKSK(ctx)
+		return createAndSetProfileByAKSK(ctx)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
-		err = createAndSetProfileByAccount(ctx, regionValue)
+		return createAndSetProfileByAccount(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
-		err = createAndSetProfileByToken(ctx, regionValue)
+		return createAndSetProfileByToken(ctx, regionValue)
 	} else {
-		err = setProfileFromConfig(ctx, regionValue)
+		return setProfileFromConfig(ctx, regionValue)
 	}
-	return err
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
@@ -485,7 +481,7 @@ func setProfileFromConfig(cliContext *model.Context, regionValue *meta.UserParam
 	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
 	tempProfile := *(cliContext.Command.Conf.CustomProfile)
 	modeKey, modeValue := config.GetReservedParamValue(cliContext.Options, config.Mode)
-	if err := tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
+	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
 	if cliContext.Command.Profile.Region != util.NullString {
@@ -499,19 +495,19 @@ func setProfileFromConfig(cliContext *model.Context, regionValue *meta.UserParam
 	}
 	cliContext.Command.Profile = &tempProfile
 	if cliContext.Command.Profile.AuthMode == meta.EcsAgency {
-		if err := getEcsAgencyTempAKSK(cliContext.Command.Profile); err != nil {
+		if err = getEcsAgencyTempAKSK(cliContext.Command.Profile); err != nil {
 			return err
 		}
 	}
-	if err := exchangeCurrentToken(cliContext, false, cliContext.Command.Profile, regionValue); err != nil {
+	if err = exchangeCurrentToken(cliContext, false, cliContext.Command.Profile, regionValue); err != nil {
 		logWhenExchangeTokenFailed(err)
 	}
 	if cliContext.Command.Profile.AuthMode == meta.Agency {
-		if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
+		if err = changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
 			return err
 		}
 	}
-	if err := cliContext.Command.Profile.IsValid(); err != nil {
+	if err = cliContext.Command.Profile.IsValid(); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil

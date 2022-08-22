@@ -37,6 +37,7 @@ func GetParamDetail(param string) (paramKey, paramValue string) {
 			paramKey = param[2:idx]
 			paramValue = param[idx+1:]
 		} else if idx == -1 {
+			// 若param中无“=”，则“--”之后的内容均为paramKey
 			paramKey = param[2:]
 		} else if idx == len(param)-1 {
 			if param != "--=" {
@@ -88,19 +89,11 @@ func ProcessOutput(body string, cliContext *Context) {
 }
 
 func GetServiceName(service string) string {
-	var name string
-	if strings.Contains(service, util.OneSpaceStr) {
-		arr := strings.Split(service, util.OneSpaceStr)
-		for i := 0; i < len(arr); i++ {
-			name += arr[i]
-			if i != len(arr)-1 {
-				name += "%20"
-			}
-		}
-	} else {
-		name = service
+	if !strings.Contains(service, util.OneSpaceStr) {
+		return service
 	}
-	return name
+	arr := strings.Split(service, util.OneSpaceStr)
+	return strings.Join(arr, "%20")
 }
 
 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
@@ -140,7 +133,7 @@ func SetLanguageAndMetaMode(command *Command) {
 		return
 	}
 	command.Conf.Configuration = conf
-	if util.IsElemInSlice(conf.Language, config.LangList) {
+	if util.IsElemInSlice(conf.Language, util.LangList) {
 		command.Conf.Language = conf.Language
 	} else {
 		command.Conf.Language = config.GetLangByZone()

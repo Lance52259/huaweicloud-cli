@@ -548,3 +548,12 @@ func UnquoteValue(value string) string {
 	}
 	return value
 }
+
+// 将字符串数组转为[aa|bb|cc]格式的字符串
+func BracketSliceToString(list []string) string {
+	var buffer bytes.Buffer
+	buffer.WriteString(LeftBracket)
+	buffer.WriteString(strings.Join(list, VerticalLine))
+	buffer.WriteString(RightBracket)
+	return buffer.String()
+}

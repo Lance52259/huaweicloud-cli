@@ -19,7 +19,8 @@ import (
 	"strings"
 )
 
-func formatRequestData(data interface{}) (body io.Reader, err error) {
+func formatRequestData(data interface{}) (io.Reader, error) {
+	var body io.Reader
 	if data != nil {
 		if dataStr, ok := data.(string); ok {
 			body = strings.NewReader(dataStr)
@@ -28,7 +29,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 		} else if dataReader, ok := data.(io.Reader); ok {
 			body = dataReader
 		} else {
-			return nil, fmt.Errorf("invalid request data")
+			return body, fmt.Errorf("invalid request data")
 		}
 	} else {
 		body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
@@ -611,10 +612,9 @@ func buildCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 			}
 			cliRequest.Cookie[cookieKey] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
-	} else {
-		return getRequestCookie(ctx, cliRequest)
+		return nil
 	}
-	return nil
+	return getRequestCookie(ctx, cliRequest)
 }
 
 func getRequestCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {

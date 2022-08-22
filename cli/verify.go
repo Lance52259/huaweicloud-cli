@@ -78,7 +78,7 @@ func checkAndSetOutputParams(command *model.Command, optionParams meta.UserParam
 			return nil
 		}
 		if outputValues[config.OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList)))
 		}
 		command.Output.OutputFormat = util.TableFormat
 		cols, rows := config.GetColAndRowValues(outputValues)
@@ -131,28 +131,27 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 	}
 	if jsonInputKey == config.JsonInputWithCli {
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-	} else {
-		_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
-		if !customizeBodyApi {
-			jsonInputValue.ParamType = meta.SysAndApiTypeParam
-			// 非特殊接口不需要询问用户参数位置归属,直接返回jsonInput的值
-			return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-		}
-		systemParam, both, err := model.IsInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
-		if err != nil {
-			return true, err
-		}
-		if systemParam {
-			jsonInputValue.ParamType = meta.SystemTypeParam
-			// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
-			return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-		}
-		if both {
-			jsonInputValue.ParamType = meta.SysAndApiTypeParam
-			return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-		}
-		jsonInputValue.ParamType = meta.ApiTypeParam
 	}
+	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
+	if !customizeBodyApi {
+		jsonInputValue.ParamType = meta.SysAndApiTypeParam
+		// 非特殊接口不需要询问用户参数位置归属,直接返回jsonInput的值
+		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+	}
+	systemParam, both, err := model.IsInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
+	if err != nil {
+		return true, err
+	}
+	if systemParam {
+		jsonInputValue.ParamType = meta.SystemTypeParam
+		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
+		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+	}
+	if both {
+		jsonInputValue.ParamType = meta.SysAndApiTypeParam
+		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+	}
+	jsonInputValue.ParamType = meta.ApiTypeParam
 	return false, nil
 }
 

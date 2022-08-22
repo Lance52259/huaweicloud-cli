@@ -187,11 +187,11 @@ func TestRemoveDirIfEmpty(t *testing.T) {
 	}
 }
 
-func TestRemoveFileSuccess(t *testing.T) {
-	flag := removeFileSuccess(os.ErrNotExist, "test")
+func TestCheckIfRemoveFileSuccessfully(t *testing.T) {
+	flag := checkIfRemoveFileSuccessfully(os.ErrNotExist, "test")
 	assert.True(t, flag)
-	flag = removeFileSuccess(os.ErrPermission, "test")
+	flag = checkIfRemoveFileSuccessfully(os.ErrPermission, "test")
 	assert.False(t, flag)
-	flag = removeFileSuccess(errors.New("error"), "test")
+	flag = checkIfRemoveFileSuccessfully(errors.New("error"), "test")
 	assert.False(t, flag)
 }

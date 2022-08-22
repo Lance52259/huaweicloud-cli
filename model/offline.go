@@ -301,7 +301,6 @@ func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 				util.WarnPrintf("%c", '.')
 			}
 		}
-
 	}
 }
 

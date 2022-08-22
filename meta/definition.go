@@ -202,7 +202,4 @@ var (
 		ParamCacheType:     TemplateExpireTime,
 		EndpointCacheType:  EndpointExpireTime,
 	}
-
-	apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointsCnFile, EndpointsEnFile}
-	serviceNeedClearFileList = []string{ServiceListFile, ServiceListCnFile, ServiceListEnFile}
 )

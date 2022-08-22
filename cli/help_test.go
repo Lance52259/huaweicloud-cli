@@ -90,7 +90,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 	assert.Equal(t, expect, write.String())
 }
 
-func TestServiceSupport(t *testing.T) {
+func TestDisplayAvailableServices(t *testing.T) {
 	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.InputParams = meta.UserParams{
@@ -98,13 +98,13 @@ func TestServiceSupport(t *testing.T) {
 		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
-	serviceSupport(ctx)
+	displayAvailableServices(ctx)
 	assert.Contains(t, write.String(), "IoTDA")
 	assert.Contains(t, write.String(), "ELB")
 
 	ctx.Write.(*bytes.Buffer).Reset()
 	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "str", HasParsed: true}
-	serviceSupport(ctx)
+	displayAvailableServices(ctx)
 	assert.NotContains(t, write.String(), "IoTDA")
 }
 
@@ -213,7 +213,7 @@ func TestAssociationService(t *testing.T) {
 		ApiList: map[string]meta.OperationDefinition{
 			"addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
 			"addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: true}
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")
@@ -229,7 +229,7 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
 	}
 
-	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultiple: false}
+	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: false}
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")

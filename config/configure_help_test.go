@@ -8,11 +8,6 @@ import (
 	"testing"
 )
 
-func TestBracketSliceToString(t *testing.T) {
-	langListStr := BracketSliceToString(LangList)
-	assert.Equal(t, "[cn|en]", langListStr)
-}
-
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap[ProfileField] = "test"

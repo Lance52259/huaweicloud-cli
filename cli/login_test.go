@@ -245,10 +245,10 @@ func TestProcessAccountAuth(t *testing.T) {
 
 	context.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
 	context.InputParams = meta.UserParams{"offset": &meta.UserParamValue{Value: "1", HasParsed: true},
-		"cli-username": &meta.UserParamValue{Value: "xxx", HasParsed: true},
-		"cli-password": &meta.UserParamValue{Value: "xxx", HasParsed: true},
-		"cli-domain":   &meta.UserParamValue{Value: "xxx", HasParsed: true},
-		"cli-region":   &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+		config.UserNameWithCli: &meta.UserParamValue{Value: "xxx", HasParsed: true},
+		config.PasswordWithCli: &meta.UserParamValue{Value: "xxx", HasParsed: true},
+		config.DomainWithCli:   &meta.UserParamValue{Value: "xxx", HasParsed: true},
+		config.RegionWithCli:   &meta.UserParamValue{Value: "xxx", HasParsed: true}}
 	context.Command.Definition = &meta.ApiDefinition{}
 	result, err := processAccountAuth(context, regionValue)
 	assert.NotNil(t, err)
@@ -407,71 +407,71 @@ func TestGetIamToken(t *testing.T) {
 	assert.NotNil(t, err)
 }
 
-func TestBuildIAMApiCommand(t *testing.T) {
+func TestBuildIamApiCommand(t *testing.T) {
 	iamCommand := &model.Command{Service: model.IamServer, Operation: getAccountTokenApi, IsAutoComplete: util.InteractiveMode,
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
 			Scheme: model.TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
-	err := buildIAMApiCommand(iamCommand, getAccountTokenApi)
+	err := buildIamApiCommand(iamCommand, getAccountTokenApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/auth/tokens", iamCommand.Definition.Request.Path)
 	assert.Equal(t, util.PostMethod, iamCommand.Definition.Request.Method)
 	iamCommand.Operation = getDomainIdApi
-	err = buildIAMApiCommand(iamCommand, getDomainIdApi)
+	err = buildIamApiCommand(iamCommand, getDomainIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/auth/domains", iamCommand.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, iamCommand.Definition.Request.Method)
 	iamCommand.Operation = getProjectIdApi
-	err = buildIAMApiCommand(iamCommand, getProjectIdApi)
+	err = buildIamApiCommand(iamCommand, getProjectIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/projects", iamCommand.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, iamCommand.Definition.Request.Method)
 	iamCommand.Operation = createProjectIdApi
-	err = buildIAMApiCommand(iamCommand, createProjectIdApi)
+	err = buildIamApiCommand(iamCommand, createProjectIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/projects", iamCommand.Definition.Request.Path)
 	assert.Equal(t, util.PostMethod, iamCommand.Definition.Request.Method)
 	iamCommand.Operation = listRegionsApi
-	err = buildIAMApiCommand(iamCommand, listRegionsApi)
+	err = buildIamApiCommand(iamCommand, listRegionsApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/regions", iamCommand.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, iamCommand.Definition.Request.Method)
 	iamCommand.Operation = "cn-north-7"
-	err = buildIAMApiCommand(iamCommand, "cn-north-7")
+	err = buildIamApiCommand(iamCommand, "cn-north-7")
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, "cn-north-7")))
 }
 
-func TestBuildIAMCommand(t *testing.T) {
+func TestBuildIamCommand(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	completeIAMCommand(ctx.Command, getAccountTokenApi)
+	completeIamCommand(ctx.Command, getAccountTokenApi)
 	ctx.Command.Definition.Request.Host = "xxx.xxxxx.com"
-	err := buildIAMCommand(ctx, getAccountTokenApi)
+	err := buildIamCommand(ctx, getAccountTokenApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/auth/tokens", ctx.Command.Definition.Request.Path)
 	assert.Equal(t, util.PostMethod, ctx.Command.Definition.Request.Method)
 	assert.Equal(t, defaultIamHost, ctx.Command.Definition.Request.Host)
 	ctx.Command.Operation = getDomainIdApi
-	err = buildIAMCommand(ctx, getDomainIdApi)
+	err = buildIamCommand(ctx, getDomainIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/auth/domains", ctx.Command.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, ctx.Command.Definition.Request.Method)
 	ctx.Command.Operation = getProjectIdApi
-	err = buildIAMCommand(ctx, getProjectIdApi)
+	err = buildIamCommand(ctx, getProjectIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/projects", ctx.Command.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, ctx.Command.Definition.Request.Method)
 	ctx.Command.Operation = createProjectIdApi
-	err = buildIAMCommand(ctx, createProjectIdApi)
+	err = buildIamCommand(ctx, createProjectIdApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/projects", ctx.Command.Definition.Request.Path)
 	assert.Equal(t, util.PostMethod, ctx.Command.Definition.Request.Method)
 	ctx.Command.Operation = listRegionsApi
-	err = buildIAMCommand(ctx, listRegionsApi)
+	err = buildIamCommand(ctx, listRegionsApi)
 	assert.Nil(t, err)
 	assert.Equal(t, "/v3/regions", ctx.Command.Definition.Request.Path)
 	assert.Equal(t, util.GetMethod, ctx.Command.Definition.Request.Method)
 	ctx.Command.Operation = "cn-north-7"
-	err = buildIAMCommand(ctx, "cn-north-7")
+	err = buildIamCommand(ctx, "cn-north-7")
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, "cn-north-7")))
 }
 
@@ -502,7 +502,6 @@ func TestSetProfileFromConfig(t *testing.T) {
 	if err != nil {
 		return
 	}
-
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
 	inputParams[config.ReadTimeoutWithCli].Value = "7"
 	inputParams[config.ConnectTimeoutWithCli].Value = "8"
@@ -596,21 +595,21 @@ func TestGetIamHostByRegion(t *testing.T) {
 	assert.Equal(t, "xx.xxxxx.com", host)
 }
 
-func TestBuildIAMServiceHost(t *testing.T) {
+func TestBuildIamServiceHost(t *testing.T) {
 	iamCommand := &model.Command{Service: model.IamServer, Operation: getAccountTokenApi, IsAutoComplete: util.InteractiveMode,
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
 			Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
 	meta.Environment = meta.G42GammaEnvironment
-	host := buildIAMServiceHost(iamCommand, "wrong-region")
+	host := buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 	meta.Environment = meta.InternationalEnvironment
-	host = buildIAMServiceHost(iamCommand, "cn-north-7")
+	host = buildIamServiceHost(iamCommand, "cn-north-7")
 	assert.Equal(t, defaultIamHost, host)
 	meta.Environment = meta.BetaEnvironment
-	host = buildIAMServiceHost(iamCommand, "wrong-region")
+	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 	iamCommand.Service = "test"
-	host = buildIAMServiceHost(iamCommand, "wrong-region")
+	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 }

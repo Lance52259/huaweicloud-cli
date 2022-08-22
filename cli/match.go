@@ -12,7 +12,7 @@ import (
 
 // 校验用户传入的服务名是否正确
 func isServiceValid(command *model.Command) error {
-	if command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return isServiceValidForOffline(command)
 	}
 	return isServiceValidForOnline(command)
@@ -60,7 +60,7 @@ func matchService(command *model.Command, serviceDefinitionList []meta.ServiceDe
 
 // 校验用户传入的接口名是否正确
 func isOperationValid(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return isOperationValidForOffline(command)
 	}
 	return isOperationValidForOnline(command)
@@ -107,7 +107,7 @@ func matchOperation(command *model.Command, operations *meta.OperationList) erro
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation))
 	}
 	if len(split) == 1 {
-		if command.IsMultiple {
+		if command.IsMultipleVersion {
 			// 多版本服务时,无论用户是否输入版本号,都要在operation上拼接版本号,以便后续为获取接口详情时提供版本信息;此处提示用户默认选最新版本
 			if len(opeDef.Versions) > 1 {
 				util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, command.Operation, opeDef.Versions[0], opeDef.Name))
@@ -171,7 +171,7 @@ func isRegionValid(command *model.Command, currentRegionValue, currentRegionKey 
 		}
 		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	if command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return isRegionValidForOffline(command, currentRegionValue, currentRegionKey)
 	}
 	return isRegionValidForOnline(command, currentRegionValue, currentRegionKey)

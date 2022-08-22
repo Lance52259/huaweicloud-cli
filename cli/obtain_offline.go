@@ -40,7 +40,7 @@ func getOfflineOperations(command *model.Command) (*meta.OperationList, error) {
 	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.Service, false), &meta.OperationList{}, false)
 	if fileCache.Load() == nil {
 		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
-			command.IsMultiple = item.IsMultiple
+			command.IsMultipleVersion = item.IsMultiple
 			return item, nil
 		}
 	}
@@ -48,7 +48,7 @@ func getOfflineOperations(command *model.Command) (*meta.OperationList, error) {
 	if err != nil {
 		return nil, err
 	}
-	if command.IsMultiple {
+	if command.IsMultipleVersion {
 		return loadMultiOperationsFromOriginOffline(command, versions)
 	}
 	return loadNonMultiOperationsFromOriginOffline(command)
@@ -70,7 +70,7 @@ func loadVersionsFromOriginOffline(command *model.Command) ([]string, error) {
 // 离线模式下，获取api详情信息
 func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 	operationSplits := strings.Split(command.Operation, util.RefSeparator)
-	yamlName, err := getYamlName(operationSplits, command.IsMultiple, false)
+	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, false)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 
 // 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
 func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	offlineFileBytes, err := model.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), meta.OperationCacheType, false)
 	if err != nil {
 		return operationList, err
@@ -109,7 +109,7 @@ func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.Oper
 
 // 从离线的Origin元数据文件中获取"多版本服务"的Operation列表
 func loadMultiOperationsFromOriginOffline(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
@@ -160,7 +160,7 @@ func loadEndpointsFromOriginOffline(command *model.Command) (*meta.EndpointList,
 
 // 离线模式下，读取并解析本地Origin离线文件，获取api详情信息
 func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
-	yamlName, err := getYamlName(operationSplits, command.IsMultiple, true)
+	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, true)
 	if err != nil {
 		return nil, err
 	}
@@ -206,7 +206,7 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.Ope
 	if util.RequestHeaderLang == util.RequestHeaderEn {
 		apiListName = meta.ApiListOriginEnFile
 	}
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(command.Service)), apiListName)
 	responseBodyBytes, err := model.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	if err != nil {
@@ -218,7 +218,7 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.Ope
 
 // 从OBS的Origin元数据文件中获取"多版本服务"的Operation列表
 func getMultipleOperationsFromOriginRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
@@ -264,7 +264,7 @@ func getEndpointsFromOriginRemote(command *model.Command) (*meta.EndpointList, e
 
 // 从OBS的Origin元数据文件中远程获取operation详情信息
 func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
-	apiDetailName, err := getYamlName(operationSplits, command.IsMultiple, true)
+	apiDetailName, err := getYamlName(operationSplits, command.IsMultipleVersion, true)
 	if err != nil {
 		return nil, err
 	}

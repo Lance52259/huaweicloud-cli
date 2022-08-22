@@ -71,7 +71,7 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
 			}
 			// 表格化输出
 			if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-				util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList))))
+				util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.BracketSliceToString(BoolValueList))))
 				return
 			}
 			buildTableParamAndOutput(outputInfo, outputValues, string(jsonStr))
@@ -93,7 +93,7 @@ func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.Ou
 	}
 
 	if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(OutputFormatList)))
 	}
 	if len(outputValues[OutputNum]) != 0 {
 		if outputValues[util.OutputWithCli] != util.TableFormat {

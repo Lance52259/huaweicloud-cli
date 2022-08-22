@@ -135,13 +135,13 @@ func TestParseOriginVersions(t *testing.T) {
 	versions := `{"count":0,"versions":[],"is_multiple_version":false}`
 	versionList, err := parseOriginVersions(command, []byte(versions))
 	assert.Nil(t, err)
-	assert.False(t, command.IsMultiple)
+	assert.False(t, command.IsMultipleVersion)
 	assert.Len(t, versionList, 0)
 
 	versions = `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
 	versionList, err = parseOriginVersions(command, []byte(versions))
 	assert.Nil(t, err)
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 	assert.Len(t, versionList, 2)
 }
 

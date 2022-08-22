@@ -13,14 +13,11 @@ import (
 	"testing"
 )
 
-var checkRegionValid = map[string]func(*model.Command, string, string) error{
-	util.FalseStr: isRegionValidForOnline,
-	util.TrueStr:  isRegionValidForOffline,
-}
-
 func TestIsServiceValid(t *testing.T) {
 	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
+	tempServicesUrl := config.ServicesUrl
+	config.ServicesUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		command.Conf.Offline = offline
 		meta.SetMetadataPath(offline)
@@ -32,6 +29,7 @@ func TestIsServiceValid(t *testing.T) {
 		assert.Equal(t, "HWCloudCliTest", command.Service)
 		assert.Contains(t, command.ServiceCategory, "测试")
 	}
+	config.ServicesUrl = tempServicesUrl
 }
 
 func TestIsServiceValidForOffline(t *testing.T) {
@@ -101,6 +99,10 @@ func TestMatchService(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
+	tempVersionListUrl := config.VersionListUrl
+	config.VersionListUrl = util.NullString
+	tempApiListUrl := config.ApiListUrl
+	config.ApiListUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
 		command.Conf.Offline = offline
@@ -110,8 +112,10 @@ func TestIsOperationValid(t *testing.T) {
 			return
 		}
 		assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-		assert.True(t, command.IsMultiple)
+		assert.True(t, command.IsMultipleVersion)
 	}
+	config.VersionListUrl = tempVersionListUrl
+	config.ApiListUrl = tempApiListUrl
 }
 
 func TestIsOperationValidForOffline(t *testing.T) {
@@ -132,23 +136,23 @@ func TestIsOperationValidForOnline(t *testing.T) {
 	_, err := isOperationValidForOnline(command)
 	assert.Nil(t, err)
 	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 	command.Operation = "CreatedCSInstance/v1"
 	_, err = isOperationValidForOnline(command)
 	assert.Nil(t, err)
 	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 
 	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOnline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 
 	util.RemovePath(apisName)
 	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOnline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 }
 
 func TestMatchOperation(t *testing.T) {
@@ -171,7 +175,7 @@ func TestMatchOperation(t *testing.T) {
 		testCommand.Operation = api
 		err = matchOperation(testCommand, operations)
 		assert.Nil(t, err)
-		if testCommand.IsMultiple {
+		if testCommand.IsMultipleVersion {
 			assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.Operation))
 		} else {
 			assert.Equal(t, api, strings.ToLower(testCommand.Operation))
@@ -192,48 +196,48 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	context.Write = write
 	flag := checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.False(t, context.Command.IsMultiple)
+	assert.False(t, context.Command.IsMultipleVersion)
 
 	context.Command.Service = "asdf"
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.False(t, context.Command.IsMultiple)
+	assert.False(t, context.Command.IsMultipleVersion)
 
 	context.Command.Service = "HWCloudCliTest"
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
 	context.InputParams = meta.UserParams{"limit": &meta.UserParamValue{Value: "10"}}
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
 
 	context.Command.IsHelp = true
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
 	context.Command.Operation = "BindServerVirtualIp"
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
 	context.Command.Operation = "AddResource/v1"
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.True(t, flag)
-	assert.True(t, context.Command.IsMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
 	context.Command.Operation = util.NullString
 	context.InputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	context.Command.IsMultiple = false
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 }
 
 func TestIsRegionValid(t *testing.T) {

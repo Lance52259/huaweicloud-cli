@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
 package cli
 
 import (
@@ -145,7 +145,7 @@ func TestGetOnlineOperations(t *testing.T) {
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultiple: false}
+	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
 	var versions []string
 	operations, err := getOperationsFromRemote(command, versions)
 	assert.Nil(t, err)
@@ -154,7 +154,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 	}
 	assert.NotEmpty(t, operations.ApiList)
 
-	command.IsMultiple = true
+	command.IsMultipleVersion = true
 	versions = []string{"v3"}
 	operations, err = getOperationsFromRemote(command, versions)
 	assert.NotNil(t, err)
@@ -242,7 +242,9 @@ func TestGetApiDetails(t *testing.T) {
 	command := model.InitCommand()
 	command.Service = "HWCloudCliTest"
 	command.Operation = "ImportApiIntoApiGroup/v1"
-	command.IsMultiple = true
+	command.IsMultipleVersion = true
+	tempApiUrl := config.ApiUrl
+	config.ApiUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
 		command.Conf.Offline = offline
@@ -253,10 +255,11 @@ func TestGetApiDetails(t *testing.T) {
 		}
 		assert.NotEmpty(t, apiDefinition.Params)
 	}
+	config.ApiUrl = tempApiUrl
 }
 
 func TestGetApiDetailsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v1", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v1", IsMultipleVersion: true}
 	result, err := getApiDetailsFromRemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Len(t, result.Params, 11)
@@ -285,11 +288,11 @@ func TestGetVersionsFromRemote(t *testing.T) {
 	versions, err := getVersionsFromRemote(testCommand)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
-	assert.True(t, testCommand.IsMultiple)
+	assert.True(t, testCommand.IsMultipleVersion)
 }
 
 func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTestTriple", IsMultiple: false}
+	command := &model.Command{Service: "HWCloudCliTestTriple", IsMultipleVersion: false}
 	operations, err := getVersionsAndOperationsFromRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
@@ -358,7 +361,7 @@ func TestGetVersionsFromAPIERemote(t *testing.T) {
 	versions, err := getVersionsFromAPIERemote(command, config.VersionListUrl)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 	_, err = getVersionsFromAPIERemote(command, config.ServicesUrl)
 	assert.NotNil(t, err)
 }
@@ -380,7 +383,7 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetOperationsFromAPIE(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultiple: false}
+	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
 	_, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
 	// apie接口暂不稳定
 	if err != nil {

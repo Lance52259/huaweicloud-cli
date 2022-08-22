@@ -155,6 +155,7 @@ var (
 		3: logrus.WarnLevel,
 		2: logrus.ErrorLevel,
 	}
+	LangList             = []string{LangCn, LangEn}
 	fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
 	ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
 	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){

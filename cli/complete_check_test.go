@@ -238,11 +238,9 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.IsAutoComplete = true
 	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{}}
-	ctx.InputParams = meta.UserParams{
-		model.ParamHelp:  &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+	ctx.InputParams = meta.UserParams{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
 		model.Yes:        &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-	}
+		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
 	for userParamKey, userParamValue := range ctx.InputParams {
 		matchedParam, isItemParam, err := checkInputParamAllow(ctx, userParamKey, userParamValue)
 		assert.Nil(t, err)

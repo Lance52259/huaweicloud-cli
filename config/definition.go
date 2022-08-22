@@ -172,7 +172,6 @@ var (
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
 	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-	LangList                 = []string{util.LangCn, util.LangEn}
 	OfflineList              = []string{util.TrueStr, util.FalseStr}
 	ModeList                 = []string{"AKSK", "token", "agency", "ecsAgency"}
 	BoolValueList            = []string{util.FalseStr, util.TrueStr}
@@ -323,7 +322,7 @@ var (
 	SystemParamValue = map[string][]string{
 		Level:             LevelList,
 		ModeWithCli:       ModeList,
-		LangWithCli:       LangList,
+		LangWithCli:       util.LangList,
 		CustomFlagWithCli: BoolValueList,
 		SkipSecureVerify:  BoolValueList,
 		OutputWithCli:     OutputFormatList,

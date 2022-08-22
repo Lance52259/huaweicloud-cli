@@ -65,18 +65,18 @@ func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
 		if !flag {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 		}
-
-		if userParamValue.Value == util.NullString {
-			cliUserKey, ok := config.ReservedParamLib[paramKey]
-			if !ok {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-			}
-			cliUserValue, ok := userParams[cliUserKey]
-			if !ok {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-			} else if cliUserValue.Value == util.NullString {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
-			}
+		if userParamValue.Value != util.NullString {
+			continue
+		}
+		cliUserKey, ok := config.ReservedParamLib[paramKey]
+		if !ok {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+		}
+		cliUserValue, ok := userParams[cliUserKey]
+		if !ok {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+		} else if cliUserValue.Value == util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
 		}
 	}
 	return nil

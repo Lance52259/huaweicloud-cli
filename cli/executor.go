@@ -369,7 +369,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
 
 	buildCookieParams(preRequest.Cookie, request)
 	if !getContentTypeParam(preRequest.Headers) {
-		if len(preRequest.ContentType) == 0 {
+		if preRequest.ContentType == util.NullString {
 			request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		} else {
 			request.Header.Add(util.HeaderContentType, preRequest.ContentType)
@@ -517,7 +517,7 @@ func processServiceCommand(ctx *model.Context) {
 }
 
 func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) {
-	if context.Command.Conf.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+	if context.Command.Conf != nil && context.Command.Conf.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		return
 	}
 	// 备份customProfile值
@@ -544,8 +544,7 @@ func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) 
 	// 是否跳过认证需要用到command.customProfile，此处赋值skip参数
 	if config.AnyTargetParamExist(allAuthentication, authContext.AuthParams) {
 		skipSecureVerifyValue := util.FalseStr
-		_, profileValue := config.GetReservedParamValue(authContext.Options, config.ProfileField)
-		err = config.GetProfile(authContext.Command.Conf, profileValue.Value)
+		err = authContext.Command.SetCustomProfile(authContext.Options)
 		if err == nil {
 			skipSecureVerifyValue = authContext.Command.Conf.CustomProfile.SkipSecureVerify
 		} else {

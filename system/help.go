@@ -26,7 +26,6 @@ func metaOperationHelp(operation string, write io.Writer) {
 	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
 	if operationFunc, ok := metaOperationHelpMap[operation]; ok {
 		operationFunc(write)
-		return
 	}
 }
 
@@ -81,7 +80,6 @@ func autoCompleteOperationHelp(operation string, write io.Writer) {
 	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
 	if operationFunc, ok := autoCompleteOperationHelpMap[operation]; ok {
 		operationFunc(write)
-		return
 	}
 }
 

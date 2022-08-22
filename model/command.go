@@ -17,8 +17,7 @@ import (
 
 // 对obs服务和iam服务做特殊处理
 func (c *Command) SetServiceCustomOperation() {
-	serviceName := strings.ToLower(c.Service)
-	switch serviceName {
+	switch strings.ToLower(c.Service) {
 	case IamServer:
 		initIamOperation(c)
 	case ObsServer:
@@ -91,7 +90,6 @@ func IamPrintToken(result string, response *http.Response, cliContext *Context) 
 		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
 		ProcessOutput(result, cliContext)
 	}
-
 	return nil
 }
 
@@ -121,14 +119,14 @@ func setTimeout(paramName, standardTimeoutParam string, value *meta.UserParamVal
 }
 
 // 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
-func CheckTimeoutParams(context *Context) error {
+func CheckTimeoutParams(ctx *Context) error {
 	// 设置readTimeout的值
-	readTimeoutInCommand, err := setTimeoutByCondition(context, config.ReadTimeout)
+	readTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ReadTimeout)
 	if err != nil {
 		return err
 	}
 	// 设置connectTimeout的值
-	connectTimeoutInCommand, err := setTimeoutByCondition(context, config.ConnectTimeout)
+	connectTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeout)
 	if err != nil {
 		return err
 	}
@@ -137,7 +135,11 @@ func CheckTimeoutParams(context *Context) error {
 		util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", ValueForDebug(readTimeoutInCommand), ValueForDebug(connectTimeoutInCommand)))
 		return nil
 	}
-	err = context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
+	return getTimeoutFromConfigure(ctx, readTimeoutInCommand, connectTimeoutInCommand)
+}
+
+func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.UserParamValue) error {
+	err := context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
 	if err != nil {
 		profileKey, _ := config.GetReservedParamValue(context.InputParams, config.ProfileField)
 		if profileKey == util.NullString && config.NoConfigExistError(err.Error()) {

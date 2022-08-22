@@ -395,9 +395,9 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 }
 
 // 自动补全当前参数的value值
-func (complete *Complete) completeParamValues(compContext *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
+func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
-	if compContext.Command == nil || !model.IsParam(complete.CurrentArgs) {
+	if compCtx.Command == nil || !model.IsParam(complete.CurrentArgs) {
 		return paramSlice
 	}
 	idx := strings.Index(complete.CurrentArgs, util.EqualSign)
@@ -406,10 +406,10 @@ func (complete *Complete) completeParamValues(compContext *model.Context, region
 	}
 	currentParamKey := complete.CurrentArgs[2:idx]
 	if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
-		if regionId := projectIdIsPrompted(compContext.InputParams); regionId != util.NullString {
+		if regionId := projectIdIsPrompted(compCtx.InputParams); regionId != util.NullString {
 			return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionId)}}
 		}
-		regionList, err := getServiceRegions(compContext.Command)
+		regionList, err := getServiceRegions(compCtx.Command)
 		if err == nil {
 			for _, value := range regionList {
 				paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
@@ -417,20 +417,20 @@ func (complete *Complete) completeParamValues(compContext *model.Context, region
 		}
 		return paramSlice
 	}
-	if compContext.Command.IsHelp {
+	if compCtx.Command.IsHelp {
 		return paramSlice
 	}
 
-	if paramSlice, matched := buildSysParamValueSuggest(compContext.Command.Conf, currentParamKey, false, compContext.InputParams); matched {
+	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false, compCtx.InputParams); matched {
 		return paramSlice
 	}
-	if compContext.Command.Definition == nil || len(compContext.Command.Definition.Params) == 0 {
+	if compCtx.Command.Definition == nil || len(compCtx.Command.Definition.Params) == 0 {
 		return paramSlice
 	}
-	for _, param := range compContext.Command.Definition.Params {
+	for _, param := range compCtx.Command.Definition.Params {
 		if paramMach, _ := model.CheckIsParamObject(param.ParamName, currentParamKey); paramMach {
-			if completeProjectID(compContext.Command.ServiceCategory, param) {
-				return completeProjectIDValue(compContext, regionValue)
+			if completeProjectID(compCtx.Command.ServiceCategory, param) {
+				return completeProjectIDValue(compCtx, regionValue)
 			}
 			return getParamValueFromYaml(param, complete.CurrentArgs[:idx+1])
 		}
@@ -463,14 +463,14 @@ func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool 
 }
 
 // 自动补全projectID值
-func completeProjectIDValue(compContext *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
+func completeProjectIDValue(compCtx *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
 	promptProjectIDs = map[string]string{}
-	err := buildPromptProjectIdProfile(compContext, regionValue)
-	if err != nil || compContext.Command.Profile == nil {
+	err := buildPromptProjectIdProfile(compCtx, regionValue)
+	if err != nil || compCtx.Command.Profile == nil || compCtx.Command.Profile.IsValid() != nil {
 		return paramSlice
 	}
-	projectIds := GetProjectIdsFromRemote(compContext, regionValue)
+	projectIds := GetProjectIdsFromRemote(compCtx, regionValue)
 	for projectId, projectName := range projectIds {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + model.UserProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
 		promptProjectIDs[projectId] = regionValue.Value
@@ -479,17 +479,20 @@ func completeProjectIDValue(compContext *model.Context, regionValue *meta.UserPa
 }
 
 // 根据用户入参构建用于获取项目id的配置项
-func buildPromptProjectIdProfile(compContext *model.Context, regionValue *meta.UserParamValue) error {
-	getProjectIdContext := model.InitializeMiddleContext(compContext.Command.Conf, &config.Profile{Region: regionValue.Value})
-	getProjectIdContext.Command.HasProjectIdParam = true
-	getProjectIdContext.Command.IsAutoComplete = true
-	if err := buildCtxParam(compContext, getProjectIdContext); err != nil {
+func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.UserParamValue) error {
+	if compCtx.Command.Profile != nil && compCtx.Command.Profile.IsValid() == nil {
+		return nil
+	}
+	getProjectIdCtx := model.InitializeMiddleContext(compCtx.Command.Conf, &config.Profile{Region: regionValue.Value})
+	getProjectIdCtx.Command.HasProjectIdParam = true
+	getProjectIdCtx.Command.IsAutoComplete = true
+	if err := buildCtxParam(compCtx, getProjectIdCtx); err != nil {
 		return err
 	}
-	if err := buildTempProfileByParams(getProjectIdContext, regionValue); err != nil {
+	if err := buildTempProfileByParams(getProjectIdCtx, regionValue); err != nil {
 		return err
 	}
-	compContext.Command.Profile = getProjectIdContext.Command.Profile
+	compCtx.Command.Profile = getProjectIdCtx.Command.Profile
 	return nil
 }
 

@@ -104,13 +104,10 @@ func (c *Command) SetCustomProfile(options meta.UserParams) error {
 		return nil
 	}
 	profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
-	var err error
 	if len(profileKey) > 0 {
-		err = config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
-	} else {
-		err = config.LoadCurrentProfile(c.Conf)
+		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
-	return err
+	return config.LoadCurrentProfile(c.Conf)
 }
 
 // 在transformInputParam方法之前根据当前命令行的参数获取profile
@@ -126,13 +123,10 @@ func (c *Command) SetApiCustomProfile(params meta.UserParams, paramKey string) e
 	} else {
 		profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField, c.IsAutoComplete)
 	}
-	var err error
 	if profileKey != util.NullString {
-		err = c.GetApiCommandCustomProfileByParam(profileName, profileKey)
-	} else {
-		err = config.LoadCurrentProfile(c.Conf)
+		return c.GetApiCommandCustomProfileByParam(profileName, profileKey)
 	}
-	return err
+	return config.LoadCurrentProfile(c.Conf)
 }
 
 func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamValue, profileKey string) error {

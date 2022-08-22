@@ -16,7 +16,7 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.UserParamValue) error
 	if err != nil {
 		return err
 	}
-	if err := checkAndSetOutputParams(ctx.Command, ctx.Options); err != nil {
+	if err = checkAndSetOutputParams(ctx.Command, ctx.Options); err != nil {
 		return err
 	}
 
@@ -205,10 +205,8 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionV
 }
 
 func constructCLIRequest(ctx *model.Context, regionValue *meta.UserParamValue) (meta.CLIRequest, error) {
-	var cliRequest meta.CLIRequest
-	var err error
-	cliRequest = model.GetCliRequestFromCtx(ctx)
-	err = buildRequest(ctx, &cliRequest, regionValue)
+	cliRequest := model.GetCliRequestFromCtx(ctx)
+	err := buildRequest(ctx, &cliRequest, regionValue)
 	return cliRequest, err
 }
 

@@ -114,7 +114,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	assert.Equal(t, DoConfigureCmdExpect, context.Write.(*bytes.Buffer).String())
 }
 
-func TestDoConfigureCmdDelete(t *testing.T) {
+func TestDoConfigureCmd_set_delete(t *testing.T) {
 	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
@@ -123,6 +123,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
 		config.XAuthTokenWithCli: &meta.UserParamValue{Value: "1", HasParsed: true}}
+	util.RemovePath(meta.ConfigPath)
 	DoConfigureCmd(ctx)
 	assert.Equal(t, "token", ctx.InputParams[config.ModeWithCli].Value)
 	delete(ctx.InputParams, config.ModeWithCli)

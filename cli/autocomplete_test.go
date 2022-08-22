@@ -255,14 +255,14 @@ func buildConfigParamPromptsForTest() {
 	}
 	configListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 	}
 	configShowResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 	}
@@ -275,7 +275,7 @@ func buildConfigParamPromptsForTest() {
 
 func buildLogParamPromptsForTest() {
 	logSetResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, config.BracketSliceToString(config.LevelList))},
+		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(config.LevelList))},
 		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
@@ -299,7 +299,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 	templateListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
@@ -428,11 +428,11 @@ func TestCombApiAndVersion(t *testing.T) {
 	assert.Equal(t, "aa/", version)
 }
 
-func buildContextForCompleteParamValuesTest() *model.Context {
+func buildContextForTest() *model.Context {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
-	ctx.Command.IsMultiple = true
+	ctx.Command.IsMultipleVersion = true
 	ctx.Command.IsAutoComplete = false
 	tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	endpoints, err := getServiceEndpoints(ctx.Command)
@@ -459,10 +459,9 @@ func TestCompleteParamValues_empty(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-	complete := Complete{}
-	ctx := buildContextForCompleteParamValuesTest()
+	complete := Complete{CurrentArgs: "--="}
+	ctx := buildContextForTest()
 	tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	complete.CurrentArgs = "--="
 	paramValues := complete.completeParamValues(ctx, &meta.UserParamValue{})
 	assert.Empty(t, paramValues)
 	complete.CurrentArgs = "--flavor_id="
@@ -475,7 +474,7 @@ func TestCompleteParamValues(t *testing.T) {
 	complete.CurrentArgs = "--region="
 	ctx.Command.Service = "vpc"
 	ctx.Command.Operation = "NeutronCreateSubnet/v2"
-	ctx.Command.IsMultiple = false
+	ctx.Command.IsMultipleVersion = false
 	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	assert.Nil(t, err)
 	paramValues = complete.completeParamValues(ctx, tmpRegion)

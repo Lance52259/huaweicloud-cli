@@ -343,7 +343,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	paramMap[Lang].Value = util.LangCn
 	paramMap[Mode] = &meta.UserParamValue{Value: "test"}
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
 
 	paramMap[AgencyName] = &meta.UserParamValue{Value: "test"}
 	err = ModifyConfiguration(conf, DefaultProfile, paramMap)
@@ -358,7 +358,7 @@ func TestSetProfileValue(t *testing.T) {
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(meta.UserParams{Mode: &meta.UserParamValue{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, BracketSliceToString(ModeList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
 
 	err = setProfileValue(meta.UserParams{AccessKey: &meta.UserParamValue{Value: "test"}, SecretKey: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName)))
@@ -367,7 +367,7 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
 
 	err = setProfileValue(meta.UserParams{SkipSecureVerify: &meta.UserParamValue{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, BracketSliceToString(BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, util.BracketSliceToString(BoolValueList))))
 
 	err = setProfileValue(meta.UserParams{ReadTimeout: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout)))

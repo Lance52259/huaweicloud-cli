@@ -122,7 +122,6 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 				return true, false
 			}
 		}
-
 	}
 	for _, customizeBodyApi := range customizeBodyApis {
 		if len(customizeBodyApi) >= len(operate) && strings.EqualFold(customizeBodyApi[:len(operate)], operate) {

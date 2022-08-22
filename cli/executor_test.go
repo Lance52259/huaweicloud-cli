@@ -187,7 +187,7 @@ func TestBuildBody(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup/v1"
-	ctx.Command.IsMultiple = true
+	ctx.Command.IsMultipleVersion = true
 	userParams, err := parseInputParamToUserParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
 	assert.Nil(t, err)
 	ctx.InputParams = userParams

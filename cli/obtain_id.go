@@ -58,7 +58,7 @@ func sendRequestForId(ctx *model.Context) (*http.Response, error) {
 
 func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
 	getDomainIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
-	if err := buildIAMCommand(getDomainIdCtx, getDomainIdApi); err != nil {
+	if err := buildIamCommand(getDomainIdCtx, getDomainIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
 		return util.NullString, err
 	}
@@ -107,7 +107,7 @@ func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.U
 	}
 	getProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
-	if err := buildIAMCommand(getProjectIdCtx, getProjectIdApi); err != nil {
+	if err := buildIamCommand(getProjectIdCtx, getProjectIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain project ID. Cause: " + err.Error())
 		return util.NullString, nil, err
 	}
@@ -144,7 +144,7 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.UserPa
 		return projectIds
 	}
 	if parentProjectId != util.NullString {
-		projectIds[parentProjectId] = cliContext.Command.Profile.Region
+		projectIds[parentProjectId] = regionValue.Value
 	}
 	if parentProjectIdCtx == nil || parentProjectIdCtx.Command == nil || parentProjectIdCtx.Command.Definition == nil {
 		return projectIds
@@ -204,7 +204,7 @@ func createProjectId(cliContext *model.Context) (string, error) {
 	createProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	createProjectIdCtx.BodyParams["project.name"] = &meta.UserParamValue{Value: cliContext.Command.Profile.Region}
 	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.UserParamValue{Value: cliContext.Command.Profile.DomainId}
-	if err := buildIAMCommand(createProjectIdCtx, createProjectIdApi); err != nil {
+	if err := buildIamCommand(createProjectIdCtx, createProjectIdApi); err != nil {
 		return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
 	}
 	response, err := sendRequestForId(createProjectIdCtx)
@@ -220,7 +220,7 @@ func createProjectId(cliContext *model.Context) (string, error) {
 
 func getPublicRegionList(cliContext *model.Context) ([]string, error) {
 	listRegionCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
-	if err := buildIAMCommand(listRegionCtx, listRegionsApi); err != nil {
+	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
 		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
 	}
 	response, err := sendRequestForId(listRegionCtx)

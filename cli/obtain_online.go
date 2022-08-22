@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
 package cli
 
 import (
@@ -70,7 +70,7 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 
 // 获取服务的operation列表
 func getServiceOperations(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return getOfflineOperations(command)
 	}
 	operationList, _, err := getOnlineOperations(command)
@@ -85,7 +85,7 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 	if fileErr == nil && !fileCache.IsExpired() {
 		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
-			command.IsMultiple = item.IsMultiple
+			command.IsMultipleVersion = item.IsMultiple
 			return item, isLocalCache, nil
 		}
 	}
@@ -132,7 +132,7 @@ func getVersionsAndOperationsFromRemote(command *model.Command) (*meta.Operation
 
 // 远程获取服务operation列表
 func getOperationsFromRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	if command.IsMultiple {
+	if command.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
 		// G42环境暂不支持服务降级
 		if apieErr != nil && !config.IsG42Environment() {
@@ -158,10 +158,9 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 func getServiceEndpoints(command *model.Command) (*meta.EndpointList, error) {
 	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return getOfflineEndpoints(command)
-	} else {
-		endpoints, _, err := getOnlineEndpoints(command)
-		return endpoints, err
 	}
+	endpoints, _, err := getOnlineEndpoints(command)
+	return endpoints, err
 }
 
 // 在线模式，获取服务的endpoint列表信息
@@ -206,7 +205,7 @@ func getEndpointsFromRemote(command *model.Command) (endpointList *meta.Endpoint
 }
 
 func getApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
-	if command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
 		return getOfflineApiDetails(command)
 	}
 	return getOnlineApiDetails(command)
@@ -215,7 +214,7 @@ func getApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 // 在线模式下，获取api详情信息
 func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 	operationSplits := strings.Split(command.Operation, util.RefSeparator)
-	yamlName, err := getYamlName(operationSplits, command.IsMultiple, false)
+	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, false)
 	if err != nil {
 		return nil, err
 	}
@@ -319,7 +318,7 @@ func getVersionsFromAPIERemote(command *model.Command, versionsUrl string) ([]st
 			break
 		}
 	}
-	command.IsMultiple = definition.IsMultipleVersion
+	command.IsMultipleVersion = definition.IsMultipleVersion
 	return parseVersions(definition.Versions), nil
 }
 
@@ -345,7 +344,7 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 	var apiCount uint16
 	var queryUrl string
 	util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	for {
 		queryUrl = fmt.Sprintf("product_short=%s&offset=%v&limit=100", model.GetServiceName(command.Service), offset)
 		responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
@@ -370,7 +369,7 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 
 // 调用APIE接口，获取"多版本服务"的Operation列表
 func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultiple, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}

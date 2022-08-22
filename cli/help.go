@@ -42,7 +42,8 @@ func optionHelp(write io.Writer, flag bool) {
 	}
 }
 
-func serviceSupport(context *model.Context) {
+// 提示可用服务列表
+func displayAvailableServices(context *model.Context) {
 	util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
 	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
 	if err := model.CheckTimeoutParams(context); err != nil {
@@ -83,13 +84,13 @@ func SystemHelp(context *model.Context) {
 		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
-		serviceSupport(context)
+		displayAvailableServices(context)
 	} else {
 		util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
 		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		serviceSupport(context)
+		displayAvailableServices(context)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		util.WarnWrite(context.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
@@ -236,7 +237,7 @@ func AssociationService(write io.Writer, command *model.Command, operations *met
 		if !strings.Contains(apiName, strings.ToLower(split[0])) {
 			continue
 		}
-		if !command.IsMultiple {
+		if !command.IsMultipleVersion {
 			serviceParamSlice = append(serviceParamSlice, opeDef.Name)
 			continue
 		}
@@ -400,11 +401,11 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 }
 
 func printHelpInfo(command *model.Command, write io.Writer) {
-	if len(command.Service) == 0 {
+	if command.Service == util.NullString {
 		config.ShowCliInfo(write)
 		return
 	}
-	if len(command.Operation) == 0 {
+	if command.Operation == util.NullString {
 		// service帮助信息
 		config.ShowCliInfo(write)
 		printServiceUsage(command.Service, write)

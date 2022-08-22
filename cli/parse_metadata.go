@@ -120,7 +120,7 @@ func parseOriginVersions(command *model.Command, responseBodyBytes []byte) ([]st
 	}
 	if isMultipleVersion, ok := dataMap["is_multiple_version"]; ok {
 		if multiple, ok := isMultipleVersion.(bool); ok {
-			command.IsMultiple = multiple
+			command.IsMultipleVersion = multiple
 		}
 	}
 	if versions, ok := dataMap["versions"]; ok {

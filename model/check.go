@@ -3,7 +3,6 @@ package model
 
 import (
 	"fmt"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"math"
@@ -70,7 +69,7 @@ func checkEnumValue(paramStruct *meta.InnerParam, paramValue string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, config.BracketSliceToString(enumList)))
+	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, util.BracketSliceToString(enumList)))
 }
 
 // 校验float类型参数的最大和最小值

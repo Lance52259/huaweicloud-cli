@@ -75,7 +75,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
 	cliContext.Options[config.OutputNum] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.Command.Output.TableNumKey, config.BracketSliceToString(config.BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.Command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList))))
 
 	cliContext.Options[config.OutputNum].Value = util.TrueStr
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
@@ -105,7 +105,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	cliContext.Options[config.OutputWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	cliContext.Options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "vpcs[0].name", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, config.BracketSliceToString(config.OutputFormatList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(config.OutputFormatList))))
 }
 
 func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.UserParams, error) {
@@ -263,7 +263,7 @@ func TestCheckRequiredParam(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.Service = "IAM"
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
-	ctx.Command.IsMultiple = false
+	ctx.Command.IsMultipleVersion = false
 	ctx.InputParams = meta.UserParams{
 		"X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
 		config.RegionWithCli: &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},

@@ -102,6 +102,10 @@ func TestGetServiceName(t *testing.T) {
 	serviceName = "X X"
 	result = GetServiceName(serviceName)
 	assert.Equal(t, "X%20X", result)
+
+	serviceName = "X X "
+	result = GetServiceName(serviceName)
+	assert.Equal(t, "X%20X%20", result)
 }
 
 func TestBuildInvalidParamMess(t *testing.T) {

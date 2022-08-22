@@ -10,18 +10,17 @@ import (
 )
 
 type Context struct {
-	Command      *Command
-	InputParams  meta.UserParams // 参数列表字符串
-	Options      meta.UserParams // 选项列表字符串
-	PathParams   meta.UserParams // 在path中的参数字符串
-	BodyParams   meta.UserParams // 在body中的参数字符串
-	QueryParams  meta.UserParams // 在query中的参数字符串
-	HeaderParams meta.UserParams // 在header中的参数字符串
-	FormData     meta.UserParams // 在formdata中的参数字符串
-	CookieParams meta.UserParams // 在cookie中的参数字符串
-	AuthParams   meta.UserParams // use Anonymous profile
-	// Profile                *config.Profile // 当前配置
-	ConfirmCustomJsonInput bool // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
+	Command                *Command
+	InputParams            meta.UserParams // 参数列表字符串
+	Options                meta.UserParams // 选项列表字符串
+	PathParams             meta.UserParams // 在path中的参数字符串
+	BodyParams             meta.UserParams // 在body中的参数字符串
+	QueryParams            meta.UserParams // 在query中的参数字符串
+	HeaderParams           meta.UserParams // 在header中的参数字符串
+	FormData               meta.UserParams // 在formdata中的参数字符串
+	CookieParams           meta.UserParams // 在cookie中的参数字符串
+	AuthParams             meta.UserParams // use Anonymous profile
+	ConfirmCustomJsonInput bool            // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	Write                  io.Writer
 	DebugRequest           meta.CLIRequest      // 保存用于debug信息的request数据
 	ProjectIdParam         *meta.UserParamValue // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
@@ -31,27 +30,23 @@ type Context struct {
 type CmdType string
 
 type Command struct {
-	CommandType       CmdType             // 命令类型 系统命令 业务命令
-	Service           string              // 服务名称
-	ServiceCategory   string              // 服务类别
-	IsMultiple        bool                // 服务是否是多版本
-	Operation         string              // 具体操作
-	HasProjectIdParam bool                // 接口的project_id参数含义是否与系统参数project-id相同
-	HasDomainIdParam  bool                // 接口的domain_id参数含义是否与系统参数domain-id相同
-	Definition        *meta.ApiDefinition // 命令模板
-	IsHelp            bool                // 是否是 帮助命令
-	IsAutoComplete    bool                // 是否是 自动补全
-	Host              string              // 从endpoint列表中根据region获取的host值
-	Output            *util.OutputInfo    // 输出格式相关的信息
-	Conf              *config.Conf        // 保存配置项相关的信息
-	Profile           *config.Profile     // 当前配置
-	// ConfigError         error                                        // 若未获取到configure，则保存其获取时的错误信息，以便后期报错
-	// CustomProfile       *config.Profile                              // 记录保存了custom参数的profile
+	CommandType         CmdType                                      // 命令类型 系统命令 业务命令
+	Service             string                                       // 服务名称
+	ServiceCategory     string                                       // 服务类别
+	IsMultipleVersion   bool                                         // 服务是否是多版本
+	Operation           string                                       // 具体操作
+	HasProjectIdParam   bool                                         // 接口的project_id参数含义是否与系统参数project-id相同
+	HasDomainIdParam    bool                                         // 接口的domain_id参数含义是否与系统参数domain-id相同
+	Definition          *meta.ApiDefinition                          // 命令模板
+	IsHelp              bool                                         // 是否是 帮助命令
+	IsAutoComplete      bool                                         // 是否是 自动补全
+	Host                string                                       // 从endpoint列表中根据region获取的host值
+	Output              *util.OutputInfo                             // 输出格式相关的信息
+	Conf                *config.Conf                                 // 保存配置项相关的信息
+	Profile             *config.Profile                              // 当前配置
 	JsonInputInfo       *JsonInputInfo                               // jsonInput结构体
 	HandleBeforeRequest func(*Context, *meta.CLIRequest) error       // context解析后接口调用前调用
 	HandleAfterRequest  func(string, *http.Response, *Context) error // 接口调用后调用
-	// IsOffline           string
-	// Language            string
 }
 
 type JsonInputMap struct {

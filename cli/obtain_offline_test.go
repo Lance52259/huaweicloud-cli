@@ -71,7 +71,7 @@ func TestLoadVersionsFromOriginOffline(t *testing.T) {
 
 func TestGetOfflineApiDetails(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 
 	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
@@ -89,7 +89,7 @@ func TestGetOfflineApiDetails(t *testing.T) {
 
 func TestGetOnlineApiDetails(t *testing.T) {
 	setOnlineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
 	apiDefinition, err := getOnlineApiDetails(command)
@@ -116,7 +116,7 @@ func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
 	command := model.InitCommand()
 	command.Service = "HWCloudCliTest"
-	command.IsMultiple = true
+	command.IsMultipleVersion = true
 	operations, err := loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations.ApiList)
@@ -151,7 +151,7 @@ func TestLoadEndpointsFromOriginOffline(t *testing.T) {
 
 func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 	apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
 	assert.Nil(t, err)
@@ -169,7 +169,7 @@ func TestGetVersionsFromOriginRemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest"}
 	versions, err := getVersionsFromOriginRemote(command)
 	assert.Nil(t, err)
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 	assert.True(t, len(versions) > 0)
 	command.Service = "test"
 	versions, err = getVersionsFromOriginRemote(command)
@@ -177,18 +177,18 @@ func TestGetVersionsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetNonMultipleOperationsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: model.IamServer, IsMultiple: false}
+	command := &model.Command{Service: model.IamServer, IsMultipleVersion: false}
 	operations, err := getNonMultipleOperationsFromOriginRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
 }
 
 func TestGetMultipleOperationsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultiple: false}
+	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
 	versions, err := getVersionsFromRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
-	assert.True(t, command.IsMultiple)
+	assert.True(t, command.IsMultipleVersion)
 	operations, err := getMultipleOperationsFromOriginRemote(command, versions)
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
@@ -206,7 +206,7 @@ func TestGetEndpointsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetApiDetailsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", IsMultiple: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", IsMultipleVersion: true}
 	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance", "v1"})
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, apiDetails.Request.Host)

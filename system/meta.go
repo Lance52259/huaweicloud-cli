@@ -15,7 +15,7 @@ import (
 
 // 系统meta命令
 func OperatorMeta(ctx *model.Context) {
-	if ctx.Command == nil {
+	if ctx == nil || ctx.Command == nil {
 		return
 	}
 	// 保留原有的meta --clear命令
@@ -117,7 +117,7 @@ func removeTemplate() bool {
 	templateMetaPath := meta.GetTemplateMetaPath()
 	templatePath, err := ioutil.ReadDir(templateMetaPath)
 	if err != nil {
-		return removeFileSuccess(err, meta.GetTemplateMetaPath())
+		return checkIfRemoveFileSuccessfully(err, meta.GetTemplateMetaPath())
 	}
 	var tempFilePath string
 	for _, serviceDir := range templatePath {
@@ -148,7 +148,7 @@ func removeSystemCache() bool {
 	metadataPath := meta.GetMetadataPath()
 	metaPath, err := ioutil.ReadDir(metadataPath)
 	if err != nil {
-		return removeFileSuccess(err, meta.GetMetadataPath())
+		return checkIfRemoveFileSuccessfully(err, meta.GetMetadataPath())
 	}
 	for _, subMeta := range metaPath {
 		if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
@@ -159,7 +159,7 @@ func removeSystemCache() bool {
 	return true
 }
 
-func removeFileSuccess(err error, regionFilePath string) bool {
+func checkIfRemoveFileSuccessfully(err error, regionFilePath string) bool {
 	if os.IsNotExist(err) {
 		return true
 	} else if os.IsPermission(err) {
@@ -193,7 +193,7 @@ func removeRegionList(apiPath string) bool {
 	regionFilePath := filepath.Join(apiPath, meta.RegionListDir)
 	regionListPath, err := ioutil.ReadDir(regionFilePath)
 	if err != nil {
-		return removeFileSuccess(err, regionFilePath)
+		return checkIfRemoveFileSuccessfully(err, regionFilePath)
 	}
 	for _, regionFile := range regionListPath {
 		if !regionFile.IsDir() && strings.Contains(regionFile.Name(), meta.RegionListFile) {

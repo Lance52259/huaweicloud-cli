@@ -573,3 +573,8 @@ func TestUnquoteValue(t *testing.T) {
 	value = UnquoteValue("\"ss")
 	assert.Equal(t, "\"ss", value)
 }
+
+func TestBracketSliceToString(t *testing.T) {
+	langListStr := BracketSliceToString(LangList)
+	assert.Equal(t, "[cn|en]", langListStr)
+}

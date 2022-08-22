@@ -3,7 +3,6 @@ package model
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"math"
@@ -108,7 +107,7 @@ func TestIsIntegerValueValid(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, 2, value)
 	_, err = IsIntegerValueValid(&tmpParam, "21")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1", "2", "3"})))
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, util.BracketSliceToString([]string{"1", "2", "3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64
@@ -150,7 +149,7 @@ func TestIsFloatValueValid(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, 2.2, value)
 	_, err = IsFloatValueValid(&tmpParam, "21.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, util.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64

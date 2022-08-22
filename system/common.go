@@ -99,7 +99,7 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
 		allowValues, hasAllowValue = config.SystemParamValue[standardParam]
 	}
 	if hasAllowValue && !util.IsElemInSlice(userParamValue.Value, allowValues) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, config.BracketSliceToString(allowValues)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketSliceToString(allowValues)))
 	}
 
 	if err := config.CheckParamLen(standardParam, paramKey, userParamValue.Value); err != nil {

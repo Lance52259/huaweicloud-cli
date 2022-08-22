@@ -83,10 +83,7 @@ func createAndSetProfileByAgency(cliContext *model.Context, regionValue *meta.Us
 	if err := buildTempAgencyProfile(cliContext); err != nil {
 		return err
 	}
-	if err := getAgencyToken(cliContext, regionValue); err != nil {
-		return err
-	}
-	return nil
+	return getAgencyToken(cliContext, regionValue)
 }
 
 // 根据命令中的agency相关入参构造临时profile
@@ -109,19 +106,17 @@ func buildTempAgencyProfile(cliContext *model.Context) error {
 // 根据具体入参，获取委托方的token
 func getAgencyToken(cliContext *model.Context, regionValue *meta.UserParamValue) error {
 	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(cliContext.AuthParams, config.SourceProfile)
-	var err error
 	if sourceProfileKey != util.NullString {
-		err = getAgencyTokenBySourceProfile(cliContext, sourceProfileName.Value, regionValue)
+		return getAgencyTokenBySourceProfile(cliContext, sourceProfileName.Value, regionValue)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, cliContext.AuthParams) {
-		err = getAgencyTokenByAkSk(cliContext, regionValue)
+		return getAgencyTokenByAkSk(cliContext, regionValue)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, cliContext.AuthParams) {
-		err = getAgencyTokenByAccount(cliContext, regionValue)
+		return getAgencyTokenByAccount(cliContext, regionValue)
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, cliContext.AuthParams) {
-		err = getAgencyTokenByToken(cliContext, regionValue)
+		return getAgencyTokenByToken(cliContext, regionValue)
 	} else {
-		err = getAgencyTokenByProfile(cliContext, regionValue)
+		return getAgencyTokenByProfile(cliContext, regionValue)
 	}
-	return err
 }
 
 // 入参中有cli-source-profile时，根据其值构造获取agency委托方的token的profile
@@ -286,7 +281,7 @@ func getAgencyTokenParam(getAgencyTokenCtx *model.Context, authParam meta.UserPa
 		return util.UseTagError(err)
 	}
 	getAgencyTokenCtx.BodyParams = bodyParams
-	return buildIAMCommand(getAgencyTokenCtx, getAgencyTokenApi)
+	return buildIamCommand(getAgencyTokenCtx, getAgencyTokenApi)
 }
 
 // 构造获取agency委托方token的request参数
