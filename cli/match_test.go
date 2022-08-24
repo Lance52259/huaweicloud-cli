@@ -16,8 +16,6 @@ import (
 func TestIsServiceValid(t *testing.T) {
 	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
-	tempServicesUrl := config.ServicesUrl
-	config.ServicesUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		command.Conf.Offline = offline
 		meta.SetMetadataPath(offline)
@@ -29,7 +27,6 @@ func TestIsServiceValid(t *testing.T) {
 		assert.Equal(t, "HWCloudCliTest", command.Service)
 		assert.Contains(t, command.ServiceCategory, "测试")
 	}
-	config.ServicesUrl = tempServicesUrl
 }
 
 func TestIsServiceValidForOffline(t *testing.T) {
@@ -99,10 +96,6 @@ func TestMatchService(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
-	tempVersionListUrl := config.VersionListUrl
-	config.VersionListUrl = util.NullString
-	tempApiListUrl := config.ApiListUrl
-	config.ApiListUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
 		command.Conf.Offline = offline
@@ -114,8 +107,6 @@ func TestIsOperationValid(t *testing.T) {
 		assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
 		assert.True(t, command.IsMultipleVersion)
 	}
-	config.VersionListUrl = tempVersionListUrl
-	config.ApiListUrl = tempApiListUrl
 }
 
 func TestIsOperationValidForOffline(t *testing.T) {

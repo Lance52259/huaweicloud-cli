@@ -107,9 +107,9 @@ func TestGetServiceOperations(t *testing.T) {
 
 func TestGetOnlineOperations(t *testing.T) {
 	setOnlineModeForTest()
-	util.RemovePath(meta.GetOperationsMetaPath("HWCloudCliTest", false))
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v1", IsAutoComplete: false}
 	fileName := meta.GetOperationsMetaPath(command.Service, false)
+	util.RemovePath(fileName)
 	operations, isLocalCache, err := getOnlineOperations(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations)
@@ -241,10 +241,8 @@ func TestGetOnlineEndpoints(t *testing.T) {
 func TestGetApiDetails(t *testing.T) {
 	command := model.InitCommand()
 	command.Service = "HWCloudCliTest"
-	command.Operation = "ImportApiIntoApiGroup/v1"
+	command.Operation = "ImportApiIntoApiGroup/v2"
 	command.IsMultipleVersion = true
-	tempApiUrl := config.ApiUrl
-	config.ApiUrl = util.NullString
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
 		command.Conf.Offline = offline
@@ -255,7 +253,6 @@ func TestGetApiDetails(t *testing.T) {
 		}
 		assert.NotEmpty(t, apiDefinition.Params)
 	}
-	config.ApiUrl = tempApiUrl
 }
 
 func TestGetApiDetailsFromRemote(t *testing.T) {
@@ -406,7 +403,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetApiDetailFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v1"}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1"}
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, apiDetails.Request.Host)

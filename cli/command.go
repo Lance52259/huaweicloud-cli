@@ -125,10 +125,6 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	params = append(params, paramInfo)
 	paramsLib := command.Definition.Params
 	sort.Sort(ParamSlice(paramsLib))
-	printHiddenParams := hiddenParams
-	if util.IsElemInSliceIgnoreCase(command.Service, denyAkSkService) {
-		printHiddenParams = denyAkSkHiddenParams
-	}
 	var paramType string
 	var param meta.InnerParam
 	symbol := "。"
@@ -138,7 +134,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	for index := 0; index < len(paramsLib); index++ {
 		param = paramsLib[index]
 		// 若为不需要用户输入的参数，则help命令不显示该参数
-		if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header) {
+		if isHiddenParams(param, command.Service) {
 			continue
 		}
 		if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
@@ -158,6 +154,15 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	for i := 0; i < len(params); i++ {
 		util.WritePrint(write, "%s%s\n", util.SpaceStr, params[i])
 	}
+}
+
+// 不需展示部分可以自动补全的参数
+func isHiddenParams(param meta.InnerParam, service string) bool {
+	printHiddenParams := hiddenParams
+	if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
+		printHiddenParams = denyAkSkHiddenParams
+	}
+	return util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header)
 }
 
 func execute(cliContext *model.Context, regionValue *meta.UserParamValue) {

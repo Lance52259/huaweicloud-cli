@@ -71,7 +71,7 @@ func TestLoadVersionsFromOriginOffline(t *testing.T) {
 
 func TestGetOfflineApiDetails(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 
 	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
@@ -89,7 +89,7 @@ func TestGetOfflineApiDetails(t *testing.T) {
 
 func TestGetOnlineApiDetails(t *testing.T) {
 	setOnlineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v2", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
 	apiDefinition, err := getOnlineApiDetails(command)
@@ -151,7 +151,7 @@ func TestLoadEndpointsFromOriginOffline(t *testing.T) {
 
 func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v2", IsMultipleVersion: true}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 	apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
 	assert.Nil(t, err)
@@ -206,10 +206,10 @@ func TestGetEndpointsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetApiDetailsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", IsMultipleVersion: true}
-	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance", "v1"})
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment", IsMultipleVersion: true}
+	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, apiDetails.Request.Host)
-	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateDCSInstance"})
+	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment"})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }

@@ -29,9 +29,6 @@ func TestGetHiddenParams(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-	context.InputParams = meta.UserParams{config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true}}
-	_, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "id.1")))
 
 	context.InputParams = meta.UserParams{
 		config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true},
@@ -40,8 +37,7 @@ func TestGetHiddenParams(t *testing.T) {
 		"test.test1":  &meta.UserParamValue{Value: "uu", HasParsed: true},
 	}
 	context.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true}
-	parseCompleteParameter(complete.Parameter, context)
-	_, _, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	_, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
 	assert.NotNil(t, err)
 
 	complete.Parameter = []string{"--region=cc", "--id.{*}=ss", model.ParamHelp, util.ParamDryRun}
@@ -52,15 +48,14 @@ func TestGetHiddenParams(t *testing.T) {
 		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
 	}
 	context.Command.IsHelp = true
-	parseCompleteParameter(complete.Parameter, context)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	inputParams, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, config.Region, model.ParamHelp, util.ParamDryRun), hidden)
+	assert.ElementsMatch(t, []string{config.Region, model.ParamHelp, util.ParamDryRun}, inputParams)
 	assert.Len(t, itemParamMap, 0)
 	assert.Len(t, userDefinedParamMap, 1)
 }
@@ -69,50 +64,50 @@ func TestGetHiddenParamsArray(t *testing.T) {
 	complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.1.id=rr", "--group.2.id=rr"}}
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-	context := model.InitializeNewCLIContext()
-	context.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true}
-	parseCompleteParameter(complete.Parameter, context)
-	hidden, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true}
+	parseCompleteParameter(complete.Parameter, ctx)
+	hidden, hasRegion, err := complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.False(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, "aa"), hidden)
+	assert.ElementsMatch(t, []string{"aa"}, hidden)
 	assert.Len(t, itemParamMap, 2)
 	assert.Equal(t, "id.1", itemParamMap["id.[N]"])
 	assert.Equal(t, "group.2.id", itemParamMap["group.[N].id"])
 	assert.Len(t, userDefinedParamMap, 1)
 
 	complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	_, _, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	_, _, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.NotNil(t, err)
 
 	complete.Parameter = []string{"--region=cc", "--group.2.id=rr", "--group.1.id=rr", "--group.3.id=rr", "--id.{*}=vv", "--test.test1=uu"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	hidden, hasRegion, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, "region", "test.test1"), hidden)
+	assert.ElementsMatch(t, []string{"region", "test.test1"}, hidden)
 	assert.Len(t, itemParamMap, 1)
 	assert.Equal(t, "group.3.id", itemParamMap["group.[N].id"])
 	assert.Len(t, userDefinedParamMap, 1)
 
-	context.Command.Service = meetingServer
+	ctx.Command.Service = meetingServer
 	complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	hidden, hasRegion, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.False(t, hasRegion)
-		assert.ElementsMatch(t, append(denyAkSkHiddenParams, "aa"), hidden)
+		assert.ElementsMatch(t, []string{"aa"}, hidden)
 		assert.Len(t, itemParamMap, 1)
 		assert.Equal(t, "id.2", itemParamMap["id.[N]"])
 		assert.Len(t, userDefinedParamMap, 2)
@@ -129,13 +124,14 @@ func cleanParamMap(itemParamMap, userDefinedParamMap map[string]string) {
 	}
 }
 
-func parseCompleteParameter(params []string, context *model.Context) {
+func parseCompleteParameter(params []string, ctx *model.Context) {
+	ctx.InputParams = meta.UserParams{}
 	for _, param := range params {
 		paramKey, paramValue := model.GetParamDetail(param)
 		if paramKey == model.ParamHelp && paramValue == util.NullString {
-			context.Command.IsHelp = true
+			ctx.Command.IsHelp = true
 		}
-		context.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
+		ctx.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
 	}
 }
 

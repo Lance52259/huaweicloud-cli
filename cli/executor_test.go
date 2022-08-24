@@ -186,7 +186,7 @@ var (
 func TestBuildBody(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "ImportApiIntoApiGroup/v1"
+	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
 	ctx.Command.IsMultipleVersion = true
 	userParams, err := parseInputParamToUserParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
 	assert.Nil(t, err)
@@ -293,7 +293,7 @@ func TestProcessServiceCommand(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "CreateDbUser"
+	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true
 	write.Reset()
 	ctx.Write = write
@@ -301,18 +301,17 @@ func TestProcessServiceCommand(t *testing.T) {
 	processServiceCommand(ctx)
 	assert.NotNil(t, ctx.Command.Definition)
 
-	ctx.Command.Operation = "ApiexplorerAuthFalse"
 	ctx.Command.IsHelp = false
 	ctx.InputParams = meta.UserParams{
-		config.RegionWithCli:      &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
-		"Authorization":           &meta.UserParamValue{Value: "Basic xxxxxxxxxxxxxxxxxnMjM0", HasParsed: true},
-		"clientType":              &meta.UserParamValue{Value: "0", HasParsed: true},
-		"account":                 &meta.UserParamValue{Value: "huuu@cooo", HasParsed: true},
-		config.ConnectTimeout:     &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ReadTimeout:        &meta.UserParamValue{Value: "13", HasParsed: true},
-		config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "13", HasParsed: true}}
+		config.RegionWithCli:                    &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
+		"paths.a.b.parameters.1.ip_address":     &meta.UserParamValue{Value: "Basic xxxxxxxxxxxxxxxxxnMjM0", HasParsed: true},
+		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.UserParamValue{Value: "0", HasParsed: true},
+		"paths.a.b.responses.c.ipv6_enable":     &meta.UserParamValue{Value: "huuu@cooo", HasParsed: true},
+		config.ConnectTimeout:                   &meta.UserParamValue{Value: "5", HasParsed: true},
+		config.ReadTimeout:                      &meta.UserParamValue{Value: "13", HasParsed: true},
+		config.ReadTimeoutWithCli:               &meta.UserParamValue{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
-	assert.NotEmpty(t, ctx.HeaderParams)
+	assert.NotEmpty(t, ctx.BodyParams)
 
 	ctx.Write.(*bytes.Buffer).Reset()
 	delete(ctx.InputParams, config.ReadTimeoutWithCli)

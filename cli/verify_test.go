@@ -110,7 +110,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
 func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.UserParams, error) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
-		Configuration: &config.Configuration{}}, &config.Profile{})
+		Configuration: &config.Configuration{}}, nil)
 	userParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
 		return ctx.Command, userParams, err
@@ -137,7 +137,7 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.False(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "CreateHook", "--namespace=test01", "--cli-region=br-iaas-odin1", "--project=test02", "--project_id=test03"}
+	serviceCmd = []string{util.CliShortName, "HWCloudCliTestTriple", "StartInstance", "--namespace=test01", "--cli-region=br-iaas-odin1", "--action.action=filter", "--project_id=test03"}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -145,7 +145,7 @@ func TestGetRequiredParams(t *testing.T) {
 	}
 	assert.False(t, command.HasProjectIdParam)
 	params = getRequiredParams(command)
-	assert.Len(t, params, 3)
+	assert.Len(t, params, 2)
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
@@ -153,7 +153,7 @@ func TestGetRequiredParams(t *testing.T) {
 	temp := config.IsGlobalService
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
-	assert.Len(t, params, 4)
+	assert.Len(t, params, 3)
 	assert.True(t, command.HasProjectIdParam)
 	assert.True(t, command.HasDomainIdParam)
 	config.IsGlobalService = temp

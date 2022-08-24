@@ -13,21 +13,18 @@ import (
 )
 
 // 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compContext *model.Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
+func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
 	var hasRegion bool
-	printHiddenParams := hiddenParams
-	if util.IsElemInSliceIgnoreCase(compContext.Command.Service, denyAkSkService) {
-		printHiddenParams = denyAkSkHiddenParams
-	}
+	var inputParams []string
 	sort.Sort(UserParamSlice(complete.Parameter))
 	for _, param := range complete.Parameter {
 		paramKey, _ := model.GetParamDetail(param)
-		paramValue, ok := compContext.InputParams[paramKey]
+		paramValue, ok := compCtx.InputParams[paramKey]
 		if !ok {
 			return nil, hasRegion, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 		}
 		// 校验已输入参数是否是允许输入的系统参数/接口参数
-		originParamKey, isItemParam, err := checkInputParamAllow(compContext, paramKey, paramValue)
+		originParamKey, isItemParam, err := checkInputParamAllow(compCtx, paramKey, paramValue)
 		if err != nil {
 			return nil, hasRegion, err
 		}
@@ -41,12 +38,12 @@ func (complete *Complete) getHiddenParams(compContext *model.Context, itemParamM
 			userDefinedParamMap[originParamKey] = paramKey
 			continue
 		}
-		printHiddenParams = append(printHiddenParams, originParamKey)
+		inputParams = append(inputParams, originParamKey)
 		if originParamKey == config.Region || originParamKey == config.RegionWithCli {
 			hasRegion = true
 		}
 	}
-	return printHiddenParams, hasRegion, nil
+	return inputParams, hasRegion, nil
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
@@ -54,7 +51,7 @@ func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSl
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
 	// 处理参数，非必要参数不展示
-	printHiddenParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, userDefinedParamMap)
+	inputParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, userDefinedParamMap)
 	if err != nil {
 		return paramSlice
 	}
@@ -64,7 +61,7 @@ func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSl
 	}
 	var description string
 	for _, param := range compContext.Command.Definition.Params {
-		if param.ParamName == util.NullString || util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) {
+		if param.ParamName == util.NullString || isHiddenParams(param, compContext.Command.Service) || util.IsElemInSliceIgnoreCase(param.ParamName, inputParams) {
 			continue
 		}
 		description = replaceSpecialCharacters(param.Usage)

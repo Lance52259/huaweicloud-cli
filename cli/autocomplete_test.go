@@ -188,18 +188,17 @@ func TestGetServiceParam(t *testing.T) {
 	ctx.Command.Operation = "test/v1"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command.Operation = "AddResource/v1"
+	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
 	complete.CurrentArgs = "--project-id=test"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
 	complete.CurrentArgs = util.NullString
 	result = complete.getServiceParam(ctx)
 	expectedResult := []prompt.Suggest{
-		{Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
-		{Text: "--corp_id", Description: "(required) [string] 企业id"},
-		{Text: "--1.count", Description: "(required) [integer] 资源数量"},
-		{Text: "--1.expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
-		{Text: "--1.type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
+		{Text: "--capacity", Description: "[number] 缓存容量(G Byte)"},
+		{Text: "--flavor_id", Description: "[string] 资源规格,测试enum。"},
+		{Text: "--name", Description: "[string] 名称"},
+		{Text: "--pattern_name", Description: "[string] 校验pattern的名称"},
 	}
 	assert.Equal(t, expectedResult, result)
 	ctx.Command.IsHelp = true
