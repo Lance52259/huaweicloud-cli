@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -27,7 +28,7 @@ func TestSortPromptSuggest(t *testing.T) {
 	assert.Equal(t, expectedResult, suggestList)
 
 	suggestList = []prompt.Suggest{
-		{Text: util.ParamPrefix + userProjectId, Description: userProjectId},
+		{Text: util.ParamPrefix + model.UserProjectId, Description: model.UserProjectId},
 		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
 	}
 	sortPromptSuggest(suggestList)
@@ -35,7 +36,7 @@ func TestSortPromptSuggest(t *testing.T) {
 
 	suggestList = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
-		{Text: util.ParamPrefix + userProjectId, Description: userProjectId},
+		{Text: util.ParamPrefix + model.UserProjectId, Description: model.UserProjectId},
 	}
 	sortPromptSuggest(suggestList)
 	assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
@@ -86,16 +87,16 @@ func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 func TestBuildSystemCommandSuggest(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 7)
-	assert.Equal(t, configureOperate, suggest[0].Text)
+	assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
-	assert.Equal(t, templateOperate, suggest[6].Text)
+	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
 
 	temp := meta.Environment
 	meta.Environment = meta.InternationalEnvironment
 	suggest = buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})
+	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})
 	meta.Environment = temp
 
 }

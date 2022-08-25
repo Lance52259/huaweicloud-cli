@@ -1,0 +1,66 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package model
+
+import (
+	"bytes"
+	"fmt"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"net/http"
+	"testing"
+)
+
+func TestGetCredential(t *testing.T) {
+	request, err := http.NewRequest(util.GetMethod, "test", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	configure, err := config.CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	profile := config.CreateProfile(config.DefaultProfile)
+	profile.SetConfiguration(configure)
+	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
+
+	profile.XAuthToken = "tk"
+	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+
+	err = profile.SetEncryptToken(config.XAuthToken, []byte("tk"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	assert.Nil(t, err)
+
+	profile.AccessKeyId = "tk"
+	err = GetCredential(request, &profile, meta.ObsAkSk, "debugRequestHost")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+
+	err = GetCredential(request, &profile, meta.AkSk, "debugRequestHost")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKey, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+
+	err = profile.SetEncryptAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = GetCredential(request, &profile, meta.ObsAkSk, "debugRequestHost")
+	assert.Nil(t, err)
+
+	err = GetCredential(request, &profile, meta.AkSk, "debugRequestHost")
+	assert.Nil(t, err)
+
+	err = GetCredential(request, &profile, util.NullString, "debugRequestHost")
+	assert.Nil(t, err)
+
+	err = GetCredential(request, &profile, meta.DerivedAkSk, "debugRequestHost")
+	assert.Nil(t, err)
+}

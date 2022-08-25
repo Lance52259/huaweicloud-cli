@@ -1,13 +1,13 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package system
 
 import (
 	"bytes"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -15,62 +15,6 @@ import (
 	"strings"
 	"time"
 )
-
-// 模板帮助信息
-func templateHelp(write io.Writer) {
-	config.ShowCliInfo(write)
-	templateTip := util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)
-	templateCommand := util.CliShortName + " template <operation> --param1=value1 ..."
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, templateTip, templateCommand, config.AvailableOperation))
-	for _, cmd := range config.TemplateCmd {
-		util.NoteWrite(write, util.SpaceStr+cmd)
-	}
-}
-
-// 模板子命令的帮助信息
-func templateOperationHelp(operation string, write io.Writer) {
-	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
-	if operationFunc, ok := templateOperationHelpMap[operation]; ok {
-		operationFunc(write)
-	}
-}
-
-func templateListHelp(write io.Writer) {
-	templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
-	templateListCommand := util.CliShortName + " template list [--cli-output=table --cli-query=templates]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-	printTemplateParamHelp(write, config.TemplateListParams)
-}
-
-// 打印template命令帮助信息中的参数
-func printTemplateParamHelp(write io.Writer, templateParams []string) {
-	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range templateParams {
-		if util.IsElemInSlice(param, config.ExpiredParams) {
-			continue
-		}
-		if paramWithCli, ok := config.ReservedParamLib[param]; ok {
-			param = paramWithCli
-		}
-		if param == config.TemplateId {
-			util.WritePrint(write, "  --%v\n    required    string    %v\n", param, reservedParamOptions[param])
-		} else if util.IsElemInSlice(param, config.BoolTypeParams) {
-			util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
-		} else if util.IsElemInSlice(param, config.IntTypeParams) {
-			util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
-		} else {
-			util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
-		}
-	}
-}
-
-func templateDownloadHelp(write io.Writer) {
-	templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
-	templateDownloadCommand := util.CliShortName + " template download --template-id=templateId [--download-path=downloadPath]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
-	printTemplateParamHelp(write, config.TemplateDownloadParams)
-}
 
 // 列出所有模板的信息
 func templateList(paramMap meta.UserParams) error {
@@ -92,11 +36,11 @@ func getTemplateListFromRemote() ([]interface{}, error) {
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
 	}
-	response, err := sendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout], true)
+	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
 	}
-	responseBody, err := getResponseBodyMap(response)
+	responseBody, err := model.GetResponseBodyMap(response)
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
 	}
@@ -179,7 +123,7 @@ func templatesTableOutput(paramMap meta.UserParams, result string) {
 }
 
 func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
-	response, err := sendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout], true)
+	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err
 	}
@@ -188,14 +132,6 @@ func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
 		return nil, err
 	}
 	return result, nil
-}
-
-func ResponseBodyToMap(bodyByte []byte) (map[string]interface{}, error) {
-	var sample map[string]interface{}
-	if err := util.ConvertStrToMap(string(bodyByte), &sample); err != nil {
-		return nil, err
-	}
-	return sample, nil
 }
 
 // 下载指定模板到指定目录下
@@ -351,41 +287,41 @@ func handleWriteTemplateFile(err error, dirPath string) error {
 	return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 }
 
-func doTemplate(ctx *Context) {
-	if ctx.command == nil {
+func DoTemplate(ctx *model.Context) {
+	if ctx.Command == nil {
 		return
 	}
 	// 若是国际化环境,不提示template命令
 	if config.IsInternational() {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service)))
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.Command.Service)))
 		fmt.Println()
 		util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 		return
 	}
-	if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
+	if !checkMultiCmdInput(ctx.Command, config.TemplateCmd) {
 		templateHelp(ctx.Write)
 		return
 	}
 
-	ctx.command.operation = strings.ToLower(ctx.command.operation)
-	if ctx.command.isHelp {
-		templateOperationHelp(ctx.command.operation, ctx.Write)
+	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
+	if ctx.Command.IsHelp {
+		templateOperationHelp(ctx.Command.Operation, ctx.Write)
 		return
 	}
 
-	util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := checkTimeoutParams(ctx); err != nil {
+	if err := model.CheckTimeoutParams(ctx); err != nil {
 		util.Errorln(err)
 		return
 	}
-	if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
-		if err := operationFunc(ctx.inputParams); err != nil {
+	if operationFunc, ok := templateOperations[ctx.Command.Operation]; ok {
+		if err := operationFunc(ctx.InputParams); err != nil {
 			util.Errorln(err)
 			return
 		}

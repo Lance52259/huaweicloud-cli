@@ -7,6 +7,7 @@ import (
 	"github.com/google/shlex"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"strconv"
@@ -20,7 +21,7 @@ var (
 	currentBeforeCursorLen = 0
 	previousBeforeCursor   = util.NullString
 	previousText           = util.NullString
-	promptProjectIDs       []string
+	promptProjectIDs       map[string]string
 )
 
 // 进入交互式模式
@@ -58,12 +59,13 @@ func Executor(s string) {
 		return
 	}
 	util.SetCLIWorkMode(args)
-	config.SetLanguageAndMetaMode()
-	meta.SetMetadataPath()
-	iamApiHost = util.NullString
+	context := model.InitializeNewCLIContext()
+	model.SetLanguageAndMetaMode(context.Command)
+	meta.SetMetadataPath(context.Command.Conf.Offline)
+	model.IamApiHost = util.NullString
 	SetCliIsMutual(args)
-	SetSupportAndPrivacyStatement()
-	util.SetRequestHeaderLang()
+	SetSupportAndPrivacyStatement(context.Command.Conf.Language)
+	util.SetRequestHeaderLang(context.Command.Conf.Language)
 	SetCliLogger()
 	resetTimeoutMap()
 	defer func() {
@@ -71,7 +73,7 @@ func Executor(s string) {
 			util.Errorln(util.CliTagError(r))
 		}
 	}()
-	ProcessCommand(args)
+	ProcessCommand(context, args)
 }
 
 func printSplitError(err error) {
@@ -128,11 +130,12 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	}
 	complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
 	if complete != nil {
-		config.SetLanguageAndMetaMode()
-		meta.SetMetadataPath()
-		util.SetRequestHeaderLang()
+		context := model.InitializeNewCLIContext()
+		model.SetLanguageAndMetaMode(context.Command)
+		meta.SetMetadataPath(context.Command.Conf.Offline)
+		util.SetRequestHeaderLang(context.Command.Conf.Language)
 		SetCliLogger()
-		completionList := complete.AutoCompletion()
+		completionList := complete.AutoCompletion(context)
 		if len(completionList) > 0 {
 			result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
 		}

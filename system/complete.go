@@ -1,16 +1,46 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package system
 
 import (
 	"bufio"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 )
+
+func DoAutoCompleteCmd(ctx *model.Context) {
+	if ctx.Command == nil {
+		return
+	}
+	if !checkMultiCmdInput(ctx.Command, config.CompleteCmd) {
+		autoCompleteHelp(ctx.Write)
+		return
+	}
+	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
+	if ctx.Command.IsHelp {
+		autoCompleteOperationHelp(ctx.Command.Operation, ctx.Write)
+		return
+	}
+
+	if len(ctx.InputParams) > 0 {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, model.BuildInvalidParamMess(ctx.InputParams))))
+		return
+	}
+
+	if strings.EqualFold(ctx.Command.Operation, config.On) {
+		util.SetCliLoggerFormat(model.AutoCompleteOperate, config.On)
+		openAutoComplete()
+		return
+	}
+	util.SetCliLoggerFormat(model.AutoCompleteOperate, config.Off)
+	closeAutoComplete()
+}
 
 type completionInstaller interface {
 	InstallCompletion(cmd string, bin string) error
@@ -79,7 +109,7 @@ func closeAutoComplete() {
 
 // (un)install in bashInstaller
 // basically adds/remove from .bashrc:
-// complete -C </path/to/completion/command> <command>
+// complete -C </path/to/completion/system> <system>
 type bashInstaller struct {
 	shellPath string
 }
@@ -127,28 +157,6 @@ func autoCompleteHelp(write io.Writer) {
 	}
 }
 
-// 自动补全级命令帮助信息
-func autoCompleteOperationHelp(operation string, write io.Writer) {
-	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
-	if operationFunc, ok := autoCompleteOperationHelpMap[operation]; ok {
-		operationFunc(write)
-		return
-	}
-}
-
-func autoCompleteOnHelp(write io.Writer) {
-	completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
-	completeOnCommand := util.CliShortName + " auto-complete on"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(completeOnTip, completeOnCommand))
-}
-
-func autoCompleteOffHelp(write io.Writer) {
-	completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
-	completeOffCommand := util.CliShortName + " auto-complete off"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(completeOffTip, completeOffCommand))
-}
-
 // 获取cli二进制文件路径
 func getCliPath() (string, error) {
 	bin, err := os.Executable()
@@ -182,7 +190,7 @@ func checkFilePath(homePath, name string) string {
 	return path
 }
 
-// 判断 complete -C </path/to/completion/command> <command> 命令是否已经在文件里
+// 判断 complete -C </path/to/completion/system> <system> 命令是否已经在文件里
 func lineInFile(name string, lookFor string) bool {
 	file, err := os.Open(name)
 	if err != nil {
@@ -210,7 +218,7 @@ func lineInFile(name string, lookFor string) bool {
 	}
 }
 
-// 将 complete -C </path/to/completion/command> <command> 写入到文件里
+// 将 complete -C </path/to/completion/system> <system> 写入到文件里
 func appendContentToFile(name string, content string) error {
 	file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
 	if err != nil {
@@ -221,7 +229,7 @@ func appendContentToFile(name string, content string) error {
 	return err
 }
 
-// 将 complete -C </path/to/completion/command> <command> 从文件里删除
+// 将 complete -C </path/to/completion/system> <system> 从文件里删除
 func removeContentFromFile(name string, content string) error {
 	backup := name + meta.BckSuffix
 	// 将文件内容复制到.bck 的备份文件中
@@ -259,7 +267,7 @@ func removeContentToTempFile(name, content string) (string, error) {
 	}
 	defer rf.Close()
 	// 创建一个新的,使用"_temp.bck"为后缀的临时文件
-	wf, err := os.Create(backup)
+	wf, err := os.OpenFile(backup, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
 	if err != nil {
 		return util.NullString, err
 	}

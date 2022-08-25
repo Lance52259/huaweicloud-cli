@@ -1,16 +1,22 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package system
 
 import (
+	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 )
+
+var write = new(bytes.Buffer)
 
 func TestOpenAutoComplete(t *testing.T) {
 	openAutoComplete()
@@ -18,9 +24,23 @@ func TestOpenAutoComplete(t *testing.T) {
 	assert.True(t, true)
 }
 
+func createFileForTest(name string, content string) error {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	err = f.Chmod(0640)
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteString(fmt.Sprintf("%s\n", content))
+	return err
+}
+
 func TestInstallCompletion(t *testing.T) {
 	var bashShell bashInstaller
-	err := createFile("testBash.txt", util.CliShortName)
+	err := createFileForTest("testBash.txt", util.CliShortName)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -33,13 +53,6 @@ func TestInstallCompletion(t *testing.T) {
 	}
 	err = bashShell.InstallCompletion("testA", "testB")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
-
-	langTemp := util.Language
-	util.Language = util.LangEn
-	err = bashShell.InstallCompletion("testA", "testB")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
-
-	util.Language = langTemp
 	util.RemovePath("testBash.txt")
 
 }
@@ -47,7 +60,7 @@ func TestInstallCompletion(t *testing.T) {
 func TestUninstallCompletion(t *testing.T) {
 	var bashShell bashInstaller
 
-	err := createFile("bashTest.txt", util.CliShortName)
+	err := createFileForTest("bashTest.txt", util.CliShortName)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -58,12 +71,6 @@ func TestUninstallCompletion(t *testing.T) {
 
 	err = bashShell.UninstallCompletion("test2", "test1")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
-
-	langTemp := util.Language
-	util.Language = util.LangEn
-	err = bashShell.UninstallCompletion("test2", "test1")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
-	util.Language = langTemp
 
 	err = bashShell.UninstallCompletion("test1", "test2")
 	assert.Nil(t, err)
@@ -93,7 +100,7 @@ func TestGetCompleteBash(t *testing.T) {
 		homePath, err := util.GetHomePath()
 		assert.Nil(t, err)
 		path := filepath.Join(homePath, ".bashrc")
-		err = createFile(path, "test")
+		err = createFileForTest(path, "test")
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -116,7 +123,7 @@ func TestAppendContentToFile(t *testing.T) {
 	homePath, err := util.GetHomePath()
 	assert.Nil(t, err)
 	path := filepath.Join(homePath, "test1.txt")
-	err = createFile(path, "test1")
+	err = createFileForTest(path, "test1")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -136,7 +143,7 @@ func TestRemoveContentFromFile(t *testing.T) {
 	homePath, err := util.GetHomePath()
 	assert.Nil(t, err)
 	path := filepath.Join(homePath, "test2.txt")
-	err = createFile(path, "test2")
+	err = createFileForTest(path, "test2")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -172,4 +179,53 @@ func TestAutoCompleteHelp(t *testing.T) {
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
 	}
+}
+
+func TestDoAutoCompleteCmd(t *testing.T) {
+	write.Reset()
+	context := model.InitializeNewCLIContext()
+	context.Write = write
+	DoAutoCompleteCmd(context)
+	context.Command = &model.Command{Service: model.AutoCompleteOperate}
+	params := []meta.UserParams{{}, {model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}},
+		{model.Clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}}
+	for _, param := range params {
+		context.InputParams = param
+		DoAutoCompleteCmd(context)
+		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
+		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
+		if !util.IsWindows() {
+			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
+		}
+	}
+
+	context.Write.(*bytes.Buffer).Reset()
+	context.Command.Operation = config.On
+	context.InputParams = meta.UserParams{}
+	DoAutoCompleteCmd(context)
+	assert.Equal(t, util.NullString, write.String())
+
+	context.Write.(*bytes.Buffer).Reset()
+	context.Command.Operation = config.Off
+	DoAutoCompleteCmd(context)
+	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+
+	context.Write.(*bytes.Buffer).Reset()
+	context.Command.Operation = config.On
+	context.Command.IsHelp = true
+	DoAutoCompleteCmd(context)
+	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
+	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
+
+	context.Write.(*bytes.Buffer).Reset()
+	context.Command.Operation = config.Off
+	DoAutoCompleteCmd(context)
+	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
+	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
+
+	context.Write.(*bytes.Buffer).Reset()
+	context.Command.IsHelp = false
+	context.InputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
+	DoAutoCompleteCmd(context)
+	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
 }

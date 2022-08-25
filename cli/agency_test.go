@@ -6,18 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
-
-var paramMap = meta.UserParams{
-	config.ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
-	config.Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
-	config.AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
-	config.SecretKey:       &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true},
-	config.Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-	config.SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
-}
 
 func TestBuildEcsAgencyProfile(t *testing.T) {
 	profile, err := buildEcsAgencyProfile()
@@ -88,64 +80,49 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency(t *testing.T) {
-	cliContext := initializeNewCLIContext()
-	cliContext.command.hasProjectIdParam = true
-	cliContext.options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	cliContext.authParams = meta.UserParams{
+	cliContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	cliContext.Command.HasProjectIdParam = true
+	cliContext.Options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
+	cliContext.AuthParams = meta.UserParams{
 		config.AgencyDomainName: &meta.UserParamValue{Value: "test", HasParsed: true},
 	}
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName+util.Comma+config.AgencyName)))
 
-	cliContext.authParams[config.AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	cliContext.options[config.ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err = createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.AuthParams[config.AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	cliContext.Options[config.ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.ModeWithCli, string(meta.Agency))))
 }
 
-func prepareContextForAgencyProfileTest() *Context {
-	cliContext := initializeNewCLIContext()
-	cliContext.command.hasProjectIdParam = true
-	cliContext.options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	cliContext.authParams = meta.UserParams{
-		config.AgencyDomainName: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.AgencyName:       &meta.UserParamValue{Value: "test", HasParsed: true},
-	}
-	return cliContext
-}
-
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-	util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{}
-	cliContext.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testA", HasParsed: true}
-	cliContext.authParams[config.SourceProfile] = &meta.UserParamValue{Value: "testB", HasParsed: true}
-	cliContext.authParams[config.UserNameWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.Options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testA", HasParsed: true}
+	cliContext.AuthParams[config.SourceProfile] = &meta.UserParamValue{Value: "createAndSetProfileByAgency", HasParsed: true}
+	cliContext.AuthParams[config.UserNameWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
 
-	delete(cliContext.authParams, config.UserNameWithCli)
-	err = createAndSetProfileByAgency(cliContext, profile, regionValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testB")))
+	delete(cliContext.AuthParams, config.UserNameWithCli)
+	err = createAndSetProfileByAgency(cliContext, regionValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "createAndSetProfileByAgency")))
 }
 
 func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{}
-	cliContext.authParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.AuthParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 
-	cliContext.authParams[config.SecretKeyWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err = createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.AuthParams[config.SecretKeyWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 
-	profile.Region = "cn-north-7"
-	err = createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.Command.Profile.Region = "cn-north-7"
+	err = createAndSetProfileByAgency(cliContext, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "error")
@@ -155,14 +132,13 @@ func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
 func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{}
-	cliContext.authParams[config.UserNameWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.AuthParams[config.UserNameWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
 
-	cliContext.authParams[config.PasswordWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	cliContext.authParams[config.DomainWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err = createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.AuthParams[config.PasswordWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	cliContext.AuthParams[config.DomainWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = createAndSetProfileByAgency(cliContext, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "Unauthorized")
@@ -172,9 +148,9 @@ func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
 func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{Region: "cn-north-7"}
-	cliContext.authParams[config.XAuthTokenWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.Command.Profile.Region = "cn-north-7"
+	cliContext.AuthParams[config.XAuthTokenWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "error")
@@ -184,143 +160,150 @@ func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
 func TestCreateAndSetProfileByAgency_Profile(t *testing.T) {
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	profile := &config.Profile{Region: "cn-north-7"}
-	cliContext.command.customProfile = &config.Profile{SourceProfile: "testBB"}
-	err := createAndSetProfileByAgency(cliContext, profile, regionValue)
+	cliContext.Command.Profile.Region = "cn-north-7"
+	cliContext.Command.Conf.CustomProfile = &config.Profile{SourceProfile: "testBB"}
+	err := createAndSetProfileByAgency(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testBB")))
 }
 
 func TestBuildTempAgencyProfile(t *testing.T) {
-	profile := &config.Profile{}
 	cliContext := prepareContextForAgencyProfileTest()
-	err := buildTempAgencyProfile(cliContext, profile)
+	err := buildTempAgencyProfile(cliContext)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	cliContext.options[config.Mode] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err = buildTempAgencyProfile(cliContext, profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.Mode, string(meta.Agency))))
-	delete(cliContext.authParams, config.AgencyName)
-	err = buildTempAgencyProfile(cliContext, profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName+util.Comma+config.AgencyName)))
+	cliContext.Options[config.Mode] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = buildTempAgencyProfile(cliContext)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.Mode, string(meta.Agency))))
+	delete(cliContext.AuthParams, config.AgencyName)
+	err = buildTempAgencyProfile(cliContext)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName+util.Comma+config.AgencyName)))
 }
 
 func TestGetAgencyToken(t *testing.T) {
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	context := initializeNewCLIContext()
-	profile := &config.Profile{}
-	err := getAgencyToken(context, profile, &test)
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+	err := getAgencyToken(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.XAuthToken] = &test
-	err = getAgencyToken(context, profile, &test)
+	context.AuthParams[config.XAuthToken] = &test
+	err = getAgencyToken(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.UserName] = &test
-	context.authParams[config.Password] = &test
-	context.authParams[config.Domain] = &test
-	err = getAgencyToken(context, profile, &test)
+	context.AuthParams[config.UserName] = &test
+	context.AuthParams[config.Password] = &test
+	context.AuthParams[config.Domain] = &test
+	err = getAgencyToken(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.AccessKey] = &test
-	context.authParams[config.SecretKey] = &test
-	err = getAgencyToken(context, profile, &test)
+	context.AuthParams[config.AccessKey] = &test
+	context.AuthParams[config.SecretKey] = &test
+	err = getAgencyToken(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.SourceProfile] = &test
-	err = getAgencyToken(context, profile, &test)
+	context.AuthParams[config.SourceProfile] = &test
+	err = getAgencyToken(context, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgencyTokenBySourceProfile(t *testing.T) {
-	util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
-	context := initializeNewCLIContext()
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
+		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	context.authParams[config.AccessKey] = &test
-	profile := &config.Profile{}
-	err := getAgencyTokenBySourceProfile(context, profile, "test01", &test)
+	context.AuthParams[config.AccessKey] = &test
+	err := getAgencyTokenBySourceProfile(context, "test01", &test)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
-
-	delete(context.authParams, config.AccessKey)
-	err = getAgencyTokenBySourceProfile(context, profile, "test", &test)
+	delete(context.AuthParams, config.AccessKey)
+	err = getAgencyTokenBySourceProfile(context, "test", &test)
 	assert.NotNil(t, err)
 
-	_, err = config.Set(paramMap)
+	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+		config.Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
+		config.AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
+		config.SecretKey:       &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true},
+		config.Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+		config.SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}}
+	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
+	err = config.ModifyConfiguration(configuration, "test", paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
 	paramMap[config.ProfileField].Value = "test01"
-	_, err = config.Set(paramMap)
+	err = config.ModifyConfiguration(configuration, "test01", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = getAgencyTokenBySourceProfile(context, profile, "test", &test)
+	context.Command.Conf.Configuration = configuration
+	err = getAgencyTokenBySourceProfile(context, "test", &test)
 	assert.NotNil(t, err)
 
-	context.command.customProfile = &config.Profile{AgencyDomainName: "test"}
-	err = getAgencyTokenBySourceProfile(context, profile, "test", &test)
+	context.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test"}
+	err = getAgencyTokenBySourceProfile(context, "test", &test)
 	assert.NotNil(t, err)
 
-	context.command.customProfile.AgencyName = "test"
-	context.command.customProfile.AgencyDomainId = "test"
-	err = getAgencyTokenBySourceProfile(context, profile, "test", &test)
+	context.Command.Conf.CustomProfile.AgencyName = "test"
+	context.Command.Conf.CustomProfile.AgencyDomainId = "test"
+	err = getAgencyTokenBySourceProfile(context, "test", &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.AgencyDomainName] = &test
-	err = getAgencyTokenBySourceProfile(context, profile, "test", &test)
+	context.AuthParams[config.AgencyDomainName] = &test
+	err = getAgencyTokenBySourceProfile(context, "test", &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgencyTokenByAkSk(t *testing.T) {
-	context := initializeNewCLIContext()
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	profile := &config.Profile{}
-	err := getAgencyTokenByAkSk(context, profile, &test)
+	err := getAgencyTokenByAkSk(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.AccessKey] = &test
-	context.authParams[config.SecretKey] = &test
-	err = getAgencyTokenByAkSk(context, profile, &test)
+	context.AuthParams[config.AccessKey] = &test
+	context.AuthParams[config.SecretKey] = &test
+	err = getAgencyTokenByAkSk(context, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgencyTokenByAccount(t *testing.T) {
-	context := initializeNewCLIContext()
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	profile := &config.Profile{}
-	err := getAgencyTokenByAccount(context, profile, &test)
+	err := getAgencyTokenByAccount(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.UserName] = &test
-	context.authParams[config.Password] = &test
-	context.authParams[config.Domain] = &test
-	err = getAgencyTokenByAccount(context, profile, &test)
+	context.AuthParams[config.UserName] = &test
+	context.AuthParams[config.Password] = &test
+	context.AuthParams[config.Domain] = &test
+	err = getAgencyTokenByAccount(context, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgencyTokenByToken(t *testing.T) {
-	context := initializeNewCLIContext()
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	profile := &config.Profile{}
-	err := getAgencyTokenByToken(context, profile, &test)
+	err := getAgencyTokenByToken(context, &test)
 	assert.NotNil(t, err)
 
-	context.authParams[config.XAuthToken] = &test
-	profile.Region = "cn-north-7"
-	err = getAgencyTokenByToken(context, profile, &test)
+	context.AuthParams[config.XAuthToken] = &test
+	context.Command.Profile.Region = "cn-north-7"
+	err = getAgencyTokenByToken(context, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgencyTokenByProfile(t *testing.T) {
-	context := initializeNewCLIContext()
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
+		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
 	test := meta.UserParamValue{Value: "test", HasParsed: true}
-	profile := &config.Profile{}
-	err := getAgencyTokenByProfile(context, profile, &test)
+	err := getAgencyTokenByProfile(ctx, &test)
 	assert.NotNil(t, err)
 
 	paramMap := meta.UserParams{
@@ -330,41 +313,43 @@ func TestGetAgencyTokenByProfile(t *testing.T) {
 		config.AgencyName:       &test,
 		config.AgencyDomainName: &test,
 	}
-	_, err = config.Set(paramMap)
+	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
-	err = getAgencyTokenByProfile(context, profile, &test)
-	assert.NotNil(t, err)
-
-	_, err = config.Set(paramMap)
+	err = config.ModifyConfiguration(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	context.options[config.ProfileField] = &test
-	err = getAgencyTokenByProfile(context, profile, &test)
+	ctx.Command.Conf.Configuration = configuration
+	err = getAgencyTokenByProfile(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.command.customProfile = &config.Profile{}
-	err = getAgencyTokenByProfile(context, profile, &test)
+	ctx.Options[config.ProfileField] = &test
+	err = getAgencyTokenByProfile(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.command.customProfile.SourceProfile = "test01"
-	err = getAgencyTokenByProfile(context, profile, &test)
+	ctx.Command.Conf.CustomProfile = &config.Profile{}
+	err = getAgencyTokenByProfile(ctx, &test)
+	assert.NotNil(t, err)
+
+	ctx.Command.Conf.CustomProfile.SourceProfile = "test01"
+	err = getAgencyTokenByProfile(ctx, &test)
 	assert.NotNil(t, err)
 }
 
 func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
 	cliContext := prepareContextForAgencyProfileTest()
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.command.customProfile = &config.Profile{ProfileName: "agency", Region: "cn-north-7", AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
+	cliContext.Command.Conf.CustomProfile = &config.Profile{ProfileName: "agency", Region: "cn-north-7",
+		AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
+	cliContext.Command.Profile = cliContext.Command.Conf.CustomProfile
 	err := changeAgencyProfileToTokenProfile(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", util.CliShortName, "agency")))
 
-	cliContext.command.customProfile.AuthMode = meta.Agency
+	cliContext.Command.Conf.CustomProfile.AuthMode = meta.Agency
 	err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testBB")))
 
@@ -374,16 +359,21 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
 		config.XAuthToken:      &meta.UserParamValue{Value: "test", HasParsed: true},
 		config.SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
 	}
-	_, err = config.Set(paramMap)
+	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	cliContext.command.customProfile.AgencyDomainName = "test"
+	err = config.ModifyConfiguration(configuration, "testBB", paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cliContext.Command.Conf.Configuration = configuration
+	cliContext.Command.Conf.CustomProfile.AgencyDomainName = "test"
 	err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), "认证失败")
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestBuildGlobalScopeForAgencyToken(t *testing.T) {

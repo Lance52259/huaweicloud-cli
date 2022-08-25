@@ -355,3 +355,27 @@ func TestGetNonKeyDataWides(t *testing.T) {
 	assert.Len(t, fields, 2)
 	assert.Equal(t, 15, wideMap["lineLen"])
 }
+
+func TestTableFormatPrint(t *testing.T) {
+	testParam := []interface{}{
+		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
+	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	TableFormatPrint(testParam, outputInfo)
+	assert.True(t, true)
+}
+
+func TestArrayOrSliceTableOutput(t *testing.T) {
+	testParam := []interface{}{
+		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
+	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	arrayOrSliceTableOutput(outputInfo, testParam, 120)
+	assert.True(t, true)
+}
+
+func TestMapOrBasicTableOutput(t *testing.T) {
+	testParam := map[string]interface{}{
+		"testA": []interface{}{"routes", "success"}, "testB": []interface{}{"resource", 123}}
+	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	mapOrBasicTableOutput(outputInfo, testParam, 120)
+	assert.True(t, true)
+}

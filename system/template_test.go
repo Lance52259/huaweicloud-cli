@@ -1,5 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package system
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -14,25 +15,34 @@ import (
 	"testing"
 )
 
-func TestTemplateHelp(t *testing.T) {
-	write.Reset()
-	templateHelp(write)
-	assert.Contains(t, write.String(), "模板管理,进行模板的查看和下载操作")
-	assert.Contains(t, write.String(), util.CliShortName+" template <operation> --param1=value1 ...")
-}
-
-func TestTemplateOperationHelp(t *testing.T) {
-	write.Reset()
-	templateOperationHelp("list", write)
-	assert.Contains(t, write.String(), "查询所有模板")
-	assert.Contains(t, write.String(), util.CliShortName+" template list [--cli-output=table --cli-query=templates]")
-
-	write.Reset()
-	templateOperationHelp("download", write)
-	assert.Contains(t, write.String(), "下载指定模板到指定目录下")
-	assert.Contains(t, write.String(), util.CliShortName+" template download --template-id=templateId [--download-path=downloadPath]")
-	assert.Contains(t, write.String(), "--template-id")
-	assert.Contains(t, write.String(), "--download-path")
+func TestParseTemplateListBody(t *testing.T) {
+	response := make(map[string]interface{})
+	_, err := parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+	response["response_body"] = "test"
+	_, err = parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+	response["response_body"] = map[string]interface{}{"test": "test"}
+	_, err = parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+	response["response_body"] = map[string]interface{}{"HCloud CLI": "test"}
+	_, err = parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
+	response["response_body"] = map[string]interface{}{}
+	_, err = parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{}}
+	_, err = parseTemplateListBody(response)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}}
+	result, err := parseTemplateListBody(response)
+	assert.Nil(t, err)
+	assert.Equal(t, []interface{}{"HCloud CLI"}, result)
+	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
+	result, err = parseTemplateListBody(response)
+	assert.Nil(t, err)
+	assert.Contains(t, result, "HCloud CLI")
+	assert.Contains(t, result, "KooCLI")
 }
 
 func TestCheckDownloadPath(t *testing.T) {
@@ -133,7 +143,12 @@ func TestParseSamples(t *testing.T) {
 func TestTemplateList(t *testing.T) {
 	userParams := meta.UserParams{}
 	err := templateList(userParams)
+	assert.Nil(t, err)
+	tempCodelabsListUrl := codelabsListCodeSamples
+	codelabsListCodeSamples = "test"
+	err = templateList(userParams)
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
 func TestTemplateDownload(t *testing.T) {
@@ -142,65 +157,47 @@ func TestTemplateDownload(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
 	userParams[config.TemplateId] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	err = templateDownload(userParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
+	tempCodelabsListUrl := codelabsListCodeSamples
+	codelabsListCodeSamples = "test"
+	err = templateDownload(userParams)
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
 func TestGetTemplateName(t *testing.T) {
 	_, err := getTemplateName("test")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
+	tempCodelabsListUrl := codelabsListCodeSamples
+	codelabsListCodeSamples = "test"
+	_, err = getTemplateName("test")
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
-}
-
-func TestParseTemplateListBody(t *testing.T) {
-	response := make(map[string]interface{})
-	_, err := parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
-	response["response_body"] = "test"
-	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
-	response["response_body"] = map[string]interface{}{"test": "test"}
-	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
-	response["response_body"] = map[string]interface{}{"HCloud CLI": "test"}
-	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
-	response["response_body"] = map[string]interface{}{}
-	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
-	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{}}
-	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
-	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}}
-	result, err := parseTemplateListBody(response)
-	assert.Nil(t, err)
-	assert.Equal(t, []interface{}{"HCloud CLI"}, result)
-	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
-	result, err = parseTemplateListBody(response)
-	assert.Nil(t, err)
-	assert.Contains(t, result, "HCloud CLI")
-	assert.Contains(t, result, "KooCLI")
+	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
 func TestDoTemplate(t *testing.T) {
-	context := initializeNewCLIContext()
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
 	context.Write = io.Writer(os.Stdout)
-	context.command = nil
-	doTemplate(context)
-	context.command = &Command{}
+	context.Command = nil
+	DoTemplate(context)
+	context.Command = model.InitCommand()
+	context.Command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	meta.Environment = meta.InternationalEnvironment
-	doTemplate(context)
+	DoTemplate(context)
 	meta.Environment = meta.BetaEnvironment
-	context.command.service = templateOperate
-	context.command.operation = config.ListOperation
-	context.command.isHelp = true
-	doTemplate(context)
-	context.command.isHelp = false
-	context.inputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "xx", HasParsed: true}
-	doTemplate(context)
-	context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
-	doTemplate(context)
-	delete(context.inputParams, "aa")
-	delete(context.inputParams, config.ReadTimeoutWithCli)
-	doTemplate(context)
+	context.Command.Service = model.TemplateOperate
+	context.Command.Operation = config.ListOperation
+	context.Command.IsHelp = true
+	DoTemplate(context)
+	context.Command.IsHelp = false
+	context.InputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	DoTemplate(context)
+	context.InputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	DoTemplate(context)
+	delete(context.InputParams, "aa")
+	delete(context.InputParams, config.ReadTimeoutWithCli)
+	DoTemplate(context)
 }
 
 func TestAssembleTemplateAttributet(t *testing.T) {

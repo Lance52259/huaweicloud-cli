@@ -40,7 +40,7 @@ const (
 	AgencyName                 = "cli-agency-name"
 	SourceProfile              = "cli-source-profile"
 	CustomFlag                 = "custom"
-	customKey                  = "custom-key"
+	CustomKey                  = "custom-key"
 	Level                      = "level"
 	MaxFileSize                = "max-file-size"
 	MaxFileNum                 = "max-file-num"
@@ -119,9 +119,16 @@ const (
 	MinTimeout                 = 1
 	UserAgentKey               = "User-Agent"
 	CustomPrefix               = "custom."
-
-	maxCustomParamKeyLen = int(128)
+	maxCustomParamKeyLen       = int(128)
 )
+
+type Conf struct {
+	Configuration *Configuration
+	CustomProfile *Profile
+	ConfigureErr  error
+	Offline       string
+	Language      string
+}
 
 var (
 	ApiExplorerDomain     string
@@ -159,13 +166,12 @@ var (
 		AgencyDomainName, AgencyDomainId, AgencyName, SourceProfile, Offline}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
-	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, customKey}
+	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
 	LogSetParams             = []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
 	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
 	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-	LangList                 = []string{util.LangCn, util.LangEn}
 	OfflineList              = []string{util.TrueStr, util.FalseStr}
 	ModeList                 = []string{"AKSK", "token", "agency", "ecsAgency"}
 	BoolValueList            = []string{util.FalseStr, util.TrueStr}
@@ -206,7 +212,7 @@ var (
 		DomainId:        domainIdRegexp,
 	}
 
-	ConfigureOperations = map[string]func(paramMap meta.UserParams){
+	ConfigureOperations = map[string]func(conf *Conf, paramMap meta.UserParams){
 		InitOperation:   InteractiveInitConfig,
 		SetOperation:    SetConfigure,
 		ShowOperation:   Show,
@@ -284,7 +290,7 @@ var (
 		RetryCount:      RetryCountWithCli,
 		JsonFilter:      JsonFilterWithCli,
 		CustomFlag:      CustomFlagWithCli,
-		customKey:       CustomKeyWithCli,
+		CustomKey:       CustomKeyWithCli,
 	}
 
 	configureParamsLen = map[string]int{
@@ -316,7 +322,7 @@ var (
 	SystemParamValue = map[string][]string{
 		Level:             LevelList,
 		ModeWithCli:       ModeList,
-		LangWithCli:       LangList,
+		LangWithCli:       util.LangList,
 		CustomFlagWithCli: BoolValueList,
 		SkipSecureVerify:  BoolValueList,
 		OutputWithCli:     OutputFormatList,

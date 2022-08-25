@@ -233,22 +233,22 @@ func TestCheckUploadFileSize(t *testing.T) {
 	if err != nil {
 		return
 	}
-	fileName := "Test.json"
-	_, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", MaxMetadataFileSize)
+	fileName := filepath.Join(filePath, "Test.json")
+	_, err = CheckUploadFileSize(fileName, "--objectName", MaxMetadataFileSize)
 	assert.NotNil(t, err)
-	err = ioutil.WriteFile(filepath.Join(filePath, fileName), []byte("HUA WEI CLOUD CLI"), 0600)
+	err = ioutil.WriteFile(fileName, []byte("HUA WEI CLOUD CLI"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", MaxMetadataFileSize)
+	_, err = CheckUploadFileSize(fileName, "--objectName", MaxMetadataFileSize)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", 0)
+	_, err = CheckUploadFileSize(fileName, "--objectName", 0)
 	assert.NotNil(t, err)
-	RemovePath(filepath.Join(filePath, fileName))
+	RemovePath(fileName)
 }
 
 func TestIsHelp(t *testing.T) {
@@ -262,7 +262,7 @@ func TestIsHelp(t *testing.T) {
 	assert.False(t, IsHelp(serviceCmd))
 }
 
-func createFile(path, documentContent string) error {
+func createFileForTest(path, documentContent string) error {
 	f, err := os.Create(path)
 	if err != nil {
 		return err
@@ -280,13 +280,13 @@ func TestCopyFile(t *testing.T) {
 	homePath, err := GetHomePath()
 	assert.Nil(t, err)
 	pathSrc := filepath.Join(homePath, "test3.txt")
-	err = createFile(pathSrc, "test3")
+	err = createFileForTest(pathSrc, "test3")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	pathDst := filepath.Join(homePath, "test4.txt")
-	err = createFile(pathDst, "test4")
+	err = createFileForTest(pathDst, "test4")
 	assert.Nil(t, err)
 	if err != nil {
 		RemovePath(pathSrc)
@@ -487,14 +487,10 @@ func TestCheckHcloudToolkit(t *testing.T) {
 }
 
 func TestSetFormatLang(t *testing.T) {
-	tempLang := Language
-	Language = LangEn
-	SetRequestHeaderLang()
+	SetRequestHeaderLang(LangEn)
 	assert.Equal(t, RequestHeaderEn, RequestHeaderLang)
-	Language = LangCn
-	SetRequestHeaderLang()
+	SetRequestHeaderLang(LangCn)
 	assert.Equal(t, RequestHeaderCn, RequestHeaderLang)
-	Language = tempLang
 }
 
 func TestIsSuccess(t *testing.T) {
@@ -562,6 +558,13 @@ func TestClearByteMemory(t *testing.T) {
 	ClearByteMemory([]byte("test"))
 }
 
+func TestClearStringMemory(t *testing.T) {
+	value := NullString
+	ClearStringMemory(value)
+	value = os.Getenv("Depository")
+	ClearStringMemory(value)
+}
+
 func TestUnquoteValue(t *testing.T) {
 	value := UnquoteValue("ss")
 	assert.Equal(t, "ss", value)
@@ -569,4 +572,9 @@ func TestUnquoteValue(t *testing.T) {
 	assert.Equal(t, "ss", value)
 	value = UnquoteValue("\"ss")
 	assert.Equal(t, "\"ss", value)
+}
+
+func TestBracketSliceToString(t *testing.T) {
+	langListStr := BracketSliceToString(LangList)
+	assert.Equal(t, "[cn|en]", langListStr)
 }

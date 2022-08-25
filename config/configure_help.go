@@ -2,7 +2,6 @@
 package config
 
 import (
-	"bytes"
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -15,7 +14,7 @@ import (
 func GetSysParamDescTip() map[string]string {
 	return map[string]string{
 		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP),
-		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, BracketSliceToString(ModeList)),
+		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(ModeList)),
 		Debug:                  util.GetMessage(util.MSG_DEBUG_USAGE_TIP),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP),
 		RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIP),
@@ -32,14 +31,14 @@ func GetSysParamDescTip() map[string]string {
 		PasswordWithCli:        util.GetMessage(util.MSG_OUTPUT_PASSWORD_USAGE_TIP),
 		DomainWithCli:          util.GetMessage(util.MSG_OUTPUT_DOMAIN_USAGE_TIP),
 		DomainIdWithCli:        util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP),
-		LangWithCli:            util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, BracketSliceToString(LangList)),
+		LangWithCli:            util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)),
 		SecurityTokenWithCli:   util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP),
 		XAuthTokenWithCli:      util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP),
 		ReadTimeoutWithCli:     util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutWithCli:  util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
 		DryRun:                 util.GetMessage(util.MSG_DRYRUN_USAGE_TIP),
 		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(MinRetryCount), strconv.Itoa(MaxRetryCount), strconv.Itoa(MinRetryCount)),
-		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, BracketSliceToString(LevelList)),
+		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)),
 		MaxFileSize:            util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP),
 		MaxFileNum:             util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP),
 		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
@@ -49,23 +48,14 @@ func GetSysParamDescTip() map[string]string {
 		CustomFlagWithCli:      util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP),
 		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP),
 		SkipSecureVerify:       util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP),
-		OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, BracketSliceToString(OutputFormatList)),
+		OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)),
 		QueryWithCli:           util.GetMessage(util.MSG_QUERY_USAGE_TIP),
 		AgencyDomainId:         util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP),
 		AgencyDomainName:       util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
 		AgencyName:             util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
 		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
-		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, BracketSliceToString(OfflineList)),
+		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(OfflineList)),
 	}
-}
-
-// 将字符串数组转为[aa|bb|cc]格式的字符串
-func BracketSliceToString(list []string) string {
-	var buffer bytes.Buffer
-	buffer.WriteString(util.LeftBracket)
-	buffer.WriteString(strings.Join(list, util.VerticalLine))
-	buffer.WriteString(util.RightBracket)
-	return buffer.String()
 }
 
 // 判断map中某个key是否存在及它的值是否为空
@@ -125,7 +115,7 @@ func GetReservedParamValue(paramMap meta.UserParams, param string) (string, *met
 }
 
 // 获取入参中的目标系统参数值和其对应的key,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
-func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
+func GetReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
 	userParamValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {

@@ -11,6 +11,7 @@ import (
 	"io/ioutil"
 	"os"
 	"strings"
+	"time"
 )
 
 type Configuration struct {
@@ -30,25 +31,42 @@ var (
 )
 
 // 创建Configuration对象
-func CreateConfiguration() (Configuration, error) {
+func CreateConfiguration() (*Configuration, error) {
 	key, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate key when creating configuration file.")
-		return Configuration{}, err
+		return &Configuration{}, err
 	}
 
 	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce when creating configuration file.")
-		return Configuration{}, err
+		return &Configuration{}, err
 	}
 
-	return Configuration{
+	return &Configuration{
 		Crypter:  key,
 		Nonce:    nonceStr,
-		Language: util.Language,
-		Offline:  util.Offline,
+		Language: GetLangByZone(),
+		Offline:  GetOfflineByRegion(),
 	}, nil
+}
+
+// 根据时区设置默认Lang
+func GetLangByZone() string {
+	localTime := time.Now().Local().String()
+	if strings.HasSuffix(localTime, "+0800 CST") {
+		return util.LangCn
+	}
+	return util.LangEn
+}
+
+// 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
+func GetOfflineByRegion() string {
+	if IsInternational() && !util.CheckCloudShell() && !util.CheckHcloudToolkit() {
+		return util.TrueStr
+	}
+	return util.FalseStr
 }
 
 // 获取指定的Profile
@@ -110,7 +128,7 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, er
 }
 
 // 获取Crypter字段的明文信息
-func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) ([]byte, error) {
+func getDecryptCryptKey(configuration *Configuration, rootCryptKey []byte) ([]byte, error) {
 	decode, err := util.Base64Decode(configuration.Crypter)
 	if err != nil {
 		return nil, err
@@ -128,36 +146,32 @@ func NoConfigExistError(errMess string) bool {
 }
 
 // 获取指定profile信息
-func GetProfile(name string) (Profile, error) {
-	var profile Profile
-	configuration, err := GetConfiguration()
-	if err != nil {
-		return profile, err
+func GetProfile(conf *Conf, name string) error {
+	if conf.ConfigureErr != nil {
+		return conf.ConfigureErr
 	}
-
 	if name == util.NullString {
-		name = configuration.CurrentProfile
+		name = conf.Configuration.CurrentProfile
 	}
-
-	profile, ok := configuration.GetProfile(name)
+	profile, ok := conf.Configuration.GetProfile(name)
 	if !ok {
-		return profile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
 	}
-	return profile, nil
+	conf.CustomProfile = &profile
+	return nil
 }
 
 // 加载当前的profile信息
-func LoadCurrentProfile() (Profile, error) {
-	var profile Profile
-	configuration, err := GetConfiguration()
-	if err != nil {
-		return profile, err
+func LoadCurrentProfile(conf *Conf) error {
+	if conf.ConfigureErr != nil {
+		return conf.ConfigureErr
 	}
-	profile, ok := configuration.GetProfile(configuration.CurrentProfile)
+	profile, ok := conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	if !ok {
-		return profile, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, conf.Configuration.CurrentProfile, util.CliShortName))
 	}
-	return profile, nil
+	conf.CustomProfile = &profile
+	return nil
 }
 
 // 将初始化信息缓存至本地并给出操作提示
@@ -172,7 +186,7 @@ func NormalInit(paramMap meta.UserParams) {
 		skipValue = util.TrueStr
 	}
 
-	profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
+	profile := Profile{config: configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
 	if err := setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
@@ -194,13 +208,13 @@ func NormalInit(paramMap meta.UserParams) {
 }
 
 // 从根路径获取config文件内容
-func GetConfiguration() (Configuration, error) {
-	var configuration Configuration
-	err := readConfigureFile(meta.ConfigPath, &configuration)
+func GetConfiguration() (*Configuration, error) {
+	configuration := &Configuration{}
+	err := readConfigureFile(meta.ConfigPath, configuration)
 	if err != nil {
 		return configuration, util.UseTagError(err)
 	}
-	saveFlag := assignDefaultValue(&configuration)
+	saveFlag := assignDefaultValue(configuration)
 	_, err = os.Stat(meta.RootsFilePath)
 
 	// 给盐值赋值安全随机数
@@ -212,7 +226,8 @@ func GetConfiguration() (Configuration, error) {
 
 	// 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
 	if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
-		return upgradeOldConf(configuration)
+		err = upgradeOldConf(configuration)
+		return configuration, err
 	}
 
 	cipherKey, err := getCipherKey()
@@ -239,7 +254,7 @@ func GetConfiguration() (Configuration, error) {
 func assignDefaultValue(configuration *Configuration) bool {
 	var saveFlag bool
 	if configuration.Offline == util.NullString {
-		configuration.Offline = util.Offline
+		configuration.Offline = GetOfflineByRegion()
 		saveFlag = true
 	}
 	for i, v := range configuration.Profiles {
@@ -285,7 +300,7 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
 		if inputStr == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
 		}
-		if err := checkAKSKLen(paramKey, []byte(inputStr)); err != nil {
+		if err := CheckParamLen(paramKey, paramKey, inputStr); err != nil {
 			return util.UseTagError(err)
 		}
 	}
@@ -297,7 +312,7 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
 }
 
 // 交互式初始化配置
-func InteractiveInitConfig(params meta.UserParams) {
+func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 	if util.InteractiveMode {
 		util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		return
@@ -358,38 +373,6 @@ func isNeedInit() bool {
 	return true
 }
 
-// 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
-func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Profile, error) {
-	var sourceProfile Profile
-	configuration, err := GetConfiguration()
-	if err != nil {
-		if NoConfigExistError(err.Error()) {
-			return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
-		}
-		return sourceProfile, err
-	}
-
-	profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
-	if profileFieldKey == util.NullString {
-		profileFieldName.Value = configuration.CurrentProfile
-	}
-	if profileFieldName.Value == sourceProfileName {
-		return sourceProfile, util.UseTagError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
-	}
-	var ok bool
-	sourceProfile, ok = configuration.GetProfile(sourceProfileName)
-	if !ok {
-		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
-	}
-	if sourceProfile.AuthMode == meta.Agency {
-		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
-	}
-	if err := sourceProfile.IsValid(); err != nil {
-		return sourceProfile, util.UseTagError(err)
-	}
-	return sourceProfile, nil
-}
-
 // 已知存在AKSK相关认证参数的情况下,检查与AKSK认证模式相关的参数是否输入完整
 func AllParamForAkSkExist(paramMap meta.UserParams) error {
 	accessKeyName, _ := GetReservedParamValue(paramMap, AccessKey)
@@ -424,19 +407,18 @@ func AllParamForAgencyExist(paramMap meta.UserParams) error {
 }
 
 // 查看配置项
-func Show(paramMap meta.UserParams) {
-	configuration, err := GetConfiguration()
-	if err != nil {
-		util.Errorln(err)
+func Show(conf *Conf, paramMap meta.UserParams) {
+	if conf.ConfigureErr != nil {
+		util.Errorln(conf.ConfigureErr)
 		return
 	}
 	var getCurrentProfile bool
 	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if profileKey == util.NullString {
 		getCurrentProfile = true
-		profileName.Value = configuration.CurrentProfile
+		profileName.Value = conf.Configuration.CurrentProfile
 	}
-	profile, ok := configuration.GetProfile(profileName.Value)
+	profile, ok := conf.Configuration.GetProfile(profileName.Value)
 	if !ok {
 		if getCurrentProfile {
 			util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName)))
@@ -445,6 +427,7 @@ func Show(paramMap meta.UserParams) {
 		}
 		return
 	}
+	var err error
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
 		err = processSensitiveCustomValue(&profile)
@@ -501,20 +484,19 @@ func getJsonByte(config interface{}) ([]byte, error) {
 }
 
 // 配置项列表查询
-func List(paramMap meta.UserParams) {
-	configuration, err := GetConfiguration()
-	if err != nil {
-		util.Errorln(err)
+func List(conf *Conf, paramMap meta.UserParams) {
+	if conf.ConfigureErr != nil {
+		util.Errorln(conf.ConfigureErr)
 		return
 	}
-
-	profiles := configuration.Profiles
+	profiles := conf.Configuration.Profiles
 	var customsConfig CustomsConfig
+	var err error
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
-		customsConfig = CustomsConfig{CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
+		customsConfig = CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: []CustomList{}}
 		for i := range profiles {
-			profiles[i].config = &configuration
+			profiles[i].config = conf.Configuration
 			err = processSensitiveCustomValue(&profiles[i])
 			if err != nil {
 				util.Errorln(util.CliTagError(err))
@@ -525,7 +507,7 @@ func List(paramMap meta.UserParams) {
 		}
 	} else {
 		for i := range profiles {
-			profiles[i].config = &configuration
+			profiles[i].config = conf.Configuration
 			profiles[i].CustomParam = nil
 			err = processSensitiveValue(&profiles[i])
 			if err != nil {
@@ -538,9 +520,9 @@ func List(paramMap meta.UserParams) {
 	if customFlagValue.Value == util.TrueStr {
 		jsonStr, err = getJsonByte(customsConfig)
 	} else {
-		configuration.Crypter = util.NullString
-		configuration.Nonce = util.NullString
-		jsonStr, err = getJsonByte(configuration)
+		conf.Configuration.Crypter = util.NullString
+		conf.Configuration.Nonce = util.NullString
+		jsonStr, err = getJsonByte(conf.Configuration)
 	}
 	if err != nil {
 		util.CLIDebug("Failed to marshal the configuration: " + err.Error())
@@ -550,10 +532,9 @@ func List(paramMap meta.UserParams) {
 }
 
 // 删除指定配置项或其custom参数
-func Delete(paramMap meta.UserParams) {
-	configuration, err := GetConfiguration()
-	if err != nil {
-		util.Errorln(err)
+func Delete(conf *Conf, paramMap meta.UserParams) {
+	if conf.ConfigureErr != nil {
+		util.Errorln(conf.ConfigureErr)
 		return
 	}
 	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
@@ -562,14 +543,14 @@ func Delete(paramMap meta.UserParams) {
 		return
 	}
 	// 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
-	if configuration.getProfileIndex(profileName.Value) == IndexInitValue {
+	if conf.Configuration.getProfileIndex(profileName.Value) == IndexInitValue {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 		return
 	}
 	_, customFlag := GetReservedParamValue(paramMap, CustomFlag)
-	customParamKey, customParamValue := GetReservedParamValue(paramMap, customKey)
+	customParamKey, customParamValue := GetReservedParamValue(paramMap, CustomKey)
 	if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
-		deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
+		deleteProfileCustomParam(conf.Configuration, profileName.Value, customParamValue.Value)
 		return
 	}
 	// cloushell场景下删除'default'配置项时进行确认
@@ -587,10 +568,10 @@ func Delete(paramMap meta.UserParams) {
 		}
 	}
 	util.IsMutual = false
-	deleteProfile(configuration, profileName.Value)
+	deleteProfile(conf.Configuration, profileName.Value)
 }
 
-func deleteProfile(configuration Configuration, profileName string) {
+func deleteProfile(configuration *Configuration, profileName string) {
 	configuration.deleteProfile(profileName)
 	if configuration.isEmpty() {
 		util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
@@ -612,7 +593,7 @@ func deleteProfile(configuration Configuration, profileName string) {
 }
 
 // 删除所有配置项及其custom参数
-func clearAllConfigure(paramMap meta.UserParams) {
+func clearAllConfigure(conf *Conf, paramMap meta.UserParams) {
 	var needRemovePath []string
 	var notExistPathNum int
 	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {

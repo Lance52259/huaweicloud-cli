@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -21,19 +22,19 @@ type WaitContext struct {
 	WaitOpera    *meta.WaitDefinition
 }
 
-func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
+func buildWaitContext(cliContext *model.Context, response *http.Response) (*WaitContext, error) {
 	waitCtx := new(WaitContext)
-	waitCtx.profile = cliContext.profile
-	waitCtx.debugRequest = cliContext.debugRequest
+	waitCtx.profile = cliContext.Command.Profile
+	waitCtx.debugRequest = cliContext.DebugRequest
 	bodyBytes, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return waitCtx, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
+		return waitCtx, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
 	}
 
 	var bodyMap = make(map[string]interface{})
 	err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
 	if err != nil {
-		return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
+		return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
 	}
 	// 把response的body内容重新写入，供后续读取
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))

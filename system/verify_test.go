@@ -1,0 +1,94 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package system
+
+import (
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/model"
+	"testing"
+)
+
+func TestCheckMultiCmdInput(t *testing.T) {
+	command := &model.Command{Service: model.ConfigureOperate}
+	result := checkMultiCmdInput(command, config.ConfigureCmd)
+	assert.False(t, result)
+
+	command.IsHelp = true
+	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	assert.False(t, result)
+
+	command.Operation = "aa"
+	command.IsHelp = false
+	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	assert.False(t, result)
+
+	command.Operation = "set"
+	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	assert.True(t, result)
+
+	command.IsHelp = true
+	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	assert.True(t, result)
+}
+
+func TestGetParamMapAndCheck(t *testing.T) {
+	err := getParamMapAndCheck(&model.Context{Command: &model.Command{Service: "test"}})
+	assert.Nil(t, err)
+
+	err = getParamMapAndCheck(&model.Context{Command: &model.Command{Service: model.ConfigureOperate, Operation: config.TestOperation}})
+	assert.Nil(t, err)
+
+	err = getParamMapAndCheck(&model.Context{Command: &model.Command{Service: model.ConfigureOperate, Operation: "test01"}})
+	assert.Nil(t, err)
+
+	context := model.InitializeNewCLIContext()
+	context.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
+	context.InputParams = meta.UserParams{
+		"cli-profile":      &meta.UserParamValue{Value: "test", HasParsed: true},
+		"cli-mode":         &meta.UserParamValue{Value: "token", HasParsed: true},
+		"cli-x-auth-token": &meta.UserParamValue{Value: "1", HasParsed: true}}
+	err = getParamMapAndCheck(context)
+	assert.Nil(t, err)
+	assert.Len(t, context.InputParams, 3)
+
+	context.InputParams = meta.UserParams{
+		"profile":      &meta.UserParamValue{Value: "test", HasParsed: true},
+		"mode":         &meta.UserParamValue{Value: "token", HasParsed: true},
+		"X-Auth-Token": &meta.UserParamValue{Value: "1", HasParsed: true}}
+	err = getParamMapAndCheck(context)
+	assert.Nil(t, err)
+	assert.Len(t, context.InputParams, 3)
+
+	context.InputParams = meta.UserParams{}
+	_ = getParamMapAndCheck(context)
+	assert.Len(t, context.InputParams, 0)
+}
+
+func TestCheckSystemParamKey(t *testing.T) {
+	paramMap := make(meta.UserParams)
+	operation := "init"
+	err := checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
+	assert.Nil(t, err)
+
+	operation = "set"
+	paramMap[config.Region] = &meta.UserParamValue{Value: "xxx", HasParsed: true}
+	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
+	assert.Nil(t, err)
+	delete(paramMap, config.Region)
+
+	operation = "show"
+	paramMap[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
+	assert.Nil(t, err)
+
+	operation = "delete"
+	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
+	assert.Nil(t, err)
+
+	operation = "list"
+	paramMap[config.OutputRows] = &meta.UserParamValue{Value: "profiles", HasParsed: true}
+	delete(paramMap, config.ProfileField)
+	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
+	assert.Nil(t, err)
+}

@@ -8,11 +8,6 @@ import (
 	"testing"
 )
 
-func TestBracketSliceToString(t *testing.T) {
-	langListStr := BracketSliceToString(LangList)
-	assert.Equal(t, "[cn|en]", langListStr)
-}
-
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap[ProfileField] = "test"
@@ -55,7 +50,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 		ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
 		ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := getReservedParamAndDeleteRedundant(userParams, ProfileField)
+	paramKey, paramValue := GetReservedParamAndDeleteRedundant(userParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 	assert.Len(t, userParams, 1)

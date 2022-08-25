@@ -54,13 +54,21 @@ func init() {
 	agencyDictEN()
 }
 
-func GetMessage(msgCode string) (message string) {
-	if strings.EqualFold(Language, LangCn) {
-		message = dictCN[msgCode]
-	} else if strings.EqualFold(Language, LangEn) {
-		message = dictEN[msgCode]
+var dict = make(map[string]string)
+
+func SetMessageDict(lang string) {
+	if strings.EqualFold(lang, LangCn) {
+		dict = dictCN
+	} else if strings.EqualFold(lang, LangEn) {
+		dict = dictEN
 	}
-	return
+}
+
+func GetMessage(msgCode string) (message string) {
+	if len(dict) == 0 {
+		SetMessageDict(LangCn)
+	}
+	return dict[msgCode]
 }
 
 func GetMessageWithOneParam(msgCode string, str string) string {

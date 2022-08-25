@@ -146,7 +146,7 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyName string, skipSecureVer
 		return nil
 	}
 	if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyName, BracketSliceToString(BoolValueList)))
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyName, util.BracketSliceToString(BoolValueList)))
 	}
 	if skipSecureVerifyValue == util.TrueStr {
 		skipFlag, err := AskSkipSecureVerify(true)
@@ -210,7 +210,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
 	if authModeValue != util.NullString {
 		if !util.IsElemInSlice(authModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, BracketSliceToString(ModeList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, util.BracketSliceToString(ModeList)))
 		}
 		p.AuthMode = meta.AuthMode(authModeValue)
 	}
@@ -330,8 +330,8 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 }
 
 // 添加配置信息
-func (p *Profile) SetConfiguration(conf *Configuration) {
-	p.config = conf
+func (p *Profile) SetConfiguration(config *Configuration) {
+	p.config = config
 }
 
 // 校验配置项的AK和SK是否为空
@@ -365,7 +365,7 @@ func (p Profile) IsValid() error {
 	case meta.EcsAgency:
 		return nil
 	default:
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList)))
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
 	}
 
 	return nil

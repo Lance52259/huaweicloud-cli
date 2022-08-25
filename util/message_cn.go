@@ -109,7 +109,7 @@ func updateDictCN() {
 	dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前%s版本:%s"
 	dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
 	dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新包异常"
-	dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.%.exe.old失败"
+	dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.%s.exe.old失败"
 	dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
 	dictCN[MSG_CAN_UPDATE_TIP] = "可执行`%s update`更新%s至最新版本%s"
 }

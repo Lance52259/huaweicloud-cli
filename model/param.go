@@ -1,0 +1,376 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+package model
+
+import (
+	"encoding/json"
+	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"io/ioutil"
+	"os"
+	"strconv"
+	"strings"
+)
+
+func (ctx *Context) TransformInputParams(paramMap meta.UserParams) (err error) {
+	for paramKey, paramValue := range paramMap {
+		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)
+		if cliReservedParam {
+			err := ctx.ParseCustomParamValue(paramValue, paramKey)
+			if err != nil {
+				return err
+			}
+			err = ctx.putParamToCtxByPosition(option, paramKey, paramValue)
+			if err != nil {
+				return err
+			}
+		} else if nonCliReservedParam {
+			checkHasCliReservedParam(paramMap, paramKey, paramValue)
+			// 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如username...)默认为系统参数
+			err = ctx.transformParam(paramKey, paramValue, true)
+			if err != nil {
+				return err
+			}
+		} else {
+			err = ctx.transformParam(paramKey, paramValue, false)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if err = ctx.checkSingleAuthParamGroup(); err != nil {
+		return util.UseTagError(err)
+	}
+
+	return ctx.getInputJsonFile()
+}
+
+// 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
+func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramValue *meta.UserParamValue) {
+	cliParamKey, ok := config.ReservedParamLib[paramKey]
+	if !ok {
+		return
+	}
+	_, ok = paramMap[cliParamKey]
+	if !ok {
+		return
+	}
+	if paramValue.ParamType != meta.ApiTypeParam {
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
+	}
+	// 同时存在cli-xx和xx参数时，xx参数默认为接口参数
+	paramValue.ParamType = meta.ApiTypeParam
+}
+
+// 检查当前入参是否是CLI系统参数
+func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
+	for _, reservedParam := range config.ConflictReservedParamLib {
+		if targetParam == reservedParam {
+			return false, true
+		}
+		if reservedParamWithCli, ok := config.ReservedParamLib[reservedParam]; ok {
+			if targetParam == reservedParamWithCli {
+				return true, false
+			}
+		}
+	}
+	for _, v := range config.NewCliSysParams {
+		if targetParam == v {
+			return true, false
+		}
+	}
+	return false, false
+}
+
+// 将cli输入参数转换为内部API可识别参数
+func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
+	var err error
+	sysAndApi := false
+	// 将参数放到ctx的对应位置
+	if ctx.Command == nil || ctx.Command.Definition == nil || len(ctx.Command.Definition.Params) == 0 {
+		return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+	}
+	for _, innerParam := range ctx.Command.Definition.Params {
+		requireParam := innerParam.ParamName
+		paramMach, containsParamObject := CheckIsParamObject(requireParam, paramKey)
+		if !paramMach {
+			continue
+		}
+		if requireParam == config.XAuthToken && ParamPosition(innerParam.Position) == Header {
+			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, innerParam.Format == meta.PasswordFormat)
+		}
+		if !isReservedParam {
+			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+		}
+		// 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
+		if checkNeedAskUser(requireParam, paramValue.ParamType == util.NullString, containsParamObject) {
+			var systemParam bool
+			systemParam, sysAndApi, err = IsInCustomizeBody(paramKey, paramValue.Value, containsParamObject)
+			if err != nil {
+				return err
+			}
+			setParamValueType(paramValue, systemParam, sysAndApi)
+		}
+		if paramValue.ParamType == meta.SystemTypeParam {
+			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
+		} else if paramValue.ParamType == meta.ApiTypeParam {
+			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+		} else if paramValue.ParamType == meta.SysAndApiTypeParam {
+			return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+		}
+	}
+	return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+}
+
+// 当参数已确认不属于目标API时，确定参数的归属位置
+func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
+	if paramValue.ParamType == meta.ApiTypeParam {
+		// 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
+		return nil
+	}
+	if isReservedParam || paramKey == UserProjectId {
+		return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
+	}
+	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+}
+
+// 解析，并向ctx添加：系统参数
+func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.UserParamValue, isPasswordFormat bool) error {
+	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
+		return err
+	}
+	if isPasswordFormat {
+		paramValue.IsEncrypt = true
+	}
+	return ctx.putParamToCtxByPosition(option, paramKey, paramValue)
+}
+
+// 解析，校验，并向ctx添加：Api参数
+func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
+	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
+		return err
+	}
+	if innerParam.Format == meta.PasswordFormat {
+		paramValue.IsEncrypt = true
+	}
+	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+}
+
+// 还原参数中的数组索引: srcString为带索引的参数; templateString为待替换的模板参数
+func resumeDigits(srcString string, templateString string) (dstString string) {
+	srcKeys := strings.Split(srcString, util.Separator)
+	templateKeys := strings.Split(templateString, util.Separator)
+
+	// 没有数字，说明没有数组，不用处理
+	if len(srcKeys) == 1 {
+		dstString = srcString
+		return
+	}
+
+	// 按顺序保存数组索引
+	var digits []string
+	for index := 0; index < len(srcKeys); index++ {
+		if util.IsDigits(srcKeys[index]) {
+			digits = append(digits, srcKeys[index])
+		}
+	}
+
+	// 没有数组索引
+	if len(digits) == 0 {
+		dstString = templateString
+		return
+	}
+
+	var counts = 0
+	var digitsIdx = 0
+	for index := 0; index < len(templateKeys); index++ {
+		if templateKeys[index] == util.ParamArray {
+			counts++
+			if len(digits) < counts {
+				util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, srcString, templateString)))
+				return util.NullString
+			}
+			dstString += util.Separator + digits[digitsIdx]
+			digitsIdx++
+
+		} else {
+			dstString += util.Separator + templateKeys[index]
+		}
+	}
+
+	return dstString[1:]
+}
+
+func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) error {
+	if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != Query {
+		return nil
+	}
+	paramKeys := strings.Split(paramKey, util.Separator)
+	num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
+	if err != nil {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+	}
+
+	// 数组元素校验
+	if innerParam.ParamType == string(ArrayStringType) {
+		err = IsStringValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayIntegerType) {
+		_, err = IsIntegerValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayBooleanType) {
+		err = IsBoolValueValid(innerParam, paramValue)
+	} else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
+		_, err = IsFloatValueValid(innerParam, paramValue)
+	}
+	if err != nil {
+		return err
+	}
+
+	// 数组元素个数校验
+	if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
+		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+	}
+
+	return nil
+}
+
+// 校验，并向ctx添加：Api参数
+func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
+	err := checkNotBodyParam(paramValue.Value, innerParam)
+	if err != nil {
+		return util.UseTagError(err)
+	}
+	if !containsParamObject {
+		tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+		if err = transArrayQueryParam(tmpParamKey, paramValue.Value, &innerParam); err != nil {
+			return util.UseTagError(err)
+		}
+		return ctx.putParamToCtxByPosition(ParamPosition(innerParam.Position), paramKey, paramValue)
+	} else {
+		return ctx.putParamToCtxByPosition(ParamPosition(innerParam.Position), paramKey, paramValue)
+	}
+}
+
+// 解析，校验，并向ctx添加：系统参数 + Api参数
+func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
+	if err := ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false); err != nil {
+		return err
+	}
+	if innerParam.Format == meta.PasswordFormat {
+		paramValue.IsEncrypt = true
+	}
+	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+}
+
+// 按位置信息将参数放入ctx对象的指定位置
+func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.UserParamValue) error {
+	if paramValue.Value == util.NullString {
+		if paramPosition == Body {
+			paramValue.Value = util.ParamWithEmptyValue
+		} else {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+		}
+	}
+	if paramPosition == option || paramKey == UserProjectId {
+		if authParam, _ := isAuthParamWithCli(paramKey); authParam {
+			ctx.AuthParams[paramKey] = paramValue
+		} else {
+			ctx.Options[paramKey] = paramValue
+		}
+	}
+	switch paramPosition {
+	case Body:
+		ctx.BodyParams[paramKey] = paramValue
+	case Path:
+		ctx.PathParams[paramKey] = paramValue
+	case Query:
+		ctx.QueryParams[paramKey] = paramValue
+	case Header:
+		ctx.HeaderParams[paramKey] = paramValue
+	case formData:
+		ctx.FormData[paramKey] = paramValue
+	case cookie:
+		ctx.CookieParams[paramKey] = paramValue
+	case option:
+		return nil
+	default:
+		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
+	}
+	return nil
+}
+
+// 判断入参是否与CLI预留权限参数重名: authParam 权限相关参数
+func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
+	for _, authParam := range AuthReservedParams {
+		if input == authParam {
+			return true, false
+		}
+		cliAuthParam, ok := config.ReservedParamLib[authParam]
+		if ok && input == cliAuthParam {
+			return true, true
+		}
+	}
+	return false, false
+}
+
+func (ctx *Context) checkSingleAuthParamGroup() error {
+	var errMessage string
+	if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
+		errMessage += aKSKAuthMode + util.VerticalLine
+	}
+	if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
+		errMessage += accountAuthMode + util.VerticalLine
+	}
+	if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
+		errMessage += tokenAuthMode + util.VerticalLine
+	}
+	if strings.Count(errMessage, util.VerticalLine) > 1 {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, strings.TrimSuffix(errMessage, util.VerticalLine)))
+	}
+	return nil
+}
+
+func (ctx *Context) getInputJsonFile() error {
+	if ctx.Command == nil || ctx.Command.JsonInputInfo == nil || ctx.Command.JsonInputInfo.Key == util.NullString {
+		return nil
+	}
+	// 校验文件类型
+	if !strings.HasSuffix(ctx.Command.JsonInputInfo.Value, meta.JsonSuffix) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.Key, meta.JsonSuffix))
+	}
+	realPath, err := util.CheckUploadFileSize(ctx.Command.JsonInputInfo.Value, ctx.Command.JsonInputInfo.Key, util.MaxMetadataFileSize)
+	if err != nil {
+		return err
+	}
+	jsonBytes, err := ioutil.ReadFile(realPath)
+	if err != nil {
+		if os.IsPermission(err) {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, ctx.Command.JsonInputInfo.Key))
+		}
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.Key, err.Error()))
+	}
+
+	err = json.Unmarshal(jsonBytes, &ctx.Command.JsonInputInfo.Content)
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.Key))
+	}
+	// 校验jsonInput文件的格式是否正确
+	if isAllPropertiesEmpty(ctx.Command.JsonInputInfo.Content) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, SupportJsonInputUrl))
+	}
+	return nil
+}
+
+// 判断当前jsonInput结构体是否所有属性都为空
+func isAllPropertiesEmpty(jsonContent *JsonInputMap) bool {
+	return jsonContent.Header == nil && jsonContent.Path == nil && jsonContent.Query == nil &&
+		jsonContent.FormData == nil && jsonContent.Cookie == nil && jsonContent.Body == nil
+}
+
+// 判断当前参数是否需要询问用户参数位置信息
+func checkNeedAskUser(requireParam string, predict, containsParamObject bool) bool {
+	if containsParamObject {
+		return requireParam == util.ParamObject && predict
+	}
+	return predict
+}

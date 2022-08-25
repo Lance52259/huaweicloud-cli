@@ -92,3 +92,17 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 	}
 	assert.False(t, ConfirmAccessToNetwork())
 }
+
+func TestPromptUpdate(t *testing.T) {
+	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	saveTimeRecord(networkPromptType)
+	timeMessage, err := getTimeRecordMessage()
+	assert.Nil(t, err)
+	assert.Equal(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
+	promptUpdate()
+	timeMessage, err = getTimeRecordMessage()
+	assert.Nil(t, err)
+	if err == nil {
+		assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
+	}
+}

@@ -5,9 +5,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	x2j "github.com/basgys/goxml2json"
+	"github.com/clbanning/mxj"
 	"strconv"
-	"strings"
 )
 
 // 将字符串转为interface{}类型
@@ -59,12 +58,15 @@ func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
 
 // 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
 func ConvertXMLtoJson(xmlStr string) (string, error) {
-	xml := strings.NewReader(xmlStr)
-	jsonStr, err := x2j.Convert(xml)
+	mv, err := mxj.NewMapXml([]byte(xmlStr))
 	if err != nil {
 		return NullString, err
 	}
-	return jsonStr.String(), nil
+	jsonStr, err := json.Marshal(mv)
+	if err != nil {
+		return NullString, err
+	}
+	return string(jsonStr), nil
 }
 
 func InterfaceToString(name string, value interface{}) (string, error) {

@@ -2,22 +2,12 @@
 package cli
 
 import (
-	"encoding/xml"
 	"fmt"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"reflect"
 	"strings"
 )
-
-type ApiRequestBodyMap map[string]interface{}
-
-type ApiRequestBodyItem []interface{}
-
-type xmlMapEntry struct {
-	XMLName xml.Name
-	Value   string `xml:",chardata"`
-}
 
 // 根据swagger3.0规范  解析APIExplorer返回的api详情数据
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
@@ -137,13 +127,13 @@ func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest)
 	var jsonTag string
 	// 优先处理media type为：application/json；*/*次之；application/xml再次之；其他情况下，consumer将按application/json处理
 	for k := range contentMap {
-		if strings.Contains(k, tagApplicationJson) {
+		if strings.Contains(k, model.TagApplicationJson) {
 			jsonTag = k
 			request.ContentType = k
 			break
 		} else if k == "*/*" {
 			jsonTag = k
-			request.ContentType = tagApplicationJson
+			request.ContentType = model.TagApplicationJson
 		} else if strings.Contains(k, xmlContentType) {
 			if jsonTag == "*/*" {
 				continue
@@ -159,7 +149,7 @@ func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest)
 		// 没有body参数
 		return nil
 	}
-	applicationMap[tagIn] = string(body)
+	applicationMap[tagIn] = string(model.Body)
 	applicationMap[tagDescription] = requestBodyMap[tagDescription]
 	applicationMap[tagRequired] = requestBodyMap[tagRequired]
 	return applicationMap
@@ -182,99 +172,6 @@ func setReference(paramMap map[string]interface{}) {
 		}
 		getAndReplaceReference(refStr, schemaMap)
 	}
-}
-
-// 将Map序列化为XML格式的字符串
-func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
-	if len(bodyMap) == 0 {
-		return nil
-	}
-	err := encoder.EncodeToken(startElement)
-	if err != nil {
-		return err
-	}
-	for k, v := range bodyMap {
-		switch reflect.TypeOf(v).Kind() {
-		case reflect.Map:
-			bodies, ok := v.(map[string]interface{})
-			if !ok {
-				continue
-			}
-			ps := xml.StartElement{Name: xml.Name{Local: k}}
-			err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
-			if err != nil {
-				return err
-			}
-		case reflect.Slice, reflect.Array:
-			bodies, ok := v.([]interface{})
-			if !ok {
-				continue
-			}
-			ps := xml.StartElement{Name: xml.Name{Local: k}}
-			err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
-			if err != nil {
-				return err
-			}
-		default:
-			valueStr, err := util.InterfaceToString(k, v)
-			if err != nil {
-				return err
-			}
-			err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: valueStr})
-			if err != nil {
-				return err
-			}
-		}
-
-	}
-	return encoder.EncodeToken(startElement.End())
-}
-
-// 将数组序列化为XML格式的字符串
-func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
-	if len(bodyItem) == 0 {
-		return nil
-	}
-	err := encoder.EncodeToken(startElement)
-	if err != nil {
-		return err
-	}
-	for _, v := range bodyItem {
-		switch reflect.TypeOf(v).Kind() {
-		case reflect.Map:
-			bodies, ok := v.(map[string]interface{})
-			if !ok {
-				continue
-			}
-			ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
-			err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
-			if err != nil {
-				return err
-			}
-		case reflect.Slice, reflect.Array:
-			bodies, ok := v.([]interface{})
-			if !ok {
-				continue
-			}
-			ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
-			err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
-			if err != nil {
-				return err
-			}
-		default:
-			valueStr, err := util.InterfaceToString(startElement.Name.Local, v)
-			if err != nil {
-				return err
-			}
-			err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: valueStr})
-			if err != nil {
-				return err
-			}
-		}
-
-	}
-
-	return encoder.EncodeToken(startElement.End())
 }
 
 // 处理parameter中引用schema/definitions的简单类型场景

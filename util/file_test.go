@@ -70,7 +70,7 @@ func TestIsPathExist(t *testing.T) {
 	fileName := "TestIsPathExist.txt"
 	RemovePath(fileName)
 	assert.False(t, IsPathExist(fileName))
-	err := createFile(fileName, CliShortName)
+	err := createFileForTest(fileName, CliShortName)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -128,7 +128,7 @@ func TestReadPlainTextInput(t *testing.T) {
 func TestDownloadFileToLocal(t *testing.T) {
 	fileName := "TestDownloadFileToLocal.txt"
 	RemovePath(fileName)
-	err := createFile(fileName, CliShortName)
+	err := createFileForTest(fileName, CliShortName)
 	assert.Nil(t, err)
 	if err != nil {
 		return

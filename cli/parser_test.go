@@ -4,14 +4,13 @@ package cli
 import (
 	"bytes"
 	"fmt"
-	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"math"
 	"net/http"
-	"strings"
 	"testing"
 )
 
@@ -68,16 +67,6 @@ var tempDefinitions = map[string]interface{}{
 			},
 		},
 	},
-}
-
-func TestGetServiceName(t *testing.T) {
-	serviceName := "HWCloudCliTest"
-	result := getServiceName(serviceName)
-	assert.Equal(t, serviceName, result)
-
-	serviceName = "X X"
-	result = getServiceName(serviceName)
-	assert.Equal(t, "X%20X", result)
 }
 
 func TestParseAndReturnApiDefinition(t *testing.T) {
@@ -267,62 +256,11 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 
 	testMap := make(map[string]interface{})
 	testMap["test"] = "testValue"
-	bodyMap[paramPositionBody] = testMap
+	bodyMap[model.ParamPositionBody] = testMap
 	apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
 	setApiDefinitionRequest(bodyMap, &apiDef)
 	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
 	assert.Equal(t, "https", apiDef.Request.Scheme)
-}
-
-func TestParseServices(t *testing.T) {
-	result := parseServices(map[string]interface{}{"products": "test"})
-	assert.Nil(t, result)
-
-	resultMap := map[string]interface{}{
-		"products": []interface{}{
-			map[string]interface{}{
-				tagName:        "test01",
-				"productshort": "service01",
-				"is_global":    false,
-				"has_data":     true,
-			},
-			map[string]interface{}{
-				tagName:        "test02",
-				"productshort": "service02",
-				"is_global":    true,
-				"has_data":     true,
-			},
-		},
-	}
-	expect := []meta.ServiceDefinition{
-		{Service: prompt.Suggest{Text: "service01", Description: "test01"}, Category: "", IsGlobal: false},
-		{Service: prompt.Suggest{Text: "service02", Description: "test02"}, Category: "", IsGlobal: true},
-	}
-	result = parseServices(resultMap)
-	assert.ElementsMatch(t, expect, result)
-
-	resultMap = map[string]interface{}{
-		"products": []interface{}{
-			map[string]interface{}{
-				tagName: "test03",
-			},
-			map[string]interface{}{
-				tagName:        "test04",
-				"productshort": "service03",
-				"has_data":     false,
-			},
-			map[string]interface{}{
-				"productshort": "service04",
-				"has_data":     true,
-			},
-		},
-		"name": "test",
-	}
-	expect = []meta.ServiceDefinition{
-		{Service: prompt.Suggest{Text: "service04", Description: "service04"}, Category: "test", IsGlobal: false},
-	}
-	result = parseServices(resultMap)
-	assert.ElementsMatch(t, expect, result)
 }
 
 func TestGetKeyFromMap(t *testing.T) {
@@ -394,7 +332,7 @@ func TestParseQueryItem(t *testing.T) {
 	var outParamsArr []meta.InnerParam
 	err := parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: "array<string>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 
@@ -406,7 +344,7 @@ func TestParseQueryItem(t *testing.T) {
 	itemsMap[maximum] = float64(63)
 	err = parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect = []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+	expect = []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
 		ParamType: "array<float>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -428,7 +366,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	var outParamsArr []meta.InnerParam
 	err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
 	assert.Nil(t, err)
-	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: "array<string>", Usage: "this is job_type description", CollectionFormat: "csv", Format: "common", Explode: false}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -470,7 +408,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap[tagPaths] = pathMap
-	resultMap[versionOperate] = "2.0.1"
+	resultMap[model.VersionOperate] = "2.0.1"
 	pathValue := make(map[string]interface{})
 	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
@@ -503,7 +441,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap[tagPaths] = pathMap
-	resultMap[versionOperate] = "2.0.1"
+	resultMap[model.VersionOperate] = "2.0.1"
 	pathValue := make(map[string]interface{})
 	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 	pathValue[tagParameters] = tempParameter2
@@ -536,95 +474,7 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	return sendRequest(request, -1)
-}
-
-func TestParseAPIEOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-	_, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "获取API列表失败")
-	}
-	_, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
-
-	_, err = parseAPIEOperations([]byte("{\"count\":12,\"api_basic_infos\":12}"), operationList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
-
-	response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
-		getServiceName("HWCloudCliTest") + "&offset=0&limit=100")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	bodyByte, err := util.GetResponseBody(response, true)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	apiCount, err := parseAPIEOperations(bodyByte, operationList)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.True(t, apiCount > 0)
-	assert.True(t, len(operationList.ApiList) > 0)
-}
-
-func TestParseOriginOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-	err := parseOriginOperations([]byte("\"id\":12"), operationList)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "获取API列表失败")
-	}
-
-	err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
-
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
-	responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = parseOriginOperations(responseBodyBytes, operationList)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.True(t, len(operationList.ApiList) > 0)
-}
-
-func TestParseOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-	apiArr := []interface{}{
-		"test",
-		map[string]interface{}{
-			"summary": "test",
-		},
-		map[string]interface{}{
-			"name": "test01",
-		},
-		map[string]interface{}{
-			"name":    "test02",
-			"summary": "summary02",
-		},
-		map[string]interface{}{
-			"name":         "test03",
-			"summary":      "summary03",
-			"info_version": "v1",
-		},
-		map[string]interface{}{
-			"name":         "test03",
-			"summary":      "summary03",
-			"info_version": "v2",
-		},
-	}
-	parseOperations(apiArr, operationList)
-	assert.Len(t, operationList.ApiList, 3)
-	assert.ElementsMatch(t, []string{"v1", "v2"}, operationList.ApiList["test03"].Versions)
+	return model.SendRequest(request, -1)
 }
 
 func TestAddApiVersion(t *testing.T) {
@@ -728,101 +578,6 @@ func TestSetParamDefault(t *testing.T) {
 	assert.Nil(t, paramTmp)
 }
 
-func TestIsStringValueValid(t *testing.T) {
-	tmpParam := meta.InnerParam{
-		ParamType: string(stringType),
-		ParamName: "adminpass",
-		EnumValue: []interface{}{"testKey", "testValue", "test"},
-		MaxLength: 10}
-	valid := IsStringValueValid(&tmpParam, "testKey")
-	assert.Nil(t, valid)
-	valid = IsStringValueValid(&tmpParam, "testKey1")
-	assert.NotNil(t, valid)
-	tmpParam.EnumValue = nil
-	valid = IsStringValueValid(&tmpParam, "testValueOne")
-	assert.NotNil(t, valid)
-}
-
-func TestIsIntegerValueValid(t *testing.T) {
-	tmpParam := meta.InnerParam{ParamName: "test", ParamType: string(integerType)}
-	_, err := IsIntegerValueValid(&tmpParam, "22")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-
-	tmpParam.EnumValue = []interface{}{1, 2, 3}
-	value, err := IsIntegerValueValid(&tmpParam, "2")
-	assert.Nil(t, err)
-	assert.Equal(t, 2, value)
-	_, err = IsIntegerValueValid(&tmpParam, "21")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1", "2", "3"})))
-
-	tmpParam.EnumValue = nil
-	tmpParam.Minimum = math.MinInt64
-	tmpParam.Maximum = math.MaxInt64
-	value, err = IsIntegerValueValid(&tmpParam, "22")
-	assert.Nil(t, err)
-	assert.Equal(t, 22, value)
-
-	tmpParam.Minimum = 10
-	tmpParam.Maximum = math.MaxInt64
-	_, err = IsIntegerValueValid(&tmpParam, "-2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinValue(tmpParam.Minimum)))
-
-	tmpParam.Minimum = math.MinInt64
-	tmpParam.Maximum = 30
-	_, err = IsIntegerValueValid(&tmpParam, "32")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMaxValue(tmpParam.Maximum)))
-
-	tmpParam.Minimum = 10
-	value, err = IsIntegerValueValid(&tmpParam, "22")
-	assert.Nil(t, err)
-	assert.Equal(t, 22, value)
-	_, err = IsIntegerValueValid(&tmpParam, "33")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-	_, err = IsIntegerValueValid(&tmpParam, "-2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-}
-
-func TestIsFloatValueValid(t *testing.T) {
-	tmpParam := meta.InnerParam{ParamName: "test", ParamType: string(floatType)}
-	_, err := IsFloatValueValid(&tmpParam, "aa")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, tmpParam.ParamName))
-
-	_, err = IsFloatValueValid(&tmpParam, "22.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-
-	tmpParam.EnumValue = []interface{}{1.1, 2.2, 3.3}
-	value, err := IsFloatValueValid(&tmpParam, "2.2")
-	assert.Nil(t, err)
-	assert.Equal(t, 2.2, value)
-	_, err = IsFloatValueValid(&tmpParam, "21.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
-
-	tmpParam.EnumValue = nil
-	tmpParam.Minimum = math.MinInt64
-	tmpParam.Maximum = math.MaxInt64
-	value, err = IsFloatValueValid(&tmpParam, "22.2")
-	assert.Nil(t, err)
-	assert.Equal(t, 22.2, value)
-
-	tmpParam.Minimum = 10.0
-	_, err = IsFloatValueValid(&tmpParam, "2.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinValue(tmpParam.Minimum)))
-
-	tmpParam.Minimum = math.MinInt64
-	tmpParam.Maximum = 30.0
-	_, err = IsFloatValueValid(&tmpParam, "32")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMaxValue(tmpParam.Maximum)))
-
-	tmpParam.Minimum = 10.0
-	value, err = IsFloatValueValid(&tmpParam, "22.2")
-	assert.Nil(t, err)
-	assert.Equal(t, 22.2, value)
-	_, err = IsFloatValueValid(&tmpParam, "33.3")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-	_, err = IsFloatValueValid(&tmpParam, "-2.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
-}
-
 func TestIsArrayValueValid(t *testing.T) {
 	upItem := make(map[string]interface{}, 2)
 	upItem["testKey"] = []interface{}{"test1", "test2"}
@@ -853,15 +608,15 @@ func TestDoOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	response, err := sendRequest(request, -1)
+	response, err := model.SendRequest(request, -1)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	cliContext := initializeNewCLIContext()
+	cliContext := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
-	command := &Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx", Output: outputInfo}
-	cliContext.command = command
+	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "xxx", Output: outputInfo}
+	cliContext.Command = command
 	doOutput(result, response, cliContext)
 	assert.True(t, true)
 
@@ -877,7 +632,7 @@ func TestCheckMapAllKeyIsEmpty(t *testing.T) {
 }
 
 func TestSetItemBody(t *testing.T) {
-	paramMap := map[string]interface{}{typeStr: string(arrayType)}
+	paramMap := map[string]interface{}{typeStr: string(model.ArrayType)}
 	tmpValue := setItemBody(paramMap, tagItems, "value")
 	assert.Equal(t, "value", tmpValue.([]interface{})[0])
 	mapValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
@@ -913,12 +668,12 @@ func TestSwaggerStyle(t *testing.T) {
 	assert.Equal(t, "test", inParam.Style)
 
 	delete(paramMap, tagStyle)
-	inParam.Position = paramPositionPath
+	inParam.Position = model.ParamPositionPath
 	swaggerStyle(paramMap, inParam)
 	assert.Equal(t, util.SwaggerThreeSimpleStyle, inParam.Style)
 	assert.False(t, inParam.Explode)
 
-	inParam.Position = paramPositionQuery
+	inParam.Position = model.ParamPositionQuery
 	swaggerStyle(paramMap, inParam)
 	assert.Equal(t, util.SwaggerThreeFormStyle, inParam.Style)
 	assert.True(t, inParam.Explode)
@@ -1005,7 +760,7 @@ func TestSetArrayParamValue(t *testing.T) {
 }
 
 func TestSetOtherParamInBody(t *testing.T) {
-	paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(stringType)}
+	paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(model.StringType)}
 	inParam := meta.InnerParam{ParamName: "testParam", Required: true}
 	var outParamArr []meta.InnerParam
 	value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
@@ -1016,7 +771,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	assert.Equal(t, util.NullString, value.(string))
 	assert.Len(t, outParamArr, 1)
 
-	paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(stringType), tagEnum: []interface{}{"aaa", "bbb"}}
+	paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(model.StringType), tagEnum: []interface{}{"aaa", "bbb"}}
 	inParam = meta.InnerParam{ParamName: "testParam2", Required: true}
 	value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
 	assert.Nil(t, err)
@@ -1026,8 +781,8 @@ func TestSetOtherParamInBody(t *testing.T) {
 	assert.Equal(t, util.NullString, value.(string))
 	assert.Len(t, outParamArr, 2)
 
-	paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(arrayType)}
-	inParam = meta.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(objectType)}
+	paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(model.ArrayType)}
+	inParam = meta.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(model.ObjectType)}
 	value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
@@ -1138,15 +893,6 @@ func TestParseSliceArrayLike(t *testing.T) {
 		assert.Len(t, *item, 2)
 		assert.Equal(t, "test2", (*item)[1])
 	}
-}
-
-func TestParamTypeIsItem(t *testing.T) {
-	assert.False(t, paramTypeIsItem(util.NullString))
-	assert.False(t, paramTypeIsItem("test"))
-	assert.True(t, paramTypeIsItem(string(arrayType)))
-	assert.True(t, paramTypeIsItem(string(arrayTempType)))
-	assert.True(t, paramTypeIsItem(string(arrayFloatType)))
-	assert.True(t, paramTypeIsItem(fmt.Sprintf(string(arrayTempType), stringType)))
 }
 
 func TestWhetherSetParamType(t *testing.T) {
@@ -1274,7 +1020,7 @@ func TestReplaceReference(t *testing.T) {
 }
 
 func getTestDataForReplaceReference(service, operation string) error {
-	bodyByte, err := getApiDetailFromAPIE(&Command{}, config.ApiUrl, fmt.Sprintf("product_short=%s&name=%s", service, operation))
+	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation}, config.ApiUrl, fmt.Sprintf("product_short=%s&name=%s", service, operation))
 	if err != nil {
 		return err
 	}
@@ -1364,165 +1110,6 @@ func TestSetParamFormat(t *testing.T) {
 	assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
 }
 
-func TestParseAPIEEndpoints(t *testing.T) {
-	endpointList := &meta.EndpointList{}
-	_, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
-	}
-	_, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
-
-	_, err = parseAPIEEndpoints([]byte("{\"count\":120}"), endpointList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
-
-	groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
-        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
-	groupLen, err := parseAPIEEndpoints([]byte(groupInfoStr), endpointList)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, uint16(0x78), groupLen)
-	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
-}
-
-func TestParseServicesDate(t *testing.T) {
-	_, err := parseServicesDate([]byte("\"id\":\"123\""))
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "获取服务列表失败")
-	}
-
-	_, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)))
-
-	responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
-{"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},
-{"name":"test product","productshort":"TP","has_data":false,"api_count":0,"is_global":true},
-{"name":"GPU-accelerated Cloud Server ","productshort":"GACS","has_data":true,"api_count":0,"is_global":false}]},
-{"id":"abc","name":"Storage","products":[
-{"name":"Object Storage Service","productshort":"IAM","has_data":true,"api_count":0,"is_global":true},
-{"name":"Elastic Volume Service","productshort":"ECS","has_data":true,"api_count":0,"is_global":false}]}]}`
-	serviceDefinitions, err := parseServicesDate([]byte(responseBody))
-	assert.Nil(t, err)
-	assert.Len(t, serviceDefinitions, 4)
-}
-
-func TestParseOriginVersions(t *testing.T) {
-	command := &Command{}
-	versions := `{"count":0,"versions":[],"is_multiple_version":false}`
-	versionList, err := parseOriginVersions(command, []byte(versions))
-	assert.Nil(t, err)
-	assert.False(t, command.isMultiple)
-	assert.Len(t, versionList, 0)
-
-	versions = `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
-	versionList, err = parseOriginVersions(command, []byte(versions))
-	assert.Nil(t, err)
-	assert.True(t, command.isMultiple)
-	assert.Len(t, versionList, 2)
-}
-
-func TestParseOriginEndpoints(t *testing.T) {
-	endpointList := &meta.EndpointList{}
-	err := parseOriginEndpoints([]byte("\"id\":\"123\""), endpointList)
-	assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
-
-	_, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
-
-	groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
-        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
-	err = parseOriginEndpoints([]byte(groupInfoStr), endpointList)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
-}
-
-func TestParseEndpoints(t *testing.T) {
-	endpointGroupSlice := []interface{}{
-		map[string]interface{}{
-			"region_id":  "cn-xxxxx-1",
-			"group_id":   "test",
-			"domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
-		},
-		map[string]interface{}{
-			"region_id":  "cn-xxxxx-2",
-			"group_id":   12,
-			"domain_url": "cli.cn-xxxxx-2.xxxxx.xxx",
-		},
-	}
-	endpointList := &meta.EndpointList{}
-	parseEndpoints(endpointGroupSlice, endpointList)
-	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
-	assert.Equal(t, util.NullString, endpointList.GroupList[1].GroupId)
-
-	endpointGroupSlice = []interface{}{
-		map[string]interface{}{
-			"group_id":   "test",
-			"domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
-		},
-		map[string]interface{}{
-			"region_id": "cn-xxxxx-2",
-			"group_id":  "test",
-		},
-	}
-	endpointList = &meta.EndpointList{}
-	parseEndpoints(endpointGroupSlice, endpointList)
-	assert.Len(t, endpointList.GroupList, 0)
-}
-
-func TestParseAPIEVersions(t *testing.T) {
-	versions := &meta.VersionDefinition{}
-	_, err := parseAPIEVersions([]byte("test"), versions)
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[APIE_ERROR]获取服务version列表")
-
-	data := `{"testKey":"testValue"}`
-	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field.")))
-
-	data = `{"count":false}`
-	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type.")))
-
-	data = `{"count":2}`
-	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field.")))
-
-	data = `{"count":2, "is_multiple_version":123}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type.")))
-
-	data = `{"count":2, "is_multiple_version":false}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field.")))
-
-	data = `{"count":2, "is_multiple_version":false,"versions":123}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array.")))
-
-	versions = &meta.VersionDefinition{}
-	data = `{"count": 0,"versions": [],"is_multiple_version": false}`
-	count, err := parseAPIEVersions([]byte(data), versions)
-	assert.Nil(t, err)
-	assert.Equal(t, uint16(0), count)
-	assert.False(t, versions.IsMultipleVersion)
-
-	data = `{"count": 2,"versions": [ { "name": "v2","description": "共享型"},{"name": "v3","description": "独享型"}],"is_multiple_version": true}`
-	count, err = parseAPIEVersions([]byte(data), versions)
-	assert.Nil(t, err)
-	assert.Equal(t, uint16(2), versions.Count)
-	assert.True(t, versions.IsMultipleVersion)
-	assert.Len(t, versions.Versions, 2)
-}
-
 func TestSetParamNumRange(t *testing.T) {
 	var paramTmp meta.InnerParam
 	param := map[string]interface{}{minimum: float64(300)}
@@ -1550,41 +1137,35 @@ func TestSetParamNumRange(t *testing.T) {
 }
 
 func TestSetParamArrayType(t *testing.T) {
-	inParam := meta.InnerParam{ParamType: string(arrayType)}
-	setParamArrayType(&inParam, string(integerType))
-	assert.Equal(t, string(arrayType), inParam.ParamType)
+	inParam := meta.InnerParam{ParamType: string(model.ArrayType)}
+	setParamArrayType(&inParam, string(model.IntegerType))
+	assert.Equal(t, string(model.ArrayType), inParam.ParamType)
 
-	inParam.ParamType = string(arrayTempType)
-	setParamArrayType(&inParam, string(arrayType))
-	assert.Equal(t, fmt.Sprintf(string(arrayTempType), arrayTempType), inParam.ParamType)
+	inParam.ParamType = string(model.ArrayTempType)
+	setParamArrayType(&inParam, string(model.ArrayType))
+	assert.Equal(t, fmt.Sprintf(string(model.ArrayTempType), model.ArrayTempType), inParam.ParamType)
 
-	inParam.ParamType = string(arrayTempType)
-	setParamArrayType(&inParam, string(stringType))
-	assert.Equal(t, fmt.Sprintf(string(arrayTempType), string(stringType)), inParam.ParamType)
+	inParam.ParamType = string(model.ArrayTempType)
+	setParamArrayType(&inParam, string(model.StringType))
+	assert.Equal(t, fmt.Sprintf(string(model.ArrayTempType), string(model.StringType)), inParam.ParamType)
 
-	inParam.ParamType = string(arrayTempType)
-	setParamArrayType(&inParam, util.ParamTypeNonFlag+string(integerType))
-	assert.Equal(t, fmt.Sprintf(string(arrayTempType), util.ParamTypeNonFlag+string(integerType)), inParam.ParamType)
+	inParam.ParamType = string(model.ArrayTempType)
+	setParamArrayType(&inParam, util.ParamTypeNonFlag+string(model.IntegerType))
+	assert.Equal(t, fmt.Sprintf(string(model.ArrayTempType), util.ParamTypeNonFlag+string(model.IntegerType)), inParam.ParamType)
 
-	inParam.ParamType = string(stringType)
-	setParamArrayType(&inParam, string(fileParamType))
-	assert.Equal(t, string(arrayType), inParam.ParamType)
-}
-
-func TestParseApiDetailsDate(t *testing.T) {
-	definition, err := parseApiDetailsDate([]byte{'r'})
-	assert.Nil(t, definition)
-	assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")
+	inParam.ParamType = string(model.StringType)
+	setParamArrayType(&inParam, string(model.FileParamType))
+	assert.Equal(t, string(model.ArrayType), inParam.ParamType)
 }
 
 func TestSortParams(t *testing.T) {
 	inputParams := []meta.InnerParam{
-		{Position: paramPositionBody, ParamName: "testBody"},
-		{Position: paramPositionPath, ParamName: "testPath"},
-		{Position: paramPositionQuery, ParamName: "testQuery"},
-		{Position: paramPositionHeader, ParamName: "testHeader"},
-		{Position: paramPositionFormData, ParamName: "testFormData"},
-		{Position: paramPositionCookie, ParamName: "testCookie"}}
+		{Position: model.ParamPositionBody, ParamName: "testBody"},
+		{Position: model.ParamPositionPath, ParamName: "testPath"},
+		{Position: model.ParamPositionQuery, ParamName: "testQuery"},
+		{Position: model.ParamPositionHeader, ParamName: "testHeader"},
+		{Position: model.ParamPositionFormData, ParamName: "testFormData"},
+		{Position: model.ParamPositionCookie, ParamName: "testCookie"}}
 	definition, err := sortParams(inputParams)
 	assert.Len(t, definition, 6)
 	assert.Nil(t, err)

@@ -7,119 +7,114 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strings"
 	"testing"
 )
 
-var checkRegionValid = map[string]func(*Command, string, string) error{
-	"online":  isRegionValidForOnline,
-	"offline": isRegionValidForOffline,
-}
-
 func TestIsServiceValid(t *testing.T) {
-	command := &Command{isAutoComplete: false, service: "hwcloudclitest"}
+	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		util.Offline = offline
-		meta.SetMetadataPath()
+		command.Conf.Offline = offline
+		meta.SetMetadataPath(offline)
 		err = isServiceValid(command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "HWCloudCliTest", command.service)
-		assert.Contains(t, command.serviceCategory, "测试")
+		assert.Equal(t, "HWCloudCliTest", command.Service)
+		assert.Contains(t, command.ServiceCategory, "测试")
 	}
 }
 
 func TestIsServiceValidForOffline(t *testing.T) {
-	command := &Command{isAutoComplete: false, service: "hwcloudclitest"}
+	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest"}
 	setOfflineModeForTest()
 	err := isServiceValidForOffline(command)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "HWCloudCliTest", command.service)
-	assert.Contains(t, command.serviceCategory, "测试")
-	command.service = "test"
+	assert.Equal(t, "HWCloudCliTest", command.Service)
+	assert.Contains(t, command.ServiceCategory, "测试")
+	command.Service = "test"
 	err = isServiceValidForOffline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 	setOnlineModeForTest()
 }
 
 func TestIsServiceValidForOnline(t *testing.T) {
 	setOnlineModeForTest()
 	util.RemovePath(meta.GetServicesMetaPath(false))
-	command := &Command{isAutoComplete: false}
+	command := &model.Command{IsAutoComplete: false}
 	var err error
 	for _, service := range []string{"hwcloudclitest", "HWCloudCliTest"} {
-		command.service = service
+		command.Service = service
 		err = isServiceValidForOnline(command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "HWCloudCliTest", command.service)
-		assert.Contains(t, command.serviceCategory, "测试")
+		assert.Equal(t, "HWCloudCliTest", command.Service)
+		assert.Contains(t, command.ServiceCategory, "测试")
 	}
-	command.service = "test"
+	command.Service = "test"
 	err = isServiceValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 }
 
 func TestMatchService(t *testing.T) {
-	serviceDefinition :=
-		[]meta.ServiceDefinition{
-			{Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
-			{Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
-			{Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true},
-		}
+	serviceDefinition := []meta.ServiceDefinition{
+		{Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
+		{Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
+		{Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true},
+	}
 	tempGlobal := config.IsGlobalService
-	command := &Command{service: "hwcloudclitest"}
+	command := &model.Command{Service: "hwcloudclitest"}
 	err := matchService(command, serviceDefinition)
-	assert.Equal(t, "HWCloudCliTest", command.service)
-	assert.Equal(t, "Test", command.serviceCategory)
+	assert.Equal(t, "HWCloudCliTest", command.Service)
+	assert.Equal(t, "Test", command.ServiceCategory)
 	assert.Nil(t, err)
 	assert.False(t, config.IsGlobalService)
-	command = &Command{service: "hwcloud"}
+	command = &model.Command{Service: "hwcloud"}
 	err = matchService(command, serviceDefinition)
-	assert.Equal(t, "hwcloud", command.service)
-	assert.Equal(t, util.NullString, command.serviceCategory)
+	assert.Equal(t, "hwcloud", command.Service)
+	assert.Equal(t, util.NullString, command.ServiceCategory)
 	assert.NotNil(t, err)
 	assert.False(t, config.IsGlobalService)
-	command = &Command{service: "IAM"}
+	command = &model.Command{Service: "IAM"}
 	err = matchService(command, serviceDefinition)
-	assert.Equal(t, "IAM", command.service)
-	assert.Equal(t, "管理与部署", command.serviceCategory)
+	assert.Equal(t, "IAM", command.Service)
+	assert.Equal(t, "管理与部署", command.ServiceCategory)
 	assert.Nil(t, err)
 	assert.True(t, config.IsGlobalService)
 	config.IsGlobalService = tempGlobal
 }
 
 func TestIsOperationValid(t *testing.T) {
-	command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn}}
 	var err error
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		util.Offline = offline
-		meta.SetMetadataPath()
+		meta.SetMetadataPath(offline)
+		command.Conf.Offline = offline
 		_, err = isOperationValid(command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, util.RefSeparator)[0])
-		assert.True(t, command.isMultiple)
+		assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
+		assert.True(t, command.IsMultipleVersion)
 	}
 }
 
 func TestIsOperationValidForOffline(t *testing.T) {
-	command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance"}
 	setOfflineModeForTest()
 	_, err := isOperationValidForOffline(command)
 	assert.Nil(t, err)
-	command.operation = "CreatedCS"
+	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOffline(command)
 	assert.NotNil(t, err)
 	setOnlineModeForTest()
@@ -128,33 +123,33 @@ func TestIsOperationValidForOffline(t *testing.T) {
 func TestIsOperationValidForOnline(t *testing.T) {
 	apisName := meta.GetOperationsMetaPath("hwcloudclitest", false)
 	util.RemovePath(apisName)
-	command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance"}
 	_, err := isOperationValidForOnline(command)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, util.RefSeparator)[0])
-	assert.True(t, command.isMultiple)
-	command.operation = "CreatedCSInstance/v1"
+	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
+	assert.True(t, command.IsMultipleVersion)
+	command.Operation = "CreatedCSInstance/v1"
 	_, err = isOperationValidForOnline(command)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, util.RefSeparator)[0])
-	assert.True(t, command.isMultiple)
+	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
+	assert.True(t, command.IsMultipleVersion)
 
-	command.operation = "CreatedCS"
+	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
-	assert.True(t, command.isMultiple)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
+	assert.True(t, command.IsMultipleVersion)
 
 	util.RemovePath(apisName)
-	command.operation = "CreatedCS"
+	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
-	assert.True(t, command.isMultiple)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
+	assert.True(t, command.IsMultipleVersion)
 }
 
 func TestMatchOperation(t *testing.T) {
 	testCommand := buildCommandForTest()
 	for _, service := range []string{"HWCloudCliTest", "HWCloudCliTestTriple"} {
-		testCommand.service = service
+		testCommand.Service = service
 		operations, err := getServiceOperations(testCommand)
 		assert.Nil(t, err)
 		assert.NotNil(t, operations)
@@ -168,88 +163,90 @@ func TestMatchOperation(t *testing.T) {
 			version = definition.Versions[0]
 			break
 		}
-		testCommand.operation = api
+		testCommand.Operation = api
 		err = matchOperation(testCommand, operations)
 		assert.Nil(t, err)
-		if testCommand.isMultiple {
-			assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.operation))
+		if testCommand.IsMultipleVersion {
+			assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.Operation))
 		} else {
-			assert.Equal(t, api, strings.ToLower(testCommand.operation))
+			assert.Equal(t, api, strings.ToLower(testCommand.Operation))
 		}
-		testCommand.operation = api + util.RefSeparator + version
+		testCommand.Operation = api + util.RefSeparator + version
 		err = matchOperation(testCommand, operations)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.operation))
+		assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.Operation))
 	}
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
 	write.Reset()
-	context := initializeNewCLIContext()
+	context := model.InitializeNewCLIContext()
 	context.Write = write
 	flag := checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.False(t, context.command.isMultiple)
+	assert.False(t, context.Command.IsMultipleVersion)
 
-	context.command.service = "asdf"
-	context.command.isMultiple = false
+	context.Command.Service = "asdf"
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.False(t, context.command.isMultiple)
+	assert.False(t, context.Command.IsMultipleVersion)
 
-	context.command.service = "HWCloudCliTest"
-	context.command.isMultiple = false
+	context.Command.Service = "HWCloudCliTest"
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.command.isMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
-	context.inputParams = meta.UserParams{"limit": &meta.UserParamValue{Value: "10"}}
+	context.InputParams = meta.UserParams{"limit": &meta.UserParamValue{Value: "10"}}
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
 
-	context.command.isHelp = true
-	context.command.isMultiple = false
+	context.Command.IsHelp = true
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.command.isMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
-	context.command.operation = "BindServerVirtualIp"
-	context.command.isMultiple = false
+	context.Command.Operation = "BindServerVirtualIp"
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.command.isMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
-	context.command.operation = "AddResource/v1"
-	context.command.isMultiple = false
+	context.Command.Operation = "AddResource/v1"
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.True(t, flag)
-	assert.True(t, context.command.isMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 
-	context.command.operation = util.NullString
-	context.inputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	context.command.isMultiple = false
+	context.Command.Operation = util.NullString
+	context.InputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
-	assert.True(t, context.command.isMultiple)
+	assert.True(t, context.Command.IsMultipleVersion)
 }
 
 func TestIsRegionValid(t *testing.T) {
-	command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+	command := model.InitCommand()
+	command.Service = "HWCloudCliTest"
+	command.Operation = "CreateDCSInstance"
 	err := isRegionValid(command, "br-iaas-odin1", util.NullString)
 	assert.Nil(t, err)
 	err = isRegionValid(command, "test", util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
-	command.isHelp = true
+	command.IsHelp = true
 	err = isRegionValid(command, util.NullString, util.NullString)
 	assert.Nil(t, err)
-	command.isHelp = false
+	command.IsHelp = false
 	err = isRegionValid(command, util.NullString, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
-	command.service = "HWCloudCliTest123"
+	command.Service = "HWCloudCliTest123"
 	err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
 	assert.NotNil(t, err)
 	setOfflineModeForTest()
@@ -258,39 +255,45 @@ func TestIsRegionValid(t *testing.T) {
 	setOnlineModeForTest()
 }
 
-func TestIsRegionValidForOfflineOrOnline(t *testing.T) {
-	for _, v := range []string{"offline", "online"} {
-		if strings.EqualFold(v, "offline") {
-			setOfflineModeForTest()
-		} else {
-			setOnlineModeForTest()
-		}
-		if oper, ok := checkRegionValid[v]; ok {
-			command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-			err := oper(command, "br-iaas-odin1", util.NullString)
-			assert.Nil(t, err)
-			err = oper(command, "test", util.NullString)
-			util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
-				util.NewlineSeparator+"br-iaas-odin1")))
-			command.service = "HWCloudCliTest123"
-			err = oper(command, "br-iaas-odin1", config.RegionWithCli)
-			assert.NotNil(t, err)
-		}
-	}
+func TestIsRegionValidForOnline(t *testing.T) {
+	meta.SetMetadataPath(util.FalseStr)
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn, Offline: util.FalseStr}}
+	err := isRegionValidForOnline(command, "br-iaas-odin1", util.NullString)
+	assert.Nil(t, err)
+	err = isRegionValidForOnline(command, "test", util.NullString)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+		util.NewlineSeparator+"br-iaas-odin1")))
+	command.Service = "HWCloudCliTest123"
+	err = isRegionValidForOnline(command, "br-iaas-odin1", config.RegionWithCli)
+	assert.NotNil(t, err)
+
+}
+
+func TestIsRegionValidForOffline(t *testing.T) {
+	meta.SetMetadataPath(util.TrueStr)
+	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn, Offline: util.TrueStr}}
+	err := isRegionValidForOffline(command, "br-iaas-odin1", util.NullString)
+	assert.Nil(t, err)
+	err = isRegionValidForOffline(command, "test", util.NullString)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
+		util.NewlineSeparator+"br-iaas-odin1")))
+	command.Service = "HWCloudCliTest123"
+	err = isRegionValidForOffline(command, "br-iaas-odin1", config.RegionWithCli)
+	assert.NotNil(t, err)
 }
 
 func TestCheckRegionAndAssignHost(t *testing.T) {
-	command := &Command{}
+	command := &model.Command{}
 	endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
 		{Region: "aa", Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
 	err := checkRegionAndAssignHost(command, endpoints, "aa", config.RegionWithCli)
 	assert.Nil(t, err)
 	err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
 	assert.NotNil(t, err)
-	command.service = iamServer
+	command.Service = model.IamServer
 	err = checkRegionAndAssignHost(command, endpoints, "bb", config.RegionWithCli)
 	assert.Nil(t, err)
-	assert.Equal(t, "test.bb.com", command.host)
+	assert.Equal(t, "test.bb.com", command.Host)
 	err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
 	assert.NotNil(t, err)
 }
@@ -310,34 +313,4 @@ func TestRegionErrorMessage(t *testing.T) {
 	err = regionErrorMessage(endpoints, util.NullString)
 	assert.NotNil(t, err)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))
-}
-
-func TestGetIamHostByRegion(t *testing.T) {
-	endpointList := &meta.EndpointList{Service: "test"}
-	host := getIamHostByRegion("wrong-region", endpointList)
-	assert.Equal(t, defaultIamHost, host)
-	endpointList.GroupList = []meta.EndpointDefinition{
-		{Region: "cn-test-1", Endpoint: "xx.xxxxx.com", GroupId: "111xxxxxx111"},
-		{Region: "cn-xxxx-2", Endpoint: "whatever.xxxxx.com", GroupId: "222xxxxxx222"}}
-	host = getIamHostByRegion("cn-test-1", endpointList)
-	assert.Equal(t, "xx.xxxxx.com", host)
-}
-
-func TestBuildIAMServiceHost(t *testing.T) {
-	iamCommand := &Command{service: iamServer, operation: getAccountTokenApi, isAutoComplete: util.InteractiveMode,
-		definition: &meta.ApiDefinition{Request: meta.CLIRequest{
-			Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
-		}}}
-	meta.Environment = meta.G42GammaEnvironment
-	host := buildIAMServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
-	meta.Environment = meta.InternationalEnvironment
-	host = buildIAMServiceHost(iamCommand, "cn-north-7")
-	assert.Equal(t, defaultIamHost, host)
-	meta.Environment = meta.BetaEnvironment
-	host = buildIAMServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
-	iamCommand.service = "test"
-	host = buildIAMServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
 }

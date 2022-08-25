@@ -2,7 +2,6 @@
 package cli
 
 import (
-	"encoding/xml"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -248,113 +247,6 @@ func TestGetParametersDuplicate(t *testing.T) {
 	assert.Len(t, apiDefinition.Params, 4)
 	// path下的参数与method下的参数同名时(未考虑参数所处位置)，method下的参数优先级高
 	assert.Equal(t, "租户的project ID-重复的", apiDefinition.Params[1].Usage)
-}
-
-func TestMarshalXML(t *testing.T) {
-	var nullBodyMap ApiRequestBodyMap
-	err := nullBodyMap.MarshalXML(nil, xml.StartElement{})
-	assert.Nil(t, err)
-
-	var nullBodyItem ApiRequestBodyItem
-	err = nullBodyItem.MarshalXML(nil, xml.StartElement{})
-	assert.Nil(t, err)
-
-	testMap := map[string]interface{}{
-		"app_name": "app",
-		"autumns": []interface{}{
-			"2.2", "3.9",
-		},
-		"calm": []interface{}{
-			"false", "true", "true",
-		},
-		"checkpoint_type": "LAST_READ",
-		"indifferent_style": []interface{}{
-			"1", "2",
-		}, "spring_type": []interface{}{
-			"spring01", "spring02",
-		},
-	}
-	body, err := xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, body, 499)
-	assert.Contains(t, string(body), `	<autumns>
-		<autumns>2.2</autumns>
-		<autumns>3.9</autumns>
-	</autumns>`)
-
-	newTestMap := map[string]interface{}{paramPositionBody: testMap}
-	body, err = xml.MarshalIndent(ApiRequestBodyMap(newTestMap), util.NullString, util.Tabs)
-	assert.Nil(t, err)
-	if err == nil {
-		assert.Len(t, body, 535)
-		assert.Contains(t, string(body), "<body>")
-		assert.Contains(t, string(body), "</body>")
-	}
-}
-
-func TestMarshalIndentComplex(t *testing.T) {
-	testMap := map[string]interface{}{
-		"app_name": "app",
-		"wintertime": []interface{}{
-			"2.2", "3.9",
-		},
-		"zest_style": []interface{}{
-			"false", "true", "false",
-		},
-		"checkpoint_type": "LAST_READ",
-		"indifferent_style": []interface{}{
-			"11", "12",
-		}, "springtime": []interface{}{
-			"test1", "test2",
-		},
-		"complexItem": []interface{}{
-			[]interface{}{
-				"我是001", "我是002",
-			},
-		},
-		"complexMap": map[string]interface{}{
-			"app_num": map[string]interface{}{
-				"size":  2,
-				"total": 9,
-			},
-		},
-	}
-	body, err := xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, body, 792)
-	assert.Contains(t, string(body), "<complexMap>")
-	assert.Contains(t, string(body), "<app_num>")
-}
-
-func TestMarshalIndentArray(t *testing.T) {
-	testItem := []interface{}{
-		[]interface{}{
-			[]interface{}{
-				"ss", "bb", "rr",
-			},
-		},
-	}
-	body, err := xml.MarshalIndent(ApiRequestBodyItem(testItem), util.NullString, util.Tabs)
-	assert.Nil(t, err)
-	if err == nil {
-		except := `<ApiRequestBodyItem>
-	<ApiRequestBodyItem>
-		<ApiRequestBodyItem>
-			<ApiRequestBodyItem>ss</ApiRequestBodyItem>
-			<ApiRequestBodyItem>bb</ApiRequestBodyItem>
-			<ApiRequestBodyItem>rr</ApiRequestBodyItem>
-		</ApiRequestBodyItem>
-	</ApiRequestBodyItem>
-</ApiRequestBodyItem>`
-		assert.Equal(t, except, string(body))
-	}
-
 }
 
 func TestGetTypeFromRef(t *testing.T) {

@@ -67,7 +67,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 		OutputWithCli: "aa",
 	}
 	err := CheckOutputFormatParams(outputValues, outputInfo)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(OutputFormatList))))
 
 	outputValues[OutputWithCli] = util.JsonFormat
 	outputValues[OutputRows] = "vpcs"
@@ -88,7 +88,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 
 	outputValues[OutputNum] = "aa"
 	err = CheckOutputFormatParams(outputValues, outputInfo)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.BracketSliceToString(BoolValueList))))
 
 	outputValues[OutputWithCli] = util.TsvFormat
 	err = CheckOutputFormatParams(outputValues, outputInfo)

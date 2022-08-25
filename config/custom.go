@@ -31,24 +31,22 @@ type CustomList struct {
 }
 
 // 向指定profile中设置用户自定义参数列表
-func setCustomParam(userParams meta.UserParams) {
-	var configuration Configuration
+func setCustomParam(conf *Conf, userParams meta.UserParams) {
 	if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 		return
 	} else {
-		configuration, err = GetConfiguration()
-		if err != nil {
+		if conf.ConfigureErr != nil {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
-			util.Errorln(err)
+			util.Errorln(conf.ConfigureErr)
 			ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 			return
 		}
 	}
 	profileKey, profileName := GetReservedParamValue(userParams, ProfileField)
 	if profileKey == util.NullString {
-		profileName.Value = configuration.CurrentProfile
+		profileName.Value = conf.Configuration.CurrentProfile
 		util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
@@ -61,13 +59,13 @@ func setCustomParam(userParams meta.UserParams) {
 			return
 		}
 	}
-	profile, ok := configuration.GetProfile(profileName.Value)
+	profile, ok := conf.Configuration.GetProfile(profileName.Value)
 	if !ok {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, profileName.Value)))
 		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 		return
 	}
-	configuration.saveCustomParam(profile)
+	conf.Configuration.saveCustomParam(profile)
 }
 
 // 交互获取用户自定义参数并保存
@@ -115,7 +113,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 		}
 		profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
 		conf.modifyAndSetCurrentProfile(profile)
-		if err = saveConfiguration(*conf); err != nil {
+		if err = saveConfiguration(conf); err != nil {
 			util.Errorln(err)
 			return
 		}
@@ -178,7 +176,7 @@ func readCustomParamEncryptValue() (string, error) {
 }
 
 // 删除profile中的custom参数
-func deleteProfileCustomParam(configuration Configuration, profileName, customParam string) {
+func deleteProfileCustomParam(configuration *Configuration, profileName, customParam string) {
 	profile, ok := configuration.GetProfile(profileName)
 	if !ok {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))
@@ -252,23 +250,14 @@ func IsCustom(paramValue string) bool {
 	return strings.HasPrefix(paramValue, CustomPrefix)
 }
 
-// 执行系统命令时，获取用于解析用户参数的profile
-func getSystemCommandCustomProfile(userParams meta.UserParams) (Profile, error) {
-	profileKey, profileName := getReservedParamAndDeleteRedundant(userParams, ProfileField)
-	if profileKey != util.NullString {
-		return GetCustomProfileByProfileName(profileKey, profileName)
-	}
-	return LoadCurrentProfile()
-}
-
 // 当命令中的profile为系统参数时，根据profile的值获取当前的profile
-func GetCustomProfileByProfileName(profileKey string, profileName *meta.UserParamValue) (Profile, error) {
+func GetCustomProfileByProfileName(conf *Conf, profileName *meta.UserParamValue, profileKey string) error {
 	if profileName.Value == util.NullString {
-		return Profile{}, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
 	}
 	if profileName.IsCustom {
-		return Profile{}, util.UseTagError(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR))
+		return util.UseTagError(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR))
 	}
 	profileName.HasParsed = true
-	return GetProfile(profileName.Value)
+	return GetProfile(conf, profileName.Value)
 }

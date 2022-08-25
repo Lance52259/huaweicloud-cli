@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -62,24 +64,24 @@ func TestCommand(t *testing.T) {
 	logConfig := util.NewDefaultLogger(meta.GetLogPath())
 	util.NewCliLogger(logConfig)
 
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", paramHelp}
-	command, userParams, err := getAndConstructCommandForTest(serviceCmd)
+	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", model.ParamHelp}
+	command, _, err := getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	write.Reset()
-	command.help(userParams, write)
+	help(command, write)
 	assert.Equal(t, expect1, write.String())
 
-	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", paramHelp}
-	command, userParams, err = getAndConstructCommandForTest(serviceCmd)
+	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", model.ParamHelp}
+	command, _, err = getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	write.Reset()
-	command.help(userParams, write)
+	help(command, write)
 	assert.Contains(t, write.String(), expect1)
 
 	serviceCmd = []string{
@@ -96,25 +98,33 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	command.execute(context, region)
+	execute(context, region)
+	context.Command.Service = model.ObsServer
+	context.Command.Operation = "PutObject"
+	context.Command.SetServiceCustomOperation()
+	execute(context, region)
+	assert.True(t, true)
 }
 
-func getContextForTest(serviceCmd []string) (*Context, *meta.UserParamValue, error) {
-	command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+func getContextForTest(serviceCmd []string) (*model.Context, *meta.UserParamValue, error) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	userParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
-		return &Context{}, &meta.UserParamValue{}, err
+		return &model.Context{}, &meta.UserParamValue{}, err
 	}
-	region, regionIndex, err := getRegionForYaml(command, userParams)
+	ctx.InputParams = userParams
+	region, regionIndex, err := getRegionForYaml(ctx)
 	if err != nil {
-		return &Context{}, &meta.UserParamValue{}, err
+		return &model.Context{}, &meta.UserParamValue{}, err
 	}
-	err = constructCommand(command, region, regionIndex)
+	err = constructCommand(ctx.Command, region, regionIndex)
 	if err != nil {
-		return &Context{}, region, err
+		return &model.Context{}, region, err
 	}
-	context := initializeCLIContext(command, write, userParams)
-	err = NewCLIContext(context, region)
-	return context, region, err
+	ctx.Write = write
+	err = BuildCLIContext(ctx, region)
+	return ctx, region, err
 }
 
 func TestPrintServiceUsage(t *testing.T) {
@@ -132,7 +142,7 @@ func TestPrintServiceInfo(t *testing.T) {
 func TestPrintServiceOperations(t *testing.T) {
 	write.Reset()
 	testCommand := buildCommandForTest()
-	testCommand.service = "HWCloudCliTest"
+	testCommand.Service = "HWCloudCliTest"
 	err := printServiceOperations(testCommand, write)
 	assert.Nil(t, err)
 	if !util.IsWindows() {
@@ -237,9 +247,12 @@ func TestPrintOperationMethod(t *testing.T) {
 
 func TestPrintOperationParams(t *testing.T) {
 	write.Reset()
-	params := []meta.InnerParam{{ParamName: "limit", Position: paramPositionBody, ParamType: string(booleanType), Usage: "这是limit参数"},
-		{ParamName: "availability_zone", Position: paramPositionQuery, ParamType: string(stringType), Usage: "这是availability_zone参数"}}
-	printOperationParams("HWCloudCliTest", "Test", params, write)
+	command := &model.Command{Service: "HWCloudCliTest", ServiceCategory: "Test",
+		Conf: &config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+		Definition: &meta.ApiDefinition{Params: []meta.InnerParam{
+			{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
+			{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}}}
+	printOperationParams(command, write)
 	except := `  --cli-region
     required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --availability_zone
@@ -257,7 +270,7 @@ func TestAppendStrip(t *testing.T) {
 }
 
 func TestGetSliceElemMaxLen(t *testing.T) {
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", paramHelp}
+	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", model.ParamHelp}
 	result := getSliceElemMaxLen(serviceCmd)
 	assert.Equal(t, 14, result)
 }

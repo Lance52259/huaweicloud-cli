@@ -7,9 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"os"
-	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
@@ -27,26 +26,27 @@ func TestParseCompletion(t *testing.T) {
 	completion := &Complete{
 		Args:        []string{"css", "ShowPolicy"},
 		CurrentArgs: util.NullString,
-		Parameter:   []string{paramHelp},
+		Parameter:   []string{model.ParamHelp},
 	}
 	assert.Equal(t, completion, complete)
 }
 
 func TestAutoCompletion(t *testing.T) {
 	SetCliLogger()
+	conf := config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests := complete.AutoCompletion()
+	suggests := complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.True(t, len(suggests) >= 7)
 
 	commandLind = util.CliShortName + " --"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
-	assert.Contains(t, suggests, prompt.Suggest{Text: paramHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
+	assert.Contains(t, suggests, prompt.Suggest{Text: model.ParamHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
 
 	commandLind = util.CliShortName + " -y --debug --help IAM KeystoneListProjects "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Len(t, suggests, 2)
 	if len(suggests) != 2 {
 		return
@@ -55,27 +55,27 @@ func TestAutoCompletion(t *testing.T) {
 
 	commandLind = util.CliShortName + " HWCloudCliTest Add"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Contains(t, suggests, prompt.Suggest{Text: "AddCorpPattern", Description: "AddCorpPattern"})
 
 	commandLind = util.CliShortName + " --cli-lang="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Len(t, suggests, 0)
 
 	commandLind = util.CliShortName + " -- "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Len(t, suggests, 0)
 
 	commandLind = util.CliShortName + " update "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Len(t, suggests, len(config.UpdateParams))
 
 	commandLind = util.CliShortName + " --cli-mode="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
-	suggests = complete.AutoCompletion()
+	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
 	assert.Len(t, suggests, len(config.ModeList))
 	config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
 	config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
@@ -84,51 +84,51 @@ func TestAutoCompletion(t *testing.T) {
 func TestGetPromptSuggest(t *testing.T) {
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
-	autoCompleteCommand := &Command{}
+	completeContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	paramList := []string{config.ProfileFieldWithCli, config.Interactive}
 	complete := &Complete{}
-	result := complete.getSysCommandPromptSuggest(paramList, autoCompleteCommand)
+	result := complete.getSysCommandPromptSuggest(completeContext, paramList)
 	expectedResult := []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)}}
 	assert.Equal(t, expectedResult, result)
 
-	complete.userParams = meta.UserParams{"--deBug": &meta.UserParamValue{Value: util.NullString, IsCustom: false},
+	completeContext.InputParams = meta.UserParams{"--deBug": &meta.UserParamValue{Value: util.NullString, IsCustom: false},
 		config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
-	result = complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
+	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
 	assert.Len(t, result, len(OptionsLibForHelp)-2)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
 	assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
 
-	complete.userParams = meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
-	autoCompleteCommand.isHelp = true
-	result = complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
+	completeContext.InputParams = meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
+	completeContext.Command.IsHelp = true
+	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
 	assert.Len(t, result, 0)
-	autoCompleteCommand.isHelp = false
+	completeContext.Command.IsHelp = false
 
 	complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
-	userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+	userParams, err := parseInputParamToUserParams(completeContext.Command, complete.Parameter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	complete.userParams = userParams
-	result = complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
+	completeContext.InputParams = userParams
+	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
 	assert.Len(t, result, len(OptionsLibForHelp)-2)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.UserNameWithCli, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 
-	complete.userParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: "AKSK", IsCustom: false}}
-	autoCompleteCommand.service = configureOperate
-	autoCompleteCommand.operation = config.SetOperation
-	result = complete.getSysCommandPromptSuggest(config.ConfigureSetParams, autoCompleteCommand)
+	completeContext.InputParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: "AKSK", IsCustom: false}}
+	completeContext.Command.Service = model.ConfigureOperate
+	completeContext.Command.Operation = config.SetOperation
+	result = complete.getSysCommandPromptSuggest(completeContext, config.ConfigureSetParams)
 	assert.Len(t, result, len(config.ConfigureSetParams)-2)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
 
-	complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: util.TrueStr, IsCustom: false}}
-	autoCompleteCommand.operation = config.DeleteOperation
-	result = complete.getSysCommandPromptSuggest(config.ConfigureDeleteParams, autoCompleteCommand)
+	completeContext.InputParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: util.TrueStr, IsCustom: false}}
+	completeContext.Command.Operation = config.DeleteOperation
+	result = complete.getSysCommandPromptSuggest(completeContext, config.ConfigureDeleteParams)
 	assert.Len(t, result, len(config.ConfigureDeleteParams)-1)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -149,7 +149,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 
 	line = util.CliShortName + "    configure set "
 	result = parseLineForAutoCompletion(line, len(line))
-	expectResult = []string{util.CliShortName, configureOperate, config.SetOperation, util.NullString}
+	expectResult = []string{util.CliShortName, model.ConfigureOperate, config.SetOperation, util.NullString}
 	assert.Equal(t, expectResult, result)
 
 	line = util.CliShortName + ` vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
@@ -178,47 +178,45 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-	tempLang := util.Language
-	util.Language = util.LangCn
-	autoCommand := &Command{service: "test"}
-	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
-		userParams: meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false}}}
-	result := complete.getServiceParam(autoCommand)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = "test"
+	ctx.InputParams = meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false}}
+	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"}}
+	result := complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	autoCommand = &Command{service: "HWCloudCliTest", operation: "test/v1"}
-	result = complete.getServiceParam(autoCommand)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "test/v1"
+	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	autoCommand = &Command{service: "HWCloudCliTest", operation: "AddResource/v1"}
+	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
 	complete.CurrentArgs = "--project-id=test"
-	result = complete.getServiceParam(autoCommand)
+	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
 	complete.CurrentArgs = util.NullString
-	result = complete.getServiceParam(autoCommand)
+	result = complete.getServiceParam(ctx)
 	expectedResult := []prompt.Suggest{
-		{Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
-		{Text: "--corp_id", Description: "(required) [string] 企业id"},
-		{Text: "--1.count", Description: "(required) [integer] 资源数量"},
-		{Text: "--1.expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
-		{Text: "--1.type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
+		{Text: "--capacity", Description: "[number] 缓存容量(G Byte)"},
+		{Text: "--flavor_id", Description: "[string] 资源规格,测试enum。"},
+		{Text: "--name", Description: "[string] 名称"},
+		{Text: "--pattern_name", Description: "[string] 校验pattern的名称"},
 	}
 	assert.Equal(t, expectedResult, result)
-	autoCommand.isHelp = true
-	result = complete.getServiceParam(autoCommand)
+	ctx.Command.IsHelp = true
+	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	util.Language = tempLang
 }
 
 func TestIsNeedChangeDescription(t *testing.T) {
 	param := &meta.InnerParam{ParamName: config.SystemProjectId}
 	result := isNeedChangeDescription(param, "测试")
 	assert.True(t, result)
-	param = &meta.InnerParam{ParamName: userProjectId}
+	param = &meta.InnerParam{ParamName: model.UserProjectId}
 	result = isNeedChangeDescription(param, "测试")
 	assert.False(t, result)
-	param = &meta.InnerParam{ParamName: userProjectId, Position: string(path)}
+	param = &meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Path)}
 	result = isNeedChangeDescription(param, "测试")
 	assert.True(t, result)
-	param = &meta.InnerParam{ParamName: userProjectId, Position: string(path)}
+	param = &meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Path)}
 	result = isNeedChangeDescription(param, "DevCloud")
 	assert.False(t, result)
 }
@@ -256,14 +254,14 @@ func buildConfigParamPromptsForTest() {
 	}
 	configListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 	}
 	configShowResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 	}
@@ -276,7 +274,7 @@ func buildConfigParamPromptsForTest() {
 
 func buildLogParamPromptsForTest() {
 	logSetResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, config.BracketSliceToString(config.LevelList))},
+		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(config.LevelList))},
 		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
@@ -300,7 +298,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 	templateListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, config.BracketSliceToString(config.OutputFormatList))},
+		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList))},
 		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
@@ -323,33 +321,32 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 func TestGetSystemCommandParamForException(t *testing.T) {
 	complete := &Complete{}
 	var result []prompt.Suggest
-	autoCompleteCommand := &Command{}
-	result = complete.getSystemCommandParam(autoCompleteCommand)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	result = complete.getSystemCommandParam(ctx)
 	assert.Len(t, result, 0)
-	autoCompleteCommand = &Command{service: configureOperate, operation: config.SetOperation}
-	complete.userParams = meta.UserParams{"test": &meta.UserParamValue{Value: "cn", HasParsed: true}}
-	result = complete.getSystemCommandParam(autoCompleteCommand)
+	ctx.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
+	ctx.InputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "cn", HasParsed: true}}
+	result = complete.getSystemCommandParam(ctx)
 	assert.Len(t, result, 0)
-	complete.userParams = make(meta.UserParams, 0)
+	ctx.InputParams = make(meta.UserParams, 0)
 	complete.CurrentArgs = "--cli-lang="
-	result = complete.getSystemCommandParam(autoCompleteCommand)
+	result = complete.getSystemCommandParam(ctx)
 	assert.Equal(t, []prompt.Suggest([]prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: ""}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}), result)
 }
 
 func TestGetSystemCommandParam(t *testing.T) {
-	tempLang := util.Language
 	complete := &Complete{}
 	var result []prompt.Suggest
-	autoCompleteCommand := &Command{}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	for _, v := range []string{util.LangCn, util.LangEn} {
-		util.Language = v
+		ctx.Command.Conf.Language = v
 		configParamPrompt := forGetConfigParamTest()
 		templateParamPrompt := forGetTemplateParamTest()
 		metaParamPrompt := forGetMetaParamTest()
-		autoCompleteCommand.service = configureOperate
+		ctx.Command.Service = model.ConfigureOperate
 		for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.DefaultProfile} {
-			autoCompleteCommand.operation = val
-			result = complete.getSystemCommandParam(autoCompleteCommand)
+			ctx.Command.Operation = val
+			result = complete.getSystemCommandParam(ctx)
 			suggests, ok := configParamPrompt[val]
 			if !ok {
 				suggests = []prompt.Suggest{}
@@ -357,36 +354,36 @@ func TestGetSystemCommandParam(t *testing.T) {
 			assert.EqualValues(t, suggests, result)
 		}
 
-		autoCompleteCommand.service = logOperate
-		autoCompleteCommand.operation = config.SetOperation
-		result = complete.getSystemCommandParam(autoCompleteCommand)
+		ctx.Command.Service = model.LogOperate
+		ctx.Command.Operation = config.SetOperation
+		result = complete.getSystemCommandParam(ctx)
 		assert.Equal(t, logSetResult, result)
 
-		autoCompleteCommand.operation = config.ShowOperation
-		result = complete.getSystemCommandParam(autoCompleteCommand)
+		ctx.Command.Operation = config.ShowOperation
+		result = complete.getSystemCommandParam(ctx)
 		assert.Empty(t, result)
 
-		autoCompleteCommand.service = templateOperate
+		ctx.Command.Service = model.TemplateOperate
 		for _, val := range []string{config.ListOperation, config.DownloadOperation} {
-			autoCompleteCommand.operation = val
-			result = complete.getSystemCommandParam(autoCompleteCommand)
+			ctx.Command.Operation = val
+			result = complete.getSystemCommandParam(ctx)
 			assert.Equal(t, templateParamPrompt[val], result)
 		}
 
-		autoCompleteCommand.service = metaOperate
+		ctx.Command.Service = model.MetaOperate
 		for _, val := range []string{config.ClearOperation, config.DownloadOperation} {
-			autoCompleteCommand.operation = val
-			result = complete.getSystemCommandParam(autoCompleteCommand)
+			ctx.Command.Operation = val
+			result = complete.getSystemCommandParam(ctx)
 			assert.Equal(t, metaParamPrompt[val], result)
 		}
 	}
-	util.Language = tempLang
 }
 
 func TestGetSystemParam(t *testing.T) {
-	complete := Complete{Args: []string{configureOperate}, CurrentArgs: util.NullString}
-	command := &Command{service: configureOperate}
-	param := complete.getSystemParam(command)
+	complete := Complete{Args: []string{model.ConfigureOperate}, CurrentArgs: util.NullString}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = model.ConfigureOperate
+	param := complete.getSystemParam(ctx)
 	expectResult := []prompt.Suggest{
 		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
 		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
@@ -398,43 +395,29 @@ func TestGetSystemParam(t *testing.T) {
 	}
 	assert.Equal(t, expectResult, param)
 
-	complete = Complete{Args: []string{metaOperate}, CurrentArgs: util.NullString}
+	complete = Complete{Args: []string{model.MetaOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)}, {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)}}
-	command.service = metaOperate
-	param = complete.getSystemParam(command)
+	ctx.Command.Service = model.MetaOperate
+	param = complete.getSystemParam(ctx)
 	assert.Equal(t, expectResult, param)
 
-	complete = Complete{Args: []string{autoCompleteOperate}, CurrentArgs: util.NullString}
+	complete = Complete{Args: []string{model.AutoCompleteOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{
 		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
 		{Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
 	}
-	command.service = autoCompleteOperate
-	param = complete.getSystemParam(command)
+	ctx.Command.Service = model.AutoCompleteOperate
+	param = complete.getSystemParam(ctx)
 	assert.Equal(t, expectResult, param)
 
-	complete = Complete{Args: []string{logOperate}, CurrentArgs: util.NullString}
+	complete = Complete{Args: []string{model.LogOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{
 		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
 		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
 	}
-	command.service = logOperate
-	param = complete.getSystemParam(command)
+	ctx.Command.Service = model.LogOperate
+	param = complete.getSystemParam(ctx)
 	assert.Equal(t, expectResult, param)
-}
-
-func createFile(name string, content string) error {
-	f, err := os.Create(name)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	err = f.Chmod(0640)
-	if err != nil {
-		return err
-	}
-	_, err = f.WriteString(fmt.Sprintf("%s\n", content))
-	return err
 }
 
 func TestCombApiAndVersion(t *testing.T) {
@@ -444,97 +427,100 @@ func TestCombApiAndVersion(t *testing.T) {
 	assert.Equal(t, "aa/", version)
 }
 
-func buildContextForCompleteParamValuesTest() *Context {
-	context := initializeNewCLIContext()
-	command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
+func buildContextForTest() *model.Context {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
+	ctx.Command.IsMultipleVersion = true
+	ctx.Command.IsAutoComplete = false
 	tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	endpoints, err := getServiceEndpoints(command)
+	endpoints, err := getServiceEndpoints(ctx.Command)
 	if err != nil || len(endpoints.GroupList) == 0 {
 		return nil
 	}
-	command.host = getIamHostByRegion(tmpRegion.Value, endpoints)
-	if command.host == util.NullString {
+	ctx.Command.Host = getIamHostByRegion(tmpRegion.Value, endpoints)
+	if ctx.Command.Host == util.NullString {
 		return nil
 	}
-	command.definition, err = getApiDetails(command)
+	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	if err != nil {
 		return nil
 	}
-	command.definition.Request.Host = command.host
-	context.command = command
-	return context
+	ctx.Command.Definition.Request.Host = ctx.Command.Host
+	return ctx
 }
 
 func TestCompleteParamValues_empty(t *testing.T) {
 	complete := Complete{}
-	paramValues := complete.completeParamValues(initializeNewCLIContext(), &meta.UserParamValue{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	paramValues := complete.completeParamValues(ctx, &meta.UserParamValue{})
 	assert.Empty(t, paramValues)
 }
 
 func TestCompleteParamValues(t *testing.T) {
-	context := buildContextForCompleteParamValuesTest()
-	tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	complete := Complete{CurrentArgs: "--="}
-	paramValues := complete.completeParamValues(context, &meta.UserParamValue{})
+	ctx := buildContextForTest()
+	tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	paramValues := complete.completeParamValues(ctx, &meta.UserParamValue{})
 	assert.Empty(t, paramValues)
 	complete.CurrentArgs = "--flavor_id="
-	paramValues = complete.completeParamValues(context, tmpRegion)
-	except := []prompt.Suggest{
-		{Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
+	except := []prompt.Suggest{{Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
 		{Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
 		{Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""}, {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""}}
 	assert.Equal(t, except, paramValues)
-
-	complete.CurrentArgs = "--region="
-	context.command = &Command{service: "vpc", operation: "NeutronCreateSubnet/v2", isMultiple: false}
 	var err error
-	context.command.definition, err = getApiDetails(context.command)
+	complete.CurrentArgs = "--region="
+	ctx.Command.Service = "vpc"
+	ctx.Command.Operation = "NeutronCreateSubnet/v2"
+	ctx.Command.IsMultipleVersion = false
+	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	assert.Nil(t, err)
-	paramValues = complete.completeParamValues(context, tmpRegion)
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	except = []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\""}, {Text: "--region=\"cn-north-7\""}}
 	assert.Equal(t, except, paramValues)
 
 	complete.CurrentArgs = "--subnet.enable_dhcp="
-	paramValues = complete.completeParamValues(context, tmpRegion)
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	except = []prompt.Suggest{{Text: "--subnet.enable_dhcp=false"}, {Text: "--subnet.enable_dhcp=true"}}
 	assert.Equal(t, except, paramValues)
 
 	complete.CurrentArgs = "--subnet.ipv6_ra_mode="
-	paramValues = complete.completeParamValues(context, tmpRegion)
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	except = []prompt.Suggest{{Text: "--subnet.ipv6_ra_mode=\"dhcpv6-stateful\""}}
 	assert.Equal(t, except, paramValues)
 
 	complete.CurrentArgs = "--region="
-	context.inputParams = meta.UserParams{userProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	promptProjectIDs = []string{"test"}
-	paramValues = complete.completeParamValues(context, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: ""}}, paramValues)
-	promptProjectIDs = []string{}
+	ctx.InputParams = meta.UserParams{model.UserProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
+	promptProjectIDs = map[string]string{"test": "br-iaas-odin1"}
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
+	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
+	promptProjectIDs = map[string]string{}
 
-	context.command.isHelp = true
-	paramValues = complete.completeParamValues(context, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: ""}, prompt.Suggest{Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
+	ctx.Command.IsHelp = true
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
+	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}, prompt.Suggest{Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
 
 	complete.CurrentArgs = "--cli-lang="
-	context.command.isHelp = false
-	paramValues = complete.completeParamValues(context, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: ""}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}, paramValues)
+	ctx.Command.IsHelp = false
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
+	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: util.NullString}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}, paramValues)
 
 	complete.CurrentArgs = "--cc="
-	paramValues = complete.completeParamValues(context, tmpRegion)
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	assert.Empty(t, paramValues)
 
 	complete.CurrentArgs = "--test="
-	context.command.definition = nil
-	paramValues = complete.completeParamValues(context, tmpRegion)
+	ctx.Command.Definition = nil
+	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	assert.Empty(t, paramValues)
 }
 
 func TestGetParamValueFromYaml(t *testing.T) {
-	param := meta.InnerParam{ParamName: "test", ParamType: string(booleanType)}
+	param := meta.InnerParam{ParamName: "test", ParamType: string(model.BooleanType)}
 	paramValues := getParamValueFromYaml(param, "--test=")
 	assert.Equal(t, []prompt.Suggest{{Text: "--test=false"}, {Text: "--test=true"}}, paramValues)
-	param.ParamType = string(stringType)
+	param.ParamType = string(model.StringType)
 	param.EnumValue = []interface{}{"zh-CN", "en-US"}
 	paramValues = getParamValueFromYaml(param, "--test=")
 	assert.Equal(t, []prompt.Suggest{{Text: "--test=\"en-US\""}, {Text: "--test=\"zh-CN\""}}, paramValues)
@@ -543,7 +529,7 @@ func TestGetParamValueFromYaml(t *testing.T) {
 	paramValues = getParamValueFromYaml(param, "--test=")
 	assert.Equal(t, []prompt.Suggest{{Text: "--test=\"chinaPR\""}}, paramValues)
 
-	param.ParamType = string(integerType)
+	param.ParamType = string(model.IntegerType)
 	param.Default = 1
 	paramValues = getParamValueFromYaml(param, "--test=")
 	assert.Equal(t, []prompt.Suggest{{Text: "--test=1"}}, paramValues)
@@ -604,8 +590,8 @@ func TestCompleteRegionValue(t *testing.T) {
 }
 
 func TestCompleteSysParamValues(t *testing.T) {
-	command := &Command{service: configureOperate, operation: config.SetOperation}
-	complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "test"}
+	command := &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
+	complete := &Complete{Args: []string{model.ConfigureOperate, config.SetOperation}, CurrentArgs: "test"}
 	suggests := complete.completeSysParamValues(command)
 	assert.Len(t, suggests, 0)
 
@@ -631,8 +617,8 @@ func TestCompleteSysParamValues(t *testing.T) {
 
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
-	command.service = configureOperate
-	command.operation = config.SetOperation
+	command.Service = model.ConfigureOperate
+	command.Operation = config.SetOperation
 	suggests = complete.completeSysParamValues(command)
 	assert.Len(t, suggests, 1)
 	assert.Equal(t, "--cli-custom=\"false\"", suggests[0].Text)
@@ -640,106 +626,97 @@ func TestCompleteSysParamValues(t *testing.T) {
 }
 
 func TestServiceAutoComplete(t *testing.T) {
-	autoCompleteCommand := &Command{operation: config.SetOperation, isAutoComplete: true}
-	complete := &Complete{Args: []string{logOperate, config.SetOperation}}
-	suggest := complete.serviceAutoComplete(autoCompleteCommand)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.IsAutoComplete = true
+	complete := &Complete{Args: []string{model.LogOperate, config.SetOperation}}
+	ctx.Command.Operation = config.SetOperation
+	suggest := complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 0)
 
-	autoCompleteCommand.service = logOperate
-	suggest = complete.serviceAutoComplete(autoCompleteCommand)
+	ctx.Command.Service = model.LogOperate
+	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 4)
 
-	complete = &Complete{Args: []string{logOperate, config.SetOperation}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
-	userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	complete.userParams = userParams
-	suggest = complete.serviceAutoComplete(autoCompleteCommand)
+	complete.CurrentArgs = "--max-"
+	ctx.InputParams = meta.UserParams{
+		config.Level:    &meta.UserParamValue{Value: "info", HasParsed: true},
+		model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.Command.IsHelp = true
+	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 0)
-	autoCompleteCommand.isHelp = false
-
-	complete = &Complete{Args: []string{logOperate, config.SetOperation}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
-	userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	complete.userParams = userParams
-	suggest = complete.serviceAutoComplete(autoCompleteCommand)
+	ctx.Command.IsHelp = false
+	ctx.InputParams = meta.UserParams{
+		config.Level:      &meta.UserParamValue{Value: "info", HasParsed: true},
+		config.MaxFileNum: &meta.UserParamValue{Value: "ss", HasParsed: true},
+		util.ParamDebug:   &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 2)
 
-	complete = &Complete{Args: []string{metaOperate}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "d"}
-	userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	complete.userParams = userParams
-	autoCompleteCommand.service = metaOperate
-	autoCompleteCommand.operation = util.NullString
-	suggest = complete.serviceAutoComplete(autoCompleteCommand)
+	complete.CurrentArgs = "d"
+	ctx.InputParams = meta.UserParams{
+		model.Yes:       &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		util.ParamDebug: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.Command.Service = model.MetaOperate
+	ctx.Command.Operation = util.NullString
+	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 2)
 
-	complete = &Complete{Args: []string{metaOperate}, Parameter: []string{"-Y", "--deBug", clear}, CurrentArgs: "--c"}
-	userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	complete.userParams = userParams
-	suggest = complete.serviceAutoComplete(autoCompleteCommand)
+	complete.CurrentArgs = "--c"
+	ctx.InputParams = meta.UserParams{
+		model.Yes:    &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		config.Debug: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		model.Clear:  &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 0)
 }
 
 func TestIsTheSameParam(t *testing.T) {
 	inputParam := "--hElp"
-	paramKey, _ := getParamDetail(inputParam)
+	paramKey, _ := model.GetParamDetail(inputParam)
 	equal := isTheSameParam(paramKey, config.Help)
 	assert.True(t, equal)
 
 	inputParam = "--help=cc"
-	paramKey, _ = getParamDetail(inputParam)
+	paramKey, _ = model.GetParamDetail(inputParam)
 	equal = isTheSameParam(paramKey, config.Help)
 	assert.False(t, equal)
 
 	inputParam = "-Y"
-	paramKey, _ = getParamDetail(inputParam)
-	equal = isTheSameParam(paramKey, yes)
+	paramKey, _ = model.GetParamDetail(inputParam)
+	equal = isTheSameParam(paramKey, model.Yes)
 	assert.True(t, equal)
 
 	inputParam = "--cli-region=rr"
-	paramKey, _ = getParamDetail(inputParam)
+	paramKey, _ = model.GetParamDetail(inputParam)
 	equal = isTheSameParam(paramKey, config.RegionWithCli)
 	assert.True(t, equal)
 
 	inputParam = "--Region=rr"
-	paramKey, _ = getParamDetail(inputParam)
+	paramKey, _ = model.GetParamDetail(inputParam)
 	equal = isTheSameParam(paramKey, config.RegionWithCli)
 	assert.False(t, equal)
 }
 
 func TestBuildSysParamValueSuggest(t *testing.T) {
 	userParam := meta.UserParams{}
-	util.RemovePath(filepath.Join(meta.RootPath, "config.json"))
-	suggests, matched := buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)
+	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	suggests, matched := buildSysParamValueSuggest(conf, config.ProfileFieldWithCli, true, userParam)
 	assert.Len(t, suggests, 0)
 	assert.True(t, matched)
 
 	for _, boolValue := range []bool{true, false} {
 		for _, param := range []string{config.LangWithCli, config.OutputNumWithCli, config.SkipSecureVerify,
 			config.OutputWithCli, config.OutputNumWithCli, config.ModeWithCli, config.Level, config.Offline} {
-			suggests, matched = buildSysParamValueSuggest(param, boolValue, userParam)
+			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, userParam)
 			assert.True(t, matched)
 			assert.Len(t, suggests, len(config.SystemParamValue[param]))
 		}
 		for _, param := range []string{"hElp", config.Lang, "Lang"} {
-			suggests, matched = buildSysParamValueSuggest(param, boolValue, userParam)
+			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, userParam)
 			assert.False(t, matched)
 			assert.Len(t, suggests, 0)
 		}
-		suggests, matched = buildSysParamValueSuggest(config.CustomFlagWithCli, boolValue, userParam)
+		suggests, matched = buildSysParamValueSuggest(conf, config.CustomFlagWithCli, boolValue, userParam)
 		assert.True(t, matched)
 		if boolValue {
 			assert.Len(t, suggests, 1)
@@ -752,7 +729,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 func TestCompleteProjectID(t *testing.T) {
 	tmpInteractiveMode := util.InteractiveMode
 	util.InteractiveMode = false
-	param := meta.InnerParam{ParamName: userProjectId, Position: string(path)}
+	param := meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Path)}
 	completed := completeProjectID("DevCloud", param)
 	assert.False(t, completed)
 
@@ -763,14 +740,14 @@ func TestCompleteProjectID(t *testing.T) {
 	completed = completeProjectID("Test", param)
 	assert.False(t, completed)
 
-	param.ParamName = userProjectId
-	param.Position = string(query)
+	param.ParamName = model.UserProjectId
+	param.Position = string(model.Query)
 	completed = completeProjectID("Test", param)
 	assert.False(t, completed)
 
 	util.InteractiveMode = true
-	param.ParamName = userProjectId
-	param.Position = string(path)
+	param.ParamName = model.UserProjectId
+	param.Position = string(model.Path)
 	completed = completeProjectID("DevCloud", param)
 	assert.False(t, completed)
 
@@ -780,13 +757,13 @@ func TestCompleteProjectID(t *testing.T) {
 }
 
 func TestCompleteProjectIDValue(t *testing.T) {
-	context := initializeNewCLIContext()
-	context.inputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, nil)
+	context.InputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	regionValue := &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}
 	suggests := completeProjectIDValue(context, regionValue)
 	assert.Len(t, suggests, 0)
 
-	context.inputParams = meta.UserParams{
+	context.InputParams = meta.UserParams{
 		config.AccessKeyWithCli: &meta.UserParamValue{Value: "xxx", HasParsed: true},
 		config.SecretKeyWithCli: &meta.UserParamValue{Value: "xxx", HasParsed: true},
 	}
@@ -796,8 +773,8 @@ func TestCompleteProjectIDValue(t *testing.T) {
 
 func TestBuildPromptProjectIdProfile(t *testing.T) {
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	context := initializeNewCLIContext()
-	context.inputParams = meta.UserParams{
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.InputParams = meta.UserParams{
 		config.SecretKeyWithCli: &meta.UserParamValue{Value: "sss", HasParsed: true},
 		config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
 		config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
@@ -805,27 +782,27 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
 		config.UserName:         &meta.UserParamValue{Value: "eee", HasParsed: true},
 		config.PasswordWithCli:  &meta.UserParamValue{Value: "aaa", HasParsed: true},
 	}
-	_, err := buildPromptProjectIdProfile(context, regionValue)
+	err := buildPromptProjectIdProfile(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
 
-	delete(context.inputParams, config.ModeWithCli)
-	currentProfile, err := buildPromptProjectIdProfile(context, regionValue)
+	delete(ctx.InputParams, config.ModeWithCli)
+	err = buildPromptProjectIdProfile(ctx, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
+	assert.Equal(t, meta.AkSk, ctx.Command.Profile.AuthMode)
 
-	context.inputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "\"uuu\"", HasParsed: true}
-	currentProfile, err = buildPromptProjectIdProfile(context, regionValue)
+	ctx.InputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "\"uuu\"", HasParsed: true}
+	err = buildPromptProjectIdProfile(ctx, regionValue)
 	assert.Nil(t, err)
-	assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
+	assert.Equal(t, meta.AkSk, ctx.Command.Profile.AuthMode)
 }
 
 func TestBuildCtxParam(t *testing.T) {
-	getProjectIdCtx := initializeNewCLIContext()
-	context := initializeNewCLIContext()
-	context.inputParams = meta.UserParams{
+	getProjectIdCtx := model.InitializeNewCLIContext()
+	context := model.InitializeNewCLIContext()
+	context.InputParams = meta.UserParams{
 		config.AccessKey:        &meta.UserParamValue{Value: "sss", HasParsed: true},
 		config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
 		config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
@@ -835,12 +812,12 @@ func TestBuildCtxParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, getProjectIdCtx.options, 1)
-	assert.Len(t, getProjectIdCtx.authParams, 1)
+	assert.Len(t, getProjectIdCtx.Options, 1)
+	assert.Len(t, getProjectIdCtx.AuthParams, 1)
 
-	getProjectIdCtx.authParams = meta.UserParams{}
-	getProjectIdCtx.options = meta.UserParams{}
-	context.inputParams = meta.UserParams{
+	getProjectIdCtx.AuthParams = meta.UserParams{}
+	getProjectIdCtx.Options = meta.UserParams{}
+	context.InputParams = meta.UserParams{
 		config.SecretKey:        &meta.UserParamValue{Value: "sss", HasParsed: true},
 		config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
 		config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
@@ -853,35 +830,35 @@ func TestBuildCtxParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, getProjectIdCtx.options, 2)
-	assert.Len(t, getProjectIdCtx.authParams, 3)
+	assert.Len(t, getProjectIdCtx.Options, 2)
+	assert.Len(t, getProjectIdCtx.AuthParams, 3)
 }
 
 func TestProjectIdIsPrompted(t *testing.T) {
 	tmpProjectIDs := promptProjectIDs
-	promptProjectIDs = []string{}
+	promptProjectIDs = map[string]string{}
 	params := meta.UserParams{
-		userProjectId: &meta.UserParamValue{Value: "\"sss\"", HasParsed: true}}
+		model.UserProjectId: &meta.UserParamValue{Value: "\"sss\"", HasParsed: true}}
 	hasPrompted := projectIdIsPrompted(params)
-	assert.False(t, hasPrompted)
+	assert.Empty(t, hasPrompted)
 
 	hasPrompted = projectIdIsPrompted(meta.UserParams{})
-	assert.False(t, hasPrompted)
+	assert.Empty(t, hasPrompted)
 
-	promptProjectIDs = append(promptProjectIDs, "sss")
+	promptProjectIDs["sss"] = "test"
 	hasPrompted = projectIdIsPrompted(params)
-	assert.True(t, hasPrompted)
+	assert.Equal(t, "test", hasPrompted)
 
-	params[userProjectId] = &meta.UserParamValue{Value: "sss", HasParsed: true}
+	params[model.UserProjectId] = &meta.UserParamValue{Value: "sss", HasParsed: true}
 	hasPrompted = projectIdIsPrompted(params)
-	assert.True(t, hasPrompted)
+	assert.Equal(t, "test", hasPrompted)
 
-	params[userProjectId] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	params[model.UserProjectId] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	hasPrompted = projectIdIsPrompted(params)
-	assert.False(t, hasPrompted)
+	assert.Empty(t, hasPrompted)
 
 	hasPrompted = projectIdIsPrompted(meta.UserParams{})
-	assert.False(t, hasPrompted)
+	assert.Empty(t, hasPrompted)
 	assert.Len(t, promptProjectIDs, 0)
 	promptProjectIDs = tmpProjectIDs
 }
@@ -924,19 +901,19 @@ func TestPrintAutoCompleteForToolKit(t *testing.T) {
 }
 
 func TestIsProfileFieldRequired(t *testing.T) {
-	command := &Command{service: configureOperate, operation: config.DeleteOperation}
+	command := &model.Command{Service: model.ConfigureOperate, Operation: config.DeleteOperation}
 	result := isProfileFieldRequired(command)
 	assert.True(t, result)
-	command.operation = config.ShowOperation
+	command.Operation = config.ShowOperation
 	result = isProfileFieldRequired(command)
 	assert.False(t, result)
 }
 
 func TestNeedSkipCustomFlagParam(t *testing.T) {
-	command := &Command{service: configureOperate, operation: config.DeleteOperation}
+	command := &model.Command{Service: model.ConfigureOperate, Operation: config.DeleteOperation}
 	result := needSkipCustomFlagParam(command)
 	assert.False(t, result)
-	command.operation = config.SetOperation
+	command.Operation = config.SetOperation
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
 	result = needSkipCustomFlagParam(command)
@@ -945,17 +922,18 @@ func TestNeedSkipCustomFlagParam(t *testing.T) {
 }
 
 func TestCompleteUpdateParam(t *testing.T) {
-	command := &Command{service: updateOperate}
-	complete := &Complete{Args: []string{updateOperate}}
-	suggest := complete.completeUpdateParam(command)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = model.UpdateOperate
+	complete := &Complete{Args: []string{model.UpdateOperate}}
+	suggest := complete.completeUpdateParam(ctx)
 	assert.Len(t, suggest, 4)
 	assert.Contains(t, suggest, prompt.Suggest{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)})
-	complete.userParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
-	suggest = complete.completeUpdateParam(command)
+	ctx.InputParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
+	suggest = complete.completeUpdateParam(ctx)
 	assert.Len(t, suggest, 0)
-	complete.userParams = meta.UserParams{}
+	ctx.InputParams = meta.UserParams{}
 	complete.CurrentArgs = "--cli-skip-secure-verify="
-	suggest = complete.completeUpdateParam(command)
+	suggest = complete.completeUpdateParam(ctx)
 	assert.Len(t, suggest, 2)
 	assert.Contains(t, suggest, prompt.Suggest{Text: "--cli-skip-secure-verify=\"true\""})
 }
@@ -963,8 +941,8 @@ func TestCompleteUpdateParam(t *testing.T) {
 func TestWithCliFirst(t *testing.T) {
 	target := withCliFirst(config.Lang)
 	assert.Equal(t, config.LangWithCli, target)
-	target = withCliFirst(yes)
-	assert.Equal(t, yes, target)
+	target = withCliFirst(model.Yes)
+	assert.Equal(t, model.Yes, target)
 	target = withCliFirst(config.AgencyName)
 	assert.Equal(t, config.AgencyName, target)
 }

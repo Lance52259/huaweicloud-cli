@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -14,52 +15,47 @@ import (
 var (
 	currentInnerParams = []meta.InnerParam{
 		{ParamName: "aa"},
-		{ParamName: "id.[N]", ParamType: string(arrayStringType)},
-		{ParamName: "id.[N].[N]", ParamType: string(arrayStringType), MaxItems: 2},
+		{ParamName: "id.[N]", ParamType: string(model.ArrayStringType)},
+		{ParamName: "id.[N].[N]", ParamType: string(model.ArrayStringType), MaxItems: 2},
 		{ParamName: "id.{*}"},
-		{ParamName: "test.{*}.[N]", ParamType: string(arrayStringType)},
-		{ParamName: "group.[N].id", ParamType: string(arrayStringType)},
+		{ParamName: "test.{*}.[N]", ParamType: string(model.ArrayStringType)},
+		{ParamName: "group.[N].id", ParamType: string(model.ArrayStringType)},
 		{ParamName: "test.test1"},
 	}
 )
 
 func TestGetHiddenParams(t *testing.T) {
 	complete := Complete{Parameter: []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--test.test1=uu"}}
-	context := initializeNewCLIContext()
+	context := model.InitializeNewCLIContext()
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-	context.inputParams = meta.UserParams{config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true}}
-	_, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "id.1")))
 
-	context.inputParams = meta.UserParams{
+	context.InputParams = meta.UserParams{
 		config.Region: &meta.UserParamValue{Value: "cc", HasParsed: true},
 		"id.1":        &meta.UserParamValue{Value: "cc", HasParsed: true},
 		"idd.aa":      &meta.UserParamValue{Value: "ww", HasParsed: true},
 		"test.test1":  &meta.UserParamValue{Value: "uu", HasParsed: true},
 	}
-	context.command = &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
-	parseCompleteParameter(complete.Parameter, context)
-	_, _, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	context.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true}
+	_, _, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
 	assert.NotNil(t, err)
 
-	complete.Parameter = []string{"--region=cc", "--id.{*}=ss", paramHelp, util.ParamDryRun}
-	context.inputParams = meta.UserParams{
+	complete.Parameter = []string{"--region=cc", "--id.{*}=ss", model.ParamHelp, util.ParamDryRun}
+	context.InputParams = meta.UserParams{
 		config.Region:    &meta.UserParamValue{Value: "cc", HasParsed: true},
 		"id.{*}":         &meta.UserParamValue{Value: "ss", HasParsed: true},
-		paramHelp:        &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		model.ParamHelp:  &meta.UserParamValue{Value: util.NullString, HasParsed: true},
 		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
 	}
-	context.command.isHelp = true
-	parseCompleteParameter(complete.Parameter, context)
+	context.Command.IsHelp = true
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	inputParams, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, config.Region, paramHelp, util.ParamDryRun), hidden)
+	assert.ElementsMatch(t, []string{config.Region, model.ParamHelp, util.ParamDryRun}, inputParams)
 	assert.Len(t, itemParamMap, 0)
 	assert.Len(t, userDefinedParamMap, 1)
 }
@@ -68,50 +64,50 @@ func TestGetHiddenParamsArray(t *testing.T) {
 	complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.1.id=rr", "--group.2.id=rr"}}
 	itemParamMap := make(map[string]string, len(complete.Parameter))
 	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-	context := initializeNewCLIContext()
-	context.command = &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
-	parseCompleteParameter(complete.Parameter, context)
-	hidden, hasRegion, err := complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true}
+	parseCompleteParameter(complete.Parameter, ctx)
+	hidden, hasRegion, err := complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.False(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, "aa"), hidden)
+	assert.ElementsMatch(t, []string{"aa"}, hidden)
 	assert.Len(t, itemParamMap, 2)
 	assert.Equal(t, "id.1", itemParamMap["id.[N]"])
 	assert.Equal(t, "group.2.id", itemParamMap["group.[N].id"])
 	assert.Len(t, userDefinedParamMap, 1)
 
 	complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	_, _, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	_, _, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.NotNil(t, err)
 
 	complete.Parameter = []string{"--region=cc", "--group.2.id=rr", "--group.1.id=rr", "--group.3.id=rr", "--id.{*}=vv", "--test.test1=uu"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	hidden, hasRegion, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, hasRegion)
-	assert.ElementsMatch(t, append(hiddenParams, "region", "test.test1"), hidden)
+	assert.ElementsMatch(t, []string{"region", "test.test1"}, hidden)
 	assert.Len(t, itemParamMap, 1)
 	assert.Equal(t, "group.3.id", itemParamMap["group.[N].id"])
 	assert.Len(t, userDefinedParamMap, 1)
 
-	context.command.service = meetingServer
+	ctx.Command.Service = meetingServer
 	complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
-	parseCompleteParameter(complete.Parameter, context)
+	parseCompleteParameter(complete.Parameter, ctx)
 	cleanParamMap(itemParamMap, userDefinedParamMap)
-	hidden, hasRegion, err = complete.getHiddenParams(context, itemParamMap, userDefinedParamMap)
+	hidden, hasRegion, err = complete.getHiddenParams(ctx, itemParamMap, userDefinedParamMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.False(t, hasRegion)
-		assert.ElementsMatch(t, append(denyAkSkHiddenParams, "aa"), hidden)
+		assert.ElementsMatch(t, []string{"aa"}, hidden)
 		assert.Len(t, itemParamMap, 1)
 		assert.Equal(t, "id.2", itemParamMap["id.[N]"])
 		assert.Len(t, userDefinedParamMap, 2)
@@ -128,13 +124,14 @@ func cleanParamMap(itemParamMap, userDefinedParamMap map[string]string) {
 	}
 }
 
-func parseCompleteParameter(params []string, context *Context) {
+func parseCompleteParameter(params []string, ctx *model.Context) {
+	ctx.InputParams = meta.UserParams{}
 	for _, param := range params {
-		paramKey, paramValue := getParamDetail(param)
-		if paramKey == paramHelp && paramValue == util.NullString {
-			context.command.isHelp = true
+		paramKey, paramValue := model.GetParamDetail(param)
+		if paramKey == model.ParamHelp && paramValue == util.NullString {
+			ctx.Command.IsHelp = true
 		}
-		context.inputParams[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
+		ctx.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
 	}
 }
 
@@ -142,7 +139,7 @@ func TestItemParamKey(t *testing.T) {
 	itemParamMap := map[string]string{}
 	param := meta.InnerParam{
 		ParamName: "a.[N].b",
-		ParamType: string(arrayStringType),
+		ParamType: string(model.ArrayStringType),
 		MaxItems:  3,
 	}
 	suggests := ItemParamKey(itemParamMap, param, "test description")
@@ -181,17 +178,17 @@ func TestItemParamKey(t *testing.T) {
 
 func TestGetApiParamPrompts(t *testing.T) {
 	complete := &Complete{Parameter: []string{}}
-	compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true, serviceCategory: "category"}
-	context := initializeNewCLIContext()
-	context.command = compCommand
+	compCommand := &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{Params: currentInnerParams}, IsAutoComplete: true, ServiceCategory: "category"}
+	context := model.InitializeNewCLIContext()
+	context.Command = compCommand
 	prompts := complete.getApiParamPrompts(context, []prompt.Suggest{})
 	assert.Len(t, prompts, 8)
 
-	compCommand.definition.Params = append(compCommand.definition.Params, meta.InnerParam{ParamName: config.SystemProjectId, ParamType: string(stringType)})
+	compCommand.Definition.Params = append(compCommand.Definition.Params, meta.InnerParam{ParamName: config.SystemProjectId, ParamType: string(model.StringType)})
 	prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
-	compCommand.definition.Params = append(compCommand.definition.Params, meta.InnerParam{ParamName: "test", ParamType: util.ParamTypeNonFlag + string(stringType)})
+	compCommand.Definition.Params = append(compCommand.Definition.Params, meta.InnerParam{ParamName: "test", ParamType: util.ParamTypeNonFlag + string(model.StringType)})
 	prompts = complete.getApiParamPrompts(context, []prompt.Suggest{})
 	assert.Len(t, prompts, 10)
 
@@ -233,15 +230,15 @@ func TestGetApiParamPrompts(t *testing.T) {
 
 func TestCheckInputParamAllowForCliParam(t *testing.T) {
 	paramValue := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-	command := &Command{isAutoComplete: true, definition: &meta.ApiDefinition{Params: []meta.InnerParam{}}}
-	userParams, err := parseInputParamToUserParams(command, []string{"--hElp", "-Y", "--dryRun"})
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	compContext := initializeCLIContext(command, nil, userParams)
-	for userParamKey, userParamValue := range compContext.inputParams {
-		matchedParam, isItemParam, err := checkInputParamAllow(compContext, userParamKey, userParamValue)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+	ctx.Command.IsAutoComplete = true
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{}}
+	ctx.InputParams = meta.UserParams{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		model.Yes:        &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	for userParamKey, userParamValue := range ctx.InputParams {
+		matchedParam, isItemParam, err := checkInputParamAllow(ctx, userParamKey, userParamValue)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -250,7 +247,7 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
 		assert.False(t, isItemParam)
 	}
 
-	matchedParam, isItemParam, err := checkInputParamAllow(compContext, util.ParamDryRun, paramValue)
+	matchedParam, isItemParam, err := checkInputParamAllow(ctx, util.ParamDryRun, paramValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -258,19 +255,19 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
 	assert.Equal(t, util.ParamDryRun, matchedParam)
 	assert.False(t, isItemParam)
 
-	_, _, err = checkInputParamAllow(compContext, config.Region, paramValue)
+	_, _, err = checkInputParamAllow(ctx, config.Region, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region)))
 
-	_, _, err = checkInputParamAllow(compContext, userProjectId, paramValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, userProjectId)))
+	_, _, err = checkInputParamAllow(ctx, model.UserProjectId, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, model.UserProjectId)))
 
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, userProjectId, &meta.UserParamValue{Value: "test", HasParsed: true})
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, model.UserProjectId, &meta.UserParamValue{Value: "test", HasParsed: true})
 	assert.Nil(t, err)
-	assert.Equal(t, userProjectId, matchedParam)
+	assert.Equal(t, model.UserProjectId, matchedParam)
 	assert.False(t, isItemParam)
 
-	compContext.inputParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-xxxx-3", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, config.Region, paramValue)
+	ctx.InputParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-xxxx-3", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, config.Region, paramValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -278,26 +275,25 @@ func TestCheckInputParamAllowForCliParam(t *testing.T) {
 	assert.Equal(t, config.Region, matchedParam)
 	assert.False(t, isItemParam)
 
-	_, _, err = checkInputParamAllow(compContext, config.RegionWithCli, paramValue)
+	_, _, err = checkInputParamAllow(ctx, config.RegionWithCli, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli)))
 
-	compContext.inputParams[config.AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true, IsEncrypt: false, HasParsed: false}
-	_, _, err = checkInputParamAllow(compContext, config.AccessKey, &meta.UserParamValue{Value: util.NullString, HasParsed: false, IsCustom: true})
-	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	ctx.InputParams[config.AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true, IsEncrypt: false, HasParsed: false}
+	_, _, err = checkInputParamAllow(ctx, config.AccessKey, &meta.UserParamValue{Value: util.NullString, HasParsed: false, IsCustom: true})
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	}
 }
 
 func TestCheckInputParamAllowForApiParam(t *testing.T) {
 	paramValue := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-	command := &Command{isAutoComplete: true, definition: &meta.ApiDefinition{Params: []meta.InnerParam{}}}
-	userParams, err := parseInputParamToUserParams(command, []string{})
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	compContext := initializeCLIContext(command, nil, userParams)
-	compContext.command.definition.Params = []meta.InnerParam{
-		{ParamName: "b.c.c", Position: paramPositionBody}, {ParamName: "c.d", Position: paramPositionQuery}}
-	matchedParam, isItemParam, err := checkInputParamAllow(compContext, "b.c.c", paramValue)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.Command.IsAutoComplete = true
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
+		{ParamName: "b.c.c", Position: model.ParamPositionBody}, {ParamName: "c.d", Position: model.ParamPositionQuery}}}
+
+	matchedParam, isItemParam, err := checkInputParamAllow(ctx, "b.c.c", paramValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -305,15 +301,15 @@ func TestCheckInputParamAllowForApiParam(t *testing.T) {
 	assert.Equal(t, "b.c.c", matchedParam)
 	assert.False(t, isItemParam)
 
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, "c.d", paramValue)
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, "c.d", paramValue)
 	assert.NotNil(t, err)
 	assert.Equal(t, "c.d", matchedParam)
 	assert.False(t, isItemParam)
 
 	paramValue.Value = "test"
-	compContext.command.definition.Params = []meta.InnerParam{
-		{ParamName: "a.[N].b", ParamType: string(arrayStringType)}, {ParamName: "a.{*}.b"}}
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, "a.1.b", paramValue)
+	ctx.Command.Definition.Params = []meta.InnerParam{
+		{ParamName: "a.[N].b", ParamType: string(model.ArrayStringType)}, {ParamName: "a.{*}.b"}}
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, "a.1.b", paramValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -321,12 +317,12 @@ func TestCheckInputParamAllowForApiParam(t *testing.T) {
 	assert.Equal(t, "a.[N].b", matchedParam)
 	assert.True(t, isItemParam)
 
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, "a.[N].b", paramValue)
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, "a.[N].b", paramValue)
 	assert.NotNil(t, err)
 	assert.Equal(t, "a.[N].b", matchedParam)
 	assert.False(t, isItemParam)
 
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, "a.cc.b", paramValue)
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, "a.cc.b", paramValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -334,7 +330,7 @@ func TestCheckInputParamAllowForApiParam(t *testing.T) {
 	assert.Equal(t, "a.{*}.b", matchedParam)
 	assert.False(t, isItemParam)
 
-	matchedParam, isItemParam, err = checkInputParamAllow(compContext, "a.cc.b.3", paramValue)
+	matchedParam, isItemParam, err = checkInputParamAllow(ctx, "a.cc.b.3", paramValue)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, matchedParam)
 	assert.False(t, isItemParam)
@@ -382,31 +378,32 @@ func TestReplaceSpecialCharacters(t *testing.T) {
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
-	complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang",
-		userParams: meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}}
-	legal := complete.checkSysParamLegal(OptionsLibForHelp)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.InputParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
+	complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang"}
+	legal := complete.checkSysParamLegal(ctx, OptionsLibForHelp)
 	assert.True(t, legal)
 
 	complete.CurrentArgs = "--cli-lang="
-	legal = complete.checkSysParamLegal(OptionsLibForHelp)
+	legal = complete.checkSysParamLegal(ctx, OptionsLibForHelp)
 	assert.False(t, legal)
 
-	complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--level=info"}
-	complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+	complete.Parameter = []string{"--cli-access-key=ss", model.ParamHelp, "--level=info"}
+	ctx.InputParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
 		config.Level: &meta.UserParamValue{Value: util.InfoLevel, IsCustom: false}}
 	complete.CurrentArgs = "--profile="
-	legal = complete.checkSysParamLegal(OptionsLibForHelp)
+	legal = complete.checkSysParamLegal(ctx, OptionsLibForHelp)
 	assert.False(t, legal)
 
 	complete.Parameter = []string{"-Y", util.ParamDebug}
-	complete.userParams = meta.UserParams{yes: &meta.UserParamValue{Value: util.NullString, IsCustom: false},
+	ctx.InputParams = meta.UserParams{model.Yes: &meta.UserParamValue{Value: util.NullString, IsCustom: false},
 		util.ParamDebug: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
 	complete.CurrentArgs = "--c"
-	legal = complete.checkSysParamLegal([]string{config.OutputRows, clear})
+	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRows, model.Clear})
 	assert.True(t, legal)
 
-	complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--cli-region=xx"}
-	complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+	complete.Parameter = []string{"--cli-access-key=ss", model.ParamHelp, "--cli-region=xx"}
+	ctx.InputParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
 		config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
 	complete.CurrentArgs = "--cli-profile="
 	confParameter, ok := config.ConfigureCmdParams[config.SetOperation]
@@ -414,13 +411,13 @@ func TestCheckSysParamLegal(t *testing.T) {
 	if !ok {
 		return
 	}
-	legal = complete.checkSysParamLegal(confParameter)
+	legal = complete.checkSysParamLegal(ctx, confParameter)
 	assert.True(t, legal)
 
-	complete.Parameter = []string{"--cli-custom=true", paramHelp, "--cli-region=xx"}
-	complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: util.TrueStr, IsCustom: false},
+	complete.Parameter = []string{"--cli-custom=true", model.ParamHelp, "--cli-region=xx"}
+	ctx.InputParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: util.TrueStr, IsCustom: false},
 		config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
-	legal = complete.checkSysParamLegal(confParameter)
+	legal = complete.checkSysParamLegal(ctx, confParameter)
 	assert.True(t, legal)
 }
 
@@ -446,17 +443,20 @@ func TestIsConflictParam(t *testing.T) {
 }
 
 func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
-	complete := &Complete{Args: []string{updateOperate}, userParams: map[string]*meta.UserParamValue{
-		util.ParamDebug: {Value: util.NullString, HasParsed: true}, paramHelp: {Value: util.NullString, HasParsed: true}}}
-	result := complete.checkSysParamLegalWhenOnlyService(updateOperate)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.Command.Service = model.UpdateOperate
+	ctx.InputParams = map[string]*meta.UserParamValue{
+		util.ParamDebug: {Value: util.NullString, HasParsed: true}, model.ParamHelp: {Value: util.NullString, HasParsed: true}}
+	complete := &Complete{Args: []string{model.UpdateOperate}}
+	result := complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.True(t, result)
-	complete.Args = []string{autoCompleteOperate}
-	result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+	complete.Args = []string{model.AutoCompleteOperate}
+	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.True(t, result)
-	complete.userParams[config.Region] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-	result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+	ctx.InputParams[config.Region] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.False(t, result)
-	complete.Args = []string{autoCompleteOperate}
-	result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+	complete.Args = []string{model.AutoCompleteOperate}
+	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.False(t, result)
 }

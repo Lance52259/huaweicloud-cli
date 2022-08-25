@@ -3,26 +3,20 @@ package cli
 
 import (
 	"bytes"
-	"fmt"
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
-	"math"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 )
 
 func TestMain(m *testing.M) {
-	originRepoUrl = os.Getenv("originRepoUrl")
+	model.OriginRepoUrl = os.Getenv("originRepoUrl")
 	defaultIamHost = os.Getenv("defaultIamHost")
 	config.DepositoryUrl = os.Getenv("Depository")
 	config.ApiExplorerDomain = os.Getenv("Api_Url")
@@ -31,7 +25,8 @@ func TestMain(m *testing.M) {
 	config.ApiUrl = config.ApiExplorerDomain + "/v4/apis/detail"
 	config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
 	config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
-	_ = config.SetDefaultPathLanguageMataMode()
+	command := model.InitCommand()
+	_ = model.SetDefaultPathLanguageMataMode(command)
 	saveTimeRecord(networkPromptType)
 	exitCode := m.Run()
 	os.Exit(exitCode)
@@ -43,10 +38,13 @@ func TestConstructCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "HWCloudCliTest", command.service)
-	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.operation)
-	assert.Equal(t, service, command.commandType)
-	assert.False(t, command.isHelp)
+	assert.Equal(t, "HWCloudCliTest", command.Service)
+	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
+	assert.Equal(t, service, command.CommandType)
+	assert.False(t, command.IsHelp)
+	region := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	err = constructCommand(command, region, config.RegionWithCli)
+	assert.NotNil(t, err)
 }
 
 var (
@@ -186,15 +184,19 @@ var (
 )
 
 func TestBuildBody(t *testing.T) {
-	command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1", isMultiple: true}
-	userParams, err := parseInputParamToUserParams(command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
+	ctx.Command.IsMultipleVersion = true
+	userParams, err := parseInputParamToUserParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
 	assert.Nil(t, err)
-	region, regionIndex, err := getRegionForYaml(command, userParams)
+	ctx.InputParams = userParams
+	region, regionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = constructCommand(command, region, regionIndex)
+	err = constructCommand(ctx.Command, region, regionKey)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -204,210 +206,14 @@ func TestBuildBody(t *testing.T) {
 	assert.Nil(t, err)
 
 	templateMap := make(map[string]interface{})
-	templateMap[paramPositionBody] = bodyMap
+	templateMap[model.ParamPositionBody] = bodyMap
 	delete(userParams, config.RegionWithCli)
-	objMap, _ := buildBody(userParams, templateMap, command.definition.Params)
+	objMap, _ := buildBody(userParams, templateMap, ctx.Command.Definition.Params)
 	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
 	assert.Equal(t, buildBodyTargetBody, objBodyStr)
-}
-
-var doConfigureCmdExpect = `
-KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + ` Copyright(C) 2020-2022 www.huaweicloud.com
-
-Description:
-  查询指定配置项
-
-Usage:
-  ` + util.CliShortName + ` configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
-
-Params:
-  --cli-profile
-    optional    string    指定配置项,缺省时使用默认配置项
-  --cli-custom
-    optional    bool      是否操作custom参数
-  --cli-output
-    optional    string    响应数据的输出格式[json|table|tsv]
-  --cli-query
-    optional    string    筛选响应数据的JMESPath路径
-  --cli-output-num
-    optional    string    table输出时,是否打印行号
-`
-
-func TestDoConfigureCmd(t *testing.T) {
-	util.RemovePath(meta.ConfigPath)
-	write.Reset()
-	context := &Context{Write: write}
-	doConfigureCmd(context)
-	cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-access-key=testAK", "--cli-secret-key=testSK", "--aa=bb"}
-	command, userParams, err := buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	doConfigureCmd(context)
-	_, err = getCurrentProfile(nil)
-	util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
-	delete(context.inputParams, "aa")
-	context.command.operation = config.SetOperation
-	doConfigureCmd(context)
-	profile, err := getCurrentProfile(nil)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.NotNil(t, profile)
-	conf, err := config.GetConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-
-	expectProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "testAK", SecretAccessKey: "testSK",
-		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
-	expectProfile.SetConfiguration(&conf)
-	err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	expectProfile.SetConfiguration(nil)
-	profile.SetConfiguration(nil)
-	assert.Equal(t, expectProfile, profile)
-
-	profile, err = getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
-	assert.Nil(t, err)
-	if err == nil {
-		profile.SetConfiguration(nil)
-		assert.Equal(t, expectProfile, profile)
-	}
-	util.RemovePath(meta.ConfigPath)
-}
-
-func TestDoConfigureCmdDelete(t *testing.T) {
-	write.Reset()
-	cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
-	command, userParams, err := buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context := initializeCLIContext(command, write, userParams)
-	doConfigureCmd(context)
-	conf, err := config.GetConfiguration()
-	assert.Nil(t, err)
-	profile, err := getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
-	assert.Nil(t, err)
-	expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
-	expectProfile.SetConfiguration(&conf)
-	err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
-	assert.Nil(t, err)
-	expectProfile.SetConfiguration(nil)
-	profile.SetConfiguration(nil)
-	assert.Equal(t, expectProfile, profile)
-
-	cmd = []string{util.CliShortName, "configure", "delete", "--cli-profile=test"}
-	write.Reset()
-	command, userParams, err = buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	doConfigureCmd(context)
-	profile, err = getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
-	assert.NotNil(t, err)
-	profile.SetConfiguration(nil)
-	assert.Equal(t, config.Profile{}, profile)
-	util.RemovePath(meta.ConfigPath)
-}
-
-func TestDoConfigureCmdHelp(t *testing.T) {
-	cmd := []string{util.CliShortName, "configure"}
-	write.Reset()
-	command, userParams, err := buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context := initializeCLIContext(command, write, userParams)
-	doConfigureCmd(context)
-	expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
-
-	write.Reset()
-	context.command.isHelp = true
-	context.Write = write
-	doConfigureCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
-
-	context.command.operation = "selp"
-	context.command.isHelp = false
-	write.Reset()
-	context.Write = write
-	doConfigureCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
-
-	context.command.operation = "show"
-	context.command.isHelp = true
-	write.Reset()
-	context.Write = write
-	doConfigureCmd(context)
-	assert.Equal(t, doConfigureCmdExpect, context.Write.(*bytes.Buffer).String())
-}
-
-func TestDoLogCmd(t *testing.T) {
-	logConfigPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
-	util.RemovePath(logConfigPath)
-	write.Reset()
-	context := &Context{Write: write}
-	context.command = nil
-	doLogCmd(context)
-	context.command = &Command{}
-	context.command.operation = util.NullString
-	doLogCmd(context)
-	assert.Contains(t, write.String(), "Description:\n  配置或查看日志相关参数")
-	context.command.isHelp = true
-	doLogCmd(context)
-	context.inputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
-	doLogCmd(context)
-	cmd := []string{util.CliShortName, "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
-	write.Reset()
-	command, userParams, err := buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	doLogCmd(context)
-	cliLogger, err := config.GetLogConfig()
-	assert.Nil(t, err)
-	assert.Equal(t, logrus.InfoLevel, cliLogger.LogLevel)
-	assert.Equal(t, int64(5), cliLogger.MaxFileSize)
-	assert.Equal(t, 3, cliLogger.MaxFileNum)
-	assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
-
-	cmd = []string{util.CliShortName, "log", "show"}
-	write.Reset()
-	command, userParams, err = buildInputParamMapAndCommand(cmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	doLogCmd(context)
-	expect := `{
-  "maxFileSize": 5,
-  "maxFileNum": 3,
-  "logLevel": "info",
-  "logRetentionPeriod": 30
-}
-`
-	assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
-	util.RemovePath(logConfigPath)
 }
 
 func TestNotNeedPrintBody(t *testing.T) {
@@ -429,39 +235,15 @@ func TestIsServerError(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestInitObsOperation(t *testing.T) {
-	cmd := Command{operation: "GetObject"}
-	initObsOperation(&cmd)
-	assert.NotNil(t, cmd.HandleAfterRequest)
-
-	cmd = Command{operation: "PutObject"}
-	initObsOperation(&cmd)
-	assert.Nil(t, cmd.HandleAfterRequest)
-}
-
-func TestConstructUrl(t *testing.T) {
-	result := constructUrl("https", "test.endpoint", "/v3/auth/tokens", "")
-	assert.Equal(t, "https://test.endpoint/v3/auth/tokens", result)
-}
-
-func TestInitIamOperation(t *testing.T) {
-	cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
-	initIamOperation(&cmd)
-	assert.NotNil(t, cmd.HandleAfterRequest)
-
-	cmd = Command{operation: "KeystoneValidateToken"}
-	initIamOperation(&cmd)
-	assert.Nil(t, cmd.HandleAfterRequest)
-}
-
 func TestGetRegionForYaml(t *testing.T) {
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDCSInstance", "--project_id=123", "--region=br-iaas-odin1"}
-	command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	currentRegionValue, currentRegionKey, err := getRegionForYaml(command, userParams)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateDCSInstance"
+	ctx.InputParams = meta.UserParams{
+		"project_id": &meta.UserParamValue{Value: "123", HasParsed: true},
+		"region":     &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}}
+	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -469,8 +251,8 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
-	userParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	currentRegionValue, currentRegionKey, err = getRegionForYaml(command, userParams)
+	ctx.InputParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -478,100 +260,22 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "cn-north-7", currentRegionValue.Value)
 	assert.Equal(t, config.RegionWithCli, currentRegionKey)
 
-	delete(userParams, config.RegionWithCli)
-	delete(userParams, config.Region)
-	userParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "notExistForRegionTest", HasParsed: true}
-	currentRegionValue, currentRegionKey, err = getRegionForYaml(command, userParams)
+	delete(ctx.InputParams, config.RegionWithCli)
+	delete(ctx.InputParams, config.Region)
+	ctx.InputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "notExistForRegionTest", HasParsed: true}
+	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
-}
+	delete(ctx.InputParams, config.ProfileFieldWithCli)
+	ctx.InputParams[config.Region] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
 
-func TestDoAutoCompleteCmd(t *testing.T) {
-	write.Reset()
-	context := &Context{Write: write}
-	doAutoCompleteCmd(context)
-	paramMap := map[string][]string{"meta": {util.CliShortName, autoCompleteOperate}, "help": {util.CliShortName, autoCompleteOperate, paramHelp},
-		"a": {util.CliShortName, autoCompleteOperate, clear}}
-	for _, value := range paramMap {
-		command, userParams, err := buildInputParamMapAndCommand(value)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		context = initializeCLIContext(command, write, userParams)
-		doAutoCompleteCmd(context)
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
-		if !util.IsWindows() {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
-		}
-	}
-
-	write.Reset()
-	pathParams := []string{util.CliShortName, autoCompleteOperate, "on"}
-	command, userParams, err := buildInputParamMapAndCommand(pathParams)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	doAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, write.String())
-
-	context.Write.(*bytes.Buffer).Reset()
-	context.command.operation = config.Off
-	doAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-
-	context.Write.(*bytes.Buffer).Reset()
-	context.command.operation = config.On
-	context.command.isHelp = true
-	doAutoCompleteCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
-
-	context.Write.(*bytes.Buffer).Reset()
-	context.command.operation = config.Off
-	doAutoCompleteCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
-
-	context.Write.(*bytes.Buffer).Reset()
-	context.command.isHelp = false
-	context.inputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
-	doAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-}
-
-func TestObsReadFile(t *testing.T) {
-	fileName := "Test.json"
-	bodyByte := []byte("HUA WEI CLOUD CLI")
-	filePath, err := os.Getwd()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	cliContext := initializeNewCLIContext()
-	cliContext.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
-	err = obsReadFile(cliContext, cliRequest)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, bodyByte, cliRequest.Body)
-	assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
-	fileName = "Test.tar."
-	err = obsReadFile(cliContext, cliRequest)
-	assert.Nil(t, err)
-	util.RemovePath(filepath.Join(filePath, fileName))
-	assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
+	ctx.Command.Service = "RDS"
+	ctx.Command.Operation = "CreateInstance/v3"
+	ctx.Command.IsAutoComplete = false
+	ctx.Command.IsHelp = false
+	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
+	assert.NotNil(t, err)
 }
 
 func TestSetArray(t *testing.T) {
@@ -585,79 +289,41 @@ func TestSetArray(t *testing.T) {
 	assert.Equal(t, []interface{}{[]interface{}{"id"}}, setArray(bodyMap))
 }
 
-func TestTransArrayQueryParam(t *testing.T) {
-	innerParam := meta.InnerParam{
-		ParamName: "a.b.[N]",
-		Position:  paramPositionQuery,
-		ParamType: "array<string>",
-		MinItems:  0,
-		MaxItems:  3,
-		Minimum:   math.MinInt64,
-		Maximum:   math.MaxInt64,
-	}
-	err := transArrayQueryParam("a.b.2", "Java", &innerParam)
-	assert.Nil(t, err)
-	err = transArrayQueryParam("a.b.4", "Java", &innerParam)
-	assert.NotNil(t, err)
-
-	innerParam.ParamName = "a.b.[N]"
-	innerParam.ParamType = string(arrayNumberType)
-	err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
-	assert.Nil(t, err)
-	err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
-	assert.NotNil(t, err)
-
-	innerParam.ParamName = "a.[N]"
-	innerParam.ParamType = string(arrayIntegerType)
-	err = transArrayQueryParam("a.2", "100", &innerParam)
-	assert.Nil(t, err)
-	err = transArrayQueryParam("a.4", "100", &innerParam)
-	assert.NotNil(t, err)
-}
-
 func TestProcessServiceCommand(t *testing.T) {
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", paramHelp}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "ImportApiIntoApiGroup"
+	ctx.Command.IsHelp = true
 	write.Reset()
-	command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context := initializeCLIContext(command, write, userParams)
-	processServiceCommand(context)
-	assert.True(t, true)
+	ctx.Write = write
+	ctx.InputParams = meta.UserParams{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	processServiceCommand(ctx)
+	assert.NotNil(t, ctx.Command.Definition)
 
-	serviceCmd = []string{
-		util.CliShortName,
-		"HWCloudCliTest",
-		"ApiexplorerAuthFalse",
-		"--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
-		"--clientType=0",
-		"--account=huuu@cooo",
-		"--connect-timeout=5",
-		"--read-timeout=13",
-		"--cli-read-timeout=13",
-	}
-	command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	context = initializeCLIContext(command, write, userParams)
-	processServiceCommand(context)
-	assert.True(t, true)
+	ctx.Command.IsHelp = false
+	ctx.InputParams = meta.UserParams{
+		config.RegionWithCli:                    &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
+		"paths.a.b.parameters.1.ip_address":     &meta.UserParamValue{Value: "Basic xxxxxxxxxxxxxxxxxnMjM0", HasParsed: true},
+		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.UserParamValue{Value: "0", HasParsed: true},
+		"paths.a.b.responses.c.ipv6_enable":     &meta.UserParamValue{Value: "huuu@cooo", HasParsed: true},
+		config.ConnectTimeout:                   &meta.UserParamValue{Value: "5", HasParsed: true},
+		config.ReadTimeout:                      &meta.UserParamValue{Value: "13", HasParsed: true},
+		config.ReadTimeoutWithCli:               &meta.UserParamValue{Value: "13", HasParsed: true}}
+	processServiceCommand(ctx)
+	assert.NotEmpty(t, ctx.BodyParams)
 
-	context.Write.(*bytes.Buffer).Reset()
-	delete(context.inputParams, config.ReadTimeoutWithCli)
-	context.inputParams[config.ConnectTimeoutWithCli] = &meta.UserParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	processServiceCommand(context)
-	assert.True(t, true)
+	ctx.Write.(*bytes.Buffer).Reset()
+	delete(ctx.InputParams, config.ReadTimeoutWithCli)
+	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.UserParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	processServiceCommand(ctx)
+	assert.Equal(t, 13, ctx.InputParams[config.ReadTimeout].IntValue)
 
-	context.command.operation = util.NullString
-	context.inputParams = meta.UserParams{}
-	context.Write.(*bytes.Buffer).Reset()
-	processServiceCommand(context)
-	assert.True(t, true)
+	ctx.Command.Operation = util.NullString
+	ctx.InputParams = meta.UserParams{}
+	ctx.Write.(*bytes.Buffer).Reset()
+	processServiceCommand(ctx)
+	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 }
 
 func TestRestoringEmptyValue(t *testing.T) {
@@ -728,7 +394,10 @@ func TestGetRequestTemplateBody(t *testing.T) {
 
 	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "test"}}
 	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Contains(t, err.Error(), "invalid character")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "invalid character")
+	}
 	assert.Equal(t, map[string]interface{}{}, mapBody)
 
 	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "{\"test\": \"test\"}"}}
@@ -747,63 +416,23 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
 
-func TestSetProfileFromConfig(t *testing.T) {
-	prepareAkSkProfileForTest()
-	context := initializeNewCLIContext()
-	context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}
-	tempProfile := &config.Profile{Region: "cn-north-7", ProjectId: "xxx"}
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	err := setProfileFromConfig(context, tempProfile, regionValue)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "xxx", context.profile.ProjectId)
-	assert.Equal(t, "testTime01", context.command.customProfile.ProfileName)
-
-	deletePrepareAkSkProfileForTest()
-}
-
 func TestNeedSkipParam(t *testing.T) {
-	command := &Command{}
+	command := &model.Command{}
 	assert.True(t, needSkipParam(command))
-	command.service = updateOperate
+	command.Service = model.UpdateOperate
 	assert.True(t, needSkipParam(command))
-	command.service = configureOperate
+	command.Service = model.ConfigureOperate
 	assert.False(t, needSkipParam(command))
-	command.service = "ConfiGure"
+	command.Service = "ConfiGure"
 	assert.False(t, needSkipParam(command))
-	command.service = metaOperate
+	command.Service = model.MetaOperate
 	assert.False(t, needSkipParam(command))
-	command.operation = config.ClearOperation
+	command.Operation = config.ClearOperation
 	assert.False(t, needSkipParam(command))
-	command.operation = config.DownloadOperation
+	command.Operation = config.DownloadOperation
 	assert.True(t, needSkipParam(command))
-	command.isHelp = true
+	command.IsHelp = true
 	assert.False(t, needSkipParam(command))
-}
-
-func TestBuildSkipSecureVerify(t *testing.T) {
-	command := &Command{isAutoComplete: true}
-	inputCmd := meta.UserParams{
-		config.ProfileField:     &meta.UserParamValue{Value: "profileName", HasParsed: true},
-		config.SkipSecureVerify: &meta.UserParamValue{Value: "aa", HasParsed: true},
-		config.SecretKey:        &meta.UserParamValue{Value: "secretKey", HasParsed: true},
-	}
-	err := buildSkipSecureVerify(inputCmd, command)
-	assert.Nil(t, err)
-	assert.Len(t, inputCmd, 3)
-	assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
-	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
-	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
-	command.isAutoComplete = false
-	ClientSkipSecureVerify.profileParam = nil
-	err = buildSkipSecureVerify(inputCmd, command)
-	assert.NotNil(t, err)
-	assert.Len(t, inputCmd, 2)
-	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
-	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
-	ClientSkipSecureVerify = &SkipSecureVerify{}
 }
 
 func TestSetObjectParamValue(t *testing.T) {
@@ -853,89 +482,6 @@ func TestSetObjectParamValue(t *testing.T) {
 	util.DryRunMode = mode
 }
 
-func TestOperatorMeta(t *testing.T) {
-	operatorMeta(&Context{})
-	write.Reset()
-	paramMap := [][]string{{util.CliShortName, metaOperate}, {util.CliShortName, metaOperate, "--a=", clear},
-		{util.CliShortName, metaOperate, paramHelp, clear}, {util.CliShortName, metaOperate, "test"},
-		{util.CliShortName, metaOperate, clear}, {util.CliShortName, metaOperate, config.ClearOperation},
-		{util.CliShortName, metaOperate, config.ClearOperation, paramHelp}, {util.CliShortName, metaOperate, config.DownloadOperation, paramHelp}}
-	for index, value := range paramMap {
-		write.Reset()
-		command, userParams, err := buildInputParamMapAndCommand(value)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		context := initializeCLIContext(command, write, userParams)
-		operatorMeta(context)
-		if index < 4 {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  缓存文件管理,下载、清除元数据缓存文件")
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta <operation>")
-			if util.IsWindows() {
-				assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n")
-			} else {
-				assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  clear\n  download\n")
-			}
-		} else if index == 4 || index == 5 {
-			assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-		} else if index == 6 {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地元数据缓存")
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta clear")
-		} else {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
-		}
-	}
-}
-
-func TestDoDownload(t *testing.T) {
-	err := doDownload()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-}
-
-func TestIsNeedDownload(t *testing.T) {
-	util.IsMutual = true
-	assert.True(t, isNeedDownload())
-	assert.False(t, util.IsMutual)
-}
-
-func TestSpinnerDuringBusy(t *testing.T) {
-	wg := &sync.WaitGroup{}
-	wg.Add(1)
-	sig := make(chan struct{})
-	defer close(sig)
-	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	time.Sleep(3 * time.Second)
-	sig <- struct{}{}
-	wg.Wait()
-	assert.True(t, true)
-}
-
-func TestFormatRequestData(t *testing.T) {
-	_, err := formatRequestData(nil)
-	assert.Nil(t, err)
-
-	body, err := formatRequestData("test")
-	assert.Equal(t, strings.NewReader("test"), body)
-	assert.Nil(t, err)
-
-	body, err = formatRequestData([]byte{'s'})
-	assert.Equal(t, bytes.NewReader([]byte{'s'}), body)
-	assert.Nil(t, err)
-
-	body, err = formatRequestData(bytes.NewReader([]byte{'a', 'a'}))
-	assert.Equal(t, bytes.NewReader([]byte{'a', 'a'}), body)
-	assert.Nil(t, err)
-
-	body, err = formatRequestData(1)
-	assert.Nil(t, body)
-	assert.EqualError(t, err, "invalid request data")
-}
-
 func TestGetContentType(t *testing.T) {
 	response := &http.Response{Header: http.Header{}}
 	contentType := getContentType(response)
@@ -946,7 +492,7 @@ func TestGetContentType(t *testing.T) {
 }
 
 func TestProcessResponse(t *testing.T) {
-	context := &Context{command: &Command{Output: &util.OutputInfo{}}}
+	context := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
 	processResponse(nil, context)
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
 	processResponse(response, context)
@@ -965,33 +511,17 @@ func TestProcessResponse(t *testing.T) {
 }
 
 func TestBuildCommand(t *testing.T) {
-	command := &Command{}
+	command := &model.Command{}
 	params := buildCommand(command, []string{})
 	assert.Equal(t, []string{}, params)
 	params = buildCommand(command, []string{util.CliShortName, "--help"})
 	assert.Equal(t, []string{"--help"}, params)
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
-	assert.Equal(t, "ecs", command.service)
-	assert.Equal(t, util.NullString, command.operation)
+	assert.Equal(t, "ecs", command.Service)
+	assert.Equal(t, util.NullString, command.Operation)
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "test", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
-	assert.Equal(t, "ecs", command.service)
-	assert.Equal(t, "test", command.operation)
-}
-
-func TestObsSaveFile(t *testing.T) {
-	context := &Context{}
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
-	resp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
-	err := obsSaveFile(util.NullString, resp, context)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName)))
-	targetFileName := "TestObsSaveFile.txt"
-	context.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: targetFileName, HasParsed: true}}
-	err = obsSaveFile(util.NullString, resp, context)
-	assert.Nil(t, err)
-	info, err := os.Stat(targetFileName)
-	assert.Nil(t, err)
-	assert.NotZero(t, info.Size())
-	util.RemovePath(targetFileName)
+	assert.Equal(t, "ecs", command.Service)
+	assert.Equal(t, "test", command.Operation)
 }

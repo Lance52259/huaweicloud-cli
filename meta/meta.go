@@ -42,8 +42,8 @@ func SetDefaultPath() error {
 }
 
 // 初始化元数据存放目录
-func SetMetadataPath() {
-	if util.Offline == util.TrueStr {
+func SetMetadataPath(offlineMode string) {
+	if offlineMode == util.TrueStr {
 		MetadataPath = filepath.Join(RootPath, OfflineMetaRepo)
 	} else {
 		MetadataPath = filepath.Join(RootPath, OnlineMetaRepo)
@@ -60,124 +60,6 @@ func GetServicePath(service string) string {
 // 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
 	return filepath.Join(GetServicePath(service), file)
-}
-
-// 移除服务目录下的\.${CliShortName}\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
-func removeRegionList(apiPath string) bool {
-	regionFilePath := filepath.Join(apiPath, RegionListDir)
-	regionListPath, err := ioutil.ReadDir(regionFilePath)
-	if err != nil {
-		return removeFileSuccess(err, regionFilePath)
-	}
-	for _, regionFile := range regionListPath {
-		if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
-			util.RemovePath(filepath.Join(regionFilePath, regionFile.Name()))
-		}
-	}
-	removeDirIfEmpty(regionFilePath)
-	return true
-}
-
-func removeFileSuccess(err error, regionFilePath string) bool {
-	if os.IsNotExist(err) {
-		return true
-	} else if os.IsPermission(err) {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
-	} else {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
-	}
-	return false
-}
-
-// 删除模板元数据目录下的所有缓存数据
-func removeTemplate() bool {
-	cleanResult := true
-	templateMetaPath := GetTemplateMetaPath()
-	templatePath, err := ioutil.ReadDir(templateMetaPath)
-	if err != nil {
-		return removeFileSuccess(err, GetTemplateMetaPath())
-	}
-	var tempFilePath string
-	for _, serviceDir := range templatePath {
-		tempFilePath = filepath.Join(templateMetaPath, serviceDir.Name())
-		servicePath, err := ioutil.ReadDir(tempFilePath)
-		if err != nil {
-			if os.IsNotExist(err) {
-				continue
-			} else if os.IsPermission(err) {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, tempFilePath))
-			} else {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
-			}
-			cleanResult = false
-			continue
-		}
-		apiPath := GetServicePath(serviceDir.Name())
-		if !removeServiceTemplate(servicePath, apiPath) && cleanResult {
-			cleanResult = false
-		}
-	}
-	removeDirIfEmpty(templateMetaPath)
-	return cleanResult
-}
-
-// 删除服务列表缓存数据\.${CliShortName}\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; endpoints_xx.json; region_list文件夹下的文件
-func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
-	cleanResult := true
-	for _, apiFile := range servicePath {
-		if !apiFile.IsDir() {
-			if isNeedRemoveServiceFile(apiFile.Name()) {
-				util.RemovePath(filepath.Join(apiPath, apiFile.Name()))
-			}
-		} else if apiFile.Name() == RegionListDir {
-			if !removeRegionList(apiPath) && cleanResult {
-				cleanResult = false
-			}
-		}
-	}
-	removeDirIfEmpty(apiPath)
-	return cleanResult
-}
-
-// 缓存文件的各服务目录下，判断当前文件是否需要删除：origin原始文件不需要删除
-func isNeedRemoveServiceFile(fileName string) bool {
-	return !strings.Contains(fileName, "_origin_") && strings.HasSuffix(fileName, YamlSuffix) ||
-		util.IsElemInSlice(fileName, apiNeedClearFileList)
-}
-
-// 若当前目录为空，则删除目录
-func removeDirIfEmpty(path string) {
-	apiListPath, err := ioutil.ReadDir(path)
-	if err == nil && len(apiListPath) == 0 {
-		util.RemovePath(path)
-	}
-}
-
-// 删除服务列表缓存数据\.${CliShortName}\metaRepo\service[_xx].json
-func removeSystemCache() bool {
-	metadataPath := GetMetadataPath()
-	metaPath, err := ioutil.ReadDir(metadataPath)
-	if err != nil {
-		return removeFileSuccess(err, GetMetadataPath())
-	}
-	for _, subMeta := range metaPath {
-		if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
-			util.RemovePath(filepath.Join(metadataPath, subMeta.Name()))
-		}
-	}
-	removeDirIfEmpty(metadataPath)
-	return true
-}
-
-// 删除服务列表及模板元数据目录下的所有缓存数据
-func ClearMeta() {
-	cleanTemplateResult := removeTemplate()
-	cleanSystemCacheResult := removeSystemCache()
-	if cleanTemplateResult && cleanSystemCacheResult {
-		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS))
-	} else {
-		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS))
-	}
 }
 
 // 更新本地operation/endpoint列表文件内容
