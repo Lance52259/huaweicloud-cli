@@ -25,18 +25,6 @@ func checkParamFormat(param string) bool {
 	return false
 }
 
-func getItemValueByName(inputs []string, target string) string {
-	for index := 0; index < len(inputs); index++ {
-		input := inputs[index]
-		inputKey, inputValue := model.GetParamDetail(input)
-		if strings.EqualFold(inputKey, target) {
-			return inputValue
-		}
-	}
-
-	return util.NullString
-}
-
 func checkAndSetOutputParams(command *model.Command, optionParams meta.UserParams) error {
 	command.Output = config.BuildInitOutputInfo()
 	if len(optionParams) == 0 {

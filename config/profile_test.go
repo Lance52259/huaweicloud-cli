@@ -256,20 +256,15 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 	assert.Equal(t, "tokenNew", string(token))
 }
 
-func TestCreateProfile(t *testing.T) {
-	profile := CreateProfile("default")
-	assert.Equal(t, "default", profile.ProfileName)
-}
-
 func TestSetExpiredTime(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	profile.setExpiredTime(time.Now().Format(time.RFC3339Nano))
 	time.Sleep(time.Nanosecond)
 	assert.True(t, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
 }
 
 func TestSetDomainId(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.SetDomainId(DomainId, "domainIdxxxxxxxxxxxxxxxxxxxxx001")
 	assert.Nil(t, err)
 	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
@@ -278,7 +273,7 @@ func TestSetDomainId(t *testing.T) {
 }
 
 func TestSetReadTimeout(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.setReadTimeout(ReadTimeout, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultReadTimeout, profile.ReadTimeout)
@@ -292,7 +287,7 @@ func TestSetReadTimeout(t *testing.T) {
 }
 
 func TestSetConnectTimeout(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.setConnectTimeout(ConnectTimeout, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultConnectTimeout, profile.ConnectTimeout)
@@ -306,7 +301,7 @@ func TestSetConnectTimeout(t *testing.T) {
 }
 
 func TestSetSkipSecureVerify(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.SetSkipSecureVerify(SecretKeyWithCli, util.NullString)
 	assert.Nil(t, err)
 
@@ -350,7 +345,7 @@ func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
 }
 
 func TestSetRetryCount(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	retryCountParamValue := &meta.UserParamValue{Value: util.NullString}
 	err := profile.SetRetryCount(RetryCountWithCli, retryCountParamValue)
 	assert.Nil(t, err)
@@ -376,7 +371,7 @@ func TestSetRetryCount(t *testing.T) {
 }
 
 func TestSetProjectId(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.SetProjectId(SystemProjectId, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, profile.ProjectId)
@@ -390,7 +385,7 @@ func TestSetProjectId(t *testing.T) {
 }
 
 func TestGetProjectId(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	res, err := profile.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, res)
@@ -412,7 +407,7 @@ func TestGetProjectId(t *testing.T) {
 }
 
 func TestGetEncryptCustomValue(t *testing.T) {
-	profile := CreateProfile(DefaultProfile)
+	profile := Profile{ProfileName: DefaultProfile}
 	res, err := profile.GetEncryptCustomValue(util.NullString)
 	assert.Nil(t, err)
 	assert.Nil(t, res)

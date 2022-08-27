@@ -339,7 +339,7 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 
 	ctx.Options = meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "default", HasParsed: true},
+		config.ProfileFieldWithCli: &meta.UserParamValue{Value: config.DefaultProfile, HasParsed: true},
 		config.ProfileField:        &meta.UserParamValue{Value: "aoding", HasParsed: true},
 	}
 	assert.Nil(t, createAndSetProfileByToken(ctx, regionValue))

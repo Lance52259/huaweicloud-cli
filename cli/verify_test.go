@@ -45,15 +45,6 @@ func TestCheckParamFormat(t *testing.T) {
 	assert.True(t, result)
 }
 
-func TestGetItemValueByName(t *testing.T) {
-	var inputs []string
-	value := getItemValueByName(inputs, model.ParamPositionPath)
-	assert.Equal(t, util.NullString, value)
-	inputs = append(inputs, "--query=aabb")
-	value = getItemValueByName(inputs, model.ParamPositionQuery)
-	assert.Equal(t, "aabb", value)
-}
-
 func TestCheckAndSetOutputParams(t *testing.T) {
 	cliContext := model.InitializeNewCLIContext()
 	cliContext.Options = meta.UserParams{}

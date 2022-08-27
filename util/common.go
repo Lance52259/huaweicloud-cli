@@ -13,7 +13,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"unicode"
 	"unsafe"
 )
 
@@ -311,17 +310,6 @@ func IsHelp(commandStr []string) bool {
 		}
 	}
 	return false
-}
-
-// 计算字符串中的中文个数
-func GetChineseWordCount(str string) int {
-	var count int
-	for _, v := range str {
-		if unicode.Is(unicode.Han, v) {
-			count++
-		}
-	}
-	return count
 }
 
 // 判断是否为自定义host

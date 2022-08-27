@@ -190,8 +190,8 @@ func TestSet(t *testing.T) {
 	if util.CheckCloudShell() {
 		util.IsMutual = true
 	}
-	defaultProfile, paramMap := getProfileAndParamMapForTest("default", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	configuration := getConfigurationWithProfileForTest("default", defaultProfile)
+	defaultProfile, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
+	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
 	isSetErr, err := Set(conf, paramMap)
@@ -316,7 +316,7 @@ func TestSetConfigKeyAndNonce(t *testing.T) {
 func TestCheckOldAksk(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	profile.config = conf
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
 	assert.Nil(t, err)
