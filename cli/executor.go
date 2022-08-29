@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/devstar"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -609,17 +608,6 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		}
 		return
 	}
-
-	if strings.ToLower(ctx.Command.Service) == model.InitializeOperate {
-		// 若是国际化环境,不提示initializr命令
-		if config.IsInternational() {
-			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.InitializeOperate)))
-		} else {
-			devstar.ProcessInitializrCommand(inputCmd, ctx.Write)
-		}
-		return
-	}
-
 	if operationFunc, ok := cmdOperations[strings.ToLower(ctx.Command.Service)]; ok {
 		ctx.Command.Service = strings.ToLower(ctx.Command.Service)
 		util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)

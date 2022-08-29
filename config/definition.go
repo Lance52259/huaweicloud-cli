@@ -131,12 +131,10 @@ type Conf struct {
 }
 
 var (
-	ApiExplorerDomain     string
-	DepositoryUrl         string
-	DevStarTemplateDomain string
-	DevStarDomain         string
-	SupportBaseUrl        string
-	SupportAuthUrl        string
+	ApiExplorerDomain string
+	DepositoryUrl     string
+	SupportBaseUrl    string
+	SupportAuthUrl    string
 )
 
 var (
@@ -145,8 +143,6 @@ var (
 	ApiListUrl               = ApiExplorerDomain + "/v3/apis"
 	EndPointsUrl             = ApiExplorerDomain + "/v1/groups"
 	ApiUrl                   = ApiExplorerDomain + "/v4/apis/detail"
-	DevStarUrl               = DevStarDomain + "/DevStarServer"
-	TemplateUrl              = DevStarTemplateDomain + "/template"
 	IsGlobalService          = false
 	UserAgentHCloud          = "HCloud-CLI/%s"
 	UserAgentCloudShell      = "CloudShell-CLI/%s"

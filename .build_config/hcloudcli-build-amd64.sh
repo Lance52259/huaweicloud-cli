@@ -4,7 +4,7 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Environment=${Environment}
 goProxy=${goProxy}
-flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/model.OriginRepoUrl=${originRepoUrl} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.Environment=${Environment} -X hwcloudcli/config.DevStarDomain=${DevStarDomain} -X hwcloudcli/config.DevStarTemplateDomain=${DevStarTemplateDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/config.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/util.errorCenterBaseUrl=${errorCenterBaseUrl} -X hwcloudcli/cli.privacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
+flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/model.OriginRepoUrl=${originRepoUrl} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.Environment=${Environment} -X hwcloudcli/system.devStarDomain=${devStarDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/config.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/util.errorCenterBaseUrl=${errorCenterBaseUrl} -X hwcloudcli/cli.privacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
 
 export GOPROXY=${goProxy}
 export GONOSUMDB=*
@@ -35,11 +35,11 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftr
 
 cd ../../
 if [ ${Environment} == "beta" ]; then
-	zip ${Package_NAME}-windows-amd64-beta.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-windows-amd64-beta.zip > ${Package_NAME}-windows-amd64-beta.zip.sha256
+  zip ${Package_NAME}-windows-amd64-beta.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-windows-amd64-beta.zip >${Package_NAME}-windows-amd64-beta.zip.sha256
 else
-	zip ${Package_NAME}-windows-amd64.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-windows-amd64.zip > ${Package_NAME}-windows-amd64.zip.sha256
+  zip ${Package_NAME}-windows-amd64.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-windows-amd64.zip >${Package_NAME}-windows-amd64.zip.sha256
 fi
 rm -rf ./${cliName}.exe ./cmd/hcloud/hcloud.syso
 
@@ -49,11 +49,11 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftra
 strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
-	tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz > ${Package_NAME}-mac-amd64-beta.tar.gz.sha256
+  tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz >${Package_NAME}-mac-amd64-beta.tar.gz.sha256
 else
-	tar zcvf ${Package_NAME}-mac-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-mac-amd64.tar.gz > ${Package_NAME}-mac-amd64.tar.gz.sha256
+  tar zcvf ${Package_NAME}-mac-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-mac-amd64.tar.gz >${Package_NAME}-mac-amd64.tar.gz.sha256
 fi
 rm -f ./${cliName}
 
@@ -63,10 +63,10 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrap
 strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
-	tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz > ${Package_NAME}-linux-amd64-beta.tar.gz.sha256
+  tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz >${Package_NAME}-linux-amd64-beta.tar.gz.sha256
 else
-	tar zcvf ${Package_NAME}-linux-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-	sha256sum ${Package_NAME}-linux-amd64.tar.gz > ${Package_NAME}-linux-amd64.tar.gz.sha256
+  tar zcvf ${Package_NAME}-linux-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+  sha256sum ${Package_NAME}-linux-amd64.tar.gz >${Package_NAME}-linux-amd64.tar.gz.sha256
 fi
 rm -f ./${cliName}

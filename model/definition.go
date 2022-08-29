@@ -133,7 +133,6 @@ const (
 	MetaOperate         = "meta"
 	VersionOperate      = "version"
 	AutoCompleteOperate = "auto-complete"
-	InitializeOperate   = "initializr"
 	TemplateOperate     = "template"
 )
 
