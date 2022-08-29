@@ -124,10 +124,10 @@ var (
 	ConfigPath              string
 	RootKeyPath             string
 	Environment                   = BetaEnvironment
-	HelpInfoListExpireTime  int64 = 60
-	TemplateExpireTime      int64 = 60
-	OperationListExpireTime int64 = 60
-	EndpointExpireTime      int64 = 60
+	HelpInfoListExpireTime  int64 = 300
+	TemplateExpireTime      int64 = 300
+	OperationListExpireTime int64 = 300
+	EndpointExpireTime      int64 = 300
 )
 
 const (
