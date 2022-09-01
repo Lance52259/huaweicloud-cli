@@ -16,14 +16,6 @@ func TestIsMacOS(t *testing.T) {
 	assert.False(t, IsMacOS())
 }
 
-func TestGetChineseWordCount(t *testing.T) {
-	assert.Equal(t, 2, GetChineseWordCount("test中国"))
-	assert.Equal(t, 4, GetChineseWordCount("中国test中国"))
-	assert.Equal(t, 2, GetChineseWordCount("中国"))
-	assert.Equal(t, 0, GetChineseWordCount("ads"))
-	assert.Equal(t, 0, GetChineseWordCount(NullString))
-}
-
 var (
 	jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
 	jsonSuffixStr = `"Parents": [{"first": "Melania","last": "Trump"},{"Fist": "Donald","Last": "Trump"}]`

@@ -8,9 +8,10 @@ import (
 )
 
 var (
-	codelabsListCodeSamples     string
-	codelabsTemplateDetailUrl   string
-	codelabsDownloadTemplateUrl = config.DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
+	codelabsListCodeSamples     string // 查询模板列表
+	codelabsTemplateDetailUrl   string // 单个模板页面链接
+	devStarDomain               string
+	codelabsDownloadTemplateUrl = devStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download" // 下载模板
 )
 
 var (

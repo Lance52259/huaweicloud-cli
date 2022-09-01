@@ -48,15 +48,16 @@ func getResponseFileName(header http.Header) string {
 
 // 对要下载的文件的名称格式化处理
 func standardDownloadFileName(fileName string) string {
-	if strings.HasPrefix(fileName, ParamOnePrefix) {
-		strings.Replace(fileName, ParamOnePrefix, "_", 1)
-	}
 	for _, char := range []string{"\\", "/", "<", ":", "*", "?", ">", "|"} {
 		fileName = strings.ReplaceAll(fileName, char, "_")
 	}
 	fileName = UnquoteValue(fileName)
 	// 当引号不成对出现时，UnquoteValue方法无效，此时手工删除名称中的双引号
-	return strings.ReplaceAll(fileName, "\"", NullString)
+	fileName = strings.ReplaceAll(fileName, "\"", NullString)
+	if strings.HasPrefix(fileName, ParamOnePrefix) {
+		fileName = strings.Replace(fileName, ParamOnePrefix, "_", 1)
+	}
+	return fileName
 }
 
 // 请求失败时打印并日志记录请求头中的X-Request-Id

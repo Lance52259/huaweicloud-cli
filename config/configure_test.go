@@ -71,11 +71,10 @@ func TestGetConfiguration(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
-	profileName := "default"
-	defaultProfile := Profile{ProfileName: profileName}
-	configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
+	defaultProfile := Profile{ProfileName: DefaultProfile}
+	configuration := &Configuration{CurrentProfile: DefaultProfile, Profiles: []Profile{defaultProfile}}
 	defaultProfile.config = configuration
-	p, isExist := configuration.GetProfile(profileName)
+	p, isExist := configuration.GetProfile(DefaultProfile)
 	assert.True(t, isExist)
 	assert.Equal(t, defaultProfile, p)
 	p, isExist = configuration.GetProfile("test")
@@ -116,9 +115,8 @@ func getConfigurationWithProfileForTest(profileName string, p Profile) *Configur
 
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
-	profileName := "default"
-	p, paramMap := getProfileAndParamMapForTest(profileName, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
-	configuration := getConfigurationWithProfileForTest(profileName, p)
+	p, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
+	configuration := getConfigurationWithProfileForTest(DefaultProfile, p)
 
 	isPathExist := util.IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
 	if isPathExist {
@@ -144,7 +142,7 @@ func TestNormalInit(t *testing.T) {
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
 
-	pf, isExist := config.GetProfile(profileName)
+	pf, isExist := config.GetProfile(DefaultProfile)
 	assert.True(t, isExist)
 	pf.SetConfiguration(nil)
 	assert.Equal(t, p, pf)
@@ -263,7 +261,7 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 }
 
 func TestGetInitParam(t *testing.T) {
-	profile := CreateProfile("default")
+	profile := Profile{ProfileName: DefaultProfile}
 	key, err := util.GenerateRandomData(util.WorkCrypterLen)
 	assert.Nil(t, err)
 	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
@@ -324,12 +322,11 @@ func TestShow(t *testing.T) {
 }
 
 func TestGetJsonByte(t *testing.T) {
-	profileName := "default"
 	configuration := Configuration{
-		CurrentProfile: profileName,
+		CurrentProfile: DefaultProfile,
 		Language:       util.LangCn,
 		Profiles: []Profile{
-			CreateProfile(profileName),
+			Profile{ProfileName: DefaultProfile},
 		},
 	}
 	bytesValue, err := getJsonByte(configuration)
@@ -548,7 +545,7 @@ func TestDeleteProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	conf.Profiles = append(conf.Profiles, CreateProfile("test01"), CreateProfile("test02"))
+	conf.Profiles = append(conf.Profiles, Profile{ProfileName: "test01"}, Profile{ProfileName: "test02"})
 	conf.CurrentProfile = "test02"
 	err = saveConfiguration(conf)
 	assert.Nil(t, err)

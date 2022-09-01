@@ -23,7 +23,7 @@ func TestGetCredential(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile := config.CreateProfile(config.DefaultProfile)
+	profile := config.Profile{ProfileName: config.DefaultProfile}
 	profile.SetConfiguration(configure)
 	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))

@@ -32,13 +32,6 @@ type Profile struct {
 	config           *Configuration // all profile set
 }
 
-// 创建profile对象
-func CreateProfile(profileName string) Profile {
-	return Profile{
-		ProfileName: profileName,
-	}
-}
-
 // 获取解密后token
 func (p Profile) GetEncryptToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
