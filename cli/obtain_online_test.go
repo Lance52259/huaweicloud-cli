@@ -91,7 +91,7 @@ func TestGetOnlineServices(t *testing.T) {
 
 func TestGetServiceOperations(t *testing.T) {
 	testCommand := model.InitCommand()
-	testCommand.Service = "HWCloudCliTest"
+	testCommand.Service = "HWCloudCliTestTriple"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
 		testCommand.Conf.Offline = offline
@@ -101,13 +101,13 @@ func TestGetServiceOperations(t *testing.T) {
 			return
 		}
 		assert.NotNil(t, operations)
-		assert.True(t, operations.IsMultiple)
+		assert.False(t, operations.IsMultiple)
 	}
 }
 
 func TestGetOnlineOperations(t *testing.T) {
 	setOnlineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance/v1", IsAutoComplete: false}
+	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "CreateComponent/v1", IsAutoComplete: false}
 	fileName := meta.GetOperationsMetaPath(command.Service, false)
 	util.RemovePath(fileName)
 	operations, isLocalCache, err := getOnlineOperations(command)
@@ -144,29 +144,6 @@ func TestGetOnlineOperations(t *testing.T) {
 	model.OriginRepoUrl = repoUrl
 }
 
-func TestGetOperationsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
-	var versions []string
-	operations, err := getOperationsFromRemote(command, versions)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.NotEmpty(t, operations.ApiList)
-
-	command.IsMultipleVersion = true
-	versions = []string{"v3"}
-	operations, err = getOperationsFromRemote(command, versions)
-	assert.NotNil(t, err)
-	assert.Empty(t, operations.ApiList)
-
-	command.Service = "HWCloudCliTest"
-	versions = []string{"v2", ""}
-	operations, err = getOperationsFromRemote(command, versions)
-	assert.Nil(t, err)
-	assert.NotEmpty(t, operations.ApiList)
-}
-
 func TestGetServiceEndpoints(t *testing.T) {
 	command := model.InitCommand()
 	command.Service = "HWCloudCliTest"
@@ -189,6 +166,29 @@ func setExpiredCacheForTest(fileName string) error {
 	}
 	afterModify := regexp.MustCompile("\"updateTime\": \\d+").ReplaceAllString(string(dataByte), "\"updateTime\": "+fmt.Sprint(time.Now().AddDate(0, -1, 0).Unix()))
 	return util.WriteFileWithLock(fileName, []byte(afterModify))
+}
+
+func TestGetOperationsFromRemote(t *testing.T) {
+	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
+	var versions []string
+	operations, err := getOperationsFromRemote(command, versions)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotEmpty(t, operations.ApiList)
+
+	command.IsMultipleVersion = true
+	versions = []string{"v3"}
+	operations, err = getOperationsFromRemote(command, versions)
+	assert.NotNil(t, err)
+	assert.Empty(t, operations.ApiList)
+
+	command.Service = "HWCloudCliTest"
+	versions = []string{"v2", ""}
+	operations, err = getOperationsFromRemote(command, versions)
+	assert.Nil(t, err)
+	assert.NotEmpty(t, operations.ApiList)
 }
 
 func TestGetOnlineEndpoints(t *testing.T) {

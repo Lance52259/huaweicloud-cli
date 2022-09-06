@@ -22,7 +22,7 @@ import (
 func getCliMode(file string) os.FileMode {
 	fileInfo, err := os.Stat(file)
 	if err != nil {
-		return os.FileMode(0100)
+		return os.FileMode(0700)
 	}
 
 	return fileInfo.Mode()
@@ -31,7 +31,6 @@ func getCliMode(file string) os.FileMode {
 // 从zip中解压二进制文件进行升级
 func copyZipCli(rdFile *zip.File, tgPath string, perm os.FileMode) (int64, error) {
 	var writtenSize int64
-	var err error
 	newCliPath, oldCliPath, err := prepareUpdateCliPath(tgPath)
 	if err != nil {
 		return writtenSize, err
@@ -130,12 +129,12 @@ func (z *updateZip) unZip() error {
 	var tgPath string
 	// 解压文件的数量限制(最大为1024)，防止内存耗尽
 	if len(z.readers.zReader.File) > tooManyFiles {
-		return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_MANY_FILES_ERROR))
+		return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR))
 	}
 	for _, readerFile := range z.readers.zReader.File {
 		// 检查累计文件大小
 		if z.totalSize > tooBigTotalSize {
-			return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
 		}
 		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
 		if strings.HasSuffix(readerFile.Name, ".doc") || strings.HasSuffix(readerFile.Name, ".md") {
@@ -143,7 +142,7 @@ func (z *updateZip) unZip() error {
 			tgPath = filepath.Join(z.mdPath, readerFile.Name)
 			// 检查输出到目标路径
 			if !strings.HasPrefix(tgPath, z.mdPath) {
-				return errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			writtenSize, err = copyZipFile(readerFile, tgPath, 0600)
 		} else {
@@ -190,18 +189,18 @@ func (z *updateZip) unGzip() error {
 		totalFiles++
 		// 解压文件的数量限制(最大为1024)，防止内存耗尽
 		if totalFiles > tooManyFiles {
-			return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_MANY_FILES_ERROR))
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR))
 		}
 		// 检查累计文件大小
 		if z.totalSize > tooBigTotalSize {
-			return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
 		}
 		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
 		if strings.HasSuffix(readerHeader.Name, ".doc") || strings.HasSuffix(readerHeader.Name, ".md") {
 			tgPath = filepath.Join(z.mdPath, readerHeader.Name)
 			// 检查输出到目标路径
 			if !strings.HasPrefix(tgPath, z.mdPath) {
-				return errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			err = copyGzipFile(tr, tgPath, readerHeader.Size, 0600)
 		} else {

@@ -23,7 +23,7 @@ func TestMain(m *testing.M) {
 
 func TestGetFileMode(t *testing.T) {
 	result := getCliMode(util.CliShortName + ".exe")
-	assert.Equal(t, os.FileMode(0100), result)
+	assert.Equal(t, os.FileMode(0700), result)
 }
 
 func TestUpdateCli(t *testing.T) {

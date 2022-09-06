@@ -219,9 +219,10 @@ func fileReadAndWriteDictEN() {
 	dictEN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the directory: %s"
 	dictEN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the files and folders in the directory: %s"
 	dictEN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "Failed to delete profiles. Cause: %s"
-	dictEN[MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR] = "The compressed package is too large."
+	dictEN[MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR] = "The compressed package is too large."
+	dictEN[MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR] = "The compressed package is too large. Run `%s update` to upgrade to the latest version."
 	dictEN[MSG_COMPRESSING_FILE_PATH_INVALID_ERROR] = "Invalid decompression file path."
-	dictEN[MSG_COMPRESSED_PACKAGE_TOO_MANY_FILES_ERROR] = "Too many decompressed files."
+	dictEN[MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR] = "Too many decompressed files."
 }
 
 func usageDictEN() {

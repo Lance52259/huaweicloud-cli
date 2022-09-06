@@ -337,12 +337,12 @@ func TestCheckZipSizeAndPath(t *testing.T) {
 	err := mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), filepath.Join(mtZip.dstPath, "test"))
 	assert.Nil(t, err)
 	err = mtZip.checkZipSizeAndPath(uint64(tooBigTotalSize), filepath.Join(mtZip.dstPath, "test"))
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), "test")
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), filepath.Join(mtZip.dstPath, "test"))
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }
 
 func TestCheckGzipSizeAndPath(t *testing.T) {
@@ -350,10 +350,10 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	err := mtZip.checkGzipSizeAndPath(tooBigSingleSize, filepath.Join(mtZip.dstPath, "test"))
 	assert.Nil(t, err)
 	err = mtZip.checkGzipSizeAndPath(tooBigTotalSize, filepath.Join(mtZip.dstPath, "test"))
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, "test")
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, filepath.Join(mtZip.dstPath, "test"))
-	util.EqualError(t, err, util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }

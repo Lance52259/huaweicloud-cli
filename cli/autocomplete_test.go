@@ -53,10 +53,10 @@ func TestAutoCompletion(t *testing.T) {
 	}
 	assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)
 
-	commandLind = util.CliShortName + " HWCloudCliTest Add"
+	commandLind = util.CliShortName + " HWCloudCliTestTriple Del"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
-	assert.Contains(t, suggests, prompt.Suggest{Text: "AddCorpPattern", Description: "AddCorpPattern"})
+	assert.Contains(t, suggests, prompt.Suggest{Text: "DeleteComponent", Description: "根据应用组件ID删除应用组件"})
 
 	commandLind = util.CliShortName + " --cli-lang="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -184,22 +184,22 @@ func TestGetServiceParam(t *testing.T) {
 	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"}}
 	result := complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "test/v1"
+	ctx.Command.Service = "HWCloudCliTestTriple"
+	ctx.Command.Operation = "test"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
+	ctx.Command.Operation = "DeleteComponent"
 	complete.CurrentArgs = "--project-id=test"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
+	ctx.InputParams = meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false},
+		model.UserProjectId: &meta.UserParamValue{Value: "test", IsCustom: false}}
 	complete.CurrentArgs = util.NullString
+	complete.Parameter = append(complete.Parameter, "--project_id=test")
 	result = complete.getServiceParam(ctx)
-	expectedResult := []prompt.Suggest{
-		{Text: "--capacity", Description: "[number] 缓存容量(G Byte)"},
-		{Text: "--flavor_id", Description: "[string] 资源规格,测试enum。"},
-		{Text: "--name", Description: "[string] 名称"},
-		{Text: "--pattern_name", Description: "[string] 校验pattern的名称"},
-	}
+	expectedResult := []prompt.Suggest{{Text: "--application_id", Description: "(required) [string] 应用ID。"},
+		{Text: "--component_id", Description: "(required) [string] 组件ID。"},
+		{Text: "--force", Description: "[boolean] 是否强制删除。"}}
 	assert.Equal(t, expectedResult, result)
 	ctx.Command.IsHelp = true
 	result = complete.getServiceParam(ctx)

@@ -213,27 +213,27 @@ func (z *metadataZip) unZip() error {
 func (z *metadataZip) checkZipSizeAndPath(currentSize uint64, tgPath string) error {
 	// 检查单个文件大小
 	if currentSize > uint64(tooBigSingleSize) {
-		return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
 	}
-	return z.checkSizeAndPath(tgPath)
+	return z.checkMetadataSizeAndPath(tgPath)
 }
 
 func (z *metadataZip) checkGzipSizeAndPath(currentSize int64, tgPath string) error {
 	// 检查单个文件大小
 	if currentSize > tooBigSingleSize {
-		return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
 	}
-	return z.checkSizeAndPath(tgPath)
+	return z.checkMetadataSizeAndPath(tgPath)
 }
 
-func (z *metadataZip) checkSizeAndPath(tgPath string) error {
+func (z *metadataZip) checkMetadataSizeAndPath(tgPath string) error {
 	// 检查累计文件大小
 	if z.totalSize > tooBigTotalSize {
-		return errors.New(util.GetMessage(util.MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
 	}
 	// 检查输出到目标路径
 	if !strings.HasPrefix(tgPath, z.dstPath) {
-		return errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+		return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 	}
 	return nil
 }

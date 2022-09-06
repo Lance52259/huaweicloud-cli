@@ -219,9 +219,10 @@ func fileReadAndWriteDictCN() {
 	dictCN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户的读写权限,文件目录:%s"
 	dictCN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户对%s目录下文件及文件夹的读写权限"
 	dictCN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "删除配置项失败:%s"
-	dictCN[MSG_COMPRESSED_PACKAGE_TOO_BIG_ERROR] = "压缩包过大"
+	dictCN[MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR] = "压缩包过大"
+	dictCN[MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR] = "压缩包过大,请您执行`%s update`升级至最新版本重试"
 	dictCN[MSG_COMPRESSING_FILE_PATH_INVALID_ERROR] = "解压文件路径非法"
-	dictCN[MSG_COMPRESSED_PACKAGE_TOO_MANY_FILES_ERROR] = "解压文件过多"
+	dictCN[MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR] = "解压文件过多"
 }
 
 func usageDictCN() {

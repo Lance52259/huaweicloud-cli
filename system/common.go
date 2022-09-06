@@ -14,6 +14,7 @@ import (
 	"strconv"
 )
 
+// 定义zip/tar.gz解压时的方法
 type zipDate interface {
 	setGReader(gr *gzip.Reader)
 	setZReader(zr *zip.ReadCloser)
@@ -22,10 +23,13 @@ type zipDate interface {
 }
 
 type zipReader struct {
+	// zip解压后的reader
 	zReader *zip.ReadCloser
+	// tar.gz解压后的reader
 	gReader *gzip.Reader
 }
 
+// 更新时，处理解压逻辑的zip结构体
 type updateZip struct {
 	readers   zipReader
 	mdPath    string
@@ -34,6 +38,7 @@ type updateZip struct {
 	totalSize int64
 }
 
+// 下载离线metadata时，处理解压逻辑的zip结构体
 type metadataZip struct {
 	readers   zipReader
 	dstPath   string
@@ -52,7 +57,7 @@ func checkSystemParamValue(context *model.Context, sysParam []string) error {
 	}
 	customFlagKey, flagValue := config.GetReservedParamValue(userParams, config.CustomFlag)
 	if isSetOperate && flagValue.Value == util.TrueStr {
-		// 当已输入--custom=true时，不能传入除profile之外的参数
+		// 当已输入--cli-custom=true时，不能传入除profile之外的参数
 		profileFieldKey, _ := config.GetReservedParamValue(userParams, config.ProfileField)
 		if profileFieldKey != util.NullString {
 			if len(userParams) > 2 {
@@ -62,7 +67,7 @@ func checkSystemParamValue(context *model.Context, sysParam []string) error {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileField))
 		}
 	} else if flagValue.Value == util.FalseStr {
-		// 当命令中有--custom-key=xx时，--custom的取值必须为true
+		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true
 		customParamKey, _ := config.GetReservedParamValue(userParams, config.CustomKey)
 		if customParamKey != util.NullString {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))

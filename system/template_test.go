@@ -74,21 +74,20 @@ func TestCheckDownloadPath(t *testing.T) {
 	util.RemovePath(tempPath)
 
 	tempPath = filepath.Join(currentPath, "template-20200606172233.zip")
-	zipFile, err := os.Create(tempPath)
+	zipFile, err := os.OpenFile(tempPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	defer zipFile.Close()
-	err = zipFile.Chmod(0755)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	defer func() {
+		if err := zipFile.Close(); err != nil {
+			return
+		}
+		util.RemovePath(tempPath)
+	}()
 	paramMap[config.DownloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
 	_, err = checkDownloadPath(paramMap, "template")
 	assert.NotNil(t, err)
-	util.RemovePath(tempPath)
 }
 
 func TestParseSamples(t *testing.T) {
