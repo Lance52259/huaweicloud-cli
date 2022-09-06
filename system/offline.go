@@ -53,7 +53,7 @@ func DoDownload() error {
 	sig := make(chan struct{})
 	defer close(sig)
 	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	err = decompressPackage(fileType, tempPath)
+	err = decompressMetadata(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
 	wg.Wait()
@@ -75,19 +75,18 @@ func DoDownload() error {
 	return nil
 }
 
-func GetDownloadParam() (systemType string, fileType string, contentType string) {
+func GetDownloadParam() (systemType, fileType, contentType string) {
 	if util.IsWindows() {
 		systemType = "windows"
 		fileType = "zip"
 		contentType = "application/zip"
-	} else if util.IsMacOS() {
+		return
+	}
+	systemType = "linux"
+	fileType = "tar.gz"
+	contentType = "application/gzip"
+	if util.IsMacOS() {
 		systemType = "mac"
-		fileType = "tar.gz"
-		contentType = "application/gzip"
-	} else {
-		systemType = "linux"
-		fileType = "tar.gz"
-		contentType = "application/gzip"
 	}
 	return
 }
@@ -132,7 +131,7 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 	return nil
 }
 
-func decompressPackage(fileType, tempPath string) error {
+func decompressMetadata(fileType, tempPath string) error {
 	mtZip := &metadataZip{dstPath: meta.RootPath}
 	if fileType == "zip" {
 		return decompressZip(mtZip, tempPath)

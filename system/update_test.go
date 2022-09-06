@@ -69,7 +69,7 @@ func getZipOrTarGzForUpdateTest(fileType string) (string, error) {
 	if err != nil {
 		return util.NullString, err
 	}
-	return WritePackageToTempPath(body, fileName, false)
+	return WritePackageToTempPath(body, fileName, true)
 }
 
 func createOldCLIForTest(fileType string) error {
@@ -81,7 +81,7 @@ func createOldCLIForTest(fileType string) error {
 	return createFileForTest(cliName, "test")
 }
 
-func TestDecompressUpdateCLI(t *testing.T) {
+func TestDecompressCli(t *testing.T) {
 	for _, fileType := range []string{"zip", "tar.gz", "test"} {
 		err := createOldCLIForTest(fileType)
 		assert.Nil(t, err)

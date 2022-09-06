@@ -116,19 +116,16 @@ func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
 }
 
 func TestDecompressFile(t *testing.T) {
-	mtZip := &metadataZip{dstPath: meta.RootPath}
 	for _, fileType := range []string{"zip", "tar.gz"} {
 		tempPath, err := getZipOrTarGzForMetadataTest(fileType)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		if fileType == "zip" {
-			err = decompressZip(mtZip, tempPath)
-		} else {
-			err = decompressTarGz(mtZip, tempPath)
-		}
+		err = decompressMetadata(fileType, tempPath)
 		assert.Nil(t, err)
+		err = decompressMetadata("test", tempPath)
+		util.EqualError(t, err, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 		RemoveTempCompressedPackage(tempPath)
 	}
 }
