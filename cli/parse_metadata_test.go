@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"strings"
 	"testing"
@@ -271,7 +272,7 @@ func TestParseOriginOperations(t *testing.T) {
 
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo,
 		model.GetServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)
 	if err != nil {
 		return

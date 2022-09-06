@@ -373,7 +373,7 @@ func handleOsOpenError(err error, filename string) error {
 
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
-	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		return handleOsOpenForWriteError(err, filename)
 	}

@@ -83,7 +83,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
 	}
-
+	OriginRepoUrl = os.Getenv("originRepoUrl")
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)

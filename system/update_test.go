@@ -22,38 +22,36 @@ func TestMain(m *testing.M) {
 }
 
 func TestGetFileMode(t *testing.T) {
-	result := getFileMode(util.CliShortName + ".exe")
-	assert.Equal(t, os.FileMode(0x1ed), result)
+	result := getCliMode(util.CliShortName + ".exe")
+	assert.Equal(t, os.FileMode(0100), result)
 }
 
 func TestUpdateCli(t *testing.T) {
-	fileType := "zip"
-	if !util.IsWindows() {
-		fileType = "tar.gz"
-	}
-	err := createOldCLIForTest(fileType)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	tempIsMutual := util.IsMutual
-	util.IsMutual = true
-	write := new(bytes.Buffer)
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
-	context.Write = write
-	UpdateCli(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-	context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "6", HasParsed: true}}
+	for _, fileType := range []string{"zip", "tar.gz"} {
+		err := createOldCLIForTest(fileType)
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		tempIsMutual := util.IsMutual
+		util.IsMutual = true
+		write := new(bytes.Buffer)
+		context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+		context.Write = write
+		UpdateCli(context)
+		assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+		context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
+			config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "6", HasParsed: true}}
 
-	context.Command.Service = model.UpdateOperate
-	UpdateCli(context)
-	util.IsMutual = tempIsMutual
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-	util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
+		context.Command.Service = model.UpdateOperate
+		UpdateCli(context)
+		util.IsMutual = tempIsMutual
+		assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+		util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
+	}
 }
 
-func getZipOrTarGzForTest(fileType string) (string, error) {
+func getZipOrTarGzForUpdateTest(fileType string) (string, error) {
 	fileName, originFileType, contentType := getUpdateFileName()
 	if util.IsWindows() {
 		if fileType == "tar.gz" {
@@ -67,11 +65,11 @@ func getZipOrTarGzForTest(fileType string) (string, error) {
 		contentType = "application/zip"
 	}
 	downloadUrl := config.DepositoryUrl + model.LatestVersion + fileName
-	body, err := model.SendUpdateRequest(downloadUrl, contentType, model.DownloadTool)
+	body, err := SendUpdateRequest(downloadUrl, contentType, downloadTool)
 	if err != nil {
 		return util.NullString, err
 	}
-	return model.WritePackageToTempPath(body, fileName, false)
+	return WritePackageToTempPath(body, fileName, false)
 }
 
 func createOldCLIForTest(fileType string) error {
@@ -84,24 +82,24 @@ func createOldCLIForTest(fileType string) error {
 }
 
 func TestDecompressUpdateCLI(t *testing.T) {
-	for _, fileType := range []string{"zip", "tar.gz"} {
+	for _, fileType := range []string{"zip", "tar.gz", "test"} {
 		err := createOldCLIForTest(fileType)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		tempPath, err := getZipOrTarGzForTest(fileType)
+		tempPath, err := getZipOrTarGzForUpdateTest(fileType)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		if fileType == "zip" {
-			err = decompressZipUpdateCLI(tempPath)
+		err = decompressCli(fileType, tempPath)
+		if fileType == "test" {
+			util.EqualError(t, err, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
 		} else {
-			err = decompressTarGzUpdateCLI(tempPath)
+			assert.Nil(t, err)
 		}
-		assert.Nil(t, err)
-		model.RemoveTempCompressedPackage(tempPath)
+		RemoveTempCompressedPackage(tempPath)
 		util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
 	}
 }

@@ -2,14 +2,43 @@
 package system
 
 import (
+	"archive/zip"
+	"compress/gzip"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"os"
 	"regexp"
 	"strconv"
 )
+
+type zipDate interface {
+	setGReader(gr *gzip.Reader)
+	setZReader(zr *zip.ReadCloser)
+	unZip() error
+	unGzip() error
+}
+
+type zipReader struct {
+	zReader *zip.ReadCloser
+	gReader *gzip.Reader
+}
+
+type updateZip struct {
+	readers   zipReader
+	mdPath    string
+	cliPath   string
+	fileMode  os.FileMode
+	totalSize int64
+}
+
+type metadataZip struct {
+	readers   zipReader
+	dstPath   string
+	totalSize int64
+}
 
 // 校验系统命令的入参的value值是否规范
 func checkSystemParamValue(context *model.Context, sysParam []string) error {

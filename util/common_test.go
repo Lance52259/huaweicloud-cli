@@ -260,7 +260,7 @@ func createFileForTest(path, documentContent string) error {
 		return err
 	}
 	defer f.Close()
-	err = f.Chmod(0640)
+	err = f.Chmod(0600)
 	if err != nil {
 		return err
 	}

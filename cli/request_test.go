@@ -685,15 +685,11 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 }
 
 func createFileForTest(path, documentContent string) error {
-	f, err := os.Create(path)
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	err = f.Chmod(0640)
-	if err != nil {
-		return err
-	}
 	_, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
 	return err
 }

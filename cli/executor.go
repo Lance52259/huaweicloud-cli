@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -559,7 +560,7 @@ func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) 
 func interactiveCommand(offline string, write io.Writer) {
 	if offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
-		if err := model.DoDownload(); err != nil {
+		if err := system.DoDownload(); err != nil {
 			util.Warnln(err)
 		}
 	}

@@ -56,7 +56,7 @@ func OperatorMeta(ctx *model.Context) {
 	if !isNeedDownload() {
 		return
 	}
-	if err := model.DoDownload(); err != nil {
+	if err := DoDownload(); err != nil {
 		util.Errorln(err)
 		return
 	}

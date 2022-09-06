@@ -115,17 +115,6 @@ const (
 	cookie   ParamPosition = "cookie"
 )
 
-type remoteRepoAction int
-
-const (
-	CheckVersion remoteRepoAction = iota
-	DownloadTool
-	CheckUpdateSha
-	downloadOfflinePackage
-	checkOfflinePackageSha
-	CheckOriginFileSha
-)
-
 const (
 	ConfigureOperate    = "configure"
 	LogOperate          = "log"
@@ -173,23 +162,6 @@ var (
 		TemplateOperate:  config.TemplateCmdParams,
 		UpdateOperate:    config.UpdateCmdParams,
 		MetaOperate:      config.MetaCmdParams,
-	}
-
-	updateErrorPrefix = map[remoteRepoAction]string{
-		CheckVersion:           util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
-		DownloadTool:           util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
-		CheckUpdateSha:         util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
-		downloadOfflinePackage: util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR,
-		checkOfflinePackageSha: util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR,
-		CheckOriginFileSha:     util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
-	}
-
-	responseBodyErrorPrefix = map[meta.CacheType]string{
-		meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
-		meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
-		meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
-		meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
-		meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 	}
 )
 

@@ -210,6 +210,19 @@ func TestGetAgencyToken(t *testing.T) {
 	assert.NotNil(t, err)
 }
 
+func createConfigureForTest(paramMap meta.UserParams) (*config.Configuration, error) {
+	configuration, err := config.CreateConfiguration()
+	if err != nil {
+		return configuration, err
+	}
+	profileName, ok := paramMap[config.ProfileFieldWithCli]
+	if !ok {
+		profileName, _ = paramMap[config.ProfileField]
+	}
+	err = config.ModifyConfiguration(configuration, profileName.Value, paramMap)
+	return configuration, err
+}
+
 func TestGetAgencyTokenBySourceProfile(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
 		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
@@ -223,21 +236,16 @@ func TestGetAgencyTokenBySourceProfile(t *testing.T) {
 
 	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
 		config.Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
-		config.AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
-		config.SecretKey:       &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true},
+		config.AccessKey:       &meta.UserParamValue{Value: "testAk", HasParsed: true},
+		config.SecretKey:       &meta.UserParamValue{Value: "testSk", HasParsed: true},
 		config.Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-		config.SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}}
-	configuration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = config.ModifyConfiguration(configuration, "test", paramMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+		config.SystemProjectId: &meta.UserParamValue{Value: "testProjectIdxxxxxxxxxxxxxxxxxxx", HasParsed: true}}
 
+	configuration, err := createConfigureForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	paramMap[config.ProfileField].Value = "test01"
 	err = config.ModifyConfiguration(configuration, "test01", paramMap)
 	assert.Nil(t, err)
@@ -313,12 +321,7 @@ func TestGetAgencyTokenByProfile(t *testing.T) {
 		config.AgencyName:       &test,
 		config.AgencyDomainName: &test,
 	}
-	configuration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = config.ModifyConfiguration(configuration, "test", paramMap)
+	configuration, err := createConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

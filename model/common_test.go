@@ -12,7 +12,6 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	OriginRepoUrl = os.Getenv("originRepoUrl")
 	_ = meta.SetDefaultPath()
 	exitCode := m.Run()
 	os.Exit(exitCode)

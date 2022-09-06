@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"net/http"
 	"strings"
@@ -290,7 +291,7 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
 	}
 
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.ServiceCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.ServiceCacheType)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
 	}
@@ -328,7 +329,7 @@ func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	responseBodyBytes, err := model.SendRequestAndParseForMetaData(request, meta.VersionCacheType)
+	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.VersionCacheType)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
 	}
@@ -423,7 +424,7 @@ func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]
 	if command != nil && command.Profile != nil && !config.IsInternational() {
 		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
-	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
 	if err != nil {
 		if command != nil && command.Profile != nil && !config.IsInternational() {
 			command.Profile = nil
@@ -472,7 +473,7 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	if command != nil && command.Profile != nil && !config.IsInternational() {
 		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
-	bodyByte, err := model.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	if err != nil {
 		if command != nil && command.Profile != nil && !config.IsInternational() {
 			command.Profile = nil
@@ -508,7 +509,7 @@ func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	if command != nil && command.Profile != nil && !config.IsInternational() {
 		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
-	responseBodyBytes, err := model.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
+	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
 	if err != nil {
 		if command != nil && command.Profile != nil && !config.IsInternational() {
 			command.Profile = nil

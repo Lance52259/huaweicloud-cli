@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"strings"
 )
@@ -24,7 +25,7 @@ func getOfflineServices() ([]meta.ServiceDefinition, error) {
 
 // 从离线的Origin元数据文件中获取云服务列表
 func loadServicesFromOriginOffline(fileName string) ([]meta.ServiceDefinition, error) {
-	offlineFileBytes, err := model.GetOriginOfflineFile(meta.GetServicesMetaPath(true), meta.ServiceCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetServicesMetaPath(true), meta.ServiceCacheType, false)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +61,7 @@ func loadVersionsFromOriginOffline(command *model.Command) ([]string, error) {
 	if util.RequestHeaderLang == util.RequestHeaderEn {
 		originVersionsName = meta.VersionsOriginEnFile
 	}
-	offlineFileBytes, err := model.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), meta.VersionCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), meta.VersionCacheType, false)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +97,7 @@ func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 // 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
 func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.OperationList, error) {
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
-	offlineFileBytes, err := model.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), meta.OperationCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), meta.OperationCacheType, false)
 	if err != nil {
 		return operationList, err
 	}
@@ -121,7 +122,7 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 		if util.RequestHeaderLang == util.RequestHeaderEn {
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
-		offlineFileBytes, err = model.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), meta.OperationCacheType, false)
+		offlineFileBytes, err = system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), meta.OperationCacheType, false)
 		if err != nil {
 			return operationList, err
 		}
@@ -147,7 +148,7 @@ func getOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 // 从离线的Origin元数据中获取endpoint列表
 func loadEndpointsFromOriginOffline(command *model.Command) (*meta.EndpointList, error) {
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
-	offlineFileBytes, err := model.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), meta.EndpointCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), meta.EndpointCacheType, false)
 	if err != nil {
 		return endpointList, err
 	}
@@ -165,7 +166,7 @@ func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []s
 		return nil, err
 	}
 	apiDetailPath := meta.GetFullFileName(command.Service, yamlName)
-	offlineFileBytes, err := model.GetOriginOfflineFile(apiDetailPath, meta.ParamCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(apiDetailPath, meta.ParamCacheType, false)
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +180,7 @@ func getServicesFromOriginRemote() ([]meta.ServiceDefinition, error) {
 		servicesName = meta.ServiceListOriginEnFile
 	}
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, servicesName)
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(servicesUrl, meta.ServiceCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(servicesUrl, meta.ServiceCacheType)
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +194,7 @@ func getVersionsFromOriginRemote(command *model.Command) ([]string, error) {
 		versionListName = meta.VersionsOriginEnFile
 	}
 	versionsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", model.OriginRepoUrl, model.GetServiceName(strings.ToLower(command.Service)), versionListName)
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(versionsUrl, meta.VersionCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(versionsUrl, meta.VersionCacheType)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +209,7 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.Ope
 	}
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(command.Service)), apiListName)
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	if err != nil {
 		return operationList, err
 	}
@@ -232,7 +233,7 @@ func getMultipleOperationsFromOriginRemote(command *model.Command, versions []st
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
 		operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(command.Service)), apiListName)
-		responseBodyBytes, err = model.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+		responseBodyBytes, err = system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 		if err != nil {
 			return operationList, err
 		}
@@ -252,7 +253,7 @@ func getEndpointsFromOriginRemote(command *model.Command) (*meta.EndpointList, e
 		endpointListName = meta.EndpointsOriginEnFile
 	}
 	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", model.OriginRepoUrl, model.GetServiceName(strings.ToLower(command.Service)), endpointListName)
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(endpointsUrl, meta.EndpointCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(endpointsUrl, meta.EndpointCacheType)
 	if err != nil {
 		return endpointList, err
 	}
@@ -269,7 +270,7 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 		return nil, err
 	}
 	apiDetailUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", model.OriginRepoUrl, model.GetServiceName(strings.ToLower(command.Service)), apiDetailName)
-	responseBodyBytes, err := model.GetOriginFileAndCheckSha(apiDetailUrl, meta.ParamCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(apiDetailUrl, meta.ParamCacheType)
 	if err != nil {
 		return nil, err
 	}

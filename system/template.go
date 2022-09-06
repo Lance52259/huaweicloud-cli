@@ -241,7 +241,7 @@ func checkInputPath(templatePath string) (string, error) {
 	}
 	if os.IsNotExist(err) {
 		// 给当前用户读写执行权限，不给group和other任何权限
-		if err = os.MkdirAll(absPath, os.ModePerm); err != nil {
+		if err = os.MkdirAll(absPath, 0700); err != nil {
 			if os.IsPermission(err) {
 				return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, absPath))
 			}
@@ -271,7 +271,7 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
 	if err != nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 	}
-	return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0640), dirPath)
+	return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0600), dirPath)
 }
 
 func handleWriteTemplateFile(err error, dirPath string) error {
