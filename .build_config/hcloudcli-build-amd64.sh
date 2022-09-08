@@ -4,7 +4,7 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Environment=${Environment}
 goProxy=${goProxy}
-flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/model.OriginRepoUrl=${originRepoUrl} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.Environment=${Environment} -X hwcloudcli/system.devStarDomain=${devStarDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/config.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/util.errorCenterBaseUrl=${errorCenterBaseUrl} -X hwcloudcli/cli.privacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
+flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/model.OriginRepoUrl=${originRepoUrl} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment} -X hwcloudcli/system.devStarDomain=${devStarDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/util.errorCenterBaseUrl=${errorCenterBaseUrl} -X hwcloudcli/cli.privacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
 
 export GOPROXY=${goProxy}
 export GONOSUMDB=*

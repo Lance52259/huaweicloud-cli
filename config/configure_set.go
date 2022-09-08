@@ -13,7 +13,7 @@ import (
 
 // 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
 func IsInternational() bool {
-	return meta.Environment == meta.InternationalEnvironment || IsG42Environment()
+	return util.Environment == util.IntlEnv || util.IsG42Environment()
 }
 
 func (conf *Configuration) setLanguage(language string) {

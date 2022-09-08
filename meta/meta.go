@@ -108,20 +108,9 @@ func SetMetaExpireTime() {
 	}
 }
 
-// 设置cli名称及短名
-func SetCliName() {
-	if Environment == G42GammaEnvironment {
-		util.CliName = "G42Cloud CLI"
-		util.CliShortName = "g42"
-	} else {
-		util.CliName = "KooCLI"
-		util.CliShortName = "hcloud"
-	}
-}
-
 // 判断是否为内网（beta）环境
 func IsBetaEnv() bool {
-	return Environment == BetaEnvironment
+	return util.Environment == util.BetaEnv
 }
 
 // 获取services文件路径

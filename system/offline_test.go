@@ -122,9 +122,9 @@ func TestDecompressFile(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = decompressMetadata(fileType, tempPath)
+		err = decompressMetadataPkg(fileType, tempPath)
 		assert.Nil(t, err)
-		err = decompressMetadata("test", tempPath)
+		err = decompressMetadataPkg("test", tempPath)
 		util.EqualError(t, err, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 		RemoveTempCompressedPackage(tempPath)
 	}
@@ -334,26 +334,28 @@ func TestHandleOsStatErrForGetOfflineFile(t *testing.T) {
 
 func TestCheckZipSizeAndPath(t *testing.T) {
 	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
-	err := mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), filepath.Join(mtZip.dstPath, "test"))
+	testZipPath := filepath.Join(mtZip.dstPath, "test")
+	err := mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
 	assert.Nil(t, err)
-	err = mtZip.checkZipSizeAndPath(uint64(tooBigTotalSize), filepath.Join(mtZip.dstPath, "test"))
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigTotalSize), testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), "test")
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
-	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), filepath.Join(mtZip.dstPath, "test"))
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }
 
 func TestCheckGzipSizeAndPath(t *testing.T) {
 	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
-	err := mtZip.checkGzipSizeAndPath(tooBigSingleSize, filepath.Join(mtZip.dstPath, "test"))
+	testZipPath := filepath.Join(mtZip.dstPath, "test")
+	err := mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	assert.Nil(t, err)
-	err = mtZip.checkGzipSizeAndPath(tooBigTotalSize, filepath.Join(mtZip.dstPath, "test"))
+	err = mtZip.checkGzipSizeAndPath(tooBigTotalSize, testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, "test")
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
-	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, filepath.Join(mtZip.dstPath, "test"))
+	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }

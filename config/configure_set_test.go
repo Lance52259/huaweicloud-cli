@@ -16,15 +16,15 @@ func TestIsInternational(t *testing.T) {
 	flag := IsInternational()
 	assert.False(t, flag)
 
-	meta.Environment = meta.InternationalEnvironment
+	util.Environment = util.IntlEnv
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	meta.Environment = meta.G42GammaEnvironment
+	util.Environment = util.G42Env
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	meta.Environment = meta.BetaEnvironment
+	util.Environment = util.BetaEnv
 }
 
 func TestSetOffline(t *testing.T) {
@@ -376,13 +376,13 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout)))
 
 	err = setProfileValue(meta.UserParams{SystemProjectId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, SupportAuthUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
 	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, DomainId, string(profile.AuthMode))))
 
 	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}, Mode: &meta.UserParamValue{Value: string(meta.AkSk)}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, SupportAuthUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
 
 	profile.AccessKeyId = util.NullString
 	err = setProfileValue(paramMap, &profile)

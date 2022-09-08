@@ -573,11 +573,11 @@ func TestSetProfile(t *testing.T) {
 
 	context.AuthParams[config.DomainId].Value = "test"
 	err = setProfile(context, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, config.SupportAuthUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, util.GetSupportUrl(util.AuthSupport))))
 
 	context.AuthParams = meta.UserParams{config.SystemProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
 	err = setProfile(context, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, config.SupportAuthUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
 	context.Command.JsonInputInfo = &model.JsonInputInfo{Content: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: util.NullString}}}
 	err = setProfile(context, region)
@@ -600,13 +600,13 @@ func TestBuildIamServiceHost(t *testing.T) {
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
 			Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
-	meta.Environment = meta.G42GammaEnvironment
+	util.Environment = util.G42Env
 	host := buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
-	meta.Environment = meta.InternationalEnvironment
+	util.Environment = util.IntlEnv
 	host = buildIamServiceHost(iamCommand, "cn-north-7")
 	assert.Equal(t, defaultIamHost, host)
-	meta.Environment = meta.BetaEnvironment
+	util.Environment = util.BetaEnv
 	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 	iamCommand.Service = "test"

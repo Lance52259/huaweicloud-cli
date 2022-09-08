@@ -2,8 +2,6 @@
 package system
 
 import (
-	"archive/zip"
-	"compress/gzip"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -13,21 +11,6 @@ import (
 	"regexp"
 	"strconv"
 )
-
-// 定义zip/tar.gz解压时的方法
-type zipDate interface {
-	setGReader(gr *gzip.Reader)
-	setZReader(zr *zip.ReadCloser)
-	unZip() error
-	unGzip() error
-}
-
-type zipReader struct {
-	// zip解压后的reader
-	zReader *zip.ReadCloser
-	// tar.gz解压后的reader
-	gReader *gzip.Reader
-}
 
 // 更新时，处理解压逻辑的zip结构体
 type updateZip struct {
@@ -155,7 +138,7 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
 	}
 	if regExp, ok := config.ConfigureInitRegExp[standardParam]; ok {
 		if isMatch, err := regexp.MatchString(regExp, userParamValue.Value); err != nil || !isMatch {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, config.SupportAuthUrl))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, util.GetSupportUrl(util.AuthSupport)))
 		}
 	}
 	return nil

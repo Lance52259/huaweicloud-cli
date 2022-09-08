@@ -133,8 +133,6 @@ type Conf struct {
 var (
 	ApiExplorerDomain string
 	DepositoryUrl     string
-	SupportBaseUrl    string
-	SupportAuthUrl    string
 )
 
 var (

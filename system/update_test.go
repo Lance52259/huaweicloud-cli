@@ -93,7 +93,7 @@ func TestDecompressCli(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = decompressCli(fileType, tempPath)
+		err = decompressCliPkg(fileType, tempPath)
 		if fileType == "test" {
 			util.EqualError(t, err, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
 		} else {

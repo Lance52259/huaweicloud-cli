@@ -53,7 +53,7 @@ func DoDownload() error {
 	sig := make(chan struct{})
 	defer close(sig)
 	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	err = decompressMetadata(fileType, tempPath)
+	err = decompressMetadataPkg(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
 	wg.Wait()
@@ -83,11 +83,11 @@ func GetDownloadParam() (systemType, fileType, contentType string) {
 		return
 	}
 	systemType = "linux"
-	fileType = "tar.gz"
-	contentType = "application/gzip"
 	if util.IsMacOS() {
 		systemType = "mac"
 	}
+	fileType = "tar.gz"
+	contentType = "application/gzip"
 	return
 }
 
@@ -131,7 +131,7 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 	return nil
 }
 
-func decompressMetadata(fileType, tempPath string) error {
+func decompressMetadataPkg(fileType, tempPath string) error {
 	mtZip := &metadataZip{dstPath: meta.RootPath}
 	if fileType == "zip" {
 		return decompressZip(mtZip, tempPath)
@@ -240,12 +240,13 @@ func (z *metadataZip) checkMetadataSizeAndPath(tgPath string) error {
 
 // 将源zip文件中的数据写入目标目录的对应文件中
 func copyZipFile(rsFile *zip.File, tgPath string, perm os.FileMode) (int64, error) {
+	uncompressedSize64 := int64(rsFile.UncompressedSize64)
 	rsReader, err := rsFile.Open()
 	if err != nil {
-		return int64(rsFile.UncompressedSize64), err
+		return uncompressedSize64, err
 	}
 	defer rsReader.Close()
-	return copyFile(rsReader, tgPath, int64(rsFile.UncompressedSize64), perm)
+	return copyFile(rsReader, tgPath, uncompressedSize64, perm)
 }
 
 // 将源tar.gz文件中的数据写入目标目录的对应文件中
@@ -261,7 +262,7 @@ func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMod
 		return copySize, handleWriteFileError(err, tgPath)
 	}
 	defer targetFile.Close()
-	// 从压缩流中吧内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
+	// 从压缩流中把内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
 	return io.CopyN(targetFile, rsReader, copySize)
 }
 

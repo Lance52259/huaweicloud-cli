@@ -269,7 +269,7 @@ func TestSetDomainId(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
 	err = profile.SetDomainId(DomainId, "123")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, SupportAuthUrl))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport)))
 }
 
 func TestSetReadTimeout(t *testing.T) {
@@ -377,7 +377,7 @@ func TestSetProjectId(t *testing.T) {
 	assert.Equal(t, util.NullString, profile.ProjectId)
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, SupportAuthUrl))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport)))
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value)
 	assert.Nil(t, err)

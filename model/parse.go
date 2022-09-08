@@ -150,7 +150,7 @@ func IsInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
 		}
 		if strings.EqualFold(inputStr, config.BTip) {
 			if paramKey != config.JsonInput {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, SupportJsonInputUrl))
+				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
 			}
 			return false, false, nil
 		}

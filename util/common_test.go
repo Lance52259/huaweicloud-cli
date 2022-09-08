@@ -570,3 +570,28 @@ func TestBracketSliceToString(t *testing.T) {
 	langListStr := BracketSliceToString(LangList)
 	assert.Equal(t, "[cn|en]", langListStr)
 }
+
+func TestIsG42Environment(t *testing.T) {
+	assert.False(t, IsG42Environment())
+}
+
+func TestGetSupportUrl(t *testing.T) {
+	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
+	Environment = G42Env
+	assert.Contains(t, GetSupportUrl(DownloadSupport), "/hcli_02_003.html")
+	Environment = IntlEnv
+	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
+	Environment = BetaEnv
+	assert.Equal(t, SupportBaseUrl, GetSupportUrl(supportDocUsage(-1)))
+}
+
+func TestSetCliName(t *testing.T) {
+	Environment = G42Env
+	SetCliName()
+	assert.Equal(t, "g42", CliShortName)
+	assert.Equal(t, "G42Cloud CLI", CliName)
+	Environment = BetaEnv
+	SetCliName()
+	assert.Equal(t, "hcloud", CliShortName)
+	assert.Equal(t, "KooCLI", CliName)
+}

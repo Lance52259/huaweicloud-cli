@@ -94,7 +94,7 @@ func getUserAgentValue() string {
 	if util.CheckCloudShell() {
 		return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
 	}
-	if config.IsG42Environment() {
+	if util.IsG42Environment() {
 		return fmt.Sprintf(config.UserAgentG42Cloud, util.CliVersion)
 	}
 	return fmt.Sprintf(config.UserAgentHCloud, util.CliVersion)

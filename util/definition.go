@@ -48,7 +48,17 @@ type ColDefinition struct {
 	path  string      // 待打印的层级
 }
 
+const (
+	BetaEnv = "beta"
+	CnEnv   = "prod"
+	G42Env  = "g42"
+	IntlEnv = "intl"
+)
+
+var SupportBaseUrl string
+
 var (
+	Environment        = BetaEnv
 	RequestHeaderLang  = RequestHeaderCn
 	CliShortName       = "hcloud"
 	CliName            = "KooCLI"
@@ -93,9 +103,9 @@ const (
 	ParamDebug          = "--debug"
 	ParamDryRun         = "--dryrun"
 	ParamInteractive    = "--interactive"
-	MaxUploadFileSize   = int64(20 * 1024 * 1024)
-	MaxMetadataFileSize = int64(600 * 1024)
-	maxInputCommandLen  = int(16 * 1024)
+	MaxUploadFileSize   = int64(5 << 22)
+	MaxMetadataFileSize = int64(5 << 20)
+	maxInputCommandLen  = int(1 << 14)
 	CompLine            = "COMP_LINE"
 	CompPoint           = "COMP_POINT"
 	Tabs                = "\t"
@@ -182,6 +192,17 @@ const (
 	collectionFormatPipes string = "pipes"
 )
 
+type supportDocument map[string]string
+
+type supportDocUsage int
+
+const (
+	HomeSupport supportDocUsage = iota
+	DownloadSupport
+	JsonInputSupport
+	AuthSupport
+)
+
 var (
 	CollectionFormat = map[string]string{
 		CollectionFormatCSV:   Comma,
@@ -192,6 +213,33 @@ var (
 	StyleMap = map[string]string{
 		SwaggerThreeSimpleStyle: Comma,
 		SwaggerThreeLabelStyle:  Separator,
+	}
+
+	SupportDocUrlMap = map[supportDocUsage]supportDocument{
+		HomeSupport: {
+			BetaEnv: "/productdesc-hcli/hcli_01.html",
+			CnEnv:   "/productdesc-hcli/hcli_01.html",
+			IntlEnv: "/productdesc-hcli/hcli_01.html",
+			G42Env:  "/hcli_01.html",
+		},
+		DownloadSupport: {
+			BetaEnv: "/qs-hcli/hcli_02_003.html",
+			CnEnv:   "/qs-hcli/hcli_02_003.html",
+			IntlEnv: "/qs-hcli/hcli_02_003.html",
+			G42Env:  "/hcli_02_003.html",
+		},
+		JsonInputSupport: {
+			BetaEnv: "/usermanual-hcli/hcli_05_12.html",
+			CnEnv:   "/usermanual-hcli/hcli_05_12.html",
+			IntlEnv: "/usermanual-hcli/hcli_05_12.html",
+			G42Env:  "/hcli_05_12.html",
+		},
+		AuthSupport: {
+			BetaEnv: "/usermanual-hcli/hcli_09.html",
+			CnEnv:   "/usermanual-hcli/hcli_09.html",
+			IntlEnv: "/usermanual-hcli/hcli_09.html",
+			G42Env:  "/hcli_09.html",
+		},
 	}
 )
 

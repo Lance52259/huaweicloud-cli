@@ -201,7 +201,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 
 	err = checkSysParamValueValid(config.SystemProjectId, config.SystemProjectIdWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
-		config.SystemProjectIdWithCli, config.SupportAuthUrl)))
+		config.SystemProjectIdWithCli, util.GetSupportUrl(util.AuthSupport))))
 
 	param = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM0102"}
 	err = checkSysParamValueValid(config.AccessKey, config.AccessKeyWithCli, param)

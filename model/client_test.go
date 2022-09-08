@@ -47,12 +47,12 @@ func TestBuildHttpClient(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, time.Duration(3), result.Timeout)
 
-	temp := meta.Environment
-	meta.Environment = "test"
+	temp := util.Environment
+	util.Environment = "test"
 	result, err = BuildHttpClient(3, 4)
 	assert.Nil(t, err)
 	assert.Equal(t, time.Duration(3), result.Timeout)
-	meta.Environment = temp
+	util.Environment = temp
 
 	verify := ClientSkipSecureVerify
 	ClientSkipSecureVerify = &SkipSecureVerify{command: InitCommand(), profileParam: &meta.UserParamValue{Value: "testBuild", HasParsed: true}}

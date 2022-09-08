@@ -284,25 +284,20 @@ func TestGetParamKeyAndValue(t *testing.T) {
 
 func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	SetSupportAndPrivacyStatement(util.LangCn)
-	assert.Equal(t, "/productdesc-hcli/hcli_01.html", supportHomeUrl)
-	assert.Equal(t, "/usermanual-hcli/hcli_05_12.html", model.SupportJsonInputUrl)
-	assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
-
-	meta.Environment = meta.G42GammaEnvironment
-	config.SupportBaseUrl = "intl/en-us"
+	util.SupportBaseUrl = "intl/en-us"
 	privacyStatementUrl = "intl/en-us"
+	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
+	assert.Equal(t, "intl/en-us", privacyStatementUrl)
+
+	util.Environment = util.G42Env
 	SetSupportAndPrivacyStatement(util.LangCn)
-	assert.Equal(t, "intl/zh-cn/hcli_01.html", supportHomeUrl)
-	assert.Equal(t, "intl/zh-cn/hcli_05_12.html", model.SupportJsonInputUrl)
-	assert.Equal(t, "intl/zh-cn/hcli_09.html", config.SupportAuthUrl)
+	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
 	assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
 
-	config.SupportBaseUrl = "intl/zh-cn"
+	util.SupportBaseUrl = "intl/zh-cn"
 	privacyStatementUrl = "intl/zh-cn"
 	SetSupportAndPrivacyStatement(util.LangEn)
-	assert.Equal(t, "intl/en-us/hcli_01.html", supportHomeUrl)
-	assert.Equal(t, "intl/en-us/hcli_05_12.html", model.SupportJsonInputUrl)
-	assert.Equal(t, "intl/en-us/hcli_09.html", config.SupportAuthUrl)
+	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
-	meta.Environment = meta.BetaEnvironment
+	util.Environment = util.BetaEnv
 }

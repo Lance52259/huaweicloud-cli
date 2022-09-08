@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	tooBigSingleSize = int64(5 << 22)
+	tooBigSingleSize = int64(5 << 20)
 	tooBigTotalSize  = int64(1 << 30)
 	tooManyFiles     = int(1 << 10)
 )

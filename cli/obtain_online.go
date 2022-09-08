@@ -60,7 +60,7 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	// 先调用APIE接口,失败则从远程仓库获取
 	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
 	// G42环境暂不支持服务降级
-	if apieErr != nil && !config.IsG42Environment() {
+	if apieErr != nil && !util.IsG42Environment() {
 		util.CLIDebug("Try to obtain service list from origin metadata…")
 		if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
 			return originServiceDefinitions, nil
@@ -113,7 +113,7 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 func getVersionsFromRemote(command *model.Command) ([]string, error) {
 	apieVersionList, apieErr := getVersionsFromAPIERemote(command, config.VersionListUrl)
 	// G42环境暂不支持服务降级
-	if apieErr != nil && !config.IsG42Environment() {
+	if apieErr != nil && !util.IsG42Environment() {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
 		if originVersionList, originErr := getVersionsFromOriginRemote(command); originErr == nil {
 			return originVersionList, nil
@@ -136,7 +136,7 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 	if command.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
 		// G42环境暂不支持服务降级
-		if apieErr != nil && !config.IsG42Environment() {
+		if apieErr != nil && !util.IsG42Environment() {
 			util.CLIDebug("Try to obtain operation list from origin metadata…")
 			if originOperations, originErr := getMultipleOperationsFromOriginRemote(command, versions); originErr == nil {
 				return originOperations, nil
@@ -146,7 +146,7 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 	}
 	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(command)
 	// G42环境暂不支持服务降级
-	if apieErr != nil && !config.IsG42Environment() {
+	if apieErr != nil && !util.IsG42Environment() {
 		util.CLIDebug("Try to obtain operation list from origin metadata…")
 		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(command); originErr == nil {
 			return originOperations, nil
@@ -250,7 +250,7 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
 	// G42环境暂不支持服务降级
-	if apieErr != nil && !config.IsG42Environment() {
+	if apieErr != nil && !util.IsG42Environment() {
 		util.CLIDebug("Try to obtain API details from origin metadata…")
 		if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {
 			return originApiDefinition, nil

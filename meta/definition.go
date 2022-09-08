@@ -116,14 +116,14 @@ type EndpointList struct {
 }
 
 var (
-	RootPath                string
-	LogPath                 string
-	MetadataPath            string
-	TemplatePath            string
-	RootsFilePath           string
-	ConfigPath              string
-	RootKeyPath             string
-	Environment                   = BetaEnvironment
+	RootPath      string
+	LogPath       string
+	MetadataPath  string
+	TemplatePath  string
+	RootsFilePath string
+	ConfigPath    string
+	RootKeyPath   string
+
 	HelpInfoListExpireTime  int64 = 300
 	TemplateExpireTime      int64 = 300
 	OperationListExpireTime int64 = 300
@@ -166,12 +166,6 @@ const (
 	SysAndApiTypeParam      = "both"
 	CommonFormat            = "common"
 	PasswordFormat          = "password"
-)
-
-const (
-	BetaEnvironment          = "beta"
-	InternationalEnvironment = "intl"
-	G42GammaEnvironment      = "g42"
 )
 
 type AuthMode string

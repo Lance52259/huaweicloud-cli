@@ -150,9 +150,8 @@ const (
 )
 
 var (
-	SupportJsonInputUrl string
-	IamApiHost          string
-	OriginRepoUrl       string
+	IamApiHost    string
+	OriginRepoUrl string
 )
 
 var (

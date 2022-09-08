@@ -327,8 +327,8 @@ func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 			util.IsMutual = false
 		}
 	}
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 	key := configureInitParams
 	length := len(key)
 	paramMap := make(meta.UserParams, length)

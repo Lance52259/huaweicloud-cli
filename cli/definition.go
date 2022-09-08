@@ -41,7 +41,6 @@ const (
 
 var (
 	ecsAgencyAKSKUrl    string
-	supportHomeUrl      string // 用户手册链接
 	defaultIamHost      string
 	privacyStatementUrl string
 )
