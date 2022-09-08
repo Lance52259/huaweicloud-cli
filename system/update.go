@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -241,7 +240,7 @@ func getUpdateFileName() (string, string, string) {
 		packageName = "g42"
 	}
 	fileName := fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType)
-	if meta.IsBetaEnv() {
+	if util.IsBetaEnv() {
 		fileName = fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType)
 	}
 	return fileName, fileType, contentType

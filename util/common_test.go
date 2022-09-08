@@ -575,6 +575,15 @@ func TestIsG42Environment(t *testing.T) {
 	assert.False(t, IsG42Environment())
 }
 
+func TestIsBetaEnv(t *testing.T) {
+	flag := IsBetaEnv()
+	assert.True(t, flag)
+	Environment = IntlEnv
+	flag = IsBetaEnv()
+	assert.False(t, flag)
+	Environment = BetaEnv
+}
+
 func TestGetSupportUrl(t *testing.T) {
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
 	Environment = G42Env

@@ -551,6 +551,11 @@ func IsG42Environment() bool {
 	return Environment == G42Env
 }
 
+// 判断是否为内网（beta）环境
+func IsBetaEnv() bool {
+	return Environment == BetaEnv
+}
+
 // 返回support文档链接
 func GetSupportUrl(usage supportDocUsage) string {
 	supportDoc, ok := SupportDocUrlMap[usage]

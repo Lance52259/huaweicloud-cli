@@ -97,7 +97,7 @@ func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
 
 // 设置元数据过期时间
 func SetMetaExpireTime() {
-	if !IsBetaEnv() {
+	if !util.IsBetaEnv() {
 		for key := range cliDataExpireTime {
 			if key == ParamCacheType {
 				cliDataExpireTime[key] = math.MaxInt64 // never
@@ -106,11 +106,6 @@ func SetMetaExpireTime() {
 			}
 		}
 	}
-}
-
-// 判断是否为内网（beta）环境
-func IsBetaEnv() bool {
-	return util.Environment == util.BetaEnv
 }
 
 // 获取services文件路径

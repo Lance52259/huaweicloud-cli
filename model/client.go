@@ -16,7 +16,7 @@ import (
 
 func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
 	tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-	skipFlag := meta.IsBetaEnv()
+	skipFlag := util.IsBetaEnv()
 	var err error
 	skipFlag, err = verificationSkipSecureVerify()
 	if err != nil {
@@ -32,7 +32,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 	if skipFlag {
 		tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
-	if meta.IsBetaEnv() {
+	if util.IsBetaEnv() {
 		client := &http.Client{
 			Timeout: readTimeout,
 			Transport: &http.Transport{
@@ -54,7 +54,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 
 func verificationSkipSecureVerify() (bool, error) {
 	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-		return meta.IsBetaEnv(), nil
+		return util.IsBetaEnv(), nil
 	}
 	if ClientSkipSecureVerify.isHandled {
 		return ClientSkipSecureVerify.isSkipSecureVerify, nil
@@ -79,7 +79,7 @@ func verificationSkipSecureVerify() (bool, error) {
 		noConfig, err := setProfileForCommandByParam()
 		if err != nil {
 			if noConfig {
-				ClientSkipSecureVerify.isSkipSecureVerify = meta.IsBetaEnv()
+				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnv()
 				return ClientSkipSecureVerify.isSkipSecureVerify, nil
 			}
 			return false, err

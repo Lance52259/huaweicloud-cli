@@ -93,15 +93,6 @@ func TestRefreshLocalCache(t *testing.T) {
 	util.RequestHeaderLang = tempLang
 }
 
-func TestIsBetaEnv(t *testing.T) {
-	flag := IsBetaEnv()
-	assert.True(t, flag)
-	util.Environment = util.IntlEnv
-	flag = IsBetaEnv()
-	assert.False(t, flag)
-	util.Environment = util.BetaEnv
-}
-
 func TestRefreshServiceLocalCache(t *testing.T) {
 	fileName := GetServicesMetaPath(false)
 	services := []ServiceDefinition{{Service: prompt.Suggest{Text: "test", Description: "test"}, Category: "test", IsGlobal: false}}

@@ -548,7 +548,7 @@ func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) 
 		if err == nil {
 			skipSecureVerifyValue = authContext.Command.Conf.CustomProfile.SkipSecureVerify
 		} else {
-			if meta.IsBetaEnv() {
+			if util.IsBetaEnv() {
 				skipSecureVerifyValue = util.TrueStr
 			}
 		}
