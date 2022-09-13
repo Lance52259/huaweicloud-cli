@@ -267,12 +267,12 @@ func removeContentToTempFile(name, content string) (string, error) {
 	}
 	defer rf.Close()
 	// 创建一个新的,使用"_temp.bck"为后缀的临时文件
-	wf, err := os.OpenFile(backup, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
+	wf, err := os.Create(backup)
 	if err != nil {
 		return util.NullString, err
 	}
 	defer wf.Close()
-	err = wf.Chmod(0640)
+	err = wf.Chmod(0600)
 	if err != nil {
 		return util.NullString, err
 	}

@@ -68,11 +68,7 @@ func displayAvailableServices(context *model.Context) {
 func SystemHelp(context *model.Context) {
 	config.ShowCliInfo(context.Write)
 	if !context.Command.IsHelp {
-		if config.IsG42Environment() {
-			printG42Logo(context.Write)
-		} else {
-			printCLILogo(context.Write)
-		}
+		printLogo(context.Write)
 	}
 	tip := util.GetMessage(util.MSG_USAGE_TIP)
 	command := util.SpaceStr + util.CliShortName + " [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
@@ -96,7 +92,16 @@ func SystemHelp(context *model.Context) {
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		util.WarnWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 	}
-	util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
+	util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
+}
+
+// 打印logo
+func printLogo(write io.Writer) {
+	if util.IsG42Environment() {
+		printG42Logo(write)
+	} else {
+		printCLILogo(write)
+	}
 }
 
 func getSysCommandByEnv() []string {

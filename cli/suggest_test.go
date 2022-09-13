@@ -5,7 +5,6 @@ import (
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
@@ -92,12 +91,12 @@ func TestBuildSystemCommandSuggest(t *testing.T) {
 	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
 
-	temp := meta.Environment
-	meta.Environment = meta.InternationalEnvironment
+	temp := util.Environment
+	util.Environment = util.IntlEnv
 	suggest = buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})
-	meta.Environment = temp
+	util.Environment = temp
 
 }
 

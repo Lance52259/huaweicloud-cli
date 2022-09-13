@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
-package model
+package system
 
 import (
 	"archive/zip"
@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 	"os"
@@ -47,7 +48,7 @@ func TestGetDownloadParam(t *testing.T) {
 
 func TestCheckOfflinePackageShaValue(t *testing.T) {
 	_, fileType, contentType := GetDownloadParam()
-	downloadUrl := OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
+	downloadUrl := model.OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
 	checkUrl := downloadUrl + ".sha256"
 	err := checkOfflinePackageShaValue([]byte("test"), checkUrl)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR)))
@@ -59,9 +60,9 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestSaveFilesFromTarGz(t *testing.T) {
+func TestUnGzip(t *testing.T) {
 	offlineModeForTest()
-	tempPath, err := getZipOrTarGzForTest("tar.gz")
+	tempPath, err := getZipOrTarGzForMetadataTest("tar.gz")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -87,7 +88,9 @@ func TestSaveFilesFromTarGz(t *testing.T) {
 			return
 		}
 	}()
-	err = saveFilesFromTarGz(gr, meta.RootPath)
+	mtZip := metadataZip{dstPath: meta.RootPath}
+	mtZip.setGReader(gr)
+	err = mtZip.unGzip()
 	assert.Nil(t, err)
 	_, err = os.Stat(meta.GetServicesMetaPath(true))
 	assert.Nil(t, err)
@@ -95,9 +98,10 @@ func TestSaveFilesFromTarGz(t *testing.T) {
 	onlineModeForTest()
 }
 
-func getZipOrTarGzForTest(fileType string) (string, error) {
+func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
+	model.OriginRepoUrl = os.Getenv("originRepoUrl")
 	fileName := meta.OfflineMetaRepo + util.Separator + fileType
-	downloadUrl := OriginRepoUrl + LatestVersion + fileName
+	downloadUrl := model.OriginRepoUrl + model.LatestVersion + fileName
 	var contentType string
 	if fileType == "zip" {
 		contentType = "application/zip"
@@ -113,24 +117,22 @@ func getZipOrTarGzForTest(fileType string) (string, error) {
 
 func TestDecompressFile(t *testing.T) {
 	for _, fileType := range []string{"zip", "tar.gz"} {
-		tempPath, err := getZipOrTarGzForTest(fileType)
+		tempPath, err := getZipOrTarGzForMetadataTest(fileType)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		if fileType == "zip" {
-			err = decompressZipFile(tempPath)
-		} else {
-			err = decompressTarGzFile(tempPath)
-		}
+		err = decompressMetadataPkg(fileType, tempPath)
 		assert.Nil(t, err)
+		err = decompressMetadataPkg("test", tempPath)
+		util.EqualError(t, err, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 		RemoveTempCompressedPackage(tempPath)
 	}
 }
 
-func TestSaveFilesFromZip(t *testing.T) {
+func TestUnZip(t *testing.T) {
 	offlineModeForTest()
-	tempPath, err := getZipOrTarGzForTest("zip")
+	tempPath, err := getZipOrTarGzForMetadataTest("zip")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -146,7 +148,10 @@ func TestSaveFilesFromZip(t *testing.T) {
 			return
 		}
 	}()
-	err = saveFilesFromZip(reader, meta.RootPath)
+
+	mtZip := metadataZip{dstPath: meta.RootPath}
+	mtZip.setZReader(reader)
+	err = mtZip.unZip()
 	assert.Nil(t, err)
 	_, err = os.Stat(meta.GetServicesMetaPath(true))
 	assert.Nil(t, err)
@@ -154,10 +159,11 @@ func TestSaveFilesFromZip(t *testing.T) {
 	onlineModeForTest()
 }
 
-func TestWriteFileToLocal(t *testing.T) {
+func TestCopyGzipFile(t *testing.T) {
 	dstPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.txt")
 	srcPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.json")
-	err := os.WriteFile(srcPath, []byte("test"), 0600)
+	content := []byte("test")
+	err := os.WriteFile(srcPath, content, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -175,7 +181,7 @@ func TestWriteFileToLocal(t *testing.T) {
 		}
 		util.RemovePath(dstPath, srcPath)
 	}()
-	err = writeFileToLocal(dstPath, srcFile)
+	err = copyGzipFile(srcFile, dstPath, int64(len(content)), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -185,7 +191,7 @@ func TestWriteFileToLocal(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.True(t, dstFileInfo.Size() > 0)
+	assert.Equal(t, int64(len(content)), dstFileInfo.Size())
 }
 
 func TestHandleWriteFileError(t *testing.T) {
@@ -255,19 +261,19 @@ func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
 }
 
 func TestGetOriginFileAndCheckSha(t *testing.T) {
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, GetServiceName(strings.ToLower(IamServer)), meta.ApiListOriginCnFile)
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
 	operations, err := GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
-	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, GetServiceName(strings.ToLower(IamServer)), "apis_v00_origin_cn.json")
+	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
 	operations, err = GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.NotNil(t, err)
 	assert.Nil(t, operations)
 }
 
 func TestCheckOriginFileShaValue(t *testing.T) {
-	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, GetServiceName(IamServer), meta.EndpointsOriginCnFile)
-	err := checkOriginFileShaValue([]byte("123"), endpointsUrl+ShaSuffix, meta.EndpointCacheType)
+	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", model.OriginRepoUrl, model.GetServiceName(model.IamServer), meta.EndpointsOriginCnFile)
+	err := checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
 	assert.NotNil(t, err)
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
@@ -280,7 +286,7 @@ func TestCheckOriginFileShaValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+ShaSuffix, meta.EndpointCacheType)
+	err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
 	assert.Nil(t, err)
 }
 
@@ -324,4 +330,32 @@ func TestHandleOsStatErrForGetOfflineFile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, "error", "test")))
 	_, err = handleOsStatErrForGetOfflineFile("test", meta.ServiceCacheType, true, errors.New("error"))
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, "error", "test"))))
+}
+
+func TestCheckZipSizeAndPath(t *testing.T) {
+	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
+	testZipPath := filepath.Join(mtZip.dstPath, "test")
+	err := mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
+	assert.Nil(t, err)
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigTotalSize), testZipPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), "test")
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
+	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+}
+
+func TestCheckGzipSizeAndPath(t *testing.T) {
+	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
+	testZipPath := filepath.Join(mtZip.dstPath, "test")
+	err := mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
+	assert.Nil(t, err)
+	err = mtZip.checkGzipSizeAndPath(tooBigTotalSize, testZipPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, "test")
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
+	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
+	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }

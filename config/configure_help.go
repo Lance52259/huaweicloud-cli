@@ -253,14 +253,9 @@ func ConfigureHelp(write io.Writer) {
 
 // 打印版权信息
 func ShowCliInfo(write io.Writer) {
-	if IsG42Environment() {
+	if util.IsG42Environment() {
 		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "g42cloud"))
 	} else {
 		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "huaweicloud"))
 	}
-}
-
-// 返回是否为伙伴云环境
-func IsG42Environment() bool {
-	return meta.Environment == meta.G42GammaEnvironment
 }

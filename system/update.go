@@ -5,9 +5,9 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -18,84 +18,69 @@ import (
 	"strings"
 )
 
-func getFileMode(file string) os.FileMode {
+func getCliMode(file string) os.FileMode {
 	fileInfo, err := os.Stat(file)
 	if err != nil {
-		return os.FileMode(0755)
+		return os.FileMode(0700)
 	}
 
 	return fileInfo.Mode()
 }
 
-func copyMds(resourceReader io.Reader, targetFile string) error {
-	// 保存在本地
-	var w *os.File
-	w, err := os.Create(targetFile)
+// 从zip中解压二进制文件进行升级
+func copyZipCli(rdFile *zip.File, tgPath string, perm os.FileMode) (int64, error) {
+	var writtenSize int64
+	newCliPath, oldCliPath, err := prepareUpdateCliPath(tgPath)
 	if err != nil {
-		return err
+		return writtenSize, err
 	}
-	defer w.Close()
-	err = w.Chmod(0640)
+	writtenSize, err = copyZipFile(rdFile, newCliPath, perm)
 	if err != nil {
-		return err
+		return writtenSize, err
 	}
-	_, err = io.Copy(w, resourceReader)
-	return err
+	return writtenSize, renameCli(tgPath, oldCliPath, newCliPath)
 }
 
-func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
-	for _, rf := range reader.File {
-		r, err := rf.Open()
-		if err != nil {
-			return err
-		}
-
-		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
-		if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
-			err = copyMds(r, filepath.Join(util.CliHome, rf.Name))
-		} else {
-			err = fileUpdate(r, fileMode, util.CliFileAbsPath)
-		}
-		closeErr := r.Close()
-		if err != nil || closeErr != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// 二进制文件进行升级
-func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePath string) error {
-	cliDir := filepath.Dir(targetFilePath)
-	cliName := filepath.Base(targetFilePath)
+// 为升级准备所需路径
+func prepareUpdateCliPath(tgPath string) (string, string, error) {
+	cliDir := filepath.Dir(tgPath)
+	cliName := filepath.Base(tgPath)
 	newCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.new", cliName))
-	cliFile, err := os.OpenFile(newCliPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, targetFileMode)
-	if err != nil {
-		return err
-	}
-	_, err = io.Copy(cliFile, fileContent)
-	closeErr := cliFile.Close()
-	if closeErr != nil {
-		return closeErr
-	}
-	if err != nil {
-		return err
-	}
-
 	oldCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.old", cliName))
+	// 检查输出到目标路径
+	if !strings.HasPrefix(newCliPath, cliDir) {
+		return newCliPath, oldCliPath, errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	}
+	return newCliPath, oldCliPath, nil
+}
+
+// 从tar.gz中解压二进制文件进行升级
+func copyGZipCli(rsReader io.Reader, tgPath string, writtenSize int64, perm os.FileMode) error {
+	newCliPath, oldCliPath, err := prepareUpdateCliPath(tgPath)
+	if err != nil {
+		return err
+	}
+	err = copyGzipFile(rsReader, newCliPath, writtenSize, perm)
+	if err != nil {
+		return err
+	}
+	return renameCli(tgPath, oldCliPath, newCliPath)
+}
+
+// 重命名新cli包，删除旧包
+func renameCli(tgPath, oldCliPath, newCliPath string) error {
 	util.RemovePath(oldCliPath)
 	// 备份文件
-	if err = os.Rename(targetFilePath, oldCliPath); err != nil {
+	err := os.Rename(tgPath, oldCliPath)
+	if err != nil {
 		return err
 	}
-
-	if err = os.Rename(newCliPath, targetFilePath); err != nil {
-		if rollbackErr := os.Rename(oldCliPath, targetFilePath); rollbackErr != nil {
+	if err = os.Rename(newCliPath, tgPath); err != nil {
+		if rollbackErr := os.Rename(oldCliPath, tgPath); rollbackErr != nil {
 			return rollbackErr
 		}
 		return err
 	}
-
 	if os.Remove(oldCliPath) != nil {
 		if util.IsWindows() {
 			command := exec.Command(util.CliFileAbsPath)
@@ -106,11 +91,10 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
 			util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, util.CliShortName))
 		}
 	}
-
 	return nil
 }
 
-func decompressTarGzUpdateCLI(fileName string) error {
+func decompressTarGz(z zipData, fileName string) error {
 	srcFile, err := os.Open(fileName)
 	if err != nil {
 		return err
@@ -130,10 +114,54 @@ func decompressTarGzUpdateCLI(fileName string) error {
 			util.Errorln(util.CliTagError(err))
 		}
 	}()
-	return getNewCliFileFromGzip(gr, getFileMode(util.CliFileAbsPath))
+	z.setGReader(gr)
+	return z.unGzip()
 }
 
-func decompressZipUpdateCLI(zipFileName string) error {
+func (z *updateZip) setGReader(gr *gzip.Reader) {
+	z.readers.gReader = gr
+}
+
+func (z *updateZip) unGzip() error {
+	tr := tar.NewReader(z.readers.gReader)
+	var totalFiles int
+	var tgPath string
+	for {
+		readerHeader, err := tr.Next()
+		if err != nil && err == io.EOF {
+			break
+		} else if err != nil {
+			return err
+		}
+		totalFiles++
+		// 解压文件的数量限制(最大为1024)，防止内存耗尽
+		if totalFiles > tooManyFiles {
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR))
+		}
+		// 检查累计文件大小
+		if z.totalSize > tooBigTotalSize {
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
+		}
+		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
+		if strings.HasSuffix(readerHeader.Name, ".doc") || strings.HasSuffix(readerHeader.Name, ".md") {
+			tgPath = filepath.Join(z.mdPath, readerHeader.Name)
+			// 检查输出到目标路径
+			if !strings.HasPrefix(tgPath, z.mdPath) {
+				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+			}
+			err = copyGzipFile(tr, tgPath, readerHeader.Size, 0600)
+		} else {
+			err = copyGZipCli(tr, z.cliPath, readerHeader.Size, z.fileMode)
+		}
+		if err != nil {
+			return err
+		}
+		z.totalSize += readerHeader.Size
+	}
+	return nil
+}
+
+func decompressZip(z zipData, zipFileName string) error {
 	reader, err := zip.OpenReader(zipFileName)
 	if err != nil {
 		return err
@@ -144,41 +172,56 @@ func decompressZipUpdateCLI(zipFileName string) error {
 			util.Errorln(util.CliTagError(err))
 		}
 	}()
-	return getNewCliFileFromZip(reader, getFileMode(util.CliFileAbsPath))
+	z.setZReader(reader)
+	return z.unZip()
 }
 
-func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
-	tr := tar.NewReader(gr)
-	for {
-		heard, err := tr.Next()
-		if err != nil && err == io.EOF {
-			break
-		} else if err != nil {
-			return err
+func (z *updateZip) setZReader(zr *zip.ReadCloser) {
+	z.readers.zReader = zr
+}
+
+func (z *updateZip) unZip() error {
+	var err error
+	var writtenSize int64
+	var tgPath string
+	// 解压文件的数量限制(最大为1024)，防止内存耗尽
+	if len(z.readers.zReader.File) > tooManyFiles {
+		return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR))
+	}
+	for _, readerFile := range z.readers.zReader.File {
+		// 检查累计文件大小
+		if z.totalSize > tooBigTotalSize {
+			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
 		}
 		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
-		if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
-			err = copyMds(tr, filepath.Join(util.CliHome, heard.Name))
+		if strings.HasSuffix(readerFile.Name, ".doc") || strings.HasSuffix(readerFile.Name, ".md") {
+			// 保存在本地
+			tgPath = filepath.Join(z.mdPath, readerFile.Name)
+			// 检查输出到目标路径
+			if !strings.HasPrefix(tgPath, z.mdPath) {
+				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+			}
+			writtenSize, err = copyZipFile(readerFile, tgPath, 0600)
 		} else {
-			err = fileUpdate(tr, fileMode, util.CliFileAbsPath)
+			writtenSize, err = copyZipCli(readerFile, z.cliPath, z.fileMode)
 		}
 		if err != nil {
 			return err
 		}
+		z.totalSize += writtenSize
 	}
-
 	return nil
 }
 
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
 	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
-	shaValue, err := model.GetShaValue(url, model.TagApplicationJson, model.CheckUpdateSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkUpdateSha)
 	if err != nil {
 		return err
 	}
 
-	calValue, err := model.CalShaValue(body)
+	calValue, err := CalShaValue(body)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
@@ -191,13 +234,13 @@ func checkUpdateShaValue(body []byte, url string) error {
 }
 
 func getUpdateFileName() (string, string, string) {
-	systemType, fileType, contentType := model.GetDownloadParam()
+	systemType, fileType, contentType := GetDownloadParam()
 	packageName := "huawei"
-	if config.IsG42Environment() {
+	if util.IsG42Environment() {
 		packageName = "g42"
 	}
 	fileName := fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType)
-	if meta.IsBetaEnv() {
+	if util.IsBetaEnv() {
 		fileName = fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType)
 	}
 	return fileName, fileType, contentType
@@ -208,7 +251,7 @@ func upgrade() error {
 	fileName, fileType, contentType := getUpdateFileName()
 	url := config.DepositoryUrl + model.LatestVersion + fileName
 	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
-	body, err := model.SendUpdateRequest(url, contentType, model.DownloadTool)
+	body, err := SendUpdateRequest(url, contentType, downloadTool)
 	if err != nil {
 		return err
 	}
@@ -217,26 +260,29 @@ func upgrade() error {
 		return err
 	}
 
-	tempPath, err := model.WritePackageToTempPath(body, fileName, true)
+	tempPath, err := WritePackageToTempPath(body, fileName, true)
 	if err != nil {
 		return err
 	}
-
-	if fileType == "zip" {
-		err = decompressZipUpdateCLI(tempPath)
-	} else if fileType == "tar.gz" {
-		err = decompressTarGzUpdateCLI(tempPath)
-	} else {
-		err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
-	}
-
-	if err != nil {
+	if err = decompressCliPkg(fileType, tempPath); err != nil {
 		err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
 	moveFileToUserPath()
 	// 删除压缩包
-	model.RemoveTempCompressedPackage(tempPath)
+	RemoveTempCompressedPackage(tempPath)
 	return err
+}
+
+// 解压cli更新包
+func decompressCliPkg(fileType, tempPath string) error {
+	upZip := &updateZip{mdPath: util.CliHome, cliPath: util.CliFileAbsPath, fileMode: getCliMode(util.CliFileAbsPath)}
+	if fileType == "zip" {
+		return decompressZip(upZip, tempPath)
+	} else if fileType == "tar.gz" {
+		return decompressTarGz(upZip, tempPath)
+	} else {
+		return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
+	}
 }
 
 // CLOUD IDE场景下移动除cli二进制工具之外的文件到用户目录下
@@ -306,6 +352,7 @@ func UpdateCli(ctx *model.Context) {
 
 	if err = upgrade(); err != nil {
 		util.Errorln(err)
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
 		return
 	}
 	util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
@@ -326,7 +373,7 @@ func GetLatestVersion() (string, error) {
 	}
 
 	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
-	body, err := model.SendUpdateRequest(url, contentType, model.CheckVersion)
+	body, err := SendUpdateRequest(url, contentType, checkVersion)
 	if nil != err {
 		return version, err
 	}

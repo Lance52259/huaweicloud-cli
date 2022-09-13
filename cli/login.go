@@ -361,7 +361,7 @@ func createAndSetProfileByAccount(cliContext *model.Context, regionValue *meta.U
 	}
 	if err := getIamToken(cliContext, cliContext.Command.Profile, regionValue); err != nil {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
-		return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), config.SupportAuthUrl))
+		return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), util.GetSupportUrl(util.AuthSupport)))
 	}
 	return nil
 }
@@ -396,7 +396,7 @@ func createAndSetProfileByToken(cliContext *model.Context, regionValue *meta.Use
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
 func buildIamServiceHost(command *model.Command, regionValue string) string {
-	if config.IsG42Environment() || meta.Environment == meta.BetaEnvironment {
+	if util.IsG42Environment() || util.Environment == util.BetaEnv {
 		util.CLIDebug("The default endpoint will be used.")
 		return defaultIamHost
 	}

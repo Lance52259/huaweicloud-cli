@@ -4,7 +4,25 @@ package system
 import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/util"
 	"io"
+)
+
+const (
+	tooBigSingleSize = int64(5 << 20)
+	tooBigTotalSize  = int64(1 << 30)
+	tooManyFiles     = int(1 << 10)
+)
+
+type remoteRepoAction int
+
+const (
+	checkVersion remoteRepoAction = iota
+	downloadTool
+	checkUpdateSha
+	downloadOfflinePackage
+	checkOfflinePackageSha
+	checkOriginFileSha
 )
 
 var (
@@ -33,6 +51,23 @@ var (
 	templateOperations = map[string]func(paramMap meta.UserParams) error{
 		config.ListOperation:     templateList,
 		config.DownloadOperation: templateDownload,
+	}
+
+	updateErrorPrefix = map[remoteRepoAction]string{
+		checkVersion:           util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+		downloadTool:           util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+		checkUpdateSha:         util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+		downloadOfflinePackage: util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR,
+		checkOfflinePackageSha: util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR,
+		checkOriginFileSha:     util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
+	}
+
+	responseBodyErrorPrefix = map[meta.CacheType]string{
+		meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
+		meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
+		meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
+		meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
+		meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 	}
 )
 

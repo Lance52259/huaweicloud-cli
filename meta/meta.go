@@ -97,7 +97,7 @@ func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
 
 // 设置元数据过期时间
 func SetMetaExpireTime() {
-	if !IsBetaEnv() {
+	if !util.IsBetaEnv() {
 		for key := range cliDataExpireTime {
 			if key == ParamCacheType {
 				cliDataExpireTime[key] = math.MaxInt64 // never
@@ -106,22 +106,6 @@ func SetMetaExpireTime() {
 			}
 		}
 	}
-}
-
-// 设置cli名称及短名
-func SetCliName() {
-	if Environment == G42GammaEnvironment {
-		util.CliName = "G42Cloud CLI"
-		util.CliShortName = "g42"
-	} else {
-		util.CliName = "KooCLI"
-		util.CliShortName = "hcloud"
-	}
-}
-
-// 判断是否为内网（beta）环境
-func IsBetaEnv() bool {
-	return Environment == BetaEnvironment
 }
 
 // 获取services文件路径

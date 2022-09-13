@@ -78,7 +78,7 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
 		}
 	}
 	skipValue := util.FalseStr
-	if meta.IsBetaEnv() {
+	if util.IsBetaEnv() {
 		skipValue = util.TrueStr
 	}
 	return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
@@ -182,7 +182,7 @@ func NormalInit(paramMap meta.UserParams) {
 		return
 	}
 	skipValue := util.FalseStr
-	if meta.IsBetaEnv() {
+	if util.IsBetaEnv() {
 		skipValue = util.TrueStr
 	}
 
@@ -267,7 +267,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 			saveFlag = true
 		}
 		if v.SkipSecureVerify == util.NullString {
-			if meta.IsBetaEnv() {
+			if util.IsBetaEnv() {
 				configuration.Profiles[i].SkipSecureVerify = util.TrueStr
 			} else {
 				configuration.Profiles[i].SkipSecureVerify = util.FalseStr
@@ -327,8 +327,8 @@ func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 			util.IsMutual = false
 		}
 	}
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 	key := configureInitParams
 	length := len(key)
 	paramMap := make(meta.UserParams, length)

@@ -148,7 +148,7 @@ func metaDictEN() {
 	dictEN[MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR] = "Failed to open metadata cache file %s. Check your file read and write permissions."
 	dictEN[MSG_READ_METADATA_FILE_NOT_EXIST_ERROR] = "Failed to read metadata cache file %s. Check that the file exists."
 	dictEN[MSG_READ_METADATA_FILE_FORMAT_ERROR] = "Failed to read metadata cache file %s. Check the file format."
-	dictEN[MSG_READ_METADATA_FILE_OVERSIZE_ERROR] = "Failed to read %s file. Cause: File size exceeds 600 KB."
+	dictEN[MSG_READ_METADATA_FILE_OVERSIZE_ERROR] = "Failed to read %s file. Cause: File size exceeds 5 MB."
 	dictEN[MSG_OPEN_METADATA_FILE_ERROR] = "Failed to open metadata cache file %s. Cause: %s"
 	dictEN[MSG_META_BODY_PARSE_FAILED_ERROR] = "Failed to construct request body. Cause: Request.Body in metadata is abnormal. Clear the cache and try again."
 	dictEN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "Failed to write metadata cache file %s. Cause: %s"
@@ -180,7 +180,7 @@ func metaDictEN() {
 	dictEN[MSG_META_ORIGIN_FILE_NOT_EXIST_TIP] = "No offline metadata file exists. The latest offline metadata package will be downloaded for you."
 	dictEN[MSG_META_ORIGIN_FILE_DESTROYED_ERROR] = "No offline metadata file exists. Cause: The offline metadata package may be damaged. Run `%s meta download` to download again."
 	dictEN[MSG_READ_META_ORIGIN_FILE_ERROR] = "Failed to read offline metadata file. Cause: %s Directory: %s"
-	dictEN[MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR] = "Failed to read offline metadata file. Cause: File size exceeds 600 KB. Directory: %s"
+	dictEN[MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR] = "Failed to read offline metadata file. Cause: File size exceeds 5 MB. Directory: %s"
 	dictEN[MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR] = "Failed to read offline metadata file. Check your file read and write permissions. Directory: %s"
 }
 
@@ -189,7 +189,7 @@ func fileReadAndWriteDictEN() {
 	dictEN[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to read configuration file. Check your directory read and write permissions. Directory: %s"
 	dictEN[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR] = "Failed to read configuration file. Check your file/folder read and write permissions. Directory: %s"
 	dictEN[MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR] = "Failed to read configuration file. Check your folder read and write permissions. Folder: %s"
-	dictEN[MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR] = "Failed to read configuration file. Cause: File size exceeds 600 KB. Directory: %s"
+	dictEN[MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR] = "Failed to read configuration file. Cause: File size exceeds 5 MB. Directory: %s"
 	dictEN[MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR] = "Failed to read configuration file. Check the file format. Directory: %s"
 	dictEN[MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR] = "Failed to read configuration file. Cause: The file may be damaged. Run `%s configure init` to reinitialize configurations."
 	dictEN[MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR] = "Failed to read configuration file. Cause: The file may be tampered. Run `%s configure init` to reinitialize configurations."
@@ -219,6 +219,11 @@ func fileReadAndWriteDictEN() {
 	dictEN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the directory: %s"
 	dictEN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the files and folders in the directory: %s"
 	dictEN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "Failed to delete profiles. Cause: %s"
+	dictEN[MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR] = "The compressed package is too large."
+	dictEN[MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP] = "Please download the latest version from the web page '%s'."
+	dictEN[MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR] = "The compressed package is too large. Run `%s update` to upgrade to the latest version."
+	dictEN[MSG_COMPRESSING_FILE_PATH_INVALID_ERROR] = "Invalid decompression file path."
+	dictEN[MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR] = "The number of decompressed files exceeds the upper limit."
 }
 
 func usageDictEN() {
@@ -271,7 +276,7 @@ func logDictEN() {
 	dictEN[MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR] = "Failed to read log configuration file. Check file permissions. Directory: %s"
 	dictEN[MSG_READ_LOG_CONFIGURATION_OTHER_ERROR] = "Failed to read log configuration file. Cause: %s"
 	dictEN[MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to read log configuration file. Check folder permissions. Directory: %s"
-	dictEN[MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR] = "Failed to read log configuration file. Cause: File size exceeds 600 KB. Directory: %s"
+	dictEN[MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR] = "Failed to read log configuration file. Cause: File size exceeds 5 MB. Directory: %s"
 	dictEN[MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR] = "Failed to read log configuration file. Check the file format. Directory: %s"
 	dictEN[MSG_WRITE_LOG_FILE_ERROR] = "Failed to write log configuration file. Cause: %s"
 	dictEN[MSG_WRITE_LOG_TO_FILE_ERROR] = "Failed to record logs. Cause: %s"

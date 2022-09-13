@@ -263,7 +263,7 @@ func hasDuplicateParam(inputParams []string) error {
 		if paramKeyCur == paramKeyPost {
 			cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKeyCur)
 			if cliReservedParam {
-				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, model.SupportJsonInputUrl))
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, util.GetSupportUrl(util.JsonInputSupport)))
 			}
 			if nonCliReservedParam {
 				return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur], util.CliName))

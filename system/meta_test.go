@@ -117,12 +117,12 @@ func TestRemoveTemplate(t *testing.T) {
 		meta.SetMetadataPath(value)
 		serviceDir := filepath.Join(meta.TemplatePath, "testemoveTemplate")
 		regionDir := filepath.Join(serviceDir, meta.RegionListDir)
-		err := os.Mkdir(serviceDir, 0700)
+		err := util.MakeDirIfNotExist(serviceDir)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		err = os.Mkdir(regionDir, 0700)
+		err = util.MakeDirIfNotExist(regionDir)
 		assert.Nil(t, err)
 		if err != nil {
 			return

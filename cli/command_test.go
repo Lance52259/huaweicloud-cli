@@ -142,12 +142,12 @@ func TestPrintServiceInfo(t *testing.T) {
 func TestPrintServiceOperations(t *testing.T) {
 	write.Reset()
 	testCommand := buildCommandForTest()
-	testCommand.Service = "HWCloudCliTest"
+	testCommand.Service = "hwcloudclitesttriple"
 	err := printServiceOperations(testCommand, write)
 	assert.Nil(t, err)
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), "ApiexplorerAuthFalse")
-		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
+		assert.Contains(t, write.String(), "ListPools")
+		assert.Contains(t, write.String(), "ReclaimItem")
 	}
 }
 

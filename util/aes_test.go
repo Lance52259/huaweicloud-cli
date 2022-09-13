@@ -24,7 +24,7 @@ func TestAesEncrypt(t *testing.T) {
 
 func TestAesGcmEncrypt(t *testing.T) {
 	_, err := AesGcmEncrypt([]byte(NullString), []byte(NullString), []byte(NullString))
-	assert.Equal(t, "plainText is empty", err.Error())
+	assert.Equal(t, "input text is empty", err.Error())
 }
 
 func TestAesGcmDecrypt(t *testing.T) {

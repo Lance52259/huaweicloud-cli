@@ -16,7 +16,7 @@ import (
 func initCli() (*model.Context, error) {
 	ctx := model.InitializeNewCLIContext()
 	util.SetCLIWorkMode(os.Args)
-	meta.SetCliName()
+	util.SetCliName()
 	// 设置可执行文件全路径  记录日志用全路径
 	if err := util.SetCliAbsPath(); err != nil {
 		return ctx, err

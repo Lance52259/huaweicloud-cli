@@ -11,7 +11,7 @@ import (
 )
 
 func TestRemovePath(t *testing.T) {
-	err := os.Mkdir(testPath, 0777)
+	err := MakeDirIfNotExist(testPath)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -32,7 +32,7 @@ func TestRemovePath(t *testing.T) {
 
 func TestRenamePath(t *testing.T) {
 	newTestPath := "newTest"
-	err := os.Mkdir(testPath, 0777)
+	err := MakeDirIfNotExist(testPath)
 	assert.Nil(t, err)
 	if err != nil {
 		return

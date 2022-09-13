@@ -169,7 +169,7 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyName string, skipSecureVer
 func (p *Profile) SetProjectId(projectIdName, projectIdValue string) error {
 	if projectIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
-			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdName, SupportAuthUrl))
+			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdName, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.ProjectId = projectIdValue
 	}
@@ -214,7 +214,7 @@ func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
 func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	if domainIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(domainIdRegexp, domainIdValue); err != nil || !regExp {
-			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, SupportAuthUrl))
+			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.DomainId = domainIdValue
 	}

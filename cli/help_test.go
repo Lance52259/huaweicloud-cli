@@ -117,23 +117,23 @@ func TestSystemHelp(t *testing.T) {
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write
-	for _, env := range []string{meta.G42GammaEnvironment, meta.BetaEnvironment} {
+	for _, env := range []string{util.G42Env, util.BetaEnv} {
 		write.Reset()
-		meta.Environment = env
-		meta.SetCliName()
+		util.Environment = env
+		util.SetCliName()
 		SystemHelp(ctx)
 		assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 		assert.Contains(t, write.String(), "IAM")
 		if !util.IsWindows() {
-			if meta.Environment == meta.BetaEnvironment {
+			if util.Environment == util.BetaEnv {
 				assert.Contains(t, write.String(), "template")
 			} else {
 				assert.NotContains(t, write.String(), "template")
 			}
 			assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
 			assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
-			assert.Contains(t, write.String(), `访问'`+supportHomeUrl+`'获取更多信息`)
+			assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
 		}
 	}
 

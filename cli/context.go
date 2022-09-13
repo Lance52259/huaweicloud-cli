@@ -213,22 +213,13 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.UserParamValue) (
 // 赋值support正确的文档地址以及隐私声明的文档地址
 func SetSupportAndPrivacyStatement(lang string) {
 	if config.IsInternational() {
-		if lang == util.LangCn && strings.Contains(config.SupportBaseUrl, util.RequestHeaderEn) {
-			config.SupportBaseUrl = strings.ReplaceAll(config.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
+		if lang == util.LangCn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderEn) {
+			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
 			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
-		} else if lang == util.LangEn && strings.Contains(config.SupportBaseUrl, util.RequestHeaderCn) {
-			config.SupportBaseUrl = strings.ReplaceAll(config.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
+		} else if lang == util.LangEn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderCn) {
+			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
 			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
 		}
-	}
-	if config.IsG42Environment() {
-		supportHomeUrl = config.SupportBaseUrl + "/hcli_01.html"
-		model.SupportJsonInputUrl = config.SupportBaseUrl + "/hcli_05_12.html"
-		config.SupportAuthUrl = config.SupportBaseUrl + "/hcli_09.html"
-	} else {
-		supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
-		model.SupportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
-		config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
 	}
 }
 

@@ -35,7 +35,7 @@ func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-// 校验被上传文件的大小,不超过20M; jsonInput文件不超过600KB
+// 校验被上传文件的大小,不超过20MB; jsonInput文件不超过5MB
 func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
 	realPath, err := filepath.Abs(paramValue)
 	if err != nil {
@@ -373,7 +373,7 @@ func handleOsOpenError(err error, filename string) error {
 
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
-	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		return handleOsOpenForWriteError(err, filename)
 	}
@@ -544,4 +544,38 @@ func BracketSliceToString(list []string) string {
 	buffer.WriteString(strings.Join(list, VerticalLine))
 	buffer.WriteString(RightBracket)
 	return buffer.String()
+}
+
+// 返回是否为伙伴云环境
+func IsG42Environment() bool {
+	return Environment == G42Env
+}
+
+// 判断是否为内网（beta）环境
+func IsBetaEnv() bool {
+	return Environment == BetaEnv
+}
+
+// 返回support文档链接
+func GetSupportUrl(usage supportDocUsage) string {
+	supportDoc, ok := SupportDocUrlMap[usage]
+	if !ok {
+		return SupportBaseUrl
+	}
+	supportUrl, ok := supportDoc[Environment]
+	if !ok {
+		return SupportBaseUrl
+	}
+	return SupportBaseUrl + supportUrl
+}
+
+// 设置cli名称及短名
+func SetCliName() {
+	if Environment == G42Env {
+		CliName = "G42Cloud CLI"
+		CliShortName = "g42"
+	} else {
+		CliName = "KooCLI"
+		CliShortName = "hcloud"
+	}
 }

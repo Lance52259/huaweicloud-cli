@@ -7,9 +7,26 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"os"
 	"regexp"
 	"strconv"
 )
+
+// 更新时，处理解压逻辑的zip结构体
+type updateZip struct {
+	readers   zipReader
+	mdPath    string
+	cliPath   string
+	fileMode  os.FileMode
+	totalSize int64
+}
+
+// 下载离线metadata时，处理解压逻辑的zip结构体
+type metadataZip struct {
+	readers   zipReader
+	dstPath   string
+	totalSize int64
+}
 
 // 校验系统命令的入参的value值是否规范
 func checkSystemParamValue(context *model.Context, sysParam []string) error {
@@ -23,7 +40,7 @@ func checkSystemParamValue(context *model.Context, sysParam []string) error {
 	}
 	customFlagKey, flagValue := config.GetReservedParamValue(userParams, config.CustomFlag)
 	if isSetOperate && flagValue.Value == util.TrueStr {
-		// 当已输入--custom=true时，不能传入除profile之外的参数
+		// 当已输入--cli-custom=true时，不能传入除profile之外的参数
 		profileFieldKey, _ := config.GetReservedParamValue(userParams, config.ProfileField)
 		if profileFieldKey != util.NullString {
 			if len(userParams) > 2 {
@@ -33,7 +50,7 @@ func checkSystemParamValue(context *model.Context, sysParam []string) error {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileField))
 		}
 	} else if flagValue.Value == util.FalseStr {
-		// 当命令中有--custom-key=xx时，--custom的取值必须为true
+		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true
 		customParamKey, _ := config.GetReservedParamValue(userParams, config.CustomKey)
 		if customParamKey != util.NullString {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
@@ -121,7 +138,7 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
 	}
 	if regExp, ok := config.ConfigureInitRegExp[standardParam]; ok {
 		if isMatch, err := regexp.MatchString(regExp, userParamValue.Value); err != nil || !isMatch {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, config.SupportAuthUrl))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, util.GetSupportUrl(util.AuthSupport)))
 		}
 	}
 	return nil

@@ -34,7 +34,7 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
-	Environment = InternationalEnvironment
+	util.Environment = util.IntlEnv
 	SetMetaExpireTime()
 	for key := range cliDataExpireTime {
 		if key == ParamCacheType {
@@ -44,21 +44,10 @@ func TestSetMetaExpireTime(t *testing.T) {
 		}
 	}
 
-	Environment = BetaEnvironment
+	util.Environment = util.BetaEnv
 	for key := range cliDataExpireTime {
 		cliDataExpireTime[key] = 60
 	}
-}
-
-func TestSetCliName(t *testing.T) {
-	Environment = G42GammaEnvironment
-	SetCliName()
-	assert.Equal(t, "g42", util.CliShortName)
-	assert.Equal(t, "G42Cloud CLI", util.CliName)
-	Environment = BetaEnvironment
-	SetCliName()
-	assert.Equal(t, "hcloud", util.CliShortName)
-	assert.Equal(t, "KooCLI", util.CliName)
 }
 
 func TestRefreshLocalCache(t *testing.T) {
@@ -102,15 +91,6 @@ func TestRefreshLocalCache(t *testing.T) {
 		assert.True(t, os.IsNotExist(err))
 	}
 	util.RequestHeaderLang = tempLang
-}
-
-func TestIsBetaEnv(t *testing.T) {
-	flag := IsBetaEnv()
-	assert.True(t, flag)
-	Environment = InternationalEnvironment
-	flag = IsBetaEnv()
-	assert.False(t, flag)
-	Environment = BetaEnvironment
 }
 
 func TestRefreshServiceLocalCache(t *testing.T) {

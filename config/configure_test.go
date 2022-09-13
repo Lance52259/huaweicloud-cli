@@ -61,12 +61,12 @@ func TestGetConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	temp := meta.Environment
-	meta.Environment = "test"
+	temp := util.Environment
+	util.Environment = "test"
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", config.CurrentProfile)
-	meta.Environment = temp
+	util.Environment = temp
 	util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
 }
 

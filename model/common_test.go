@@ -12,7 +12,6 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	OriginRepoUrl = os.Getenv("originRepoUrl")
 	_ = meta.SetDefaultPath()
 	exitCode := m.Run()
 	os.Exit(exitCode)
@@ -133,7 +132,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 	assert.Equal(t, util.LangCn, command.Conf.Language)
 	assert.Equal(t, util.FalseStr, command.Conf.Offline)
 	util.RemovePath(meta.ConfigPath)
-	meta.Environment = meta.InternationalEnvironment
+	util.Environment = util.IntlEnv
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	SetLanguageAndMetaMode(command)
@@ -148,7 +147,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
-	meta.Environment = meta.BetaEnvironment
+	util.Environment = util.BetaEnv
 	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "SetLanguageAndMetaMode", HasParsed: true},
 		config.AccessKey: &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
 		config.SecretKey: &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true}}

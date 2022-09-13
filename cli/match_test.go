@@ -121,29 +121,29 @@ func TestIsOperationValidForOffline(t *testing.T) {
 }
 
 func TestIsOperationValidForOnline(t *testing.T) {
-	apisName := meta.GetOperationsMetaPath("hwcloudclitest", false)
+	apisName := meta.GetOperationsMetaPath("hwcloudclitesttriple", false)
 	util.RemovePath(apisName)
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance"}
+	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "createfile"}
 	_, err := isOperationValidForOnline(command)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-	assert.True(t, command.IsMultipleVersion)
-	command.Operation = "CreatedCSInstance/v1"
+	assert.Equal(t, "CreateFile", command.Operation)
+	assert.False(t, command.IsMultipleVersion)
+	command.Operation = "createfile/v1"
 	_, err = isOperationValidForOnline(command)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-	assert.True(t, command.IsMultipleVersion)
+	assert.Equal(t, "CreateFile", strings.Split(command.Operation, util.RefSeparator)[0])
+	assert.False(t, command.IsMultipleVersion)
 
-	command.Operation = "CreatedCS"
+	command.Operation = "CreateFi"
 	_, err = isOperationValidForOnline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.True(t, command.IsMultipleVersion)
+	assert.False(t, command.IsMultipleVersion)
 
 	util.RemovePath(apisName)
-	command.Operation = "CreatedCS"
+	command.Operation = "CreateFi"
 	_, err = isOperationValidForOnline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.True(t, command.IsMultipleVersion)
+	assert.False(t, command.IsMultipleVersion)
 }
 
 func TestMatchOperation(t *testing.T) {

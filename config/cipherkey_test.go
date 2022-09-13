@@ -113,7 +113,7 @@ func TestCreateRootFile(t *testing.T) {
 	if err == nil {
 		util.RemovePath(meta.RootKeyPath)
 	}
-	err = os.Mkdir(meta.RootKeyPath, 0777)
+	err = util.MakeDirIfNotExist(meta.RootKeyPath)
 	if err == nil {
 		err = createRootFile(meta.RootKeyPath, "test", "newFile", util.NullString)
 

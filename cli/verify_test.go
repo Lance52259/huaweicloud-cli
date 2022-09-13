@@ -424,7 +424,7 @@ func TestHasDuplicateParam(t *testing.T) {
 
 	params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
 	err = hasDuplicateParam(params)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, "cli-region", model.SupportJsonInputUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, "cli-region", util.GetSupportUrl(util.JsonInputSupport))))
 
 	params = []string{"--server_id=XXX", "--debug", "--server_id=XXX"}
 	err = hasDuplicateParam(params)

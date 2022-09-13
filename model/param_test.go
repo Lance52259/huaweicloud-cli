@@ -307,7 +307,7 @@ func TestGetInputJsonFile(t *testing.T) {
 		return
 	}
 	err = ctx.getInputJsonFile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, SupportJsonInputUrl)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, util.GetSupportUrl(util.JsonInputSupport))))
 
 	content := `{"formData":{"image_file":"images(1).jpg","attributes":"0,1,2,3"}}`
 	err = os.WriteFile(filePath, []byte(content), 0600)

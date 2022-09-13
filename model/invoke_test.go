@@ -43,10 +43,10 @@ func TestGetMaskingIpData(t *testing.T) {
 }
 
 func TestGetUserAgentValue(t *testing.T) {
-	meta.Environment = meta.G42GammaEnvironment
+	util.Environment = util.G42Env
 	userAgent := getUserAgentValue()
 	assert.Equal(t, "G42Cloud-CLI/0.1", userAgent)
-	meta.Environment = meta.BetaEnvironment
+	util.Environment = util.BetaEnv
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	if err == nil {
@@ -83,7 +83,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
 	}
-
+	OriginRepoUrl = os.Getenv("originRepoUrl")
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)

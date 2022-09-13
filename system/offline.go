@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
-package model
+package system
 
 import (
 	"archive/tar"
@@ -12,9 +12,9 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
-	"io/fs"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -27,10 +27,10 @@ import (
 // 下载离线元数据包:校验sha256文件,解压到“.hcloud/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
-	util.CLIDebug("DepositoryUrl is " + OriginRepoUrl)
+	util.CLIDebug("DepositoryUrl is " + model.OriginRepoUrl)
 	_, fileType, contentType := GetDownloadParam()
 	fileName := meta.OfflineMetaRepo + util.Separator + fileType
-	url := OriginRepoUrl + LatestVersion + fileName
+	url := model.OriginRepoUrl + model.LatestVersion + fileName
 	util.CLIDebug("Downloading offline metadata package…")
 	body, err := SendUpdateRequest(url, contentType, downloadOfflinePackage)
 	if err != nil {
@@ -53,7 +53,7 @@ func DoDownload() error {
 	sig := make(chan struct{})
 	defer close(sig)
 	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	err = decompressPackage(fileType, tempPath)
+	err = decompressMetadataPkg(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
 	wg.Wait()
@@ -75,20 +75,19 @@ func DoDownload() error {
 	return nil
 }
 
-func GetDownloadParam() (systemType string, fileType string, contentType string) {
+func GetDownloadParam() (systemType, fileType, contentType string) {
 	if util.IsWindows() {
 		systemType = "windows"
 		fileType = "zip"
 		contentType = "application/zip"
-	} else if util.IsMacOS() {
-		systemType = "mac"
-		fileType = "tar.gz"
-		contentType = "application/gzip"
-	} else {
-		systemType = "linux"
-		fileType = "tar.gz"
-		contentType = "application/gzip"
+		return
 	}
+	systemType = "linux"
+	if util.IsMacOS() {
+		systemType = "mac"
+	}
+	fileType = "tar.gz"
+	contentType = "application/gzip"
 	return
 }
 
@@ -102,9 +101,9 @@ func SendUpdateRequest(url string, contentType string, action remoteRepoAction) 
 		return nil, util.CliTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
 	}
 
-	request.URL.Scheme = TagHttps
+	request.URL.Scheme = model.TagHttps
 	request.Header.Add(util.HeaderContentType, contentType)
-	response, err := SendRequest(request, -1)
+	response, err := model.SendRequest(request, -1)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
 	}
@@ -118,7 +117,7 @@ func SendUpdateRequest(url string, contentType string, action remoteRepoAction) 
 // 元数据包下载前校验
 func checkOfflinePackageShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking offline metadata package integrity…")
-	shaValue, err := GetShaValue(url, TagApplicationJson, checkOfflinePackageSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkOfflinePackageSha)
 	if err != nil {
 		return err
 	}
@@ -132,47 +131,30 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 	return nil
 }
 
-func decompressPackage(fileType, tempPath string) error {
+func decompressMetadataPkg(fileType, tempPath string) error {
+	mtZip := &metadataZip{dstPath: meta.RootPath}
 	if fileType == "zip" {
-		return decompressZipFile(tempPath)
+		return decompressZip(mtZip, tempPath)
 	} else if fileType == "tar.gz" {
-		return decompressTarGzFile(tempPath)
+		return decompressTarGz(mtZip, tempPath)
 	}
 	return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 }
 
-func decompressTarGzFile(fileName string) error {
-	srcFile, err := os.Open(fileName)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if err := srcFile.Close(); err != nil {
-			util.Errorln(util.CliTagError(err))
-		}
-	}()
-
-	gr, err := gzip.NewReader(srcFile)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if err := gr.Close(); err != nil {
-			util.Errorln(util.CliTagError(err))
-		}
-	}()
-	return saveFilesFromTarGz(gr, meta.RootPath)
+func (z *metadataZip) setGReader(gr *gzip.Reader) {
+	z.readers.gReader = gr
 }
 
 // 保存tar.gz格式的源文件数据
-func saveFilesFromTarGz(gr *gzip.Reader, rootPath string) error {
-	fileReader := tar.NewReader(gr)
-	var fileInfo fs.FileInfo
-	var fileName string
-	var readerHeader *tar.Header
+func (z *metadataZip) unGzip() error {
+	tr := tar.NewReader(z.readers.gReader)
+	var tgPath string
+	var rh *tar.Header
 	var err error
+	// 将目标路径标准化
+	z.dstPath = filepath.Clean(z.dstPath)
 	for {
-		readerHeader, err = fileReader.Next()
+		rh, err = tr.Next()
 		if err != nil {
 			if err == io.EOF {
 				break
@@ -180,77 +162,108 @@ func saveFilesFromTarGz(gr *gzip.Reader, rootPath string) error {
 				return err
 			}
 		}
-		fileInfo = readerHeader.FileInfo()
-		fileName = filepath.Join(rootPath, readerHeader.Name)
-		if fileInfo.IsDir() {
-			if err = util.MakeDirIfNotExist(fileName); err != nil {
-				return err
-			}
+		tgPath = filepath.Join(z.dstPath, rh.Name)
+		if err = z.checkGzipSizeAndPath(rh.Size, tgPath); err != nil {
+			return err
+		}
+		if rh.FileInfo().IsDir() {
+			err = util.MakeDirIfNotExist(tgPath)
 		} else {
 			// 保存在本地
-			if err = writeFileToLocal(fileName, fileReader); err != nil {
-				return err
-			}
+			z.totalSize += rh.Size
+			err = copyGzipFile(tr, tgPath, rh.Size, 0600)
+		}
+		if err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
-func decompressZipFile(zipFileName string) error {
-	reader, err := zip.OpenReader(zipFileName)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		err := reader.Close()
-		if err != nil {
-			util.Errorln(util.CliTagError(err))
-		}
-	}()
-	return saveFilesFromZip(reader, meta.RootPath)
+func (z *metadataZip) setZReader(zr *zip.ReadCloser) {
+	z.readers.zReader = zr
 }
 
 // 保存zip格式的源文件数据
-func saveFilesFromZip(reader *zip.ReadCloser, rootPath string) error {
-	var fileInfo fs.FileInfo
-	var fileName string
+func (z *metadataZip) unZip() error {
+	var tgPath string
+	var writtenSize int64
 	var err error
-	for _, readerFile := range reader.File {
-		fileInfo = readerFile.FileInfo()
-		fileName = filepath.Join(rootPath, readerFile.Name)
-		if fileInfo.IsDir() {
-			if err = util.MakeDirIfNotExist(fileName); err != nil {
-				return err
-			}
+	// 将目标路径标准化
+	z.dstPath = filepath.Clean(z.dstPath)
+	for _, rf := range z.readers.zReader.File {
+		tgPath = filepath.Join(z.dstPath, rf.Name)
+		if err = z.checkZipSizeAndPath(rf.UncompressedSize64, tgPath); err != nil {
+			return err
+		}
+		if rf.FileInfo().IsDir() {
+			err = util.MakeDirIfNotExist(tgPath)
 		} else {
 			// 保存在本地
-			if err = copyFileFromZipToLocal(fileName, readerFile); err != nil {
-				return err
-			}
+			writtenSize, err = copyZipFile(rf, tgPath, 0600)
 		}
+		if err != nil {
+			return err
+		}
+		z.totalSize += writtenSize
 	}
 	return nil
 }
 
-// 将源zip文件中的数据写入metaOrigin目录的对应文件中
-func copyFileFromZipToLocal(dstFile string, resourceFile *zip.File) error {
-	resourceDate, err := resourceFile.Open()
-	if err != nil {
-		return err
+func (z *metadataZip) checkZipSizeAndPath(currentSize uint64, tgPath string) error {
+	// 检查单个文件大小
+	if currentSize > uint64(tooBigSingleSize) {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
 	}
-	defer resourceDate.Close()
-	return writeFileToLocal(dstFile, resourceDate)
+	return z.checkMetadataSizeAndPath(tgPath)
 }
 
-// 将源zip/tar.gz文件中的数据写入metaOrigin目录的对应文件中
-func writeFileToLocal(dstPath string, resourceFile io.Reader) error {
-	targetFile, err := os.OpenFile(dstPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+func (z *metadataZip) checkGzipSizeAndPath(currentSize int64, tgPath string) error {
+	// 检查单个文件大小
+	if currentSize > tooBigSingleSize {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
+	}
+	return z.checkMetadataSizeAndPath(tgPath)
+}
+
+func (z *metadataZip) checkMetadataSizeAndPath(tgPath string) error {
+	// 检查累计文件大小
+	if z.totalSize > tooBigTotalSize {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
+	}
+	// 检查输出到目标路径
+	if !strings.HasPrefix(tgPath, z.dstPath) {
+		return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	}
+	return nil
+}
+
+// 将源zip文件中的数据写入目标目录的对应文件中
+func copyZipFile(rsFile *zip.File, tgPath string, perm os.FileMode) (int64, error) {
+	uncompressedSize64 := int64(rsFile.UncompressedSize64)
+	rsReader, err := rsFile.Open()
 	if err != nil {
-		return handleWriteFileError(err, dstPath)
+		return uncompressedSize64, err
+	}
+	defer rsReader.Close()
+	return copyFile(rsReader, tgPath, uncompressedSize64, perm)
+}
+
+// 将源tar.gz文件中的数据写入目标目录的对应文件中
+func copyGzipFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMode) error {
+	_, err := copyFile(rsReader, tgPath, copySize, perm)
+	return err
+}
+
+// 将源文件中的数据写入目标目录的对应文件中
+func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMode) (int64, error) {
+	targetFile, err := os.OpenFile(tgPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
+	if err != nil {
+		return copySize, handleWriteFileError(err, tgPath)
 	}
 	defer targetFile.Close()
-	_, err = io.Copy(targetFile, resourceFile)
-	return err
+	// 从压缩流中把内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
+	return io.CopyN(targetFile, rsReader, copySize)
 }
 
 func handleWriteFileError(err error, dstPath string) error {
@@ -311,7 +324,7 @@ func makeTempPath() string {
 		randomString = util.CliShortName
 	}
 	tempDir := filepath.Join(os.TempDir(), randomString)
-	if err = os.MkdirAll(tempDir, 0755); err != nil {
+	if err = util.MakeDirIfNotExist(tempDir); err != nil {
 		tempDir = os.TempDir()
 	}
 	return tempDir
@@ -321,7 +334,7 @@ func makeTempPath() string {
 func WritePackageToTempPath(body []byte, fileName string, updateFlag bool) (string, error) {
 	tempDir := makeTempPath()
 	tempPath := filepath.Join(tempDir, fileName)
-	err := ioutil.WriteFile(tempPath, body, 0640)
+	err := ioutil.WriteFile(tempPath, body, 0600)
 	return handleIoUtilWriteFileForTempPath(err, tempPath, tempDir, updateFlag)
 }
 
@@ -367,20 +380,20 @@ func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
 	}
-	request.URL.Scheme = TagHttps
-	request.Header.Add(util.HeaderContentType, TagApplicationJson)
+	request.URL.Scheme = model.TagHttps
+	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 	responseBodyBytes, err := SendRequestAndParseForMetaData(request, cacheType)
 	if err != nil {
 		return nil, util.UseTagError(err)
 	}
-	if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+ShaSuffix, cacheType); err != nil {
+	if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+model.ShaSuffix, cacheType); err != nil {
 		return nil, err
 	}
 	return responseBodyBytes, nil
 }
 
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
-	response, err := SendRequest(request, -1)
+	response, err := model.SendRequest(request, -1)
 	if err != nil {
 		return nil, err
 	}
@@ -397,7 +410,7 @@ func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheT
 // OBS离线元数据文件下载前校验
 func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) error {
 	util.CLIDebug("Checking origin metadata file integrity…")
-	shaValue, err := GetShaValue(url, TagApplicationJson, CheckOriginFileSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkOriginFileSha)
 	if err != nil {
 		return err
 	}
