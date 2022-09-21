@@ -103,7 +103,14 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 		if debugFlag {
 			CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
-		return nil, errors.New("API response body: " + strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr)))
+		bodyStr := strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr))
+		if strings.HasPrefix(bodyStr, "<!DOCTYPE html") {
+			CliLogError("API response body: " + bodyStr)
+			bodyStr = "API response body is too long, Check the details in the log file."
+		} else {
+			bodyStr = "API response body: " + bodyStr
+		}
+		return nil, errors.New(bodyStr)
 	}
 	return bodyByte, nil
 }

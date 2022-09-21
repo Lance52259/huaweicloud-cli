@@ -360,7 +360,6 @@ func UpdateCli(ctx *model.Context) {
 	if util.InteractiveMode {
 		util.Warnln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
 		util.CliLogWarning(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
-		os.Exit(0)
 	}
 }
 

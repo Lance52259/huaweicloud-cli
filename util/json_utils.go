@@ -111,7 +111,7 @@ func getByKey(object interface{}, target string) (interface{}, error) {
 	case reflect.Slice:
 		return getSliceValue(object, target)
 	default:
-		return nil, fmt.Errorf("the object is not a map")
+		return nil, errors.New("the object is not a map")
 	}
 }
 
@@ -131,6 +131,6 @@ func getByIdx(obj interface{}, idx int) (interface{}, error) {
 		}
 		return reflect.ValueOf(obj).Index(_idx).Interface(), nil
 	default:
-		return nil, fmt.Errorf("the object is not a slice")
+		return nil, errors.New("the object is not a slice")
 	}
 }

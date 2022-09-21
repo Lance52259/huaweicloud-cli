@@ -17,8 +17,9 @@ func TestMain(m *testing.M) {
 	config.DepositoryUrl = os.Getenv("Depository")
 	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
 	_ = meta.SetDefaultPath()
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	model.ClientSkipSecureVerify = &model.SkipSecureVerify{}
+	model.ClientSkipSecureVerify.SetIsSkipSecureVerify(true)
+	_ = m.Run()
 }
 
 func TestGetFileMode(t *testing.T) {

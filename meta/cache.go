@@ -3,6 +3,7 @@ package meta
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hwcloudcli/util"
 	"time"
@@ -99,11 +100,11 @@ func (operationList *OperationList) GetBytes() ([]byte, error) {
 func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, err error) {
 	if err = json.Unmarshal(dataByte, operationList); err == nil {
 		if len(operationList.ApiList) == 0 {
-			return updateTime, fmt.Errorf("no APIs available in the metadata file")
+			return updateTime, errors.New("no APIs available in the metadata file")
 		}
 		for _, v := range operationList.ApiList {
 			if v.Name == util.NullString || v.Versions == nil || v.Suggests == nil {
-				return updateTime, fmt.Errorf("API metadata format is invalid")
+				return updateTime, errors.New("API metadata format is invalid")
 			}
 		}
 		updateTime = operationList.UpdateTime
@@ -121,7 +122,7 @@ func (endpointList *EndpointList) GetBytes() ([]byte, error) {
 func (endpointList *EndpointList) Parse(dataByte []byte) (updateTime int64, err error) {
 	if err = json.Unmarshal(dataByte, endpointList); err == nil {
 		if len(endpointList.GroupList) == 0 {
-			return updateTime, fmt.Errorf("no endpoint available in the metadata file")
+			return updateTime, errors.New("no endpoint available in the metadata file")
 		}
 		updateTime = endpointList.UpdateTime
 	}

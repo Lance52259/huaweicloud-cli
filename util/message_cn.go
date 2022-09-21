@@ -110,7 +110,7 @@ func updateDictCN() {
 	dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
 	dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新包异常"
 	dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.%s.exe.old失败"
-	dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
+	dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "当前暂未使用最新版本,需使用`Ctrl+D`退出后重新进入交互模式"
 	dictCN[MSG_CAN_UPDATE_TIP] = "可执行`%s update`更新%s至最新版本%s"
 }
 
@@ -351,9 +351,9 @@ func openApiDictCN() {
 	dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令中%s有多个版本,默认使用该API最新版本%s.若需指定其他版本,请将API名修改为\"%s/版本号\""
 	dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
 	dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败,将使用原token访问目标API"
-	dictCN[MSG_GET_PROJECT_ID_FAILED] = "获取项目ID失败"
+	dictCN[MSG_GET_PROJECT_ID_FAILED] = "获取项目ID失败:%s"
 	dictCN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取项目ID失败,将使用当前配置项%s中的项目ID"
-	dictCN[MSG_GET_DOMAIN_ID_FAILED] = "获取账号ID失败"
+	dictCN[MSG_GET_DOMAIN_ID_FAILED] = "获取账号ID失败:%s"
 	dictCN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取账号ID失败,将使用当前配置项%s中的账号ID"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "获取ECS委托认证信息失败:%s"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "获取ECS委托认证信息失败"
@@ -450,12 +450,12 @@ func customDictCN() {
 	dictCN[MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR] = "不支持使用custom参数指定配置项"
 	dictCN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "配置项%s中不存在%s的值使用的custom参数,添加custom参数可执行`%s configure set --cli-profile=%s --cli-custom=true`"
 	dictCN[MSG_CANCELED_CONFIG_CUSTOM_TIP] = "已取消设置custom参数"
-	dictCN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "已取消命令执行"
 	dictCN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "不支持在%s文件中使用custom参数,文件中的所有参数将原样使用,是否继续?(y/N): "
 	dictCN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "命令中未指定配置项,向默认配置项%s中设置custom参数?(y/N): "
 	dictCN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "不支持在交互式模式下执行此命令"
 	dictCN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "%s的值使用的custom参数解析失败:%s"
 	dictCN[MSG_CUSTOM_PARAM_KEY_LEN_ERROR] = "custom参数的名称长度限制不超过%s位字符"
+	dictCN[MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR] = "不支持在%s文件中使用custom参数,请更新文件内容"
 }
 
 func agencyDictCN() {

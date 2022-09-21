@@ -494,7 +494,7 @@ func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string
 	if err != nil {
 		return nil, err
 	}
-	return parseApiDetailsDate(responseBodyBytes)
+	return parseApiDetailsData(responseBodyBytes)
 }
 
 // 从APIE接口operation详情信息

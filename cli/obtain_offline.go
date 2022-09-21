@@ -170,7 +170,7 @@ func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []s
 	if err != nil {
 		return nil, err
 	}
-	return parseApiDetailsDate(offlineFileBytes)
+	return parseApiDetailsData(offlineFileBytes)
 }
 
 // 从OBS的Origin元数据文件中远程获取云服务列表
@@ -274,5 +274,5 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 	if err != nil {
 		return nil, err
 	}
-	return parseApiDetailsDate(responseBodyBytes)
+	return parseApiDetailsData(responseBodyBytes)
 }
