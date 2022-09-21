@@ -83,6 +83,13 @@ func TestCheckResponseBody(t *testing.T) {
 	body, err = checkResponseBody(&resp, false)
 	assert.Nil(t, err)
 	assert.Equal(t, []byte(bodyStr), body)
+
+	bodyStr = "<!DOCTYPE html error"
+	resp.StatusCode = 500
+	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	body, err = checkResponseBody(&resp, true)
+	assert.Nil(t, body)
+	EqualError(t, err, "API response body is too long, Check the details in the log file.")
 }
 
 func TestRecordRequestId(t *testing.T) {

@@ -17,8 +17,6 @@ func TestMain(m *testing.M) {
 	config.DepositoryUrl = os.Getenv("Depository")
 	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
 	_ = meta.SetDefaultPath()
-	model.ClientSkipSecureVerify = &model.SkipSecureVerify{}
-	model.ClientSkipSecureVerify.SetIsSkipSecureVerify(true)
 	_ = m.Run()
 }
 

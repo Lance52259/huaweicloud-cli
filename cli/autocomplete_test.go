@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
@@ -33,7 +34,11 @@ func TestParseCompletion(t *testing.T) {
 
 func TestAutoCompletion(t *testing.T) {
 	SetCliLogger()
-	conf := config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}
+	conf := config.Conf{
+		Offline:      util.FalseStr,
+		Language:     util.LangCn,
+		ConfigureErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)),
+	}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests := complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))

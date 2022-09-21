@@ -2,6 +2,7 @@
 package model
 
 import (
+	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
@@ -12,14 +13,20 @@ import (
 )
 
 func TestBuildSkipSecureVerify(t *testing.T) {
-	command := &Command{IsAutoComplete: true}
+	command := &Command{
+		IsAutoComplete: true,
+		Conf:           &config.Conf{ConfigureErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))},
+	}
+	err := BuildSkipSecureVerify(command, meta.UserParams{})
+	assert.Nil(t, err)
+	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := meta.UserParams{
 		config.ProfileField:     &meta.UserParamValue{Value: "profileName", HasParsed: true},
 		config.SkipSecureVerify: &meta.UserParamValue{Value: "aa", HasParsed: true},
 		config.SecretKey:        &meta.UserParamValue{Value: "secretKey", HasParsed: true},
 	}
-	err := BuildSkipSecureVerify(command, inputCmd)
-	assert.Nil(t, err)
+	err = BuildSkipSecureVerify(command, inputCmd)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Len(t, inputCmd, 3)
 	assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
@@ -53,14 +60,6 @@ func TestBuildHttpClient(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, time.Duration(3), result.Timeout)
 	util.Environment = temp
-
-	verify := ClientSkipSecureVerify
-	ClientSkipSecureVerify = &SkipSecureVerify{command: InitCommand(), profileParam: &meta.UserParamValue{Value: "testBuild", HasParsed: true}}
-	ClientSkipSecureVerify.command.IsAutoComplete = true
-	ClientSkipSecureVerify.command.Conf.Configuration = &config.Configuration{}
-	result, err = BuildHttpClient(3, 4)
-	assert.NotNil(t, err)
-	ClientSkipSecureVerify = verify
 }
 
 func TestVerificationSkipSecureVerify(t *testing.T) {
@@ -88,7 +87,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
-	assert.False(t, flag)
+	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
@@ -99,6 +98,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
+	util.Environment = util.CnEnv
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
@@ -106,10 +106,11 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
+	util.Environment = util.BetaEnv
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.False(t, flag)
+	assert.True(t, flag)
 }
 
 func TestSetProfileForCommandByParam(t *testing.T) {
