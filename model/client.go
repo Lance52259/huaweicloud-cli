@@ -155,12 +155,11 @@ func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
 	}
 
 	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-		if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-			if err = setSkipSecureVerify(ClientSkipSecureVerify); err != nil {
-				return err
-			}
+		if err = setSkipSecureVerify(ClientSkipSecureVerify); err != nil {
+			return err
 		}
 	}
+
 	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkipSecureVerify()
 	return err
 }

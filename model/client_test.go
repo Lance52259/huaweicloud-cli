@@ -86,7 +86,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfileForSkipSecureVerify", HasParsed: true}
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
-	util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}

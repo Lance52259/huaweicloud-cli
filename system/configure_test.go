@@ -3,6 +3,7 @@ package system
 
 import (
 	"bytes"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -26,7 +27,7 @@ func TestDoConfigureCmd(t *testing.T) {
 		"aa":             &meta.UserParamValue{Value: "bb", HasParsed: true}}
 	DoConfigureCmd(context)
 	err := context.Command.SetCustomProfile(nil)
-	util.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 	delete(context.InputParams, "aa")
 	context.Command.Operation = config.SetOperation
 	DoConfigureCmd(context)

@@ -78,7 +78,7 @@ func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
 
 func setDomainIdByRemote(cliContext *model.Context) {
 	domainId, err := getDomainIdFromRemote(cliContext)
-	if err != nil || domainId == util.NullString {
+	if err != nil {
 		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
 		if setErr != nil {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, setErr.Error()))
@@ -104,7 +104,7 @@ func setDomainIdByRemote(cliContext *model.Context) {
 func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.UserParamValue) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
-		return util.NullString, nil, nil
+		return util.NullString, nil, errors.New("Region parameter is empty.")
 	}
 	getProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
@@ -168,7 +168,7 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.UserPa
 
 func setProjectIdByRemote(cliContext *model.Context, regionValue *meta.UserParamValue) {
 	projectId, _, err := getParentProjectIdFromRemote(cliContext, regionValue)
-	if err != nil || projectId == util.NullString {
+	if err != nil {
 		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
 		if setErr != nil {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, setErr.Error()))
@@ -255,7 +255,7 @@ func parseDomainId(response *http.Response) (string, error) {
 	if !ok {
 		return util.NullString, errors.New("the response body does not contain a domain ID")
 	}
-	if domainIdStr, ok := domainIdMap["id"].(string); ok {
+	if domainIdStr, ok := domainIdMap["id"].(string); ok && domainIdStr != util.NullString {
 		return domainIdStr, nil
 	}
 	return util.NullString, errors.New("the response body does not contain a domain ID")
@@ -313,7 +313,7 @@ func parseParentProjectId(response *http.Response) (string, bool, error) {
 	if !ok {
 		return util.NullString, false, errors.New("the response body does not contain a project ID")
 	}
-	if projectIdStr, ok := projectIdMap["id"].(string); ok {
+	if projectIdStr, ok := projectIdMap["id"].(string); ok && projectIdStr != util.NullString {
 		return projectIdStr, false, nil
 	}
 	return util.NullString, false, errors.New("the response body does not contain a project ID")
@@ -334,7 +334,7 @@ func parseNewProjectId(response *http.Response) (string, error) {
 		return util.NullString, errors.New("the response body does not contain a project ID")
 	}
 	projectId, ok := idList["id"].(string)
-	if !ok {
+	if !ok || projectId == util.NullString {
 		return util.NullString, errors.New("the response body does not contain a project ID")
 	}
 	return projectId, err
