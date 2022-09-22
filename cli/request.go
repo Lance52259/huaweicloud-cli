@@ -4,6 +4,7 @@ package cli
 import (
 	"bytes"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -29,7 +30,7 @@ func formatRequestData(data interface{}) (io.Reader, error) {
 		} else if dataReader, ok := data.(io.Reader); ok {
 			body = dataReader
 		} else {
-			return body, fmt.Errorf("invalid request data")
+			return body, errors.New("invalid request data")
 		}
 	} else {
 		body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
@@ -113,7 +114,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 // 从ctx的projectIdParam和profile中获取project_id参数
 func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.UserParamValue) error {
 	if isSpecialCategory(ctx.Command.ServiceCategory) {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 	}
 	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
 		pathParams[model.UserProjectId] = ctx.ProjectIdParam.Value
@@ -124,7 +125,7 @@ func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[str
 			setProjectIdByRemote(ctx, regionValue)
 		}
 		if len(ctx.Command.Profile.ProjectId) == 0 {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 		}
 		pathParams[model.UserProjectId] = ctx.Command.Profile.ProjectId
 		debugPathParams[model.UserProjectId] = ctx.Command.Profile.ProjectId

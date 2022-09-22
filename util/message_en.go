@@ -110,7 +110,7 @@ func updateDictEN() {
 	dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Cause: Package failed integrity check."
 	dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "Package is abnormal."
 	dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete .%s.exe.old."
-	dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Re-enter interactive mode."
+	dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "The latest version is not used. Press `Ctrl+D` to exit and Re-enter interactive mode."
 	dictEN[MSG_CAN_UPDATE_TIP] = "Run `%s update` to upgrade %s to the latest version (%s)."
 }
 
@@ -351,9 +351,9 @@ func openApiDictEN() {
 	dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command is a multi-version API, where the latest version (%s) is default. To specify another version, change the API name to '%s/versionNumber'."
 	dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
 	dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange current token. The original token will be used to access the target API."
-	dictEN[MSG_GET_PROJECT_ID_FAILED] = "Failed to obtain project ID."
+	dictEN[MSG_GET_PROJECT_ID_FAILED] = "Failed to obtain project ID. Cause: %s"
 	dictEN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain project ID. Use the project ID in current profile %s."
-	dictEN[MSG_GET_DOMAIN_ID_FAILED] = "Failed to obtain account ID."
+	dictEN[MSG_GET_DOMAIN_ID_FAILED] = "Failed to obtain account ID. Cause: %s"
 	dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain account ID. Use the account ID in current profile %s."
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain ECS agency credential. Cause: %s"
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain ECS agency credential."
@@ -450,12 +450,12 @@ func customDictEN() {
 	dictEN[MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR] = "Custom parameters cannot be used to specify a profile."
 	dictEN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "The profile %s does not contain the custom parameter used by the value of %s,. To add a custom parameter, run `%s configure set --cli-profile=%s --cli-custom=true`."
 	dictEN[MSG_CANCELED_CONFIG_CUSTOM_TIP] = "Custom parameter setting canceled."
-	dictEN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "Command canceled."
 	dictEN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "The %s file does not support custom parameters and all of its parameters will be used as is. Continue? (y/N): "
 	dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the default profile %s? (y/N): "
 	dictEN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "This command is not supported in the interactive mode."
 	dictEN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "Failed to parse the custom parameter used as the value of %s. Cause: %s"
 	dictEN[MSG_CUSTOM_PARAM_KEY_LEN_ERROR] = "Custom parameter name cannot exceed %s characters."
+	dictEN[MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR] = "The %s file does not support custom parameters. Please refresh the file content."
 }
 
 func agencyDictEN() {

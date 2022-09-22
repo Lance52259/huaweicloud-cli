@@ -13,8 +13,7 @@ import (
 
 func TestMain(m *testing.M) {
 	_ = meta.SetDefaultPath()
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	_ = m.Run()
 }
 
 func TestSetParamValueType(t *testing.T) {

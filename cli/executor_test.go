@@ -28,8 +28,7 @@ func TestMain(m *testing.M) {
 	command := model.InitCommand()
 	_ = model.SetDefaultPathLanguageMataMode(command)
 	saveTimeRecord(networkPromptType)
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	_ = m.Run()
 }
 
 func TestConstructCommand(t *testing.T) {

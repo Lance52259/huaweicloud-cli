@@ -17,8 +17,7 @@ func TestMain(m *testing.M) {
 	config.DepositoryUrl = os.Getenv("Depository")
 	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
 	_ = meta.SetDefaultPath()
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	_ = m.Run()
 }
 
 func TestGetFileMode(t *testing.T) {

@@ -39,7 +39,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: util.NullString})
 	regionValue := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, regionValue)
-	assert.Nil(t, err)
+	assert.Error(t, err, "Region parameter is empty.")
 	assert.Equal(t, util.NullString, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 

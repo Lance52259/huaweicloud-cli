@@ -287,7 +287,7 @@ func parseOperations(OperationArr []interface{}, operationList *meta.OperationLi
 }
 
 // 解析operation详情信息的返回体
-func parseApiDetailsDate(responseBodyByte []byte) (*meta.ApiDefinition, error) {
+func parseApiDetailsData(responseBodyByte []byte) (*meta.ApiDefinition, error) {
 	var dataMap = make(map[string]interface{})
 	err := util.ConvertStrToMap(string(responseBodyByte), &dataMap)
 	if err != nil {

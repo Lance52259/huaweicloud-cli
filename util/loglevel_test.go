@@ -25,8 +25,7 @@ func TestMain(m *testing.M) {
 	logFileName = fmt.Sprintf(CliLogFileName, CliShortName)
 	logFileForTest = filepath.Join(logPath, logFileName)
 	setInfoLevelLogForTest()
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	_ = m.Run()
 }
 
 func TestNewDefaultLogger(t *testing.T) {

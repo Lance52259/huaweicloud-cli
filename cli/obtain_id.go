@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -20,7 +21,7 @@ const (
 
 func sendRequestForId(ctx *model.Context) (*http.Response, error) {
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
-		return nil, fmt.Errorf("failed to obtain API details")
+		return nil, errors.New("failed to obtain API details")
 	}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 
@@ -77,22 +78,22 @@ func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
 
 func setDomainIdByRemote(cliContext *model.Context) {
 	domainId, err := getDomainIdFromRemote(cliContext)
-	if err != nil || domainId == util.NullString {
-		err = cliContext.Command.SetCustomProfile(cliContext.Options)
-		if err != nil {
-			util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+	if err != nil {
+		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
+		if setErr != nil {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, setErr.Error()))
 			return
 		}
 		if cliContext.Command.Conf.CustomProfile.DomainId != util.NullString {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.Command.Conf.CustomProfile.ProfileName))
 			domainId = cliContext.Command.Conf.CustomProfile.DomainId
 		} else {
-			util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, err.Error()))
 			return
 		}
 	}
 	if err = cliContext.Command.Profile.SetDomainId(config.DomainIdWithCli, domainId); err != nil {
-		util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, err.Error()))
 		util.DebugAndLog("Incorrect domain ID.")
 		return
 	}
@@ -103,7 +104,7 @@ func setDomainIdByRemote(cliContext *model.Context) {
 func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.UserParamValue) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
-		return util.NullString, nil, nil
+		return util.NullString, nil, errors.New("Region parameter is empty.")
 	}
 	getProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
@@ -167,22 +168,22 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.UserPa
 
 func setProjectIdByRemote(cliContext *model.Context, regionValue *meta.UserParamValue) {
 	projectId, _, err := getParentProjectIdFromRemote(cliContext, regionValue)
-	if err != nil || projectId == util.NullString {
-		err = cliContext.Command.SetCustomProfile(cliContext.Options)
-		if err != nil {
-			util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+	if err != nil {
+		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
+		if setErr != nil {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, setErr.Error()))
 			return
 		}
 		if cliContext.Command.Conf.CustomProfile.ProjectId != util.NullString {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.Command.Conf.CustomProfile.ProfileName))
 			projectId = cliContext.Command.Conf.CustomProfile.ProjectId
 		} else {
-			util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, err.Error()))
 			return
 		}
 	}
 	if err := cliContext.Command.Profile.SetProjectId(model.UserProjectId, projectId); err != nil {
-		util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, err.Error()))
 		util.CLIDebug("Incorrect project ID.")
 		return
 	}
@@ -241,23 +242,23 @@ func parseDomainId(response *http.Response) (string, error) {
 	}
 	domainIdInterface, ok := dataMap["domains"]
 	if !ok {
-		return util.NullString, fmt.Errorf("incorrect response body")
+		return util.NullString, errors.New("incorrect response body")
 	}
 	domainIdList, ok := domainIdInterface.([]interface{})
 	if !ok || len(domainIdList) == 0 {
-		return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
+		return util.NullString, errors.New("the response body does not contain a domain ID")
 	}
 	if len(domainIdList) > 1 {
-		return util.NullString, fmt.Errorf("the response body contains multiple domain IDs")
+		return util.NullString, errors.New("the response body contains multiple domain IDs")
 	}
 	domainIdMap, ok := domainIdList[0].(map[string]interface{})
 	if !ok {
-		return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
+		return util.NullString, errors.New("the response body does not contain a domain ID")
 	}
-	if domainIdStr, ok := domainIdMap["id"].(string); ok {
+	if domainIdStr, ok := domainIdMap["id"].(string); ok && domainIdStr != util.NullString {
 		return domainIdStr, nil
 	}
-	return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
+	return util.NullString, errors.New("the response body does not contain a domain ID")
 }
 
 func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
@@ -267,12 +268,12 @@ func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
 	}
 	projectIdInterface, ok := dataMap["projects"]
 	if !ok {
-		return nil, fmt.Errorf("incorrect response body")
+		return nil, errors.New("incorrect response body")
 	}
 
 	projectIdList, ok := projectIdInterface.([]interface{})
 	if !ok {
-		return nil, fmt.Errorf("the response body is not an array")
+		return nil, errors.New("the response body is not an array")
 	}
 	return projectIdList, nil
 }
@@ -303,19 +304,19 @@ func parseParentProjectId(response *http.Response) (string, bool, error) {
 		return util.NullString, false, err
 	}
 	if len(projectIdList) == 0 {
-		return util.NullString, true, fmt.Errorf("the response body does not contain a project ID")
+		return util.NullString, true, errors.New("the response body does not contain a project ID")
 	}
 	if len(projectIdList) > 1 {
-		return util.NullString, false, fmt.Errorf("the response body contains multiple project IDs")
+		return util.NullString, false, errors.New("the response body contains multiple project IDs")
 	}
 	projectIdMap, ok := projectIdList[0].(map[string]interface{})
 	if !ok {
-		return util.NullString, false, fmt.Errorf("the response body does not contain a project ID")
+		return util.NullString, false, errors.New("the response body does not contain a project ID")
 	}
-	if projectIdStr, ok := projectIdMap["id"].(string); ok {
+	if projectIdStr, ok := projectIdMap["id"].(string); ok && projectIdStr != util.NullString {
 		return projectIdStr, false, nil
 	}
-	return util.NullString, false, fmt.Errorf("the response body does not contain a project ID")
+	return util.NullString, false, errors.New("the response body does not contain a project ID")
 }
 
 func parseNewProjectId(response *http.Response) (string, error) {
@@ -325,16 +326,16 @@ func parseNewProjectId(response *http.Response) (string, error) {
 	}
 	idInterface, ok := dataMap["project"]
 	if !ok {
-		return util.NullString, fmt.Errorf("incorrect response body")
+		return util.NullString, errors.New("incorrect response body")
 	}
 
 	idList, ok := idInterface.(map[string]interface{})
 	if !ok {
-		return util.NullString, fmt.Errorf("the response body does not contain a project ID")
+		return util.NullString, errors.New("the response body does not contain a project ID")
 	}
 	projectId, ok := idList["id"].(string)
-	if !ok {
-		return util.NullString, fmt.Errorf("the response body does not contain a project ID")
+	if !ok || projectId == util.NullString {
+		return util.NullString, errors.New("the response body does not contain a project ID")
 	}
 	return projectId, err
 }
@@ -346,18 +347,18 @@ func parsePublicRegionList(response *http.Response) ([]string, error) {
 	}
 	idInterface, ok := dataMap["regions"]
 	if !ok {
-		return nil, fmt.Errorf("incorrect response body")
+		return nil, errors.New("incorrect response body")
 	}
 	regionList, ok := idInterface.([]interface{})
 	if !ok || len(regionList) == 0 {
-		return nil, fmt.Errorf("incorrect response body")
+		return nil, errors.New("incorrect response body")
 	}
 	var publicRegionList []string
 	var publicRegionStr string
 	for _, region := range regionList {
 		regionMap, ok := region.(map[string]interface{})
 		if !ok {
-			return nil, fmt.Errorf("incorrect response body")
+			return nil, errors.New("incorrect response body")
 		}
 		if publicRegionStr, ok = regionMap["id"].(string); !ok || publicRegionStr == util.NullString {
 			continue

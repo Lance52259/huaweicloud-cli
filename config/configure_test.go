@@ -21,8 +21,7 @@ func TestMain(m *testing.M) {
 	meta.ConfigPath = "config.json"
 	meta.RootKeyPath = "root"
 	util.CliLog = logrus.New()
-	exitCode := m.Run()
-	os.Exit(exitCode)
+	_ = m.Run()
 }
 
 func TestCreateConfiguration(t *testing.T) {

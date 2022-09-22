@@ -315,8 +315,8 @@ func TestParseOperations(t *testing.T) {
 	assert.ElementsMatch(t, []string{"v1", "v2"}, operationList.ApiList["test03"].Versions)
 }
 
-func TestParseApiDetailsDate(t *testing.T) {
-	definition, err := parseApiDetailsDate([]byte{'r'})
+func TestParseApiDetailsData(t *testing.T) {
+	definition, err := parseApiDetailsData([]byte{'r'})
 	assert.Nil(t, definition)
 	if err != nil {
 		assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")

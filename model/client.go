@@ -9,29 +9,24 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
-	"os"
 	"strings"
 	"time"
 )
 
+func (s *SkipSecureVerify) SetIsSkipSecureVerify(flag bool) {
+	s.isSkipSecureVerify = flag
+}
+
 func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
 	tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-	skipFlag := util.IsBetaEnv()
-	var err error
-	skipFlag, err = verificationSkipSecureVerify()
-	if err != nil {
-		if ClientSkipSecureVerify.command.IsAutoComplete {
-			return nil, err
-		} else if util.InteractiveMode {
-			panic(err)
-		} else {
-			util.Errorln(err)
-			os.Exit(0)
+	if ClientSkipSecureVerify == nil {
+		if util.IsBetaEnv() {
+			tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 		}
-	}
-	if skipFlag {
+	} else if ClientSkipSecureVerify.isSkipSecureVerify {
 		tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
+
 	if util.IsBetaEnv() {
 		client := &http.Client{
 			Timeout: readTimeout,
@@ -64,14 +59,14 @@ func verificationSkipSecureVerify() (bool, error) {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
 			skipValue, err := config.AskSkipSecureVerify(false)
 			if err != nil {
-				return false, util.UseTagError(err)
+				return util.IsBetaEnv(), util.UseTagError(err)
 			}
-			ClientSkipSecureVerify.isSkipSecureVerify = skipValue
+			ClientSkipSecureVerify.SetIsSkipSecureVerify(skipValue)
 			if skipValue {
 				recordSkipLog()
 			}
 		} else {
-			ClientSkipSecureVerify.isSkipSecureVerify = false
+			ClientSkipSecureVerify.SetIsSkipSecureVerify(false)
 		}
 		return ClientSkipSecureVerify.isSkipSecureVerify, nil
 	}
@@ -82,7 +77,7 @@ func verificationSkipSecureVerify() (bool, error) {
 				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnv()
 				return ClientSkipSecureVerify.isSkipSecureVerify, nil
 			}
-			return false, err
+			return util.IsBetaEnv(), err
 		}
 	}
 	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.Conf.CustomProfile.SkipSecureVerify == util.TrueStr
@@ -143,6 +138,7 @@ func promptProfilePriority() {
 }
 
 func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
+	var err error
 	ClientSkipSecureVerify = &SkipSecureVerify{command: command}
 	if !command.IsAutoComplete {
 		if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
@@ -159,9 +155,13 @@ func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
 	}
 
 	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
-		return setSkipSecureVerify(ClientSkipSecureVerify)
+		if err = setSkipSecureVerify(ClientSkipSecureVerify); err != nil {
+			return err
+		}
 	}
-	return nil
+
+	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkipSecureVerify()
+	return err
 }
 
 func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
