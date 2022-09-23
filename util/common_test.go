@@ -92,6 +92,13 @@ func TestHandleOsStatError(t *testing.T) {
 	EqualError(t, newError, "error")
 }
 
+func TestHandleOsStatParamFileError(t *testing.T) {
+	newError := handleOsStatParamFileError(os.ErrPermission)
+	EqualError(t, newError, GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+	newError = handleOsStatParamFileError(errors.New("error"))
+	EqualError(t, newError, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+}
+
 func TestHandleOsOpenError(t *testing.T) {
 	newError := handleOsOpenError(os.ErrPermission)
 	EqualError(t, newError, GetMessage(MSG_FILE_PERMISSION_ERROR))
@@ -219,7 +226,7 @@ func TestPrintPrettyJson(t *testing.T) {
 	assert.Equal(t, expect, write.String())
 }
 
-func TestCheckUploadFileSize(t *testing.T) {
+func TestCheckInputFileSize(t *testing.T) {
 	filePath, err := os.Getwd()
 	assert.Nil(t, err)
 	if err != nil {

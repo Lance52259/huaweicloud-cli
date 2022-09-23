@@ -394,14 +394,14 @@ func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheT
 	}
 	response, err := model.SendRequest(request, -1)
 	if err != nil {
-		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
 	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
 		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
 			util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
-		return bodyByte, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+		return bodyByte, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
 	}
 	return bodyByte, nil
 }

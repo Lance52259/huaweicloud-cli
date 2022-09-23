@@ -354,19 +354,27 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_HOST_ERROR))))
+
 	util.Environment = util.G42Env
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_HOST_ERROR))))
 	util.Environment = util.BetaEnv
+
 	requestUrl := os.Getenv("originRepoUrl")
 	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], "API response body"))
+
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", requestUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	assert.Nil(t, err)
+
+	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR))))
 }

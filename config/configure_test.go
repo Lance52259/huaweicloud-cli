@@ -299,6 +299,14 @@ func TestCheckReConfirmValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_DIFFERENT_VALUE_IN_TWO_TIMES_ERROR)))
 }
 
+func TestCheckInitSk(t *testing.T) {
+	skValue := []byte("test")
+	err := checkInitSk(skValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	assert.NotNil(t, err)
+	err = checkInitSk([]byte(util.NullString), SecretKey, AKSKConfigureParamMessage[SecretKey])
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
+}
+
 func TestList(t *testing.T) {
 	listParam := meta.UserParams{}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}

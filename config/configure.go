@@ -307,11 +307,15 @@ func readInitSk(paramKey, userParamKey string) ([]byte, error) {
 	if err != nil {
 		return skValue, util.UseTagError(err)
 	}
-	err = checkInitParamValid(skValue, paramKey, userParamKey)
+	return skValue, checkInitSk(skValue, paramKey, userParamKey)
+}
+
+func checkInitSk(skValue []byte, paramKey, userParamKey string) error {
+	err := checkInitParamValid(skValue, paramKey, userParamKey)
 	if err != nil {
-		return skValue, util.UseTagError(err)
+		return util.UseTagError(err)
 	}
-	return skValue, reConfirmSk(skValue)
+	return reConfirmSk(skValue)
 }
 
 func reConfirmSk(firstTimeSkValue []byte) error {

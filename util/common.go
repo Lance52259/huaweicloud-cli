@@ -4,6 +4,7 @@ package util
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -64,10 +65,7 @@ func CheckInputFileSize(filePath string, maxFileSize int64) (string, error) {
 func checkFileSize(realPath string, maxFileSize int64) error {
 	info, err := os.Stat(realPath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return UseTagError(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
-		}
-		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+		return UseTagError(handleOsStatParamFileError(err))
 	}
 	if info.IsDir() {
 		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
@@ -79,6 +77,13 @@ func checkFileSize(realPath string, maxFileSize int64) error {
 		return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
 	}
 	return nil
+}
+
+func handleOsStatParamFileError(err error) error {
+	if os.IsPermission(err) {
+		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+	}
+	return errors.New(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -379,17 +384,17 @@ func ReadFileWithLock(filepath string) ([]byte, error) {
 
 func HandleOsStatError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
 	}
 	if os.IsNotExist(err) {
-		return fmt.Errorf(GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+		return errors.New(GetMessage(MSG_FILE_NOT_EXIST_ERROR))
 	}
 	return err
 }
 
 func handleOsOpenError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessage(MSG_FILE_PERMISSION_ERROR))
+		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
 	}
 	return err
 }
