@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	tooBigSingleSize = int64(5 << 20)
-	tooBigTotalSize  = int64(1 << 30)
-	tooManyFiles     = int(1 << 10)
+	tooBigSingleSize = int64(5 << 20) // 5MB
+	tooBigTotalSize  = int64(1 << 30) // 1GB
+	tooManyFiles     = int(1 << 10)   // 1024个
 )
 
 type remoteRepoAction int

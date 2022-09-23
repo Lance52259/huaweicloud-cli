@@ -249,16 +249,16 @@ func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
 }
 
 // 设置加密的custom参数值
-func (p *Profile) SetEncryptCustomValue(paramName, customValue string) (string, error) {
-	if customValue != util.NullString {
-		cryptData, err := util.AesEncrypt([]byte(customValue), []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
-		if err != nil {
-			util.CLIDebug("Failed to encrypt the custom parameter.")
-			return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
-		}
-		return util.Base64Encode(cryptData), nil
+func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (string, error) {
+	if len(customValue) == 0 {
+		return util.NullString, nil
 	}
-	return util.NullString, nil
+	cryptData, err := util.AesEncrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	if err != nil {
+		util.CLIDebug("Failed to encrypt the custom parameter.")
+		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
+	}
+	return util.Base64Encode(cryptData), nil
 }
 
 // 获取解密后的custom参数值
@@ -367,12 +367,12 @@ func (p Profile) IsValid() error {
 func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey []byte, err error) {
 	accessKeyId, err = p.GetEncryptAccessKeyId()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
+		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
 		return
 	}
 	secretAccessKey, err = p.GetEncryptSecretAccessKey()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
+		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
 	}
 	return
 }
@@ -384,7 +384,7 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, 
 	}
 	securityToken, err = p.GetEncryptSecurityToken()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
+		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
 	}
 	return
 }

@@ -8,7 +8,7 @@ import (
 	"strconv"
 )
 
-func CheckParamLen(name, actualName, paramValue string) error {
+func CheckParamLen(name, actualName string, paramValue []byte) error {
 	if keyLen, ok := configureParamsLen[name]; ok {
 		if len(paramValue) > keyLen {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, actualName, strconv.Itoa(keyLen)))

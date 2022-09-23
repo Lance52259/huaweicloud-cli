@@ -67,7 +67,8 @@ func TestSetAuthParam(t *testing.T) {
 	}
 	userProfile.AccessKeyId = "ak"
 	err = setAuthParam(userParam, userProfile)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
+		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 }
 
 func TestSetAgencyAuthParam(t *testing.T) {
@@ -320,11 +321,11 @@ func TestCheckOldAksk(t *testing.T) {
 	profile.config = conf
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
 	assert.Nil(t, err)
-
 	err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
 	assert.Nil(t, err)
-
 	err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
+	assert.Nil(t, err)
+	err = checkOldAkSk([]byte("TEST"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
 	assert.Nil(t, err)
 }
 
@@ -361,7 +362,8 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
 
 	err = setProfileValue(meta.UserParams{AccessKey: &meta.UserParamValue{Value: "test"}, SecretKey: &meta.UserParamValue{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
+		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = setProfileValue(meta.UserParams{RetryCount: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))

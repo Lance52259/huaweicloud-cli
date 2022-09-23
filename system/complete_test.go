@@ -101,7 +101,7 @@ func TestGetCompleteBash(t *testing.T) {
 		if err != nil {
 			return
 		}
-		path = checkFilePath(homePath, ".bashrc")
+		path = checkAutoCompleteFilePath(homePath, ".bashrc")
 		assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
 		inFile := lineInFile(path, "test")
 		assert.True(t, inFile)

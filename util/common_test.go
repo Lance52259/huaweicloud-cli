@@ -67,9 +67,9 @@ func TestIsSelfDefHost(t *testing.T) {
 	assert.False(t, IsSelfDefHost("iam.test"))
 }
 
-func TestReadFileWithLock(t *testing.T) {
-	textByte, err := ReadFileWithLock(path)
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, path))
+func TestReadMetadataFileWithLock(t *testing.T) {
+	textByte, err := ReadMetadataFileWithLock(path)
+	EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
 	assert.Nil(t, textByte)
 
 	err = ioutil.WriteFile(path, []byte(text), 0600)
@@ -77,42 +77,42 @@ func TestReadFileWithLock(t *testing.T) {
 	if err != nil {
 		return
 	}
-	textByte, err = ReadFileWithLock(path)
+	textByte, err = ReadMetadataFileWithLock(path)
 	assert.Nil(t, err)
 	assert.Equal(t, text, string(textByte))
 	RemovePath(path)
 }
 
 func TestHandleOsStatError(t *testing.T) {
-	newError := handleOsStatError(os.ErrPermission, "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, "filename"))
-	newError = handleOsStatError(os.ErrNotExist, "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, "filename"))
-	newError = handleOsStatError(errors.New("error"), "filename")
-	EqualError(t, newError, GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, "filename", "error"))
+	newError := HandleOsStatError(os.ErrPermission)
+	EqualError(t, newError, GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+	newError = HandleOsStatError(os.ErrNotExist)
+	EqualError(t, newError, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+	newError = HandleOsStatError(errors.New("error"))
+	EqualError(t, newError, "error")
 }
 
 func TestHandleOsOpenError(t *testing.T) {
-	newError := handleOsOpenError(os.ErrPermission, "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, "filename"))
-	newError = handleOsOpenError(errors.New("error"), "filename")
-	EqualError(t, newError, GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, "filename", "error"))
+	newError := handleOsOpenError(os.ErrPermission)
+	EqualError(t, newError, GetMessage(MSG_FILE_PERMISSION_ERROR))
+	newError = handleOsOpenError(errors.New("error"))
+	EqualError(t, newError, "error")
 }
 
 func TestHandleOsOpenForWriteError(t *testing.T) {
-	newError := handleOsOpenForWriteError(os.ErrPermission, "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, "filename"))
-	newError = handleOsOpenForWriteError(os.ErrNotExist, "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, "filename"))
-	newError = handleOsOpenForWriteError(errors.New("error"), "filename")
-	EqualError(t, newError, GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, "filename", "error"))
+	newError := HandleOsOpenForWriteError(os.ErrPermission)
+	EqualError(t, newError, GetMessage(MSG_FILE_PERMISSION_ERROR))
+	newError = HandleOsOpenForWriteError(os.ErrNotExist)
+	EqualError(t, newError, GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
+	newError = HandleOsOpenForWriteError(errors.New("error"))
+	EqualError(t, newError, "error")
 }
 
 func TestHandleFdWriteError(t *testing.T) {
-	newError := handleFdWriteError(errors.New(NoSpaceToWritStr), "filename")
-	EqualError(t, newError, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, "filename"))
-	newError = handleFdWriteError(errors.New("error"), "filename")
-	EqualError(t, newError, GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, "filename", "error"))
+	newError := handleFdWriteError(errors.New(NoSpaceToWritStr))
+	EqualError(t, newError, GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
+	newError = handleFdWriteError(errors.New("error"))
+	EqualError(t, newError, "error")
 }
 
 func TestWriteFileWithLock(t *testing.T) {
@@ -136,7 +136,7 @@ func TestWriteFileWithLock(t *testing.T) {
 
 	path = filepath.Join("test", path)
 	err = WriteFileWithLock(path, []byte(text))
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, path))
+	assert.EqualError(t, err, GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
 }
 
 func TestIsElemInSliceIgnoreCase(t *testing.T) {
@@ -226,19 +226,19 @@ func TestCheckUploadFileSize(t *testing.T) {
 		return
 	}
 	fileName := filepath.Join(filePath, "Test.json")
-	_, err = CheckUploadFileSize(fileName, "--objectName", MaxMetadataFileSize)
+	_, err = CheckInputFileSize(fileName, MaxMetadataFileSize)
 	assert.NotNil(t, err)
 	err = ioutil.WriteFile(fileName, []byte("HUA WEI CLOUD CLI"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = CheckUploadFileSize(fileName, "--objectName", MaxMetadataFileSize)
+	_, err = CheckInputFileSize(fileName, MaxMetadataFileSize)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	_, err = CheckUploadFileSize(fileName, "--objectName", 0)
+	_, err = CheckInputFileSize(fileName, 0)
 	assert.NotNil(t, err)
 	RemovePath(fileName)
 }
@@ -300,16 +300,16 @@ func TestCopyFile(t *testing.T) {
 	RemovePath(pathDst, pathSrc)
 }
 
-func TestAnonymize(t *testing.T) {
-	assert.Equal(t, "", Anonymize([]byte(NullString)))
-	assert.Equal(t, "*", Anonymize([]byte("1")))
-	assert.Equal(t, "**", Anonymize([]byte("12")))
-	assert.Equal(t, "1*3", Anonymize([]byte("123")))
-	assert.Equal(t, "1**4", Anonymize([]byte("1234")))
-	assert.Equal(t, "1***5", Anonymize([]byte("12345")))
-	assert.Equal(t, "1****6", Anonymize([]byte("123456")))
-	assert.Equal(t, "123****567", Anonymize([]byte("1234567")))
-	assert.Equal(t, "123****678", Anonymize([]byte("12345678")))
+func TestAnonymizePartial(t *testing.T) {
+	assert.Equal(t, "", AnonymizePartial([]byte(NullString)))
+	assert.Equal(t, "*", AnonymizePartial([]byte("1")))
+	assert.Equal(t, "**", AnonymizePartial([]byte("12")))
+	assert.Equal(t, "1*3", AnonymizePartial([]byte("123")))
+	assert.Equal(t, "1**4", AnonymizePartial([]byte("1234")))
+	assert.Equal(t, "1***5", AnonymizePartial([]byte("12345")))
+	assert.Equal(t, "1****6", AnonymizePartial([]byte("123456")))
+	assert.Equal(t, "123****567", AnonymizePartial([]byte("1234567")))
+	assert.Equal(t, "123****678", AnonymizePartial([]byte("12345678")))
 }
 
 func TestIsElemInSlice(t *testing.T) {
@@ -603,4 +603,19 @@ func TestSetCliName(t *testing.T) {
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)
 	assert.Equal(t, "KooCLI", CliName)
+}
+
+func TestFileSizeValid(t *testing.T) {
+	err := fileSizeValid(MaxUploadFileSize, MaxMetadataFileSize)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_READ_FILE_OVERSIZE_ERROR)))
+}
+
+func TestCheckInputFileExtAndSize(t *testing.T) {
+	testFilepath := "TestCheckInputFileExtAndSize.txt"
+	err := createFileForTest(testFilepath, testFilepath)
+	assert.Nil(t, err)
+	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
+	assert.Nil(t, err)
+	testFilepath, err = CheckInputFileExtAndSize("TestCheckInputFileExtAndSize.sh", MaxMetadataFileSize)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR)))
 }

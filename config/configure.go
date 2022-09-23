@@ -3,9 +3,9 @@ package config
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
-	"golang.org/x/term"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
@@ -195,7 +195,7 @@ func NormalInit(paramMap meta.UserParams) {
 	configuration.modifyProfile(profile)
 	configuration.CurrentProfile = DefaultProfile
 	if err = saveConfiguration(configuration); err != nil {
-		util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+		removeConfigFiles()
 		util.Errorln(err)
 		return
 	}
@@ -279,36 +279,67 @@ func assignDefaultValue(configuration *Configuration) bool {
 }
 
 func getInitParam(paramMap meta.UserParams, paramKey string) error {
-	var inputStr string
 	var input []byte
 	var err error
-
-	if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
-		fmt.Print(value)
+	initParamKey, ok := AKSKConfigureParamMessage[paramKey]
+	if !ok {
+		return nil
 	}
+	fmt.Print(initParamKey)
 	if paramKey == SecretKey {
-		input, err = term.ReadPassword(int(os.Stdin.Fd()))
+		input, err = readInitSk(paramKey, initParamKey)
 	} else {
-		reader := bufio.NewReader(os.Stdin)
-		input, _, err = reader.ReadLine()
+		input, _, err = bufio.NewReader(os.Stdin).ReadLine()
 	}
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	inputStr = strings.TrimSpace(string(input))
-	if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
-		if inputStr == util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
-		}
-		if err := CheckParamLen(paramKey, paramKey, inputStr); err != nil {
-			return util.UseTagError(err)
-		}
+	inputByte := bytes.TrimSpace(input)
+	if err = checkInitParamValid(inputByte, paramKey, initParamKey); err == nil {
+		paramMap[paramKey] = &meta.UserParamValue{Value: string(inputByte)}
 	}
-	paramMap[paramKey] = &meta.UserParamValue{Value: inputStr}
-	if paramKey == SecretKey {
-		fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
+	return err
+}
+
+// 读取用户输入的SK,并二次确认
+func readInitSk(paramKey, userParamKey string) ([]byte, error) {
+	skValue, err := readAnonymousInputValue()
+	if err != nil {
+		return skValue, util.UseTagError(err)
 	}
-	return nil
+	err = checkInitParamValid(skValue, paramKey, userParamKey)
+	if err != nil {
+		return skValue, util.UseTagError(err)
+	}
+	return skValue, reConfirmSk(skValue)
+}
+
+func reConfirmSk(firstTimeSkValue []byte) error {
+	fmt.Print("Secret Access Key (again): ")
+	secondTimeSkValue, err := readAnonymousInputValue()
+	if err != nil {
+		return util.UseTagError(err)
+	}
+	return checkReConfirmValue(firstTimeSkValue, secondTimeSkValue)
+}
+
+// 二次确认值比较
+func checkReConfirmValue(firstTimeValue, secondTimeValue []byte) error {
+	if bytes.Equal(firstTimeValue, secondTimeValue) {
+		return nil
+	}
+	return util.UseTagError(util.GetMessage(util.MSG_DIFFERENT_VALUE_IN_TWO_TIMES_ERROR))
+}
+
+func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error {
+	if !strings.Contains(initParamKey, " [required]") {
+		return nil
+	}
+	actualParamKey := strings.Split(initParamKey, " [required]")[0]
+	if len(inputByte) == 0 {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, actualParamKey))
+	}
+	return CheckParamLen(paramKey, actualParamKey, inputByte)
 }
 
 // 交互式初始化配置
@@ -323,23 +354,19 @@ func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 				return
 			}
 		} else {
-			util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+			removeConfigFiles()
 			util.IsMutual = false
 		}
 	}
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
-	key := configureInitParams
-	length := len(key)
-	paramMap := make(meta.UserParams, length)
-	for index := 0; index < length; index++ {
+	paramMap := make(meta.UserParams, len(configureInitParams))
+	var err error
+	for _, param := range configureInitParams {
 		for flag := 0; ; flag++ {
-			err := getInitParam(paramMap, key[index])
+			err = getInitParam(paramMap, param)
 			if err == nil {
 				break
-			}
-			if key[index] == SecretKey {
-				fmt.Println()
 			}
 			if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
 				fmt.Println()
@@ -369,7 +396,7 @@ func isNeedInit() bool {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
 		return false
 	}
-	util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+	removeConfigFiles()
 	return true
 }
 
@@ -459,17 +486,17 @@ func processSensitiveValue(profile *Profile) error {
 		if err != nil {
 			return err
 		}
-		profile.AccessKeyId = util.Anonymize(accessKey)
+		profile.AccessKeyId = util.AnonymizePartial(accessKey)
 		util.ClearByteMemory(accessKey)
 	}
 	if profile.SecretAccessKey != util.NullString {
-		profile.SecretAccessKey = util.AnonymousString
+		profile.SecretAccessKey = util.AnonymizeAll()
 	}
 	if profile.XAuthToken != util.NullString {
-		profile.XAuthToken = util.AnonymousString
+		profile.XAuthToken = util.AnonymizeAll()
 	}
 	if profile.SecurityToken != util.NullString {
-		profile.SecurityToken = util.AnonymousString
+		profile.SecurityToken = util.AnonymizeAll()
 	}
 	return nil
 }
@@ -574,7 +601,7 @@ func Delete(conf *Conf, paramMap meta.UserParams) {
 func deleteProfile(configuration *Configuration, profileName string) {
 	configuration.deleteProfile(profileName)
 	if configuration.isEmpty() {
-		util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+		removeConfigFiles()
 		util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 	} else {

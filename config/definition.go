@@ -113,7 +113,6 @@ const (
 	MinRetryCount              = 0
 	MaxRetryCount              = 5
 	maxCustomCountPerTime      = 20
-	maxCustomCommandOutputLen  = 32
 	DefaultWrongParamNumInMess = 3
 	configFileOrDirPathNub     = 3
 	MinTimeout                 = 1

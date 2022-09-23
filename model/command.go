@@ -6,9 +6,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -30,9 +28,9 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 	if !ok {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
 	}
-	realPath, err := util.CheckUploadFileSize(paramValue.Value, objectName, util.MaxUploadFileSize)
+	realPath, err := util.CheckInputFileSize(paramValue.Value, util.MaxUploadFileSize)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
 	}
 	_, filename, err := util.GetFileDirAndName(realPath)
 	if err != nil {
@@ -42,11 +40,8 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 	if !ok {
 		cliRequest.ContentType = TagApplicationJson
 	}
-	jsonBytes, err := ioutil.ReadFile(realPath)
+	jsonBytes, err := util.ReadFileWithLock(realPath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
-		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
 	}
 	cliRequest.Body = jsonBytes

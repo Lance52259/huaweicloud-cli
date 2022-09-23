@@ -27,12 +27,20 @@ func SendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
 	return client.Do(request)
 }
 
+// 校验请求协议
+func isAllowReqScheme(reqUrl string) bool {
+	return strings.EqualFold(reqUrl, TagHttps) || strings.EqualFold(reqUrl, "http")
+}
+
 func SendRequest(request *http.Request, retryCount int) (*http.Response, error) {
 	var isTargetApi bool
 	if retryCount != -1 {
 		isTargetApi = true
 	} else {
 		retryCount = 0
+	}
+	if !isAllowReqScheme(request.URL.Scheme) {
+		return nil, util.CliTagError(util.GetMessage(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR))
 	}
 	request.Header.Add(config.UserAgentKey, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])

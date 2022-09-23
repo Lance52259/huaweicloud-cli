@@ -281,7 +281,7 @@ func TestGetInputJsonFile(t *testing.T) {
 	filePath := filepath.Join(meta.RootPath, "test.json")
 	ctx.Command.JsonInputInfo.Value = filePath
 	err = ctx.getInputJsonFile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, config.JsonInputWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, config.JsonInputWithCli, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 
 	err = os.MkdirAll(filePath, 0600)
 	assert.Nil(t, err)
@@ -289,7 +289,7 @@ func TestGetInputJsonFile(t *testing.T) {
 		return
 	}
 	err = ctx.getInputJsonFile()
-	assert.Contains(t, err.Error(), "读取cli-jsonInput参数文件失败")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, config.JsonInputWithCli, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	util.RemovePath(filePath)
 
 	err = os.WriteFile(filePath, []byte("test"), 0600)

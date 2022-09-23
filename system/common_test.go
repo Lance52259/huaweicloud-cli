@@ -135,7 +135,7 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.UserParams, profileN
 	if profile.CustomParam == nil {
 		profile.CustomParam = config.Customs{}
 	}
-	paramValue, err := profile.SetEncryptCustomValue("aa", "test")
+	paramValue, err := profile.SetEncryptCustomValue("aa", []byte("test"))
 	if err != nil {
 		return configuration, err
 	}

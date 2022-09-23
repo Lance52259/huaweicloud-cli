@@ -300,6 +300,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
 		"key1":            {"value1a", "value1b"},
 		"key2":            {"value2"},
 		config.XAuthToken: {"value3"},
+		util.HeaderAuth:   {"value4a", "value4b"},
 	}
 	request := &http.Request{Header: headerMap, Method: util.PostMethod}
 	preRequest := &meta.CLIRequest{Body: `{
@@ -319,7 +320,27 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
 	assert.Contains(t, write.String(), "apiexplorer.cn-north-7.myhuaweicloud")
 	assert.Contains(t, write.String(), "key1: value1a;value1b")
 	assert.Contains(t, write.String(), "X-Auth-Token: ****")
+	assert.Contains(t, write.String(), "Authorization: ****;****")
 	assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
+}
+
+func TestAssemblePathBasicParam(t *testing.T) {
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}
+	paramKey := "pathParam"
+	paramValue := "test"
+	ctx.PathParams = meta.UserParams{paramKey: &meta.UserParamValue{Value: paramValue, HasParsed: true}}
+	apiParam := meta.InnerParam{ParamName: paramKey}
+	pathParams := map[string]string{}
+	debugPathParams := map[string]string{}
+	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
+	assert.Equal(t, paramValue, pathParams[paramKey])
+	assert.Equal(t, paramValue, debugPathParams[paramKey])
+	ctx.Command.Service = model.ObsServer
+	ctx.PathParams = meta.UserParams{paramKey: &meta.UserParamValue{Value: paramValue, HasParsed: true, IsEncrypt: true}}
+	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
+	assert.Equal(t, paramValue, pathParams[paramKey])
+	assert.Equal(t, util.AnonymousString, debugPathParams[paramKey])
 }
 
 func TestBuildHeader(t *testing.T) {
@@ -595,8 +616,12 @@ func TestBuildFormDataParams(t *testing.T) {
 		{ParamName: "bbb", ParamType: string(model.FileParamType)}}}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
-	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	ctx.FormData = meta.UserParams{"test": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
 	err := buildFormDataParams(ctx, mpWriter)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test"))
+
+	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	err = buildFormDataParams(ctx, mpWriter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -607,13 +632,35 @@ func TestBuildFormDataParams(t *testing.T) {
 	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true},
 		"bbb": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
-	assert.NotNil(t, err)
-
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, "bbb", util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	err = mpWriter.Close()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
+}
+
+func TestBuildFileFormDataParams(t *testing.T) {
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
+		{ParamName: "testFormDataFile", ParamType: string(model.FileParamType)}}}
+	formDataBuff := &bytes.Buffer{}
+	mpWriter := multipart.NewWriter(formDataBuff)
+	tempFile := "formData.json"
+	err := createFileForTest(tempFile, "formDataContent")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.FormData = meta.UserParams{"testFormDataFile": &meta.UserParamValue{Value: "formData.json", HasParsed: true}}
+	err = buildFormDataParams(ctx, mpWriter)
+	assert.Nil(t, err)
+	err = mpWriter.Close()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	util.RemovePath(tempFile)
 }
 
 func TestBuildEndpoint(t *testing.T) {

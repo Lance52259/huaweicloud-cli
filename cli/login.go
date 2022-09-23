@@ -79,7 +79,7 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 	// 添加token信息
 	tempToken, err := profile.GetEncryptToken()
 	if err != nil {
-		return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
+		return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 	}
 
 	if tempToken == nil {

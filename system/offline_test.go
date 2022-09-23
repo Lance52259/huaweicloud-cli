@@ -194,17 +194,6 @@ func TestCopyGzipFile(t *testing.T) {
 	assert.Equal(t, int64(len(content)), dstFileInfo.Size())
 }
 
-func TestHandleWriteFileError(t *testing.T) {
-	err := handleWriteFileError(os.ErrPermission, "test")
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, "test"))
-
-	err = handleWriteFileError(os.ErrNotExist, "test")
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, "test"))
-
-	err = handleWriteFileError(errors.New("error"), "test")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, "test", "error"))
-}
-
 func TestCalShaValue(t *testing.T) {
 	result, err := CalShaValue([]byte("1234"))
 	assert.Nil(t, err)

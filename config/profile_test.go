@@ -333,15 +333,15 @@ func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
 	tempErr := util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)
 	customProfile.SecurityToken = "test"
 	_, _, _, err = customProfile.GetProfileEncryptAKSKSecToken()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, tempErr))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, tempErr))
 
 	customProfile.SecretAccessKey = "test"
 	_, _, _, err = customProfile.GetProfileEncryptAKSKSecToken()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, tempErr))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, tempErr))
 
 	customProfile.AccessKeyId = "test"
 	_, _, _, err = customProfile.GetProfileEncryptAKSKSecToken()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, tempErr))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, tempErr))
 }
 
 func TestSetRetryCount(t *testing.T) {
@@ -406,7 +406,7 @@ func TestGetProjectId(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 }
 
-func TestGetEncryptCustomValue(t *testing.T) {
+func TestSetAndGetEncryptCustomValue(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
 	res, err := profile.GetEncryptCustomValue(util.NullString)
 	assert.Nil(t, err)
@@ -415,7 +415,12 @@ func TestGetEncryptCustomValue(t *testing.T) {
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile.config = configuration
-	eEncrypt, err := profile.SetEncryptCustomValue("tk", "test")
+	eEncrypt, err := profile.SetEncryptCustomValue("tk", []byte(util.NullString))
+	assert.Nil(t, err)
+	res, err = profile.GetEncryptCustomValue(util.NullString)
+	assert.Nil(t, err)
+	assert.Nil(t, res)
+	eEncrypt, err = profile.SetEncryptCustomValue("tk", []byte("test"))
 	assert.Nil(t, err)
 	res, err = profile.GetEncryptCustomValue(eEncrypt)
 	assert.Nil(t, err)

@@ -746,7 +746,7 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
 	if _, ok := paramMap[tagRef]; ok {
 		return setRefParam(paramMap, isRequired, inParam, outParamArr)
-	} else if _, ok := paramMap[tagProperties].(map[string]interface{}); ok {
+	} else if propertiesMap, ok := paramMap[tagProperties].(map[string]interface{}); ok && len(propertiesMap) > 0 {
 		return parseProperties(paramMap, inParam, tagProperties, outParamArr)
 	} else if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
@@ -1188,7 +1188,7 @@ func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *me
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymousString
+		upItem[paramKey] = util.AnonymizeAll()
 		return nil
 	}
 	upItem[paramKey] = value
@@ -1201,7 +1201,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramVa
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymousString
+		upItem[paramKey] = util.AnonymizeAll()
 	} else {
 		upItem[paramKey] = value
 	}
@@ -1214,7 +1214,7 @@ func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *me
 		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymousString
+		upItem[paramKey] = util.AnonymizeAll()
 	} else {
 		upItem[paramKey] = boolValue
 	}

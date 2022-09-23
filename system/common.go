@@ -119,7 +119,7 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketSliceToString(allowValues)))
 	}
 
-	if err := config.CheckParamLen(standardParam, paramKey, userParamValue.Value); err != nil {
+	if err := config.CheckParamLen(standardParam, paramKey, []byte(userParamValue.Value)); err != nil {
 		return err
 	}
 	if err := checkTimeout(standardParam, paramKey, userParamValue); err != nil {

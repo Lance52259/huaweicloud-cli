@@ -57,7 +57,7 @@ func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
 		if util.IsSelfDefHost(bucketValue.Value) {
 			cliRequest.Host = strArr[0]
 			if bucketValue.IsEncrypt {
-				ctx.DebugRequest.Host = util.AnonymousString
+				ctx.DebugRequest.Host = util.AnonymizeAll()
 			} else {
 				ctx.DebugRequest.Host = strArr[0]
 			}
@@ -65,7 +65,7 @@ func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
 		}
 		cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
 		if bucketValue.IsEncrypt {
-			ctx.DebugRequest.Host = util.AnonymousString + util.Separator + ctx.DebugRequest.Host
+			ctx.DebugRequest.Host = util.AnonymizeAll() + util.Separator + ctx.DebugRequest.Host
 		} else {
 			ctx.DebugRequest.Host = strArr[0] + util.Separator + ctx.DebugRequest.Host
 		}
@@ -388,23 +388,22 @@ func buildFormDataParams(ctx *model.Context, mpWriter *multipart.Writer) error {
 	return nil
 }
 
-func buildFileFormDataParams(mpWriter *multipart.Writer, paramKey string, paramValue *meta.UserParamValue) error {
-	// 对文件名及文件大小进行校验
-	realPath, err := util.CheckUploadFileSize(paramValue.Value, paramKey, util.MaxUploadFileSize)
+func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, paramValue *meta.UserParamValue) error {
+	realPath, err := util.CheckInputFileExtAndSize(paramValue.Value, util.MaxUploadFileSize)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, fileParamKey, err.Error()))
 	}
-	formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
+	formFile, formFileErr := mpWriter.CreateFormFile(fileParamKey, filepath.Base(realPath))
 	if formFileErr != nil {
-		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
+		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, fileParamKey, formFileErr.Error()))
 	}
 	file, fileErr := os.Open(realPath)
 	if fileErr != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
+		return util.UseTagError(util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 	}
 	defer file.Close()
 	if _, fileCopyErr := io.Copy(formFile, file); fileCopyErr != nil {
-		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
+		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, fileParamKey, fileCopyErr.Error()))
 	}
 	return nil
 }
@@ -416,9 +415,9 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 	for k, v := range request.Header {
 		if util.IsElemInSliceIgnoreCase(k, authRequestHeader) {
 			if len(v) == 1 {
-				util.WritePrint(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
+				util.WritePrint(write, "%s%s %s\n", k, config.Colon, util.AnonymizeAll())
 			} else {
-				util.WritePrint(write, "%s%s %s\n", k, config.Colon, strings.TrimSuffix(strings.Repeat(util.AnonymousString+util.Semicolon, len(v)), util.Semicolon))
+				util.WritePrint(write, "%s%s %s\n", k, config.Colon, strings.TrimSuffix(strings.Repeat(util.AnonymizeAll()+util.Semicolon, len(v)), util.Semicolon))
 			}
 		} else {
 			util.WritePrint(write, "%s%s %s\n", k, config.Colon, strings.Join(v, util.Semicolon))
@@ -532,7 +531,7 @@ func assemblePathBasicParam(ctx *model.Context, v meta.InnerParam, pathParams, d
 			pathParams[v.ParamName] = filepath.Base(paramValue.Value)
 			debugPathParams[v.ParamName] = filepath.Base(paramValue.Value)
 			if paramValue.IsEncrypt {
-				debugPathParams[v.ParamName] = util.AnonymousString
+				debugPathParams[v.ParamName] = util.AnonymizeAll()
 			}
 		} else {
 			pathParams[v.ParamName] = paramValue.Value
