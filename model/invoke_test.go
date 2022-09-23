@@ -105,18 +105,11 @@ func TestIsAllowReqScheme(t *testing.T) {
 func TestSendRequest(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	_, err = SendRequest(request, 2)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR)))
-	config.ApiExplorerDomain = os.Getenv("Api_Url")
-	config.ServicesUrl = config.ApiExplorerDomain + "/v4/products?online_cli=true"
+	config.ServicesUrl = os.Getenv("Api_Url") + "/v4/products?online_cli=true"
 	request, err = http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	_, err = SendRequest(request, -1)
 	assert.Nil(t, err)
 }

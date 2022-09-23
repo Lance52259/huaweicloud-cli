@@ -42,9 +42,9 @@ func IsBlackUploadFileExt(fileExt string) bool {
 
 // 对文件后缀名及文件大小进行校验
 func CheckInputFileExtAndSize(filePath string, maxFileSize int64) (string, error) {
-	realPath, err := filepath.Abs(filePath)
+	realPath, err := CheckInputFileSize(filePath, maxFileSize)
 	if err != nil {
-		return realPath, UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+		return realPath, err
 	}
 	if IsBlackUploadFileExt(filepath.Ext(realPath)) {
 		return realPath, UseTagError(GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR))
@@ -72,17 +72,13 @@ func checkFileSize(realPath string, maxFileSize int64) error {
 	if info.IsDir() {
 		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 	}
-	return fileSizeValid(info.Size(), maxFileSize)
-}
-
-func fileSizeValid(fileSize, maxFileSize int64) error {
-	if fileSize <= maxFileSize {
-		return nil
+	if info.Size() > maxFileSize {
+		if maxFileSize == MaxMetadataFileSize {
+			return UseTagError(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
+		}
+		return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
 	}
-	if maxFileSize == MaxMetadataFileSize {
-		return UseTagError(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
-	}
-	return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
+	return nil
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象

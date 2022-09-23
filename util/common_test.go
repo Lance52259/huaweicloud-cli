@@ -605,17 +605,31 @@ func TestSetCliName(t *testing.T) {
 	assert.Equal(t, "KooCLI", CliName)
 }
 
-func TestFileSizeValid(t *testing.T) {
-	err := fileSizeValid(MaxUploadFileSize, MaxMetadataFileSize)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_READ_FILE_OVERSIZE_ERROR)))
-}
-
 func TestCheckInputFileExtAndSize(t *testing.T) {
 	testFilepath := "TestCheckInputFileExtAndSize.txt"
 	err := createFileForTest(testFilepath, testFilepath)
 	assert.Nil(t, err)
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
 	assert.Nil(t, err)
-	testFilepath, err = CheckInputFileExtAndSize("TestCheckInputFileExtAndSize.sh", MaxMetadataFileSize)
+
+	err = createFileForTest(testFilepath, strings.Repeat(strings.Repeat(testFilepath, maxInputCommandLen), 6))
+	assert.Nil(t, err)
+	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_READ_FILE_OVERSIZE_ERROR)))
+
+	err = createFileForTest(testFilepath, strings.Repeat(strings.Repeat(testFilepath, maxInputCommandLen), 30))
+	assert.Nil(t, err)
+	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxUploadFileSize)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName)))
+
+	RemovePath(testFilepath)
+
+	testFilepath = "TestCheckInputFileExtAndSize.sh"
+	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)))
+	err = createFileForTest(testFilepath, testFilepath)
+	assert.Nil(t, err)
+	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR)))
+	RemovePath(testFilepath)
 }

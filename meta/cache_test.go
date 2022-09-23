@@ -2,6 +2,7 @@
 package meta
 
 import (
+	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/util"
@@ -55,13 +56,16 @@ func TestFileCacheLoad(t *testing.T) {
 	}
 
 	filePath := "service.json"
+	fCache := NewFileCache(ServiceCacheType, filePath, &ServiceList{}, false)
+	err = fCache.Load()
+	util.EqualError(t, err, fmt.Sprint(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fCache.filename, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR))))
+
 	err = ioutil.WriteFile(filePath, serviceBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	fCache := NewFileCache(ServiceCacheType, filePath, &ServiceList{}, false)
 	err = fCache.Load()
 	assert.Nil(t, err)
 
