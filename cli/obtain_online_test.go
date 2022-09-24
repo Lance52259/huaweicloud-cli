@@ -83,7 +83,7 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.Nil(t, err)
 	util.RemovePath(meta.GetServicesMetaPath(false))
 	_, _, err = getOnlineServices()
-	util.EqualError(t, err, "[OPENAPI_ERROR]Get \"test\": unsupported protocol scheme \"\"")
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 
 	config.ServicesUrl = servicesUrl
 	model.OriginRepoUrl = repoUrl
@@ -137,7 +137,7 @@ func TestGetOnlineOperations(t *testing.T) {
 	util.RemovePath(fileName)
 	_, _, err = getOnlineOperations(command)
 	if err != nil {
-		assert.Contains(t, err.Error(), "unsupported protocol scheme ")
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 	}
 
 	config.ApiListUrl = apiListUrl
@@ -231,7 +231,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	command.Service = "xxx"
 	_, _, err = getOnlineEndpoints(command)
 	if err != nil {
-		assert.Contains(t, err.Error(), "unsupported protocol scheme")
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 	}
 
 	config.EndPointsUrl = endPointsUrl

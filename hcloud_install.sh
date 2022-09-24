@@ -7,7 +7,6 @@ global_flag=1
 
 download_url=''
 hcloud_path=''
-current_version=''
 
 if [[ $# -ge 1 && $1 == "-y" ]]; then
     global_flag=0
@@ -15,7 +14,7 @@ else
     global_flag=1
 fi
 
-function assert_flag {
+function assert_flag() {
     if [[ $2 -eq 0 ]]; then
         return 0
     fi
@@ -28,7 +27,7 @@ function assert_flag {
     fi
 }
 
-function assert_download_path {
+function assert_download_path() {
     if [[ $2 -eq 0 ]]; then
         return 0
     fi
@@ -37,9 +36,9 @@ function assert_download_path {
     read flag
     if [[ "${flag}" == "n" ]] || [[ "${flag}" == "N" ]]; then
         read -ep "Specify an absolute path in '/xx/xx/xx/' format: " flag
-        if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
+        if [[ ! ${flag} == /* ]] || [[ ! ${flag} == */ ]]; then
             read -ep "Invalid directory. Specify an absolute path in '/xx/xx/xx/' format: " flag
-            if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
+            if [[ ! ${flag} == /* ]] || [[ ! ${flag} == */ ]]; then
                 echo -e "\033[31mInstallation failed. Cause: Invalid directory. \033[0m"
                 exit 1
             fi
@@ -53,7 +52,7 @@ function assert_download_path {
     fi
 }
 
-function check_system {
+function check_system() {
     if [ "$(uname)" == "Darwin" ]; then
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
             download_url="DEPOSITORYlatest/huaweicloud-cli-mac-amd64.tar.gz"
@@ -75,6 +74,18 @@ function check_system {
     fi
 }
 
+function check_sha256() {
+    curl -L ${download_url}.sha256 -o ${hcloud_path}huaweicloud-cli.tar.gz.sha256
+    calculated_hash="$(sha256sum ${hcloud_path}huaweicloud-cli.tar.gz)"
+    download_hash="$(cat ${hcloud_path}huaweicloud-cli.tar.gz.sha256)"
+    if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then
+        rm -rf ${hcloud_path}huaweicloud-cli.tar.gz
+        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
+        exit 1
+    fi
+    rm -rf ${hcloud_path}huaweicloud-cli.tar.gz.sha256
+}
+
 setup() {
     check_system
     hcloud_path="/usr/local/hcloud/"
@@ -83,6 +94,7 @@ setup() {
         mkdir -p ${hcloud_path}
     fi
     curl -L ${download_url} -o ${hcloud_path}huaweicloud-cli.tar.gz
+    check_sha256
     tar -zxvf ${hcloud_path}huaweicloud-cli.tar.gz -C ${hcloud_path}
     rm -rf ${hcloud_path}huaweicloud-cli.tar.gz
 

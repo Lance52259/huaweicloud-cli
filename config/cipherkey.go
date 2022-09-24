@@ -221,7 +221,7 @@ func UpdateCipher(conf *Conf) {
 		util.CLIDebug("Failed to copy configuration file. Cause: " + err.Error())
 		return
 	}
-	defer util.RemovePath(configPathBak)
+	defer safeDeleteFile(configPathBak)
 
 	// 如果存在文件config.json，先进行解密再重新生成密钥文件
 	if conf.ConfigureErr == nil {
@@ -245,7 +245,7 @@ func rollback() {
 	rootKeyPathBak := filepath.Join(meta.RootPath, cipherRootBak)
 	cipherFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+	removeConfigFiles()
 	util.RenamePath(configPathBak, meta.ConfigPath)
 	util.RenamePath(rootKeyPathBak, meta.RootKeyPath)
 	util.RenamePath(cipherFilePathBak, meta.RootsFilePath)

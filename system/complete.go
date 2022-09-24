@@ -51,7 +51,7 @@ type completionInstaller interface {
 func openAutoComplete() {
 	installers, bin, err := getInstallers()
 	if err != nil {
-		util.Errorln(err)
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error())))
 		return
 	}
 	if len(installers) <= 0 {
@@ -71,25 +71,20 @@ func openAutoComplete() {
 
 // 获取cli工具的绝对路径和用户的环境文件
 func getInstallers() ([]completionInstaller, string, error) {
-	var err error
 	var installers []completionInstaller
-	var bin string
-	bin, err = getCliPath()
+	bin, err := getCliPath()
 	if err != nil {
-		return installers, bin, util.CliTagError((util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.CliShortName)))
+		return installers, bin, util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.CliShortName))
 	}
 	installers, err = getCompleteBash()
-	if err != nil {
-		return installers, bin, util.CliTagError((util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
-	}
-	return installers, bin, nil
+	return installers, bin, err
 }
 
 // 关闭自动补全命令
 func closeAutoComplete() {
 	installers, bin, err := getInstallers()
 	if err != nil {
-		util.Errorln(err)
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error())))
 		return
 	}
 	if len(installers) <= 0 {
@@ -170,24 +165,42 @@ func getCliPath() (string, error) {
 func getCompleteBash() (i []completionInstaller, err error) {
 	homePath, err := util.GetHomePath()
 	if err != nil {
-		return
+		return i, util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
 	}
 	for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-		if file := checkFilePath(homePath, rc); file != util.NullString {
-			i = append(i, bashInstaller{file})
+		if file := checkAutoCompleteFilePath(homePath, rc); file != util.NullString {
+			i = append(i, bashInstaller{shellPath: file})
 			return
 		}
 	}
 	return
 }
 
+func checkFilePath(destPath, fileName string) (string, error) {
+	// 将目标路径标准化
+	destPath = filepath.Clean(destPath)
+	filePath := filepath.Join(destPath, fileName)
+	if !strings.HasPrefix(filePath, destPath) {
+		return filePath, util.UseTagError(util.GetMessage(util.MSG_FILE_PATH_INVALID_ERROR))
+	}
+	// 将文件路径规范化处理
+	realPath, err := filepath.Abs(filePath)
+	if err != nil {
+		return realPath, util.UseTagError(util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+	}
+	return realPath, nil
+}
+
 // 获取bash工具的路径
-func checkFilePath(homePath, name string) string {
-	path := filepath.Join(homePath, name)
-	if _, err := os.Stat(path); err != nil {
+func checkAutoCompleteFilePath(homePath, name string) string {
+	realPath, err := checkFilePath(homePath, name)
+	if err != nil {
 		return util.NullString
 	}
-	return path
+	if _, err = os.Stat(realPath); err != nil {
+		return util.NullString
+	}
+	return realPath
 }
 
 // 判断 complete -C </path/to/completion/system> <system> 命令是否已经在文件里

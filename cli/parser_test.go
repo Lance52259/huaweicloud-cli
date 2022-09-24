@@ -509,33 +509,62 @@ func TestParseStringAndFile(t *testing.T) {
 
 func TestParseInteger(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{ParamName: "IntegerParam", Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	err := parseInteger(upItem, "testKey", &meta.UserParamValue{Value: "233", HasParsed: true}, tmpParam)
+	tmpParam := meta.InnerParam{ParamName: "integerParam", ParamType: string(model.IntegerType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
+	paramValue := &meta.UserParamValue{Value: "233", HasParsed: true}
+	err := parseInteger(upItem, tmpParam.ParamName, paramValue, tmpParam)
 	assert.Nil(t, err)
-	assert.Equal(t, 233, upItem["testKey"])
-	err = parseInteger(upItem, "testKey", &meta.UserParamValue{Value: "0.25", HasParsed: true}, tmpParam)
-	assert.NotNil(t, err)
+	assert.Equal(t, 233, upItem[tmpParam.ParamName])
+	util.DryRunMode = true
+	paramValue.IsEncrypt = true
+	err = parseInteger(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.AnonymousString, upItem[tmpParam.ParamName])
+	util.DryRunMode = false
+	paramValue.IsEncrypt = false
+	paramValue.Value = "0.25"
+	err = parseInteger(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, tmpParam.ParamName))
 }
 
 func TestParseNumberAndFloat(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	err := parseNumberAndFloat(upItem, "testKey", &meta.UserParamValue{Value: "0.125", HasParsed: true}, tmpParam)
+	tmpParam := meta.InnerParam{ParamName: "numberParam", ParamType: string(model.FloatType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
+	paramValue := &meta.UserParamValue{Value: "0.125", HasParsed: true}
+	err := parseNumberAndFloat(upItem, tmpParam.ParamName, paramValue, tmpParam)
 	assert.Nil(t, err)
-	assert.Equal(t, 0.125, upItem["testKey"])
-	err = parseNumberAndFloat(upItem, "testKey", &meta.UserParamValue{Value: "1", HasParsed: true}, tmpParam)
+	assert.Equal(t, 0.125, upItem[tmpParam.ParamName])
+	util.DryRunMode = true
+	paramValue.IsEncrypt = true
+	err = parseNumberAndFloat(upItem, tmpParam.ParamName, paramValue, tmpParam)
 	assert.Nil(t, err)
-	assert.Equal(t, float64(1), upItem["testKey"])
+	assert.Equal(t, util.AnonymousString, upItem[tmpParam.ParamName])
+	paramValue.IsEncrypt = false
+	paramValue.Value = "1"
+	err = parseNumberAndFloat(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.Nil(t, err)
+	assert.Equal(t, float64(1), upItem[tmpParam.ParamName])
+	paramValue.Value = "test"
+	err = parseNumberAndFloat(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, tmpParam.ParamName))
+	assert.Equal(t, float64(1), upItem[tmpParam.ParamName])
 }
 
 func TestParseBoolean(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
-	var tmpParam meta.InnerParam
-	err := parseBoolean(upItem, "testKey", &meta.UserParamValue{Value: "false", HasParsed: true}, tmpParam)
+	tmpParam := meta.InnerParam{ParamName: "booleanParam", ParamType: string(model.BooleanType)}
+	paramValue := &meta.UserParamValue{Value: "false", HasParsed: true}
+	err := parseBoolean(upItem, tmpParam.ParamName, paramValue, tmpParam)
 	assert.Nil(t, err)
-	assert.Equal(t, false, upItem["testKey"])
-	err = parseBoolean(upItem, "testKey", &meta.UserParamValue{Value: "test", HasParsed: true}, tmpParam)
-	assert.NotNil(t, err)
+	assert.Equal(t, false, upItem[tmpParam.ParamName])
+	paramValue.IsEncrypt = true
+	util.DryRunMode = true
+	err = parseBoolean(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.AnonymousString, upItem[tmpParam.ParamName])
+	util.DryRunMode = false
+	paramValue.Value = "test"
+	err = parseBoolean(upItem, tmpParam.ParamName, paramValue, tmpParam)
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, tmpParam.ParamName))
 }
 
 func TestIsDryRun(t *testing.T) {

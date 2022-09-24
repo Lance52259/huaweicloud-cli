@@ -103,9 +103,9 @@ const (
 	ParamDebug          = "--debug"
 	ParamDryRun         = "--dryrun"
 	ParamInteractive    = "--interactive"
-	MaxUploadFileSize   = int64(5 << 22)
-	MaxMetadataFileSize = int64(5 << 20)
-	maxInputCommandLen  = int(1 << 14)
+	MaxUploadFileSize   = int64(5 << 22) // 20MB
+	MaxMetadataFileSize = int64(5 << 20) // 5MB
+	maxInputCommandLen  = int(1 << 14)   // 16KB
 	CompLine            = "COMP_LINE"
 	CompPoint           = "COMP_POINT"
 	Tabs                = "\t"
@@ -168,6 +168,7 @@ var (
 	LangList             = []string{LangCn, LangEn}
 	fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
 	ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
+	blackUploadFileExt   = []string{".asp", ".aspx", ".php", ".jsp", ".cer", ".asa", ".sh", ".exe"}
 	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
 		reflect.Map:     getMapKind,
 		reflect.Array:   getArrayKind,

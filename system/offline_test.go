@@ -194,17 +194,6 @@ func TestCopyGzipFile(t *testing.T) {
 	assert.Equal(t, int64(len(content)), dstFileInfo.Size())
 }
 
-func TestHandleWriteFileError(t *testing.T) {
-	err := handleWriteFileError(os.ErrPermission, "test")
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, "test"))
-
-	err = handleWriteFileError(os.ErrNotExist, "test")
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, "test"))
-
-	err = handleWriteFileError(errors.New("error"), "test")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, "test", "error"))
-}
-
 func TestCalShaValue(t *testing.T) {
 	result, err := CalShaValue([]byte("1234"))
 	assert.Nil(t, err)
@@ -358,4 +347,34 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+}
+
+func TestSendRequestAndParseForMetaData(t *testing.T) {
+	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
+
+	util.Environment = util.G42Env
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
+	util.Environment = util.BetaEnv
+
+	requestUrl := os.Getenv("originRepoUrl")
+	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	assert.NotNil(t, err)
+	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], "API response body"))
+
+	servicesUrl := fmt.Sprintf("%slatest/%s/%s", requestUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	assert.Nil(t, err)
+
+	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test"))))
 }

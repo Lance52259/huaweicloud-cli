@@ -40,8 +40,9 @@ func TestObsReadFile(t *testing.T) {
 	assert.Equal(t, bodyByte, cliRequest.Body)
 	assert.Equal(t, TagApplicationJson, cliRequest.ContentType)
 	fileName2 := filepath.Join(filePath, "Test.tar.")
+	cliContext.PathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: fileName2, IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	err = obsReadFile(cliContext, cliRequest)
-	assert.Nil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	util.RemovePath(fileName1, fileName2)
 	assert.Equal(t, TagApplicationJson, cliRequest.ContentType)
 }

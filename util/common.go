@@ -4,6 +4,7 @@ package util
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -35,26 +36,54 @@ func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-// 校验被上传文件的大小,不超过20MB; jsonInput文件不超过5MB
-func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
-	realPath, err := filepath.Abs(paramValue)
+// 对用户上传文件扩展名做校验
+func IsBlackUploadFileExt(fileExt string) bool {
+	return IsElemInSliceIgnoreCase(fileExt, blackUploadFileExt)
+}
+
+// 对文件后缀名及文件大小进行校验
+func CheckInputFileExtAndSize(filePath string, maxFileSize int64) (string, error) {
+	realPath, err := CheckInputFileSize(filePath, maxFileSize)
 	if err != nil {
-		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+		return realPath, err
 	}
+	if IsBlackUploadFileExt(filepath.Ext(realPath)) {
+		return realPath, UseTagError(GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR))
+	}
+	return realPath, nil
+}
+
+// 校验用户入参中，被上传文件的大小,不超过20M; cli-jsonInput文件不超过5MB
+func CheckInputFileSize(filePath string, maxFileSize int64) (string, error) {
+	realPath, err := filepath.Abs(filePath)
+	if err != nil {
+		return realPath, UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+	}
+	return realPath, checkFileSize(realPath, maxFileSize)
+}
+
+func checkFileSize(realPath string, maxFileSize int64) error {
 	info, err := os.Stat(realPath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
-		}
-		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
+		return UseTagError(handleOsStatParamFileError(err))
+	}
+	if info.IsDir() {
+		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 	}
 	if info.Size() > maxFileSize {
 		if maxFileSize == MaxMetadataFileSize {
-			return NullString, UseTagError(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
+			return UseTagError(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
 		}
-		return NullString, UseTagError(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
+		return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
 	}
-	return realPath, nil
+	return nil
+}
+
+func handleOsStatParamFileError(err error) error {
+	if os.IsPermission(err) {
+		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+	}
+	return errors.New(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -321,100 +350,98 @@ func IsSelfDefHost(hostStr string) bool {
 	return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
 }
 
-// 加锁读取文件
-func ReadFileWithLock(filename string) ([]byte, error) {
-	info, err := os.Stat(filename)
+// 加锁读取本地metadata文件
+func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
+	info, err := os.Stat(filepath)
 	if err != nil {
-		return nil, handleOsStatError(err, filename)
+		return nil, HandleOsStatError(err)
 	}
 	if info.Size() > MaxMetadataFileSize {
-		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
+		return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
 	}
-	fd, err := os.Open(filename)
+	return ReadFileWithLock(filepath)
+}
+
+// 加锁读取文件
+func ReadFileWithLock(filepath string) ([]byte, error) {
+	fd, err := os.Open(filepath)
 	if err != nil {
-		return nil, handleOsOpenError(err, filename)
+		return nil, handleOsOpenError(err)
 	}
 	defer fd.Close()
 
-	if err := GetFileLock(fd); err != nil {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+	if err = GetFileLock(fd); err != nil {
+		return nil, err
 	}
-
 	defer func() {
 		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
+			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
 		}
 	}()
 
-	fileByte, err := ioutil.ReadAll(fd)
-	if err != nil {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
-	}
-
-	return fileByte, nil
+	return ioutil.ReadAll(fd)
 }
 
-func handleOsStatError(err error, filename string) error {
+func HandleOsStatError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
 	}
 	if os.IsNotExist(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_NOT_EXIST_ERROR))
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
+	return err
 }
 
-func handleOsOpenError(err error, filename string) error {
+func handleOsOpenError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
+	return err
 }
 
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
 	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
-		return handleOsOpenForWriteError(err, filename)
+		return HandleOsOpenForWriteError(err)
 	}
 	defer fd.Close()
 
-	err = GetFileLock(fd)
-	if err != nil {
-		return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	if err = GetFileLock(fd); err != nil {
+		return err
 	}
 	defer func() {
 		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
+			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
 		}
 	}()
 
 	n, err := fd.Write(data)
 	if err != nil {
-		return handleFdWriteError(err, filename)
+		return err
 	}
 
 	if n < len(data) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_CONTENT_TO_FILE_ERROR, filename))
+		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
 	}
 	return nil
 }
 
-func handleOsOpenForWriteError(err error, filename string) error {
+func HandleOsOpenForWriteError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
 	}
 	if os.IsNotExist(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	return err
 }
 
-func handleFdWriteError(err error, filename string) error {
+func handleFdWriteError(err error) error {
 	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
+		return errors.New(GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
+	return err
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)
@@ -464,8 +491,8 @@ func CopyFile(srcPath, dstPath string) error {
 	return err
 }
 
-// 对私密信息进行脱敏处理
-func Anonymize(plainByte []byte) string {
+// 对私密信息进行部分脱敏处理
+func AnonymizePartial(plainByte []byte) string {
 	if len(plainByte) > 6 {
 		return string(plainByte[0:3]) + AnonymousString + string(plainByte[len(plainByte)-3:])
 	} else if len(plainByte) > 2 {
@@ -473,6 +500,11 @@ func Anonymize(plainByte []byte) string {
 	} else {
 		return strings.Repeat(Asterisk, len(plainByte))
 	}
+}
+
+// 对私密信息进行完全脱敏处理
+func AnonymizeAll() string {
+	return AnonymousString
 }
 
 // 判断元素是否在切片中

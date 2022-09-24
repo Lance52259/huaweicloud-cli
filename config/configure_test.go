@@ -270,8 +270,41 @@ func TestGetInitParam(t *testing.T) {
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
 	assert.Nil(t, err)
 	paramMap := meta.UserParams{}
+	assert.Nil(t, getInitParam(paramMap, XAuthToken))
 	assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 	assert.Error(t, io.EOF, getInitParam(paramMap, SecretKey))
+}
+
+func TestCheckInitParamValid(t *testing.T) {
+	paramValue := []byte("test")
+	err := checkInitParamValid(paramValue, Region, AKSKConfigureParamMessage[Region])
+	assert.Nil(t, err)
+	err = checkInitParamValid(paramValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	assert.Nil(t, err)
+	paramValue = []byte(util.NullString)
+	err = checkInitParamValid(paramValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
+}
+
+func TestReConfirmSk(t *testing.T) {
+	skValue := []byte("test")
+	assert.NotNil(t, reConfirmSk(skValue))
+}
+
+func TestCheckReConfirmValue(t *testing.T) {
+	skValue := []byte("test")
+	err := checkReConfirmValue(skValue, skValue)
+	assert.Nil(t, err)
+	err = checkReConfirmValue(skValue, []byte("test "))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_DIFFERENT_VALUE_IN_TWO_TIMES_ERROR)))
+}
+
+func TestCheckInitSk(t *testing.T) {
+	skValue := []byte("test")
+	err := checkInitSk(skValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	assert.NotNil(t, err)
+	err = checkInitSk([]byte(util.NullString), SecretKey, AKSKConfigureParamMessage[SecretKey])
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
 func TestList(t *testing.T) {
@@ -460,8 +493,7 @@ func TestInteractiveInitConfig(t *testing.T) {
 	util.InteractiveMode = true
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	InteractiveInitConfig(conf, meta.UserParams{})
-	res := util.IsPathExist(meta.ConfigPath)
-	assert.False(t, res)
+	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.InteractiveMode = temp
 
 	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
@@ -476,21 +508,18 @@ func TestInteractiveInitConfig(t *testing.T) {
 	temp = util.IsMutual
 	util.IsMutual = false
 	InteractiveInitConfig(conf, meta.UserParams{})
-	res = util.IsPathExist(meta.ConfigPath)
-	assert.True(t, res)
+	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	InteractiveInitConfig(conf, meta.UserParams{})
-	res = util.IsPathExist(meta.ConfigPath)
-	assert.True(t, res)
+	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	util.IsMutual = true
 	InteractiveInitConfig(conf, meta.UserParams{})
-	res = util.IsPathExist(meta.ConfigPath)
-	assert.False(t, res)
+	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 }
 
@@ -525,7 +554,7 @@ func TestProcessSensitiveValue(t *testing.T) {
 	err = processSensitiveValue(profile)
 	assert.Nil(t, err)
 	assert.Equal(t, util.AnonymousString, profile.SecretAccessKey)
-	assert.Equal(t, util.Anonymize([]byte(profile.AccessKeyId)), profile.AccessKeyId)
+	assert.Equal(t, util.AnonymizePartial([]byte(profile.AccessKeyId)), profile.AccessKeyId)
 }
 
 func TestAskSkipSecureVerify(t *testing.T) {

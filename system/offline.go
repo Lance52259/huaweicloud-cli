@@ -8,7 +8,6 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -24,7 +23,7 @@ import (
 	"time"
 )
 
-// 下载离线元数据包:校验sha256文件,解压到“.hcloud/metaOrigin/”目录下
+// 下载离线元数据包:校验sha256文件,解压到“.${cliShortName}/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
 	util.CLIDebug("DepositoryUrl is " + model.OriginRepoUrl)
@@ -259,21 +258,11 @@ func copyGzipFile(rsReader io.Reader, tgPath string, copySize int64, perm os.Fil
 func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMode) (int64, error) {
 	targetFile, err := os.OpenFile(tgPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
 	if err != nil {
-		return copySize, handleWriteFileError(err, tgPath)
+		return copySize, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_FILE_WRITE_TO_LOCAL_ERROR, tgPath, util.HandleOsOpenForWriteError(err).Error()))
 	}
 	defer targetFile.Close()
 	// 从压缩流中把内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
 	return io.CopyN(targetFile, rsReader, copySize)
-}
-
-func handleWriteFileError(err error, dstPath string) error {
-	if os.IsPermission(err) {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, dstPath))
-	}
-	if os.IsNotExist(err) {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, dstPath))
-	}
-	return errors.New(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, dstPath, err.Error()))
 }
 
 // 获取对应的sha256文件用于校验包完整性
@@ -392,17 +381,27 @@ func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
 	return responseBodyBytes, nil
 }
 
+func isAllowReqHost(reqHost string) bool {
+	if util.IsG42Environment() {
+		return strings.HasSuffix(reqHost, "g42cloud.com")
+	}
+	return strings.HasSuffix(reqHost, "huaweicloud.com") || strings.HasSuffix(reqHost, "huawei.com")
+}
+
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
+	if !isAllowReqHost(request.URL.Host) {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, request.URL.Host)))
+	}
 	response, err := model.SendRequest(request, -1)
 	if err != nil {
-		return nil, err
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
 	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
 		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
 			util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
-		return bodyByte, util.ApiExplorerTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+		return bodyByte, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
 	}
 	return bodyByte, nil
 }

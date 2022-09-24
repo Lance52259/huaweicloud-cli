@@ -96,3 +96,21 @@ func TestSendSimpleRequest(t *testing.T) {
 	assert.Nil(t, err)
 	assert.NotNil(t, bodyMap.Body)
 }
+
+func TestIsAllowReqScheme(t *testing.T) {
+	assert.True(t, isAllowReqScheme(TagHttps))
+	assert.True(t, isAllowReqScheme("http"))
+	assert.False(t, isAllowReqScheme("test"))
+}
+
+func TestSendRequest(t *testing.T) {
+	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequest(request, 2)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
+	config.ServicesUrl = os.Getenv("Api_Url") + "/v4/products?online_cli=true"
+	request, err = http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequest(request, -1)
+	assert.Nil(t, err)
+}

@@ -13,7 +13,7 @@ func GetCredential(request *http.Request, currentProfile *config.Profile, authMo
 	case meta.XAuthToken:
 		token, err := currentProfile.GetEncryptToken()
 		if err != nil {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 		}
 		if token == nil {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))

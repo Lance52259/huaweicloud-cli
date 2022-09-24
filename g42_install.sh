@@ -7,7 +7,6 @@ global_flag=1
 
 download_url=''
 g42_path=''
-current_version=''
 
 if [[ $# -ge 1 && $1 == "-y" ]]; then
     global_flag=0
@@ -15,7 +14,7 @@ else
     global_flag=1
 fi
 
-function assert_flag {
+function assert_flag() {
     if [[ $2 -eq 0 ]]; then
         return 0
     fi
@@ -28,7 +27,7 @@ function assert_flag {
     fi
 }
 
-function assert_download_path {
+function assert_download_path() {
     if [[ $2 -eq 0 ]]; then
         return 0
     fi
@@ -37,9 +36,9 @@ function assert_download_path {
     read flag
     if [[ "${flag}" == "n" ]] || [[ "${flag}" == "N" ]]; then
         read -ep "Specify an absolute path in '/xx/xx/xx/' format: " flag
-        if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
+        if [[ ! ${flag} == /* ]] || [[ ! ${flag} == */ ]]; then
             read -ep "Invalid directory. Specify an absolute path in '/xx/xx/xx/' format: " flag
-            if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
+            if [[ ! ${flag} == /* ]] || [[ ! ${flag} == */ ]]; then
                 echo -e "\033[31mInstallation failed. Cause: Invalid directory. \033[0m"
                 exit 1
             fi
@@ -53,7 +52,7 @@ function assert_download_path {
     fi
 }
 
-function check_system {
+function check_system() {
     if [ "$(uname)" == "Darwin" ]; then
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
             download_url="DEPOSITORYlatest/g42cloud-cli-mac-amd64.tar.gz"
@@ -74,6 +73,19 @@ function check_system {
         exit 1
     fi
 }
+
+function check_sha256() {
+    curl -L ${download_url}.sha256 -o ${g42_path}g42cloud-cli.tar.gz.sha256
+    calculated_hash="$(sha256sum ${g42_path}g42cloud-cli.tar.gz)"
+    download_hash="$(cat ${g42_path}g42cloud-cli.tar.gz.sha256)"
+    if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then
+        rm -rf ${g42_path}g42cloud-cli.tar.gz
+        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
+        exit 1
+    fi
+    rm -rf ${hcloud_path}g42cloud-cli.tar.gz.sha256
+}
+
 setup() {
     check_system
     g42_path="/usr/local/g42/"
@@ -82,9 +94,9 @@ setup() {
         mkdir -p ${g42_path}
     fi
     curl -L ${download_url} -o ${g42_path}g42cloud-cli.tar.gz
+    check_sha256
     tar -zxvf ${g42_path}g42cloud-cli.tar.gz -C ${g42_path}
     rm -rf ${g42_path}g42cloud-cli.tar.gz
-
 
     g42_link_path="/usr/local/bin/g42"
     if [ -e ${g42_link_path} ] || [ -L ${g42_link_path} ]; then

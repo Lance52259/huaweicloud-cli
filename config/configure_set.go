@@ -134,19 +134,15 @@ func checkOldAkSk(accessParamValue, secretParamValue []byte, profile *Profile) e
 	if len(profile.AccessKeyId) == 0 {
 		return nil
 	}
-	accessKeyId, err := profile.GetEncryptAccessKeyId()
+	accessKeyId, secretAccessKey, err := profile.GetProfileEncryptAKSK()
 	if err != nil {
 		return err
 	}
-	secretAccessKey, err := profile.GetEncryptSecretAccessKey()
-	if err != nil {
-		return err
-	}
-	if string(accessKeyId) == string(accessParamValue) && string(secretAccessKey) == string(secretParamValue) {
+	if bytes.Equal(accessKeyId, accessParamValue) && bytes.Equal(secretAccessKey, secretParamValue) {
 		return nil
 	}
 
-	accessKey := util.Anonymize(accessKeyId)
+	accessKey := util.AnonymizePartial(accessKeyId)
 	util.ClearByteMemory(accessKeyId, secretAccessKey)
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, accessKey))
 	return nil

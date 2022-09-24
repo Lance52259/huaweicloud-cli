@@ -81,7 +81,7 @@ func addCustomParamForTest(conf *Conf) (*Configuration, error) {
 	if conf.CustomProfile.CustomParam == nil {
 		conf.CustomProfile.CustomParam = Customs{}
 	}
-	paramValue, err := conf.CustomProfile.SetEncryptCustomValue("aa", "test")
+	paramValue, err := conf.CustomProfile.SetEncryptCustomValue("aa", []byte("test"))
 	if err != nil {
 		return conf.Configuration, err
 	}

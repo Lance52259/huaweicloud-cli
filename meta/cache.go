@@ -34,9 +34,9 @@ func NewFileCache(fcType CacheType, filename string, data CliData, loadFlag bool
 
 // 获取本地缓存数据
 func (fc *FileCache) Load() error {
-	dataByte, err := util.ReadFileWithLock(fc.filename)
+	dataByte, err := util.ReadMetadataFileWithLock(fc.filename)
 	if err != nil {
-		return err
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 	if fc.Data == nil {
 		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "The metadata file is invalid."))
@@ -62,16 +62,14 @@ func (fc *FileCache) Write() {
 	}
 
 	if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-		util.CLIDebug(err.Error())
+		util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, fc.filename, err.Error()))
 	}
 }
 
 // 校验本地缓存数据是否过期
 func (fc *FileCache) IsExpired() bool {
 	if fileCacheExpireTime, ok := cliDataExpireTime[fc.FcType]; ok {
-		if fileCacheExpireTime > time.Now().Unix()-fc.updateTime {
-			return false
-		}
+		return fileCacheExpireTime < time.Now().Unix()-fc.updateTime
 	}
 	return true
 }

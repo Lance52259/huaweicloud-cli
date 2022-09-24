@@ -74,7 +74,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 	var paramKey string
 	var override bool
 	var valueEncrypt bool
-	var originParamValue string
+	var originParamValue []byte
 	var paramValue string
 	var err error
 	for i := 0; i < maxCustomCountPerTime; i++ {
@@ -101,7 +101,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 		}
 		fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_VALUE_TIP))
 		if valueEncrypt {
-			if originParamValue, err = readCustomParamEncryptValue(); err == nil {
+			if originParamValue, err = readAnonymousInputValue(); err == nil {
 				paramValue, err = profile.SetEncryptCustomValue(paramKey, originParamValue)
 			}
 		} else {
@@ -161,18 +161,14 @@ func readCustomParamName() (string, error) {
 }
 
 // 加密读取用户输入的custom参数的值
-func readCustomParamEncryptValue() (string, error) {
+func readAnonymousInputValue() ([]byte, error) {
 	input, err := term.ReadPassword(int(os.Stdin.Fd()))
 	if err != nil {
-		return util.NullString, err
+		fmt.Println()
+		return []byte(util.NullString), err
 	}
-	inputStr := strings.TrimSpace(string(input))
-	if len(inputStr) > maxCustomCommandOutputLen {
-		fmt.Println(strings.Repeat(util.Asterisk, maxCustomCommandOutputLen) + Ellipsis)
-	} else {
-		fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
-	}
-	return inputStr, nil
+	fmt.Println(util.AnonymizeAll())
+	return bytes.TrimSpace(input), nil
 }
 
 // 删除profile中的custom参数
@@ -240,7 +236,7 @@ func processSensitiveCustomValue(profile *Profile) error {
 		if err != nil {
 			return err
 		}
-		customValue.Value = util.AnonymousString
+		customValue.Value = util.AnonymizeAll()
 	}
 	return nil
 }

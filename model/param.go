@@ -7,8 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
-	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -334,19 +333,16 @@ func (ctx *Context) getInputJsonFile() error {
 	if ctx.Command == nil || ctx.Command.JsonInputInfo == nil || ctx.Command.JsonInputInfo.Key == util.NullString {
 		return nil
 	}
-	// 校验文件类型
-	if !strings.HasSuffix(ctx.Command.JsonInputInfo.Value, meta.JsonSuffix) {
+	// cli-jsonInput仅支持json文件
+	if !strings.EqualFold(filepath.Ext(ctx.Command.JsonInputInfo.Value), meta.JsonSuffix) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.Key, meta.JsonSuffix))
 	}
-	realPath, err := util.CheckUploadFileSize(ctx.Command.JsonInputInfo.Value, ctx.Command.JsonInputInfo.Key, util.MaxMetadataFileSize)
+	realPath, err := util.CheckInputFileSize(ctx.Command.JsonInputInfo.Value, util.MaxMetadataFileSize)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.Key, err.Error()))
 	}
-	jsonBytes, err := ioutil.ReadFile(realPath)
+	jsonBytes, err := util.ReadFileWithLock(realPath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, ctx.Command.JsonInputInfo.Key))
-		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.Key, err.Error()))
 	}
 
