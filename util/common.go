@@ -350,7 +350,7 @@ func IsSelfDefHost(hostStr string) bool {
 	return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
 }
 
-// 加锁读取文件
+// 加锁读取本地metadata文件
 func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 	info, err := os.Stat(filepath)
 	if err != nil {
@@ -422,24 +422,24 @@ func WriteFileWithLock(filename string, data []byte) error {
 	}
 
 	if n < len(data) {
-		return fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
+		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
 	}
 	return nil
 }
 
 func HandleOsOpenForWriteError(err error) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessage(MSG_FILE_PERMISSION_ERROR))
+		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
 	}
 	if os.IsNotExist(err) {
-		return fmt.Errorf(GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
+		return errors.New(GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
 	}
 	return err
 }
 
 func handleFdWriteError(err error) error {
 	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return fmt.Errorf(GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
+		return errors.New(GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
 	}
 	return err
 }

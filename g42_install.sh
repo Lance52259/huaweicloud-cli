@@ -75,7 +75,7 @@ function check_system() {
 }
 
 function check_sha256() {
-    curl -L ${download_url}.sha256 -o ${hcloud_path}g42cloud-cli.tar.gz
+    curl -L ${download_url}.sha256 -o ${hcloud_path}g42cloud-cli.tar.gz.sha256
     calculated_hash="$(sha256sum ${hcloud_path}g42cloud-cli.tar.gz)"
     download_hash="$(cat ${hcloud_path}g42cloud-cli.tar.gz.sha256)"
     if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then

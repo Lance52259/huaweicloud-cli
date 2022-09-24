@@ -40,7 +40,7 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 		retryCount = 0
 	}
 	if !isAllowReqScheme(request.URL.Scheme) {
-		return nil, util.CliTagError(util.GetMessage(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR))
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme))
 	}
 	request.Header.Add(config.UserAgentKey, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])

@@ -353,11 +353,11 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_HOST_ERROR))))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 
 	util.Environment = util.G42Env
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_HOST_ERROR))))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 	util.Environment = util.BetaEnv
 
 	requestUrl := os.Getenv("originRepoUrl")
@@ -376,5 +376,5 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessage(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR))))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test"))))
 }

@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-// 下载离线元数据包:校验sha256文件,解压到“.hcloud(g42)/metaOrigin/”目录下
+// 下载离线元数据包:校验sha256文件,解压到“.${cliShortName}/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
 	util.CLIDebug("DepositoryUrl is " + model.OriginRepoUrl)
@@ -390,7 +390,7 @@ func isAllowReqHost(reqHost string) bool {
 
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
 	if !isAllowReqHost(request.URL.Host) {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], util.GetMessage(util.MSG_INVALID_REQUEST_HOST_ERROR)))
+		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, request.URL.Host)))
 	}
 	response, err := model.SendRequest(request, -1)
 	if err != nil {

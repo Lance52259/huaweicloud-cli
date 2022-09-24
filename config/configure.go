@@ -336,10 +336,11 @@ func checkReConfirmValue(firstTimeValue, secondTimeValue []byte) error {
 }
 
 func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error {
-	if !strings.Contains(initParamKey, " [required]") {
+	paramKeys := strings.Split(initParamKey, " [required]")
+	if len(paramKeys) < 2 {
 		return nil
 	}
-	actualParamKey := strings.Split(initParamKey, " [required]")[0]
+	actualParamKey := paramKeys[0]
 	if len(inputByte) == 0 {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, actualParamKey))
 	}
