@@ -80,7 +80,7 @@ function check_sha256() {
     download_hash="$(cat ${hcloud_path}huaweicloud-cli.tar.gz.sha256)"
     if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then
         rm -rf ${hcloud_path}huaweicloud-cli.tar.gz
-        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for a downloaded package. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
         exit 1
     fi
     rm -rf ${hcloud_path}huaweicloud-cli.tar.gz.sha256

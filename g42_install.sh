@@ -75,12 +75,12 @@ function check_system() {
 }
 
 function check_sha256() {
-    curl -L ${download_url}.sha256 -o ${hcloud_path}g42cloud-cli.tar.gz.sha256
-    calculated_hash="$(sha256sum ${hcloud_path}g42cloud-cli.tar.gz)"
-    download_hash="$(cat ${hcloud_path}g42cloud-cli.tar.gz.sha256)"
+    curl -L ${download_url}.sha256 -o ${g42_path}g42cloud-cli.tar.gz.sha256
+    calculated_hash="$(sha256sum ${g42_path}g42cloud-cli.tar.gz)"
+    download_hash="$(cat ${g42_path}g42cloud-cli.tar.gz.sha256)"
     if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then
         rm -rf ${g42_path}g42cloud-cli.tar.gz
-        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for a downloaded package. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
         exit 1
     fi
     rm -rf ${hcloud_path}g42cloud-cli.tar.gz.sha256

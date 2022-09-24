@@ -34,7 +34,7 @@ func writeContentToFile(cw contentWriter, filepath string) {
 	if _, err = targetFile.Seek(0, io.SeekStart); err != nil {
 		return
 	}
-	// 分次写入，每次写入一个字节的内容
+	// 分次写入，每次写入1KB大小的内容
 	blockSize := 1024
 	count := int(fileSize) / blockSize
 	for i := 0; i < count; i++ {

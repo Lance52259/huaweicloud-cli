@@ -50,7 +50,7 @@ func CheckInputFileExtAndSize(filePath string, maxFileSize int64) (string, error
 	if IsBlackUploadFileExt(filepath.Ext(realPath)) {
 		return realPath, UseTagError(GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR))
 	}
-	return realPath, checkFileSize(realPath, maxFileSize)
+	return realPath, nil
 }
 
 // 校验用户入参中，被上传文件的大小,不超过20M; cli-jsonInput文件不超过5MB
