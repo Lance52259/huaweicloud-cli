@@ -107,7 +107,9 @@ func ConfirmAccessToNetwork() bool {
 	// 不同环境提示不同信息
 	if util.IsG42Environment() {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP, util.CliName, privacyStatementUrl))
-	} else if util.Environment == util.IntlEnv {
+	} else if util.IsECloudEnvironment() {
+		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP, util.CliName, privacyStatementUrl))
+	} else if util.IsIntlEnvironment() {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, privacyStatementUrl))
 	} else {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))

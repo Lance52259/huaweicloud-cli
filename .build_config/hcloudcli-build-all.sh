@@ -10,6 +10,8 @@ echo "${Release_Version}" >> version.txt
 installFileName="hcloud_install.sh"
 if [ ${Environment} == "g42" ]; then
   installFileName="g42_install.sh"
+elif [ ${Environment} == "ecloud" ]; then
+  installFileName="ecloud_install.sh"
 fi
 
 sed -i "s/DEPOSITORY/$(echo ${Depository//\//\\\/})/g" ./${installFileName}

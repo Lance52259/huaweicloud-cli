@@ -578,8 +578,25 @@ func TestBracketSliceToString(t *testing.T) {
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 
+func TestIsIntlEnvironment(t *testing.T) {
+	assert.False(t, IsIntlEnvironment())
+	Environment = IntlEnv
+	assert.True(t, IsIntlEnvironment())
+	Environment = BetaEnv
+}
+
 func TestIsG42Environment(t *testing.T) {
 	assert.False(t, IsG42Environment())
+	Environment = G42Env
+	assert.True(t, IsG42Environment())
+	Environment = BetaEnv
+}
+
+func TestIsECloudEnvironment(t *testing.T) {
+	assert.False(t, IsECloudEnvironment())
+	Environment = ECloudEnv
+	assert.True(t, IsECloudEnvironment())
+	Environment = BetaEnv
 }
 
 func TestIsBetaEnv(t *testing.T) {
@@ -606,6 +623,10 @@ func TestSetCliName(t *testing.T) {
 	SetCliName()
 	assert.Equal(t, "g42", CliShortName)
 	assert.Equal(t, "G42Cloud CLI", CliName)
+	Environment = ECloudEnv
+	SetCliName()
+	assert.Equal(t, "ecloud", CliShortName)
+	assert.Equal(t, "ECLI", CliName)
 	Environment = BetaEnv
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)

@@ -50,8 +50,8 @@ func SourceProfileValid(conf *Conf, paramMap meta.UserParams, sourceProfileName 
 // 校验retryCount参数是否合法
 func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
 	retryCount, err := strconv.Atoi(userParamValue.Value)
-	if err != nil || retryCount < MinRetryCount || retryCount > MaxRetryCount {
-		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
+	if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
+		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
 	}
 	userParamValue.IntValue = retryCount
 	return retryCount, nil

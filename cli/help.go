@@ -92,13 +92,18 @@ func SystemHelp(context *model.Context) {
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		util.WarnWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 	}
-	util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
+	// 移动云首次上线，暂无文档链接
+	if !util.IsECloudEnvironment() {
+		util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
+	}
 }
 
 // 打印logo
 func printLogo(write io.Writer) {
 	if util.IsG42Environment() {
 		printG42Logo(write)
+	} else if util.IsECloudEnvironment() {
+		printECloudLogo(write)
 	} else {
 		printCLILogo(write)
 	}
@@ -135,6 +140,14 @@ func printG42Logo(write io.Writer) {
 	util.WritePrint(write, "%s\n\n", " \\____|  |_||_____|\\____|_|\\___/ \\__,_|\\__,_|  \\____|_____|___|")
 	util.WritePrint(write, "%s\n\n", "Welcome to G42Cloud CLI!")
 
+}
+
+func printECloudLogo(write io.Writer) {
+	util.WritePrint(write, "%s\n", " ___ ___ _    ___ ")
+	util.WritePrint(write, "%s\n", "| __/ __| |  |_ _|")
+	util.WritePrint(write, "%s\n", "| _| (__| |__ | | ")
+	util.WritePrint(write, "%s\n\n", "|___\\___|____|___|")
+	util.WritePrint(write, "%s\n\n", "Welcome to ECLI!")
 }
 
 func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {

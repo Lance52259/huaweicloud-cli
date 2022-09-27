@@ -49,10 +49,11 @@ type ColDefinition struct {
 }
 
 const (
-	BetaEnv = "beta"
-	CnEnv   = "prod"
-	G42Env  = "g42"
-	IntlEnv = "intl"
+	BetaEnv   = "beta"
+	CnEnv     = "prod"
+	G42Env    = "g42"
+	ECloudEnv = "eCloud"
+	IntlEnv   = "intl"
 )
 
 var SupportBaseUrl string
@@ -157,6 +158,7 @@ const (
 	specialEnvFlag          = "STACK"
 	cloudShellValue         = "cloudshell"
 	hcloudToolkitValue      = "hcloud-toolkit"
+	DefaultFileSizeValue    = 20
 )
 
 var (

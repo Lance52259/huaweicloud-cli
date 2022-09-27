@@ -98,7 +98,7 @@ func checkGetCipherKeyError(err error) error {
 // 读取root文件夹下的密钥对roots字段进行赋值
 func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 	var roots [4]string
-	roots[0] = DefaultRootKey
+	roots[0] = defaultRootKey
 
 	rootPaths := strings.Split(cipherKey.CryptComponent, util.Semicolon)
 	for index := 0; index < len(rootPaths); index++ {
@@ -111,7 +111,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 			}
 			return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 		}
-		if len(rootKey) != RootLen {
+		if len(rootKey) != rootLen {
 			return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
 		}
 		roots[index+1] = string(rootKey)
@@ -141,7 +141,7 @@ func createRootCipher() (bytes.Buffer, [4]string, error) {
 		return rootCipherPath, roots, util.UseTagError(err)
 	}
 
-	roots[0] = DefaultRootKey
+	roots[0] = defaultRootKey
 	for i := 1; i < len(roots); i++ {
 		path, err := util.GenerateRandomData(cipherPathLen)
 		if err != nil {
@@ -153,7 +153,7 @@ func createRootCipher() (bytes.Buffer, [4]string, error) {
 			return rootCipherPath, roots, util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
 		}
 		rootCipherPath.WriteString(file + util.Semicolon)
-		data, err := util.GenerateRandomData(RootLen)
+		data, err := util.GenerateRandomData(rootLen)
 		if err != nil {
 			return rootCipherPath, roots, util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
 		}
@@ -197,7 +197,7 @@ func UpdateCipher(conf *Conf) {
 
 	createTime := cipherKey.CreateTime
 	nowTime := time.Now().Unix()
-	if nowTime-createTime < UpdaterDiff {
+	if nowTime-createTime < updaterDiff {
 		return
 	}
 	util.CLIDebug("Starting to update configuration file…")

@@ -32,8 +32,8 @@ func initCli() (*model.Context, error) {
 	cli.SetSupportAndPrivacyStatement(ctx.Command.Conf.Language)
 	util.SetRequestHeaderLang(ctx.Command.Conf.Language)
 	debug.SetTraceback("crash")
-	cli.SetCliLogger()
-	return ctx, nil
+	err = cli.SetCliLogger()
+	return ctx, err
 }
 
 func main() {

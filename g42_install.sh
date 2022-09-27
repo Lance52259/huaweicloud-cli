@@ -83,7 +83,7 @@ function check_sha256() {
         echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
         exit 1
     fi
-    rm -rf ${hcloud_path}g42cloud-cli.tar.gz.sha256
+    rm -rf ${g42_path}g42cloud-cli.tar.gz.sha256
 }
 
 setup() {

@@ -578,9 +578,19 @@ func BracketSliceToString(list []string) string {
 	return buffer.String()
 }
 
-// 返回是否为伙伴云环境
+// 返回是否为国际站环境
+func IsIntlEnvironment() bool {
+	return Environment == IntlEnv
+}
+
+// 返回是否为伙伴云G42环境
 func IsG42Environment() bool {
 	return Environment == G42Env
+}
+
+// 返回是否为移动云环境
+func IsECloudEnvironment() bool {
+	return Environment == ECloudEnv
 }
 
 // 判断是否为内网（beta）环境
@@ -603,9 +613,12 @@ func GetSupportUrl(usage supportDocUsage) string {
 
 // 设置cli名称及短名
 func SetCliName() {
-	if Environment == G42Env {
+	if IsG42Environment() {
 		CliName = "G42Cloud CLI"
 		CliShortName = "g42"
+	} else if IsECloudEnvironment() {
+		CliName = "ECLI"
+		CliShortName = "ecloud"
 	} else {
 		CliName = "KooCLI"
 		CliShortName = "hcloud"

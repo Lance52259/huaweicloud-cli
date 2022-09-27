@@ -20,6 +20,8 @@ if [ ${Environment} == "intl" ]; then
   mv README-EN.md README.md
 elif [ ${Environment} == "g42" ]; then
   mv README-G42.md README.md
+elif [ ${Environment} == "ecloud" ]; then
+  mv README-ECLOUD.md README.md
 else
   mv README-CN.md README.md
 fi
@@ -27,6 +29,8 @@ fi
 cliName="hcloud"
 if [ ${Environment} == "g42" ]; then
   cliName="g42"
+elif [ ${Environment} == "ecloud" ]; then
+  cliName="ecloud"
 fi
 
 echo "Building project for Windows..."

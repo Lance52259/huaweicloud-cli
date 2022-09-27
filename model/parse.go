@@ -144,17 +144,21 @@ func IsInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
 	_, err = fmt.Scanln(&inputStr)
 	if err == nil {
 		inputStr = strings.TrimSpace(inputStr)
-		if strings.EqualFold(inputStr, config.ATip) {
+		if strings.EqualFold(inputStr, aTip) {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
 			return true, false, nil
 		}
-		if strings.EqualFold(inputStr, config.BTip) {
+		if strings.EqualFold(inputStr, bTip) {
 			if paramKey != config.JsonInput {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
+				if util.IsECloudEnvironment() {
+					util.Warnln(util.GetMessage(util.MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD))
+				} else {
+					util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
+				}
 			}
 			return false, false, nil
 		}
-		if strings.EqualFold(inputStr, config.CTip) {
+		if strings.EqualFold(inputStr, cTip) {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
 			return false, true, nil
 		}

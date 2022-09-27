@@ -26,7 +26,7 @@ var (
 func TestNewCLIContext(t *testing.T) {
 	serviceCmd := append(commonServiceCmd, "--retry-count=a")
 	context, _, err := getContextForTest(serviceCmd)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, "Min.: 0; max.: 5")))
 
 	serviceCmd = append(commonServiceCmd, "--output-rows=")
 	context, _, err = getContextForTest(serviceCmd)

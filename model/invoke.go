@@ -23,7 +23,7 @@ func SendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Add(config.UserAgentKey, getUserAgentValue())
+	request.Header.Add(userAgentKey, getUserAgentValue())
 	return client.Do(request)
 }
 
@@ -42,7 +42,7 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 	if !isAllowReqScheme(request.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme))
 	}
-	request.Header.Add(config.UserAgentKey, getUserAgentValue())
+	request.Header.Add(userAgentKey, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err
@@ -100,12 +100,15 @@ func getMaskingIpData(message string) string {
 
 func getUserAgentValue() string {
 	if util.CheckCloudShell() {
-		return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
+		return fmt.Sprintf("CloudShell-CLI/%s", util.CliVersion)
 	}
 	if util.IsG42Environment() {
-		return fmt.Sprintf(config.UserAgentG42Cloud, util.CliVersion)
+		return fmt.Sprintf("G42Cloud-CLI/%s", util.CliVersion)
 	}
-	return fmt.Sprintf(config.UserAgentHCloud, util.CliVersion)
+	if util.IsECloudEnvironment() {
+		return fmt.Sprintf("ECloud-CLI/%s", util.CliVersion)
+	}
+	return fmt.Sprintf("HCloud-CLI/%s", util.CliVersion)
 }
 
 func GetResponseBodyMap(response *http.Response) (map[string]interface{}, error) {

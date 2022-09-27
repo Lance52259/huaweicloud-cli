@@ -31,18 +31,18 @@ For more information, see G42Cloud CLI [User Guide](https://docs.g42cloud.com/en
 ## Set parameters
 
 According to the G42CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of G42Cloud CLI:
- * profile: name of a profile. G42Cloud CLI supports multiple configuration records, which are distinguished by the profile name.
- * mode: G42CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
+ * cli-profile: name of a profile. G42Cloud CLI supports multiple profiles, which are distinguished by the profile name.
+ * cli-mode: G42CLOUD supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
  * [cli-project-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): project ID.
  * [cli-region](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_003.html): region.
- * [cli-security-token](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
  * [cli-x-auth-token](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
  * [cli-domain-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): ID of the account to which the IAM user belongs.
  * [cli-access-key](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_001.html):
 An access key ID (AK) is your long-term identity credential on G42CLOUD. You can use an AK to sign requests for calling G42CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
  * [cli-secret-key](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_001.html):
 A secret access key (SK) is your long-term identity credential on G42CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
-
+ * [cli-security-token](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
+ 
 The preceding information is required for API authentication and is transparently transmitted to G42CLOUD API Gateway when G42Cloud CLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
 The configuration information is stored in the following path:
@@ -57,7 +57,7 @@ Error information generated when G42Cloud CLI is used is logged. The default log
 You can modify log configurations by setting the following parameters:
  * level: log level. The value can be info, warning, or error.
  * max-file-num: maximum number of log files that can be retained.
- * max-file-size: maximum size of a log file, in MB.
+ * max-file-size: maximum size of a log file, in MB. Min.: 1; max.: 100; default: 20.
  * retention-period: retention period of log files, in days.
 
 Logs are stored in the following directory:

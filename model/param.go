@@ -352,6 +352,9 @@ func (ctx *Context) getInputJsonFile() error {
 	}
 	// 校验jsonInput文件的格式是否正确
 	if isAllPropertiesEmpty(ctx.Command.JsonInputInfo.Content) {
+		if util.IsECloudEnvironment() {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD, ctx.Command.JsonInputInfo.Key))
+		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, util.GetSupportUrl(util.JsonInputSupport)))
 	}
 	return nil

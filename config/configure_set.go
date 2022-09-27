@@ -11,9 +11,9 @@ import (
 	"strings"
 )
 
-// 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
+// 返回是否为国际站或伙伴云环境（需要屏蔽template、initializr命令，避免上报用户信息）
 func IsInternational() bool {
-	return util.Environment == util.IntlEnv || util.IsG42Environment()
+	return util.IsIntlEnvironment() || util.IsG42Environment() || util.IsECloudEnvironment()
 }
 
 func (conf *Configuration) setLanguage(language string) {

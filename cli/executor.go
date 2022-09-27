@@ -656,12 +656,16 @@ func buildInputParamMapAndCommand(command *model.Command, inputCmd []string) (me
 }
 
 // 初始化CliLog对象
-func SetCliLogger() {
+func SetCliLogger() error {
 	logConfig, err := config.GetLogConfig()
 	if err != nil {
+		if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
+			return err
+		}
 		logConfig = util.NewDefaultLogger(meta.GetLogPath())
 	} else {
 		logConfig.Path = meta.GetLogPath()
 	}
 	util.NewCliLogger(logConfig)
+	return nil
 }

@@ -103,9 +103,9 @@ func BuildInvalidParamMess(userParams meta.UserParams) string {
 	for paramKey := range userParams {
 		param += paramKey
 		index++
-		if index < config.DefaultWrongParamNumInMess {
+		if index < defaultWrongParamNumInMess {
 			param += util.Comma
-		} else if len(userParams) > config.DefaultWrongParamNumInMess {
+		} else if len(userParams) > defaultWrongParamNumInMess {
 			param += config.Ellipsis
 			return param
 		}
