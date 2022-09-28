@@ -261,17 +261,7 @@ func hasDuplicateParam(inputParams []string) error {
 		}
 		paramKeyPost, _ := model.GetParamDetail(tempParams[index+1])
 		if paramKeyCur == paramKeyPost {
-			cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKeyCur)
-			if cliReservedParam {
-				if util.IsECloudEnvironment() {
-					return util.UseTagError(util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD, paramKeyCur))
-				}
-				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, util.GetSupportUrl(util.JsonInputSupport)))
-			}
-			if nonCliReservedParam {
-				return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur], util.CliName))
-			}
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
+			return handleDuplicateParamError(paramKeyCur)
 		}
 	}
 	_, paramValue := model.GetParamDetail(tempParams[len(tempParams)-1])
@@ -279,6 +269,20 @@ func hasDuplicateParam(inputParams []string) error {
 		return util.UseTagError(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
 	}
 	return nil
+}
+
+func handleDuplicateParamError(paramKeyCur string) error {
+	cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKeyCur)
+	if cliReservedParam {
+		if util.IsECloudEnvironment() {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD, paramKeyCur))
+		}
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, util.GetSupportUrl(util.JsonInputSupport)))
+	}
+	if nonCliReservedParam {
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur], util.CliName))
+	}
+	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
 }
 
 // 校验补全时的参数格式和是否重复

@@ -146,6 +146,9 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	util.Environment = util.BetaEnv
 	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "SetLanguageAndMetaMode", HasParsed: true},
 		config.AccessKey: &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},

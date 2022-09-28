@@ -53,6 +53,10 @@ func TestGetOfflineByRegion(t *testing.T) {
 	}
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 	err = os.Unsetenv("STACK")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	util.Environment = util.ECloudEnv
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 	util.Environment = util.BetaEnv

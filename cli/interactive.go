@@ -131,8 +131,8 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	if currentBeforeCursorLen > 0 {
 		previousBeforeCursor = d.TextBeforeCursor()
 	}
-	complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
-	if complete != nil {
+
+	if complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen)); complete != nil {
 		context := model.InitializeNewCLIContext()
 		model.SetLanguageAndMetaMode(context.Command)
 		meta.SetMetadataPath(context.Command.Conf.Offline)
