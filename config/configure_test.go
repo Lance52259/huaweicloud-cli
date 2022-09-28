@@ -37,6 +37,28 @@ func TestCreateConfiguration(t *testing.T) {
 	assert.Equal(t, configuration, config)
 }
 
+func TestGetLangByZone(t *testing.T) {
+	assert.Equal(t, util.LangCn, GetLangByZone())
+}
+
+func TestGetOfflineByRegion(t *testing.T) {
+	util.Environment = util.G42Env
+	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
+	util.Environment = util.IntlEnv
+	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
+	err := os.Setenv("STACK", "cloudshell")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+	err = os.Unsetenv("STACK")
+	util.Environment = util.ECloudEnv
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+	util.Environment = util.BetaEnv
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+}
+
 func createAndSaveConfigureForTest(paramMap meta.UserParams) (*Conf, error) {
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	err := createConfigForTest(conf, paramMap)

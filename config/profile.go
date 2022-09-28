@@ -220,7 +220,7 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 			if util.IsECloudEnvironment() {
 				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, domainIdName))
 			}
-			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, util.GetSupportUrl(util.AuthSupport)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.DomainId = domainIdValue
 	}

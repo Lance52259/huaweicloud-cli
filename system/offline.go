@@ -385,6 +385,9 @@ func isAllowReqHost(reqHost string) bool {
 	if util.IsG42Environment() {
 		return strings.HasSuffix(reqHost, "g42cloud.com")
 	}
+	if util.IsECloudEnvironment() {
+		return strings.HasSuffix(reqHost, "ecloud.cn")
+	}
 	return strings.HasSuffix(reqHost, "huaweicloud.com") || strings.HasSuffix(reqHost, "huawei.com")
 }
 

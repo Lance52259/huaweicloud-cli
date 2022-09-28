@@ -349,6 +349,16 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }
 
+func TestIsAllowReqHost(t *testing.T) {
+	assert.True(t, isAllowReqHost("test.huawei.com"))
+	assert.True(t, isAllowReqHost("test.huaweicloud.com"))
+	assert.False(t, isAllowReqHost("test.com"))
+	util.Environment = util.G42Env
+	assert.True(t, isAllowReqHost("test.g42cloud.com"))
+	util.Environment = util.ECloudEnv
+	assert.True(t, isAllowReqHost("test.ecloud.cn"))
+}
+
 func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)

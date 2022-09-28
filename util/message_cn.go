@@ -285,7 +285,7 @@ func logDictCN() {
 	dictCN[MSG_REMOVE_LOG_TO_FILE_ERROR] = "清理日志失败:%s"
 	dictCN[MSG_PARAM_SHOULD_BE_INT_ERROR] = "参数%s的值不合法,请输入大于等于0的整数"
 	dictCN[MSG_LOG_LEVEL_USAGE_TIP] = "日志记录级别%s"
-	dictCN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "单个日志文件大小(M),min=%s,max=%s,默认值%s"
+	dictCN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "单个日志文件大小(MB),min=%s,max=%s,默认值%s"
 	dictCN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "日志文件保留个数(0表示保留所有日志文件)"
 	dictCN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "日志文件保留时间(天)(0表示永久保留)"
 	dictCN[MSG_LOG_SHOW_USAGE_TIP] = "列出所有日志相关参数"

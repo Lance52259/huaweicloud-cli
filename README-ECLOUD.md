@@ -4,7 +4,7 @@
 
 ## 特性
 
-简称ECLI，以API为元数据驱动命令解析与执行，最终以HTTPS协议与移动云API交互，具备如下特性：
+ECLI基于GO语言开发，以API为元数据驱动命令解析与执行，最终以HTTPS协议与云服务API交互，具备如下特性：
  * 采用单一可执行文件发布，绿色免安装，解压后即可使用
  * 支持多种操作系统，包括Linux、Windows、Mac
  * 易于扩展，您可基于该工具对移动云API进行封装，扩展出您想要的功能
@@ -54,7 +54,7 @@
 您可通过以下参数来修改日志相关配置：
  * level：日志记录级别[info|warning|error]
  * max-file-num：日志文件保留个数
- * max-file-size：单个日志文件大小(M),min=1,max=100,默认值20
+ * max-file-size：单个日志文件大小(MB),min=1,max=100,默认值20
  * retention-period：日志文件保留时间(天)
 
 日志存放位置：

@@ -56,8 +56,10 @@ func CreateConfiguration() (*Configuration, error) {
 func GetLangByZone() string {
 	localTime := time.Now().Local().String()
 	if strings.HasSuffix(localTime, "+0800 CST") {
+		util.SetMessageDict(util.LangCn)
 		return util.LangCn
 	}
+	util.SetMessageDict(util.LangEn)
 	return util.LangEn
 }
 

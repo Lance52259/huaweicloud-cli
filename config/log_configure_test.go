@@ -120,7 +120,7 @@ Params:
   --level
     optional    string    日志记录级别[info|warning|error]
   --max-file-size
-    optional    int       单个日志文件大小(M)(0表示日志不切分)
+    optional    int       单个日志文件大小(MB),min=1,max=100,默认值20
   --max-file-num
     optional    int       日志文件保留个数(0表示保留所有日志文件)
   --retention-period

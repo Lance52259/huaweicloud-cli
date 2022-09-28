@@ -3,6 +3,7 @@ package model
 
 import (
 	"encoding/xml"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -196,5 +197,28 @@ func TestIsInCustomizeBody(t *testing.T) {
 	assert.False(t, systemParam, both)
 	systemParam, both, err = IsInCustomizeBody("testKey", "testValue", true)
 	assert.NotNil(t, err)
+	assert.False(t, systemParam, both)
+}
+
+func TestHandleParamType(t *testing.T) {
+	systemParam, both, err := handleParamType("a", config.Region, "testValue")
+	assert.Nil(t, err)
+	assert.True(t, systemParam)
+	assert.False(t, both)
+	util.Environment = util.ECloudEnv
+	systemParam, both, err = handleParamType("b", config.Region, "testValue")
+	assert.Nil(t, err)
+	assert.False(t, systemParam)
+	assert.False(t, both)
+	util.Environment = util.BetaEnv
+	systemParam, both, err = handleParamType("B", config.Region, "testValue")
+	assert.Nil(t, err)
+	assert.False(t, systemParam, both)
+	systemParam, both, err = handleParamType("c", config.Region, "testValue")
+	assert.Nil(t, err)
+	assert.False(t, systemParam)
+	assert.True(t, both)
+	systemParam, both, err = handleParamType("d", config.Region, "testValue")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 	assert.False(t, systemParam, both)
 }

@@ -254,10 +254,10 @@ func ConfigureHelp(write io.Writer) {
 // 打印版权信息
 func ShowCliInfo(write io.Writer) {
 	if util.IsG42Environment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 wwww.g42cloud.com"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 www.g42cloud.com"))
 	} else if util.IsECloudEnvironment() {
 		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 ecloud.10086.cn"))
 	} else {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "2022-2022 www.huaweicloud.com"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "2020-2022 www.huaweicloud.com"))
 	}
 }

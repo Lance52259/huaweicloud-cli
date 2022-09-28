@@ -58,7 +58,7 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
 您可通过以下参数来修改日志相关配置：
  * level：日志记录级别[info|warning|error]
  * max-file-num：日志文件保留个数
- * max-file-size：单个日志文件大小(M),min=1,max=100,默认值20
+ * max-file-size：单个日志文件大小(MB),min=1,max=100,默认值20
  * retention-period：日志文件保留时间(天)
 
 日志存放位置：

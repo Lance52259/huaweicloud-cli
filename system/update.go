@@ -236,16 +236,15 @@ func checkUpdateShaValue(body []byte, url string) error {
 func getUpdateFileName() (string, string, string) {
 	systemType, fileType, contentType := GetDownloadParam()
 	packageName := "huawei"
-	if util.IsG42Environment() {
-		packageName = "g42"
-	} else if util.IsECloudEnvironment() {
+	if util.IsECloudEnvironment() {
 		packageName = "e"
+	} else if util.IsG42Environment() {
+		packageName = "g42"
 	}
-	fileName := fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType)
 	if util.IsBetaEnv() {
-		fileName = fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType)
+		return fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType
 	}
-	return fileName, fileType, contentType
+	return fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType
 }
 
 // cli工具升级：校验sha256文件，替换为最新cli工具

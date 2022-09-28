@@ -128,6 +128,43 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 	assert.False(t, result)
 }
 
+func TestGetUpdateFileName(t *testing.T) {
+	util.Environment = util.G42Env
+	packageName, fileType, contentType := getUpdateFileName()
+	if !util.IsWindows() {
+		assert.Equal(t, "g42cloud-cli-linux-amd64.tar.gz", packageName)
+		assert.Equal(t, "tar.gz", fileType)
+		assert.Equal(t, "application/gzip", contentType)
+	} else {
+		assert.Equal(t, "g42cloud-cli-windows-amd64.zip", packageName)
+		assert.Equal(t, "zip", fileType)
+		assert.Equal(t, "application/zip", contentType)
+	}
+	util.Environment = util.ECloudEnv
+	packageName, fileType, contentType = getUpdateFileName()
+	if !util.IsWindows() {
+		assert.Equal(t, "ecloud-cli-linux-amd64.tar.gz", packageName)
+		assert.Equal(t, "tar.gz", fileType)
+		assert.Equal(t, "application/gzip", contentType)
+	} else {
+		assert.Equal(t, "ecloud-cli-windows-amd64.zip", packageName)
+		assert.Equal(t, "zip", fileType)
+		assert.Equal(t, "application/zip", contentType)
+	}
+	util.Environment = util.BetaEnv
+	packageName, fileType, contentType = getUpdateFileName()
+	if !util.IsWindows() {
+		assert.Equal(t, "huaweicloud-cli-linux-amd64-beta.tar.gz", packageName)
+		assert.Equal(t, "tar.gz", fileType)
+		assert.Equal(t, "application/gzip", contentType)
+	} else {
+		assert.Equal(t, "huaweicloud-cli-windows-amd64-beta.zip", packageName)
+		assert.Equal(t, "zip", fileType)
+		assert.Equal(t, "application/zip", contentType)
+	}
+
+}
+
 func TestUpgrade(t *testing.T) {
 	fileType := "zip"
 	if !util.IsWindows() {
