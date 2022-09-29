@@ -289,7 +289,7 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
 
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	SetSupportAndPrivacyStatement(util.LangCn)
 	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
 	assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
@@ -299,5 +299,5 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	SetSupportAndPrivacyStatement(util.LangEn)
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 }

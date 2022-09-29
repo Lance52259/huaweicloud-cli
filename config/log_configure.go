@@ -49,8 +49,8 @@ func checkMaxFileSize(paramKey string, paramValue *meta.UserParamValue) error {
 	if err := checkIntTypeParam(paramKey, paramValue); err != nil {
 		return err
 	}
-	if paramValue.IntValue > maxFileSizeValue || paramValue.IntValue < minFileSizeValue {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minFileSizeValue, maxFileSizeValue)))
+	if paramValue.IntValue > MaxFileSizeValue || paramValue.IntValue < MinFileSizeValue {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue)))
 	}
 	return nil
 }

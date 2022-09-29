@@ -42,9 +42,9 @@ func TestGetLangByZone(t *testing.T) {
 }
 
 func TestGetOfflineByRegion(t *testing.T) {
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
@@ -57,9 +57,9 @@ func TestGetOfflineByRegion(t *testing.T) {
 	if err != nil {
 		return
 	}
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 }
 

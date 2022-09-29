@@ -141,11 +141,11 @@ func IsInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
 	} else {
 		util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	}
-	_, err = fmt.Scanln(&inputStr)
-	if err == nil {
-		return handleParamType(strings.TrimSpace(inputStr), paramKey, paramValue)
+
+	if _, err = fmt.Scanln(&inputStr); err != nil {
+		return false, false, util.UseTagError(err)
 	}
-	return false, false, util.UseTagError(err)
+	return handleParamType(strings.TrimSpace(inputStr), paramKey, paramValue)
 }
 
 // 根据用户交互选择的参数类型（系统参数/API参数/兼为两者）进行处理
@@ -158,7 +158,7 @@ func handleParamType(inputStr string, paramKey string, paramValue string) (bool,
 	if strings.EqualFold(inputStr, aTip) {
 		systemParam = true
 	}
-	if strings.EqualFold(inputStr, aTip) {
+	if systemParam {
 		util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
 		return systemParam, both, nil
 	}
@@ -172,7 +172,7 @@ func handleParamType(inputStr string, paramKey string, paramValue string) (bool,
 		}
 		return systemParam, both, nil
 	}
-	if strings.EqualFold(inputStr, cTip) {
+	if both {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
 		return systemParam, both, nil
 	}

@@ -353,9 +353,9 @@ func TestIsAllowReqHost(t *testing.T) {
 	assert.True(t, isAllowReqHost("test.huawei.com"))
 	assert.True(t, isAllowReqHost("test.huaweicloud.com"))
 	assert.False(t, isAllowReqHost("test.com"))
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	assert.True(t, isAllowReqHost("test.g42cloud.com"))
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	assert.True(t, isAllowReqHost("test.ecloud.cn"))
 }
 
@@ -365,10 +365,10 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 
 	requestUrl := os.Getenv("originRepoUrl")
 	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))

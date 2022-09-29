@@ -548,7 +548,7 @@ func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) 
 		if err == nil {
 			skipSecureVerifyValue = authContext.Command.Conf.CustomProfile.SkipSecureVerify
 		} else {
-			if util.IsBetaEnv() {
+			if util.IsBetaEnvironment() {
 				skipSecureVerifyValue = util.TrueStr
 			}
 		}
@@ -664,6 +664,9 @@ func SetCliLogger() error {
 		}
 		logConfig = util.NewDefaultLogger(meta.GetLogPath())
 	} else {
+		if logConfig.MaxFileSize > config.MaxFileSizeValue || logConfig.MaxFileSize < config.MinFileSizeValue {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR, util.CliShortName))
+		}
 		logConfig.Path = meta.GetLogPath()
 	}
 	util.NewCliLogger(logConfig)

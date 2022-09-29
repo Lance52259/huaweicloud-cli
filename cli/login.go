@@ -400,7 +400,7 @@ func createAndSetProfileByToken(cliContext *model.Context, regionValue *meta.Use
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
 func buildIamServiceHost(command *model.Command, regionValue string) string {
-	if util.IsG42Environment() || util.IsECloudEnvironment() || util.Environment == util.BetaEnv {
+	if util.IsG42Environment() || util.IsECloudEnvironment() || util.IsBetaEnvironment() {
 		util.CLIDebug("The default endpoint will be used.")
 		return defaultIamHost
 	}

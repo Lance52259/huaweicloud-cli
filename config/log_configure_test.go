@@ -38,10 +38,10 @@ func TestCheckMaxFileSize(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 	paramValue = &meta.UserParamValue{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", minFileSizeValue, maxFileSizeValue))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
 	paramValue = &meta.UserParamValue{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", minFileSizeValue, maxFileSizeValue))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
 	paramValue = &meta.UserParamValue{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	assert.Nil(t, err)

@@ -20,14 +20,14 @@ func (s *SkipSecureVerify) SetIsSkipSecureVerify(flag bool) {
 func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
 	tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
 	if ClientSkipSecureVerify == nil {
-		if util.IsBetaEnv() {
+		if util.IsBetaEnvironment() {
 			tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 		}
 	} else if ClientSkipSecureVerify.isSkipSecureVerify {
 		tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		client := &http.Client{
 			Timeout: readTimeout,
 			Transport: &http.Transport{
@@ -49,7 +49,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 
 func verificationSkipSecureVerify() (bool, error) {
 	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-		return util.IsBetaEnv(), nil
+		return util.IsBetaEnvironment(), nil
 	}
 	if ClientSkipSecureVerify.isHandled {
 		return ClientSkipSecureVerify.isSkipSecureVerify, nil
@@ -59,7 +59,7 @@ func verificationSkipSecureVerify() (bool, error) {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
 			skipValue, err := config.AskSkipSecureVerify(false)
 			if err != nil {
-				return util.IsBetaEnv(), util.UseTagError(err)
+				return util.IsBetaEnvironment(), util.UseTagError(err)
 			}
 			ClientSkipSecureVerify.SetIsSkipSecureVerify(skipValue)
 			if skipValue {
@@ -74,10 +74,10 @@ func verificationSkipSecureVerify() (bool, error) {
 		noConfig, err := setProfileForCommandByParam()
 		if err != nil {
 			if noConfig {
-				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnv()
+				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnvironment()
 				return ClientSkipSecureVerify.isSkipSecureVerify, nil
 			}
-			return util.IsBetaEnv(), err
+			return util.IsBetaEnvironment(), err
 		}
 	}
 	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.Conf.CustomProfile.SkipSecureVerify == util.TrueStr

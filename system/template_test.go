@@ -182,9 +182,9 @@ func TestDoTemplate(t *testing.T) {
 	DoTemplate(context)
 	context.Command = model.InitCommand()
 	context.Command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	DoTemplate(context)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	context.Command.Service = model.TemplateOperate
 	context.Command.Operation = config.ListOperation
 	context.Command.IsHelp = true

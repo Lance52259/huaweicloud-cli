@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// 返回是否为国际站或伙伴云环境（需要屏蔽template命令，避免上报用户信息）
+// 返回是否为国际站或伙伴云环境（需要屏蔽template命令，且不上报用户信息）
 func IsInternational() bool {
 	return util.IsIntlEnvironment() || util.IsG42Environment() || util.IsECloudEnvironment()
 }

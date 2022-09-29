@@ -1,6 +1,6 @@
 # G42Cloud CLI
 
-G42Cloud CLI is a management tool built based on G42CLOUD API. The owner of the software is the current user. You can use this tool to call G42CLOUD API to manage your G42CLOUD resources. The commands provided by this tool correspond to G42CLOUD API.
+G42Cloud CLI is a command line tool built based on G42CLOUD API. The owner of the software is the current user. You can use this tool to call G42CLOUD API to manage your G42CLOUD resources. The commands provided by this tool correspond to G42CLOUD API.
 
 ## Features
 

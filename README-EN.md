@@ -1,6 +1,6 @@
 # KooCLI
 
-Koo Command Line Interface (KooCLI) is a management tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
+Koo Command Line Interface (KooCLI) is a command line tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
 
 ## Features
 

@@ -292,6 +292,7 @@ func logDictCN() {
 	dictCN[MSG_LOG_SET_USAGE_TIP] = "配置日志相关参数"
 	dictCN[MSG_LOG_HELP_TIP] = "配置或查看日志相关参数"
 	dictCN[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR] = "未配置日志相关参数,默认日志级别为error,日志保留时间为90天,可使用`%s log set`命令进行配置"
+	dictCN[MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR] = "单个日志文件过大，建议使用`%s log set --max-file-size=xx`命令配置其大小为1-100MB"
 	dictCN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "参数%s的值不合法,当前支持的日志级别如下:%s"
 }
 
@@ -414,7 +415,7 @@ func otherDictCN() {
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.G42云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
+	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《移动云隐私权政策》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIP] = "您已同意并继续使用%s"

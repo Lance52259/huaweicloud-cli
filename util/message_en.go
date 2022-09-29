@@ -292,6 +292,7 @@ func logDictEN() {
 	dictEN[MSG_LOG_SET_USAGE_TIP] = "Configure log parameters."
 	dictEN[MSG_LOG_HELP_TIP] = "Configure or query log parameters."
 	dictEN[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR] = "Log parameters are not configured. Default log level: error. Retention period: 90 days. Run `%s log set` to reset these parameters."
+	dictEN[MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR] = "The size of a single log file is too large. Run `%s log set --max-file-size=xx` to set the size to 1–100 MB."
 	dictEN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "The value of parameter %s is invalid. Supported log levels: %s"
 }
 

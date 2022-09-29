@@ -270,10 +270,10 @@ func TestSetDomainId(t *testing.T) {
 	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
 	err = profile.SetDomainId(DomainId, "123")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	err = profile.SetDomainId(DomainId, "123")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, DomainId)))
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 }
 
 func TestSetReadTimeout(t *testing.T) {
@@ -383,10 +383,10 @@ func TestSetProjectId(t *testing.T) {
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, SystemProjectId)))
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value)
 	assert.Nil(t, err)

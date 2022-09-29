@@ -112,8 +112,8 @@ const (
 	maxCustomCountPerTime     = 20
 	maxCustomCommandOutputLen = 32
 	configFileOrDirPathNub    = 3
-	minFileSizeValue          = 1
-	maxFileSizeValue          = 100
+	MinFileSizeValue          = 1
+	MaxFileSizeValue          = 100
 	CustomPrefix              = "custom."
 	maxCustomParamKeyLen      = int(128)
 )

@@ -85,7 +85,7 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
 		}
 	}
 	skipValue := util.FalseStr
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		skipValue = util.TrueStr
 	}
 	return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
@@ -189,7 +189,7 @@ func NormalInit(paramMap meta.UserParams) {
 		return
 	}
 	skipValue := util.FalseStr
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		skipValue = util.TrueStr
 	}
 
@@ -274,7 +274,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 			saveFlag = true
 		}
 		if v.SkipSecureVerify == util.NullString {
-			if util.IsBetaEnv() {
+			if util.IsBetaEnvironment() {
 				configuration.Profiles[i].SkipSecureVerify = util.TrueStr
 			} else {
 				configuration.Profiles[i].SkipSecureVerify = util.FalseStr

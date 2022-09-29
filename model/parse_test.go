@@ -205,12 +205,12 @@ func TestHandleParamType(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, systemParam)
 	assert.False(t, both)
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	systemParam, both, err = handleParamType("b", config.Region, "testValue")
 	assert.Nil(t, err)
 	assert.False(t, systemParam)
 	assert.False(t, both)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	systemParam, both, err = handleParamType("B", config.Region, "testValue")
 	assert.Nil(t, err)
 	assert.False(t, systemParam, both)

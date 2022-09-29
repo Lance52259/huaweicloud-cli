@@ -49,17 +49,18 @@ type ColDefinition struct {
 }
 
 const (
-	BetaEnv   = "beta"
-	CnEnv     = "prod"
-	G42Env    = "g42"
-	ECloudEnv = "eCloud"
-	IntlEnv   = "intl"
+	betaEnv   = "beta"
+	cnEnv     = "prod"
+	gammaEnv  = "gamma"
+	g42Env    = "g42"
+	eCloudEnv = "ecloud"
+	intlEnv   = "intl"
 )
 
 var SupportBaseUrl string
 
 var (
-	Environment        = BetaEnv
+	Environment        = betaEnv
 	RequestHeaderLang  = RequestHeaderCn
 	CliShortName       = "hcloud"
 	CliName            = "KooCLI"
@@ -220,28 +221,32 @@ var (
 
 	SupportDocUrlMap = map[supportDocUsage]supportDocument{
 		HomeSupport: {
-			BetaEnv: "/productdesc-hcli/hcli_01.html",
-			CnEnv:   "/productdesc-hcli/hcli_01.html",
-			IntlEnv: "/productdesc-hcli/hcli_01.html",
-			G42Env:  "/hcli_01.html",
+			betaEnv:  "/productdesc-hcli/hcli_01.html",
+			gammaEnv: "/productdesc-hcli/hcli_01.html",
+			cnEnv:    "/productdesc-hcli/hcli_01.html",
+			intlEnv:  "/productdesc-hcli/hcli_01.html",
+			g42Env:   "/hcli_01.html",
 		},
 		DownloadSupport: {
-			BetaEnv: "/qs-hcli/hcli_02_003.html",
-			CnEnv:   "/qs-hcli/hcli_02_003.html",
-			IntlEnv: "/qs-hcli/hcli_02_003.html",
-			G42Env:  "/hcli_02_003.html",
+			betaEnv:  "/qs-hcli/hcli_02_003.html",
+			gammaEnv: "/qs-hcli/hcli_02_003.html",
+			cnEnv:    "/qs-hcli/hcli_02_003.html",
+			intlEnv:  "/qs-hcli/hcli_02_003.html",
+			g42Env:   "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
-			BetaEnv: "/usermanual-hcli/hcli_05_12.html",
-			CnEnv:   "/usermanual-hcli/hcli_05_12.html",
-			IntlEnv: "/usermanual-hcli/hcli_05_12.html",
-			G42Env:  "/hcli_05_12.html",
+			betaEnv:  "/usermanual-hcli/hcli_05_12.html",
+			gammaEnv: "/usermanual-hcli/hcli_05_12.html",
+			cnEnv:    "/usermanual-hcli/hcli_05_12.html",
+			intlEnv:  "/usermanual-hcli/hcli_05_12.html",
+			g42Env:   "/hcli_05_12.html",
 		},
 		AuthSupport: {
-			BetaEnv: "/usermanual-hcli/hcli_09.html",
-			CnEnv:   "/usermanual-hcli/hcli_09.html",
-			IntlEnv: "/usermanual-hcli/hcli_09.html",
-			G42Env:  "/hcli_09.html",
+			betaEnv:  "/usermanual-hcli/hcli_09.html",
+			gammaEnv: "/usermanual-hcli/hcli_09.html",
+			cnEnv:    "/usermanual-hcli/hcli_09.html",
+			intlEnv:  "/usermanual-hcli/hcli_09.html",
+			g42Env:   "/hcli_09.html",
 		},
 	}
 )

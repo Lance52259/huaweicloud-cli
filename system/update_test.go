@@ -129,7 +129,7 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 }
 
 func TestGetUpdateFileName(t *testing.T) {
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	packageName, fileType, contentType := getUpdateFileName()
 	if !util.IsWindows() {
 		assert.Equal(t, "g42cloud-cli-linux-amd64.tar.gz", packageName)
@@ -140,7 +140,7 @@ func TestGetUpdateFileName(t *testing.T) {
 		assert.Equal(t, "zip", fileType)
 		assert.Equal(t, "application/zip", contentType)
 	}
-	util.Environment = util.ECloudEnv
+	util.Environment = "ecloud"
 	packageName, fileType, contentType = getUpdateFileName()
 	if !util.IsWindows() {
 		assert.Equal(t, "ecloud-cli-linux-amd64.tar.gz", packageName)
@@ -151,7 +151,7 @@ func TestGetUpdateFileName(t *testing.T) {
 		assert.Equal(t, "zip", fileType)
 		assert.Equal(t, "application/zip", contentType)
 	}
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	packageName, fileType, contentType = getUpdateFileName()
 	if !util.IsWindows() {
 		assert.Equal(t, "huaweicloud-cli-linux-amd64-beta.tar.gz", packageName)

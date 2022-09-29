@@ -262,6 +262,7 @@ const (
 	MSG_CONNECT_TIMEOUT_ERROR                                = "CONNECT_TIMEOUT_ERROR"
 	MSG_INPUT_VALID_LOG_LEVEL_ERROR                          = "INPUT_VALID_LOG_LEVEL_ERROR"
 	MSG_LOG_CONFIGURATION_NOTEXIST_ERROR                     = "LOG_CONFIGURATION_NOTEXIST_ERROR"
+	MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR                    = "LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR"
 	MSG_LOG_HELP_TIP                                         = "LOG_HELP_TIP"
 	MSG_LOG_SET_USAGE_TIP                                    = "LOG_SET_USAGE_TIP"
 	MSG_LOG_LEVEL_USAGE_TIP                                  = "LOG_LEVEL_USAGE_TIP"

@@ -98,7 +98,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
-	util.Environment = util.CnEnv
+	util.Environment = "prod"
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
@@ -106,7 +106,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	flag, err = verificationSkipSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))

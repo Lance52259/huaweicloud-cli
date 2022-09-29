@@ -241,7 +241,7 @@ func getUpdateFileName() (string, string, string) {
 	} else if util.IsG42Environment() {
 		packageName = "g42"
 	}
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		return fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType
 	}
 	return fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType

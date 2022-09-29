@@ -92,7 +92,7 @@ func TestBuildSystemCommandSuggest(t *testing.T) {
 	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
 
 	temp := util.Environment
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	suggest = buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})

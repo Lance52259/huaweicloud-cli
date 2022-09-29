@@ -131,7 +131,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 	assert.Equal(t, util.LangCn, command.Conf.Language)
 	assert.Equal(t, util.FalseStr, command.Conf.Offline)
 	util.RemovePath(meta.ConfigPath)
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	SetLanguageAndMetaMode(command)
@@ -149,7 +149,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 	if err != nil {
 		return
 	}
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "SetLanguageAndMetaMode", HasParsed: true},
 		config.AccessKey: &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
 		config.SecretKey: &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true}}

@@ -16,15 +16,15 @@ func TestIsInternational(t *testing.T) {
 	flag := IsInternational()
 	assert.False(t, flag)
 
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 }
 
 func TestSetOffline(t *testing.T) {
