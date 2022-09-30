@@ -343,7 +343,6 @@ func openApiDictCN() {
 	dictCN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "构造请求formData参数%s失败:%s"
 	dictCN[MSG_READ_TIMEOUT_TIP] = "调用API超时,请先检查配置项或命令中的readTimeout的值"
 	dictCN[MSG_INVALID_REQUEST_PROTOCOL_ERROR] = "不支持的请求协议%s"
-	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
 	dictCN[MSG_CONNECT_TIMEOUT_RETRY_ERROR] = "连接超时%s次(重试%s次)请检查网络连通性"
 	dictCN[MSG_CONNECT_TIMEOUT_ERROR] = "连接超时,请检查网络连通性"
 	dictCN[MSG_INCORRECT_FILE_TYPE_ERROR] = "参数%s文件类型不正确,仅支持%s类型"

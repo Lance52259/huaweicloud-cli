@@ -19,7 +19,12 @@ func optionHelp(write io.Writer, flag bool) {
 	splitTag := util.Tabs
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-		params = OptionsLibForHelp
+		// 移动云不支持根据用户名密码获取token
+		if util.IsECloudEnvironment() {
+			params = OptionsLibForHelpForECloud
+		} else {
+			params = OptionsLibForHelp
+		}
 		splitTag = util.NewlineSeparator
 	} else {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))

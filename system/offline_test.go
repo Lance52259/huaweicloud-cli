@@ -349,26 +349,9 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
 }
 
-func TestIsAllowReqHost(t *testing.T) {
-	assert.True(t, isAllowReqHost("test.huawei.com"))
-	assert.True(t, isAllowReqHost("test.huaweicloud.com"))
-	assert.False(t, isAllowReqHost("test.com"))
-	util.Environment = "g42"
-	assert.True(t, isAllowReqHost("test.g42cloud.com"))
-	util.Environment = "ecloud"
-	assert.True(t, isAllowReqHost("test.ecloud.cn"))
-}
-
 func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-
-	util.Environment = "g42"
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-	util.Environment = "beta"
 
 	requestUrl := os.Getenv("originRepoUrl")
 	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))

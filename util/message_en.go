@@ -343,7 +343,6 @@ func openApiDictEN() {
 	dictEN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "Failed to construct formData parameter %s. Cause: %s"
 	dictEN[MSG_READ_TIMEOUT_TIP] = "API calling timed out. Check the value of readTimeout in the profile or command."
 	dictEN[MSG_INVALID_REQUEST_PROTOCOL_ERROR] = "Unsupported request protocol %s."
-	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "The request address %s is incorrect."
 	dictEN[MSG_CONNECT_TIMEOUT_RETRY_ERROR] = "Connection timed out %s consecutive times (reconnection attempts: %s). Check network connectivity."
 	dictEN[MSG_CONNECT_TIMEOUT_ERROR] = "Connection timed out. Check network connectivity."
 	dictEN[MSG_INCORRECT_FILE_TYPE_ERROR] = "The file type of %s is invalid. Supported: %s."

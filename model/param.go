@@ -64,7 +64,12 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
 
 // 检查当前入参是否是CLI系统参数
 func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
-	for _, reservedParam := range config.ConflictReservedParamLib {
+	params := config.ConflictReservedParamLib
+	if util.IsECloudEnvironment() {
+		params = config.ConflictReservedParamLibForECloud
+	}
+
+	for _, reservedParam := range params {
 		if targetParam == reservedParam {
 			return false, true
 		}
@@ -92,8 +97,8 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
 	}
 	for _, innerParam := range ctx.Command.Definition.Params {
 		requireParam := innerParam.ParamName
-		paramMach, containsParamObject := CheckIsParamObject(requireParam, paramKey)
-		if !paramMach {
+		paramMatch, containsParamObject := CheckIsParamObject(requireParam, paramKey)
+		if !paramMatch {
 			continue
 		}
 		if requireParam == config.XAuthToken && ParamPosition(innerParam.Position) == Header {
