@@ -82,8 +82,6 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.True(t, isLocalCache)
 	assert.Nil(t, err)
 	util.RemovePath(meta.GetServicesMetaPath(false))
-	_, _, err = getOnlineServices()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
 
 	config.ServicesUrl = servicesUrl
 	model.OriginRepoUrl = repoUrl
@@ -135,11 +133,6 @@ func TestGetOnlineOperations(t *testing.T) {
 	assert.True(t, isLocalCache)
 
 	util.RemovePath(fileName)
-	_, _, err = getOnlineOperations(command)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-	}
-
 	config.ApiListUrl = apiListUrl
 	model.OriginRepoUrl = repoUrl
 }
@@ -227,12 +220,6 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 2)
-
-	command.Service = "xxx"
-	_, _, err = getOnlineEndpoints(command)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-	}
 
 	config.EndPointsUrl = endPointsUrl
 	model.OriginRepoUrl = repoUrl

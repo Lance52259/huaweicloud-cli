@@ -127,20 +127,25 @@ const (
 
 const (
 	// 服务名称
-	ObsServer          = "obs"
-	IamServer          = "iam"
-	objectName         = "objectName" // Obs Path 参数
-	TagApplicationJson = "application/json"
-	Authorization      = "authorization"
-	TagHttps           = "https"
-	ShaSuffix          = ".sha256"
-	Date               = "date"
-	ParamHelp          = "--help"
-	Yes                = "-y"
-	Clear              = "--clear"
-	UserProjectId      = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-	LatestVersion      = "latest/"
-	floatCount         = 64
+	ObsServer                  = "obs"
+	IamServer                  = "iam"
+	objectName                 = "objectName" // Obs Path 参数
+	TagApplicationJson         = "application/json"
+	Authorization              = "authorization"
+	TagHttps                   = "https"
+	ShaSuffix                  = ".sha256"
+	Date                       = "date"
+	ParamHelp                  = "--help"
+	Yes                        = "-y"
+	Clear                      = "--clear"
+	UserProjectId              = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
+	LatestVersion              = "latest/"
+	aTip                       = "a"
+	bTip                       = "b"
+	cTip                       = "c"
+	userAgentKey               = "user_agent"
+	floatCount                 = 64
+	defaultWrongParamNumInMess = 3
 )
 
 const (

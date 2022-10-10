@@ -32,6 +32,22 @@ func TestCheckLevel(t *testing.T) {
 	assert.Equal(t, 4, paramValue.IntValue)
 }
 
+func TestCheckMaxFileSize(t *testing.T) {
+	paramValue := &meta.UserParamValue{Value: "-1", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err := checkMaxFileSize(MaxFileSize, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
+	paramValue = &meta.UserParamValue{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkMaxFileSize(MaxFileSize, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
+	paramValue = &meta.UserParamValue{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkMaxFileSize(MaxFileSize, paramValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
+	paramValue = &meta.UserParamValue{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	err = checkMaxFileSize(MaxFileSize, paramValue)
+	assert.Nil(t, err)
+	assert.Equal(t, 50, paramValue.IntValue)
+}
+
 func TestCheckIntTypeParam(t *testing.T) {
 	paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkIntTypeParam(MaxFileSize, paramValue)
@@ -104,7 +120,7 @@ Params:
   --level
     optional    string    日志记录级别[info|warning|error]
   --max-file-size
-    optional    int       单个日志文件大小(M)(0表示日志不切分)
+    optional    int       单个日志文件大小(MB),min=1,max=100,默认值20
   --max-file-num
     optional    int       日志文件保留个数(0表示保留所有日志文件)
   --retention-period

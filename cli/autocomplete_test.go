@@ -280,7 +280,7 @@ func buildConfigParamPromptsForTest() {
 func buildLogParamPromptsForTest() {
 	logSetResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(config.LevelList))},
-		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, "1", "100", strconv.Itoa(util.DefaultFileSizeValue))},
 		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP)},
 		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
 	}

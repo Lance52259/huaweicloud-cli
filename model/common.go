@@ -103,9 +103,9 @@ func BuildInvalidParamMess(userParams meta.UserParams) string {
 	for paramKey := range userParams {
 		param += paramKey
 		index++
-		if index < config.DefaultWrongParamNumInMess {
+		if index < defaultWrongParamNumInMess {
 			param += util.Comma
-		} else if len(userParams) > config.DefaultWrongParamNumInMess {
+		} else if len(userParams) > defaultWrongParamNumInMess {
 			param += config.Ellipsis
 			return param
 		}
@@ -135,6 +135,7 @@ func SetLanguageAndMetaMode(command *Command) {
 	command.Conf.Configuration = conf
 	if util.IsElemInSlice(conf.Language, util.LangList) {
 		command.Conf.Language = conf.Language
+		util.SetMessageDict(command.Conf.Language)
 	} else {
 		command.Conf.Language = config.GetLangByZone()
 	}
@@ -143,5 +144,4 @@ func SetLanguageAndMetaMode(command *Command) {
 	} else {
 		command.Conf.Offline = config.GetOfflineByRegion()
 	}
-	util.SetMessageDict(command.Conf.Language)
 }

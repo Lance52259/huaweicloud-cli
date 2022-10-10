@@ -183,7 +183,7 @@ func TestCheckParams(t *testing.T) {
 	param[config.RetryCount] = &meta.UserParamValue{Value: "custom.bb", IsCustom: true}
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
-		config.RetryCount, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))))
+		config.RetryCount, "Min.: 0; max.: 5")))
 }
 
 func TestCheckSysParamValueValid(t *testing.T) {
@@ -211,7 +211,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	param = &meta.UserParamValue{Value: "12"}
 	err = checkSysParamValueValid(config.RetryCount, config.RetryCountWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
-		config.RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))))
+		config.RetryCountWithCli, "Min.: 0; max.: 5")))
 
 	err = checkSysParamValueValid(config.ReadTimeout, config.ReadTimeoutWithCli, param)
 	assert.Nil(t, err)

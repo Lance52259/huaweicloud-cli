@@ -33,7 +33,7 @@ type CliLogger struct {
 func NewDefaultLogger(logPath string) *CliLogger {
 	return &CliLogger{
 		Path:               logPath,
-		MaxFileSize:        20,
+		MaxFileSize:        DefaultFileSizeValue,
 		LogRetentionPeriod: 90,
 		MaxFileNum:         saveAllFiles,
 		LogLevel:           logrus.ErrorLevel,

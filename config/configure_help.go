@@ -37,9 +37,9 @@ func GetSysParamDescTip() map[string]string {
 		ReadTimeoutWithCli:     util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutWithCli:  util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
 		DryRun:                 util.GetMessage(util.MSG_DRYRUN_USAGE_TIP),
-		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(MinRetryCount), strconv.Itoa(MaxRetryCount), strconv.Itoa(MinRetryCount)),
+		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
 		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)),
-		MaxFileSize:            util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP),
+		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
 		MaxFileNum:             util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP),
 		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
 		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
@@ -254,8 +254,10 @@ func ConfigureHelp(write io.Writer) {
 // 打印版权信息
 func ShowCliInfo(write io.Writer) {
 	if util.IsG42Environment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "g42cloud"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 www.g42cloud.com"))
+	} else if util.IsECloudEnvironment() {
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 ecloud.10086.cn"))
 	} else {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "huaweicloud"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "2020-2022 www.huaweicloud.com"))
 	}
 }

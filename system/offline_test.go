@@ -352,13 +352,6 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-
-	util.Environment = util.G42Env
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, util.NullString))))
-	util.Environment = util.BetaEnv
 
 	requestUrl := os.Getenv("originRepoUrl")
 	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))

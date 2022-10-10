@@ -548,7 +548,7 @@ func buildTempProfile(context *model.Context, regionValue *meta.UserParamValue) 
 		if err == nil {
 			skipSecureVerifyValue = authContext.Command.Conf.CustomProfile.SkipSecureVerify
 		} else {
-			if util.IsBetaEnv() {
+			if util.IsBetaEnvironment() {
 				skipSecureVerifyValue = util.TrueStr
 			}
 		}
@@ -656,12 +656,19 @@ func buildInputParamMapAndCommand(command *model.Command, inputCmd []string) (me
 }
 
 // 初始化CliLog对象
-func SetCliLogger() {
+func SetCliLogger() error {
 	logConfig, err := config.GetLogConfig()
 	if err != nil {
+		if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
+			return err
+		}
 		logConfig = util.NewDefaultLogger(meta.GetLogPath())
 	} else {
+		if logConfig.MaxFileSize > config.MaxFileSizeValue || logConfig.MaxFileSize < config.MinFileSizeValue {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR, util.CliShortName))
+		}
 		logConfig.Path = meta.GetLogPath()
 	}
 	util.NewCliLogger(logConfig)
+	return nil
 }

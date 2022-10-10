@@ -600,13 +600,13 @@ func TestBuildIamServiceHost(t *testing.T) {
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
 			Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	host := buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	host = buildIamServiceHost(iamCommand, "cn-north-7")
 	assert.Equal(t, defaultIamHost, host)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 	iamCommand.Service = "test"

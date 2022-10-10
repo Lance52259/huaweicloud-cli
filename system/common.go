@@ -138,6 +138,9 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
 	}
 	if regExp, ok := config.ConfigureInitRegExp[standardParam]; ok {
 		if isMatch, err := regexp.MatchString(regExp, userParamValue.Value); err != nil || !isMatch {
+			if util.IsECloudEnvironment() {
+				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, paramKey))
+			}
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, util.GetSupportUrl(util.AuthSupport)))
 		}
 	}

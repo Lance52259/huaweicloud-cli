@@ -43,10 +43,13 @@ func TestGetMaskingIpData(t *testing.T) {
 }
 
 func TestGetUserAgentValue(t *testing.T) {
-	util.Environment = util.G42Env
+	util.Environment = "ecloud"
 	userAgent := getUserAgentValue()
+	assert.Equal(t, "ECloud-CLI/0.1", userAgent)
+	util.Environment = "g42"
+	userAgent = getUserAgentValue()
 	assert.Equal(t, "G42Cloud-CLI/0.1", userAgent)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	if err == nil {

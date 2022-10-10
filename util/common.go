@@ -578,14 +578,34 @@ func BracketSliceToString(list []string) string {
 	return buffer.String()
 }
 
-// 返回是否为伙伴云环境
+// 返回是否为华为云国际站环境
+func IsIntlEnvironment() bool {
+	return Environment == intlEnv
+}
+
+// 返回是否为华为云中国站环境
+func IsCnEnvironment() bool {
+	return Environment == cnEnv
+}
+
+// 返回是否为华为云预发环境
+func IsGammaEnvironment() bool {
+	return Environment == gammaEnv
+}
+
+// 返回是否为伙伴云G42环境
 func IsG42Environment() bool {
-	return Environment == G42Env
+	return Environment == g42Env
+}
+
+// 返回是否为移动云环境
+func IsECloudEnvironment() bool {
+	return Environment == eCloudEnv
 }
 
 // 判断是否为内网（beta）环境
-func IsBetaEnv() bool {
-	return Environment == BetaEnv
+func IsBetaEnvironment() bool {
+	return Environment == betaEnv
 }
 
 // 返回support文档链接
@@ -603,9 +623,12 @@ func GetSupportUrl(usage supportDocUsage) string {
 
 // 设置cli名称及短名
 func SetCliName() {
-	if Environment == G42Env {
+	if IsG42Environment() {
 		CliName = "G42Cloud CLI"
 		CliShortName = "g42"
+	} else if IsECloudEnvironment() {
+		CliName = "ECLI"
+		CliShortName = "ecloud"
 	} else {
 		CliName = "KooCLI"
 		CliShortName = "hcloud"

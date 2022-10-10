@@ -381,17 +381,7 @@ func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
 	return responseBodyBytes, nil
 }
 
-func isAllowReqHost(reqHost string) bool {
-	if util.IsG42Environment() {
-		return strings.HasSuffix(reqHost, "g42cloud.com")
-	}
-	return strings.HasSuffix(reqHost, "huaweicloud.com") || strings.HasSuffix(reqHost, "huawei.com")
-}
-
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
-	if !isAllowReqHost(request.URL.Host) {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, request.URL.Host)))
-	}
 	response, err := model.SendRequest(request, -1)
 	if err != nil {
 		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))

@@ -285,13 +285,14 @@ func logDictCN() {
 	dictCN[MSG_REMOVE_LOG_TO_FILE_ERROR] = "清理日志失败:%s"
 	dictCN[MSG_PARAM_SHOULD_BE_INT_ERROR] = "参数%s的值不合法,请输入大于等于0的整数"
 	dictCN[MSG_LOG_LEVEL_USAGE_TIP] = "日志记录级别%s"
-	dictCN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "单个日志文件大小(M)(0表示日志不切分)"
+	dictCN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "单个日志文件大小(MB),min=%s,max=%s,默认值%s"
 	dictCN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "日志文件保留个数(0表示保留所有日志文件)"
 	dictCN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "日志文件保留时间(天)(0表示永久保留)"
 	dictCN[MSG_LOG_SHOW_USAGE_TIP] = "列出所有日志相关参数"
 	dictCN[MSG_LOG_SET_USAGE_TIP] = "配置日志相关参数"
 	dictCN[MSG_LOG_HELP_TIP] = "配置或查看日志相关参数"
 	dictCN[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR] = "未配置日志相关参数,默认日志级别为error,日志保留时间为90天,可使用`%s log set`命令进行配置"
+	dictCN[MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR] = "单个日志文件过大，建议使用`%s log set --max-file-size=xx`命令配置其大小为1-100MB"
 	dictCN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "参数%s的值不合法,当前支持的日志级别如下:%s"
 }
 
@@ -342,7 +343,6 @@ func openApiDictCN() {
 	dictCN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "构造请求formData参数%s失败:%s"
 	dictCN[MSG_READ_TIMEOUT_TIP] = "调用API超时,请先检查配置项或命令中的readTimeout的值"
 	dictCN[MSG_INVALID_REQUEST_PROTOCOL_ERROR] = "不支持的请求协议%s"
-	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
 	dictCN[MSG_CONNECT_TIMEOUT_RETRY_ERROR] = "连接超时%s次(重试%s次)请检查网络连通性"
 	dictCN[MSG_CONNECT_TIMEOUT_ERROR] = "连接超时,请检查网络连通性"
 	dictCN[MSG_INCORRECT_FILE_TYPE_ERROR] = "参数%s文件类型不正确,仅支持%s类型"
@@ -414,7 +414,8 @@ func otherDictCN() {
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.G42云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
+	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
+	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《移动云隐私权政策》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIP] = "您已同意并继续使用%s"
 }
@@ -472,4 +473,12 @@ func agencyDictCN() {
 	dictCN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "已指定cli-source-profile作为被委托方认证信息来源,不支持同时指定无配置方式[AKSK|Account|Token]相关的参数"
 	dictCN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "已指定%s认证模式相关参数,命令中%s取值应为%s"
 	dictCN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "使用%s认证模式,当前配置项%s中无%s,请在命令中指定该参数"
+}
+
+func ecloudDictCN() {
+	dictCN[MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD] = "重复的%s,如非误输,请将其中的API参数通过'--cli-jsonInput=xx'传入"
+	dictCN[MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD] = "开始初始化配置,其中\"Secret Access Key\"输入内容匿名化处理"
+	dictCN[MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD] = "为避免交互,可使用'--cli-jsonInput=xx'输入当前API参数"
+	dictCN[MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD] = "%s文件内容不符合要求"
+	dictCN[MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD] = "%s的值不合法"
 }

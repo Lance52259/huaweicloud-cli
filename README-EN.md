@@ -1,6 +1,6 @@
 # KooCLI
 
-Koo Command Line Interface (KooCLI) is a management tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
+Koo Command Line Interface (KooCLI) is a command line tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
 
 ## Features
 
@@ -32,17 +32,18 @@ For more information, see KooCLI [User Guide](https://support.huaweicloud.com/in
 ## Set parameters
 
 According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of KooCLI:
- * profile: name of a profile. KooCLI supports multiple configuration records, which are distinguished by the profile name.
- * mode: HUAWEI CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
+ * cli-profile: name of a profile. KooCLI supports multiple profiles, which are distinguished by the profile name.
+ * cli-mode: supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
  * [cli-project-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): project ID.
  * [cli-region](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_003.html): region.
- * [cli-security-token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
  * [cli-x-auth-token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
  * [cli-domain-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): ID of the account to which the IAM user belongs.
  * [cli-access-key](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_001.html):
-An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You can use an AK to sign requests for calling HUAWEI CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
+ An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You can use an AK to sign requests for calling HUAWEI CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
  * [cli-secret-key](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_001.html):
-A secret access key (SK) is your long-term identity credential on HUAWEI CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
+ A secret access key (SK) is your long-term identity credential on HUAWEI CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
+ * [cli-security-token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
+ 
 
 The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when KooCLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
@@ -58,7 +59,7 @@ Error information generated when KooCLI is used is logged. The default log level
 You can modify log configurations by setting the following parameters:
  * level: log level. The value can be info, warning, or error.
  * max-file-num: maximum number of log files that can be retained.
- * max-file-size: maximum size of a log file, in MB.
+ * max-file-size: maximum size of a log file, in MB. Min.: 1; max.: 100; default: 20.
  * retention-period: retention period of log files, in days.
 
 Logs are stored in the following directory:

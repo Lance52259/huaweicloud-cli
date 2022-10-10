@@ -117,7 +117,7 @@ func TestSystemHelp(t *testing.T) {
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write
-	for _, env := range []string{util.G42Env, util.BetaEnv} {
+	for _, env := range []string{"g42", "beta"} {
 		write.Reset()
 		util.Environment = env
 		util.SetCliName()
@@ -126,7 +126,7 @@ func TestSystemHelp(t *testing.T) {
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 		assert.Contains(t, write.String(), "IAM")
 		if !util.IsWindows() {
-			if util.Environment == util.BetaEnv {
+			if util.Environment == "beta" {
 				assert.Contains(t, write.String(), "template")
 			} else {
 				assert.NotContains(t, write.String(), "template")

@@ -22,10 +22,9 @@ var (
 	jsonStr       = `{` + jsonPrefixStr + `"Age": 12,` + jsonSuffixStr + `}`
 	jsonEmptyStr  = `{"Address": {"City": "New York","Test": "","Street": "Carlton Rd"},"Citizenship": ["China","USA","","Canada"],"Name":
 "Barron Trump","Age": "","Parents": [{"first": "Melania","": "Trump"},{"first": "","last": ""},{"Fist": "Donald","Last": "Trump"}]}`
-	jsonFullStr = `{` + jsonPrefixStr + jsonSuffixStr + `}`
-	text        = "hello world"
-	path        = "test.txt"
-	testPath    = "test"
+	text     = "hello world"
+	path     = "test.txt"
+	testPath = "test"
 )
 
 func TestIsDigits(t *testing.T) {
@@ -578,35 +577,70 @@ func TestBracketSliceToString(t *testing.T) {
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 
-func TestIsG42Environment(t *testing.T) {
-	assert.False(t, IsG42Environment())
+func TestIsIntlEnvironment(t *testing.T) {
+	assert.False(t, IsIntlEnvironment())
+	Environment = intlEnv
+	assert.True(t, IsIntlEnvironment())
+	Environment = betaEnv
 }
 
-func TestIsBetaEnv(t *testing.T) {
-	flag := IsBetaEnv()
+func TestIsCnEnvironment(t *testing.T) {
+	assert.False(t, IsCnEnvironment())
+	Environment = cnEnv
+	assert.True(t, IsCnEnvironment())
+	Environment = betaEnv
+}
+
+func TestIsGammaEnvironment(t *testing.T) {
+	assert.False(t, IsGammaEnvironment())
+	Environment = gammaEnv
+	assert.True(t, IsGammaEnvironment())
+	Environment = betaEnv
+}
+
+func TestIsG42Environment(t *testing.T) {
+	assert.False(t, IsG42Environment())
+	Environment = g42Env
+	assert.True(t, IsG42Environment())
+	Environment = betaEnv
+}
+
+func TestIsECloudEnvironment(t *testing.T) {
+	assert.False(t, IsECloudEnvironment())
+	Environment = eCloudEnv
+	assert.True(t, IsECloudEnvironment())
+	Environment = betaEnv
+}
+
+func TestIsBetaEnvironment(t *testing.T) {
+	flag := IsBetaEnvironment()
 	assert.True(t, flag)
-	Environment = IntlEnv
-	flag = IsBetaEnv()
+	Environment = intlEnv
+	flag = IsBetaEnvironment()
 	assert.False(t, flag)
-	Environment = BetaEnv
+	Environment = betaEnv
 }
 
 func TestGetSupportUrl(t *testing.T) {
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Environment = G42Env
+	Environment = g42Env
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/hcli_02_003.html")
-	Environment = IntlEnv
+	Environment = intlEnv
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Environment = BetaEnv
+	Environment = betaEnv
 	assert.Equal(t, SupportBaseUrl, GetSupportUrl(supportDocUsage(-1)))
 }
 
 func TestSetCliName(t *testing.T) {
-	Environment = G42Env
+	Environment = g42Env
 	SetCliName()
 	assert.Equal(t, "g42", CliShortName)
 	assert.Equal(t, "G42Cloud CLI", CliName)
-	Environment = BetaEnv
+	Environment = eCloudEnv
+	SetCliName()
+	assert.Equal(t, "ecloud", CliShortName)
+	assert.Equal(t, "ECLI", CliName)
+	Environment = betaEnv
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)
 	assert.Equal(t, "KooCLI", CliName)

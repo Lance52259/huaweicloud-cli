@@ -34,7 +34,7 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	SetMetaExpireTime()
 	for key := range cliDataExpireTime {
 		if key == ParamCacheType {
@@ -44,7 +44,7 @@ func TestSetMetaExpireTime(t *testing.T) {
 		}
 	}
 
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 	for key := range cliDataExpireTime {
 		cliDataExpireTime[key] = 60
 	}

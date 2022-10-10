@@ -66,7 +66,10 @@ func Executor(s string) {
 	SetCliIsMutual(args)
 	SetSupportAndPrivacyStatement(context.Command.Conf.Language)
 	util.SetRequestHeaderLang(context.Command.Conf.Language)
-	SetCliLogger()
+	if err = SetCliLogger(); err != nil {
+		util.Errorln(err)
+		return
+	}
 	resetTimeoutMap()
 	defer func() {
 		if r := recover(); r != nil {
@@ -128,13 +131,15 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	if currentBeforeCursorLen > 0 {
 		previousBeforeCursor = d.TextBeforeCursor()
 	}
-	complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
-	if complete != nil {
+
+	if complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen)); complete != nil {
 		context := model.InitializeNewCLIContext()
 		model.SetLanguageAndMetaMode(context.Command)
 		meta.SetMetadataPath(context.Command.Conf.Offline)
 		util.SetRequestHeaderLang(context.Command.Conf.Language)
-		SetCliLogger()
+		if err := SetCliLogger(); err != nil {
+			return result
+		}
 		completionList := complete.AutoCompletion(context)
 		if len(completionList) > 0 {
 			result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)

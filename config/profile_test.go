@@ -269,7 +269,11 @@ func TestSetDomainId(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
 	err = profile.SetDomainId(DomainId, "123")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
+	util.Environment = "ecloud"
+	err = profile.SetDomainId(DomainId, "123")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, DomainId)))
+	util.Environment = "beta"
 }
 
 func TestSetReadTimeout(t *testing.T) {
@@ -349,25 +353,25 @@ func TestSetRetryCount(t *testing.T) {
 	retryCountParamValue := &meta.UserParamValue{Value: util.NullString}
 	err := profile.SetRetryCount(RetryCountWithCli, retryCountParamValue)
 	assert.Nil(t, err)
-	assert.Equal(t, MinRetryCount, profile.RetryCount)
+	assert.Equal(t, minRetryCount, profile.RetryCount)
 
 	retryCountParamValue.Value = util.TrueStr
 	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
-	retryCountParamValue.Value = strconv.Itoa(MinRetryCount - 1)
+	retryCountParamValue.Value = strconv.Itoa(minRetryCount - 1)
 	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
-	retryCountParamValue.Value = strconv.Itoa(MaxRetryCount + 1)
+	retryCountParamValue.Value = strconv.Itoa(maxRetryCount + 1)
 	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
-	retryCountParamValue.Value = strconv.Itoa(MaxRetryCount)
+	retryCountParamValue.Value = strconv.Itoa(maxRetryCount)
 	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
 	assert.Nil(t, err)
-	assert.Equal(t, MaxRetryCount, profile.RetryCount)
-	assert.Equal(t, MaxRetryCount, retryCountParamValue.IntValue)
+	assert.Equal(t, maxRetryCount, profile.RetryCount)
+	assert.Equal(t, maxRetryCount, retryCountParamValue.IntValue)
 }
 
 func TestSetProjectId(t *testing.T) {
@@ -377,7 +381,12 @@ func TestSetProjectId(t *testing.T) {
 	assert.Equal(t, util.NullString, profile.ProjectId)
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
+
+	util.Environment = "ecloud"
+	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, SystemProjectId)))
+	util.Environment = "beta"
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value)
 	assert.Nil(t, err)

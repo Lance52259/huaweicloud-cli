@@ -59,7 +59,11 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.serviceAutoComplete(ctx)
 	}
 	// 校验当前已输入系统参数的合法性
-	if !complete.checkSysParamLegal(ctx, OptionsLibForHelp) {
+	params := OptionsLibForHelp
+	if util.IsECloudEnvironment() {
+		params = OptionsLibForHelpForECloud
+	}
+	if !complete.checkSysParamLegal(ctx, params) {
 		return resultList
 	}
 	if strings.Contains(currentArgs, util.EqualSign) {
@@ -67,7 +71,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.completeSysParamValues(ctx.Command)
 	} else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
 		// 补全系统参数
-		return complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
+		return complete.getSysCommandPromptSuggest(ctx, params)
 	}
 	// 获取所有服务
 	if serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Offline); err == nil {

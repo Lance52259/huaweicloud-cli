@@ -64,7 +64,12 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
 
 // 检查当前入参是否是CLI系统参数
 func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
-	for _, reservedParam := range config.ConflictReservedParamLib {
+	params := config.ConflictReservedParamLib
+	if util.IsECloudEnvironment() {
+		params = config.ConflictReservedParamLibForECloud
+	}
+
+	for _, reservedParam := range params {
 		if targetParam == reservedParam {
 			return false, true
 		}
@@ -92,8 +97,8 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
 	}
 	for _, innerParam := range ctx.Command.Definition.Params {
 		requireParam := innerParam.ParamName
-		paramMach, containsParamObject := CheckIsParamObject(requireParam, paramKey)
-		if !paramMach {
+		paramMatch, containsParamObject := CheckIsParamObject(requireParam, paramKey)
+		if !paramMatch {
 			continue
 		}
 		if requireParam == config.XAuthToken && ParamPosition(innerParam.Position) == Header {
@@ -352,6 +357,9 @@ func (ctx *Context) getInputJsonFile() error {
 	}
 	// 校验jsonInput文件的格式是否正确
 	if isAllPropertiesEmpty(ctx.Command.JsonInputInfo.Content) {
+		if util.IsECloudEnvironment() {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD, ctx.Command.JsonInputInfo.Key))
+		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, util.GetSupportUrl(util.JsonInputSupport)))
 	}
 	return nil

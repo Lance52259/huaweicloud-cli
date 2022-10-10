@@ -285,13 +285,14 @@ func logDictEN() {
 	dictEN[MSG_REMOVE_LOG_TO_FILE_ERROR] = "Failed to clear logs. Cause: %s"
 	dictEN[MSG_PARAM_SHOULD_BE_INT_ERROR] = "The value of %s is invalid. Enter an integer greater than or equal to 0."
 	dictEN[MSG_LOG_LEVEL_USAGE_TIP] = "Log level %s."
-	dictEN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "Log file size limit (MB). 0: All logs will be saved in one file."
+	dictEN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "Log file size limit (MB). Min.: %s; max.: %s; default: %s."
 	dictEN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "Number of log files that can be retained. 0: All log files will be retained."
 	dictEN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "Number of days for retaining log files. 0: Log files will be retained permanently."
 	dictEN[MSG_LOG_SHOW_USAGE_TIP] = "List all log parameters."
 	dictEN[MSG_LOG_SET_USAGE_TIP] = "Configure log parameters."
 	dictEN[MSG_LOG_HELP_TIP] = "Configure or query log parameters."
 	dictEN[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR] = "Log parameters are not configured. Default log level: error. Retention period: 90 days. Run `%s log set` to reset these parameters."
+	dictEN[MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR] = "The size of a single log file is too large. Run `%s log set --max-file-size=xx` to set the size to 1–100 MB."
 	dictEN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "The value of parameter %s is invalid. Supported log levels: %s"
 }
 
@@ -342,7 +343,6 @@ func openApiDictEN() {
 	dictEN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "Failed to construct formData parameter %s. Cause: %s"
 	dictEN[MSG_READ_TIMEOUT_TIP] = "API calling timed out. Check the value of readTimeout in the profile or command."
 	dictEN[MSG_INVALID_REQUEST_PROTOCOL_ERROR] = "Unsupported request protocol %s."
-	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "The request address %s is incorrect."
 	dictEN[MSG_CONNECT_TIMEOUT_RETRY_ERROR] = "Connection timed out %s consecutive times (reconnection attempts: %s). Check network connectivity."
 	dictEN[MSG_CONNECT_TIMEOUT_ERROR] = "Connection timed out. Check network connectivity."
 	dictEN[MSG_INCORRECT_FILE_TYPE_ERROR] = "The file type of %s is invalid. Supported: %s."
@@ -413,7 +413,8 @@ func otherDictEN() {
 	dictEN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input file does not exceed 20 MB."
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse file for the %s parameter. Cause: File contains invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. G42 CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
+	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. Gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
+	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. Gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. In addition, API Explorer records your access time when you use this tool to call APIs, which is only used to collect statistics on user access traffic. The preceding data collection, storage, and destruction must comply with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue to use (y)/Disagree and exit (N): "
 	dictEN[MSG_CONNECT_NETWORK_TIP] = "You have agreed and continue to use %s."
@@ -472,4 +473,12 @@ func agencyDictEN() {
 	dictEN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "You have specified cli-source-profile as the authentication information source of the delegated party. Do not specify parameters for any of [AKSK|Account|Token] in non-configuration mode."
 	dictEN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "In %s authentication mode, the value of %s in the command must be %s."
 	dictEN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "In %s authentication mode, the current profile %s does not contain parameter %s. Specify this parameter in the command."
+}
+
+func ecloudDictEN() {
+	dictEN[MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD] = "Duplicate %s. Enter the API parameter using '--cli-jsonInput=xx'."
+	dictEN[MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD] = "Starting initialization. 'Secret Access Key' is anonymized."
+	dictEN[MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD] = "To avoid interaction, enter the API parameters in '--cli-jsonInput=xx' format."
+	dictEN[MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD] = "The %s file contains invalid content."
+	dictEN[MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD] = "The value of %s is invalid."
 }

@@ -195,11 +195,17 @@ func TestShowCliInfo(t *testing.T) {
 	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nG42Cloud CLI Version " + util.CliVersion + " Copyright(C) 2020-2022 www.g42cloud.com\n\n"
+	expect = "\nG42Cloud CLI Version " + util.CliVersion + " Copyright(C) 2022-2022 www.g42cloud.com\n\n"
 	assert.Equal(t, expect, write.String())
-	util.Environment = util.BetaEnv
+	write.Reset()
+	util.Environment = "ecloud"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect = "\nECLI Version " + util.CliVersion + " Copyright(C) 2022-2022 ecloud.10086.cn\n\n"
+	assert.Equal(t, expect, write.String())
+	util.Environment = "beta"
 	util.SetCliName()
 }

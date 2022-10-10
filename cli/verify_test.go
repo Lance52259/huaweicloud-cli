@@ -447,6 +447,19 @@ func TestHasDuplicateParam(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "--debug")))
 }
 
+func TestHandleDuplicateParamError(t *testing.T) {
+	util.Environment = "ecloud"
+	err := handleDuplicateParamError(config.RegionWithCli)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD, config.RegionWithCli)))
+	util.Environment = "beta"
+	err = handleDuplicateParamError(config.RegionWithCli)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.RegionWithCli, util.GetSupportUrl(util.JsonInputSupport))))
+	err = handleDuplicateParamError(config.Region)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
+	err = handleDuplicateParamError("test")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "test")))
+}
+
 func TestPreProcessCommand(t *testing.T) {
 	inputCommandStr1 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
 	preProcessCommand(inputCommandStr1)

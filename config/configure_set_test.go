@@ -16,15 +16,15 @@ func TestIsInternational(t *testing.T) {
 	flag := IsInternational()
 	assert.False(t, flag)
 
-	util.Environment = util.IntlEnv
+	util.Environment = "intl"
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	flag = IsInternational()
 	assert.True(t, flag)
 
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 }
 
 func TestSetOffline(t *testing.T) {
@@ -366,7 +366,7 @@ func TestSetProfileValue(t *testing.T) {
 		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = setProfileValue(meta.UserParams{RetryCount: &meta.UserParamValue{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	err = setProfileValue(meta.UserParams{SkipSecureVerify: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, util.BracketSliceToString(BoolValueList))))

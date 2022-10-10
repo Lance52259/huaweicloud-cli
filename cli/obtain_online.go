@@ -13,6 +13,11 @@ import (
 	"strings"
 )
 
+// 是否支持服务降级
+func isSupportServiceDowngrade() bool {
+	return util.IsBetaEnvironment() || util.IsIntlEnvironment() || util.IsCnEnvironment() || util.IsGammaEnvironment()
+}
+
 // 获取服务列表
 func getAllServices(offlineMode string) ([]meta.ServiceDefinition, error) {
 	if offlineMode == util.TrueStr {
@@ -59,8 +64,8 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	// 先调用APIE接口,失败则从远程仓库获取
 	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
-	// G42环境暂不支持服务降级
-	if apieErr != nil && !util.IsG42Environment() {
+	// G42、移动云环境暂不支持服务降级
+	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain service list from origin metadata…")
 		if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
 			return originServiceDefinitions, nil
@@ -112,8 +117,8 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 // 在线模式下，远程获取服务版本号
 func getVersionsFromRemote(command *model.Command) ([]string, error) {
 	apieVersionList, apieErr := getVersionsFromAPIERemote(command, config.VersionListUrl)
-	// G42环境暂不支持服务降级
-	if apieErr != nil && !util.IsG42Environment() {
+	// G42、移动云环境暂不支持服务降级
+	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
 		if originVersionList, originErr := getVersionsFromOriginRemote(command); originErr == nil {
 			return originVersionList, nil
@@ -135,8 +140,8 @@ func getVersionsAndOperationsFromRemote(command *model.Command) (*meta.Operation
 func getOperationsFromRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
 	if command.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
-		// G42环境暂不支持服务降级
-		if apieErr != nil && !util.IsG42Environment() {
+		// G42、移动云环境暂不支持服务降级
+		if apieErr != nil && isSupportServiceDowngrade() {
 			util.CLIDebug("Try to obtain operation list from origin metadata…")
 			if originOperations, originErr := getMultipleOperationsFromOriginRemote(command, versions); originErr == nil {
 				return originOperations, nil
@@ -145,8 +150,8 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 		return apieOperations, apieErr
 	}
 	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(command)
-	// G42环境暂不支持服务降级
-	if apieErr != nil && !util.IsG42Environment() {
+	// G42、移动云环境暂不支持服务降级
+	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain operation list from origin metadata…")
 		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(command); originErr == nil {
 			return originOperations, nil
@@ -249,8 +254,8 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 // 在线模式下，远程获取api详情信息
 func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
-	// G42环境暂不支持服务降级
-	if apieErr != nil && !util.IsG42Environment() {
+	// G42、移动云环境暂不支持服务降级
+	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain API details from origin metadata…")
 		if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {
 			return originApiDefinition, nil

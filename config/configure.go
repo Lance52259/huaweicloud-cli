@@ -56,14 +56,21 @@ func CreateConfiguration() (*Configuration, error) {
 func GetLangByZone() string {
 	localTime := time.Now().Local().String()
 	if strings.HasSuffix(localTime, "+0800 CST") {
+		util.SetMessageDict(util.LangCn)
 		return util.LangCn
 	}
+	util.SetMessageDict(util.LangEn)
 	return util.LangEn
 }
 
 // 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
 func GetOfflineByRegion() string {
-	if IsInternational() && !util.CheckCloudShell() && !util.CheckHcloudToolkit() {
+	// CloudShell && HcloudTookit设置为在线模式
+	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
+		return util.FalseStr
+	}
+	// 国际站以及G42环境（阿联酋）设置为离线模式
+	if util.IsIntlEnvironment() || util.IsG42Environment() {
 		return util.TrueStr
 	}
 	return util.FalseStr
@@ -78,7 +85,7 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
 		}
 	}
 	skipValue := util.FalseStr
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		skipValue = util.TrueStr
 	}
 	return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
@@ -182,7 +189,7 @@ func NormalInit(paramMap meta.UserParams) {
 		return
 	}
 	skipValue := util.FalseStr
-	if util.IsBetaEnv() {
+	if util.IsBetaEnvironment() {
 		skipValue = util.TrueStr
 	}
 
@@ -267,7 +274,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 			saveFlag = true
 		}
 		if v.SkipSecureVerify == util.NullString {
-			if util.IsBetaEnv() {
+			if util.IsBetaEnvironment() {
 				configuration.Profiles[i].SkipSecureVerify = util.TrueStr
 			} else {
 				configuration.Profiles[i].SkipSecureVerify = util.FalseStr
@@ -363,8 +370,13 @@ func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 			util.IsMutual = false
 		}
 	}
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+	if util.IsECloudEnvironment() {
+		util.Warnln(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD))
+		util.CliLogWarning(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD))
+	} else {
+		util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+		util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+	}
 	paramMap := make(meta.UserParams, len(configureInitParams))
 	var err error
 	for _, param := range configureInitParams {

@@ -26,7 +26,7 @@ var (
 func TestNewCLIContext(t *testing.T) {
 	serviceCmd := append(commonServiceCmd, "--retry-count=a")
 	context, _, err := getContextForTest(serviceCmd)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, fmt.Sprintf("Min.: %d; max.: %d", config.MinRetryCount, config.MaxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, "Min.: 0; max.: 5")))
 
 	serviceCmd = append(commonServiceCmd, "--output-rows=")
 	context, _, err = getContextForTest(serviceCmd)
@@ -289,7 +289,7 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
 
-	util.Environment = util.G42Env
+	util.Environment = "g42"
 	SetSupportAndPrivacyStatement(util.LangCn)
 	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
 	assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
@@ -299,5 +299,5 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	SetSupportAndPrivacyStatement(util.LangEn)
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
-	util.Environment = util.BetaEnv
+	util.Environment = "beta"
 }
