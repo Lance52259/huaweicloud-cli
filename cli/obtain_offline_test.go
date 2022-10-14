@@ -4,7 +4,6 @@ package cli
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -74,7 +73,7 @@ func TestGetOfflineApiDetails(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
 
-	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
+	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
 	apiDefinition, err := getOfflineApiDetails(command)
 	assert.Nil(t, err)
 	if err != nil {
@@ -91,7 +90,7 @@ func TestGetOnlineApiDetails(t *testing.T) {
 	setOnlineModeForTest()
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v2", IsMultipleVersion: true}
 	operation := strings.Split(command.Operation, util.RefSeparator)
-	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang())))
+	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
 	apiDefinition, err := getOnlineApiDetails(command)
 	assert.Nil(t, err)
 	if err != nil {

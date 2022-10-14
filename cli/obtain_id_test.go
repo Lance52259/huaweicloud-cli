@@ -15,28 +15,28 @@ import (
 
 func TestSetDomainIdByRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	setDomainIdByRemote(context)
 	assert.Equal(t, util.NullString, context.Command.Profile.DomainId)
-	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
+	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
 	setDomainIdByRemote(context)
-	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", context.Command.Profile.DomainId)
+	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.DomainId)
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(context, regionValue)
 	assert.Equal(t, util.NullString, context.Command.Profile.ProjectId)
-	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
+	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
 	setProjectIdByRemote(context, regionValue)
-	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", context.Command.Profile.ProjectId)
+	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.ProjectId)
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: util.NullString})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	regionValue := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, regionValue)
 	assert.Error(t, err, "Region parameter is empty.")
@@ -53,7 +53,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
 	projectIdsFromRemote := GetProjectIdsFromRemote(context, regionValue)
 	assert.Len(t, projectIdsFromRemote, 0)
@@ -61,7 +61,7 @@ func TestGetProjectIdsFromRemote(t *testing.T) {
 
 func TestCreateProjectId(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	projectId, err := createProjectId(context)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, projectId)
@@ -69,7 +69,7 @@ func TestCreateProjectId(t *testing.T) {
 
 func TestGetPublicRegionList(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	publicRegionList, err := getPublicRegionList(context)
 	assert.NotNil(t, err)
 	assert.Nil(t, publicRegionList)

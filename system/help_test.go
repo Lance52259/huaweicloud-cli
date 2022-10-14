@@ -31,7 +31,7 @@ func TestMetaOperationHelp(t *testing.T) {
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
 	metaOperationHelp(config.DownloadOperation, write)
-	expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n"
+	expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify +"=false]\n"
 	assert.Contains(t, write.String(), expect)
 }
 
@@ -45,7 +45,7 @@ func TestMetaClearHelp(t *testing.T) {
 func TestMetaDownloadHelp(t *testing.T) {
 	write.Reset()
 	metaDownloadHelp(write)
-	expect := "  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n\nParams:\n  --cli-skip-secure-verify\n    optional    bool      跳过https请求证书验证(不建议)\n  --cli-profile\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
+	expect := "  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify +"=false]\n\nParams:\n  --"+config.SkipSecureVerify +"\n    optional    bool      "+util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)+"\n  --"+config.ProfileFieldWithCli+"\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
 	assert.Contains(t, write.String(), expect)
 }
 
@@ -58,11 +58,11 @@ func TestUpdateOperationHelp(t *testing.T) {
 	result := context.Write.(*bytes.Buffer).String()
 	assert.Contains(t, result, "Copyright(C) 2020-2022")
 	assert.Contains(t, result, "将"+util.CliName+"更新到最新版本")
-	assert.Contains(t, result, util.CliShortName+" update [--cli-profile=profileName --cli-skip-secure-verify=false]")
-	assert.Contains(t, result, "--cli-skip-secure-verify")
-	assert.Contains(t, result, "--cli-profile")
-	assert.Contains(t, result, "--cli-read-timeout")
-	assert.Contains(t, result, "--cli-connect-timeout")
+	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
+	assert.Contains(t, result, util.ParamPrefix+config.SkipSecureVerify)
+	assert.Contains(t, result, util.ParamPrefix+config.ProfileFieldWithCli)
+	assert.Contains(t, result, util.ParamPrefix+config.ReadTimeoutWithCli)
+	assert.Contains(t, result, util.ParamPrefix+config.ConnectTimeoutWithCli)
 }
 
 func TestTemplateHelp(t *testing.T) {

@@ -14,43 +14,43 @@ import (
 )
 
 func TestCreateCipherKey(t *testing.T) {
-	var cipher CipherKey
-	cipherKey, err := createCipherKey()
+	var ck CipherKey
+	c, err := createCipherKey()
 	assert.Nil(t, err)
-	cipher.CreateTime = cipherKey.CreateTime
-	cipher.roots = cipherKey.roots
-	cipher.CryptComponent = cipherKey.CryptComponent
-	assert.Equal(t, cipher, cipherKey)
+	ck.CreateTime = c.CreateTime
+	ck.roots = c.roots
+	ck.CryptComponent = c.CryptComponent
+	assert.Equal(t, ck, c)
 	util.RemovePath(meta.RootKeyPath)
 }
 
 func TestLoadCipherKey(t *testing.T) {
-	var cipher CipherKey
+	var ck CipherKey
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
-	cipherKey, err := LoadCipherKey()
+	c, err := LoadCipherKey()
 	assert.Nil(t, err)
-	cipher.CreateTime = cipherKey.CreateTime
-	cipher.roots = cipherKey.roots
-	cipher.CryptComponent = cipherKey.CryptComponent
-	assert.Equal(t, cipher, cipherKey)
+	ck.CreateTime = c.CreateTime
+	ck.roots = c.roots
+	ck.CryptComponent = c.CryptComponent
+	assert.Equal(t, ck, c)
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestGetCipherKey(t *testing.T) {
-	var cipher CipherKey
-	cipherKey, err := LoadCipherKey()
+	var ck CipherKey
+	c, err := LoadCipherKey()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.NotNil(t, cipherKey)
-	cipherKey, err = getCipherKey()
+	assert.NotNil(t, c)
+	c, err = getCipherKey()
 	assert.Nil(t, err)
-	cipher.CreateTime = cipherKey.CreateTime
-	cipher.roots = cipherKey.roots
-	cipher.CryptComponent = cipherKey.CryptComponent
+	ck.CreateTime = c.CreateTime
+	ck.roots = c.roots
+	ck.CryptComponent = c.CryptComponent
 
-	assert.Equal(t, cipher, cipherKey)
+	assert.Equal(t, ck, c)
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
@@ -70,20 +70,20 @@ func TestCheckGetCipherBytesErrorError(t *testing.T) {
 }
 
 func TestReadRootKeys(t *testing.T) {
-	cipherKey, _ := LoadCipherKey()
-	result, err := readRootKeys(cipherKey)
+	c, _ := LoadCipherKey()
+	result, err := readRootKeys(c)
 	assert.Nil(t, err)
 	assert.NotNil(t, result)
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestSaveCipherKey(t *testing.T) {
-	cipherKey, _ := createCipherKey()
+	c, _ := createCipherKey()
 	_, err := os.Stat(meta.RootsFilePath)
 	if err != nil {
 		assert.True(t, os.IsNotExist(err))
 	}
-	err = saveCipherKey(cipherKey)
+	err = saveCipherKey(c)
 	assert.Nil(t, err)
 	_, err = os.Stat(meta.RootsFilePath)
 	if err == nil {
@@ -129,7 +129,7 @@ func TestCreateRootFile(t *testing.T) {
 
 func TestUpdateCipher(t *testing.T) {
 	util.SetCliLoggerFormat("configure", SetOperation)
-	var cipher CipherKey
+	var ck CipherKey
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -137,23 +137,23 @@ func TestUpdateCipher(t *testing.T) {
 		return
 	}
 	conf := &Conf{Configuration: configuration}
-	cipher, err = createCipherKey()
+	ck, err = createCipherKey()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	cipher.CreateTime = 159
-	err = saveCipherKey(cipher)
+	ck.CreateTime = 159
+	err = saveCipherKey(ck)
 	assert.Nil(t, err)
 	UpdateCipher(conf)
 	util.RemovePath(meta.RootsFilePath)
-	cipher, err = createCipherKey()
+	ck, err = createCipherKey()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	cipher.CreateTime = 159
-	err = saveCipherKey(cipher)
+	ck.CreateTime = 159
+	err = saveCipherKey(ck)
 	assert.Nil(t, err)
 	err = saveConfiguration(configuration)
 	assert.Nil(t, err)
@@ -165,24 +165,24 @@ func TestUpdateCipher(t *testing.T) {
 }
 
 func TestResetRootKey(t *testing.T) {
-	cipherOld, err := LoadCipherKey()
+	cOld, err := LoadCipherKey()
 	assert.Nil(t, err)
-	assert.NotNil(t, cipherOld)
-	cipherNew, err := resetRootKey()
+	assert.NotNil(t, cOld)
+	cNew, err := resetRootKey()
 	assert.Nil(t, err)
-	assert.NotNil(t, cipherNew)
-	assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
-	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, "root_bak", "cipher_bak.json")
+	assert.NotNil(t, cNew)
+	assert.NotEqual(t, cOld.CryptComponent, cNew.CryptComponent)
+	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, cipherRootBak, cipherFileBak)
 }
 
 func TestRollback(t *testing.T) {
-	cipherOld, err := LoadCipherKey()
+	cOld, err := LoadCipherKey()
 	assert.Nil(t, err)
-	assert.NotNil(t, cipherOld)
+	assert.NotNil(t, cOld)
 	rollback()
-	cipherNew, err := LoadCipherKey()
+	cNew, err := LoadCipherKey()
 	assert.Nil(t, err)
-	assert.NotNil(t, cipherNew)
-	assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
+	assert.NotNil(t, cNew)
+	assert.NotEqual(t, cOld.CryptComponent, cNew.CryptComponent)
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }

@@ -22,9 +22,9 @@ func TestDoConfigureCmd(t *testing.T) {
 	context.Command.Service = model.ConfigureOperate
 	context.Command.Operation = config.SetOperation
 	context.InputParams = meta.UserParams{"cli-profile": &meta.UserParamValue{Value: "test", HasParsed: true},
-		"cli-access-key": &meta.UserParamValue{Value: "testAK", HasParsed: true},
-		"cli-secret-key": &meta.UserParamValue{Value: "testSK", HasParsed: true},
-		"aa":             &meta.UserParamValue{Value: "bb", HasParsed: true}}
+		config.AccessKeyWithCli: &meta.UserParamValue{Value: "testAK", HasParsed: true},
+		config.SecretKeyWithCli: &meta.UserParamValue{Value: "testSK", HasParsed: true},
+		"aa":                    &meta.UserParamValue{Value: "bb", HasParsed: true}}
 	DoConfigureCmd(context)
 	err := context.Command.SetCustomProfile(nil)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
@@ -67,7 +67,7 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 var DoConfigureCmdExpect = `
-KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + `
 
 Description:
   查询指定配置项

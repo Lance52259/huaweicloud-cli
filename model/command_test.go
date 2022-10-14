@@ -49,7 +49,7 @@ func TestObsReadFile(t *testing.T) {
 
 func TestObsSaveFile(t *testing.T) {
 	context := &Context{}
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
 	err := obsSaveFile(util.NullString, resp, context)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName)))
@@ -76,7 +76,7 @@ func TestInitIamOperation(t *testing.T) {
 func TestIamPrintToken(t *testing.T) {
 	ctx := InitializeNewCLIContext()
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: "response_body.error_code"}
-	result := "{\"error_msg\":\"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second\",\"error_code\":\"APIGW.03xx\",\"request_id\":\"81exxxxx2a1\"}"
+	result := "{\"error_msg\":\"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second\",\"error_code\":\"APIGW.03test\",\"request_id\":\"test\"}"
 	response := &http.Response{Header: map[string][]string{config.XAuthToken: {"test"}}}
 	err := IamPrintToken(result, response, ctx)
 	assert.Nil(t, err)
@@ -115,16 +115,16 @@ func TestSetTimeoutByCondition(t *testing.T) {
 }
 
 func parseInputParamToMapForTest(input []string) meta.UserParams {
-	authParam := meta.UserParams{}
+	params := meta.UserParams{}
 	for _, v := range input {
 		paramKey, paramValue := GetParamDetail(v)
-		authParam[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
+		params[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
 	}
-	return authParam
+	return params
 }
 
 func prepareAkSkProfileForTest() (*config.Configuration, error) {
-	cmd := []string{"--cli-profile=testTime01", "--access-key=TESTACCESSKEY", "--secret-key=TESTSECRETKEY", "--read-timeout=5", "--connect-timeout=6"}
+	cmd := []string{util.ParamPrefix+config.ProfileFieldWithCli+util.EqualSign+"testTime01", util.ParamPrefix+config.AccessKey+util.EqualSign+"TESTAK", util.ParamPrefix+config.SecretKey+util.EqualSign+"testSK", util.ParamPrefix+config.ReadTimeout+util.EqualSign+"5", util.ParamPrefix+config.ConnectTimeout+util.EqualSign+"6"}
 	inputParams := parseInputParamToMapForTest(cmd)
 	configuration, err := config.CreateConfiguration()
 	if err != nil {
@@ -134,7 +134,7 @@ func prepareAkSkProfileForTest() (*config.Configuration, error) {
 	if err != nil {
 		return nil, err
 	}
-	cmd = []string{"--cli-profile=testTime02", "--access-key=TESTACCESSKEY", "--secret-key=TESTSECRETKEY", "--read-timeout=7", "--connect-timeout=8"}
+	cmd = []string{util.ParamPrefix+config.ProfileFieldWithCli+util.EqualSign+"testTime02", util.ParamPrefix+config.AccessKey+util.EqualSign+"TESTAK", util.ParamPrefix+config.SecretKey+util.EqualSign+"testSK", util.ParamPrefix+config.ReadTimeout+util.EqualSign+"7", util.ParamPrefix+config.ConnectTimeout+util.EqualSign+"8"}
 	inputParams = parseInputParamToMapForTest(cmd)
 	err = config.ModifyConfiguration(configuration, "testTime02", inputParams)
 	if err != nil {

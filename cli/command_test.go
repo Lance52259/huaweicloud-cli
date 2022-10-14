@@ -14,52 +14,6 @@ import (
 
 var write = new(bytes.Buffer)
 
-var expect1 = `
-KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + ` Copyright(C) 2020-2022 www.huaweicloud.com
-
-Service:
-  HWCloudCliTest
-
-Description:
-  测试自定义复杂body体参数组合
-Method:
-  PUT
-
-Params:
-  --cli-region
-    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
-  --paths.{*}.{*}.parameters.[N].ip_address
-    optional	string	body	待创建云服务器网卡的IP地址,IPv4格式。格式为:--paths.key1.key2.parameters.1.ip_address=value1 ...
-    约束:- 不填或空字符串,默认在子网(subnet)中自动分配一个未使用的IP作网卡的IP地址。
-    - 若指定IP地址,该IP地址必须在子网(subnet)对应的网段内,且未被使用。
-  --paths.{*}.{*}.parameters.[N].ipv6_bandwidth
-    optional	string	body	绑定的共享带宽ID。格式为:--paths.key1.key2.parameters.1.ipv6_bandwidth=value1 ...
-  --paths.{*}.{*}.parameters.[N].ipv6_enable
-    optional	boolean	body	是否支持ipv6。格式为:--paths.key1.key2.parameters.1.ipv6_enable=value1 ...
-    取值为true时,标识此网卡支持ipv6。
-  --paths.{*}.{*}.parameters.[N].subnet_id
-    optional	string	body	待创建云服务器的网卡信息。格式为:--paths.key1.key2.parameters.1.subnet_id=value1 ...
-    需要指定vpcid对应VPC下已创建的网络(network)的ID,UUID格式。
-  --paths.{*}.{*}.responses.{*}.ip_address
-    optional	string	body	待创建云服务器网卡的IP地址,IPv4格式。格式为:--paths.key1.key2.responses.key3.ip_address=value1 ...
-    约束:- 不填或空字符串,默认在子网(subnet)中自动分配一个未使用的IP作网卡的IP地址。
-    - 若指定IP地址,该IP地址必须在子网(subnet)对应的网段内,且未被使用。
-  --paths.{*}.{*}.responses.{*}.ipv6_bandwidth
-    optional	string	body	绑定的共享带宽ID。格式为:--paths.key1.key2.responses.key3.ipv6_bandwidth=value1 ...
-  --paths.{*}.{*}.responses.{*}.ipv6_enable
-    optional	boolean	body	是否支持ipv6。格式为:--paths.key1.key2.responses.key3.ipv6_enable=value1 ...
-    取值为true时,标识此网卡支持ipv6。
-  --paths.{*}.{*}.responses.{*}.subnet_id
-    optional	string	body	待创建云服务器的网卡信息。格式为:--paths.key1.key2.responses.key3.subnet_id=value1 ...
-    需要指定vpcid对应VPC下已创建的网络(network)的ID,UUID格式。
-  --paths.{*}.{*}.schemes.[N]
-    optional	array<string>	body	API的请求协议对象数组定义,支持http、https。格式为:--paths.key1.key2.schemes.1=value1 ...
-  --paths.{*}.{*}.security.[N].{*}.[N]
-    optional	array<string>	body	API的认证类型对象数组定义。格式为:--paths.key1.key2.security.1.key3.1=value1 ...
-  --paths.{*}.{*}.x_apigateway_access_control.[N]
-    optional	array<string>	body	API绑定的访问控制对象数组定义。格式为:--paths.key1.key2.x_apigateway_access_control.1=value1 ...
-`
-
 func TestCommand(t *testing.T) {
 	logConfig := util.NewDefaultLogger(meta.GetLogPath())
 	util.NewCliLogger(logConfig)
@@ -72,7 +26,7 @@ func TestCommand(t *testing.T) {
 	}
 	write.Reset()
 	help(command, write)
-	assert.Equal(t, expect1, write.String())
+	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 
 	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", model.ParamHelp}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
@@ -82,16 +36,16 @@ func TestCommand(t *testing.T) {
 	}
 	write.Reset()
 	help(command, write)
-	assert.Contains(t, write.String(), expect1)
+	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 
 	serviceCmd = []string{
 		util.CliShortName,
 		"HWCloudCliTest",
 		"ImportApiIntoApiGroup",
-		"--access-key=TESTACCESSKEYIDNUM01",
-		"--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-		"--region=br-iaas-odin1",
-		"--project_id=123456",
+		util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTACCESSKEYIDVALUE",
+		util.ParamPrefix + config.SecretKey + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
+		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "br-iaas-odin1",
+		util.ParamPrefix + model.UserProjectId + util.EqualSign + "test",
 	}
 	context, region, err := getContextForTest(serviceCmd)
 	assert.Nil(t, err)
@@ -109,11 +63,11 @@ func TestCommand(t *testing.T) {
 func getContextForTest(serviceCmd []string) (*model.Context, *meta.UserParamValue, error) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
-	userParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
+	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
 		return &model.Context{}, &meta.UserParamValue{}, err
 	}
-	ctx.InputParams = userParams
+	ctx.InputParams = testParams
 	region, regionIndex, err := getRegionForYaml(ctx)
 	if err != nil {
 		return &model.Context{}, &meta.UserParamValue{}, err
@@ -234,9 +188,9 @@ func TestGetParamDescription(t *testing.T) {
 
 func TestPrintOperationDescription(t *testing.T) {
 	write.Reset()
-	describe := "用户自定义键值对\n 格式为 --key1=value1 --key2=value2 ..."
+	describe := "用户自定义键值对\n 格式为 --param1=value1 --param2=value2 ..."
 	printOperationDescription(describe, write)
-	assert.Equal(t, "Description:\n  用户自定义键值对\n   格式为 --key1=value1 --key2=value2 ...\n", write.String())
+	assert.Equal(t, "Description:\n  用户自定义键值对\n   格式为 --param1=value1 --param2=value2 ...\n", write.String())
 }
 
 func TestPrintOperationMethod(t *testing.T) {

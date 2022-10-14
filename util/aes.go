@@ -20,11 +20,11 @@ const (
 )
 
 // AES加密
-func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
-	if len(plainText) == 0 {
+func AesGcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
+	if len(text) == 0 {
 		return nil, fmt.Errorf("input text is empty")
 	}
-	block, err := aes.NewCipher(key)
+	block, err := aes.NewCipher(cryptKey)
 	if err != nil {
 		return nil, err
 	}
@@ -32,16 +32,16 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	cryptData := gcmAsm.Seal(nil, nonce, plainText, nil)
+	cryptData := gcmAsm.Seal(nil, nonce, text, nil)
 	return cryptData, nil
 }
 
 // AES解密
-func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
+func AesGcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
 	if len(cryptData) == 0 {
 		return nil, fmt.Errorf("cryptData is empty")
 	}
-	block, err := aes.NewCipher(key)
+	block, err := aes.NewCipher(cryptKey)
 	if err != nil {
 		return nil, err
 	}
@@ -51,21 +51,21 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	plainText, err := gcmAsm.Open(nil, nonce, cryptData, nil)
+	text, err := gcmAsm.Open(nil, nonce, cryptData, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	return plainText, nil
+	return text, nil
 }
 
 // AES加密不同模式处理
-func AesEncrypt(plainText, CryptKey, nonceStr []byte, mode AesMode) ([]byte, error) {
+func AesEncrypt(text, cryptKey, nonceStr []byte, mode AesMode) ([]byte, error) {
 	switch mode {
 	case GCM:
-		return AesGcmEncrypt(plainText, CryptKey, nonceStr)
+		return AesGcmEncrypt(text, cryptKey, nonceStr)
 	default:
-		return plainText, nil
+		return text, nil
 	}
 }
 
@@ -97,11 +97,11 @@ func xorEncodeStr(msg, target string) string {
 		return NullString
 	}
 	ml := len(msg)
-	pwd := NullString
+	result := NullString
 	for i := 0; i < ml; i++ {
-		pwd += string((target[i%kl]) ^ (msg[i]))
+		result += string((target[i%kl]) ^ (msg[i]))
 	}
-	return pwd
+	return result
 }
 
 // 生成随机字符串

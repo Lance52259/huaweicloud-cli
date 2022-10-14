@@ -54,10 +54,10 @@ func getInputProjectId(ctx *model.Context) (string, string, error) {
 		return systemProjectIdKey, systemProjectIdValue, nil
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
-	userParamValue, ok := ctx.AuthParams[model.UserProjectId]
+	inputProjectId, ok := ctx.AuthParams[model.UserProjectId]
 	if ctx.Command.HasProjectIdParam && ok {
-		ctx.ProjectIdParam = userParamValue
-		return model.UserProjectId, userParamValue.Value, nil
+		ctx.ProjectIdParam = inputProjectId
+		return model.UserProjectId, inputProjectId.Value, nil
 	}
 	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.SystemProjectId)
 	if projectIdKey != util.NullString {
@@ -69,10 +69,10 @@ func getInputProjectId(ctx *model.Context) (string, string, error) {
 
 func getJsonInputProjectId(ctx *model.Context) (string, string) {
 	var projectIdKey, projectIdValue string
-	if !ctx.HaveParsedJsonInput() || ctx.Command.JsonInputInfo.Content.Path == nil {
+	if !ctx.HaveParsedJsonInput() || ctx.Command.JsonInputInfo.JsonContent.Path == nil {
 		return projectIdKey, projectIdValue
 	}
-	for paramKey, paramValue := range ctx.Command.JsonInputInfo.Content.Path {
+	for paramKey, paramValue := range ctx.Command.JsonInputInfo.JsonContent.Path {
 		if _, ok := paramValue.([]interface{}); ok {
 			continue
 		}
@@ -96,7 +96,7 @@ func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
 		cliRequest.AuthMode = meta.ObsAkSk
 		return
 	}
-	// iotda服务用户指定endpoint时需要使用衍生AKSK认证方式
+	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
 	if strings.EqualFold("iotda", ctx.Command.Service) && ctx.Command.Profile.AuthMode == meta.AkSk {
 		host := cliRequest.Endpoint
 		if host == util.NullString {
@@ -164,7 +164,7 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	if domainHeader, ok := cliRequest.Headers[xDomainId]; ok && domainHeader != nil && domainHeader.Value != util.NullString {
 		return nil
 	}
-	// 当云服务API不需要使用IAM认证时，请求头无需添加 "X-Domain-Id"
+	// 当云服务API不经过IAM时，请求头不必添加 "X-Domain-Id"
 	if !cliRequest.XApiExplorerAuth {
 		return nil
 	}
@@ -188,7 +188,7 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionV
 	if projectHeader, ok := cliRequest.Headers[xProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
 		return
 	}
-	// 当云服务API不需要使用IAM认证时，请求头无需添加 "X-Project-Id"
+	// 当云服务API不经过IAM时，请求头不必添加 "X-Project-Id"
 	if !cliRequest.XApiExplorerAuth {
 		return
 	}
@@ -210,7 +210,7 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.UserParamValue) (
 	return cliRequest, err
 }
 
-// 赋值support正确的文档地址以及隐私声明的文档地址
+// 赋值support正确的文档链接以及声明的文档链接
 func SetSupportAndPrivacyStatement(lang string) {
 	// 国际站及G42环境支持中英文文档，需要按需切换语言
 	if util.IsIntlEnvironment() || util.IsG42Environment() {
@@ -224,12 +224,12 @@ func SetSupportAndPrivacyStatement(lang string) {
 	}
 }
 
-func parseInputParamToUserParams(command *model.Command, inputParams []string) (meta.UserParams, error) {
-	userParams := make(meta.UserParams, len(inputParams))
+func buildInputParams(command *model.Command, inputParams []string) (meta.UserParams, error) {
+	params := make(meta.UserParams, len(inputParams))
 	for _, param := range inputParams {
 		paramKey, paramValue := getParamKeyAndValue(param)
 		if paramKey == util.NullString {
-			return userParams, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
+			return params, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
 		}
 		if strings.EqualFold(paramKey, model.ParamHelp) && paramValue == util.NullString {
 			command.IsHelp = true
@@ -237,12 +237,12 @@ func parseInputParamToUserParams(command *model.Command, inputParams []string) (
 		if command.IsAutoComplete {
 			paramValue = util.UnquoteValue(paramValue)
 		}
-		userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		params[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
-	return userParams, nil
+	return params, nil
 }
 
-// 仅对于已确定的以“--”开头的入参,使用“=”切分,取key与value值
+// 仅对于已确定的以“--”开头的入参,使用“=”切分,取paramKey与paramValue值
 func getParamKeyAndValue(param string) (paramKey, paramValue string) {
 	if model.IsNoValueParam(param) {
 		return param, util.NullString

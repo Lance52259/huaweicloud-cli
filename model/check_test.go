@@ -82,7 +82,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 func TestIsStringValueValid(t *testing.T) {
 	tmpParam := meta.InnerParam{
 		ParamType: string(StringType),
-		ParamName: "adminpass",
+		ParamName: "testParamName",
 		EnumValue: []interface{}{"testKey", "testValue", "test"},
 		MaxLength: 10}
 	valid := IsStringValueValid(&tmpParam, "testKey")

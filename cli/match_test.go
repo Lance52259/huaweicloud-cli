@@ -285,25 +285,25 @@ func TestIsRegionValidForOffline(t *testing.T) {
 func TestCheckRegionAndAssignHost(t *testing.T) {
 	command := &model.Command{}
 	endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
-		{Region: "aa", Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
-	err := checkRegionAndAssignHost(command, endpoints, "aa", config.RegionWithCli)
+		{Region: "test1", Endpoint: "test1.endpoint.xx", GroupId: "testGroupId1"}, {Region: "test2", Endpoint: "test2.endpoint.xx", GroupId: "testGroupId2"}}}
+	err := checkRegionAndAssignHost(command, endpoints, "test1", config.RegionWithCli)
 	assert.Nil(t, err)
-	err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
+	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
 	assert.NotNil(t, err)
 	command.Service = model.IamServer
-	err = checkRegionAndAssignHost(command, endpoints, "bb", config.RegionWithCli)
+	err = checkRegionAndAssignHost(command, endpoints, "test2", config.RegionWithCli)
 	assert.Nil(t, err)
-	assert.Equal(t, "test.bb.com", command.Host)
-	err = checkRegionAndAssignHost(command, endpoints, "ww", config.RegionWithCli)
+	assert.Equal(t, "test2.endpoint.xx", command.Host)
+	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
 	assert.NotNil(t, err)
 }
 
 func TestRegionErrorMessage(t *testing.T) {
 	endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
-		{Region: "aaa", GroupId: "xx", Endpoint: "test.aaa.com"}, {Region: "bbb", GroupId: "xxx", Endpoint: "test.bbb.com"}}}
+		{Region: "test1", GroupId: "testGroupId1", Endpoint: "test1.endpoint.xx"}, {Region: "test2", GroupId: "testGroupId1", Endpoint: "test2.endpoint.xx"}}}
 	err := regionErrorMessage(endpoints, config.Region)
 	assert.NotNil(t, err)
-	regionStr := "\naaa\nbbb"
+	regionStr := "\ntest1\ntest2"
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)))
 
 	err = regionErrorMessage(endpoints, config.RegionWithCli)

@@ -20,40 +20,40 @@ func TestIsKeyEmpty(t *testing.T) {
 }
 
 func TestGetReservedParamValueAndWarning(t *testing.T) {
-	userParams := meta.UserParams{
+	testParams := meta.UserParams{
 		ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
 		ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := GetReservedParamValueAndWarning(userParams, ProfileField, false)
+	paramKey, paramValue := GetReservedParamValueAndWarning(testParams, ProfileField, false)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 
-	userParams = meta.UserParams{
+	testParams = meta.UserParams{
 		ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
 		Region:              &meta.UserParamValue{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue = GetReservedParamValueAndWarning(userParams, Region, false)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, Region, false)
 	assert.Equal(t, Region, paramKey)
 	assert.Equal(t, "testCustom", paramValue.Value)
 
-	paramKey, paramValue = GetReservedParamValueAndWarning(userParams, SystemProjectId, false)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, SystemProjectId, false)
 	assert.Equal(t, util.NullString, paramKey)
 	assert.Equal(t, util.NullString, paramValue.Value)
 
-	paramKey, paramValue = GetReservedParamValueAndWarning(userParams, ProfileField, false)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileField, false)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 }
 
 func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
-	userParams := meta.UserParams{
+	testParams := meta.UserParams{
 		ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
 		ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := GetReservedParamAndDeleteRedundant(userParams, ProfileField)
+	paramKey, paramValue := GetReservedParamAndDeleteRedundant(testParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
-	assert.Len(t, userParams, 1)
+	assert.Len(t, testParams, 1)
 }
 
 func TestConfigureInitHelp(t *testing.T) {
@@ -68,36 +68,36 @@ func TestConfigureSetHelp(t *testing.T) {
 	configureSetHelp(write)
 	expect := `
 Params:
-  --cli-profile
+  ` + util.ParamPrefix + ProfileFieldWithCli + `
     optional    string    指定配置项,缺省时使用默认配置项
-  --cli-mode
+  ` + util.ParamPrefix + ModeWithCli + `
     optional    string    认证模式[AKSK|token|agency|ecsAgency]
-  --cli-region
+  ` + util.ParamPrefix + RegionWithCli + `
     optional    string    区域
-  --cli-access-key
+  ` + util.ParamPrefix + AccessKeyWithCli + `
     optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
-  --cli-secret-key
+  ` + util.ParamPrefix + SecretKeyWithCli + `
     optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
-  --cli-x-auth-token
+  ` + util.ParamPrefix + XAuthTokenWithCli + `
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
-  --cli-security-token
+  ` + util.ParamPrefix + SecurityTokenWithCli + `
     optional    string    用户获取的临时token,必须和临时AK/SK同时使用
-  --cli-lang
+  ` + util.ParamPrefix + LangWithCli + `
     optional    string    语言[cn|en]
-  --cli-project-id
+  ` + util.ParamPrefix + SystemProjectIdWithCli + `
     optional    string    项目ID
-  --cli-domain-id
+  ` + util.ParamPrefix + DomainIdWithCli + `
     optional    string    账号ID
-  --cli-custom
+  ` + util.ParamPrefix + CustomFlagWithCli + `
     optional    bool      是否操作custom参数
-  --cli-read-timeout
+  ` + util.ParamPrefix + ReadTimeoutWithCli + `
     optional    int       I/O超时时间(秒),min=1,默认值10
-  --cli-connect-timeout
+  ` + util.ParamPrefix + ConnectTimeoutWithCli + `
     optional    int       请求连接超时时间(秒),min=1,默认值5
-  --cli-retry-count
+  ` + util.ParamPrefix + RetryCountWithCli + `
     optional    int       请求连接重试次数,min=0,max=5,默认值0
-  --cli-skip-secure-verify
-    optional    bool      跳过https请求证书验证(不建议)
+  ` + util.ParamPrefix + SkipSecureVerify + `
+    optional    bool      ` + util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), expect)
@@ -192,19 +192,19 @@ func TestConfigureHelp(t *testing.T) {
 func TestShowCliInfo(t *testing.T) {
 	write.Reset()
 	ShowCliInfo(write)
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nG42Cloud CLI Version " + util.CliVersion + " Copyright(C) 2022-2022 www.g42cloud.com\n\n"
+	expect = "\nG42Cloud CLI Version " + util.CliVersion + util.OneSpaceStr + util.G42CLICopyright + "\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 	util.Environment = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nECLI Version " + util.CliVersion + " Copyright(C) 2022-2022 ecloud.10086.cn\n\n"
+	expect = "\nECLI Version " + util.CliVersion + util.OneSpaceStr + util.ECloudCLICopyright + "\n\n"
 	assert.Equal(t, expect, write.String())
 	util.Environment = "beta"
 	util.SetCliName()

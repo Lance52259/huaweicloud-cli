@@ -29,7 +29,7 @@ func TestOperatorMetaHelp(t *testing.T) {
 	context.Command.Operation = config.DownloadOperation
 	OperatorMeta(context)
 	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
+	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
 }
 
 func TestOperatorMetaNoOperation(t *testing.T) {

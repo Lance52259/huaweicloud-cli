@@ -107,7 +107,7 @@ func updateDictEN() {
 	dictEN[MSG_VERSION_USAGE_TIP] = "Print current version."
 	dictEN[MSG_THE_LATEST_VERSION_TIP] = "The current version %s is the latest."
 	dictEN[MSG_THE_CURRENT_VERSION_TIP] = "Current %s version: %s"
-	dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Cause: Package failed integrity check."
+	dictEN[MSG_CHECK_INTEGRITY_VALUE_TIP] = "Upgrade failed. Cause: Package failed integrity check."
 	dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "Package is abnormal."
 	dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete .%s.exe.old."
 	dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "The latest version is not used. Press `Ctrl+D` to exit and Re-enter interactive mode."
@@ -167,7 +167,7 @@ func metaDictEN() {
 	dictEN[MSG_META_DOWNLOAD_USAGE_TIP] = "Download offline metadata package."
 	dictEN[MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR] = "Failed to download offline metadata package. Cause: %s"
 	dictEN[MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR] = "Offline metadata package failed integrity check. Cause: %s"
-	dictEN[MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR] = "Download failed. Cause: Offline metadata package failed integrity check."
+	dictEN[MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR] = "Download failed. Cause: Offline metadata package failed integrity check."
 	dictEN[MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR] = "Download failed. Cause: Offline metadata package is abnormal."
 	dictEN[MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR] = "Failed to save offline metadata package. Check your read/write permissions for the temporary directory %s."
 	dictEN[MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR] = "Failed to save offline metadata package. Cause: Insufficient disk space in the temporary directory %s."
@@ -326,7 +326,7 @@ func apiExplorerDictEN() {
 	dictEN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain region list from remote server. The expired local cached data will be used."
 	dictEN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain API details from remote server. The expired local cached data will be used."
 	dictEN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "Origin metadata file failed integrity check. Cause: %s"
-	dictEN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "Origin metadata file failed integrity check."
+	dictEN[MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR] = "Origin metadata file failed integrity check."
 	dictEN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "Failed to obtain version list. Cause: %s"
 	dictEN[MSG_SERVICE_HAS_NO_VERSIONS_ERROR] = "Failed to obtain version list. Cause: No versions available."
 	dictEN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "Failed to obtain version list from remote server. The expired local cached data will be used."
@@ -463,7 +463,7 @@ func customDictEN() {
 	dictEN[MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR] = "The %s file does not support custom parameters. Please refresh the file content."
 }
 
-func agencyDictEN() {
+func agDictEN() {
 	dictEN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "Account ID of delegating party, which must be used with cli-agency-name."
 	dictEN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "Account name of delegating party, which must be used with cli-agency-name."
 	dictEN[MSG_AGENCY_NAME_USAGE_TIP] = "Agency name, which must be used with cli-agency-domain-id or cli-agency-domain-name."

@@ -59,9 +59,9 @@ type JsonInputMap struct {
 }
 
 type JsonInputInfo struct {
-	Key     string        // jsonInput参数的参数名
-	Value   string        // jsonInput参数的值，即文件名称
-	Content *JsonInputMap // jsonInput参数解析后的结构体
+	JsonKey     string        // jsonInput参数的参数名
+	JsonValue   string        // jsonInput参数的值，即文件名称
+	JsonContent *JsonInputMap // jsonInput参数解析后的结构体
 }
 
 type SkipSecureVerify struct {
@@ -143,7 +143,7 @@ const (
 	aTip                       = "a"
 	bTip                       = "b"
 	cTip                       = "c"
-	userAgentKey               = "user_agent"
+	userAgentReqHeader         = "user_agent"
 	floatCount                 = 64
 	defaultWrongParamNumInMess = 3
 )
@@ -170,9 +170,9 @@ var (
 )
 
 var (
-	AuthReservedParams = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
-		config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgencyDomainId,
-		config.AgencyDomainName, config.AgencyName, config.SourceProfile}
+	CertifyReservedParams = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
+		config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgDomainId,
+		config.AgDomainName, config.AgName, config.SourceProfile}
 	regionConflictApis = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
 		"BSS/ListCustomerselfResourceRecords/v2", "CDN/ShowDomainItemLocationDetails/v1", "DDS/CreateInstance/v3",
 		"GaussDB/CreateOpenGaussInstance/v1", "GaussDB/CreateMysqlInstance/v1", "IMS/CopyImageCrossRegion/v2",

@@ -42,11 +42,11 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		ctx.Command.Service = args[0]
 	}
 	// 构建ClientSkipSecureVerify便于后续处理
-	userParams, err := parseInputParamToUserParams(ctx.Command, complete.Parameter)
+	inputParams, err := buildInputParams(ctx.Command, complete.Parameter)
 	if err != nil {
 		return resultList
 	}
-	ctx.InputParams = userParams
+	ctx.InputParams = inputParams
 	if needSkipParam(ctx.Command) {
 		if err = model.BuildSkipSecureVerify(ctx.Command, ctx.InputParams); err != nil {
 			return resultList
@@ -97,14 +97,14 @@ func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCo
 	if ctx.Command.IsHelp {
 		return suggestList
 	}
-	needSkipCustomFlag := needSkipCustomFlagParam(ctx.Command)
+	needSkpCustomFlag := needSkipCustomFlagParam(ctx.Command)
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, suggestParam := range paramCommand {
 		if util.IsElemInSlice(suggestParam, config.ExpiredParams) {
 			continue
 		}
 		suggestParam = withCliFirst(suggestParam)
-		if needSkipCustomFlag && suggestParam == config.CustomFlagWithCli {
+		if needSkpCustomFlag && suggestParam == config.CustomFlagWithCli {
 			continue
 		}
 		for inputParamKey, inputParamValue := range ctx.InputParams {
@@ -266,18 +266,18 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 		return paramSlice
 	}
 	// configure set 命令在交互模式下不提示custom参数
-	needSkipCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
+	needSkpCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
 	currentParamKey := complete.CurrentArgs[2:idx]
-	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkipCustomFlag, meta.UserParams{})
+	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.UserParams{})
 	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
-func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkipCustomFlag bool, userParams meta.UserParams) ([]prompt.Suggest, bool) {
+func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.UserParams) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
-		if isSkipCustomFlag && currentParamKey == config.CustomFlagWithCli {
+		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
 			return paramSlice, true
 		}
@@ -293,7 +293,7 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkip
 		return paramSlice, true
 	}
 
-	if regionId := projectIdIsPrompted(userParams); regionId != util.NullString {
+	if regionId := projectIdIsPrompted(inputParams); regionId != util.NullString {
 		return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionId)}}, true
 	}
 
@@ -383,7 +383,7 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 		return paramSlice
 	}
 	promptRegionKey := paramRegionEqual
-	/* 以下情况,提示region的正确取值时,以“--cli-region”为key:
+	/* 以下情况,提示region的正确取值时,参数名为“--cli-region”:
 	   1. 命令行中已输入“--cli-region=正确的region值的一半”
 	   2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
 	   3. 命令中未输入region参数且配置项的region值不正确时
@@ -500,18 +500,18 @@ func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.UserP
 	return nil
 }
 
-// 将入参的profile，mode放到获取project的context的option参数中；将认证参数放到authParams参数中，方便后续分情况处理
-func buildCtxParam(compContext, getProjectIdCtx *model.Context) error {
+// 将入参的profile，mode放到获取project的context的option参数中；将Auth参数放到Ctx.AuthParams中，方便后续分情况处理
+func buildCtxParam(compCtx, getProjectIdCtx *model.Context) error {
 	var err error
 	options := []string{config.ProfileField, config.Mode}
-	for index, reservedParams := range [][]string{options, model.AuthReservedParams} {
+	for index, reservedParams := range [][]string{options, model.CertifyReservedParams} {
 		for _, param := range reservedParams {
-			paramKey, paramValue := config.GetReservedParamValue(compContext.InputParams, param)
+			paramKey, paramValue := config.GetReservedParamValue(compCtx.InputParams, param)
 			if paramKey == util.NullString {
 				continue
 			}
 			paramValue.Value = util.UnquoteValue(paramValue.Value)
-			err = compContext.ParseCustomParamValue(paramValue, paramKey)
+			err = compCtx.ParseCustomParamValue(paramValue, paramKey)
 			if err != nil {
 				return err
 			}

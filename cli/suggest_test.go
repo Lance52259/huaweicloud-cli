@@ -41,25 +41,25 @@ func TestSortPromptSuggest(t *testing.T) {
 	assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
 
 	suggestList = []prompt.Suggest{
-		{Text: "--agency.name", Description: "(required) 委托名"},
-		{Text: "--agency.duration", Description: "委托的期限"},
+		{Text: "--ag.name", Description: "(required) 委托名"},
+		{Text: "--ag.duration", Description: "委托的期限"},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--agency.name", suggestList[0].Text)
+	assert.Equal(t, "--ag.name", suggestList[0].Text)
 
 	suggestList = []prompt.Suggest{
-		{Text: "--agency.name", Description: "委托名"},
-		{Text: "--agency.duration", Description: "(required) 委托的期限"},
+		{Text: "--ag.name", Description: "委托名"},
+		{Text: "--ag.duration", Description: "(required) 委托的期限"},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--agency.duration", suggestList[0].Text)
+	assert.Equal(t, "--ag.duration", suggestList[0].Text)
 
 	suggestList = []prompt.Suggest{
-		{Text: "--agency.name", Description: "(required) 委托名"},
-		{Text: "--agency.duration", Description: "(required) 委托的期限"},
+		{Text: "--ag.name", Description: "(required) 委托名"},
+		{Text: "--ag.duration", Description: "(required) 委托的期限"},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--agency.duration", suggestList[0].Text)
+	assert.Equal(t, "--ag.duration", suggestList[0].Text)
 }
 
 func TestBuildConfigureOperateSuggests(t *testing.T) {

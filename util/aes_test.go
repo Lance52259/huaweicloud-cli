@@ -11,15 +11,15 @@ func TestAesEncrypt(t *testing.T) {
 	assert.Nil(t, err)
 	nonceStr, err := GenerateRandomData(WorkCrypterLen)
 	assert.Nil(t, err)
-	plainText := "helloWord"
-	encryptData, err := AesEncrypt([]byte(plainText), []byte(cryptKey), []byte(nonceStr), GCM)
+	text := "helloWord"
+	enData, err := AesEncrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), GCM)
 	assert.Nil(t, err)
-	decryptData, err := AesDecrypt(encryptData, []byte(cryptKey), []byte(nonceStr), GCM)
+	deData, err := AesDecrypt(enData, []byte(cryptKey), []byte(nonceStr), GCM)
 	assert.Nil(t, err)
-	assert.Equal(t, plainText, string(decryptData))
-	encryptData, err = AesEncrypt([]byte(plainText), []byte(cryptKey), []byte(nonceStr), "test")
+	assert.Equal(t, text, string(deData))
+	enData, err = AesEncrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), "test")
 	assert.Nil(t, err)
-	assert.Equal(t, plainText, string(decryptData))
+	assert.Equal(t, text, string(deData))
 }
 
 func TestAesGcmEncrypt(t *testing.T) {

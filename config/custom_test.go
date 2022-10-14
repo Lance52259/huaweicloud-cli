@@ -11,9 +11,9 @@ import (
 )
 
 func TestSetCustomParam(t *testing.T) {
-	userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom01", HasParsed: true}}
+	testParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom01", HasParsed: true}}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	setCustomParam(conf, userParams)
+	setCustomParam(conf, testParams)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
 	err := setCustomProfileForTest(conf)
@@ -21,18 +21,18 @@ func TestSetCustomParam(t *testing.T) {
 	err = saveConfiguration(conf.Configuration)
 	assert.Nil(t, err)
 	defer util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
-	setCustomParam(conf, userParams)
-	err = GetProfile(conf, userParams[ProfileFieldWithCli].Value)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, userParams[ProfileFieldWithCli].Value)))
+	setCustomParam(conf, testParams)
+	err = GetProfile(conf, testParams[ProfileFieldWithCli].Value)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[ProfileFieldWithCli].Value)))
 
-	userParams[ProfileFieldWithCli].Value = "testCustom"
-	setCustomParam(conf, userParams)
+	testParams[ProfileFieldWithCli].Value = "testCustom"
+	setCustomParam(conf, testParams)
 	localConf, err := GetConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	profile, ok := localConf.GetProfile(userParams[ProfileFieldWithCli].Value)
+	profile, ok := localConf.GetProfile(testParams[ProfileFieldWithCli].Value)
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
@@ -47,7 +47,7 @@ func TestSetCustomParam(t *testing.T) {
 	assert.Nil(t, profile.CustomParam)
 
 	util.RemovePath(meta.RootKeyPath)
-	setCustomParam(conf, userParams)
+	setCustomParam(conf, testParams)
 	localConf, err = GetConfiguration()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)))
 }
@@ -59,8 +59,8 @@ func setCustomProfileForTest(conf *Conf) error {
 	}
 	paramMap := meta.UserParams{
 		ProfileField: &meta.UserParamValue{Value: "testCustom", HasParsed: true},
-		AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
-		SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
+		AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		SecretKey:    &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
 	}
 	err = ModifyConfiguration(configuration, "testCustom", paramMap)
 	conf.Configuration = configuration
@@ -69,8 +69,8 @@ func setCustomProfileForTest(conf *Conf) error {
 }
 
 func deleteCustomProfileForTest(conf *Conf) {
-	userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom", HasParsed: true}}
-	Delete(conf, userParams)
+	testParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom", HasParsed: true}}
+	Delete(conf, testParams)
 }
 
 func addCustomParamForTest(conf *Conf) (*Configuration, error) {

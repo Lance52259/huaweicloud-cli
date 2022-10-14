@@ -15,21 +15,6 @@ import (
 
 var minColWide = 3
 
-/*
-    * --output-cols="Name,CreationDate,Location"  定义列
-    * --output-rows="ListAllMyBucketsResult.Buckets.Bucket[0]"  定义行
-    *  hcloud OBS GetAllMyBucket --region="cn-north-7"  --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
-    *  Example:
-   	┌───┬─────────────────────────────────────────────────────────┬────────────────────────┬──────────┐
-   	│No.│                          Name                           │      CreationDate      │ Location │
-   	├───┼─────────────────────────────────────────────────────────┼────────────────────────┼──────────┤
-   	│ 1 │                           abt                           │2020-06-03T08:29:03.202Z│cn-north-7│
-   	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
-   	│ 2 │                           abv                           │2020-06-08T06:48:59.912Z│cn-north-7│
-   	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
-   	│ 3 │aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7│2019-05-13T06:18:35.720Z│cn-north-7│
-   	└───┴─────────────────────────────────────────────────────────┴────────────────────────┴──────────┘
-*/
 func TableOutput(body string, outputDef *OutputInfo) {
 	var value interface{}
 	if err := json.Unmarshal([]byte(body), &value); err != nil {
@@ -232,7 +217,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 		cols:  lineCols,
 		value: values,
 		count: count,
-		path:  CliShortName + "[*].",
+		path:  CliShortName + "["+Asterisk+"].",
 	}
 	maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
 	if maxLengthMap == nil {
@@ -284,11 +269,11 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 	if !ok {
 		return nil
 	}
-	var keyArray []string
+	var mapKeys []string
 	for _, value := range specifiedValueSlice {
 		if valMap, ok := value.(map[string]interface{}); ok {
-			for key := range valMap {
-				keyArray = append(keyArray, key)
+			for paramKey := range valMap {
+				mapKeys = append(mapKeys, paramKey)
 			}
 		}
 	}
@@ -296,7 +281,7 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 		if v == TableNum {
 			continue
 		}
-		if !IsElemInSlice(v, keyArray) {
+		if !IsElemInSlice(v, mapKeys) {
 			return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, v))
 		}
 	}
@@ -807,8 +792,8 @@ func completeColumns(outputDef *OutputInfo, specifiedValue interface{}) error {
 	}
 	jsonMap, ok := obj[0].(map[string]interface{})
 	if ok {
-		for key := range jsonMap {
-			outputDef.Fields = append(outputDef.Fields, key)
+		for paramKey := range jsonMap {
+			outputDef.Fields = append(outputDef.Fields, paramKey)
 		}
 	} else {
 		currentField := outputDef.FilterExpression[strings.LastIndex(outputDef.FilterExpression, Separator)+1:]

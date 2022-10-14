@@ -99,7 +99,7 @@ func matchOperation(command *model.Command, operations *meta.OperationList) erro
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 	}
 	split := strings.Split(command.Operation, util.RefSeparator)
-	if len(split) == 0 || len(split) > MultiOperStandardLen {
+	if len(split) == 0 || len(split) > MultiOpsStandardLen {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation))
 	}
 	opeDef, ok := operations.ApiList[strings.ToLower(split[0])]

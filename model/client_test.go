@@ -21,9 +21,9 @@ func TestBuildSkipSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := meta.UserParams{
-		config.ProfileField:     &meta.UserParamValue{Value: "profileName", HasParsed: true},
-		config.SkipSecureVerify: &meta.UserParamValue{Value: "aa", HasParsed: true},
-		config.SecretKey:        &meta.UserParamValue{Value: "secretKey", HasParsed: true},
+		config.ProfileField:     &meta.UserParamValue{Value: "testProfileName", HasParsed: true},
+		config.SkipSecureVerify: &meta.UserParamValue{Value: "testSkip", HasParsed: true},
+		config.SecretKey:        &meta.UserParamValue{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkipSecureVerify(command, inputCmd)
 	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
@@ -127,7 +127,7 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 
 	paramMap := meta.UserParams{
 		config.ProfileField: &meta.UserParamValue{Value: "setProfileForCommandByParam", HasParsed: true},
-		config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
+		config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		config.SecretKey:    &meta.UserParamValue{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
 	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)

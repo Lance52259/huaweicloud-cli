@@ -36,17 +36,17 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 func TestSetMetaExpireTime(t *testing.T) {
 	util.Environment = "intl"
 	SetMetaExpireTime()
-	for key := range cliDataExpireTime {
-		if key == ParamCacheType {
-			assert.Equal(t, int64(math.MaxInt64), cliDataExpireTime[key])
+	for cacheType := range cliDataExpireTime {
+		if cacheType == ParamCacheType {
+			assert.Equal(t, int64(math.MaxInt64), cliDataExpireTime[cacheType])
 		} else {
-			assert.Equal(t, int64(60*60*24), cliDataExpireTime[key])
+			assert.Equal(t, int64(60*60*24), cliDataExpireTime[cacheType])
 		}
 	}
 
 	util.Environment = "beta"
-	for key := range cliDataExpireTime {
-		cliDataExpireTime[key] = 60
+	for cacheType := range cliDataExpireTime {
+		cliDataExpireTime[cacheType] = 60
 	}
 }
 

@@ -14,29 +14,29 @@ const (
 	// 服务名称
 	meetingServer = "Meeting"
 	// 接口名称
-	getAccountTokenApi   = "KeystoneCreateUserTokenByPassword/v3"
-	exchangeTokenApi     = "KeystoneCreateScopedToken/v3"
-	getAgencyTokenApi    = "KeystoneCreateAgencyToken/v3"
-	userDomainId         = "domain_id"
-	xDomainId            = "X-Domain-Id"
-	xProjectId           = "X-Project-Id"
-	typeStr              = "type"
-	inStr                = "in"
-	maxWaitLoop          = 60 // 5 * 60,  300 seconds, almost 5 minutes
-	addSign              = "&"
-	atSign               = "@"
-	regionHelpStr        = "--cli-region\n    required\tstring\t"
-	minLength            = "minLength"
-	maxLength            = "maxLength"
-	pattern              = "pattern"
-	minItems             = "minItems"
-	maxItems             = "maxItems"
-	maximum              = "maximum"
-	minimum              = "minimum"
-	openApiV3            = "3"
-	itemInitIndex        = "1"
-	MultiOperStandardLen = 2
-	groupsStr            = "groups"
+	getAccountTokenApi     = "KeystoneCreateUserTokenByPassword/v3"
+	exchangeTokenApi       = "KeystoneCreateScopedToken/v3"
+	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
+	pathDomainId           = "domain_id"
+	xDomainId              = "X-Domain-Id"
+	xProjectId             = "X-Project-Id"
+	typeStr                = "type"
+	inStr                  = "in"
+	maxWaitLoop            = 60 // 5 * 60,  300 seconds, almost 5 minutes
+	addSign                = "&"
+	regionHelpStr          = "--cli-region\n    required\tstring\t"
+	minLength              = "minLength"
+	maxLength              = "maxLength"
+	pattern                = "pattern"
+	minItems               = "minItems"
+	maxItems               = "maxItems"
+	maximum                = "maximum"
+	minimum                = "minimum"
+	openApiV3              = "3"
+	itemInitIndex          = "1"
+	MultiOpsStandardLen    = 2
+	groupsStr              = "groups"
+	objectParamPlaceholder = "key"
 )
 
 var (
@@ -142,14 +142,14 @@ const (
 )
 
 var (
-	allAuthentication = []string{config.AgencyDomainId, config.AgencyDomainName, config.AgencyName,
+	allAuthentication = []string{config.AgDomainId, config.AgDomainName, config.AgName,
 		config.SourceProfile, config.AccessKey, config.SecretKey, config.SecurityToken, config.UserName, config.Password,
 		config.Domain, config.XAuthToken}
 	systemCommand = []string{model.ConfigureOperate, model.UpdateOperate, model.MetaOperate, model.VersionOperate,
 		model.AutoCompleteOperate, model.LogOperate, model.TemplateOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
+	reqAuthHeader        = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
 	apiNoValueParamList  = []string{model.ParamHelp, util.ParamDebug, model.Yes, util.ParamDryRun, util.ParamInteractive}
 	cliSysParamWhiteList = []string{util.ParamDebug, model.Yes, model.ParamHelp}
 	OptionsLibForHelp    = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
@@ -157,11 +157,11 @@ var (
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	OptionsLibForHelpForECloud = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )

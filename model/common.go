@@ -89,23 +89,19 @@ func ProcessOutput(body string, cliContext *Context) {
 }
 
 func GetServiceName(service string) string {
-	if !strings.Contains(service, util.OneSpaceStr) {
-		return service
-	}
-	arr := strings.Split(service, util.OneSpaceStr)
-	return strings.Join(arr, "%20")
+	return escape(service)
 }
 
 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
-func BuildInvalidParamMess(userParams meta.UserParams) string {
+func BuildInvalidParamMess(params meta.UserParams) string {
 	var param string
 	var index int
-	for paramKey := range userParams {
+	for paramKey := range params {
 		param += paramKey
 		index++
 		if index < defaultWrongParamNumInMess {
 			param += util.Comma
-		} else if len(userParams) > defaultWrongParamNumInMess {
+		} else if len(params) > defaultWrongParamNumInMess {
 			param += config.Ellipsis
 			return param
 		}
@@ -113,7 +109,7 @@ func BuildInvalidParamMess(userParams meta.UserParams) string {
 	return strings.TrimSuffix(param, util.Comma)
 }
 
-// 设置用户数据目录,语言,元数据使用模式
+// 设置本地数据目录,语言,元数据使用模式
 func SetDefaultPathLanguageMataMode(command *Command) error {
 	if err := meta.SetDefaultPath(); err != nil {
 		return err

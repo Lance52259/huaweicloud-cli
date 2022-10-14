@@ -107,7 +107,7 @@ func updateDictCN() {
 	dictCN[MSG_VERSION_USAGE_TIP] = "打印当前版本号"
 	dictCN[MSG_THE_LATEST_VERSION_TIP] = "当前版本 %s 已是最新版本"
 	dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前%s版本:%s"
-	dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
+	dictCN[MSG_CHECK_INTEGRITY_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
 	dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新包异常"
 	dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.%s.exe.old失败"
 	dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "当前暂未使用最新版本,需使用`Ctrl+D`退出后重新进入交互模式"
@@ -167,7 +167,7 @@ func metaDictCN() {
 	dictCN[MSG_META_DOWNLOAD_USAGE_TIP] = "下载离线元数据包"
 	dictCN[MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR] = "下载离线元数据包失败:%s"
 	dictCN[MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR] = "校验离线元数据包完整性失败:%s"
-	dictCN[MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR] = "下载失败:离线元数据包未通过完整性校验"
+	dictCN[MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR] = "下载失败:离线元数据包未通过完整性校验"
 	dictCN[MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR] = "下载失败:离线元数据包异常"
 	dictCN[MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR] = "保存离线元数据包失败:请检查当前用户在临时目录%s下的读写权限"
 	dictCN[MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR] = "保存离线元数据包失败:临时目录%s下磁盘空间不足"
@@ -326,7 +326,7 @@ func apiExplorerDictCN() {
 	dictCN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取区域列表失败,将使用已过期的本地缓存数据"
 	dictCN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取API详情信息失败,将使用已过期的本地缓存数据"
 	dictCN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "校验元数据完整性失败:%s"
-	dictCN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "元数据未通过完整性校验"
+	dictCN[MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR] = "元数据未通过完整性校验"
 	dictCN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "获取服务version列表失败:%s"
 	dictCN[MSG_SERVICE_HAS_NO_VERSIONS_ERROR] = "获取服务version列表失败:version数为0"
 	dictCN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "远程获取服务version列表失败,将使用已过期的本地缓存数据"
@@ -463,7 +463,7 @@ func customDictCN() {
 	dictCN[MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR] = "不支持在%s文件中使用custom参数,请更新文件内容"
 }
 
-func agencyDictCN() {
+func agDictCN() {
 	dictCN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "委托方的账号ID,必须和cli-agency-name同时使用"
 	dictCN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "委托方的账号名称,必须和cli-agency-name同时使用"
 	dictCN[MSG_AGENCY_NAME_USAGE_TIP] = "委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用"

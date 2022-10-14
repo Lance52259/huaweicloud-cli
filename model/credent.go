@@ -2,14 +2,16 @@
 package model
 
 import (
+	"fmt"
+	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 )
 
-func GetCredential(request *http.Request, currentProfile *config.Profile, authMode meta.AuthMode, debugRequestHost string) (err error) {
-	switch authMode {
+func GetCred(request *http.Request, currentProfile *config.Profile, certMode meta.AuthMode, debugReqHost string) (err error) {
+	switch certMode {
 	case meta.XAuthToken:
 		token, err := currentProfile.GetEncryptToken()
 		if err != nil {
@@ -21,29 +23,57 @@ func GetCredential(request *http.Request, currentProfile *config.Profile, authMo
 		request.Header.Add(config.XAuthToken, string(token))
 		util.ClearByteMemory(token)
 	case meta.ObsAkSk:
-		accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
+		ak, sk, st, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
 		if obsAkSkErr != nil {
 			return util.UseTagError(obsAkSkErr)
 		}
-		err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
-		util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
+		err = util.GetCredOBSAkSk(request, ak, sk, st, debugReqHost)
+		util.ClearByteMemory(ak, sk, st)
 	case meta.DerivedAkSk:
-		accessKeyId, secretAccessKey, securityToken, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
+		ak, sk, st, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
 		if akSkErr != nil {
 			return util.UseTagError(akSkErr)
 		}
-		// 目前仅iotda服务使用此种认证模式
-		err = util.SignDerivedAKSK(request, util.DerivedAKSKAuth{accessKeyId, secretAccessKey, securityToken, "iotdm", currentProfile.Region})
-		util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
+		// 目前仅iotda服务使用此种Auth模式
+		err = signDerivedAKSK(request, derivedAKSKAuth{ak: ak, sk: sk, st: st, derivedAuthServiceName: "iotdm", regionId: currentProfile.Region})
+		util.ClearByteMemory(ak, sk, st)
 	case meta.AkSk:
 		fallthrough
 	default:
-		accessKeyId, secretAccessKey, securityToken, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
+		ak, sk, st, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
 		if akSkErr != nil {
 			return util.UseTagError(akSkErr)
 		}
-		err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey, securityToken)
-		util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
+		err = credAKSK(request, ak, sk, st)
+		util.ClearByteMemory(ak, sk, st)
 	}
 	return err
+}
+
+// 生成AKSK模式下凭证
+func credAKSK(req *http.Request, ak, sk, st []byte) error {
+	if len(ak) == 0 || len(sk) == 0 {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
+	}
+	if len(st) > 0 {
+		// 添加临时token：临时token必须和临时AKSK同时使用
+		req.Header.Add(util.SecurityTokenHeader, string(st))
+	}
+	xDateHeader := req.Header.Get(sign.HeaderXDate)
+	certHeader := req.Header.Get(sign.HeaderAuthorization)
+	if xDateHeader == util.NullString && certHeader == util.NullString {
+		signer := sign.Signer{Key: string(ak), Secret: string(sk)}
+		err := signer.Sign(req)
+		if err != nil {
+			return util.CliTagError(fmt.Errorf(util.GetMessage(util.MSG_INVALID_AKSK_ERROR)))
+		}
+		return nil
+	}
+	if xDateHeader != util.NullString {
+		req.Header.Set(sign.HeaderXDate, xDateHeader)
+	}
+	if certHeader != util.NullString {
+		req.Header.Set(sign.HeaderAuthorization, certHeader)
+	}
+	return nil
 }

@@ -58,11 +58,11 @@ func TestIsDigit(t *testing.T) {
 }
 
 func TestIsSelfDefHost(t *testing.T) {
-	assert.False(t, IsSelfDefHost("iam.myhuaweicloud.com"))
-	assert.False(t, IsSelfDefHost("iam.myhwclouds.com"))
-	assert.False(t, IsSelfDefHost("iam.huawei.com"))
-	assert.True(t, IsSelfDefHost("iam.com"))
-	assert.True(t, IsSelfDefHost("iam.cn"))
+	assert.False(t, IsSelfDefHost("iam.myhuaweicloud"+DotCom))
+	assert.False(t, IsSelfDefHost("iam.myhwclouds"+DotCom))
+	assert.False(t, IsSelfDefHost("iam.huawei"+DotCom))
+	assert.True(t, IsSelfDefHost("iam"+DotCom))
+	assert.True(t, IsSelfDefHost("iam"+dotCn))
 	assert.False(t, IsSelfDefHost("iam.test"))
 }
 
@@ -153,26 +153,26 @@ func TestIsElemInSliceIgnoreCase(t *testing.T) {
 }
 
 func TestIsParameterMatchName(t *testing.T) {
-	param := "paths.key1.key2.operationId"
-	paramName := "paths.{*}.{*}.operationId"
+	param := "paths.test1.test2.operationId"
+	paramName := "paths." + ParamObject + Separator + ParamObject + ".operationId"
 	assert.True(t, IsParameterMatchName(param, paramName))
 
-	param = "paths.key1.key2.operationId"
-	paramName = "paths.{*}.operationId.{*}"
+	param = "paths.test1.test2.operationId"
+	paramName = "paths." + ParamObject + ".operationId." + ParamObject + ""
 	assert.False(t, IsParameterMatchName(param, paramName))
 
-	param = "paths.key1.operationId"
-	paramName = "paths.{*}.{*}.operationId"
+	param = "paths.test1.operationId"
+	paramName = "paths." + ParamObject + Separator + ParamObject + ".operationId"
 	assert.False(t, IsParameterMatchName(param, paramName))
 
-	param = "paths.key1.name.operationId.1"
-	paramName = "paths.{*}.{*}.operationId.[N]"
+	param = "paths.test1.name.operationId.1"
+	paramName = "paths." + ParamObject + Separator + ParamObject + ".operationId." + ParamArray
 	assert.True(t, IsParameterMatchName(param, paramName))
 }
 
 func TestReplaceUnicode(t *testing.T) {
-	input := `{"test": {"description": "laster\u5927\u53d1fd\u6253\u94b1sd","name": "\u5927哈哈\u53d1fd\u6253\u94b1100"}}`
-	output := `{"test": {"description": "laster大发fd打钱sd","name": "大哈哈发fd打钱100"}}`
+	input := `{"test": {"description": "\u7b2c01\u4e2a\u6d4b\u8bd5de\u6570\u636e","name": "test\u503c\u5728\u6b64O"}}`
+	output := `{"test": {"description": "第01个测试de数据","name": "test值在此O"}}`
 	outputInfo := &OutputInfo{FilterExpression: NullString}
 	unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
 	assert.Equal(t, output, unicodeStr)
@@ -184,16 +184,14 @@ func TestReplaceUnicode(t *testing.T) {
 	_, errorCenterStr = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
 	assert.Equal(t, NullString, errorCenterStr)
 
-	input = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
-no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FINISH"}`
-	output = `{"list": [{"file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=
-no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",}],"status": "FINISH"}`
+	input = `{"list": [{"file_l ink": "requestSchema://testUrl?AWS=TEST&bbb=012&response-cache-control=
+no-cache%2Cno-store&Signature=GL7c%2Test%3D",}],"status": "FINISH"}`
 	unicodeStr, _ = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
-	assert.Equal(t, output, unicodeStr)
+	assert.Equal(t, input, unicodeStr)
 }
 
 func TestPrintPrettyJson(t *testing.T) {
-	input := `{"test":{"description":"laster\u5927\u53d1fd\u6253\u94b1sd","item":"12345\u5927\u53d1fd\u6253\u94b1sd","name":"\u5927哈哈\u53d1fd\u6253\u94b1100"}}`
+	input := `{"test":{"description":"english+\u4e2d\u6587+chinese","item":"123+\u4e2d\u6587+chinese","name":"\u4e2d\u6587+english+\u4e2d\u6587+123"}}`
 	write.Reset()
 	outputInfo := &OutputInfo{FilterExpression: NullString}
 	PrintPrettyJson(outputInfo, NullString, write)
@@ -202,9 +200,9 @@ func TestPrintPrettyJson(t *testing.T) {
 	PrintPrettyJson(outputInfo, input, write)
 	expect := `{
   "test": {
-    "description": "laster大发fd打钱sd",
-    "item": "12345大发fd打钱sd",
-    "name": "大哈哈发fd打钱100"
+    "description": "english+中文+chinese",
+    "item": "123+中文+chinese",
+    "name": "中文+english+中文+123"
   }
 }
 `
@@ -307,15 +305,15 @@ func TestCopyFile(t *testing.T) {
 }
 
 func TestAnonymizePartial(t *testing.T) {
-	assert.Equal(t, "", AnonymizePartial([]byte(NullString)))
-	assert.Equal(t, "*", AnonymizePartial([]byte("1")))
-	assert.Equal(t, "**", AnonymizePartial([]byte("12")))
-	assert.Equal(t, "1*3", AnonymizePartial([]byte("123")))
-	assert.Equal(t, "1**4", AnonymizePartial([]byte("1234")))
-	assert.Equal(t, "1***5", AnonymizePartial([]byte("12345")))
-	assert.Equal(t, "1****6", AnonymizePartial([]byte("123456")))
-	assert.Equal(t, "123****567", AnonymizePartial([]byte("1234567")))
-	assert.Equal(t, "123****678", AnonymizePartial([]byte("12345678")))
+	assert.Equal(t, NullString, AnonymizePartial([]byte(NullString)))
+	assert.Equal(t, Asterisk, AnonymizePartial([]byte("t")))
+	assert.Equal(t, Asterisk+Asterisk, AnonymizePartial([]byte("te")))
+	assert.Equal(t, "t"+Asterisk+"s", AnonymizePartial([]byte("tes")))
+	assert.Equal(t, "t"+Asterisk+Asterisk+"t", AnonymizePartial([]byte("test")))
+	assert.Equal(t, "t"+Asterisk+Asterisk+Asterisk+"1", AnonymizePartial([]byte("test1")))
+	assert.Equal(t, "r"+AnonymousString+"n", AnonymizePartial([]byte("region")))
+	assert.Equal(t, "pro"+AnonymousString+"ect", AnonymizePartial([]byte("project")))
+	assert.Equal(t, "dom"+AnonymousString+"nId", AnonymizePartial([]byte("domainId")))
 }
 
 func TestIsElemInSlice(t *testing.T) {
@@ -394,10 +392,10 @@ func TestContestErrorCenterLink(t *testing.T) {
 	err = ConvertStrToMap(`{"error": {"error_code": 1000,"error_msg": "The acceleration domain name does not exist."}}`, &bodyMap)
 	assert.Nil(t, err)
 	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "keyword=1000")
+	assert.Contains(t, errorCenterLink, "word=1000")
 }
 
-func TestContestErrorCenterLinkWhenReturnErrorCenterHomePage(t *testing.T) {
+func TestContestErrorCenterLink_returnErrorCenterHomePage(t *testing.T) {
 	errorCenterLink := contestErrorCenterLink("test", "HWCloudCliTest")
 	assert.Contains(t, errorCenterLink, "errorcode")
 
@@ -408,8 +406,8 @@ func TestContestErrorCenterLinkWhenReturnErrorCenterHomePage(t *testing.T) {
 	assert.Contains(t, errorCenterLink, "errorcode")
 
 	input := `{"timestamp": "2020-11-23T01:52:46.900+0000","status": 500,"error": "Internal Server Error","message": 
-             "IOTDA.000021-Operation not allowed. User not found by IAM token or the authorized user has not subscribed IOTDA service.",
-             "path": "/v5/iot/08e382873800f38b2f19c01d69d28228/amqp-queues/08e38287-3800-f38b-2f19-c01d69d28228"}`
+             "IOTDA.000021-Operation not allowed. User not found by IAM token or the has not subscribed IOTDA service.",
+             "path": "/v5/iot/iotId/amqp-queues/queueId"}`
 	err = ConvertStrToMap(input, &bodyMap)
 	assert.Nil(t, err)
 	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
@@ -427,7 +425,7 @@ func TestContestErrorCenterLinkWhenReturnErrorCenterHomePage(t *testing.T) {
 }
 
 func TestUnicodeToChinese(t *testing.T) {
-	input := `{"agency":{
+	input := `{"ag":{
 "description1":"last33\u534e\u4e3a\u4e91\u547d\u4ee4\u884c\u5de5\u5177\u670d\u52a1fd\u662f\u4e3a\u53d1\u5e03s2ud",
 "description2":"\u5728api explorer\u4e0a\u7684u7262\u534e\u4e3a\u4e91\u670d\u52a1api\u63d0\u4f9b\u7684\u547d\u4ee4\u884c&\u7ba1\u7406\u5de5\u5177",
 "description3":"\u53ef\u4ee5\u901a\u8fc7\u6b64\u5de5\u5177\u7ba1\u7406\u548c\u4f7f\u7528\u60a8\u7684\u5404\u7c7b?\u4e91\u670d\u52a1\u8d44\u6e90"}}`
@@ -436,13 +434,13 @@ func TestUnicodeToChinese(t *testing.T) {
 	if err != nil {
 		return
 	}
-	exception := `{"agency":{
+	exception := `{"ag":{
 "description1":"last33华为云命令行工具服务fd是为发布s2ud",
 "description2":"在api explorer上的u7262华为云服务api提供的命令行&管理工具",
 "description3":"可以通过此工具管理和使用您的各类?云服务资源"}}`
 	assert.Equal(t, exception, chinese)
 
-	input = `{"agency":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
+	input = `{"ag":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
 	chinese, err = unicodeToChinese(input)
 	EqualError(t, err, "invalid syntax")
 	assert.Equal(t, NullString, chinese)
@@ -472,16 +470,16 @@ func TestCheckHcloudToolkit(t *testing.T) {
 	if err != nil {
 		return
 	}
-	isToolkit := CheckHcloudToolkit()
-	assert.True(t, isToolkit)
+	result := CheckHcloudToolkit()
+	assert.True(t, result)
 
 	err = os.Unsetenv(specialEnvFlag)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	isToolkit = CheckHcloudToolkit()
-	assert.False(t, isToolkit)
+	result = CheckHcloudToolkit()
+	assert.False(t, result)
 }
 
 func TestSetFormatLang(t *testing.T) {
@@ -498,14 +496,14 @@ func TestIsSuccess(t *testing.T) {
 
 func TestPrintJsonResult(t *testing.T) {
 	write.Reset()
-	jsonStr := `{"name":"test","mode":"modeTest","accessKeyId":"akTest","secretAccessKey":"skTest","securityToken":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
+	jsonStr := `{"name":"test","mode":"modeTest","AK":"testAK","SK":"testSK","ST":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
 	FormatPrintJsonResult(jsonStr, write)
 	except := `{
   "name": "test",
   "mode": "modeTest",
-  "accessKeyId": "akTest",
-  "secretAccessKey": "skTest",
-  "securityToken": "",
+  "AK": "testAK",
+  "SK": "testSK",
+  "ST": "",
   "xAuthToken": "",
   "expiresAt": "",
   "region": "",
@@ -524,7 +522,7 @@ func TestPrintJsonResult(t *testing.T) {
 }
 
 func TestGetFilteredJsonResult(t *testing.T) {
-	originStr := `{"name":"test","mode":"modeTest","accessKeyId":"akTest","secretAccessKey":"skTest","readTimeout":0,"connectTimeout":0,"retryCount":0}`
+	originStr := `{"name":"test","mode":"modeTest","AK":"testAK","SK":"testSK","readTimeout":0,"connectTimeout":0,"retryCount":0}`
 	var dateMap interface{}
 	err := ConvertStrToMap(originStr, &dateMap)
 	assert.Nil(t, err)
@@ -547,7 +545,7 @@ func TestGetFilteredJsonResult(t *testing.T) {
 	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
 	assert.Equal(t, "\"test\"", jsonResult)
 
-	outputInfo.FilterExpression = "length(@)"
+	outputInfo.FilterExpression = "length(" + AtSign + ")"
 	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
 	assert.Equal(t, "7", jsonResult)
 }

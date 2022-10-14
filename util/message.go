@@ -50,8 +50,8 @@ func init() {
 	templateDictEN()
 	customDictCN()
 	customDictEN()
-	agencyDictCN()
-	agencyDictEN()
+	agDictCN()
+	agDictEN()
 	ecloudDictCN()
 	ecloudDictEN()
 }

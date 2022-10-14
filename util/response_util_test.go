@@ -19,7 +19,7 @@ func TestIsFileContentType(t *testing.T) {
 }
 
 func TestHandleFileResponse(t *testing.T) {
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp := &http.Response{Header: map[string][]string{"Content-Disposition": {"fileName="}}, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
 	err := HandleFileResponse(resp)
 	EqualError(t, err, fmt.Sprint(OpenApiError, GetMessage(MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR)))
@@ -63,10 +63,10 @@ func TestCheckResponseBody(t *testing.T) {
 	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, body)
 
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp = http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
 	body, err = checkResponseBody(&resp, true)
-	EqualError(t, err, "API response body: {\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}")
+	EqualError(t, err, "API response body: {\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}")
 	assert.Nil(t, body)
 
 	resp = http.Response{StatusCode: 200}
@@ -97,7 +97,7 @@ func TestRecordRequestId(t *testing.T) {
 	resp := &http.Response{}
 	setInfoLevelLogForTest()
 	RecordRequestId(resp, true)
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp.StatusCode = 300
 	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
 	resp.Header = map[string][]string{"X-Request-Id": {"123"}}
@@ -110,14 +110,14 @@ func TestRecordRequestId(t *testing.T) {
 	assert.Contains(t, string(file), "INFO [][] - API response X-Request-Id is 123, status code is 300.")
 
 	resp.StatusCode = 403
-	resp.Request = &http.Request{URL: &url.URL{Host: "test.com", Scheme: "https", Path: "/aaa/"}}
+	resp.Request = &http.Request{URL: &url.URL{Host: "test.xx", Scheme: "requestSchema", Path: "/test/"}}
 	RecordRequestId(resp, false)
 	file, err = ioutil.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Contains(t, string(file), "ERROR [][] - URL: https://test.com/aaa/, API response X-Request-Id is 123, status code is 403.")
+	assert.Contains(t, string(file), "ERROR [][] - URL: requestSchema://test.xx/test/, API response X-Request-Id is 123, status code is 403.")
 }
 
 func TestGetResponseBody(t *testing.T) {
@@ -125,7 +125,7 @@ func TestGetResponseBody(t *testing.T) {
 	responseBody, err := GetResponseBody(resp, false)
 	assert.NotNil(t, err)
 	assert.Nil(t, responseBody)
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"38735671cxxxxxxxxxxxxxxxc7e81228\"}}"
+	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp.StatusCode = 200
 	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
 	responseBody, err = GetResponseBody(resp, false)
@@ -138,6 +138,6 @@ func TestStandardDownloadFileName(t *testing.T) {
 	assert.Equal(t, "file.txt", name)
 	name = standardDownloadFileName("\"-1959714607\\aa.zip\"")
 	assert.Equal(t, "_1959714607_aa.zip", name)
-	name = standardDownloadFileName("\"test\"The*new<file|name.txt\"")
+	name = standardDownloadFileName("\"test\"The"+Asterisk+"new<file|name.txt\"")
 	assert.Equal(t, "testThe_new_file_name.txt", name)
 }

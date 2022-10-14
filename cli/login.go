@@ -15,32 +15,42 @@ import (
 )
 
 const (
-	authIdentityMethods = "auth.identity.methods"
-	domainIdScope       = "auth.scope.domain.id"
-	domainNameScope     = "auth.scope.domain.name"
-	xSubjectToken       = "X-Subject-Token"
+	xSubjectToken            = "X-Subject-Token"
+	identityMethods          = "auth.identity.methods"
+	passwordMethod           = "password"
+	domainIdScope            = "auth.scope.domain.id"
+	domainNameScope          = "auth.scope.domain.name"
+	projectIdScope           = "auth.scope.project.id"
+	projectNameScope         = "auth.scope.project.name"
+	identityTokenId          = "auth.identity.token.id"
+	identityUserName         = "auth.identity.password.user.name"
+	identityPassword         = "auth.identity.password.user.password"
+	identityDomainName       = "auth.identity.password.user.domain.name"
+	identityAgencyDomainId   = "auth.identity.assume_role.domain_id"
+	identityAgencyDomainName = "auth.identity.assume_role.domain_name"
+	identityAgencyName       = "auth.identity.assume_role.agency_name"
 )
 
-func buildAgencyTokenMap(paramMap map[string]string) {
-	paramMap[config.AgencyDomainId] = "auth.identity.assume_role.domain_id"
-	paramMap[config.AgencyDomainName] = "auth.identity.assume_role.domain_name"
-	paramMap[config.AgencyName] = "auth.identity.assume_role.agency_name"
-	paramMap[config.SystemProjectId] = "auth.scope.project.id"
-	paramMap[config.Region] = "auth.scope.project.name"
+func buildAgTokenMap(paramMap map[string]string) {
+	paramMap[config.AgDomainId] = identityAgencyDomainId
+	paramMap[config.AgDomainName] = identityAgencyDomainName
+	paramMap[config.AgName] = identityAgencyName
+	paramMap[config.SystemProjectId] = projectIdScope
+	paramMap[config.Region] = projectNameScope
 }
 
 func buildAccountTokenMap(paramMap map[string]string) {
-	paramMap[config.UserName] = "auth.identity.password.user.name"
-	paramMap[config.Password] = "auth.identity.password.user.password"
-	paramMap[config.Domain] = "auth.identity.password.user.domain.name"
-	paramMap[config.SystemProjectId] = "auth.scope.project.id"
-	paramMap[config.Region] = "auth.scope.project.name"
+	paramMap[config.UserName] = identityUserName
+	paramMap[config.Password] = identityPassword
+	paramMap[config.Domain] = identityDomainName
+	paramMap[config.SystemProjectId] = projectIdScope
+	paramMap[config.Region] = projectNameScope
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
-	paramMap[config.XAuthToken] = "auth.identity.token.id"
-	paramMap[config.Region] = "auth.scope.project.name"
-	paramMap[config.SystemProjectId] = "auth.scope.project.id"
+	paramMap[config.XAuthToken] = identityTokenId
+	paramMap[config.Region] = projectNameScope
+	paramMap[config.SystemProjectId] = projectIdScope
 }
 
 func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
@@ -55,18 +65,18 @@ func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMa
 	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
 }
 
-func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile) (meta.UserParams, error) {
+func replaceObtainTokenParam(certParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile) (meta.UserParams, error) {
 	paramMap := make(map[string]string)
-	params := meta.UserParams{authIdentityMethods: &meta.UserParamValue{Value: "password", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	params := meta.UserParams{identityMethods: &meta.UserParamValue{Value: passwordMethod, IsCustom: false, IsEncrypt: false, HasParsed: true}}
 
 	buildAccountTokenMap(paramMap)
-	for key, authParamValue := range authParam {
-		if standardParamKey := model.IsContainReservedParam(key, config.AccountAuthentication); standardParamKey != util.NullString {
+	for paramName, paramValue := range certParam {
+		if standardParamKey := model.IsContainReservedParam(paramName, config.AccountAuthentication); standardParamKey != util.NullString {
 			// 有cli-xx时取cli-xx的值，没有的话取xx的值
-			params[paramMap[standardParamKey]] = authParamValue
+			params[paramMap[standardParamKey]] = paramValue
 		}
 	}
-	// 如果是使用agency认证模式，或者是全局服务，可省略scope字段，IAM默认获取domain级别的token
+	// 如果是使用委托模式，或者是全局服务，可省略scope字段，IAM默认获取domain级别的Token
 	if profile.AuthMode == meta.Agency || config.IsGlobalService {
 		return params, nil
 	}
@@ -75,7 +85,7 @@ func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, 
 }
 
 func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *config.Profile) (meta.UserParams, error) {
-	params := meta.UserParams{authIdentityMethods: &meta.UserParamValue{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	params := meta.UserParams{identityMethods: &meta.UserParamValue{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	// 添加token信息
 	tempToken, err := profile.GetEncryptToken()
 	if err != nil {
@@ -96,8 +106,8 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 	return params, err
 }
 
-func getAccountAuthParam(getTokenCtx *model.Context, authParam meta.UserParams, hasProjectIdParam bool) error {
-	bodyParams, err := replaceObtainTokenParam(authParam, hasProjectIdParam, getTokenCtx.Command.Profile)
+func getAccountAuthParam(getTokenCtx *model.Context, certParam meta.UserParams, hasProjectIdParam bool) error {
+	bodyParams, err := replaceObtainTokenParam(certParam, hasProjectIdParam, getTokenCtx.Command.Profile)
 	if err != nil {
 		return util.UseTagError(err)
 	}
@@ -141,7 +151,7 @@ func buildIamCommand(iamCtx *model.Context, apiName string) error {
 // 构建调用IAM服务的API所需的请求模板
 func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 	switch apiName {
-	case getAccountTokenApi, exchangeTokenApi, getAgencyTokenApi:
+	case getAccountTokenApi, exchangeTokenApi, getAgTokenApi:
 		iamCommand.Definition.Request.Path = "/v3/auth/tokens"
 		iamCommand.Definition.Request.Method = util.PostMethod
 		return nil
@@ -249,14 +259,14 @@ func getBodyMap(strArr []string, value string, outParamMap map[string]interface{
 			outParamMap[strArr[0]] = value
 		}
 	} else {
-		key := strArr[0]
+		currentKey := strArr[0]
 		paramMap := outParamMap
-		if tmpMap, ok := outParamMap[key].(map[string]interface{}); ok {
+		if tmpMap, ok := outParamMap[currentKey].(map[string]interface{}); ok {
 			paramMap = tmpMap
 			getBodyMap(strArr[1:], value, paramMap)
 		} else {
 			tmpKeyMap := make(map[string]interface{})
-			paramMap[key] = tmpKeyMap
+			paramMap[currentKey] = tmpKeyMap
 			getBodyMap(strArr[1:], value, tmpKeyMap)
 			return
 		}
@@ -310,7 +320,7 @@ func exchangeCurrentToken(context *model.Context, forAgency bool, profile *confi
 	return nil
 }
 
-// 当传入AK/SK进行认证时，构建mode为AKSK的profile
+// 当传入AK/SK进行，构建mode为AKSK的profile
 func createAndSetProfileByAKSK(cliContext *model.Context) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.AkSk); err != nil {
 		return err
@@ -318,7 +328,7 @@ func createAndSetProfileByAKSK(cliContext *model.Context) error {
 	return buildTempAKSKProfile(cliContext, cliContext.Command.Profile)
 }
 
-// 根据认证参数校验cli-mode的取值
+// 根据Auth参数校验cli-mode的取值
 func checkModeByAuthParams(params meta.UserParams, targetMode meta.AuthMode) error {
 	modeKey, modeValue := config.GetReservedParamValue(params, config.Mode)
 	if modeKey != util.NullString && modeValue.Value != string(targetMode) {
@@ -354,7 +364,7 @@ func buildTempTokenProfile(cliContext *model.Context, tempProfile *config.Profil
 	return nil
 }
 
-// 当传入username,password,domain进行认证时,构建mode为token的profile
+// 当传入用户名时,构建mode为Token的profile
 func createAndSetProfileByAccount(cliContext *model.Context, regionValue *meta.UserParamValue) error {
 	if err := buildTempTokenProfile(cliContext, cliContext.Command.Profile); err != nil {
 		return err
@@ -384,7 +394,7 @@ func buildTempInputTokenProfile(cliContext *model.Context, tempProfile *config.P
 	return nil
 }
 
-// 当传入X-Auth-Token进行认证时，构建mode为token的profile
+// 当传入X-Auth-Token时，构建mode为Token的profile
 func createAndSetProfileByToken(cliContext *model.Context, regionValue *meta.UserParamValue) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.XAuthToken); err != nil {
 		return err
@@ -439,8 +449,8 @@ func logWhenExchangeTokenFailed(err error) {
 }
 
 func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamValue) error {
-	if config.AnyTargetParamExist(config.AgencyAuthentication, ctx.AuthParams) {
-		return createAndSetProfileByAgency(ctx, regionValue)
+	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
+		return createAndSetProfileByAg(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
 		return createAndSetProfileByAKSK(ctx)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
@@ -453,65 +463,65 @@ func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamVal
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
-func allParamForAccountExist(authParams meta.UserParams) error {
-	userNameKey, _ := config.GetReservedParamValue(authParams, config.UserName)
-	passwordKey, _ := config.GetReservedParamValue(authParams, config.Password)
-	domainKey, _ := config.GetReservedParamValue(authParams, config.Domain)
-	if userNameKey == util.NullString || passwordKey == util.NullString || domainKey == util.NullString {
-		if userNameKey == util.NullString {
-			userNameKey = config.UserNameWithCli
+func allParamForAccountExist(certParams meta.UserParams) error {
+	uKey, _ := config.GetReservedParamValue(certParams, config.UserName)
+	pKey, _ := config.GetReservedParamValue(certParams, config.Password)
+	dKey, _ := config.GetReservedParamValue(certParams, config.Domain)
+	if uKey == util.NullString || pKey == util.NullString || dKey == util.NullString {
+		if uKey == util.NullString {
+			uKey = config.UserNameWithCli
 		}
-		if passwordKey == util.NullString {
-			passwordKey = config.PasswordWithCli
+		if pKey == util.NullString {
+			pKey = config.PasswordWithCli
 		}
-		if domainKey == util.NullString {
-			domainKey = config.DomainWithCli
+		if dKey == util.NullString {
+			dKey = config.DomainWithCli
 		}
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, userNameKey+util.Comma+passwordKey+util.Comma+domainKey))
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, uKey+util.Comma+pKey+util.Comma+dKey))
 	}
 	return nil
 }
 
-func setProfileFromConfig(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+func setProfileFromConfig(cliCtx *model.Context, regionValue *meta.UserParamValue) error {
 	// 根据命令行输入的--profile字段的值加载profile信息
-	err := cliContext.Command.SetCustomProfile(cliContext.Options)
+	err := cliCtx.Command.SetCustomProfile(cliCtx.Options)
 	if err != nil {
-		agencyProfile, agencyErr := buildEcsAgencyProfile()
-		if agencyErr != nil {
+		agProfile, agErr := buildEcsAgProfile()
+		if agErr != nil {
 			return err
 		}
-		cliContext.Command.Conf.CustomProfile = agencyProfile
+		cliCtx.Command.Conf.CustomProfile = agProfile
 	}
 	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
-	tempProfile := *(cliContext.Command.Conf.CustomProfile)
-	modeKey, modeValue := config.GetReservedParamValue(cliContext.Options, config.Mode)
+	tempProfile := *(cliCtx.Command.Conf.CustomProfile)
+	modeKey, modeValue := config.GetReservedParamValue(cliCtx.Options, config.Mode)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
-	if cliContext.Command.Profile.Region != util.NullString {
-		tempProfile.Region = cliContext.Command.Profile.Region
+	if cliCtx.Command.Profile.Region != util.NullString {
+		tempProfile.Region = cliCtx.Command.Profile.Region
 	}
-	if cliContext.Command.Profile.ProjectId != util.NullString {
-		tempProfile.ProjectId = cliContext.Command.Profile.ProjectId
+	if cliCtx.Command.Profile.ProjectId != util.NullString {
+		tempProfile.ProjectId = cliCtx.Command.Profile.ProjectId
 	}
-	if cliContext.Command.Profile.DomainId != util.NullString {
-		tempProfile.DomainId = cliContext.Command.Profile.DomainId
+	if cliCtx.Command.Profile.DomainId != util.NullString {
+		tempProfile.DomainId = cliCtx.Command.Profile.DomainId
 	}
-	cliContext.Command.Profile = &tempProfile
-	if cliContext.Command.Profile.AuthMode == meta.EcsAgency {
-		if err = getEcsAgencyTempAKSK(cliContext.Command.Profile); err != nil {
+	cliCtx.Command.Profile = &tempProfile
+	if cliCtx.Command.Profile.AuthMode == meta.EcsAgency {
+		if err = getEcsAgTempAKSK(cliCtx.Command.Profile); err != nil {
 			return err
 		}
 	}
-	if err = exchangeCurrentToken(cliContext, false, cliContext.Command.Profile, regionValue); err != nil {
+	if err = exchangeCurrentToken(cliCtx, false, cliCtx.Command.Profile, regionValue); err != nil {
 		logWhenExchangeTokenFailed(err)
 	}
-	if cliContext.Command.Profile.AuthMode == meta.Agency {
-		if err = changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
+	if cliCtx.Command.Profile.AuthMode == meta.Agency {
+		if err = changeAgProfileToTokenProfile(cliCtx, regionValue); err != nil {
 			return err
 		}
 	}
-	if err = cliContext.Command.Profile.IsValid(); err != nil {
+	if err = cliCtx.Command.Profile.IsValid(); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil

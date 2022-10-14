@@ -10,7 +10,6 @@ import (
 
 const (
 	DefaultProfile            = "default"
-	Colon                     = ":"
 	Ellipsis                  = "..."
 	AccessKey                 = "access-key"
 	JsonInput                 = "jsonInput"
@@ -23,29 +22,29 @@ const (
 	Lang                      = "lang"
 	SecurityToken             = "security-token"
 	Mode                      = "mode"
-	TemplateId                = "template-id"
-	DownloadPath              = "download-path"
-	ProfileField              = "profile"
-	SystemProjectId           = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-	UserName                  = "username"
-	Password                  = "password"
-	Domain                    = "domain"
-	XAuthToken                = "X-Auth-Token"
-	ReadTimeout               = "read-timeout"
-	ConnectTimeout            = "connect-timeout"
-	RetryCount                = "retry-count"
-	SkipSecureVerify          = "cli-skip-secure-verify"
-	AgencyDomainId            = "cli-agency-domain-id"
-	AgencyDomainName          = "cli-agency-domain-name"
-	AgencyName                = "cli-agency-name"
-	SourceProfile             = "cli-source-profile"
-	CustomFlag                = "custom"
-	CustomKey                 = "custom-key"
-	Level                     = "level"
-	MaxFileSize               = "max-file-size"
-	MaxFileNum                = "max-file-num"
-	RetentionPeriod           = "retention-period"
-	Interactive               = "interactive"
+	TemplateId       = "template-id"
+	DownloadPath     = "download-path"
+	ProfileField     = "profile"
+	SystemProjectId  = "project-id" // 配置项中的项目id 格式和ak sk等统一  model包中定义的UserProjectId为参数中使用的项目ID
+	UserName         = "username"
+	Password         = "password"
+	Domain           = "domain"
+	XAuthToken       = "X-Auth-Token"
+	ReadTimeout      = "read-timeout"
+	ConnectTimeout   = "connect-timeout"
+	RetryCount       = "retry-count"
+	SkipSecureVerify = "cli-skip-secure-verify"
+	AgDomainId       = "cli-agency-domain-id"
+	AgDomainName     = "cli-agency-domain-name"
+	AgName           = "cli-agency-name"
+	SourceProfile    = "cli-source-profile"
+	CustomFlag       = "custom"
+	CustomKey        = "custom-key"
+	Level            = "level"
+	MaxFileSize      = "max-file-size"
+	MaxFileNum       = "max-file-num"
+	RetentionPeriod  = "retention-period"
+	Interactive      = "interactive"
 	JsonFilter                = "json-filter"
 	AccessKeyWithCli          = "cli-access-key"
 	JsonInputWithCli          = "cli-jsonInput"
@@ -94,7 +93,7 @@ const (
 	projectIdRegexp           = "^[a-zA-Z0-9]{32}$"
 	domainIdRegexp            = "^[a-zA-Z0-9]{16,32}$"
 	Method                    = "Method"
-	trademark                 = "%s Version %s Copyright(C) %s"
+	trademark                 = "%s Version %s %s"
 	cipherRootBak             = "root_bak"
 	cipherFileBak             = "cipher_bak.json"
 	configFileBak             = "config_bak.json"
@@ -110,7 +109,6 @@ const (
 	minRetryCount             = 0
 	maxRetryCount             = 5
 	maxCustomCountPerTime     = 20
-	maxCustomCommandOutputLen = 32
 	configFileOrDirPathNub    = 3
 	MinFileSizeValue          = 1
 	MaxFileSizeValue          = 100
@@ -153,7 +151,7 @@ var (
 	configureInitParams = []string{AccessKey, SecretKey, Region}
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgencyDomainName, AgencyDomainId, AgencyName, SourceProfile, Offline}
+		AgDomainName, AgDomainId, AgName, SourceProfile, Offline}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
@@ -163,16 +161,16 @@ var (
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
 	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
 	OfflineList              = []string{util.TrueStr, util.FalseStr}
-	ModeList                 = []string{"AKSK", "token", "agency", "ecsAgency"}
+	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
 	BoolValueList            = []string{util.FalseStr, util.TrueStr}
 	TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
 	TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
 	UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
 	MetaDownloadParams       = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-	NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile, EndpointWithCli}
+	NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgDomainId, AgDomainName, AgName, SourceProfile, EndpointWithCli}
 	OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
-	DelegatingAuthentication = []string{AgencyDomainId, AgencyDomainName, AgencyName}
-	AgencyAuthentication     = []string{AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}
+	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
+	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
 	AkSkAuthentication       = []string{AccessKey, SecretKey, SecurityToken}
 	AccountAuthentication    = []string{UserName, Password, Domain}
 	TokenAuthentication      = []string{XAuthToken}

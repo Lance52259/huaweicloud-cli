@@ -51,7 +51,7 @@ func ToEscapeByteWithIndent(srcMap interface{}, prefix, indent string) ([]byte, 
 	return buf.Bytes(), nil
 }
 
-// 将interface{}转为[]byte.因结果用于保存到本地,与Unmarshal()方法成对使用,自动修复转义问题,故此时无需对原内容转义
+// 将interface{}转为[]byte.因结果用于保存到本地,与Unmarshal()方法成对使用,自动修复转义问题,故此时不必对原内容转义
 func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
 	return json.MarshalIndent(srcDate, NullString, Tabs)
 }

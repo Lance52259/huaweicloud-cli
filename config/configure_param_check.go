@@ -9,9 +9,9 @@ import (
 )
 
 func CheckParamLen(name, actualName string, paramValue []byte) error {
-	if keyLen, ok := configureParamsLen[name]; ok {
-		if len(paramValue) > keyLen {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, actualName, strconv.Itoa(keyLen)))
+	if maxLen, ok := configureParamsLen[name]; ok {
+		if len(paramValue) > maxLen {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, actualName, strconv.Itoa(maxLen)))
 		}
 	}
 	return nil
@@ -48,12 +48,12 @@ func SourceProfileValid(conf *Conf, paramMap meta.UserParams, sourceProfileName 
 }
 
 // 校验retryCount参数是否合法
-func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
-	retryCount, err := strconv.Atoi(userParamValue.Value)
+func CheckRetryCount(paramKey string, paramValue *meta.UserParamValue) (int, error) {
+	retryCount, err := strconv.Atoi(paramValue.Value)
 	if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
 		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
 	}
-	userParamValue.IntValue = retryCount
+	paramValue.IntValue = retryCount
 	return retryCount, nil
 }
 

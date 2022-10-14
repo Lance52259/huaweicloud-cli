@@ -16,19 +16,19 @@ import (
 func TestCheckHasCliReservedParam(t *testing.T) {
 	cliRegionValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
 	regionValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
-	userParamMap := meta.UserParams{
+	testParams := meta.UserParams{
 		config.RegionWithCli: cliRegionValue,
 		config.Region:        regionValue,
 	}
-	checkHasCliReservedParam(userParamMap, config.Region, regionValue)
+	checkHasCliReservedParam(testParams, config.Region, regionValue)
 	assert.Equal(t, meta.ApiTypeParam, regionValue.ParamType)
 
-	userProjectValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
-	userParamMap = meta.UserParams{
-		UserProjectId: userProjectValue,
+	testProjectValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
+	testParams = meta.UserParams{
+		UserProjectId: testProjectValue,
 	}
-	checkHasCliReservedParam(userParamMap, UserProjectId, userProjectValue)
-	assert.Equal(t, util.NullString, userProjectValue.ParamType)
+	checkHasCliReservedParam(testParams, UserProjectId, testProjectValue)
+	assert.Equal(t, util.NullString, testProjectValue.ParamType)
 }
 
 func TestCheckIsReservedParam(t *testing.T) {
@@ -44,7 +44,7 @@ func TestCheckIsReservedParam(t *testing.T) {
 }
 
 func TestTransformParam(t *testing.T) {
-	paramValue := &meta.UserParamValue{Value: "xxxx", HasParsed: true}
+	paramValue := &meta.UserParamValue{Value: "test1", HasParsed: true}
 	context := InitializeNewCLIContext()
 	err := context.transformParam(config.UserNameWithCli, paramValue, true)
 	assert.Nil(t, err)
@@ -52,7 +52,7 @@ func TestTransformParam(t *testing.T) {
 		return
 	}
 	assert.Len(t, context.AuthParams, 1)
-	assert.Equal(t, "xxxx", context.AuthParams[config.UserNameWithCli].Value)
+	assert.Equal(t, "test1", context.AuthParams[config.UserNameWithCli].Value)
 
 	context.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
 		{ParamName: "test", Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
@@ -63,7 +63,7 @@ func TestTransformParam(t *testing.T) {
 		return
 	}
 	assert.Len(t, context.BodyParams, 1)
-	assert.Equal(t, "xxxx", context.BodyParams["test"].Value)
+	assert.Equal(t, "test1", context.BodyParams["test"].Value)
 
 	paramValue.ParamType = meta.SysAndApiTypeParam
 	context.Command.Definition.Params = []meta.InnerParam{
@@ -76,28 +76,28 @@ func TestTransformParam(t *testing.T) {
 	}
 	assert.Len(t, context.HeaderParams, 1)
 	assert.Len(t, context.AuthParams, 2)
-	assert.Equal(t, "xxxx", context.HeaderParams[config.UserName].Value)
+	assert.Equal(t, "test1", context.HeaderParams[config.UserName].Value)
 }
 
 func TestResumeDigits(t *testing.T) {
-	srcParam := "server.root_volume.extendparam.resourceSpecCode"
-	dstParam := resumeDigits(srcParam, "server.root_volume.extendparam.resourceSpecCode")
-	assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
+	srcParam := "server.volume.extendparam.resourceSpecCode"
+	dstParam := resumeDigits(srcParam, "server.volume.extendparam.resourceSpecCode")
+	assert.Equal(t, "server.volume.extendparam.resourceSpecCode", dstParam)
 
-	srcParam = "server.rootVolume.extendparam.resourceSpecCode"
-	dstParam = resumeDigits(srcParam, "server.root_volume.extendparam.resourceSpecCode")
-	assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
+	srcParam = "server.Volume.extendparam.resourceSpecCode"
+	dstParam = resumeDigits(srcParam, "server.volume.extendparam.resourceSpecCode")
+	assert.Equal(t, "server.volume.extendparam.resourceSpecCode", dstParam)
 
 	srcParam = "servers.nics.1.grouip.2.id"
-	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
+	dstParam = resumeDigits(srcParam, "servers.nics."+util.ParamArray+".grouip."+util.ParamArray+".id")
 	assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
 	srcParam = "alias.alias.1.alias.2.alias"
-	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
+	dstParam = resumeDigits(srcParam, "servers.nics."+util.ParamArray+".grouip."+util.ParamArray+".id")
 	assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
 	srcParam = "alias.alias.1.alias"
-	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
+	dstParam = resumeDigits(srcParam, "servers.nics."+util.ParamArray+".grouip."+util.ParamArray+".id")
 	assert.Equal(t, util.NullString, dstParam)
 
 	srcParam = "alias"
@@ -107,7 +107,7 @@ func TestResumeDigits(t *testing.T) {
 
 func TestTransArrayQueryParam(t *testing.T) {
 	innerParam := meta.InnerParam{
-		ParamName: "a.b.[N]",
+		ParamName: "a.b."+util.ParamArray,
 		Position:  ParamPositionQuery,
 		ParamType: "array<string>",
 		MinItems:  0,
@@ -120,14 +120,14 @@ func TestTransArrayQueryParam(t *testing.T) {
 	err = transArrayQueryParam("a.b.4", "Java", &innerParam)
 	assert.NotNil(t, err)
 
-	innerParam.ParamName = "a.b.[N]"
+	innerParam.ParamName = "a.b."+util.ParamArray
 	innerParam.ParamType = string(arrayNumberType)
 	err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
 	assert.NotNil(t, err)
 
-	innerParam.ParamName = "a.[N]"
+	innerParam.ParamName = "a."+util.ParamArray
 	innerParam.ParamType = string(arrayIntegerType)
 	err = transArrayQueryParam("a.2", "100", &innerParam)
 	assert.Nil(t, err)
@@ -138,7 +138,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	context := InitializeNewCLIContext()
 	param := meta.InnerParam{ParamName: config.UserName, Required: true, ParamType: string(StringType), Position: ParamPositionQuery, Format: meta.PasswordFormat}
-	paramValue := &meta.UserParamValue{Value: "xxx", HasParsed: true}
+	paramValue := &meta.UserParamValue{Value: "test", HasParsed: true}
 	err := context.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param, false)
 	assert.Nil(t, err)
 	if err != nil {
@@ -148,13 +148,13 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	assert.Len(t, context.QueryParams, 1)
 	assert.True(t, paramValue.IsEncrypt)
 
-	param = meta.InnerParam{ParamName: "username.{*}.bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
-	paramValue = &meta.UserParamValue{Value: "xxx", HasParsed: true}
-	err = context.checkAndAddSysPlusApiParamToCtx("username.aa.bb", paramValue, param, true)
+	param = meta.InnerParam{ParamName: "param."+util.ParamObject+".bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
+	paramValue = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = context.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param, true)
 	assert.NotNil(t, err)
 
 	paramValue = &meta.UserParamValue{Value: "ww", HasParsed: true}
-	err = context.checkAndAddSysPlusApiParamToCtx("username.aa.bb", paramValue, param, false)
+	err = context.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param, false)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -220,18 +220,18 @@ func TestPutParamToCtxByPosition(t *testing.T) {
 }
 
 func TestIsAuthParamWithCli(t *testing.T) {
-	authParam, authParamWithCli := isAuthParamWithCli("aa")
-	assert.False(t, authParam)
-	assert.False(t, authParamWithCli)
-	authParam, authParamWithCli = isAuthParamWithCli(config.UserName)
-	assert.True(t, authParam)
-	assert.False(t, authParamWithCli)
-	authParam, authParamWithCli = isAuthParamWithCli(config.UserNameWithCli)
-	assert.True(t, authParam)
-	assert.True(t, authParamWithCli)
-	authParam, authParamWithCli = isAuthParamWithCli(config.Mode)
-	assert.False(t, authParam)
-	assert.False(t, authParamWithCli)
+	param, paramWithCli := isAuthParamWithCli("aa")
+	assert.False(t, param)
+	assert.False(t, paramWithCli)
+	param, paramWithCli = isAuthParamWithCli(config.UserName)
+	assert.True(t, param)
+	assert.False(t, paramWithCli)
+	param, paramWithCli = isAuthParamWithCli(config.UserNameWithCli)
+	assert.True(t, param)
+	assert.True(t, paramWithCli)
+	param, paramWithCli = isAuthParamWithCli(config.Mode)
+	assert.False(t, param)
+	assert.False(t, paramWithCli)
 }
 
 func TestCheckSingleAuthParamGroup(t *testing.T) {
@@ -242,11 +242,11 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 	assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
 	ctx.AuthParams = meta.UserParams{
-		config.XAuthToken: &meta.UserParamValue{Value: "token", HasParsed: true},
-		config.UserName:   &meta.UserParamValue{Value: "name", HasParsed: true},
-		config.Password:   &meta.UserParamValue{Value: "word", HasParsed: true},
-		config.Domain:     &meta.UserParamValue{Value: "domain", HasParsed: true},
-		config.AccessKey:  &meta.UserParamValue{Value: "ak", HasParsed: true},
+		config.XAuthToken: &meta.UserParamValue{Value: "testToken", HasParsed: true},
+		config.UserName:   &meta.UserParamValue{Value: "testName", HasParsed: true},
+		config.Password:   &meta.UserParamValue{Value: "testPassword", HasParsed: true},
+		config.Domain:     &meta.UserParamValue{Value: "testDomain", HasParsed: true},
+		config.AccessKey:  &meta.UserParamValue{Value: "testAK", HasParsed: true},
 	}
 	err := ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
@@ -256,10 +256,10 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 		assert.Contains(t, err.Error(), "AKSK")
 	}
 	ctx.AuthParams = meta.UserParams{
-		config.XAuthToken:        &meta.UserParamValue{Value: "token", HasParsed: true},
-		config.XAuthTokenWithCli: &meta.UserParamValue{Value: "cliToken", HasParsed: true},
-		config.AccessKey:         &meta.UserParamValue{Value: "ak", HasParsed: true},
-		config.SecretKeyWithCli:  &meta.UserParamValue{Value: "sk", HasParsed: true},
+		config.XAuthToken:        &meta.UserParamValue{Value: "testToken", HasParsed: true},
+		config.XAuthTokenWithCli: &meta.UserParamValue{Value: "testTokenWithCli", HasParsed: true},
+		config.AccessKey:         &meta.UserParamValue{Value: "testAK", HasParsed: true},
+		config.SecretKeyWithCli:  &meta.UserParamValue{Value: "testSK", HasParsed: true},
 	}
 	err = ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
@@ -274,12 +274,12 @@ func TestGetInputJsonFile(t *testing.T) {
 	err := ctx.getInputJsonFile()
 	assert.Nil(t, err)
 
-	ctx.Command.JsonInputInfo = &JsonInputInfo{Key: config.JsonInputWithCli, Value: "test.txt", Content: &JsonInputMap{}}
+	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInputWithCli, JsonValue: "test.txt", JsonContent: &JsonInputMap{}}
 	err = ctx.getInputJsonFile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.Key, meta.JsonSuffix)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.JsonKey, meta.JsonSuffix)))
 
 	filePath := filepath.Join(meta.RootPath, "test.json")
-	ctx.Command.JsonInputInfo.Value = filePath
+	ctx.Command.JsonInputInfo.JsonValue = filePath
 	err = ctx.getInputJsonFile()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, config.JsonInputWithCli, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 
@@ -299,7 +299,7 @@ func TestGetInputJsonFile(t *testing.T) {
 	}
 	defer util.RemovePath(filePath)
 	err = ctx.getInputJsonFile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.Key)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.JsonKey)))
 
 	err = os.WriteFile(filePath, []byte("{}"), 0600)
 	assert.Nil(t, err)
@@ -307,7 +307,7 @@ func TestGetInputJsonFile(t *testing.T) {
 		return
 	}
 	err = ctx.getInputJsonFile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, util.GetSupportUrl(util.JsonInputSupport))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.JsonKey, util.GetSupportUrl(util.JsonInputSupport))))
 
 	content := `{"formData":{"image_file":"images(1).jpg","attributes":"0,1,2,3"}}`
 	err = os.WriteFile(filePath, []byte(content), 0600)
@@ -322,9 +322,9 @@ func TestGetInputJsonFile(t *testing.T) {
 func TestCheckNeedAskUser(t *testing.T) {
 	askUser := checkNeedAskUser(util.ParamObject, false, true)
 	assert.False(t, askUser)
-	askUser = checkNeedAskUser("aa.[N].aa.bb", false, false)
+	askUser = checkNeedAskUser("aa."+util.ParamArray+".aa.bb", false, false)
 	assert.False(t, askUser)
-	askUser = checkNeedAskUser("aa.[N].{*}.bb", false, true)
+	askUser = checkNeedAskUser("aa."+util.ParamArray+util.Separator+util.ParamObject+".bb", false, true)
 	assert.False(t, askUser)
 	askUser = checkNeedAskUser(config.UserName, true, false)
 	assert.True(t, askUser)

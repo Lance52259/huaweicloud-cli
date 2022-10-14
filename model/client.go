@@ -57,12 +57,12 @@ func verificationSkipSecureVerify() (bool, error) {
 	ClientSkipSecureVerify.isHandled = true
 	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
-			skipValue, err := config.AskSkipSecureVerify(false)
+			skpValue, err := config.AskSkipSecureVerify(false)
 			if err != nil {
 				return util.IsBetaEnvironment(), util.UseTagError(err)
 			}
-			ClientSkipSecureVerify.SetIsSkipSecureVerify(skipValue)
-			if skipValue {
+			ClientSkipSecureVerify.SetIsSkipSecureVerify(skpValue)
+			if skpValue {
 				recordSkipLog()
 			}
 		} else {
@@ -84,7 +84,7 @@ func verificationSkipSecureVerify() (bool, error) {
 	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-// 跳过证书时，记录日志
+// 跳过验证时，记录日志
 func recordSkipLog() {
 	tempCommand := ClientSkipSecureVerify.command
 	if tempCommand == nil {
@@ -141,8 +141,8 @@ func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
 	var err error
 	ClientSkipSecureVerify = &SkipSecureVerify{command: command}
 	if !command.IsAutoComplete {
-		if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
-			ClientSkipSecureVerify.skipSecureVerifyParam = skipSecureVerifyValue
+		if skpSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
+			ClientSkipSecureVerify.skipSecureVerifyParam = skpSecureVerifyValue
 			delete(inputCmd, config.SkipSecureVerify)
 		}
 	}
@@ -164,22 +164,22 @@ func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
 	return err
 }
 
-func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
-	skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
-	if skipParam.IsCustom && !skipParam.HasParsed {
-		if ClientSkipSecureVerify.command.Conf.CustomProfile == nil {
+func setSkipSecureVerify(ssv *SkipSecureVerify) error {
+	skpParam := ssv.skipSecureVerifyParam
+	if skpParam.IsCustom && !skpParam.HasParsed {
+		if ssv.command.Conf.CustomProfile == nil {
 			_, err := setProfileForCommandByParam()
 			if err != nil {
 				return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify, err.Error()))
 			}
 		}
-		err := config.GetCustomParamValue(*(ClientSkipSecureVerify.command.Conf.CustomProfile), config.SkipSecureVerify, skipParam)
+		err := config.GetCustomParamValue(*(ssv.command.Conf.CustomProfile), config.SkipSecureVerify, skpParam)
 		if err != nil {
 			return err
 		}
-		skipParam.HasParsed = true
+		skpParam.HasParsed = true
 	}
-	if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
+	if !util.IsElemInSlice(skpParam.Value, config.BoolValueList) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
 	}
 	return nil
@@ -204,7 +204,7 @@ func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Dur
 			IdleConnTimeout: 90 * time.Second,
 			// 等待TLS握手的最大时长，零表示没有超时
 			TLSHandshakeTimeout: 10 * time.Second,
-			// 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
+			// 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而不必等待服务器批准。此时间不包括发送请求头的时间。
 			ExpectContinueTimeout: 1 * time.Second,
 			TLSClientConfig:       tlsClientConfig,
 		},

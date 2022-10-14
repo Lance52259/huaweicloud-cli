@@ -23,7 +23,7 @@ func SendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Add(userAgentKey, getUserAgentValue())
+	request.Header.Add(userAgentReqHeader, getUserAgentValue())
 	return client.Do(request)
 }
 
@@ -42,7 +42,7 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 	if !isAllowReqScheme(request.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme))
 	}
-	request.Header.Add(userAgentKey, getUserAgentValue())
+	request.Header.Add(userAgentReqHeader, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err
@@ -78,7 +78,7 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
-// 对调用API返回的错误信息中的IP地址脱敏
+// 对调用API返回的错误信息中的IP脱敏
 func getMaskingIpData(message string) string {
 	ipv4Exp := "(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})(\\.(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})){3}"
 	ipv6Exp := "([\\da-fA-F]{1,4})(:([\\da-fA-F]{1,4})){7}"

@@ -12,14 +12,14 @@ func TestGetObject(t *testing.T) {
 		"type":        "string",
 		"maxLength":   512,
 	}
-	secretMap := map[string]interface{}{
+	payloadMap := map[string]interface{}{
 		"description": "无法猜测的随机字符串,用于验证接收到的payloads。",
 		"type":        "string",
 		"maxLength":   256,
 	}
 	propertiesMap := map[string]interface{}{
-		"secret": secretMap,
-		"url":    urlMap,
+		"payload": payloadMap,
+		"url":     urlMap,
 	}
 	resultMap := make(map[string]interface{})
 	componentsMap := make(map[string]interface{})
@@ -39,7 +39,7 @@ func TestGetObject(t *testing.T) {
 	result = GetObject(resultMap, "components.schemas.HookCreate", Separator)
 	assert.NotNil(t, result)
 
-	result = GetObject(resultMap, "components#schemas#HookCreate", "#")
+	result = GetObject(resultMap, "components+schemas+HookCreate", "+")
 	assert.NotNil(t, result)
 	jsonByte, err := ToEscapeByte(result)
 	assert.Nil(t, err)
@@ -48,13 +48,13 @@ func TestGetObject(t *testing.T) {
 	}
 	FormatPrintJsonResult(string(jsonByte), nil)
 
-	result = GetObject(resultMap, "components#schemas#HookCreate", Separator)
+	result = GetObject(resultMap, "components+schemas+HookCreate", Separator)
 	assert.Nil(t, result)
 
-	result = GetObject(resultMap, "abc#schemas#HookCreate", Separator)
+	result = GetObject(resultMap, "test+schemas+HookCreate", Separator)
 	assert.Nil(t, result)
 
-	result = GetObject(resultMap, "components.xxx.HookCreate", Separator)
+	result = GetObject(resultMap, "components.test.HookCreate", Separator)
 	assert.Nil(t, result)
 }
 
@@ -144,18 +144,18 @@ func TestGetString(t *testing.T) {
 		"count": 3,
 		"vpcs": []interface{}{
 			map[string]interface{}{
-				"id":     "002d3ba2-xxxx-xxxx-xxxx-9391b3040e11",
+				"id":     "testId1",
 				"name":   "vpc_1",
 				"status": "ACTIVE",
 			},
 			map[string]interface{}{
-				"id":     "069a2c22-xxxx-xxxx-xxxx-7e670effef0c",
+				"id":     "testId2",
 				"name":   "vpc_2",
 				"status": "STOP",
 			},
 			map[string]interface{}{
-				"id":     "10c50137-xxxx-xxxx-xxxx-b5347ce78f2f",
-				"name":   "vpc_20210818092140",
+				"id":     "testId3",
+				"name":   "vpc_3",
 				"status": "STOP",
 			},
 		},

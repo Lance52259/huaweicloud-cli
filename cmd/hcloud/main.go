@@ -60,7 +60,7 @@ func main() {
 		return
 	}
 
-	// 如果文件cipher.json存在，检查是否需要更新
+	// 如果Cipher文件存在，检查是否需要更新
 	config.UpdateCipher(ctx.Command.Conf)
 
 	cli.ProcessCommand(ctx, os.Args)

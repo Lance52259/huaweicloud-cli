@@ -16,50 +16,50 @@ import (
 )
 
 func TestConstructUrl(t *testing.T) {
-	result := ConstructUrl("https", "test.endpoint", "/v3/auth/tokens", "")
-	assert.Equal(t, "https://test.endpoint/v3/auth/tokens", result)
+	result := ConstructUrl(TagHttps, "test.host", "/v1/test/path", "?test=query")
+	assert.Equal(t, TagHttps+"://test.host/v1/test/path?test=query", result)
 }
 
 func TestGetMaskingIpData(t *testing.T) {
-	message := `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.0.1:443: i/o timeout`
+	message := `Get "requestUrl": dial tcp 127.0.0.1:443: i/o timeout`
 	data := getMaskingIpData(message)
-	assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *.*.*.*:443: i/o timeout`, data)
+	assert.Equal(t, `Get "requestUrl": dial tcp *.*.*.*:443: i/o timeout`, data)
 
-	message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`
+	message = `Get "requestUrl": dial tcp 127.0.1:443: i/o timeout`
 	data = getMaskingIpData(message)
-	assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`, data)
+	assert.Equal(t, `Get "requestUrl": dial tcp 127.0.1:443: i/o timeout`, data)
 
-	message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.0.1: i/o timeout`
+	message = `Get "requestUrl": dial tcp 127.0.0.1: i/o timeout`
 	data = getMaskingIpData(message)
-	assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *.*.*.*: i/o timeout`, data)
+	assert.Equal(t, `Get "requestUrl": dial tcp *.*.*.*: i/o timeout`, data)
 
-	message = `Get "https://test.endpoint/v4/products?online_cli=true": Proxy Authentication Required`
+	message = `Get "requestUrl?online_cli=true": Proxy Authentication Required`
 	data = getMaskingIpData(message)
-	assert.Equal(t, `Get "https://test.endpoint/v4/products?online_cli=true": Proxy Authentication Required`, data)
+	assert.Equal(t, `Get "requestUrl?online_cli=true": Proxy Authentication Required`, data)
 
-	message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 0:0:0:0:0:0:0:1:443: i/o timeout`
+	message = `Get "requestUrl": dial tcp 0:0:0:0:0:0:0:1:443: i/o timeout`
 	data = getMaskingIpData(message)
-	assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
+	assert.Equal(t, `Get "requestUrl": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
 }
 
 func TestGetUserAgentValue(t *testing.T) {
 	util.Environment = "ecloud"
-	userAgent := getUserAgentValue()
-	assert.Equal(t, "ECloud-CLI/0.1", userAgent)
+	testAgent := getUserAgentValue()
+	assert.Equal(t, "ECloud-CLI/0.1", testAgent)
 	util.Environment = "g42"
-	userAgent = getUserAgentValue()
-	assert.Equal(t, "G42Cloud-CLI/0.1", userAgent)
+	testAgent = getUserAgentValue()
+	assert.Equal(t, "G42Cloud-CLI/0.1", testAgent)
 	util.Environment = "beta"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	if err == nil {
-		userAgent = getUserAgentValue()
-		assert.Equal(t, "CloudShell-CLI/0.1", userAgent)
+		testAgent = getUserAgentValue()
+		assert.Equal(t, "CloudShell-CLI/0.1", testAgent)
 		err = os.Unsetenv("STACK")
 		assert.Nil(t, err)
 	}
-	userAgent = getUserAgentValue()
-	assert.Equal(t, "HCloud-CLI/0.1", userAgent)
+	testAgent = getUserAgentValue()
+	assert.Equal(t, "HCloud-CLI/0.1", testAgent)
 }
 
 func TestGetResponseBodyMap(t *testing.T) {

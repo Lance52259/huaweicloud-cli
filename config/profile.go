@@ -70,15 +70,15 @@ func (p *Profile) setRegion(region string) {
 }
 
 // 设置profile的agencyDomainId
-func (p *Profile) setAgencyDelegating(agencyDomainId, agencyDomainName, agencyName string) {
-	if agencyDomainId != util.NullString {
-		p.AgencyDomainId = agencyDomainId
+func (p *Profile) setAgencyDelegating(agDomainId, agDomainName, agName string) {
+	if agDomainId != util.NullString {
+		p.AgencyDomainId = agDomainId
 	}
-	if agencyDomainName != util.NullString {
-		p.AgencyDomainName = agencyDomainName
+	if agDomainName != util.NullString {
+		p.AgencyDomainName = agDomainName
 	}
-	if agencyName != util.NullString {
-		p.AgencyName = agencyName
+	if agName != util.NullString {
+		p.AgencyName = agName
 	}
 }
 
@@ -134,19 +134,19 @@ func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue
 }
 
 // 设置profile的skipSecureVerify值
-func (p *Profile) SetSkipSecureVerify(skipSecureVerifyName string, skipSecureVerifyValue string) error {
-	if skipSecureVerifyValue == util.NullString {
+func (p *Profile) SetSkipSecureVerify(ssvName string, ssvValue string) error {
+	if ssvValue == util.NullString {
 		return nil
 	}
-	if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyName, util.BracketSliceToString(BoolValueList)))
+	if !util.IsElemInSlice(ssvValue, BoolValueList) {
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvName, util.BracketSliceToString(BoolValueList)))
 	}
-	if skipSecureVerifyValue == util.TrueStr {
-		skipFlag, err := AskSkipSecureVerify(true)
+	if ssvValue == util.TrueStr {
+		skpFlag, err := AskSkipSecureVerify(true)
 		if err != nil {
 			return err
 		}
-		if skipFlag {
+		if skpFlag {
 			util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
 			p.SkipSecureVerify = util.TrueStr
 		} else {
@@ -188,11 +188,11 @@ func (p Profile) GetProjectId() (string, error) {
 	if err != nil {
 		return util.NullString, err
 	}
-	plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
 		return util.NullString, err
 	}
-	return string(plainText), nil
+	return string(text), nil
 }
 
 // 设置profile的名称
@@ -203,12 +203,12 @@ func (p *Profile) setProfileName(profileName string) {
 }
 
 // 设置profile的模式
-func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
-	if authModeValue != util.NullString {
-		if !util.IsElemInSlice(authModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, util.BracketSliceToString(ModeList)))
+func (p *Profile) SetAuthMode(certModeName, certModeValue string) error {
+	if certModeValue != util.NullString {
+		if !util.IsElemInSlice(certModeValue, ModeList) {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeName, util.BracketSliceToString(ModeList)))
 		}
-		p.AuthMode = meta.AuthMode(authModeValue)
+		p.AuthMode = meta.AuthMode(certModeValue)
 	}
 	return nil
 }
@@ -227,22 +227,22 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	return nil
 }
 
-// 设置profile的security-token
-func (p *Profile) SetEncryptSecurityToken(name string, securityTokenValue []byte) error {
-	if len(securityTokenValue) == 0 {
+// 设置profile的临时Token
+func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
+	if len(stValue) == 0 {
 		p.SecurityToken = util.NullString
 	} else {
-		cryptData, err := util.AesEncrypt(securityTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+		cryptData, err := util.AesEncrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt security token.")
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 		}
 		p.SecurityToken = util.Base64Encode(cryptData)
 	}
 	return nil
 }
 
-// 获取解密后的临时token
+// 获取解密后的临时Token
 func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
 	if p.SecurityToken == util.NullString {
 		return nil, nil
@@ -292,17 +292,17 @@ func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
-func (p *Profile) SetEncryptAkAndSk(akName, skName string, accessParamValue, secretParamValue []byte) error {
-	if len(accessParamValue) != 0 {
-		cryptAk, err := util.AesEncrypt(accessParamValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []byte) error {
+	if len(akValue) != 0 {
+		cryptAk, err := util.AesEncrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt AK.")
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 		}
 		p.AccessKeyId = util.Base64Encode(cryptAk)
 	}
-	if len(secretParamValue) != 0 {
-		cryptSk, err := util.AesEncrypt(secretParamValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	if len(skValue) != 0 {
+		cryptSk, err := util.AesEncrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt SK.")
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
@@ -321,11 +321,11 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
 		return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 	}
-	return plainText, nil
+	return text, nil
 }
 
 // 添加配置信息
@@ -339,7 +339,7 @@ func (p Profile) IsAKSKValid() bool {
 }
 
 // 校验配置项的cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile是否为空
-func (p Profile) IsAgencyValid() bool {
+func (p Profile) IsAgValid() bool {
 	return (p.AgencyDomainId != util.NullString || p.AgencyDomainName != util.NullString) && p.AgencyName != util.NullString && p.SourceProfile != util.NullString
 }
 
@@ -350,8 +350,8 @@ func (p Profile) IsValid() error {
 	}
 	switch p.AuthMode {
 	case meta.Agency:
-		if !p.IsAgencyValid() {
-			return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+		if !p.IsAgValid() {
+			return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
 	case meta.AkSk:
 		if !p.IsAKSKValid() {
@@ -370,25 +370,25 @@ func (p Profile) IsValid() error {
 	return nil
 }
 
-func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey []byte, err error) {
-	accessKeyId, err = p.GetEncryptAccessKeyId()
+func (p Profile) GetProfileEncryptAKSK() (ak, sk []byte, err error) {
+	ak, err = p.GetEncryptAccessKeyId()
 	if err != nil {
 		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
 		return
 	}
-	secretAccessKey, err = p.GetEncryptSecretAccessKey()
+	sk, err = p.GetEncryptSecretAccessKey()
 	if err != nil {
 		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
 	}
 	return
 }
 
-func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, securityToken []byte, err error) {
-	accessKeyId, secretAccessKey, err = p.GetProfileEncryptAKSK()
+func (p Profile) GetProfileEncryptAKSKSecToken() (ak, sk, st []byte, err error) {
+	ak, sk, err = p.GetProfileEncryptAKSK()
 	if err != nil {
 		return
 	}
-	securityToken, err = p.GetEncryptSecurityToken()
+	st, err = p.GetEncryptSecurityToken()
 	if err != nil {
 		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
 	}

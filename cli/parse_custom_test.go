@@ -46,7 +46,7 @@ func TestExecutionWhenCustomInJsonInput(t *testing.T) {
 		return
 	}
 	context.ConfirmCustomJsonInput = false
-	context.Command.JsonInputInfo = &model.JsonInputInfo{Key: "test"}
+	context.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: "test"}
 	err = executionWhenCustomInJsonInput(context, "custom.xx", true)
 	assert.NotNil(t, err)
 }

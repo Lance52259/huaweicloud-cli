@@ -31,7 +31,7 @@ type CustomList struct {
 }
 
 // 向指定profile中设置用户自定义参数列表
-func setCustomParam(conf *Conf, userParams meta.UserParams) {
+func setCustomParam(conf *Conf, inputParams meta.UserParams) {
 	if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
@@ -44,7 +44,7 @@ func setCustomParam(conf *Conf, userParams meta.UserParams) {
 			return
 		}
 	}
-	profileKey, profileName := GetReservedParamValue(userParams, ProfileField)
+	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
 		profileName.Value = conf.Configuration.CurrentProfile
 		util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
@@ -134,7 +134,7 @@ func initProfileCustomParam(profile *Profile) {
 	}
 }
 
-// 处理用户输入字符的错误，屏蔽`Ctrl+C`的报错
+// 处理用户输入字符的错误，屏蔽手动退出的报错
 func HandleEOFErr(err error) {
 	if err != nil {
 		if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {

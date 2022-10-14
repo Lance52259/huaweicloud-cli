@@ -33,18 +33,18 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 func TestPrintResultAccordingToFormat(t *testing.T) {
 	write.Reset()
 	inputMap := meta.UserParams{
-		JsonFilterWithCli: &meta.UserParamValue{Value: "mode", HasParsed: true},
+		JsonFilterWithCli: &meta.UserParamValue{Value: "testKey1", HasParsed: true},
 		JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
-		OutputCols:        &meta.UserParamValue{Value: "accessKeyId", HasParsed: true},
+		OutputCols:        &meta.UserParamValue{Value: "testKey2", HasParsed: true},
 		OutputNum:         &meta.UserParamValue{Value: "false", HasParsed: true},
 	}
-	testProfile := Profile{
-		ProfileName:     "test",
-		AuthMode:        "modeTest",
-		AccessKeyId:     "akTest",
-		SecretAccessKey: "skTest",
+	testMap := map[string]string{
+		"testKey1": "testValue1",
+		"testKey2": "testValue2",
+		"testKey3": "testValue3",
+		"testKey4": "testValue4",
 	}
-	jsonStr, err := getJsonByte(testProfile)
+	jsonStr, err := getJsonByte(testMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -54,11 +54,11 @@ func TestPrintResultAccordingToFormat(t *testing.T) {
 
 	write.Reset()
 	inputMap = meta.UserParams{
-		JsonFilterWithCli: &meta.UserParamValue{Value: "mode", HasParsed: true},
+		JsonFilterWithCli: &meta.UserParamValue{Value: "testKey2", HasParsed: true},
 		JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
 	}
 	printResultByOutPutParams(inputMap, jsonStr, write)
-	assert.Equal(t, "\"modeTest\"\n", write.String())
+	assert.Equal(t, "\"testValue2\"\n", write.String())
 }
 
 func TestCheckOutputFormatParams(t *testing.T) {
@@ -103,12 +103,12 @@ func TestJMESPathAndPrintln(t *testing.T) {
 	write.Reset()
 	outputInfo := BuildInitOutputInfo()
 	outputInfo.FilterExpression = "cliJsonFilter"
-	inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"accessKeyId","output-num":"false"}`
+	inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"test","output-num":"false"}`
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
 	except := `{
   "cli-json-filter": "mode",
   "json-filter": "aa.cc",
-  "outputCols": "accessKeyId",
+  "outputCols": "test",
   "output-num": "false"
 }
 `
@@ -117,7 +117,7 @@ func TestJMESPathAndPrintln(t *testing.T) {
 	write.Reset()
 	outputInfo.FilterExpression = "outputCols"
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
-	assert.Equal(t, "\"accessKeyId\"\n", write.String())
+	assert.Equal(t, "\"test\"\n", write.String())
 
 	write.Reset()
 	outputInfo.FilterExpression = util.NullString
@@ -134,7 +134,7 @@ func TestBuildTableParamAndOutput(t *testing.T) {
 	outputInfo := &util.OutputInfo{OutputFormat: util.TableFormat, TableRowsKey: OutputRows, TableColsKey: OutputCols}
 	outputValues := map[string]string{
 		OutputNum:  "true",
-		OutputCols: "interface",
+		OutputCols: "interface,region,region_id,url",
 		OutputRows: "response_body.token.catalog[0].endpoints[0]",
 	}
 	bodyStr := `{
@@ -142,17 +142,17 @@ func TestBuildTableParamAndOutput(t *testing.T) {
         "token": {
             "expires_at": "2021-08-07T02:44:04.178000Z",
             "methods": [
-                "password"
+                "test"
             ],
             "catalog": [
                 {
                     "endpoints": [
                         {
-                            "id": "5522ec63xxxxxxxxxxxx8ac297d",
+                            "id": "testId",
                             "interface": "public",
                             "region": "br-iaas-odin1",
                             "region_id": "br-iaas-odin1",
-                            "url": "https://test.endpoint/v1/5522ec63xxxxxxxxxxxx8ac297d"
+                            "url": "requestSchema://test.endpoint/v1/testId"
                         }
                     ],
                     "name": "dss",
