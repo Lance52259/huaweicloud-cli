@@ -167,12 +167,12 @@ func TestAssociationService(t *testing.T) {
 	}
 
 	operationList.ApiList = map[string]meta.OperationDefinition{
-		"showmetadatafile": {Name: "ShowMetadataFile", Versions: []string{"v2", "v1"}}}
-	command.Operation = "ShowKeystone"
+		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
+	command.Operation = "ShowStone"
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), "ShowMetadataFile/v1")
-		assert.Contains(t, write.String(), "ShowMetadataFile/v2")
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v1")
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v2")
 	}
 
 	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: false}
