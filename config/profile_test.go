@@ -304,19 +304,19 @@ func TestSetConnectTimeout(t *testing.T) {
 	assert.Equal(t, 13, profile.ConnectTimeout)
 }
 
-func TestSetSkipSecureVerify(t *testing.T) {
+func TestSetSkpSecureVerify(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
-	err := profile.SetSkipSecureVerify(SecretKeyWithCli, util.NullString)
+	err := profile.SetSkpSecureVerify(SecretKeyWithCli, util.NullString)
 	assert.Nil(t, err)
 
-	err = profile.SetSkipSecureVerify(SecretKeyWithCli, "test")
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.BracketSliceToString(BoolValueList)))
 
-	err = profile.SetSkipSecureVerify(SecretKeyWithCli, util.TrueStr)
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr)
 	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 
 	profile.SkipSecureVerify = util.TrueStr
-	err = profile.SetSkipSecureVerify(SecretKeyWithCli, util.FalseStr)
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.FalseStr)
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, profile.SkipSecureVerify)
 }

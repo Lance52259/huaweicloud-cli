@@ -27,7 +27,7 @@ func buildEcsAgProfile() (*config.Profile, error) {
 	return agProfile, nil
 }
 
-// 通过在ECS服务器中发送请求获取临时AK/SK
+// 通过在ECS服务器中发送请求获取临时AK/SK和临时Token
 func getEcsAgTempAKSK(agProfile *config.Profile) error {
 	util.CLIDebug("Obtaining ECS agency credential…")
 	request, err := http.NewRequest(util.GetMethod, ecsAgencyAKSKUrl, bytes.NewBuffer([]byte(util.NullString)))
@@ -85,15 +85,15 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 }
 
 // 当传入cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile时，构建mode为委托的profile
-func createAndSetProfileByAg(cliContext *model.Context, regionValue *meta.UserParamValue) error {
-	if err := buildTempAgcyProfile(cliContext); err != nil {
+func buildProfileByAg(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+	if err := buildTempAgProfile(cliContext); err != nil {
 		return err
 	}
 	return getAgToken(cliContext, regionValue)
 }
 
 // 根据命令中的委托相关入参构造临时profile
-func buildTempAgcyProfile(cliContext *model.Context) error {
+func buildTempAgProfile(cliContext *model.Context) error {
 	if config.AnyTargetParamExist(config.DelegatingAuthentication, cliContext.AuthParams) {
 		if err := config.AllParamForAgExist(cliContext.AuthParams); err != nil {
 			return util.UseTagError(err)
@@ -181,7 +181,7 @@ func getAgTokenByAccount(cliContext *model.Context, regionValue *meta.UserParamV
 		return err
 	}
 	sourceProfile.AuthMode = meta.Agency
-	if err := getIamToken(cliContext, &sourceProfile, regionValue); err != nil {
+	if err := obtainAccountToken(cliContext, &sourceProfile, regionValue); err != nil {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
 		return err
 	}
@@ -263,11 +263,11 @@ func exchangeOriginThenGetAgToken(cliContext *model.Context, regionValue *meta.U
 // 根据入参，获取委托方的Token
 func obtainAgToken(cliCtx *model.Context, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
 	getAgTokenCtx := model.InitializeMiddleContext(cliCtx.Command.Conf, cliCtx.Command.Profile)
-	err := getAgTokenParam(getAgTokenCtx, cliCtx.AuthParams, cliCtx.Command.HasProjectIdParam)
+	err := prepareObtainAgTokenParam(getAgTokenCtx, cliCtx.AuthParams, cliCtx.Command.HasProjectIdParam)
 	if err != nil {
 		return err
 	}
-	token, err := processAgToken(getAgTokenCtx, regionValue, sourceProfile)
+	token, err := processObtainAgToken(getAgTokenCtx, regionValue, sourceProfile)
 	if err != nil {
 		return err
 	}
@@ -280,8 +280,8 @@ func obtainAgToken(cliCtx *model.Context, regionValue *meta.UserParamValue, sour
 	return nil
 }
 
-// 获取委托方Token时，构造request请求的参数，确定api可用
-func getAgTokenParam(getAgTokenCtx *model.Context, certParam meta.UserParams, hasProjectId bool) error {
+// 构造获取委托方Token所需的参数
+func prepareObtainAgTokenParam(getAgTokenCtx *model.Context, certParam meta.UserParams, hasProjectId bool) error {
 	bodyParams, err := replaceObtainAgTokenParam(certParam, hasProjectId, getAgTokenCtx.Command.Profile)
 	if err != nil {
 		return util.UseTagError(err)
@@ -321,8 +321,8 @@ func buildGlobalScopeForAgToken(certParam meta.UserParams, targetParams meta.Use
 	}
 }
 
-func processAgToken(getAgTokenCtx *model.Context, regionValue *meta.UserParamValue, sourceProfile config.Profile) (string, error) {
-	request, err := buildTokenRequest(getAgTokenCtx, regionValue)
+func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.UserParamValue, sourceProfile config.Profile) (string, error) {
+	request, err := buildObtainTokenReq(getAgTokenCtx, regionValue)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -339,5 +339,5 @@ func processAgToken(getAgTokenCtx *model.Context, regionValue *meta.UserParamVal
 	if err != nil {
 		return util.NullString, util.OpenApiTagError(err)
 	}
-	return getToken(response)
+	return obtainTokenFromRsp(response)
 }

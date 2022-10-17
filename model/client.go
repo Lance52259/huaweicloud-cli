@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-func (s *SkipSecureVerify) SetIsSkipSecureVerify(flag bool) {
+func (s *SkipSecureVerify) SetIsSkpSecureVerify(flag bool) {
 	s.isSkipSecureVerify = flag
 }
 
@@ -47,7 +47,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 	return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
 
-func verificationSkipSecureVerify() (bool, error) {
+func verificationSkpSecureVerify() (bool, error) {
 	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
 		return util.IsBetaEnvironment(), nil
 	}
@@ -57,16 +57,16 @@ func verificationSkipSecureVerify() (bool, error) {
 	ClientSkipSecureVerify.isHandled = true
 	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
-			skpValue, err := config.AskSkipSecureVerify(false)
+			skpValue, err := config.AskSkpSecureVerify(false)
 			if err != nil {
 				return util.IsBetaEnvironment(), util.UseTagError(err)
 			}
-			ClientSkipSecureVerify.SetIsSkipSecureVerify(skpValue)
+			ClientSkipSecureVerify.SetIsSkpSecureVerify(skpValue)
 			if skpValue {
 				recordSkipLog()
 			}
 		} else {
-			ClientSkipSecureVerify.SetIsSkipSecureVerify(false)
+			ClientSkipSecureVerify.SetIsSkpSecureVerify(false)
 		}
 		return ClientSkipSecureVerify.isSkipSecureVerify, nil
 	}
@@ -84,7 +84,7 @@ func verificationSkipSecureVerify() (bool, error) {
 	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-// 跳过验证时，记录日志
+// 跳过SSL/TLS校验时，记录日志
 func recordSkipLog() {
 	tempCommand := ClientSkipSecureVerify.command
 	if tempCommand == nil {
@@ -137,7 +137,7 @@ func promptProfilePriority() {
 	}
 }
 
-func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
+func BuildSkpSecureVerify(command *Command, inputCmd meta.UserParams) error {
 	var err error
 	ClientSkipSecureVerify = &SkipSecureVerify{command: command}
 	if !command.IsAutoComplete {
@@ -160,7 +160,7 @@ func BuildSkipSecureVerify(command *Command, inputCmd meta.UserParams) error {
 		}
 	}
 
-	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkipSecureVerify()
+	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkpSecureVerify()
 	return err
 }
 

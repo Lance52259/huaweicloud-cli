@@ -390,7 +390,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetApiDetailFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1"}
+	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "StartInstance/v1"}
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, apiDetails.Request.Host)

@@ -53,7 +53,7 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 	}
 
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-	if err := profile.SetSkipSecureVerify(ssvParamKey, ssvParamValue.Value); err != nil {
+	if err := profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 

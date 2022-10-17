@@ -41,14 +41,14 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	} else if len(args) == 1 {
 		ctx.Command.Service = args[0]
 	}
-	// 构建ClientSkipSecureVerify便于后续处理
+	// 构建ClientSkpSecureVerify便于后续处理
 	inputParams, err := buildInputParams(ctx.Command, complete.Parameter)
 	if err != nil {
 		return resultList
 	}
 	ctx.InputParams = inputParams
-	if needSkipParam(ctx.Command) {
-		if err = model.BuildSkipSecureVerify(ctx.Command, ctx.InputParams); err != nil {
+	if needSkpParam(ctx.Command) {
+		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
 			return resultList
 		}
 	}
@@ -97,7 +97,7 @@ func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCo
 	if ctx.Command.IsHelp {
 		return suggestList
 	}
-	needSkpCustomFlag := needSkipCustomFlagParam(ctx.Command)
+	needSkpCustomFlag := needSkpCustomFlagParam(ctx.Command)
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, suggestParam := range paramCommand {
 		if util.IsElemInSlice(suggestParam, config.ExpiredParams) {
@@ -135,7 +135,7 @@ func isProfileFieldRequired(autoCompleteCommand *model.Command) bool {
 }
 
 // 若当前是交互模式,且命令是configure set,则不提示cli-custom参数.因为该参数缺省为“--cli-custom=false”,若提示用户可能赋值为true,可能会出现交互式中无法退出的问题
-func needSkipCustomFlagParam(autoCompleteCommand *model.Command) bool {
+func needSkpCustomFlagParam(autoCompleteCommand *model.Command) bool {
 	return util.InteractiveMode && autoCompleteCommand.Service == model.ConfigureOperate && autoCompleteCommand.Operation == config.SetOperation
 }
 
@@ -266,7 +266,7 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 		return paramSlice
 	}
 	// configure set 命令在交互模式下不提示custom参数
-	needSkpCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
+	needSkpCustomFlag := needSkpCustomFlagParam(autoCompleteCommand)
 	currentParamKey := complete.CurrentArgs[2:idx]
 	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.UserParams{})
 	sortPromptSuggest(paramSlice)
@@ -384,7 +384,7 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 	}
 	promptRegionKey := paramRegionEqual
 	/* 以下情况,提示region的正确取值时,参数名为“--cli-region”:
-	   1. 命令行中已输入“--cli-region=正确的region值的一半”
+	   1. 命令行中已输入“--cli-region=正确的region值的一部分”
 	   2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
 	   3. 命令中未输入region参数且配置项的region值不正确时
 	*/

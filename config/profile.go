@@ -134,7 +134,7 @@ func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue
 }
 
 // 设置profile的skipSecureVerify值
-func (p *Profile) SetSkipSecureVerify(ssvName string, ssvValue string) error {
+func (p *Profile) SetSkpSecureVerify(ssvName string, ssvValue string) error {
 	if ssvValue == util.NullString {
 		return nil
 	}
@@ -142,7 +142,7 @@ func (p *Profile) SetSkipSecureVerify(ssvName string, ssvValue string) error {
 		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvName, util.BracketSliceToString(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
-		skpFlag, err := AskSkipSecureVerify(true)
+		skpFlag, err := AskSkpSecureVerify(true)
 		if err != nil {
 			return err
 		}

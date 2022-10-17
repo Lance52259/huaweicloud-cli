@@ -914,14 +914,14 @@ func TestIsProfileFieldRequired(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestNeedSkipCustomFlagParam(t *testing.T) {
+func TestNeedSkpCustomFlagParam(t *testing.T) {
 	command := &model.Command{Service: model.ConfigureOperate, Operation: config.DeleteOperation}
-	result := needSkipCustomFlagParam(command)
+	result := needSkpCustomFlagParam(command)
 	assert.False(t, result)
 	command.Operation = config.SetOperation
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
-	result = needSkipCustomFlagParam(command)
+	result = needSkpCustomFlagParam(command)
 	assert.True(t, result)
 	util.InteractiveMode = tempInteractive
 }

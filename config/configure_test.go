@@ -583,12 +583,12 @@ func TestProcessSensitiveValue(t *testing.T) {
 	assert.Equal(t, util.AnonymizePartial([]byte(profile.AccessKeyId)), profile.AccessKeyId)
 }
 
-func TestAskSkipSecureVerify(t *testing.T) {
-	res, err := AskSkipSecureVerify(true)
+func TestAskSkpSecureVerify(t *testing.T) {
+	res, err := AskSkpSecureVerify(true)
 	assert.False(t, res)
 	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 
-	res, err = AskSkipSecureVerify(false)
+	res, err = AskSkpSecureVerify(false)
 	assert.False(t, res)
 	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 }

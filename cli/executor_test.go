@@ -415,23 +415,23 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
 
-func TestNeedSkipParam(t *testing.T) {
+func TestNeedSkpParam(t *testing.T) {
 	command := &model.Command{}
-	assert.True(t, needSkipParam(command))
+	assert.True(t, needSkpParam(command))
 	command.Service = model.UpdateOperate
-	assert.True(t, needSkipParam(command))
+	assert.True(t, needSkpParam(command))
 	command.Service = model.ConfigureOperate
-	assert.False(t, needSkipParam(command))
+	assert.False(t, needSkpParam(command))
 	command.Service = "ConfiGure"
-	assert.False(t, needSkipParam(command))
+	assert.False(t, needSkpParam(command))
 	command.Service = model.MetaOperate
-	assert.False(t, needSkipParam(command))
+	assert.False(t, needSkpParam(command))
 	command.Operation = config.ClearOperation
-	assert.False(t, needSkipParam(command))
+	assert.False(t, needSkpParam(command))
 	command.Operation = config.DownloadOperation
-	assert.True(t, needSkipParam(command))
+	assert.True(t, needSkpParam(command))
 	command.IsHelp = true
-	assert.False(t, needSkipParam(command))
+	assert.False(t, needSkpParam(command))
 }
 
 func TestSetObjectParamValue(t *testing.T) {

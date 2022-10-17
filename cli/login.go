@@ -106,7 +106,7 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 	return params, err
 }
 
-func getAccountAuthParam(getTokenCtx *model.Context, certParam meta.UserParams, hasProjectIdParam bool) error {
+func prepareObtainAccountTokenParam(getTokenCtx *model.Context, certParam meta.UserParams, hasProjectIdParam bool) error {
 	bodyParams, err := replaceObtainTokenParam(certParam, hasProjectIdParam, getTokenCtx.Command.Profile)
 	if err != nil {
 		return util.UseTagError(err)
@@ -182,7 +182,7 @@ func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 	}
 }
 
-func getToken(response *http.Response) (string, error) {
+func obtainTokenFromRsp(response *http.Response) (string, error) {
 	if response == nil {
 		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
 	}
@@ -205,8 +205,8 @@ func getToken(response *http.Response) (string, error) {
 	return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 
-// 构造获取token时的request
-func buildTokenRequest(ctx *model.Context, regionValue *meta.UserParamValue) (*http.Request, error) {
+// 构造获取Token时的request
+func buildObtainTokenReq(ctx *model.Context, regionValue *meta.UserParamValue) (*http.Request, error) {
 	var request *http.Request
 	// 构建api请求
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
@@ -237,8 +237,8 @@ func buildTokenRequest(ctx *model.Context, regionValue *meta.UserParamValue) (*h
 	return request, nil
 }
 
-func processAccountAuth(ctx *model.Context, regionValue *meta.UserParamValue) (string, error) {
-	request, err := buildTokenRequest(ctx, regionValue)
+func processObtainAccountToken(ctx *model.Context, regionValue *meta.UserParamValue) (string, error) {
+	request, err := buildObtainTokenReq(ctx, regionValue)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -246,7 +246,7 @@ func processAccountAuth(ctx *model.Context, regionValue *meta.UserParamValue) (s
 	if err != nil {
 		return util.NullString, util.OpenApiTagError(err)
 	}
-	return getToken(response)
+	return obtainTokenFromRsp(response)
 }
 
 func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
@@ -282,12 +282,12 @@ func getAuthBody(params meta.UserParams) map[string]interface{} {
 	return outParamMap
 }
 
-func getIamToken(context *model.Context, profile *config.Profile, regionValue *meta.UserParamValue) error {
-	getTokenCtx := model.InitializeMiddleContext(context.Command.Conf, profile)
-	if err := getAccountAuthParam(getTokenCtx, context.AuthParams, context.Command.HasProjectIdParam); err != nil {
+func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue *meta.UserParamValue) error {
+	getTokenCtx := model.InitializeMiddleContext(ctx.Command.Conf, profile)
+	if err := prepareObtainAccountTokenParam(getTokenCtx, ctx.AuthParams, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}
-	token, err := processAccountAuth(getTokenCtx, regionValue)
+	token, err := processObtainAccountToken(getTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}
@@ -308,7 +308,7 @@ func exchangeCurrentToken(context *model.Context, forAgency bool, profile *confi
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, context.Command.HasProjectIdParam, forAgency); err != nil {
 		return err
 	}
-	token, err := processAccountAuth(exchangeTokenCtx, regionValue)
+	token, err := processObtainAccountToken(exchangeTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}
@@ -321,7 +321,7 @@ func exchangeCurrentToken(context *model.Context, forAgency bool, profile *confi
 }
 
 // 当传入AK/SK进行，构建mode为AKSK的profile
-func createAndSetProfileByAKSK(cliContext *model.Context) error {
+func buildProfileByAKSK(cliContext *model.Context) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.AkSk); err != nil {
 		return err
 	}
@@ -365,11 +365,11 @@ func buildTempTokenProfile(cliContext *model.Context, tempProfile *config.Profil
 }
 
 // 当传入用户名时,构建mode为Token的profile
-func createAndSetProfileByAccount(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+func buildProfileByAccount(cliContext *model.Context, regionValue *meta.UserParamValue) error {
 	if err := buildTempTokenProfile(cliContext, cliContext.Command.Profile); err != nil {
 		return err
 	}
-	if err := getIamToken(cliContext, cliContext.Command.Profile, regionValue); err != nil {
+	if err := obtainAccountToken(cliContext, cliContext.Command.Profile, regionValue); err != nil {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
 		// 移动云首次上线，暂无文档链接
 		if util.IsECloudEnvironment() {
@@ -395,7 +395,7 @@ func buildTempInputTokenProfile(cliContext *model.Context, tempProfile *config.P
 }
 
 // 当传入X-Auth-Token时，构建mode为Token的profile
-func createAndSetProfileByToken(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+func buildProfileByToken(cliContext *model.Context, regionValue *meta.UserParamValue) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.XAuthToken); err != nil {
 		return err
 	}
@@ -450,13 +450,13 @@ func logWhenExchangeTokenFailed(err error) {
 
 func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamValue) error {
 	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
-		return createAndSetProfileByAg(ctx, regionValue)
+		return buildProfileByAg(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
-		return createAndSetProfileByAKSK(ctx)
+		return buildProfileByAKSK(ctx)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
-		return createAndSetProfileByAccount(ctx, regionValue)
+		return buildProfileByAccount(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
-		return createAndSetProfileByToken(ctx, regionValue)
+		return buildProfileByToken(ctx, regionValue)
 	} else {
 		return setProfileFromConfig(ctx, regionValue)
 	}

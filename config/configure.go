@@ -715,8 +715,8 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 	return nil
 }
 
-// 跟用户确认是否跳过
-func AskSkipSecureVerify(isConfig bool) (bool, error) {
+// 跟用户确认是否跳过SSL/TLS校验
+func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	if isConfig {
 		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
 	} else {

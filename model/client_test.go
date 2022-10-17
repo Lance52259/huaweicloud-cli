@@ -12,12 +12,12 @@ import (
 	"time"
 )
 
-func TestBuildSkipSecureVerify(t *testing.T) {
+func TestBuildSkpSecureVerify(t *testing.T) {
 	command := &Command{
 		IsAutoComplete: true,
 		Conf:           &config.Conf{ConfigureErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))},
 	}
-	err := BuildSkipSecureVerify(command, meta.UserParams{})
+	err := BuildSkpSecureVerify(command, meta.UserParams{})
 	assert.Nil(t, err)
 	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := meta.UserParams{
@@ -25,7 +25,7 @@ func TestBuildSkipSecureVerify(t *testing.T) {
 		config.SkipSecureVerify: &meta.UserParamValue{Value: "testSkip", HasParsed: true},
 		config.SecretKey:        &meta.UserParamValue{Value: "testSK", HasParsed: true},
 	}
-	err = BuildSkipSecureVerify(command, inputCmd)
+	err = BuildSkpSecureVerify(command, inputCmd)
 	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Len(t, inputCmd, 3)
 	assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
@@ -33,7 +33,7 @@ func TestBuildSkipSecureVerify(t *testing.T) {
 	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
 	command.IsAutoComplete = false
 	ClientSkipSecureVerify.profileParam = nil
-	err = BuildSkipSecureVerify(command, inputCmd)
+	err = BuildSkpSecureVerify(command, inputCmd)
 	assert.NotNil(t, err)
 	assert.Len(t, inputCmd, 2)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
@@ -62,9 +62,9 @@ func TestBuildHttpClient(t *testing.T) {
 	util.Environment = temp
 }
 
-func TestVerificationSkipSecureVerify(t *testing.T) {
+func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{}
-	flag, err := verificationSkipSecureVerify()
+	flag, err := verificationSkpSecureVerify()
 	assert.Nil(t, err)
 	assert.True(t, flag)
 
@@ -72,26 +72,26 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.command.IsAutoComplete = true
 	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.isHandled = true
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.Nil(t, err)
 	assert.False(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfileForSkipSecureVerify", HasParsed: true}
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.True(t, flag)
@@ -99,7 +99,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}
 	util.Environment = "prod"
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.False(t, flag)
@@ -107,7 +107,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
 	util.Environment = "beta"
-	flag, err = verificationSkipSecureVerify()
+	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 	assert.True(t, flag)

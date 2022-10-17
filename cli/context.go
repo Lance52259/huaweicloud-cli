@@ -210,7 +210,7 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.UserParamValue) (
 	return cliRequest, err
 }
 
-// 赋值support正确的文档链接以及声明的文档链接
+// 赋值support正确的文档链接以及隐私声明的文档链接
 func SetSupportAndPrivacyStatement(lang string) {
 	// 国际站及G42环境支持中英文文档，需要按需切换语言
 	if util.IsIntlEnvironment() || util.IsG42Environment() {

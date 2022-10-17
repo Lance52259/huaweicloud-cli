@@ -106,9 +106,9 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
 		}
 		tmpValue := make([]interface{}, 1)
 		paramValue = tmpValue
-		for index := 0; index < len(next); index++ {
-			if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
-				tmpValue[index] = transformMap(nextMap)
+		for nextIndex, nextValue := range next {
+			if nextMap, ok := nextValue.(map[interface{}]interface{}); ok {
+				tmpValue[nextIndex] = transformMap(nextMap)
 			}
 		}
 		mapString[strKey] = paramValue
@@ -117,7 +117,7 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
 	return mapString
 }
 
-// 获取API请求的模板body体， 部分API可能没有body体
+// 获取API请求的模板body体，部分API可能没有body体
 func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
 	var templateBody = make(map[string]interface{})
 	var err error
@@ -539,7 +539,7 @@ func buildTempProfile(ctx *model.Context, regionValue *meta.UserParamValue) {
 	if err != nil || certCtx.Command.Profile == nil || certCtx.Command.Profile.IsValid() != nil {
 		return
 	}
-	// 是否跳过需要用到command.customProfile，此处赋值相关参数
+	// 是否跳过需要用到command.customProfile，此处赋值跳过SSL/TLS校验相关参数
 	if config.AnyTargetParamExist(allAuthentication, certCtx.AuthParams) {
 		ssvValue := util.FalseStr
 		err = certCtx.Command.SetCustomProfile(certCtx.Options)
@@ -591,8 +591,8 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	removeSystemParam(inputParams, util.ParamDebug, model.Yes, model.ParamHelp)
 	ctx.InputParams = inputParams
 	// 构建ClientSkpSecureVerify便于后续处理
-	if needSkipParam(ctx.Command) {
-		if err = model.BuildSkipSecureVerify(ctx.Command, ctx.InputParams); err != nil {
+	if needSkpParam(ctx.Command) {
+		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
 			util.Errorln(err)
 			return
 		}
@@ -616,12 +616,12 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	processServiceCommand(ctx)
 }
 
-func needSkipParam(command *model.Command) bool {
+func needSkpParam(command *model.Command) bool {
 	notNeedSkpParamOperateList := []string{model.ConfigureOperate, model.VersionOperate, model.AutoCompleteOperate, model.LogOperate}
 	if util.IsElemInSliceIgnoreCase(command.Service, notNeedSkpParamOperateList) {
 		return false
 	}
-	// meta download且非help命令的时候，需要处理跳过验证逻辑
+	// meta download且非help命令的时候，需要处理跳过SSL/TLS校验逻辑
 	return !strings.EqualFold(command.Service, model.MetaOperate) || (!command.IsHelp && strings.EqualFold(command.Operation, config.DownloadOperation))
 }
 

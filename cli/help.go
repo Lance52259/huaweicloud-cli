@@ -19,7 +19,7 @@ func optionHelp(write io.Writer, flag bool) {
 	splitTag := util.Tabs
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-		// 移动云不支持根据用户名
+		// 移动云不支持根据用户名获取Token
 		if util.IsECloudEnvironment() {
 			params = OptionsLibForHelpForECloud
 		} else {

@@ -63,8 +63,7 @@ func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	certHeader := req.Header.Get(sign.HeaderAuthorization)
 	if xDateHeader == util.NullString && certHeader == util.NullString {
 		signer := sign.Signer{Key: string(ak), Secret: string(sk)}
-		err := signer.Sign(req)
-		if err != nil {
+		if signer.Sign(req) != nil {
 			return util.CliTagError(fmt.Errorf(util.GetMessage(util.MSG_INVALID_AKSK_ERROR)))
 		}
 		return nil

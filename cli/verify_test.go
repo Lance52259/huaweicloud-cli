@@ -128,7 +128,7 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.False(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	serviceCmd = []string{util.CliShortName, "HWCloudCliTestTriple", "StartInstance", "--namespace=test01", "--cli-region=br-iaas-odin1", "--action.action=filter", "--project_id=test03"}
+	serviceCmd = []string{util.CliShortName, "HWCloudCliTestTriple", "UpdateComponent", "--component_id=test01", "--cli-region=br-iaas-odin1", "--description=test", "--project_id=test03"}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -136,7 +136,7 @@ func TestGetRequiredParams(t *testing.T) {
 	}
 	assert.False(t, command.HasProjectIdParam)
 	params = getRequiredParams(command)
-	assert.Len(t, params, 2)
+	assert.Len(t, params, 4)
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
@@ -144,7 +144,7 @@ func TestGetRequiredParams(t *testing.T) {
 	temp := config.IsGlobalService
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
-	assert.Len(t, params, 3)
+	assert.Len(t, params, 5)
 	assert.True(t, command.HasProjectIdParam)
 	assert.True(t, command.HasDomainIdParam)
 	config.IsGlobalService = temp
