@@ -312,6 +312,7 @@ func apiExplorerDictCN() {
 	dictCN[MSG_ENDPOINT_GET_FAILED_ERROR] = "获取服务endpoint列表失败:%s"
 	dictCN[MSG_SERVICE_HAS_NO_ENDPOINT_ERROR] = "获取服务endpoint列表失败:endpoint数为0"
 	dictCN[MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR] = "响应体body为空"
+	dictCN[MSG_READ_RESPONSE_BODY_ERROR] = "读取响应体失败:%s"
 	dictCN[MSG_SERVICE_HAS_NO_API_ERROR] = "获取API列表失败:API数为0"
 	dictCN[MSG_READ_RESPONSE_FAILED] = "Response数据读取失败:%s"
 	dictCN[MSG_PARSE_RESPONSE_FAILED] = "Response的Header数据解析失败,其结果将会被原样输出:"

@@ -312,6 +312,7 @@ func apiExplorerDictEN() {
 	dictEN[MSG_ENDPOINT_GET_FAILED_ERROR] = "Failed to obtain endpoint list. Cause: %s"
 	dictEN[MSG_SERVICE_HAS_NO_ENDPOINT_ERROR] = "Failed to obtain endpoint list. Cause: No endpoints available."
 	dictEN[MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR] = "The response body is empty."
+	dictEN[MSG_READ_RESPONSE_BODY_ERROR] = "Failed to read response body. Cause: %s"
 	dictEN[MSG_SERVICE_HAS_NO_API_ERROR] = "Failed to obtain API list. Cause: No APIs available."
 	dictEN[MSG_READ_RESPONSE_FAILED] = "Failed to read response data. Cause: %s"
 	dictEN[MSG_PARSE_RESPONSE_FAILED] = "Failed to parse response header. The header will be output as is:"

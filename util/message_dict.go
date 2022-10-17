@@ -11,6 +11,7 @@ const (
 	MSG_SYSTEM_COMMAND_TIP                                   = "SYSTEM_COMMAND_TIP"
 	MSG_AVAILABLE_SERVICES_TIP                               = "AVAILABLE_SERVICES_TIP"
 	MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR                   = "API_INFO_RESPONSE_BODY_EMPTY_ERROR"
+	MSG_READ_RESPONSE_BODY_ERROR                             = "READ_RESPONSE_BODY_ERROR"
 	MSG_APIS_GET_FAILED_ERROR                                = "APIS_GET_FAILED_ERROR"
 	MSG_ASSOCIATION_OPERATIONS_TIP                           = "ASSOCIATION_OPERATIONS_TIP"
 	MSG_AUTH_FAILED_ERROR                                    = "AUTH_FAILED_ERROR"

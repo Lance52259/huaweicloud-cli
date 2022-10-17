@@ -93,7 +93,7 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 	}
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return nil, fmt.Errorf("API response status code is %s", response.Status)
+		return nil, errors.New(GetMessageWithOneParam(MSG_READ_RESPONSE_BODY_ERROR, err.Error()))
 	}
 	defer response.Body.Close()
 	if len(string(bodyByte)) == 0 {
