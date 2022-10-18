@@ -288,13 +288,13 @@ func CalShaValue(body []byte) (string, error) {
 
 // 解压时输出动画,提醒用户持续响应中
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
-	util.WarnWithOutLineWrap(massage)
+	util.AlwaysWarnWithOutLineWrap(massage)
 	defer wg.Done()
 	ticker := time.NewTicker(1 * time.Second)
 	for i := 1; ; i++ {
 		select {
 		case <-done:
-			util.WarnPrintf("\r%s   \n", massage)
+			util.AlwaysWarnPrintf("\r%s   \n", massage)
 			return
 		case <-ticker.C:
 			if i%4 == 0 {
@@ -461,7 +461,7 @@ func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType,
 		if downloaded || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 			return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
 		}
-		util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
+		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
 		if err := DoDownload(); err != nil {
 			return result, err
 		}

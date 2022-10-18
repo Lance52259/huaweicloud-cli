@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
-	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -555,13 +554,7 @@ func buildTempProfile(ctx *model.Context, regionValue *meta.UserParamValue) {
 	ctx.Command.Profile = certCtx.Command.Profile
 }
 
-func interactiveCommand(offline string, write io.Writer) {
-	if offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
-		if err := system.DoDownload(); err != nil {
-			util.Warnln(err)
-		}
-	}
+func interactiveCommand(write io.Writer) {
 	util.InteractiveMode = true
 	execPrompt(write)
 }
@@ -576,7 +569,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	ctx.Write = os.Stdout
 	// 判断是否进入交互式模式
 	if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
-		interactiveCommand(ctx.Command.Conf.Offline, ctx.Write)
+		interactiveCommand(ctx.Write)
 		return
 	}
 
