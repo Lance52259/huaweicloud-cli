@@ -158,7 +158,7 @@ func LogOperationHelp(write io.Writer) {
 // 日志命令级帮助信息
 func LogDetailOperationHelp(operation string, write io.Writer) {
 	ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", Description, Colon)
+	util.WritePrint(write, "%s%s\n", Description, util.Colon)
 	if operationFunc, ok := LogOperationHelpMap[operation]; ok {
 		operationFunc(write)
 		return

@@ -36,7 +36,7 @@ func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-// 对用户上传文件扩展名做校验
+// 对用户文件扩展名做校验
 func IsBlackUploadFileExt(fileExt string) bool {
 	return IsElemInSliceIgnoreCase(fileExt, blackUploadFileExt)
 }
@@ -53,7 +53,7 @@ func CheckInputFileExtAndSize(filePath string, maxFileSize int64) (string, error
 	return realPath, nil
 }
 
-// 校验用户入参中，被上传文件的大小,不超过20M; cli-jsonInput文件不超过5MB
+// 校验用户入参中，被传入文件的大小,不超过20M; cli-jsonInput文件不超过5MB
 func CheckInputFileSize(filePath string, maxFileSize int64) (string, error) {
 	realPath, err := filepath.Abs(filePath)
 	if err != nil {
@@ -90,8 +90,8 @@ func handleOsStatParamFileError(err error) error {
 func DeepCopyObjItems(srcObj interface{}) interface{} {
 	if objMap, ok := srcObj.(map[string]interface{}); ok {
 		newMap := make(map[string]interface{})
-		for key, value := range objMap {
-			newMap[key] = DeepCopyObjItems(value)
+		for k, v := range objMap {
+			newMap[k] = DeepCopyObjItems(v)
 		}
 
 		// maybe nil
@@ -143,7 +143,7 @@ func CopyValidObjItem(value interface{}) interface{} {
 	if valueMap, ok := value.(map[string]interface{}); ok {
 		newMap := make(map[string]interface{})
 		for k, v := range valueMap {
-			// 去除key值为空的 value中存在填充的默认值情况
+			// 去除空字符串参数的 value中存在填充的默认值情况
 			if k == NullString {
 				continue
 			}
@@ -215,7 +215,7 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 	}
 }
 
-// 处理response内容，对其内容过滤并从中拼接出错误中心链接
+// 处理response内容，对其结果筛选并从中拼接出错误中心链接
 func GetPrettyJson(outputDef *OutputInfo, input, service string) (string, string) {
 	replacedUnicode, errorCenterLink := replaceUnicodeAndFilterResult(outputDef, input, service)
 	var prettyJson bytes.Buffer
@@ -344,10 +344,10 @@ func IsHelp(commandStr []string) bool {
 // 判断是否为自定义host
 func IsSelfDefHost(hostStr string) bool {
 	// obs normal endpoint
-	if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
+	if strings.HasSuffix(hostStr, "myhuaweicloud"+DotCom) || strings.HasSuffix(hostStr, "huawei"+DotCom) || strings.HasSuffix(hostStr, "myhwclouds"+DotCom) {
 		return false
 	}
-	return strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn")
+	return strings.HasSuffix(hostStr, DotCom) || strings.HasSuffix(hostStr, dotCn)
 }
 
 // 加锁读取本地metadata文件
@@ -454,9 +454,6 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	return false
 }
 
-// 用于自定义参数输入判断paths.{*}.{*}.operationId
-// originParamKey 输入参数
-// targetParamArr 包含{*}的自定义参数项
 // 判断对于参数originParamKey是否满足targetParamArr描述的自定义参数要求
 func IsParameterMatchName(originParamKey, targetParam string) bool {
 	inputParamArr := strings.Split(originParamKey, Separator)
@@ -492,13 +489,13 @@ func CopyFile(srcPath, dstPath string) error {
 }
 
 // 对私密信息进行部分脱敏处理
-func AnonymizePartial(plainByte []byte) string {
-	if len(plainByte) > 6 {
-		return string(plainByte[0:3]) + AnonymousString + string(plainByte[len(plainByte)-3:])
-	} else if len(plainByte) > 2 {
-		return string(plainByte[0:1]) + strings.Repeat(Asterisk, len(plainByte)-2) + string(plainByte[len(plainByte)-1:])
+func AnonymizePartial(b []byte) string {
+	if len(b) > 6 {
+		return string(b[0:3]) + AnonymousString + string(b[len(b)-3:])
+	} else if len(b) > 2 {
+		return string(b[0:1]) + strings.Repeat(Asterisk, len(b)-2) + string(b[len(b)-1:])
 	} else {
-		return strings.Repeat(Asterisk, len(plainByte))
+		return strings.Repeat(Asterisk, len(b))
 	}
 }
 
@@ -603,7 +600,7 @@ func IsECloudEnvironment() bool {
 	return Environment == eCloudEnv
 }
 
-// 判断是否为内网（beta）环境
+// 判断是否为测试（beta）环境
 func IsBetaEnvironment() bool {
 	return Environment == betaEnv
 }

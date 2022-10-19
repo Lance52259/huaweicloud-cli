@@ -11,7 +11,7 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []meta.UserParams{{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}},
 		{"XXX": &meta.UserParamValue{Value: util.NullString, HasParsed: true}}}
 	write.Reset()
@@ -64,6 +64,6 @@ func TestVersionOperationHelp(t *testing.T) {
 	context.Command.Service = model.VersionOperate
 	context.Write = write
 	versionOperationHelp(context)
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
 	assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

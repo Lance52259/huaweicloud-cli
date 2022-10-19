@@ -9,12 +9,12 @@ import (
 
 var testData = []interface{}{
 	map[string]interface{}{
-		"id":    "0e9fe2442bd84a7a9738becff7b0070a",
-		"title": "使用CLI查询华为云用户名下虚拟私有云VPC列表",
+		"id":    "testIdOne",
+		"title": "这是一个比较短的字符串+123",
 	},
 	map[string]interface{}{
-		"id":    "0e9fe2442bd84a7a9738becff7123456",
-		"title": "使用CLI便捷查询ECS规格详情和规格扩展信息列表",
+		"id":    "testIdTwo",
+		"title": "这是一个长度比较长的字符串+12+English",
 	},
 }
 
@@ -23,17 +23,17 @@ func TestGetMaxLen(t *testing.T) {
 	result := getMaxLen(data)
 	assert.Equal(t, 0, result)
 
-	data = "5c016f4d9e7748e59daa733244b7b6ca"
+	data = "testIdLength"
 	result = getMaxLen(data)
-	assert.Equal(t, 32, result)
+	assert.Equal(t, 12, result)
 
 	data = map[string]interface{}{
-		"agency": map[string]interface{}{
-			"description1": "last33测试fd测试测s2ud",
+		"ag": map[string]interface{}{
+			"description1": "test有中文+012",
 		},
 	}
 	result = getMaxLen(data)
-	assert.Equal(t, 57, result)
+	assert.Equal(t, 43, result)
 
 	data = []interface{}{
 		"使用CLI查询华为云用户名下虚拟私有云VPC列表",
@@ -102,12 +102,12 @@ func TestIsMultiField(t *testing.T) {
 func TestGetColumnValueMaxLength(t *testing.T) {
 	filterData := []interface{}{
 		[]interface{}{
-			"0e9fe2442bd84a7a9738becff7b0070a",
-			"使用CLI查询华为云用户名下虚拟私有云VPC列表",
+			"isForTestNormalLengthParamOne",
+			"测试字符串+English",
 		},
 		[]interface{}{
-			"0e9fe2442bd84a7a9738becff7123456",
-			"使用CLI便捷查询ECS规格详情和规格扩展信息列表",
+			"isForTestNormalLengthParamTwo",
+			"稍长的测试字符串+English",
 		},
 	}
 	outputInfo := &Output{Format: TableFormat, Query: "templates[].id", RowNumber: "aa"}
@@ -143,15 +143,15 @@ func TestGetColumnValueMaxLength(t *testing.T) {
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
 	assert.True(t, specialPrint["isPrintTitle"])
 	assert.False(t, specialPrint["isEleTypeMultiple"])
-	assert.Equal(t, 63, maxLengthMap["title"])
+	assert.Equal(t, 50, maxLengthMap["title"])
 	assert.Len(t, maxLengthMap, 4)
 	assert.Equal(t, []string{TableNum, "id", "title"}, fields)
 }
 
 func TestGetMapElementValueMaxLength(t *testing.T) {
 	mapData := map[string]interface{}{
-		"id":                    "0e9fe2442bd84a7a9738becff7123456",
-		"name":                  "vpc_20210817174112",
+		"id":                    "testIdParam",
+		"name":                  "testNameParam",
 		"description":           "",
 		"status":                "OK",
 		"enterprise_project_id": 0,
@@ -306,7 +306,7 @@ func TestFormatOutput(t *testing.T) {
 	assert.Equal(t, write.String(), "{\"vpcs\":[{\"i\n")
 
 	write.Reset()
-	data = `{"vpcs":[{"id":"002d3ba2-1de6-4144-93cd-9391b3040e11","name":"vpc_20210707143342","description":"","cidr":"192.168.0.0/16","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"fa8ef900-5c9a-4a61-8866-3faccfc45209","name":"vpc_20210817174142","description":"","cidr":"192.168.0.0/16","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"fe2df263-59af-45db-a605-2409a8965198","name":"vpc_20210817173903","description":"","cidr":"192.168.0.0/16","status":"OK","routes":[],"enterprise_project_id":"0"}]}`
+	data = `{"vpcs":[{"id":"testVpcId1","name":"vpc_1","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"testVpcId2","name":"vpc_2","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"testVpcId3","name":"vpc_3","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"}]}`
 	FormatPrintJsonResult(data, write)
 	expect := write.String()
 	write.Reset()
@@ -316,18 +316,18 @@ func TestFormatOutput(t *testing.T) {
 	write.Reset()
 	outputInfo.Query = "vpcs[:2].id"
 	FormatOutput(outputInfo, data, write)
-	expect = "[\n  \"002d3ba2-1de6-4144-93cd-9391b3040e11\",\n  \"fa8ef900-5c9a-4a61-8866-3faccfc45209\"\n]\n"
+	expect = "[\n  \"testVpcId1\",\n  \"testVpcId2\"\n]\n"
 	assert.Equal(t, write.String(), expect)
 
 	write.Reset()
 	outputInfo.Format = TsvFormat
 	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), "002d3ba2-1de6-4144-93cd-9391b3040e11	fa8ef900-5c9a-4a61-8866-3faccfc45209")
+	assert.Contains(t, write.String(), "testVpcId1	testVpcId2")
 
 	write.Reset()
 	outputInfo.Query = ""
 	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), "VPCS	192.168.0.0/16		0	fa8ef900-5c9a-4a61-8866-3faccfc45209	vpc_20210817174142	OK")
+	assert.Contains(t, write.String(), "VPCS	testIP		0	testVpcId2	vpc_2	OK")
 
 	write.Reset()
 	outputInfo.Format = TableFormat
@@ -339,7 +339,7 @@ func TestFormatOutput(t *testing.T) {
 func TestGetNonKeyDataWides(t *testing.T) {
 	wideMap, fields := getNonKeyDataWides(testData)
 	assert.Len(t, fields, 1)
-	assert.Equal(t, 110, wideMap["lineLen"])
+	assert.Equal(t, 74, wideMap["lineLen"])
 
 	testParam := []interface{}{
 		[]interface{}{

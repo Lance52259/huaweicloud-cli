@@ -26,7 +26,7 @@ func (ctx *Context) TransformInputParams(paramMap meta.UserParams) (err error) {
 			}
 		} else if nonCliReservedParam {
 			checkHasCliReservedParam(paramMap, paramKey, paramValue)
-			// 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如username...)默认为系统参数
+			// 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如用户名...)默认为系统参数
 			err = ctx.transformParam(paramKey, paramValue, true)
 			if err != nil {
 				return err
@@ -276,7 +276,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 		}
 	}
 	if paramPosition == option || paramKey == UserProjectId {
-		if authParam, _ := isAuthParamWithCli(paramKey); authParam {
+		if param, _ := isAuthParamWithCli(paramKey); param {
 			ctx.AuthParams[paramKey] = paramValue
 		} else {
 			ctx.Options[paramKey] = paramValue
@@ -303,13 +303,13 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 	return nil
 }
 
-// 判断入参是否与CLI预留权限参数重名: authParam 权限相关参数
-func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
-	for _, authParam := range AuthReservedParams {
-		if input == authParam {
+// 判断入参是否与CLI预留权限参数重名
+func isAuthParamWithCli(input string) (isCertParam, isCertCliParam bool) {
+	for _, param := range CertifyReservedParams {
+		if input == param {
 			return true, false
 		}
-		cliAuthParam, ok := config.ReservedParamLib[authParam]
+		cliAuthParam, ok := config.ReservedParamLib[param]
 		if ok && input == cliAuthParam {
 			return true, true
 		}
@@ -335,32 +335,32 @@ func (ctx *Context) checkSingleAuthParamGroup() error {
 }
 
 func (ctx *Context) getInputJsonFile() error {
-	if ctx.Command == nil || ctx.Command.JsonInputInfo == nil || ctx.Command.JsonInputInfo.Key == util.NullString {
+	if ctx.Command == nil || ctx.Command.JsonInputInfo == nil || ctx.Command.JsonInputInfo.JsonKey == util.NullString {
 		return nil
 	}
 	// cli-jsonInput仅支持json文件
-	if !strings.EqualFold(filepath.Ext(ctx.Command.JsonInputInfo.Value), meta.JsonSuffix) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.Key, meta.JsonSuffix))
+	if !strings.EqualFold(filepath.Ext(ctx.Command.JsonInputInfo.JsonValue), meta.JsonSuffix) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.JsonKey, meta.JsonSuffix))
 	}
-	realPath, err := util.CheckInputFileSize(ctx.Command.JsonInputInfo.Value, util.MaxMetadataFileSize)
+	realPath, err := util.CheckInputFileSize(ctx.Command.JsonInputInfo.JsonValue, util.MaxMetadataFileSize)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.Key, err.Error()))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.JsonKey, err.Error()))
 	}
 	jsonBytes, err := util.ReadFileWithLock(realPath)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.Key, err.Error()))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.JsonKey, err.Error()))
 	}
 
-	err = json.Unmarshal(jsonBytes, &ctx.Command.JsonInputInfo.Content)
+	err = json.Unmarshal(jsonBytes, &ctx.Command.JsonInputInfo.JsonContent)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.Key))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.JsonKey))
 	}
 	// 校验jsonInput文件的格式是否正确
-	if isAllPropertiesEmpty(ctx.Command.JsonInputInfo.Content) {
+	if isAllPropertiesEmpty(ctx.Command.JsonInputInfo.JsonContent) {
 		if util.IsECloudEnvironment() {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD, ctx.Command.JsonInputInfo.Key))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD, ctx.Command.JsonInputInfo.JsonKey))
 		}
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.Key, util.GetSupportUrl(util.JsonInputSupport)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.Command.JsonInputInfo.JsonKey, util.GetSupportUrl(util.JsonInputSupport)))
 	}
 	return nil
 }

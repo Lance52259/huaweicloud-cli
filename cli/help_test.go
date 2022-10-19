@@ -12,80 +12,26 @@ import (
 	"testing"
 )
 
-var cliHelp = `参数选项:
-  --help
-    打印帮助信息
-  --debug
-    打印调试信息
-  --dryrun
-    执行校验后打印请求报文,跳过实际运行
-  --interactive
-    进入交互式模式
-  --cli-region
-    区域
-  --cli-endpoint
-    自定义请求域名
-  --cli-access-key
-    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
-  --cli-secret-key
-    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
-  --cli-x-auth-token
-    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
-  --cli-security-token
-    用户获取的临时token,必须和临时AK/SK同时使用
-  --cli-username
-    用户名
-  --cli-password
-    用户密码
-  --cli-domain
-    账号名称
-  --cli-domain-id
-    账号ID
-  --cli-project-id
-    项目ID
-  --cli-profile
-    指定配置项,缺省时使用默认配置项
-  --cli-mode
-    认证模式[AKSK|token|agency|ecsAgency]
-  --cli-jsonInput
-    通过JSON文件方式传入参数
-  --cli-connect-timeout
-    请求连接超时时间(秒),min=1,默认值5
-  --cli-read-timeout
-    I/O超时时间(秒),min=1,默认值10
-  --cli-retry-count
-    请求连接重试次数,min=0,max=5,默认值0
-  --cli-output
-    响应数据的输出格式[json|table|tsv]
-  --cli-query
-    筛选响应数据的JMESPath路径
-  --cli-output-num
-    table输出时,是否打印行号
-  --cli-skip-secure-verify
-    跳过https请求证书验证(不建议)
-  --cli-agency-domain-id
-    委托方的账号ID,必须和cli-agency-name同时使用
-  --cli-agency-domain-name
-    委托方的账号名称,必须和cli-agency-name同时使用
-  --cli-agency-name
-    委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用
-  --cli-source-profile
-    保存被委托方认证信息的配置项
-`
-
 func TestOptionHelpWithTrueParam(t *testing.T) {
 	write.Reset()
+	util.Environment = "ecloud"
 	optionHelp(write, true)
-	assert.Equal(t, cliHelp, write.String())
+	assert.NotContains(t, write.String(), config.UserNameWithCli)
+	write.Reset()
+	util.Environment = "beta"
+	optionHelp(write, true)
+	assert.Contains(t, write.String(), config.Help)
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP))
+	assert.Contains(t, write.String(), config.UserNameWithCli)
 }
 
 func TestOptionHelpWithFalseParam(t *testing.T) {
 	write.Reset()
 	optionHelp(write, false)
-	expect := `常用参数选项:
-  --help	    打印帮助信息
-  --debug	    打印调试信息
-  --interactive	    进入交互式模式
+	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP)+`
+  --help	    `+util.GetMessage(util.MSG_HELP_USAGE_TIP)+`
+  --debug	    `+util.GetMessage(util.MSG_DEBUG_USAGE_TIP)+`
+  --interactive	    `+util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)+`
 `
 	assert.Equal(t, expect, write.String())
 }
@@ -157,16 +103,16 @@ func TestGetUsage(t *testing.T) {
 
 	param.Position = string(model.Path)
 	result = getUsage(&param, "Test", symbol)
-	assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
+	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIP), result)
 
 	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
 	result = getUsage(&param, "DevCloud", symbol)
 	assert.Equal(t, "项目ID。", result)
 
 	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name.{*}", ParamType: "object"}
+		ParamName: "restore_point.database_name."+util.ParamObject, ParamType: "object"}
 	result = getUsage(&param, "Test", symbol)
-	assert.Equal(t, param.Usage+"。格式为:--restore_point.database_name.key1=value1 ...", result)
+	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP,"restore_point.database_name."+objectParamPlaceholder+"1") , result)
 
 	param = meta.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
 		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
@@ -176,14 +122,14 @@ func TestGetUsage(t *testing.T) {
 
 	param = meta.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
 	result = getUsage(&param, "Test", symbol)
-	expect = "项目Id。\n    32位\n    必填参数。\n    -。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id"
+	expect = "项目Id。\n    32位\n    必填参数。\n    -。"+util.GetMessage(util.MSG_PROJECT_ID_TIP)
 	assert.Equal(t, expect, result)
 }
 
 func TestAdditionalInfoForUsage(t *testing.T) {
 	param := &meta.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode.[N]",
+		ParamName: "charge_info.charge_mode."+util.ParamArray,
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
@@ -221,12 +167,12 @@ func TestAssociationService(t *testing.T) {
 	}
 
 	operationList.ApiList = map[string]meta.OperationDefinition{
-		"showkeystonemetadatafile": {Name: "ShowKeystoneMetadataFile", Versions: []string{"v2", "v1"}}}
-	command.Operation = "ShowKeystone"
+		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
+	command.Operation = "ShowStone"
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
-		assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v1")
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v2")
 	}
 
 	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: false}
@@ -249,48 +195,48 @@ func TestGetMinValue(t *testing.T) {
 }
 
 func TestUserParamSliceLess(t *testing.T) {
-	userParamCmd := UserParamSlice{
-		"--mapping.rules.1.local.1.user.name=LocalUser",
-		"--mapping.rules.1.local.2.user.name=LocalUser",
+	testParamCmd := UserParamSlice{
+		"--mapping.rules.1.local.1.param.name=LocalUser",
+		"--mapping.rules.1.local.2.param.name=LocalUser",
 		"--mapping.rules.1.remote.1.type=orgPersonType",
-		"--test.rules.1.local.3.user.name=LocalUser",
-		"--21.rules.1.local.5.user.name=LocalUser",
-		"--21.rules.1.local.5.user.name=LocalUser",
-		"--22.rules.1.local1.4.user.name=LocalUser",
-		"--mapping1.rules.1.local.7.user.name=LocalUser",
-		"--mapping.rules.1.remote.8.user.name=LocalUser",
-		"--mapping.rules.2.local.6.user.name=LocalUser",
-		"--mapping.rules.1.local.14.user.name=LocalUser",
-		"--mapping.rules.3.local.12.user.1=LocalUser",
-		"--mapping.rules.3.local.12.user.1.1=LocalUser",
-		"--mapping.rules.3.local.12.user.22=LocalUser",
+		"--test.rules.1.local.3.param.name=LocalUser",
+		"--21.rules.1.local.5.param.name=LocalUser",
+		"--21.rules.1.local.5.param.name=LocalUser",
+		"--22.rules.1.local1.4.param.name=LocalUser",
+		"--mapping1.rules.1.local.7.param.name=LocalUser",
+		"--mapping.rules.1.remote.8.param.name=LocalUser",
+		"--mapping.rules.2.local.6.param.name=LocalUser",
+		"--mapping.rules.1.local.14.param.name=LocalUser",
+		"--mapping.rules.3.local.12.param.1=LocalUser",
+		"--mapping.rules.3.local.12.param.1.1=LocalUser",
+		"--mapping.rules.3.local.12.param.22=LocalUser",
 	}
 
 	expected := UserParamSlice{
-		"--21.rules.1.local.5.user.name=LocalUser",
-		"--21.rules.1.local.5.user.name=LocalUser",
-		"--22.rules.1.local1.4.user.name=LocalUser",
-		"--mapping.rules.1.local.1.user.name=LocalUser",
-		"--mapping.rules.1.local.2.user.name=LocalUser",
-		"--mapping.rules.1.local.14.user.name=LocalUser",
+		"--21.rules.1.local.5.param.name=LocalUser",
+		"--21.rules.1.local.5.param.name=LocalUser",
+		"--22.rules.1.local1.4.param.name=LocalUser",
+		"--mapping.rules.1.local.1.param.name=LocalUser",
+		"--mapping.rules.1.local.2.param.name=LocalUser",
+		"--mapping.rules.1.local.14.param.name=LocalUser",
 		"--mapping.rules.1.remote.1.type=orgPersonType",
-		"--mapping.rules.1.remote.8.user.name=LocalUser",
-		"--mapping.rules.2.local.6.user.name=LocalUser",
-		"--mapping.rules.3.local.12.user.1=LocalUser",
-		"--mapping.rules.3.local.12.user.1.1=LocalUser",
-		"--mapping.rules.3.local.12.user.22=LocalUser",
-		"--mapping1.rules.1.local.7.user.name=LocalUser",
-		"--test.rules.1.local.3.user.name=LocalUser"}
+		"--mapping.rules.1.remote.8.param.name=LocalUser",
+		"--mapping.rules.2.local.6.param.name=LocalUser",
+		"--mapping.rules.3.local.12.param.1=LocalUser",
+		"--mapping.rules.3.local.12.param.1.1=LocalUser",
+		"--mapping.rules.3.local.12.param.22=LocalUser",
+		"--mapping1.rules.1.local.7.param.name=LocalUser",
+		"--test.rules.1.local.3.param.name=LocalUser"}
 
-	result := userParamCmd.Len()
+	result := testParamCmd.Len()
 	assert.Equal(t, 14, result)
 
-	flag := userParamCmd.Less(2, 3)
+	flag := testParamCmd.Less(2, 3)
 	assert.True(t, flag)
 
-	sort.Sort(userParamCmd)
+	sort.Sort(testParamCmd)
 
-	assert.Equal(t, expected, userParamCmd)
+	assert.Equal(t, expected, testParamCmd)
 }
 
 func TestApiDefinitionValid(t *testing.T) {
@@ -313,12 +259,12 @@ func TestCommandPrintHelpInfo(t *testing.T) {
 	write.Reset()
 	command := model.InitCommand()
 	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
+	assert.Contains(t, write.String(), util.KooCLICopyright)
 
 	write.Reset()
 	command.Service = "test"
 	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 "+util.KooCLICopyright+"\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 }
 
 func TestPrintCLILogo(t *testing.T) {

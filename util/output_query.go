@@ -108,15 +108,15 @@ func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[str
 	fields = append(fields, outputInfo.Query[strings.LastIndex(outputInfo.Query, Separator)+1:])
 	var maxLengthMap = make(map[string]int)
 	var lineLen int
-	for _, key := range fields {
-		maxLengthMap[key] = len(key)
-		if key == TableNum {
-			lineLen += maxLengthMap[key]
+	for _, paramKey := range fields {
+		maxLengthMap[paramKey] = len(paramKey)
+		if paramKey == TableNum {
+			lineLen += maxLengthMap[paramKey]
 		} else {
-			if len(key) < len(fmt.Sprint(filterData)) {
-				maxLengthMap[key] = len(fmt.Sprint(filterData))
+			if len(paramKey) < len(fmt.Sprint(filterData)) {
+				maxLengthMap[paramKey] = len(fmt.Sprint(filterData))
 			}
-			lineLen += maxLengthMap[key]
+			lineLen += maxLengthMap[paramKey]
 		}
 	}
 	maxLengthMap["lineLen"] = lineLen
@@ -241,8 +241,8 @@ func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[
 	}
 	if mapData, ok := filterData[0].(map[string]interface{}); ok {
 		columns := make([]string, 0)
-		for key := range mapData {
-			columns = append(columns, key)
+		for paramKey := range mapData {
+			columns = append(columns, paramKey)
 		}
 		sort.Strings(columns)
 		fields = append(fields, columns...)
@@ -330,24 +330,24 @@ func getSpecialTypeDataWides(filterData []interface{}) (map[string]int, []string
 func getColumnsWide(fields []string, data interface{}, filter string) map[string]int {
 	var resultMap = make(map[string]int)
 	var lineLen int
-	for _, key := range fields {
-		resultMap[key] = len(key)
-		if key == TableNum {
-			if len(key) < len(strconv.Itoa(reflect.ValueOf(data).Len())) {
-				resultMap[key] = len(strconv.Itoa(reflect.ValueOf(data).Len()))
+	for _, field := range fields {
+		resultMap[field] = len(field)
+		if field == TableNum {
+			if len(field) < len(strconv.Itoa(reflect.ValueOf(data).Len())) {
+				resultMap[field] = len(strconv.Itoa(reflect.ValueOf(data).Len()))
 			}
-			lineLen += resultMap[key]
+			lineLen += resultMap[field]
 			continue
 		}
-		newStr, err := getSpecifiedValue(filter+key, data, QueryWithCli)
+		newStr, err := getSpecifiedValue(filter+field, data, QueryWithCli)
 		if err != nil {
 			CLIDebug(err.Error())
 		}
 		maxLen := getMaxLen(newStr)
-		if maxLen >= len(key) {
-			resultMap[key] = maxLen
+		if maxLen >= len(field) {
+			resultMap[field] = maxLen
 		}
-		lineLen += resultMap[key]
+		lineLen += resultMap[field]
 	}
 	if lineLen > 0 {
 		resultMap["lineLen"] += lineLen
@@ -361,8 +361,8 @@ func getMapElementValueMaxLength(mapData map[string]interface{}, outputInfo *Out
 		return nil, nil, err
 	}
 	columns := make([]string, 0)
-	for key := range mapData {
-		columns = append(columns, key)
+	for paramKey := range mapData {
+		columns = append(columns, paramKey)
 	}
 	sort.Strings(columns)
 	fields = append(fields, columns...)
@@ -431,8 +431,8 @@ func getColumnValue(data interface{}, dataOffset int, cur *Column) (string, int)
 }
 
 type item struct {
-	key   string
-	value interface{}
+	itemKey   string
+	itemValue interface{}
 }
 
 type itemSlice []item
@@ -449,24 +449,24 @@ func (p itemSlice) Swap(i, j int) {
 
 // 重写排序方法
 func (p itemSlice) Less(i, j int) bool {
-	return p[i].key < p[j].key
+	return p[i].itemKey < p[j].itemKey
 }
 
 func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
 	prefix = strings.ToUpper(prefix)
 	tmpPrefix := prefix
-	if mapDate, ok := data.(map[string]interface{}); ok {
+	if mapData, ok := data.(map[string]interface{}); ok {
 		var toPrint itemSlice
 		var tmpSlice itemSlice
-		for key, value := range mapDate {
-			toPrint = append(toPrint, item{key: key, value: value})
+		for k, v := range mapData {
+			toPrint = append(toPrint, item{itemKey: k, itemValue: v})
 		}
 		sort.Sort(toPrint)
 		for _, item := range toPrint {
-			if item.value == nil {
+			if item.itemValue == nil {
 				tmpPrefix += Tabs
-			} else if isBasicTypeValue(item.value) {
-				tmpPrefix += fmt.Sprintf("%s\t", fmt.Sprint(item.value))
+			} else if isBasicTypeValue(item.itemValue) {
+				tmpPrefix += fmt.Sprintf("%s\t", fmt.Sprint(item.itemValue))
 			} else {
 				tmpSlice = append(tmpSlice, item)
 			}
@@ -475,7 +475,7 @@ func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
 			WritePrint(write, "%s\n", strings.TrimSuffix(tmpPrefix, Tabs))
 		}
 		for _, item := range tmpSlice {
-			TsvFormatPrint(item.value, fmt.Sprintf("%s\t", item.key), write)
+			TsvFormatPrint(item.itemValue, fmt.Sprintf("%s\t", item.itemKey), write)
 		}
 	} else if arrayDate, ok := data.([]interface{}); ok {
 		var tmpSlice []interface{}

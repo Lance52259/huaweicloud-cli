@@ -45,17 +45,17 @@ func TestGetParamMapAndCheck(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
 	context.InputParams = meta.UserParams{
-		"cli-profile":      &meta.UserParamValue{Value: "test", HasParsed: true},
-		"cli-mode":         &meta.UserParamValue{Value: "token", HasParsed: true},
-		"cli-x-auth-token": &meta.UserParamValue{Value: "1", HasParsed: true}}
+		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
+		config.ModeWithCli:         &meta.UserParamValue{Value: "token", HasParsed: true},
+		config.XAuthTokenWithCli:   &meta.UserParamValue{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(context)
 	assert.Nil(t, err)
 	assert.Len(t, context.InputParams, 3)
 
 	context.InputParams = meta.UserParams{
-		"profile":      &meta.UserParamValue{Value: "test", HasParsed: true},
-		"mode":         &meta.UserParamValue{Value: "token", HasParsed: true},
-		"X-Auth-Token": &meta.UserParamValue{Value: "1", HasParsed: true}}
+		config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+		config.Mode:         &meta.UserParamValue{Value: "token", HasParsed: true},
+		config.XAuthToken:   &meta.UserParamValue{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(context)
 	assert.Nil(t, err)
 	assert.Len(t, context.InputParams, 3)
@@ -72,13 +72,13 @@ func TestCheckSystemParamKey(t *testing.T) {
 	assert.Nil(t, err)
 
 	operation = "set"
-	paramMap[config.Region] = &meta.UserParamValue{Value: "xxx", HasParsed: true}
+	paramMap[config.Region] = &meta.UserParamValue{Value: "testRegion", HasParsed: true}
 	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)
 	delete(paramMap, config.Region)
 
 	operation = "show"
-	paramMap[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	paramMap[config.ProfileField] = &meta.UserParamValue{Value: "testProfile", HasParsed: true}
 	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)
 

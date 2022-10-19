@@ -78,7 +78,7 @@ func IamPrintToken(result string, response *http.Response, cliContext *Context) 
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
 		for k, v := range response.Header {
-			fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
+			fmt.Println(k + util.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
 		}
 		util.PrintPrettyJson(cliContext.Command.Output, result, nil)
 	} else {

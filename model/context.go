@@ -54,14 +54,14 @@ func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
 
 // 校验用户是否已经使用jsonInput传入参数
 func (ctx *Context) HaveParsedJsonInput() bool {
-	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.Content != nil
+	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonContent != nil
 }
 
-// 校验当前参数是否是带{*}的参数且参数名匹配正确
+// 校验当前参数是否是带自定义参数的占位符的参数且参数名匹配正确
 func CheckIsParamObject(requireParam, paramKey string) (paramMach, containsParamObject bool) {
 	originParamKey := paramKey
 	if paramKey != requireParam {
-		// 将参数中数组的索引转为模板中的[N]
+		// 将参数中数组的索引转为模板中的数组参数占位符
 		originParamKey = replaceDigits(paramKey)
 	}
 	if strings.Contains(requireParam, util.ParamObject) {
@@ -72,12 +72,12 @@ func CheckIsParamObject(requireParam, paramKey string) (paramMach, containsParam
 
 // 将参数中数组的索引转为模板中的N
 func replaceDigits(srcString string) (dstString string) {
-	keys := strings.Split(srcString, util.Separator)
-	for index := 0; index < len(keys); index++ {
-		if util.IsDigits(keys[index]) {
+	paramKeys := strings.Split(srcString, util.Separator)
+	for index := 0; index < len(paramKeys); index++ {
+		if util.IsDigits(paramKeys[index]) {
 			dstString += util.Separator + util.ParamArray
 		} else {
-			dstString += util.Separator + keys[index]
+			dstString += util.Separator + paramKeys[index]
 		}
 	}
 
@@ -141,7 +141,7 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamV
 		_, customizeBodyApi := IsSpecialServiceApi(c.Service, c.Operation)
 		if !customizeBodyApi {
 			profileName.ParamType = meta.SysAndApiTypeParam
-			// 非特殊接口不需要询问用户参数位置归属,直接根据profile的名称返回profile的值
+			// 非特殊接口则不询问用户参数位置归属,直接根据profile的名称返回profile的值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
 
@@ -158,9 +158,9 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamV
 	}
 }
 
-// 执行系统命令时，获取用于解析用户参数的profile
-func (c *Command) GetSystemCommandCustomProfile(userParams meta.UserParams) error {
-	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(userParams, config.ProfileField)
+// 执行系统命令时，获取用于解析用户custom参数的配置项
+func (c *Command) GetSystemCommandCustomProfile(inputParams meta.UserParams) error {
+	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(inputParams, config.ProfileField)
 	if profileKey != util.NullString {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}

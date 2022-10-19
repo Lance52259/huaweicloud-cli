@@ -11,11 +11,11 @@ type CLIRequest struct {
 	Method           string                 // 请求方法
 	Query            string                 // 查询参数
 	Body             interface{}            // body 体
-	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式认证
+	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
 	ContentType      string                 // 内容格式 默认application/json
 	Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
 	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
-	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的认证模式
+	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的Auth模式
 	Headers          UserParams             `json:"Headers,omitempty"`  // 请求头参数
 	Cookie           UserParams             `json:"Cookie,omitempty"`   // 请求的cookie位置参数
 	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
@@ -29,7 +29,7 @@ type WaitDefinition struct {
 }
 
 type InnerParam struct {
-	ParamName        string        // 内部参数名
+	ParamName        string        // API参数名
 	Required         bool          // 是否必须
 	Position         string        // 参数位置 head, path, query, body
 	ParamType        string        // 参数类型 string integer boolean array object

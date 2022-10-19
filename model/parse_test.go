@@ -126,21 +126,21 @@ func TestSetApiCustomProfile(t *testing.T) {
 	}
 	command := InitCommand()
 	command.Conf.Configuration = configure
-	userParams := meta.UserParams{
+	testParams := meta.UserParams{
 		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "testTime01", HasParsed: true},
 	}
-	err = command.SetApiCustomProfile(userParams, "test")
+	err = command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testTime01", command.Conf.CustomProfile.ProfileName)
 
-	userParams = meta.UserParams{
+	testParams = meta.UserParams{
 		config.ProfileField: &meta.UserParamValue{Value: "testTime02", HasParsed: true},
 	}
 	command.Conf.CustomProfile = nil
-	err = command.SetApiCustomProfile(userParams, "test")
+	err = command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
 		return

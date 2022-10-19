@@ -18,7 +18,7 @@ machine:
 scripts:
   - sh .build_config/hcloudcli-build-amd64.sh  #  请修改成业务使用的构建脚本文件相对路径
 
-#  定义构建产物，在编译完成后根据此配置项上传构建产物。
+#  定义构建产物，在编译完成后根据此配置项生成构建产物。
 artifacts:
   package:
     - (huawei|g42|e)cloud-cli-linux-amd64.*.tar.gz$

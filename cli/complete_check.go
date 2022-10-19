@@ -12,8 +12,8 @@ import (
 	"strings"
 )
 
-// 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
+// 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的paramKey做校验（校验已输入参数是否允许在当前接口中输入）
+func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, objectParamMap map[string]string) ([]string, bool, error) {
 	var hasRegion bool
 	var inputParams []string
 	sort.Sort(UserParamSlice(complete.Parameter))
@@ -35,7 +35,7 @@ func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, 
 		}
 		// 自定义map类型的参数可重复提示
 		if strings.Contains(originParamKey, util.ParamObject) {
-			userDefinedParamMap[originParamKey] = paramKey
+			objectParamMap[originParamKey] = paramKey
 			continue
 		}
 		inputParams = append(inputParams, originParamKey)
@@ -49,9 +49,9 @@ func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
 func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
 	itemParamMap := make(map[string]string, len(complete.Parameter))
-	userDefinedParamMap := make(map[string]string, len(complete.Parameter))
+	objectParamMap := make(map[string]string, len(complete.Parameter))
 	// 处理参数，非必要参数不展示
-	inputParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, userDefinedParamMap)
+	inputParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, objectParamMap)
 	if err != nil {
 		return paramSlice
 	}
@@ -75,8 +75,8 @@ func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSl
 			description = util.LeftBracket + param.ParamType + util.RightBracket + util.OneSpaceStr + description
 		}
 		_, itemInputted := itemParamMap[param.ParamName]
-		_, userDefinedInputted := userDefinedParamMap[param.ParamName]
-		if !itemInputted && !userDefinedInputted && param.Required {
+		_, objectInputted := objectParamMap[param.ParamName]
+		if !itemInputted && !objectInputted && param.Required {
 			description = "(required) " + description
 		}
 		if strings.Contains(param.ParamName, util.ParamArray) && !strings.Contains(param.ParamName, util.ParamObject) {
@@ -96,7 +96,7 @@ func replaceSpecialCharacters(desc string) string {
 	return desc
 }
 
-// 根据数组类型参数的名称构建提示时的参数key
+// 根据数组类型参数的名称构建提示时的参数名
 func ItemParamKey(itemParamMap map[string]string, param meta.InnerParam, description string) []prompt.Suggest {
 	var itemPrompt []prompt.Suggest
 	inputParam, ok := itemParamMap[param.ParamName]
@@ -175,7 +175,7 @@ func checkInputParamAllow(compContext *model.Context, paramKey string, paramValu
 	return util.NullString, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
-// 校验入参中数组类型的参数的名字是否合法，即:保证参数名中的[N]被数字替代
+// 校验入参中数组类型的参数的名字是否合法，即:保证参数名中的数组参数占位符被数字替代
 func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (string, bool, error) {
 	if strings.Contains(innerParam.ParamName, util.ParamArray) {
 		if innerParam.ParamName == paramName {
@@ -184,7 +184,7 @@ func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (strin
 		paramKeys := strings.Split(innerParam.ParamName, util.Separator)
 		inputParamKeys := strings.Split(paramName, util.Separator)
 		for k, v := range paramKeys {
-			// 如果用户的入参中包含[N]没有被替换成数字，即认为参数输入错误，不再提示
+			// 如果用户的入参中包含数组参数占位符没有被替换成数字，即认为参数输入错误，不再提示
 			if v == util.ParamArray && inputParamKeys[k] == util.ParamArray {
 				return innerParam.ParamName, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
 			}
@@ -197,7 +197,7 @@ func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (strin
 	return innerParam.ParamName, false, nil
 }
 
-// 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
+// 补全系统命令参数，对已输入paramKey校验（即当前命令是否允许输入该参数）
 func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
 	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
@@ -230,10 +230,10 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		return true
 	}
 	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}, {config.JsonFilterWithCli}}
-	authConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
+	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
 	currentParamGroup := config.IndexInitValue
 	suggestParamGroup := config.IndexInitValue
-	for _, conflictParams := range [][][]string{outputConflict, authConflict} {
+	for _, conflictParams := range [][][]string{outputConflict, certConflict} {
 		for index, group := range conflictParams {
 			if model.IsContainReservedParam(currentParamKey, group) != util.NullString {
 				currentParamGroup = index

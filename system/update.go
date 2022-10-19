@@ -94,7 +94,7 @@ func renameCli(tgPath, oldCliPath, newCliPath string) error {
 	return nil
 }
 
-func decompressTarGz(z zipData, fileName string) error {
+func unTarGzPkg(z zipData, fileName string) error {
 	srcFile, err := os.Open(fileName)
 	if err != nil {
 		return err
@@ -161,7 +161,7 @@ func (z *updateZip) unGzip() error {
 	return nil
 }
 
-func decompressZip(z zipData, zipFileName string) error {
+func unZipPkg(z zipData, zipFileName string) error {
 	reader, err := zip.OpenReader(zipFileName)
 	if err != nil {
 		return err
@@ -227,7 +227,7 @@ func checkUpdateShaValue(body []byte, url string) error {
 	}
 
 	if calValue != shaValue {
-		return util.CliTagError(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP))
+		return util.CliTagError(util.GetMessage(util.MSG_CHECK_INTEGRITY_VALUE_TIP))
 	}
 
 	return nil
@@ -265,7 +265,7 @@ func upgrade() error {
 	if err != nil {
 		return err
 	}
-	if err = decompressCliPkg(fileType, tempPath); err != nil {
+	if err = unZipCliPkg(fileType, tempPath); err != nil {
 		err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
 	moveFileToUserPath()
@@ -275,12 +275,12 @@ func upgrade() error {
 }
 
 // 解压cli更新包
-func decompressCliPkg(fileType, tempPath string) error {
+func unZipCliPkg(fileType, tempPath string) error {
 	upZip := &updateZip{mdPath: util.CliHome, cliPath: util.CliFileAbsPath, fileMode: getCliMode(util.CliFileAbsPath)}
 	if fileType == "zip" {
-		return decompressZip(upZip, tempPath)
+		return unZipPkg(upZip, tempPath)
 	} else if fileType == "tar.gz" {
-		return decompressTarGz(upZip, tempPath)
+		return unTarGzPkg(upZip, tempPath)
 	} else {
 		return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
 	}

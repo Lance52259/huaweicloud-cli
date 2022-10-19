@@ -11,12 +11,12 @@ import (
 func TestCheckAKSKLen(t *testing.T) {
 	err := CheckParamLen(AccessKey, AccessKey, []byte("xx"))
 	assert.Nil(t, err)
-	err = CheckParamLen(SecretKey, SecretKey, []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
+	err = CheckParamLen(SecretKey, SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 
-	err = CheckParamLen(AccessKey, AccessKey, []byte("TESTACCESSKEYIDNUM01xx"))
+	err = CheckParamLen(AccessKey, AccessKey, []byte("TESTACCESSKEYIDVALUE1"))
 	assert.NotNil(t, err)
-	err = CheckParamLen(SecretKey, SecretKey, []byte("xTESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
+	err = CheckParamLen(SecretKey, SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength1"))
 	assert.NotNil(t, err)
 }
 

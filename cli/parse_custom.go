@@ -23,13 +23,13 @@ func executionWhenCustomInJsonInput(ctx *model.Context, val string, isBodyParam 
 			return nil
 		}
 	}
-	util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP, ctx.Command.JsonInputInfo.Key))
+	util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP, ctx.Command.JsonInputInfo.JsonKey))
 	flag, err := util.ReadUserConfirm()
 	if err != nil {
 		return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
 	}
 	if !flag {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR, ctx.Command.JsonInputInfo.Key))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR, ctx.Command.JsonInputInfo.JsonKey))
 	}
 	ctx.ConfirmCustomJsonInput = true
 	return nil

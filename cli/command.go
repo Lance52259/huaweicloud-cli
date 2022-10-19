@@ -100,7 +100,7 @@ func getParamDescription(definition meta.OperationDefinition) string {
 }
 
 func printOperationDescription(description string, write io.Writer) {
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(write, "%s%s\n", config.Description, util.Colon)
 	description = strings.Trim(description, util.OneSpaceStr)
 	description = strings.Trim(description, util.NewlineSeparator)
 	descriptionArr := strings.Split(description, util.NewlineSeparator)
@@ -113,7 +113,7 @@ func printOperationDescription(description string, write io.Writer) {
 }
 
 func printOperationMethod(method string, write io.Writer) {
-	util.WritePrint(write, "%s%s\n", config.Method, config.Colon)
+	util.WritePrint(write, "%s%s\n", config.Method, util.Colon)
 	method = strings.Trim(method, util.OneSpaceStr)
 	method = strings.Trim(method, util.NewlineSeparator)
 	util.WritePrint(write, "%s%s\n\n", util.SpaceStr, method)
@@ -133,7 +133,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	}
 	for index := 0; index < len(paramsLib); index++ {
 		param = paramsLib[index]
-		// 若为不需要用户输入的参数，则help命令不显示该参数
+		// 若为非必须用户输入的参数，则help命令不显示该参数
 		if isHiddenParams(param, command.Service) {
 			continue
 		}
@@ -148,7 +148,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	}
 
 	if len(params) != 0 {
-		util.WritePrint(write, "%s%s\n", config.Params, config.Colon)
+		util.WritePrint(write, "%s%s\n", config.Params, util.Colon)
 	}
 
 	for i := 0; i < len(params); i++ {

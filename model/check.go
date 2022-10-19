@@ -59,12 +59,12 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 // 校验是否符合枚举值
 func checkEnumValue(paramStruct *meta.InnerParam, paramValue string) error {
 	enumList := make([]string, len(paramStruct.EnumValue))
-	for key, enumValue := range paramStruct.EnumValue {
+	for enumKey, enumValue := range paramStruct.EnumValue {
 		enumStr, err := util.InterfaceToString(paramStruct.ParamName, enumValue)
 		if err != nil {
 			continue
 		}
-		enumList[key] = enumStr
+		enumList[enumKey] = enumStr
 		if paramValue == enumStr {
 			return nil
 		}

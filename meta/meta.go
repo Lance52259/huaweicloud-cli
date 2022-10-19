@@ -98,11 +98,11 @@ func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
 // 设置元数据过期时间
 func SetMetaExpireTime() {
 	if !util.IsBetaEnvironment() {
-		for key := range cliDataExpireTime {
-			if key == ParamCacheType {
-				cliDataExpireTime[key] = math.MaxInt64 // never
+		for cacheType := range cliDataExpireTime {
+			if cacheType == ParamCacheType {
+				cliDataExpireTime[cacheType] = math.MaxInt64 // never
 			} else {
-				cliDataExpireTime[key] = 60 * 60 * 24 // one day
+				cliDataExpireTime[cacheType] = 60 * 60 * 24 // one day
 			}
 		}
 	}

@@ -92,6 +92,8 @@ const (
 	Separator           = "."
 	NewlineSeparator    = "\n"
 	Comma               = ","
+	Colon               = ":"
+	AtSign              = "@"
 	Semicolon           = ";"
 	RefSeparator        = "/"
 	ParamOnePrefix      = "-"
@@ -136,8 +138,8 @@ const (
 	headerDateObs           = "x-obs-date"
 	HeaderContentType       = "content-type"
 	HeaderHost              = "Host"
-	BasicDateFormat         = "20060102T150405Z"
-	Algorithm               = "SDK-HMAC-SHA256"
+	DerivedBasicDateFormat  = "20060102T150405Z"
+	BasicDateFormat         = "20060102150405"
 	HeaderContentSha256     = "X-Sdk-Content-Sha256"
 	DerivationAlgorithm     = "V11-HMAC-SHA256"
 	DerivedDateFormat       = "20060102"
@@ -160,6 +162,9 @@ const (
 	cloudShellValue         = "cloudshell"
 	hcloudToolkitValue      = "hcloud-toolkit"
 	DefaultFileSizeValue    = 20
+	DotCom                  = ".com"
+	dotCn                   = ".cn"
+	SpaceUrlEncodeStr       = "%20"
 )
 
 var (
@@ -266,4 +271,10 @@ const (
 	XLanguage       = "X-language"
 	RequestHeaderCn = "zh-cn"
 	RequestHeaderEn = "en-us"
+)
+
+const (
+	KooCLICopyright    = "Copyright(C) 2020-2022 www.huaweicloud.com"
+	G42CLICopyright    = "Copyright(C) 2022-2022 www.g42cloud.com"
+	ECloudCLICopyright = "Copyright(C) 2022-2022 ecloud.10086.cn"
 )

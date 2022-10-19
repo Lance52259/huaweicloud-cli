@@ -41,7 +41,7 @@ var headerParamCtx = &model.Context{
 	Command: &model.Command{
 		Service:    "HWCloudCliTest",
 		Definition: &meta.ApiDefinition{},
-		JsonInputInfo: &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+		JsonInputInfo: &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 			Header: map[string]interface{}{
 				"csvMod":     []interface{}{111, 222},
 				"tsvMod":     []interface{}{333, 444},
@@ -49,12 +49,12 @@ var headerParamCtx = &model.Context{
 			},
 		}},
 		Profile: &config.Profile{
-			DomainId: "654321",
+			DomainId: "testDomainId",
 		},
 	},
 	PathParams: meta.UserParams{
 		"level":      &meta.UserParamValue{Value: "create", HasParsed: true},
-		"service_id": &meta.UserParamValue{Value: "112233", HasParsed: true},
+		"service_id": &meta.UserParamValue{Value: "testServiceId", HasParsed: true},
 	},
 	InputParams:    make(meta.UserParams),
 	Options:        make(meta.UserParams),
@@ -73,14 +73,14 @@ func TestBuildQuery(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}
 	ctx.QueryParams = meta.UserParams{
-		"test1":   &meta.UserParamValue{Value: "test11", HasParsed: true},
-		"test2":   &meta.UserParamValue{Value: "test22", HasParsed: true},
-		"test3.1": &meta.UserParamValue{Value: "aaaaa", HasParsed: true},
-		"test3.2": &meta.UserParamValue{Value: "bbbbbb", HasParsed: true},
+		"test1":   &meta.UserParamValue{Value: "testValue1", HasParsed: true},
+		"test2":   &meta.UserParamValue{Value: "testValue2", HasParsed: true},
+		"test3.1": &meta.UserParamValue{Value: "testValue3", HasParsed: true},
+		"test3.2": &meta.UserParamValue{Value: "testValue4", HasParsed: true},
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
 	ctx.Command.Definition.Params = []meta.InnerParam{{
-		ParamName:        "test3.[N]",
+		ParamName:        "test3." + util.ParamArray,
 		Required:         true,
 		Position:         "query",
 		ParamType:        "array",
@@ -96,13 +96,13 @@ func TestBuildQuery(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, cliRequest.Query, 32)
+	assert.Len(t, cliRequest.Query, 45)
 	assert.Contains(t, cliRequest.Query, "?")
-	assert.Contains(t, cliRequest.Query, "&")
-	assert.Contains(t, cliRequest.Query, "test1=test11")
+	assert.Contains(t, cliRequest.Query, addSign)
+	assert.Contains(t, cliRequest.Query, "test1=testValue1")
 	assert.Contains(t, cliRequest.Query, "test3=")
-	assert.Contains(t, cliRequest.Query, "aaaaa")
-	assert.Contains(t, cliRequest.Query, "bbbbbb")
+	assert.Contains(t, cliRequest.Query, "testValue3")
+	assert.Contains(t, cliRequest.Query, "testValue4")
 	assert.Contains(t, cliRequest.Query, ",")
 
 	if err := queryParamsInJsonInputForTest(ctx, t); err != nil {
@@ -110,7 +110,7 @@ func TestBuildQuery(t *testing.T) {
 	}
 
 	ctx.QueryParams = meta.UserParams{}
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Query: map[string]interface{}{
 			"test1": "test",
 			"test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}},
@@ -122,7 +122,7 @@ func TestBuildQuery(t *testing.T) {
 
 func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 	ctx.QueryParams = meta.UserParams{}
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Query: map[string]interface{}{
 			"test1": "test",
 			"test2": false,
@@ -130,7 +130,7 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 			"test4": []interface{}{false, true},
 		}}}
 	ctx.Command.Definition.Params = []meta.InnerParam{{
-		ParamName: "test3.[N]",
+		ParamName: "test3." + util.ParamArray,
 		Required:  true,
 		Position:  "query",
 		ParamType: "array",
@@ -141,7 +141,7 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 		Position:  "query",
 		ParamType: "boolean",
 	}, {
-		ParamName: "test4.[N]",
+		ParamName: "test4." + util.ParamArray,
 		Required:  true,
 		Position:  "query",
 		ParamType: "array",
@@ -158,7 +158,7 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 	assert.Contains(t, cliRequest.Query, "1.5")
 	assert.Contains(t, cliRequest.Query, ",")
 	assert.Contains(t, cliRequest.Query, "1.6")
-	assert.Contains(t, cliRequest.Query, "&")
+	assert.Contains(t, cliRequest.Query, addSign)
 	assert.Contains(t, cliRequest.Query, "test2=false")
 	assert.Contains(t, cliRequest.Query, "test4=false")
 	assert.Contains(t, cliRequest.Query, "test4=true")
@@ -170,7 +170,7 @@ func TestBuildHost(t *testing.T) {
 	ctx.HeaderParams = meta.UserParams{
 		"test1": &meta.UserParamValue{Value: "test11", HasParsed: true},
 		"test2": &meta.UserParamValue{Value: "test22", HasParsed: true},
-		"Host":  &meta.UserParamValue{Value: "test22.huawei.com", HasParsed: true},
+		"Host":  &meta.UserParamValue{Value: "test22.huawei" + util.DotCom, HasParsed: true},
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}, Host: "query"}
 	buildHost(ctx, cliRequest)
@@ -187,9 +187,9 @@ func TestBuildHost(t *testing.T) {
 	ctx.HeaderParams[util.HeaderHost].IsEncrypt = true
 	buildHost(ctx, cliRequest)
 	assert.Equal(t, "test22.query", cliRequest.Host)
-	assert.Equal(t, "****.cloud", ctx.DebugRequest.Host)
+	assert.Equal(t, util.AnonymousString+".cloud", ctx.DebugRequest.Host)
 
-	ctx.HeaderParams = meta.UserParams{"Host": &meta.UserParamValue{Value: "test22.myself.com", HasParsed: true}}
+	ctx.HeaderParams = meta.UserParams{"Host": &meta.UserParamValue{Value: "test22.myself" + util.DotCom, HasParsed: true}}
 	buildHost(ctx, cliRequest)
 	assert.Equal(t, "test22", cliRequest.Host)
 	assert.Equal(t, "test22", ctx.DebugRequest.Host)
@@ -209,9 +209,9 @@ func TestBuildPath(t *testing.T) {
 	err := buildPath(ctx, cliRequest, regionValue)
 	assert.Nil(t, err)
 
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Path: map[string]interface{}{
-			"project_id": "123xx456",
+			"project_id": "testProjectId",
 			"csvMod":     []interface{}{"black", "brown"},
 			"tsvMod":     []interface{}{"blue", "red"},
 		}}}
@@ -220,10 +220,10 @@ func TestBuildPath(t *testing.T) {
 		return
 	}
 
-	ctx.Command.JsonInputInfo.Content.Path = nil
+	ctx.Command.JsonInputInfo.JsonContent.Path = nil
 	ctx.PathParams = meta.UserParams{
 		config.Level: &meta.UserParamValue{Value: "create", HasParsed: true},
-		"service_id": &meta.UserParamValue{Value: "112233", HasParsed: true},
+		"service_id": &meta.UserParamValue{Value: "testServiceId", HasParsed: true},
 	}
 	// 路径参数以普通形式输入
 	if err = pathParamsNoInJsonInputForTest(cliRequest, ctx, regionValue, t); err != nil {
@@ -256,10 +256,10 @@ func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Contex
 	if err != nil {
 		return err
 	}
-	assert.Equal(t, "v1/path/123xx456", cliRequest.Path)
+	assert.Equal(t, "v1/path/testProjectId", cliRequest.Path)
 	cliRequest.Path = "v1/path/{{tsvMod}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
-		ParamName: "tsvMod.[N]",
+		ParamName: "tsvMod." + util.ParamArray,
 		Required:  true,
 		Position:  "path",
 		ParamType: "array",
@@ -277,7 +277,7 @@ func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Contex
 	assert.Contains(t, cliRequest.Path, "red")
 	cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
-		ParamName:        "csvMod.[N]",
+		ParamName:        "csvMod." + util.ParamArray,
 		Required:         true,
 		Position:         "path",
 		ParamType:        "array",
@@ -288,7 +288,7 @@ func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Contex
 	if err != nil {
 		return err
 	}
-	assert.Contains(t, cliRequest.Path, "v1/path/123xx456/")
+	assert.Contains(t, cliRequest.Path, "v1/path/testProjectId/")
 	assert.Contains(t, cliRequest.Path, "black")
 	assert.Contains(t, cliRequest.Path, "|")
 	assert.Contains(t, cliRequest.Path, "brown")
@@ -297,8 +297,8 @@ func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Contex
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
 	headerMap := map[string][]string{
-		"key1":            {"value1a", "value1b"},
-		"key2":            {"value2"},
+		"param1":          {"value1a", "value1b"},
+		"param2":          {"value2"},
 		config.XAuthToken: {"value3"},
 		util.HeaderAuth:   {"value4a", "value4b"},
 	}
@@ -311,17 +311,17 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
         "engine": "Redis",
         "engine_version": "4.0",
         "name": "abc-008",
-        "no_password_access": true,
-        "security_group_id": "security_group_id"
+        "no_access": true,
+        "group_id": "group_id_01"
     }`}
 	write := new(bytes.Buffer)
 	buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
 	assert.Contains(t, write.String(), "POST")
 	assert.Contains(t, write.String(), "apiexplorer.cn-north-7.myhuaweicloud")
-	assert.Contains(t, write.String(), "key1: value1a;value1b")
-	assert.Contains(t, write.String(), "X-Auth-Token: ****")
-	assert.Contains(t, write.String(), "Authorization: ****;****")
-	assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
+	assert.Contains(t, write.String(), "param1: value1a;value1b")
+	assert.Contains(t, write.String(), "X-Auth-Token: "+util.AnonymousString)
+	assert.Contains(t, write.String(), util.HeaderAuth+": "+util.AnonymousString+util.Semicolon+util.AnonymousString)
+	assert.Contains(t, write.String(), "\"group_id\": \"group_id_01\"")
 }
 
 func TestAssemblePathBasicParam(t *testing.T) {
@@ -346,7 +346,7 @@ func TestAssemblePathBasicParam(t *testing.T) {
 func TestBuildHeader(t *testing.T) {
 	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
 	headerParamCtx.Command.Definition.Params = append(headerParamCtx.Command.Definition.Params, meta.InnerParam{
-		ParamName: "csvMod.[N]",
+		ParamName: "csvMod." + util.ParamArray,
 		Required:  true,
 		Position:  "header",
 		ParamType: "array",
@@ -366,7 +366,7 @@ func TestBuildHeader(t *testing.T) {
 	cliRequest = &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
 	headerParamCtx.HeaderParams = nil
 	headerParamCtx.Command.Definition.Params = append(headerParamCtx.Command.Definition.Params, meta.InnerParam{
-		ParamName:        "tsvMod.[N]",
+		ParamName:        "tsvMod." + util.ParamArray,
 		Required:         true,
 		Position:         "header",
 		ParamType:        "array",
@@ -391,12 +391,12 @@ func TestBuildHeader(t *testing.T) {
 
 func TestBuildCookieJsonInput(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Cookie: map[string]interface{}{
 			"sidString":  "blue",
 			"sidBoolean": false,
-			"sidInt":     111111,
-			"sidNumber":  2222.555,
+			"sidInt":     11,
+			"sidNumber":  22.55,
 		},
 	}}
 	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
@@ -411,7 +411,7 @@ func TestBuildCookieJsonInput(t *testing.T) {
 
 func TestBuildCookieNoSupport(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Cookie: map[string]interface{}{
 			"sidString": []string{"blue", "black"},
 		},
@@ -424,13 +424,13 @@ func TestBuildCookieNoSupport(t *testing.T) {
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
 	ctx.CookieParams = meta.UserParams{"sidString": &meta.UserParamValue{Value: "blue", HasParsed: true},
 		"sidBoolean": &meta.UserParamValue{Value: "false", HasParsed: true},
-		"sidInt":     &meta.UserParamValue{Value: "111111", HasParsed: true},
-		"sidNumber":  &meta.UserParamValue{Value: "2222.555", HasParsed: true}}
+		"sidInt":     &meta.UserParamValue{Value: "11", HasParsed: true},
+		"sidNumber":  &meta.UserParamValue{Value: "22.55", HasParsed: true}}
 
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
 		ParamName: "sidInt",
 		Required:  true,
-		Position:  "cookie",
+		Position:  model.ParamPositionCookie,
 		ParamType: "array",
 	})
 	cliRequest = &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
@@ -443,18 +443,18 @@ func TestBuildCookieOrdinary(t *testing.T) {
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
 	ctx.CookieParams = meta.UserParams{"sidString": &meta.UserParamValue{Value: "blue", HasParsed: true},
 		"sidBoolean": &meta.UserParamValue{Value: "false", HasParsed: true},
-		"sidInt":     &meta.UserParamValue{Value: "111111", HasParsed: true},
-		"sidNumber":  &meta.UserParamValue{Value: "2222.555", HasParsed: true}}
+		"sidInt":     &meta.UserParamValue{Value: "11", HasParsed: true},
+		"sidNumber":  &meta.UserParamValue{Value: "22.55", HasParsed: true}}
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
 		ParamName: "sidInt",
 		Required:  true,
-		Position:  "cookie",
+		Position:  model.ParamPositionCookie,
 		ParamType: "integer",
 	})
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
 		ParamName: "sidNumber",
 		Required:  true,
-		Position:  "cookie",
+		Position:  model.ParamPositionCookie,
 		ParamType: "number",
 	})
 	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
@@ -462,7 +462,7 @@ func TestBuildCookieOrdinary(t *testing.T) {
 	assert.Nil(t, err)
 	if err == nil {
 		assert.Len(t, cliRequest.Cookie, 2)
-		assert.Equal(t, "2222.555", cliRequest.Cookie["sidNumber"].Value)
+		assert.Equal(t, "22.55", cliRequest.Cookie["sidNumber"].Value)
 	}
 }
 
@@ -513,8 +513,8 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 	if err != nil {
 		return err
 	}
-	assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
-	ctx.PathParams["domain_id"] = &meta.UserParamValue{Value: "654321", HasParsed: true}
+	assert.Equal(t, "v1/path/create/testServiceId", cliRequest.Path)
+	ctx.PathParams["domain_id"] = &meta.UserParamValue{Value: "testDomainId", HasParsed: true}
 
 	cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest("domain_id"))
@@ -523,13 +523,13 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 	if err != nil {
 		return err
 	}
-	assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
+	assert.Equal(t, "v1/path/create/testServiceId/testDomainId", cliRequest.Path)
 	return nil
 }
 
 func TestGetProjectIdFromCtx(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	context.ProjectIdParam = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	context.ProjectIdParam = &meta.UserParamValue{Value: "testProjectId", HasParsed: true}
 	paramMap := map[string]string{}
 	debugParamMap := map[string]string{}
 	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
@@ -538,20 +538,20 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "xx", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectId", paramMap[model.UserProjectId])
 	context.Command.ServiceCategory = "DevCloud"
 	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
 	assert.NotNil(t, err)
 	context.Command.ServiceCategory = util.NullString
-	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001"}
-	context.Command.Profile.ProjectId = "ww"
+	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
+	context.Command.Profile.ProjectId = "testProjectIdValue"
 	context.ProjectIdParam.Value = util.NullString
 	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "ww", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectIdValue", paramMap[model.UserProjectId])
 
 	context.Command.Profile.ProjectId = util.NullString
 	context.Command.Profile.AuthMode = meta.XAuthToken
@@ -561,7 +561,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectIdValueOfNormalLength", paramMap[model.UserProjectId])
 
 	context.Command.Conf.CustomProfile.ProjectId = util.NullString
 	context.Command.Profile.ProjectId = util.NullString
@@ -571,7 +571,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 
 func TestGetDomainIdFromCtx(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	context.DomainIdParam = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	context.DomainIdParam = &meta.UserParamValue{Value: "testDomainId", HasParsed: true}
 	templateCtx := map[string]string{}
 	debugTemplateCtx := map[string]string{}
 	err := getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
@@ -579,17 +579,17 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "xx", templateCtx[userDomainId])
+	assert.Equal(t, "testDomainId", templateCtx[pathDomainId])
 
-	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
-	context.Command.Profile.DomainId = "ww"
+	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
+	context.Command.Profile.DomainId = "testDomainIdValue"
 	context.DomainIdParam.Value = util.NullString
 	err = getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "ww", templateCtx[userDomainId])
+	assert.Equal(t, "testDomainIdValue", templateCtx[pathDomainId])
 
 	context.Command.Profile.DomainId = util.NullString
 	context.DomainIdParam.Value = util.NullString
@@ -601,7 +601,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 		return
 	}
 	config.IsGlobalService = itemGlobal
-	assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", templateCtx[userDomainId])
+	assert.Equal(t, "testDomainIdValueForNormalLength", templateCtx[pathDomainId])
 
 	context.Command.Conf.CustomProfile.DomainId = util.NullString
 	context.Command.Profile.DomainId = util.NullString
@@ -612,27 +612,27 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 func TestBuildFormDataParams(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
-		{ParamName: "aaa", ParamType: string(model.StringType)},
-		{ParamName: "bbb", ParamType: string(model.FileParamType)}}}
+		{ParamName: "test1", ParamType: string(model.FileParamType)},
+		{ParamName: "test2", ParamType: string(model.StringType)}}}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
-	ctx.FormData = meta.UserParams{"test": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	ctx.FormData = meta.UserParams{"test3": &meta.UserParamValue{Value: "testValue1", HasParsed: true}}
 	err := buildFormDataParams(ctx, mpWriter)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test"))
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test3"))
 
-	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	ctx.FormData = meta.UserParams{"test2": &meta.UserParamValue{Value: "testValue2", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Contains(t, formDataBuff.String(), "xxx")
-	assert.Contains(t, formDataBuff.String(), "Content-Disposition: form-data; name=\"aaa\"")
+	assert.Contains(t, formDataBuff.String(), "test2")
+	assert.Contains(t, formDataBuff.String(), "Content-Disposition: form-data; name=\"test2\"")
 
-	ctx.FormData = meta.UserParams{"aaa": &meta.UserParamValue{Value: "xxx", HasParsed: true},
-		"bbb": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+	ctx.FormData = meta.UserParams{"test1": &meta.UserParamValue{Value: "testValue3", HasParsed: true},
+		"test2": &meta.UserParamValue{Value: "testValue4", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, "bbb", util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, "test1", util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	err = mpWriter.Close()
 	assert.Nil(t, err)
 	if err != nil {
@@ -680,21 +680,21 @@ func TestBuildEndpoint(t *testing.T) {
 }
 
 func TestBuildCookieParams(t *testing.T) {
-	cookies := meta.UserParams{"test": &meta.UserParamValue{Value: "testValue", HasParsed: true}}
+	params := meta.UserParams{"test": &meta.UserParamValue{Value: "testValue", HasParsed: true}}
 	request, err := http.NewRequest(util.GetMethod, "", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	buildCookieParams(cookies, request)
+	buildCookieParams(params, request)
 	assert.Contains(t, request.Header.Get("Cookie"), "testValue")
 }
 
 func TestBuildRequestBody_jsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
+		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{
 		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	err := buildRequestBody(ctx, &cliRequest)
@@ -705,23 +705,23 @@ func TestBuildRequestBody_jsonInput(t *testing.T) {
 func TestBuildFormData_jsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
-		{ParamName: "aaa", ParamType: string(model.StringType)}}}
+		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
+		{ParamName: "testParam", ParamType: string(model.StringType)}}}
 
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: config.JsonInput, Value: "xxx", Content: &model.JsonInputMap{
-		FormData: map[string]string{"aaa": "test1Value"}}}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{
+		FormData: map[string]string{"testParam": "test1Value"}}}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	err := buildFormData(ctx, &cliRequest)
 	assert.Nil(t, err)
-	assert.Equal(t, "test1Value", ctx.FormData["aaa"].Value)
+	assert.Equal(t, "test1Value", ctx.FormData["testParam"].Value)
 
 	err = createFileForTest("testBuildFormData.txt", "testBuildFormData.txt")
 	assert.Nil(t, err)
 	defer util.RemovePath("testBuildFormData.txt")
 	ctx.Command.Definition.Params = []meta.InnerParam{
-		{ParamName: "aaa", ParamType: string(model.StringType)},
-		{ParamName: "bbb", ParamType: string(model.FileParamType)}}
-	ctx.Command.JsonInputInfo.Content.FormData = map[string]string{"aaa": "test1Value", "bbb": "testBuildFormData.txt"}
+		{ParamName: "test1", ParamType: string(model.StringType)},
+		{ParamName: "test2", ParamType: string(model.FileParamType)}}
+	ctx.Command.JsonInputInfo.JsonContent.FormData = map[string]string{"test1": "test1Value", "test2": "testBuildFormData.txt"}
 	err = buildFormData(ctx, &cliRequest)
 	assert.Nil(t, err)
 	buffer, ok := cliRequest.Body.(*bytes.Buffer)

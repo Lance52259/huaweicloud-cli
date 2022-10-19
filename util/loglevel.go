@@ -89,7 +89,7 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
 	// 检查 log.file的大小是否超过限制
 	if info, err := os.Stat(filename); err == nil {
 		if cl.MaxFileSize != 0 && info.Size() > cl.MaxFileSize*1024*1024 {
-			t := time.Now().Format("20060102150405")
+			t := time.Now().Format(BasicDateFormat)
 			RenamePath(filename, filename+Separator+t)
 		}
 	}
@@ -114,7 +114,7 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
 	return len(bytes), nil
 }
 
-// 删除无需保留的日志文件
+// 删除不必再保留的日志文件
 func (cl *CliLogger) removeUnnecessaryFile() {
 	if cl.MaxFileNum <= 0 && cl.LogRetentionPeriod <= 0 {
 		return

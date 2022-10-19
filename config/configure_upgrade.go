@@ -56,20 +56,20 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
 			ReadTimeout:    profile.ReadTimeout,
 			ConnectTimeout: profile.ConnectTimeout,
 			RetryCount:     profile.RetryCount}
-		accessKeyId, err := profile.GetEncryptAccessKeyId()
+		ak, err := profile.GetEncryptAccessKeyId()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt AK when changing nonce.")
 			return nil, err
 		}
-		newProfile.AccessKeyId = string(accessKeyId)
-		util.ClearByteMemory(accessKeyId)
-		secretAccessKey, err := profile.GetEncryptSecretAccessKey()
+		newProfile.AccessKeyId = string(ak)
+		util.ClearByteMemory(ak)
+		sk, err := profile.GetEncryptSecretAccessKey()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt SK when changing nonce.")
 			return nil, err
 		}
-		newProfile.SecretAccessKey = string(secretAccessKey)
-		util.ClearByteMemory(secretAccessKey)
+		newProfile.SecretAccessKey = string(sk)
+		util.ClearByteMemory(sk)
 		xAuthToken, err := profile.GetEncryptToken()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt token when changing nonce.")
@@ -77,13 +77,13 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
 		}
 		newProfile.XAuthToken = string(xAuthToken)
 		util.ClearByteMemory(xAuthToken)
-		securityToken, err := profile.GetEncryptSecurityToken()
+		st, err := profile.GetEncryptSecurityToken()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt security token when changing nonce.")
 			return nil, err
 		}
-		newProfile.SecurityToken = string(securityToken)
-		util.ClearByteMemory(securityToken)
+		newProfile.SecurityToken = string(st)
+		util.ClearByteMemory(st)
 		newProfiles = append(newProfiles, newProfile)
 	}
 	return newProfiles, nil
@@ -102,7 +102,7 @@ func upgradeOldConf(configuration *Configuration) error {
 	configuration.Crypter = configuration.CryptKey
 	configuration.CryptKey = util.NullString
 	// 将projectId转换为明文存储
-	err = decryptProfileProjectId(configuration)
+	err = getDecryptProfileProjectId(configuration)
 	if err != nil {
 		util.CLIDebug("Failed to obtain project ID. Cause: " + err.Error())
 		return util.CliTagError(err)
@@ -114,7 +114,7 @@ func upgradeOldConf(configuration *Configuration) error {
 	return err
 }
 
-func decryptProfileProjectId(conf *Configuration) error {
+func getDecryptProfileProjectId(conf *Configuration) error {
 	if len(conf.Profiles) > 0 {
 		var profilesNew []Profile
 		for _, profile := range conf.Profiles {

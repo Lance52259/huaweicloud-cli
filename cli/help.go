@@ -19,7 +19,7 @@ func optionHelp(write io.Writer, flag bool) {
 	splitTag := util.Tabs
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-		// 移动云不支持根据用户名密码获取token
+		// 移动云不支持根据用户名获取Token
 		if util.IsECloudEnvironment() {
 			params = OptionsLibForHelpForECloud
 		} else {
@@ -190,7 +190,7 @@ func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {
 	return paramUsage
 }
 
-// 给参数的描述信息添加附加信息:以 [ax|bx|cx] 格式列举参数的枚举取值;当参数名称中有[N]或{*}时,提示参数的输入格式
+// 给参数的描述信息添加附加信息:以 [ax|bx|cx] 格式列举参数的枚举取值;当参数名称中有数组占位符或自定义参数的占位符时,提示参数的输入格式
 func additionalInfoForUsage(param *meta.InnerParam) string {
 	message := util.NullString
 	if len(param.EnumValue) > 0 {
@@ -213,7 +213,7 @@ func additionalInfoForUsage(param *meta.InnerParam) string {
 		objectIndex := 1
 		for index, split := range splits {
 			if split == util.ParamObject {
-				formatStr += "key" + strconv.Itoa(objectIndex)
+				formatStr += objectParamPlaceholder + strconv.Itoa(objectIndex)
 				objectIndex++
 			} else if split == util.ParamArray {
 				formatStr += "1"
@@ -392,16 +392,16 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
 // 根据接口名，语言拼接本地yaml文件的文件名
 func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, error) {
 	if isMultiple {
-		if len(operation) < MultiOperStandardLen {
+		if len(operation) < MultiOpsStandardLen {
 			// 如果服务是多版本服务，则接口调用时必须传入版本信息
 			return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
 		}
 		// 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
-		// 入参的版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+		// 入参的版本中可能存在“:”, 不能把“:”作为文件名的一部分，所以将版本信息的“:”全部替换
 		if offlineFlag {
-			return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
+			return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
 		}
-		return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
+		return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
 	}
 	if offlineFlag {
 		return fmt.Sprintf("%s_origin_%s.yaml", operation[0], getLangFormHeaderLang()), nil

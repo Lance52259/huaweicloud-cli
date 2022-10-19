@@ -32,7 +32,7 @@ var (
 
 // 创建Configuration对象
 func CreateConfiguration() (*Configuration, error) {
-	key, err := util.GenerateRandomData(util.WorkCrypterLen)
+	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate key when creating configuration file.")
 		return &Configuration{}, err
@@ -45,7 +45,7 @@ func CreateConfiguration() (*Configuration, error) {
 	}
 
 	return &Configuration{
-		Crypter:  key,
+		Crypter:  cryptStr,
 		Nonce:    nonceStr,
 		Language: GetLangByZone(),
 		Offline:  GetOfflineByRegion(),
@@ -84,11 +84,11 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
 			return pf, true
 		}
 	}
-	skipValue := util.FalseStr
+	skpValue := util.FalseStr
 	if util.IsBetaEnvironment() {
-		skipValue = util.TrueStr
+		skpValue = util.TrueStr
 	}
-	return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
+	return Profile{ProfileName: name, SkipSecureVerify: skpValue, config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {
@@ -136,16 +136,16 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, er
 
 // 获取Crypter字段的明文信息
 func getDecryptCryptKey(configuration *Configuration, rootCryptKey []byte) ([]byte, error) {
-	decode, err := util.Base64Decode(configuration.Crypter)
+	data, err := util.Base64Decode(configuration.Crypter)
 	if err != nil {
 		return nil, err
 	}
-	plainText, err := util.AesDecrypt(decode, rootCryptKey, []byte(configuration.Nonce), util.GCM)
+	text, err := util.AesDecrypt(data, rootCryptKey, []byte(configuration.Nonce), util.GCM)
 	if err != nil {
 		return nil, err
 	}
 
-	return plainText, nil
+	return text, nil
 }
 
 func NoConfigExistError(errMess string) bool {
@@ -188,12 +188,12 @@ func NormalInit(paramMap meta.UserParams) {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
 		return
 	}
-	skipValue := util.FalseStr
+	skpValue := util.FalseStr
 	if util.IsBetaEnvironment() {
-		skipValue = util.TrueStr
+		skpValue = util.TrueStr
 	}
 
-	profile := Profile{config: configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
+	profile := Profile{config: configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skpValue}
 	if err := setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
@@ -237,12 +237,12 @@ func GetConfiguration() (*Configuration, error) {
 		return configuration, err
 	}
 
-	cipherKey, err := getCipherKey()
+	ck, err := getCipherKey()
 	if err != nil {
 		return configuration, err
 	}
 
-	rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
+	rootCryptKey := util.CreateCryptKey(ck.roots, configuration.Nonce)
 	cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
 	if err != nil {
 		return configuration, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
@@ -309,29 +309,29 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
 }
 
 // 读取用户输入的SK,并二次确认
-func readInitSk(paramKey, userParamKey string) ([]byte, error) {
+func readInitSk(paramKey, initParamKey string) ([]byte, error) {
 	skValue, err := readAnonymousInputValue()
 	if err != nil {
 		return skValue, util.UseTagError(err)
 	}
-	return skValue, checkInitSk(skValue, paramKey, userParamKey)
+	return skValue, checkInitSk(skValue, paramKey, initParamKey)
 }
 
-func checkInitSk(skValue []byte, paramKey, userParamKey string) error {
-	err := checkInitParamValid(skValue, paramKey, userParamKey)
+func checkInitSk(sk1stValue []byte, paramKey, initParamKey string) error {
+	err := checkInitParamValid(sk1stValue, paramKey, initParamKey)
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	return reConfirmSk(skValue)
+	return reConfirmSk(sk1stValue)
 }
 
-func reConfirmSk(firstTimeSkValue []byte) error {
+func reConfirmSk(sk1stValue []byte) error {
 	fmt.Print("Secret Access Key (again): ")
-	secondTimeSkValue, err := readAnonymousInputValue()
+	sk2ndValue, err := readAnonymousInputValue()
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	return checkReConfirmValue(firstTimeSkValue, secondTimeSkValue)
+	return checkReConfirmValue(sk1stValue, sk2ndValue)
 }
 
 // 二次确认值比较
@@ -417,35 +417,35 @@ func isNeedInit() bool {
 	return true
 }
 
-// 已知存在AKSK相关认证参数的情况下,检查与AKSK认证模式相关的参数是否输入完整
+// 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
 func AllParamForAkSkExist(paramMap meta.UserParams) error {
-	accessKeyName, _ := GetReservedParamValue(paramMap, AccessKey)
-	secretKeyName, _ := GetReservedParamValue(paramMap, SecretKey)
-	if accessKeyName == util.NullString || secretKeyName == util.NullString {
-		if accessKeyName == util.NullString {
-			accessKeyName = AccessKeyWithCli
+	akName, _ := GetReservedParamValue(paramMap, AccessKey)
+	skName, _ := GetReservedParamValue(paramMap, SecretKey)
+	if akName == util.NullString || skName == util.NullString {
+		if akName == util.NullString {
+			akName = AccessKeyWithCli
 		}
-		if secretKeyName == util.NullString {
-			secretKeyName = SecretKeyWithCli
+		if skName == util.NullString {
+			skName = SecretKeyWithCli
 		}
-		if securityTokenKey, _ := GetReservedParamValue(paramMap, SecurityToken); securityTokenKey != util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
+		if stName, _ := GetReservedParamValue(paramMap, SecurityToken); stName != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, akName+util.Comma+skName+util.Comma+stName))
 		}
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, akName+util.Comma+skName))
 	}
 	return nil
 }
 
-// 已知存在agency相关认证参数的情况下,检查与agency认证模式相关的参数是否输入完整
-func AllParamForAgencyExist(paramMap meta.UserParams) error {
-	agencyDomainIdKey, _ := GetReservedParamValue(paramMap, AgencyDomainId)
-	agencyDomainNameKey, _ := GetReservedParamValue(paramMap, AgencyDomainName)
-	agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
-	if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString {
+// 已知存在委托相关参数的情况下,检查与委托模式相关的参数是否输入完整
+func AllParamForAgExist(paramMap meta.UserParams) error {
+	agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
+	agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
+	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
+	if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString {
 		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
 	}
 	return nil
 }
@@ -499,12 +499,12 @@ func Show(conf *Conf, paramMap meta.UserParams) {
 
 func processSensitiveValue(profile *Profile) error {
 	if profile.AccessKeyId != util.NullString {
-		accessKey, err := profile.GetEncryptAccessKeyId()
+		ak, err := profile.GetEncryptAccessKeyId()
 		if err != nil {
 			return err
 		}
-		profile.AccessKeyId = util.AnonymizePartial(accessKey)
-		util.ClearByteMemory(accessKey)
+		profile.AccessKeyId = util.AnonymizePartial(ak)
+		util.ClearByteMemory(ak)
 	}
 	if profile.SecretAccessKey != util.NullString {
 		profile.SecretAccessKey = util.AnonymizeAll()
@@ -715,20 +715,20 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 	return nil
 }
 
-// 跟用户确认是否跳过认证
-func AskSkipSecureVerify(isConfig bool) (bool, error) {
+// 跟用户确认是否跳过SSL/TLS校验
+func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	if isConfig {
 		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
 	} else {
 		// 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
 		util.Warn.Print(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
 	}
-	skipValue, err := util.ReadUserConfirm()
+	skpValue, err := util.ReadUserConfirm()
 	if err != nil {
-		return skipValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
+		return skpValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
 	}
-	if !skipValue {
+	if !skpValue {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
 	}
-	return skipValue, nil
+	return skpValue, nil
 }

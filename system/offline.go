@@ -52,7 +52,7 @@ func DoDownload() error {
 	sig := make(chan struct{})
 	defer close(sig)
 	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	err = decompressMetadataPkg(fileType, tempPath)
+	err = unZipMetadataPkg(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
 	wg.Wait()
@@ -125,17 +125,17 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	if calValue != shaValue {
-		return util.CliTagError(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_SHA256_VALUE_ERROR))
+		return util.CliTagError(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR))
 	}
 	return nil
 }
 
-func decompressMetadataPkg(fileType, tempPath string) error {
+func unZipMetadataPkg(fileType, tempPath string) error {
 	mtZip := &metadataZip{dstPath: meta.RootPath}
 	if fileType == "zip" {
-		return decompressZip(mtZip, tempPath)
+		return unZipPkg(mtZip, tempPath)
 	} else if fileType == "tar.gz" {
-		return decompressTarGz(mtZip, tempPath)
+		return unTarGzPkg(mtZip, tempPath)
 	}
 	return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 }
@@ -288,13 +288,13 @@ func CalShaValue(body []byte) (string, error) {
 
 // 解压时输出动画,提醒用户持续响应中
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
-	util.WarnWithOutLineWrap(massage)
+	util.AlwaysWarnWithOutLineWrap(massage)
 	defer wg.Done()
 	ticker := time.NewTicker(1 * time.Second)
 	for i := 1; ; i++ {
 		select {
 		case <-done:
-			util.WarnPrintf("\r%s   \n", massage)
+			util.AlwaysWarnPrintf("\r%s   \n", massage)
 			return
 		case <-ticker.C:
 			if i%4 == 0 {
@@ -410,7 +410,7 @@ func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) 
 	}
 	if calValue != shaValue {
 		return util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
-			util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR)))
+			util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
 	}
 	return nil
 }
@@ -461,7 +461,7 @@ func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType,
 		if downloaded || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 			return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
 		}
-		util.Warnln(util.GetMessageWithOneParam(prefix, util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP)))
+		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
 		if err := DoDownload(); err != nil {
 			return result, err
 		}

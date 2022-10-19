@@ -324,9 +324,9 @@ func TestGetRegionsFromEndpoints(t *testing.T) {
 	regions := getRegionsFromEndpoints(endpoints)
 	assert.True(t, len(regions) == 0)
 	endpoints.GroupList = []meta.EndpointDefinition{
-		{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"},
-		{Region: "aa", GroupId: "xxx", Endpoint: "aaa.xx.com"},
-		{Region: "bb", GroupId: "xxx", Endpoint: "bb.xx.com"},
+		{Region: "test1", GroupId: "testGroupId1", Endpoint: "test1.endpoint.xx"},
+		{Region: "test1", GroupId: "testGroupId2", Endpoint: "test2.endpoint.xx"},
+		{Region: "test2", GroupId: "testGroupId2", Endpoint: "test3.endpoint.xx"},
 	}
 	regions = getRegionsFromEndpoints(endpoints)
 	assert.Len(t, regions, 2)
@@ -390,7 +390,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetApiDetailFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1"}
+	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "StartInstance/v1"}
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, apiDetails.Request.Host)

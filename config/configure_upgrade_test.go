@@ -37,22 +37,22 @@ func TestChangeNonce(t *testing.T) {
 	assert.Equal(t, "TestSK", string(skTemp))
 }
 
-func TestDecryptProfileProjectId(t *testing.T) {
+func TestGetDecryptProfileProjectId(t *testing.T) {
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
-	err = decryptProfileProjectId(configuration)
+	err = getDecryptProfileProjectId(configuration)
 	assert.Nil(t, err)
 
 	profile := Profile{ProfileName: "test1", config: configuration}
-	cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte("testProjectIdValueOfNormalLength"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
 	profile.ProjectId = util.Base64Encode(cryptData)
 	configuration.Profiles = append(configuration.Profiles, profile)
-	err = decryptProfileProjectId(configuration)
+	err = getDecryptProfileProjectId(configuration)
 	assert.Nil(t, err)
-	assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", configuration.Profiles[0].ProjectId)
 
 	configuration.Profiles[0].ProjectId = "test"
-	err = decryptProfileProjectId(configuration)
+	err = getDecryptProfileProjectId(configuration)
 	assert.NotNil(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 }
 

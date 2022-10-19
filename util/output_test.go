@@ -12,24 +12,24 @@ import (
 var (
 	paramMap1 = map[string]interface{}{
 		"enterprise_project_id": "0",
-		"id":                    "572f8f24-xxxx-xxxx-xxxx-b6d992ca2907",
-		"name":                  "vpcTemp",
+		"id":                    "testId1",
+		"name":                  "vpcName",
 		"status":                "OK",
 	}
 	paramMap2 = map[string]interface{}{
 		"enterprise_project_id": "0",
-		"id":                    "8ebec58f-xxxx-xxxx-xxxx-ce8383df85c7",
-		"name":                  "amber",
+		"id":                    "testId2",
+		"name":                  "name2",
 		"status":                "OK",
 	}
 	paramMap3 = map[string]interface{}{
 		"enterprise_project_id": "0",
-		"id":                    "dea077a2-xxxx-xxxx-xxxx-4bcf29bbc04f",
+		"id":                    "testId3",
 		"name":                  nil,
 		"status":                "OK",
 	}
 	paramMap4 = map[string]interface{}{
-		"request_id": "df66a52xxxxxxxxxxxxxxxx87250e176",
+		"request_id": "testRequestId",
 		"vpcs": []interface{}{
 			paramMap1,
 			paramMap2,
@@ -132,7 +132,7 @@ func TestPrintTableBody(t *testing.T) {
 	columns := []Column{
 		{
 			Name:    "NO.",
-			ColPath: "@index",
+			ColPath: AtSign + "index",
 			Align:   AlignCentre,
 			Width:   3,
 			Max:     0,
@@ -157,7 +157,7 @@ func TestPrintTableBody(t *testing.T) {
 		column := columns[index]
 		cols.PushBack(&column)
 	}
-	row := []string{"1", "38735671c\n2*******5\n1*******e\n81228", "10"}
+	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
 	frameLines := [2]strings.Builder{}
 	writeString(&frameLines[0], "+---+---------+---------+")
 	fmt.Println(frameLines[0].String())
@@ -174,7 +174,9 @@ func TestGetSpecifiedValueForTable(t *testing.T) {
 	EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs", "3", "12"))
 
 	_, err = getSpecifiedValueForTable("vpcs[1.2]", paramMap4, "output-rows")
-	assert.Contains(t, err.Error(), "参数output-rows的值不正确")
+	if err != nil {
+		assert.Contains(t, err.Error(), "参数output-rows的值不正确")
+	}
 
 	_, err = getSpecifiedValueForTable("vpcC[1]", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"))
@@ -215,17 +217,17 @@ func TestGetMaxLength(t *testing.T) {
 		cols:  lineCols,
 		value: param,
 		count: 2,
-		path:  CliShortName + "[*].",
+		path:  CliShortName + "["+Asterisk+"].",
 	}
 	resultMap := getMaxLength(colParam, "output-cols")
 	expectMap := map[string]int{
 		"No.":                   3,
-		"id":                    36,
+		"id":                    7,
 		"name":                  7,
 		"enterprise_project_id": 21,
 		"status":                6,
 		"test[,]":               7,
-		"lineLen":               80,
+		"lineLen":               51,
 	}
 	assert.Equal(t, expectMap, resultMap)
 }
@@ -249,7 +251,7 @@ func TestGetColsRowValue(t *testing.T) {
 	lineCols.PushBack(&column2)
 	lineCols.PushBack("test")
 	val := map[string]interface{}{
-		"Name":     "abv202006180909",
+		"Name":     "testName",
 		"Location": "cn-north-7",
 	}
 	colLengthMap := map[string]int{
@@ -277,7 +279,7 @@ func TestGetSpecifiedValueForJson(t *testing.T) {
 			"token": map[string]interface{}{
 				"expires_at": "2021-08-07T07:39:58.055000Z",
 				"methods": []interface{}{
-					"password"}}},
+					"testMethod"}}},
 	}
 	valueForJson, err := getSpecifiedValueForJson("response_header.Cache-Control[0]", inputStruct, "json-filter")
 	assert.Nil(t, err)
@@ -529,10 +531,10 @@ func TestGetArrayIndexValue(t *testing.T) {
 func TestGetCurLen(t *testing.T) {
 	cur := &Column{Width: 3}
 	res := getCurLen(cur, paramMap4)
-	assert.Equal(t, 327, res)
+	assert.Equal(t, 221, res)
 
 	res = getCurLen(cur, paramMap4["vpcs"])
-	assert.Equal(t, 91, res)
+	assert.Equal(t, 62, res)
 }
 
 func TestGetBasicKindMaxLen(t *testing.T) {
@@ -600,9 +602,9 @@ func TestCompleteColumns(t *testing.T) {
 }
 
 func TestTableOutput(t *testing.T) {
-	result := `{"request_id":"bfd9b98a8625fdce0cc07728e91d10e9","vpcs":[{"id":"0447fb2d-****-****-****-e51567f5d62c","name":"vpc-55cb"},
-{"id":"118d7bf2-****-****-****-d261e8735293","name":"huaweicloud_vpc_01"},{"id":"13e83409-****-****-****-cda674bd27a0","name":"demo_vpc"}],
-"page_info":{"previous_marker":"0447fb2d-1a9a-461d-987a-e51567f5d62c","current_count":18}}`
+	result := `{"request_id":"testRequestId","vpcs":[{"id":"testVpcId1","name":"vpc-55cb"},
+{"id":"testVpcId2","name":"huaweicloud_vpc_01"},{"id":"testVpcId3","name":"demo_vpc"}],
+"page_info":{"previous_marker":"testPreviousMarker","current_count":18}}`
 	outputTable := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{"No.", "id"}, FilterExpression: "vpcs[]"}
 	TableOutput(result, outputTable)
 }

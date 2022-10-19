@@ -74,13 +74,13 @@ function check_system() {
     fi
 }
 
-function check_sha256() {
+function check_integrity() {
     curl -L ${download_url}.sha256 -o ${ecloud_path}ecloud-cli.tar.gz.sha256
     calculated_hash="$(sha256sum ${ecloud_path}ecloud-cli.tar.gz)"
     download_hash="$(cat ${ecloud_path}ecloud-cli.tar.gz.sha256)"
     if [ "$(echo ${calculated_hash% *})" != "$(echo ${download_hash% *})" ]; then
         rm -rf ${ecloud_path}ecloud-cli.tar.gz
-        echo -e "\033[31mInstallation failed. Cause: Failed to verify SHA256 for the downloaded package. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: Failed to verify integrity for the downloaded package. \033[0m"
         exit 1
     fi
     rm -rf ${ecloud_path}ecloud-cli.tar.gz.sha256
@@ -94,7 +94,7 @@ setup() {
         mkdir -p ${ecloud_path}
     fi
     curl -L ${download_url} -o ${ecloud_path}ecloud-cli.tar.gz
-    check_sha256
+    check_integrity
     tar -zxvf ${ecloud_path}ecloud-cli.tar.gz -C ${ecloud_path}
     rm -rf ${ecloud_path}ecloud-cli.tar.gz
 

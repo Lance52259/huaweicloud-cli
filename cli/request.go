@@ -78,8 +78,8 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 	}
 	pathParams := make(map[string]string, 10)
 	debugPathParams := make(map[string]string, 10)
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Path != nil {
-		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.Content.Path)
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Path != nil {
+		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.JsonContent.Path)
 		if err != nil {
 			return err
 		}
@@ -98,7 +98,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 	}
 
 	// 使用用户输入的domain-id或配置文件中的domain_id处理路径中的{{domain_id}}参数
-	if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(pathParams, userDomainId) && config.IsGlobalService {
+	if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(pathParams, pathDomainId) && config.IsGlobalService {
 		err := getDomainIdFromCtx(ctx, pathParams, debugPathParams)
 		if err != nil {
 			return err
@@ -134,19 +134,19 @@ func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[str
 }
 
 // 从ctx的domainIdParam和profile中获取domain_id参数
-func getDomainIdFromCtx(ctx *model.Context, templateCtx, debugTemplateCtx map[string]string) error {
+func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string) error {
 	if ctx.DomainIdParam != nil && ctx.DomainIdParam.Value != util.NullString {
-		templateCtx[userDomainId] = ctx.DomainIdParam.Value
-		debugTemplateCtx[userDomainId] = model.ValueForDebug(ctx.DomainIdParam)
+		pathParams[pathDomainId] = ctx.DomainIdParam.Value
+		debugPathParams[pathDomainId] = model.ValueForDebug(ctx.DomainIdParam)
 	} else {
 		if len(ctx.Command.Profile.DomainId) == 0 {
 			setDomainIdByRemote(ctx)
 			if len(ctx.Command.Profile.DomainId) == 0 {
-				return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userDomainId))
+				return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
 			}
 		}
-		templateCtx[userDomainId] = ctx.Command.Profile.DomainId
-		debugTemplateCtx[userDomainId] = ctx.Command.Profile.DomainId
+		pathParams[pathDomainId] = ctx.Command.Profile.DomainId
+		debugPathParams[pathDomainId] = ctx.Command.Profile.DomainId
 	}
 	return nil
 }
@@ -154,10 +154,10 @@ func getDomainIdFromCtx(ctx *model.Context, templateCtx, debugTemplateCtx map[st
 // 处理原jsonInput中的数据，若该数据为custom值，询问用户是否原样处理or退出
 func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) (meta.UserParams, error) {
 	result := make(meta.UserParams, len(params))
-	for key, value := range params {
-		arrayParam, ok := value.([]interface{})
+	for k, v := range params {
+		arrayParam, ok := v.([]interface{})
 		if !ok {
-			val, err := util.InterfaceToString(key, value)
+			val, err := util.InterfaceToString(k, v)
 			if err != nil {
 				return nil, err
 			}
@@ -165,11 +165,11 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 			if err != nil {
 				return nil, err
 			}
-			result[key] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[k] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 			continue
 		}
 		for i, v := range arrayParam {
-			val, err := util.InterfaceToString(key, v)
+			val, err := util.InterfaceToString(k, v)
 			if err != nil {
 				return nil, err
 			}
@@ -178,15 +178,15 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 				return nil, err
 			}
 
-			result[fmt.Sprintf("%s.%v", key, i+1)] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[fmt.Sprintf("%s.%v", k, i+1)] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 	}
 	return result, nil
 }
 
 func buildQuery(ctx *model.Context, cliRequest *meta.CLIRequest) error {
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Query != nil {
-		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.Content.Query)
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Query != nil {
+		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.JsonContent.Query)
 		if err != nil {
 			return err
 		}
@@ -207,20 +207,20 @@ func buildQuery(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 }
 
 func buildCookieParams(cookies meta.UserParams, request *http.Request) {
-	for cookieKey, cookieValue := range cookies {
-		request.AddCookie(&http.Cookie{Name: cookieKey, Value: valueForDryRun(cookieValue), HttpOnly: true})
+	for cKey, cValue := range cookies {
+		request.AddCookie(&http.Cookie{Name: cKey, Value: valueForDryRun(cValue), HttpOnly: true})
 	}
 }
 
 func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
-	var tempParams []string
+	var sortBodyParams []string
 	for paramKey, paramValue := range bodyParams {
-		tempParams = append(tempParams, fmt.Sprintf("--%s=%s", paramKey, paramValue.Value))
+		sortBodyParams = append(sortBodyParams, fmt.Sprintf("--%s=%s", paramKey, paramValue.Value))
 	}
 	// 排序
-	sort.Sort(UserParamSlice(tempParams))
+	sort.Sort(UserParamSlice(sortBodyParams))
 
-	targetBody, err := buildBodyInner(bodyParams, tempParams, bodyTemplate, paramLib)
+	targetBody, err := buildBodyInner(bodyParams, sortBodyParams, bodyTemplate, paramLib)
 	if err != nil {
 		return nil, err
 	}
@@ -292,8 +292,8 @@ func assembleQueryArrayParam(ctx *model.Context, v meta.InnerParam) (string, str
 }
 
 func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err error) {
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Body != nil {
-		bodyStr, err := util.ConvertMapToJsonStr(ctx.Command.JsonInputInfo.Content.Body)
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Body != nil {
+		bodyStr, err := util.ConvertMapToJsonStr(ctx.Command.JsonInputInfo.JsonContent.Body)
 		if err != nil {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
 		}
@@ -339,9 +339,9 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 
 func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	// 解析jsonInput中的formData字段
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.FormData != nil {
-		ctx.FormData = make(meta.UserParams, len(ctx.Command.JsonInputInfo.Content.FormData))
-		for formDataKey, formDataValue := range ctx.Command.JsonInputInfo.Content.FormData {
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.FormData != nil {
+		ctx.FormData = make(meta.UserParams, len(ctx.Command.JsonInputInfo.JsonContent.FormData))
+		for formDataKey, formDataValue := range ctx.Command.JsonInputInfo.JsonContent.FormData {
 			err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
 			if err != nil {
 				return util.UseTagError(err)
@@ -413,14 +413,14 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 	util.WarnWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
 	util.WritePrint(write, "%s %s\n", request.Method, url)
 	for k, v := range request.Header {
-		if util.IsElemInSliceIgnoreCase(k, authRequestHeader) {
+		if util.IsElemInSliceIgnoreCase(k, reqAuthHeader) {
 			if len(v) == 1 {
-				util.WritePrint(write, "%s%s %s\n", k, config.Colon, util.AnonymizeAll())
+				util.WritePrint(write, "%s%s %s\n", k, util.Colon, util.AnonymizeAll())
 			} else {
-				util.WritePrint(write, "%s%s %s\n", k, config.Colon, strings.TrimSuffix(strings.Repeat(util.AnonymizeAll()+util.Semicolon, len(v)), util.Semicolon))
+				util.WritePrint(write, "%s%s %s\n", k, util.Colon, strings.TrimSuffix(strings.Repeat(util.AnonymizeAll()+util.Semicolon, len(v)), util.Semicolon))
 			}
 		} else {
-			util.WritePrint(write, "%s%s %s\n", k, config.Colon, strings.Join(v, util.Semicolon))
+			util.WritePrint(write, "%s%s %s\n", k, util.Colon, strings.Join(v, util.Semicolon))
 		}
 	}
 	if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
@@ -433,8 +433,8 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 }
 
 func buildHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Header != nil {
-		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.Content.Header)
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Header != nil {
+		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.JsonContent.Header)
 		if err != nil {
 			return err
 		}
@@ -564,10 +564,10 @@ func assemblePathSwaggerThree(ctx *model.Context, innerParam meta.InnerParam, pa
 		if tempKey != innerParam.ParamName {
 			continue
 		}
-		for key, val := range util.StyleMap {
-			if innerParam.Style == key {
-				headerArrayParam += paramValue.Value + val
-				debugHeaderArrayParam += model.ValueForDebug(paramValue) + val
+		for styleKey, styleValue := range util.StyleMap {
+			if innerParam.Style == styleKey {
+				headerArrayParam += paramValue.Value + styleValue
+				debugHeaderArrayParam += model.ValueForDebug(paramValue) + styleValue
 			}
 		}
 		if innerParam.Style == util.SwaggerThreeMatrixStyle && innerParam.Explode {
@@ -581,10 +581,10 @@ func assemblePathSwaggerThree(ctx *model.Context, innerParam meta.InnerParam, pa
 	if headerArrayParam == util.NullString {
 		return
 	}
-	for key, val := range util.StyleMap {
-		if innerParam.Style == key {
-			pathParams[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, val)
-			debugPathParams[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, val)
+	for styleKey, styleVal := range util.StyleMap {
+		if innerParam.Style == styleKey {
+			pathParams[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, styleVal)
+			debugPathParams[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, styleVal)
 		}
 	}
 
@@ -600,9 +600,9 @@ func assemblePathSwaggerThree(ctx *model.Context, innerParam meta.InnerParam, pa
 }
 
 func buildCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
-	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Cookie != nil {
-		for cookieKey, cookieValue := range ctx.Command.JsonInputInfo.Content.Cookie {
-			val, err := util.InterfaceToString(cookieKey, cookieValue)
+	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Cookie != nil {
+		for cKey, cValue := range ctx.Command.JsonInputInfo.JsonContent.Cookie {
+			val, err := util.InterfaceToString(cKey, cValue)
 			if err != nil {
 				return err
 			}
@@ -610,7 +610,7 @@ func buildCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 			if err != nil {
 				return err
 			}
-			cliRequest.Cookie[cookieKey] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			cliRequest.Cookie[cKey] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		return nil
 	}
@@ -642,25 +642,25 @@ func assembleCookieBasicParam(ctx *model.Context, v meta.InnerParam, cliRequest 
 
 // 给path中的变量赋值
 func assignmentToPath(source string, params map[string]string) string {
-	for key, value := range params {
-		if strings.Contains(source, "{{"+key+"}}") {
-			source = strings.ReplaceAll(source, "{{"+key+"}}", value)
+	for k, v := range params {
+		if strings.Contains(source, "{{"+k+"}}") {
+			source = strings.ReplaceAll(source, "{{"+k+"}}", v)
 		}
 	}
 	return source
 }
 
 func isPathValid(path string) error {
-	split := strings.Split(path, "{{")
-	if len(split) <= 1 {
+	pathSplits := strings.Split(path, "{{")
+	if len(pathSplits) <= 1 {
 		if strings.Contains(path, "{") {
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 		}
 		return nil
 	}
-	key := strings.Split(split[1], "}}")
-	if len(key) > 1 {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key[0]))
+	paramName := strings.Split(pathSplits[1], "}}")
+	if len(paramName) > 1 {
+		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramName[0]))
 	}
 	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 }

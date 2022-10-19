@@ -73,7 +73,7 @@ func TestCheckDownloadPath(t *testing.T) {
 	assert.Equal(t, filepath.Dir(path), tempPath)
 	util.RemovePath(tempPath)
 
-	tempPath = filepath.Join(currentPath, "template-20200606172233.zip")
+	tempPath = filepath.Join(currentPath, "template-123.zip")
 	zipFile, err := os.OpenFile(tempPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 	assert.Nil(t, err)
 	if err != nil {
@@ -91,7 +91,7 @@ func TestCheckDownloadPath(t *testing.T) {
 }
 
 func TestParseSamples(t *testing.T) {
-	templateId := "12345678901234567890123456789012"
+	templateId := "testTemplateId"
 	_, err := parseSamples([]interface{}{}, templateId)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
 
@@ -106,7 +106,7 @@ func TestParseSamples(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 
 	samples[0] = map[string]interface{}{
-		"codesamples_id": "12345678901234567890123456789234",
+		"codesamples_id": "notExistSampleId",
 	}
 	_, err = parseSamples(samples, templateId)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
@@ -127,39 +127,39 @@ func TestParseSamples(t *testing.T) {
 	samples = []interface{}{
 		map[string]interface{}{
 			"codesamples_id":    templateId,
-			"codesamples_title": "template1",
+			"codesamples_title": "templateTitle1",
 		},
 		map[string]interface{}{
-			"codesamples_id":    "12345678901234567890123456781235",
-			"codesamples_title": "template2",
+			"codesamples_id":    "templateId2",
+			"codesamples_title": "templateTitle2",
 		},
 	}
 	result, err := parseSamples(samples, templateId)
 	assert.Nil(t, err)
-	assert.Equal(t, "template1", result)
+	assert.Equal(t, "templateTitle1", result)
 }
 
 func TestTemplateList(t *testing.T) {
-	userParams := meta.UserParams{}
-	err := templateList(userParams)
+	testParams := meta.UserParams{}
+	err := templateList(testParams)
 	assert.Nil(t, err)
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
-	err = templateList(userParams)
+	err = templateList(testParams)
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
 func TestTemplateDownload(t *testing.T) {
-	userParams := meta.UserParams{}
-	err := templateDownload(userParams)
+	testParams := meta.UserParams{}
+	err := templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
-	userParams[config.TemplateId] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	err = templateDownload(userParams)
+	testParams[config.TemplateId] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	err = templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
-	err = templateDownload(userParams)
+	err = templateDownload(testParams)
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
@@ -176,7 +176,7 @@ func TestGetTemplateName(t *testing.T) {
 
 func TestDoTemplate(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "x", SecretAccessKey: "xxx", Region: "cn-north-7"})
+		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	context.Write = io.Writer(os.Stdout)
 	context.Command = nil
 	DoTemplate(context)
@@ -199,28 +199,28 @@ func TestDoTemplate(t *testing.T) {
 	DoTemplate(context)
 }
 
-func TestAssembleTemplateAttributet(t *testing.T) {
+func TestAssembleTemplateAttribute(t *testing.T) {
 	templates := []interface{}{"test"}
 	_, err := assembleTemplateAttribute(templates)
 	assert.NotNil(t, err)
 
 	templates = []interface{}{map[string]interface{}{
-		"id": "12345678901234567890123456789012",
+		"id": "TemplateUrl",
 	}}
 	_, err = assembleTemplateAttribute(templates)
 	assert.NotNil(t, err)
 
 	templates = []interface{}{map[string]interface{}{
-		"codesamples_id": "12345678901234567890123456789012",
+		"codesamples_id": "testTemplateId",
 	}}
 	_, err = assembleTemplateAttribute(templates)
 	assert.NotNil(t, err)
 
 	templates = []interface{}{
 		map[string]interface{}{
-			"codesamples_id":          "12345678901234567890123456789012",
-			"codesamples_title":       "使用CLI便捷管理弹性负载均衡ELB",
-			"codesamples_description": "test",
+			"codesamples_id":          "testTemplateId",
+			"codesamples_title":       "测试template",
+			"codesamples_description": "testDescription",
 		},
 	}
 	res, err := assembleTemplateAttribute(templates)
@@ -229,10 +229,10 @@ func TestAssembleTemplateAttributet(t *testing.T) {
 	"count": 1,
 	"templates": [
 		{
-			"description": "test",
-			"detail_url": "12345678901234567890123456789012",
-			"id": "12345678901234567890123456789012",
-			"title": "使用CLI便捷管理弹性负载均衡ELB"
+			"description": "testDescription",
+			"detail_url": "testTemplateId",
+			"id": "testTemplateId",
+			"title": "测试template"
 		}
 	]
 }`

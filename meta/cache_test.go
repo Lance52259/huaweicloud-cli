@@ -25,7 +25,7 @@ var (
 	endpointsTemp = EndpointList{
 		Service:    "test",
 		UpdateTime: 158,
-		GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx.com"}},
+		GroupList:  []EndpointDefinition{{Region: "test1", GroupId: "testGroupId", Endpoint: "test1.endpoint.xx"}, {Region: "test2", GroupId: "testGroupId", Endpoint: "test2.endpoint.xx"}},
 	}
 )
 
@@ -151,7 +151,7 @@ func TestFileCacheIsExpired(t *testing.T) {
 	endpointsTemp := EndpointList{
 		Service:    "test",
 		UpdateTime: 158,
-		GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx"}},
+		GroupList:  []EndpointDefinition{{Region: "test1", GroupId: "groupId1", Endpoint: "test1.endpoint.xx"}, {Region: "test2", GroupId: "groupId2", Endpoint: "test2.endpoint.xx"}},
 	}
 
 	endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)
@@ -242,7 +242,7 @@ func TestFileCacheSetCacheData(t *testing.T) {
 }
 
 func TestParse_OperationList(t *testing.T) {
-	list := OperationList{UpdateTime: 11111111111}
+	list := OperationList{UpdateTime: 11}
 	operationBytes, err := util.ToDefaultStyleByte(operation)
 	assert.Nil(t, err)
 	if err != nil {
@@ -257,13 +257,13 @@ func TestParse_OperationList(t *testing.T) {
 	util.EqualError(t, err, "API metadata format is invalid")
 
 	operationErr = `{"UpdateTime":158}`
-	list = OperationList{UpdateTime: 11111111111}
+	list = OperationList{UpdateTime: 11}
 	_, err = list.Parse([]byte(operationErr))
 	util.EqualError(t, err, "no APIs available in the metadata file")
 }
 
 func TestParse_EndpointList(t *testing.T) {
-	list := EndpointList{UpdateTime: 11111111111}
+	list := EndpointList{UpdateTime: 11}
 	endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)
 	assert.Nil(t, err)
 	if err != nil {
@@ -274,7 +274,7 @@ func TestParse_EndpointList(t *testing.T) {
 	assert.Equal(t, list.UpdateTime, updateTime)
 
 	endpointErr := `{"UpdateTime":158}`
-	list = EndpointList{UpdateTime: 11111111111}
+	list = EndpointList{UpdateTime: 11}
 	_, err = list.Parse([]byte(endpointErr))
 	util.EqualError(t, err, "no endpoint available in the metadata file")
 }

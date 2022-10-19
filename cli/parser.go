@@ -43,8 +43,8 @@ func replaceReference(refValue interface{}) {
 	}
 
 	if paramPropertiesMap, ok := refValueMap[tagProperties].(map[string]interface{}); ok {
-		for key := range paramPropertiesMap {
-			replaceReference(paramPropertiesMap[key])
+		for propertiesKey := range paramPropertiesMap {
+			replaceReference(paramPropertiesMap[propertiesKey])
 		}
 
 	} else if paramPropertiesMap, ok := refValueMap[tagAdditionalProperties].(map[string]interface{}); ok {
@@ -391,7 +391,7 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
 		if paramTmp.ParamName == util.NullString {
 			paramTmp.ParamName += util.ParamArray
 		} else {
-			paramTmp.ParamName += util.Separator + util.ParamArray
+			paramTmp.ParamName += util.ArraySuffix
 		}
 
 		setParamItemRange(paramMap, paramTmp)
@@ -428,7 +428,7 @@ func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName s
 	setParamUsage(nextParam, &paramTmp)
 	setParamFormat(nextParam, &paramTmp)
 	if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
-		// 解析properties时，不处理item的参数类型组装；解决array重复添加[N]
+		// 解析properties时，不处理item的参数类型组装；解决array重复添加数组参数占位符
 		setParamType(nextParam, &paramTmp, false)
 	}
 	setParamDefault(nextParam, &paramTmp)
@@ -559,21 +559,21 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
 			util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", paramName))
 			return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
 		}
-		for key := range tmpValueMap {
+		for tmpKey := range tmpValueMap {
 			if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
-				tmpV[key] = tmpValueMap[key]
+				tmpV[tmpKey] = tmpValueMap[tmpKey]
 			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: Target parameter is not a map.", key))
+				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: Target parameter is not a map.", tmpKey))
 				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
 			}
 		}
 	} else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
 		// 合并OneOf，AnyOf参数，同层级合并
-		for key := range tmpValueMap {
+		for tmpKey := range tmpValueMap {
 			if tmpV, isExist := value.(map[string]interface{}); isExist {
-				tmpV[key] = tmpValueMap[key]
+				tmpV[tmpKey] = tmpValueMap[tmpKey]
 			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", key))
+				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", tmpKey))
 				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
 			}
 		}
@@ -696,7 +696,6 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
 
 	if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
 		tmpMap := make(map[string]interface{})
-		// additionalProperties key，string type
 		if inParam.ParamName == util.NullString {
 			inParam.ParamName = util.ParamObject
 		} else {
@@ -862,11 +861,11 @@ func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition, isSwag
 }
 
 func whetherSetParamType(paramMap map[string]interface{}) bool {
-	// v2.0不在此处处理item的参数类型组装；解决array重复添加[N]
+	// v2.0不在此处处理item的参数类型组装；解决array重复添加数组参数占位符
 	if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
 		return false
 	}
-	// v3.0不在此处处理query/path/header位置有item的参数类型组装；解决array重复添加[N]
+	// v3.0不在此处处理query/path/header位置有item的参数类型组装；解决array重复添加数组参数占位符
 	if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
 		if pos, ok := paramMap[inStr].(string); !ok || (pos != model.ParamPositionQuery && pos != model.ParamPositionPath && pos != model.ParamPositionHeader) {
 			return true
@@ -978,13 +977,13 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
-	var keys []string
+	var mapKey []string
 	for k := range tmpMap {
-		keys = append(keys, k)
+		mapKey = append(mapKey, k)
 	}
 
-	if len(keys) == 1 {
-		return keys[0], nil
+	if len(mapKey) == 1 {
+		return mapKey[0], nil
 	}
 	return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
 }
@@ -995,7 +994,7 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 		return nil, err
 	}
 
-	// there are two type of key, one is $ref, the other is get/put/post/...
+	// 此处有两种类型：一个是$ref, 另一个是get/put/post/...
 	if methodKey == tagRef {
 		refStr, ok := pathValue[methodKey].(string)
 		if !ok {

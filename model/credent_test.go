@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-func TestGetCredential(t *testing.T) {
+func TestGetCred(t *testing.T) {
 	request, err := http.NewRequest(util.GetMethod, "test", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
@@ -25,11 +25,11 @@ func TestGetCredential(t *testing.T) {
 	}
 	profile := config.Profile{ProfileName: config.DefaultProfile}
 	profile.SetConfiguration(configure)
-	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 
 	profile.XAuthToken = "tk"
-	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = profile.SetEncryptToken(config.XAuthToken, []byte("tk"))
@@ -37,14 +37,14 @@ func TestGetCredential(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = GetCredential(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
 	assert.Nil(t, err)
 
 	profile.AccessKeyId = "tk"
-	err = GetCredential(request, &profile, meta.ObsAkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.ObsAkSk, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
-	err = GetCredential(request, &profile, meta.AkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = profile.SetEncryptAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
@@ -52,15 +52,34 @@ func TestGetCredential(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = GetCredential(request, &profile, meta.ObsAkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.ObsAkSk, "debugRequestHost")
 	assert.Nil(t, err)
 
-	err = GetCredential(request, &profile, meta.AkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
 	assert.Nil(t, err)
 
-	err = GetCredential(request, &profile, util.NullString, "debugRequestHost")
+	err = GetCred(request, &profile, util.NullString, "debugRequestHost")
 	assert.Nil(t, err)
 
-	err = GetCredential(request, &profile, meta.DerivedAkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.DerivedAkSk, "debugRequestHost")
 	assert.Nil(t, err)
 }
+
+func TestGetCredAKSK(t *testing.T) {
+	request, err := http.NewRequest("GET", "requestUrl", nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = credAKSK(request, []byte("test"), []byte(util.NullString), []byte(util.NullString))
+	assert.NotNil(t, err)
+	err = credAKSK(request, []byte(util.NullString), []byte("test"), []byte(util.NullString))
+	assert.NotNil(t, err)
+	err = credAKSK(request, []byte("test"), []byte("test"), []byte(util.NullString))
+	assert.Nil(t, err)
+	assert.Len(t, request.Header, 2)
+	err = credAKSK(request, []byte("test"), []byte("test"), []byte("test"))
+	assert.Nil(t, err)
+	assert.Len(t, request.Header, 3)
+}
+

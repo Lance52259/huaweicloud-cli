@@ -212,7 +212,7 @@ func removeDirIfEmpty(path string) {
 	}
 }
 
-// 缓存文件的各服务目录下，判断当前文件是否需要删除：origin原始文件不需要删除
+// 缓存文件的各服务目录下，判断当前文件是否需要删除：不origin原始文件删除
 func isNeedRemoveServiceFile(fileName string) bool {
 	return !strings.Contains(fileName, "_origin_") && strings.HasSuffix(fileName, meta.YamlSuffix) ||
 		util.IsElemInSlice(fileName, apiNeedClearFileList)

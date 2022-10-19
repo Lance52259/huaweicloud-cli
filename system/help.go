@@ -23,7 +23,7 @@ func metaCmdHelp(write io.Writer) {
 // meta命令级帮助信息
 func metaOperationHelp(operation string, write io.Writer) {
 	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(write, "%s%s\n", config.Description, util.Colon)
 	if operationFunc, ok := metaOperationHelpMap[operation]; ok {
 		operationFunc(write)
 	}
@@ -39,7 +39,7 @@ func metaClearHelp(write io.Writer) {
 // 打印meta download命令的帮助信息
 func metaDownloadHelp(write io.Writer) {
 	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)
-	metaDownloadCommand := util.CliShortName + " meta download [--cli-profile=profileName --cli-skip-secure-verify=false]"
+	metaDownloadCommand := util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
 	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.MetaDownloadParams {
@@ -53,9 +53,9 @@ func metaDownloadHelp(write io.Writer) {
 // update命令的帮助信息
 func updateOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
-	util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
 	updateTip := util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)
-	updateCommand := util.CliShortName + " update [--cli-profile=profileName --cli-skip-secure-verify=false]"
+	updateCommand := util.CliShortName + " update [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
 	fmt.Fprint(ctx.Write, config.FormatPrint(config.FormatWithParams, updateTip, updateCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.UpdateParams {
@@ -69,7 +69,7 @@ func updateOperationHelp(ctx *model.Context) {
 // 打印version命令的帮助信息
 func versionOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
-	util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
 	versionTip := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
 	fmt.Fprint(ctx.Write, config.FormatPrintWithOutParam(versionTip, fmt.Sprintf("%s version", util.CliShortName)))
 }
@@ -77,7 +77,7 @@ func versionOperationHelp(ctx *model.Context) {
 // 自动补全级命令帮助信息
 func autoCompleteOperationHelp(operation string, write io.Writer) {
 	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(write, "%s%s\n", config.Description, util.Colon)
 	if operationFunc, ok := autoCompleteOperationHelpMap[operation]; ok {
 		operationFunc(write)
 	}
@@ -109,7 +109,7 @@ func templateHelp(write io.Writer) {
 // 模板子命令的帮助信息
 func templateOperationHelp(operation string, write io.Writer) {
 	config.ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+	util.WritePrint(write, "%s%s\n", config.Description, util.Colon)
 	if operationFunc, ok := templateOperationHelpMap[operation]; ok {
 		operationFunc(write)
 	}

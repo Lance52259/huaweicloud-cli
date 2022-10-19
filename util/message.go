@@ -50,8 +50,8 @@ func init() {
 	templateDictEN()
 	customDictCN()
 	customDictEN()
-	agencyDictCN()
-	agencyDictEN()
+	agDictCN()
+	agDictEN()
 	ecloudDictCN()
 	ecloudDictEN()
 }
@@ -113,6 +113,11 @@ func Warnln(a ...interface{}) {
 	Warn.Println(a...)
 }
 
+// 以Warn style打印信息,不受WarnMode影响
+func AlwaysWarnWithOutLineWrap(a ...interface{}) {
+	Warn.Print(a...)
+}
+
 // Warn 以 Warn style 打印信息,不换行
 func WarnWithOutLineWrap(a ...interface{}) {
 	if !IsWarn() {
@@ -126,6 +131,11 @@ func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
 		return
 	}
+	Warn.Printf(format, a...)
+}
+
+// 以特定格式输出,不受WarnMode影响
+func AlwaysWarnPrintf(format string, a ...interface{}) {
 	Warn.Printf(format, a...)
 }
 

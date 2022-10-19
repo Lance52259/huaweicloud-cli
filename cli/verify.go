@@ -85,7 +85,7 @@ func getRequiredParams(command *model.Command) []meta.InnerParam {
 		if innerParam.Position == string(model.Path) {
 			if innerParam.ParamName == model.UserProjectId && !isSpecialCategory(command.ServiceCategory) {
 				command.HasProjectIdParam = true
-			} else if innerParam.ParamName == userDomainId && config.IsGlobalService {
+			} else if innerParam.ParamName == pathDomainId && config.IsGlobalService {
 				command.HasDomainIdParam = true
 			}
 		}
@@ -107,7 +107,7 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
 	whiteList := []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType}
 	if param.Position == string(model.Path) {
 		return (param.ParamName == model.UserProjectId && !isSpecialCategory(serviceCategory)) ||
-			(param.ParamName == userDomainId && config.IsGlobalService)
+			(param.ParamName == pathDomainId && config.IsGlobalService)
 	}
 	return util.IsElemInSliceIgnoreCase(param.ParamName, whiteList) && param.Position == string(model.Header)
 }
@@ -123,7 +123,7 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 	if !customizeBodyApi {
 		jsonInputValue.ParamType = meta.SysAndApiTypeParam
-		// 非特殊接口不需要询问用户参数位置归属,直接返回jsonInput的值
+		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	systemParam, both, err := model.IsInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
@@ -152,7 +152,7 @@ func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.UserParam
 	if err := ctx.ParseCustomParamValue(jsonInputValue, jsonInputKey); err != nil {
 		return err
 	}
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Key: jsonInputKey, Value: jsonInputValue.Value}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: jsonInputKey, JsonValue: jsonInputValue.Value}
 	return nil
 }
 
@@ -199,7 +199,7 @@ func checkRequiredParam(ctx *model.Context) error {
 func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
 	if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
 		if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
-			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不做类型转换
+			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
 			upItemMap[paramKey] = valueForDryRun(paramValue)
 			return nil
 		}
@@ -232,8 +232,8 @@ func getAndCheckArrayIdx(paraName, index string) (int, error) {
 }
 
 func getContentTypeParam(headers meta.UserParams) bool {
-	for key := range headers {
-		if strings.EqualFold(util.HeaderContentType, key) {
+	for header := range headers {
+		if strings.EqualFold(util.HeaderContentType, header) {
 			return true
 		}
 	}

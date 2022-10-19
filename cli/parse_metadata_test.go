@@ -159,8 +159,8 @@ func TestParseAPIEEndpoints(t *testing.T) {
 	_, err = parseAPIEEndpoints([]byte("{\"count\":120}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
-	groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
-        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
+	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_url": "cli.cn-test-1.test.xx"},
+        {"region_id": "cn-test-2", "group_id": "test", "domain_url": "cli.cn-test-2.test.xx"}],"count": 120}`
 	groupLen, err := parseAPIEEndpoints([]byte(groupInfoStr), endpointList)
 	assert.Nil(t, err)
 	if err != nil {
@@ -168,7 +168,7 @@ func TestParseAPIEEndpoints(t *testing.T) {
 	}
 	assert.Equal(t, uint16(0x78), groupLen)
 	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+	assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoint)
 }
 
 func TestParseOriginEndpoints(t *testing.T) {
@@ -181,28 +181,28 @@ func TestParseOriginEndpoints(t *testing.T) {
 	_, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
-	groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
-        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
+	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_url": "cli.cn-test-1.test.xx"},
+        {"region_id": "cn-test-2", "group_id": "test", "domain_url": "cli.cn-test-2.test.xx"}],"count": 120}`
 	err = parseOriginEndpoints([]byte(groupInfoStr), endpointList)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+	assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoint)
 }
 
 func TestParseEndpoints(t *testing.T) {
 	endpointGroupSlice := []interface{}{
 		map[string]interface{}{
-			"region_id":  "cn-xxxxx-1",
+			"region_id":  "cn-test-1",
 			"group_id":   "test",
-			"domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
+			"domain_url": "cli.cn-test-1.test.xx",
 		},
 		map[string]interface{}{
-			"region_id":  "cn-xxxxx-2",
+			"region_id":  "cn-test-2",
 			"group_id":   12,
-			"domain_url": "cli.cn-xxxxx-2.xxxxx.xxx",
+			"domain_url": "cli.cn-test-2.test.xx",
 		},
 	}
 	endpointList := &meta.EndpointList{}
@@ -214,10 +214,10 @@ func TestParseEndpoints(t *testing.T) {
 	endpointGroupSlice = []interface{}{
 		map[string]interface{}{
 			"group_id":   "test",
-			"domain_url": "cli.cn-xxxxx-1.xxxxx.xxx",
+			"domain_url": "cli.cn-test-1.test.xx",
 		},
 		map[string]interface{}{
-			"region_id": "cn-xxxxx-2",
+			"region_id": "cn-test-2",
 			"group_id":  "test",
 		},
 	}

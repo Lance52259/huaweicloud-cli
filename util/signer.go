@@ -6,7 +6,6 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 	"fmt"
-	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"net/http"
 	"net/url"
 	"sort"
@@ -16,56 +15,27 @@ import (
 
 var obsNecessaryHeader = []string{headerContentMd5, HeaderContentType, headerDateLower}
 
-// 生成AKSK模式下凭证
-func GetCredentialAKSK(request *http.Request, accessKey, secretKey, securityToken []byte) error {
-	if len(accessKey) == 0 || len(secretKey) == 0 {
-		return UseTagError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
-	}
-	if len(securityToken) > 0 {
-		// 添加临时token：临时token必须和临时AKSK同时使用
-		request.Header.Add(SecurityTokenHeader, string(securityToken))
-	}
-	xDateHeader := request.Header.Get(sign.HeaderXDate)
-	authorizationHeader := request.Header.Get(sign.HeaderAuthorization)
-	if xDateHeader == NullString && authorizationHeader == NullString {
-		signer := sign.Signer{Key: string(accessKey), Secret: string(secretKey)}
-		err := signer.Sign(request)
-		if err != nil {
-			return CliTagError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
-		}
-		return nil
-	}
-	if xDateHeader != NullString {
-		request.Header.Set(sign.HeaderXDate, xDateHeader)
-	}
-	if authorizationHeader != NullString {
-		request.Header.Set(sign.HeaderAuthorization, authorizationHeader)
-	}
-	return nil
-}
-
 // 获取格式化日期：例：2020-09-29 08:05:12.8620853 +0000 --> Tue, 29 Sep 2020 08:05:12 GMT
 func FormatUtcToRfc1123(t time.Time) string {
 	ret := t.UTC().Format(time.RFC1123)
 	return ret[:strings.LastIndex(ret, "UTC")] + "GMT"
 }
 
-func hmacSha1(key, value []byte) []byte {
-	mac := hmac.New(sha1.New, key)
-	_, err := mac.Write(value)
+func hmacSha1(k, v []byte) []byte {
+	mac := hmac.New(sha1.New, k)
+	_, err := mac.Write(v)
 	if err != nil {
 		Errorln(err)
 	}
 	return mac.Sum(nil)
 }
 
-func getBucketName(host string) (bucketName string) {
+func getBucketName(url *url.URL) (bucketName string) {
 	// 参数校验
-	if len(host) < 8 {
+	if len(url.Host) == 0 {
 		return
 	}
-	// https://XXX
-	hostSlice := strings.Split(host[8:], Separator)
+	hostSlice := strings.Split(url.Host, Separator)
 	if hostSlice[0] != obsHostPrefix {
 		bucketName = hostSlice[0]
 	}
@@ -76,7 +46,7 @@ func getCanonicalizeResource(URL *url.URL) (canonicalizeUrl string) {
 	if IsSelfDefHost(URL.Host) {
 		canonicalizeUrl = RefSeparator + URL.Host + RefSeparator
 	} else {
-		bucketName := getBucketName(URL.String())
+		bucketName := getBucketName(URL)
 		if len(bucketName) == 0 {
 			canonicalizeUrl = RefSeparator
 		} else {
@@ -126,7 +96,7 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
 
 func getObsHeader(tempHeader map[string][]string, signMember string) (value string) {
 	if !strings.HasPrefix(signMember, headerPrefixObs) {
-		// Date、Content-Type、Content-MD5
+		// Date+两个Content-xx
 		value = strings.Join(tempHeader[signMember], ",")
 		return
 	}
@@ -161,14 +131,14 @@ func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string 
 	return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, NullString)
 }
 
-func doSignature(secretKey []byte, method, canonicalizeHeader, canonicalizeUrl string) string {
+func doSignature(data []byte, method, canonicalizeHeader, canonicalizeUrl string) string {
 	stringToSign := getStringToSign(method, canonicalizeHeader, canonicalizeUrl)
-	return Base64Encode(hmacSha1(secretKey, []byte(stringToSign)))
+	return Base64Encode(hmacSha1(data, []byte(stringToSign)))
 }
 
 // 生成OBS_AKSK模式下凭证
-func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityToken []byte, debugRequestHost string) error {
-	if len(accessKey) == 0 || len(secretKey) == 0 {
+func GetCredOBSAkSk(request *http.Request, ak, sk, st []byte, debugRequestHost string) error {
+	if len(ak) == 0 || len(sk) == 0 {
 		return UseTagError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
 	}
 	request.Header.Add(headerDate, FormatUtcToRfc1123(time.Now().UTC()))
@@ -179,15 +149,15 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityT
 	} else {
 		request.Header.Set(HeaderHost, request.Host)
 	}
-	if len(securityToken) > 0 {
+	if len(st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用
-		request.Header.Add(HeaderStsTokenObs, string(securityToken))
+		request.Header.Add(HeaderStsTokenObs, string(st))
 	}
 	canonicalizeHeader := getCanonicalizeHeader(request.Header)
 	canonicalizeResource := getCanonicalizeResource(request.URL)
-	signature := doSignature(secretKey, request.Method, canonicalizeHeader, canonicalizeResource)
-	authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, string(accessKey), signature)
-	request.Header.Add(HeaderAuth, authorization)
+	s := doSignature(sk, request.Method, canonicalizeHeader, canonicalizeResource)
+	certHeader := fmt.Sprintf("%s %s:%s", obsAuthPrefix, string(ak), s)
+	request.Header.Add(HeaderAuth, certHeader)
 	return nil
 }
 

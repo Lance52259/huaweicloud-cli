@@ -28,7 +28,7 @@ var tempParameter1 = []interface{}{
 		"name":        "NovaAddSecurityGroupReq",
 		"required":    true,
 		"schema": map[string]interface{}{
-			"$ref": "#/definitions/NovaAddSecurityGroupReq",
+			tagRef: refPrefix + "definitions/NovaAddSecurityGroupReq",
 		},
 	},
 }
@@ -194,7 +194,7 @@ func TestReplaceParamReference(t *testing.T) {
 	bodyParamMap[tagName] = "CreateServersReq"
 	bodyParamMap[tagRequired] = true
 	refMap := make(map[string]interface{})
-	refMap[tagRef] = "#/definitions/CreateServersReq"
+	refMap[tagRef] = refPrefix + "definitions/CreateServersReq"
 	bodyParamMap[tagSchema] = refMap
 	paramArr[1] = bodyParamMap
 	assembleDefinitions(resultMap)
@@ -227,7 +227,7 @@ func assembleDefinitions(resultMap map[string]interface{}) {
 	createServersReq[tagRequired] = "server"
 	serverValue := make(map[string]interface{})
 	serverMap["server"] = serverValue
-	serverValue[tagRef] = "#/definitions/CreatePrePaidServersBody"
+	serverValue[tagRef] = refPrefix + "definitions/CreatePrePaidServersBody"
 	prePaidServerBody := make(map[string]interface{})
 	definitionsMap["CreatePrePaidServersBody"] = prePaidServerBody
 	propertiesMap := make(map[string]interface{})
@@ -269,12 +269,12 @@ func TestGetKeyFromMap(t *testing.T) {
 	_, err := getKeyFromMap(tmpMap)
 	assert.NotNil(t, err)
 
-	tmpMap["key1"] = "value1"
+	tmpMap["paramKey1"] = "value1"
 	result, err := getKeyFromMap(tmpMap)
 	assert.Nil(t, err)
-	assert.Equal(t, "key1", result)
+	assert.Equal(t, "paramKey1", result)
 
-	tmpMap["key2"] = "value2"
+	tmpMap["paramKey2"] = "value2"
 	_, err = getKeyFromMap(tmpMap)
 	assert.NotNil(t, err)
 }
@@ -302,7 +302,7 @@ func TestGetOperationObject(t *testing.T) {
 	expect = make(map[string]interface{})
 	expect["operationId"] = "CreateServers"
 	definitionsMap[util.PostMethod] = expect
-	pathValue[tagRef] = "#/definitions/POST"
+	pathValue[tagRef] = refPrefix + "definitions/POST"
 
 	methodValue, err = getOperationObject(resultMap, pathValue, &apiDef)
 	assert.Nil(t, err)
@@ -332,7 +332,7 @@ func TestParseQueryItem(t *testing.T) {
 	var outParamsArr []meta.InnerParam
 	err := parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []meta.InnerParam{{ParamName: "job_type." + util.ParamArray, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: "array<string>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 
@@ -344,7 +344,7 @@ func TestParseQueryItem(t *testing.T) {
 	itemsMap[maximum] = float64(63)
 	err = parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect = []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+	expect = []meta.InnerParam{{ParamName: "job_type." + util.ParamArray, Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
 		ParamType: "array<float>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -366,7 +366,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	var outParamsArr []meta.InnerParam
 	err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
 	assert.Nil(t, err)
-	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []meta.InnerParam{{ParamName: "job_type." + util.ParamArray, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: "array<string>", Usage: "this is job_type description", CollectionFormat: "csv", Format: "common", Explode: false}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -628,7 +628,7 @@ func TestDoOutput(t *testing.T) {
             "expires_at": "2020-08-25T01:42:50.758000Z",
             "issued_at": "2020-08-24T01:42:50.758000Z",
             "methods": [
-                "password"
+                "testMethod"
             ]
         }
     }`
@@ -644,7 +644,7 @@ func TestDoOutput(t *testing.T) {
 	}
 	cliContext := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
-	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "xxx", Output: outputInfo}
+	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
 	cliContext.Command = command
 	doOutput(result, response, cliContext)
 	assert.True(t, true)
@@ -678,7 +678,7 @@ func TestSetItemBody(t *testing.T) {
 func TestChangeParamType(t *testing.T) {
 	paramMap := map[string]interface{}{typeStr: "string"}
 	changeParamType(tagNot, paramMap)
-	assert.Equal(t, "!string", paramMap[typeStr])
+	assert.Equal(t, util.ParamTypeNonFlag+"string", paramMap[typeStr])
 }
 
 func TestChangeParamName(t *testing.T) {
@@ -825,7 +825,7 @@ func TestSetOtherParamInBodyOneOf(t *testing.T) {
 	paramMap := map[string]interface{}{
 		tagOneOf: []interface{}{
 			map[string]interface{}{
-				tagRef: "#/components/schemas/code",
+				tagRef: refPrefix + "components/schemas/code",
 				"code": map[string]interface{}{
 					tagDescription: "test param three",
 					tagProperties: map[string]interface{}{
@@ -834,7 +834,7 @@ func TestSetOtherParamInBodyOneOf(t *testing.T) {
 					tagRequired: []interface{}{"aaa"},
 					tagType:     tagObject}},
 			map[string]interface{}{
-				tagRef: "#/components/schemas/art",
+				tagRef: refPrefix + "components/schemas/art",
 				"art": map[string]interface{}{
 					tagAdditionalProperties: map[string]interface{}{
 						tagProperties: map[string]interface{}{
@@ -859,7 +859,7 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 	paramMap := map[string]interface{}{
 		tagAnyOf: []interface{}{
 			map[string]interface{}{
-				tagRef: "#/components/schemas/action",
+				tagRef: refPrefix + "components/schemas/action",
 				"action": map[string]interface{}{
 					tagDescription: "test param three",
 					tagProperties: map[string]interface{}{
@@ -868,7 +868,7 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 					tagRequired: []interface{}{"eee"},
 					tagType:     tagObject}},
 			map[string]interface{}{
-				tagRef: "#/components/schemas/volume",
+				tagRef: refPrefix + "components/schemas/volume",
 				"volume": map[string]interface{}{
 					tagAdditionalProperties: map[string]interface{}{
 						tagProperties: map[string]interface{}{
@@ -905,7 +905,7 @@ func TestCompOperationDefinition(t *testing.T) {
 
 func TestParseSliceArrayLike(t *testing.T) {
 	item := &[]interface{}{util.NullString}
-	innerParam := meta.InnerParam{ParamName: "haha.[N]", ParamType: "array<string>", MinItems: 1, MaxItems: 2}
+	innerParam := meta.InnerParam{ParamName: "haha." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2}
 	err := parseSliceArrayLike(item, 1, "1", &meta.UserParamValue{Value: "test1", HasParsed: true}, innerParam)
 	assert.Nil(t, err)
 	if err != nil {
@@ -927,7 +927,7 @@ func TestParseSliceArrayLike(t *testing.T) {
 func TestWhetherSetParamType(t *testing.T) {
 	paramMap := map[string]interface{}{
 		tagItems: map[string]interface{}{
-			tagRef:  "#/components/schemas/CreateMeetingResourceItem",
+			tagRef:  refPrefix + "components/schemas/CreateMeetingResourceItem",
 			typeStr: "object",
 		},
 		typeStr: "array",
@@ -944,7 +944,7 @@ func TestWhetherSetParamType(t *testing.T) {
 		inStr: "query",
 		tagSchema: map[string]interface{}{
 			tagItems: map[string]interface{}{
-				tagRef:  "#/components/schemas/CreateMeetingResourceItem",
+				tagRef:  refPrefix + "components/schemas/CreateMeetingResourceItem",
 				typeStr: "object",
 			},
 			typeStr: "array",
@@ -966,7 +966,7 @@ func TestSetParamType(t *testing.T) {
 	paramTmp.ParamType = util.NullString
 	paramMap = map[string]interface{}{
 		tagSchema: map[string]interface{}{
-			tagRef: "#/components/schemas/CreateMeetingResourceItem",
+			tagRef: refPrefix + "components/schemas/CreateMeetingResourceItem",
 			"CreateMeetingResourceItem": map[string]interface{}{
 				typeStr: "string",
 			},
@@ -978,7 +978,7 @@ func TestSetParamType(t *testing.T) {
 	paramTmp.ParamType = util.NullString
 	paramMap = map[string]interface{}{
 		tagSchema: map[string]interface{}{
-			tagRef: "#/components/schemas/CreateMeetingResourceItem",
+			tagRef: refPrefix + "components/schemas/CreateMeetingResourceItem",
 		},
 	}
 	setParamType(paramMap, paramTmp, true)
@@ -1000,7 +1000,7 @@ func TestSetParamType(t *testing.T) {
 		typeStr: "array",
 	}
 	setParamType(paramMap, paramTmp, true)
-	assert.Equal(t, "array<%v>", paramTmp.ParamType)
+	assert.Equal(t, string(model.ArrayTempType), paramTmp.ParamType)
 }
 
 func TestReplaceReference(t *testing.T) {
@@ -1011,17 +1011,17 @@ func TestReplaceReference(t *testing.T) {
 	}
 	paramMap := map[string]interface{}{
 		tagItems: map[string]interface{}{
-			tagRef:  "#/components/parameters/auth-token",
+			tagRef:  refPrefix + "components/parameters/" + model.UserProjectId,
 			typeStr: "object",
 		},
 		typeStr: "array",
 	}
 	replaceReference(paramMap)
 	assert.Len(t, paramMap[tagItems].(map[string]interface{}), 3)
-	assert.NotNil(t, paramMap[tagItems].(map[string]interface{})["auth-token"])
-	assert.Len(t, paramMap[tagItems].(map[string]interface{})["auth-token"].(map[string]interface{}), 5)
+	assert.NotNil(t, paramMap[tagItems].(map[string]interface{})[model.UserProjectId])
+	assert.Len(t, paramMap[tagItems].(map[string]interface{})[model.UserProjectId].(map[string]interface{}), 5)
 
-	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/instance_action"}}
+	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/instance_action"}}
 	replaceReference(paramMap)
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
 	assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
@@ -1032,7 +1032,7 @@ func TestReplaceReference(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/release_policy_view"}}
+	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/release_policy_view"}}
 	replaceReference(paramMap)
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["release_policy_view"].(map[string]interface{}), 3)
@@ -1042,7 +1042,7 @@ func TestReplaceReference(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: "#/components/schemas/component_modify"}}
+	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/component_modify"}}
 	replaceReference(paramMap)
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["component_modify"].(map[string]interface{}), 2)
@@ -1064,7 +1064,7 @@ func getTestDataForReplaceReference(service, operation string) error {
 func TestSetParamInfo(t *testing.T) {
 	paramMap := map[string]interface{}{
 		"in":               "header",
-		"name":             "key",
+		"name":             "test",
 		"description":      "本地专辑课程id",
 		"required":         true,
 		"collectionFormat": "csv",
@@ -1078,7 +1078,7 @@ func TestSetParamInfo(t *testing.T) {
 	}
 	param := &meta.InnerParam{Required: false}
 	setParamInfo(paramMap, param, false)
-	assert.Equal(t, "key", param.ParamName)
+	assert.Equal(t, "test", param.ParamName)
 	assert.True(t, param.Required)
 	assert.Equal(t, "csv", param.CollectionFormat)
 

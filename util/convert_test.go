@@ -91,12 +91,9 @@ func TestToDefaultStyleByte(t *testing.T) {
 }
 
 func TestConvertXMLtoJson(t *testing.T) {
-	xmlStr := "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><ListAllMyBucketsResult xmlns=\"http://obs.endpoint/doc/2015-06-30/\"><Owner>" +
-		"<ID>38735671cxxxxxxxxxxxxxxxc7e81228</ID></Owner><Buckets><Bucket><Name>roma</Name><CreationDate>2020-06-12T02:48:48.083Z</CreationDate><Location>" +
+	xmlStr := "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><ListAllMyBucketsResult xmlns=\"docUrl\"><Owner>" +
+		"<ID>testId</ID></Owner><Buckets><Bucket><Name>roma</Name><CreationDate>2020-06-12T02:48:48.083Z</CreationDate><Location>" +
 		"cn-north-7</Location><BucketType>OBJECT</BucketType></Bucket><Bucket><Name>solution</Name><CreationDate>2022-03-03T01:07:33.525Z</CreationDate>" +
-		"<Location>cn-north-7</Location><BucketType>OBJECT</BucketType></Bucket><Bucket><Name>terraform</Name><CreationDate>2022-03-14T01:20:07.399Z</CreationDate>" +
-		"<Location>cn-north-7</Location><BucketType>OBJECT</BucketType></Bucket><Bucket><Name>cdn</Name><CreationDate>2022-03-07T06:22:50.251Z</CreationDate>" +
-		"<Location>cn-north-7</Location><BucketType>OBJECT</BucketType></Bucket><Bucket><Name>state</Name><CreationDate>2022-03-31T01:40:37.818Z</CreationDate>" +
 		"<Location>cn-north-7</Location><BucketType>OBJECT</BucketType></Bucket></Buckets></ListAllMyBucketsResult>"
 	res, err := ConvertXMLtoJson(xmlStr)
 	assert.Nil(t, err)

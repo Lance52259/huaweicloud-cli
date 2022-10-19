@@ -45,48 +45,48 @@ func TestAutoSetMode(t *testing.T) {
 }
 
 func TestSetAuthParam(t *testing.T) {
-	userParam := meta.UserParams{
-		AgencyDomainId:    &meta.UserParamValue{Value: "test", HasParsed: true},
-		AgencyDomainName:  &meta.UserParamValue{Value: "test", HasParsed: true},
-		AgencyName:        &meta.UserParamValue{Value: "test", HasParsed: true},
+	testParams := meta.UserParams{
+		AgDomainId:        &meta.UserParamValue{Value: "test", HasParsed: true},
+		AgDomainName:      &meta.UserParamValue{Value: "test", HasParsed: true},
+		AgName:            &meta.UserParamValue{Value: "test", HasParsed: true},
 		SourceProfile:     &meta.UserParamValue{Value: "test", HasParsed: true},
 		XAuthTokenWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
 	}
-	userProfile := &Profile{}
-	err := SetConfigKeyAndNonce(userProfile)
+	testProfile := &Profile{}
+	err := SetConfigKeyAndNonce(testProfile)
 	if err != nil {
 		return
 	}
-	err = setAuthParam(userParam, userProfile)
+	err = setAuthParam(testParams, testProfile)
 	assert.Nil(t, err)
 
-	userParam = meta.UserParams{
+	testParams = meta.UserParams{
 		AccessKey:    &meta.UserParamValue{Value: "test", HasParsed: true},
 		SecretKey:    &meta.UserParamValue{Value: "test", HasParsed: true},
 		ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
 	}
-	userProfile.AccessKeyId = "ak"
-	err = setAuthParam(userParam, userProfile)
+	testProfile.AccessKeyId = "ak"
+	err = setAuthParam(testParams, testProfile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
 		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 }
 
-func TestSetAgencyAuthParam(t *testing.T) {
-	userParam := meta.UserParams{
-		AgencyDomainId:   &meta.UserParamValue{Value: "test", HasParsed: true},
-		AgencyDomainName: &meta.UserParamValue{Value: "test", HasParsed: true},
-		AgencyName:       &meta.UserParamValue{Value: "test", HasParsed: true},
-		SourceProfile:    &meta.UserParamValue{Value: "test", HasParsed: true},
+func TestSetAgAuthParam(t *testing.T) {
+	testParam := meta.UserParams{
+		AgDomainId:    &meta.UserParamValue{Value: "test", HasParsed: true},
+		AgDomainName:  &meta.UserParamValue{Value: "test", HasParsed: true},
+		AgName:        &meta.UserParamValue{Value: "test", HasParsed: true},
+		SourceProfile: &meta.UserParamValue{Value: "test", HasParsed: true},
 	}
-	agencyProfile := &Profile{}
-	setAgencyAuthParam(userParam, agencyProfile)
-	for _, value := range []string{agencyProfile.AgencyDomainId, agencyProfile.AgencyDomainName, agencyProfile.AgencyName, agencyProfile.SourceProfile} {
+	agProfile := &Profile{}
+	setAgAuthParam(testParam, agProfile)
+	for _, value := range []string{agProfile.AgencyDomainId, agProfile.AgencyDomainName, agProfile.AgencyName, agProfile.SourceProfile} {
 		assert.Equal(t, "test", value)
 	}
 }
 
 func TestSetAKSKAuthParam(t *testing.T) {
-	userParam := meta.UserParams{
+	testParam := meta.UserParams{
 		AccessKeyWithCli:     &meta.UserParamValue{Value: "test", HasParsed: true},
 		SecretKeyWithCli:     &meta.UserParamValue{Value: "test", HasParsed: true},
 		SecurityTokenWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
@@ -96,25 +96,25 @@ func TestSetAKSKAuthParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = SetAKSKAuthParam(userParam, akSkProfile)
+	err = SetAKSKAuthParam(testParam, akSkProfile)
 	assert.Nil(t, err)
-	accessKeyId, err := akSkProfile.GetEncryptAccessKeyId()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "test", string(accessKeyId))
-	delete(userParam, AccessKeyWithCli)
-	delete(userParam, SecretKeyWithCli)
-	userParam[SecurityTokenWithCli] = &meta.UserParamValue{Value: "test1", HasParsed: true}
-	err = SetAKSKAuthParam(userParam, akSkProfile)
-	assert.Nil(t, err)
-	security, err := akSkProfile.GetEncryptSecurityToken()
+	aK, err := akSkProfile.GetEncryptAccessKeyId()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "test", string(security))
+	assert.Equal(t, "test", string(aK))
+	delete(testParam, AccessKeyWithCli)
+	delete(testParam, SecretKeyWithCli)
+	testParam[SecurityTokenWithCli] = &meta.UserParamValue{Value: "test1", HasParsed: true}
+	err = SetAKSKAuthParam(testParam, akSkProfile)
+	assert.Nil(t, err)
+	sT, err := akSkProfile.GetEncryptSecurityToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "test", string(sT))
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
@@ -158,14 +158,14 @@ func TestHandleWriteErrorForSaveConf(t *testing.T) {
 }
 
 func TestSetConfigure(t *testing.T) {
-	profileName := "testdnc6b2pQvjomf"
+	profileName := "testSetConfigure"
 	paramMap := meta.UserParams{
 		ProfileField:    &meta.UserParamValue{Value: profileName, HasParsed: true},
 		Mode:            &meta.UserParamValue{Value: "AKSK", HasParsed: true},
 		AccessKey:       &meta.UserParamValue{Value: "TestAK", HasParsed: true},
 		SecretKey:       &meta.UserParamValue{Value: "TestSK", HasParsed: true},
 		Region:          &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+		SystemProjectId: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	SetConfigure(conf, paramMap)
@@ -191,7 +191,7 @@ func TestSet(t *testing.T) {
 	if util.CheckCloudShell() {
 		util.IsMutual = true
 	}
-	defaultProfile, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
+	defaultProfile, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
@@ -212,7 +212,7 @@ func TestSet(t *testing.T) {
 	assert.Equal(t, configuration, config)
 
 	// 新增一个test profile
-	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
+	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
 	isSetErr, err = Set(conf, paramMap)
@@ -232,8 +232,8 @@ func TestSet(t *testing.T) {
 func TestProcessUserConfirmation(t *testing.T) {
 	standardParamMap := meta.UserParams{
 		ProfileField: &meta.UserParamValue{Value: "test1", HasParsed: true},
-		AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
-		SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
+		AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		SecretKey:    &meta.UserParamValue{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true},
 	}
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -250,23 +250,23 @@ func TestCheckNewSet(t *testing.T) {
 	err := checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR)))
 
-	paramMap[AgencyDomainId] = &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}
+	paramMap[AgDomainId] = &meta.UserParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}
 	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 
-	paramMap[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	paramMap[AgName] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	paramMap[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	err = checkNewSet(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, string(meta.Agency), paramMap[ModeWithCli].Value)
 
 	delete(paramMap, ModeWithCli)
-	delete(paramMap, AgencyDomainId)
-	delete(paramMap, AgencyName)
+	delete(paramMap, AgDomainId)
+	delete(paramMap, AgName)
 	delete(paramMap, SourceProfile)
 	paramMap[Mode] = &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true}
 	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 
 	delete(paramMap, Mode)
 	paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
@@ -319,13 +319,13 @@ func TestCheckOldAksk(t *testing.T) {
 	assert.Nil(t, err)
 	profile := Profile{ProfileName: DefaultProfile}
 	profile.config = conf
-	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
+	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
+	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
 	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
+	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
 	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TEST"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
+	err = checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
 	assert.Nil(t, err)
 }
 
@@ -346,11 +346,11 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
 
-	paramMap[AgencyName] = &meta.UserParamValue{Value: "test"}
+	paramMap[AgName] = &meta.UserParamValue{Value: "test"}
 	err = ModifyConfiguration(conf, DefaultProfile, paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 	delete(paramMap, Lang)
-	delete(paramMap, AgencyName)
+	delete(paramMap, AgName)
 	paramMap[Mode] = &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true}
 }
 
@@ -377,13 +377,13 @@ func TestSetProfileValue(t *testing.T) {
 	err = setProfileValue(meta.UserParams{ConnectTimeout: &meta.UserParamValue{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout)))
 
-	err = setProfileValue(meta.UserParams{SystemProjectId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
+	err = setProfileValue(meta.UserParams{SystemProjectId: &meta.UserParamValue{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
-	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}}, &profile)
+	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, DomainId, string(profile.AuthMode))))
 
-	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "123456789012345678901234567890123"}, Mode: &meta.UserParamValue{Value: string(meta.AkSk)}}, &profile)
+	err = setProfileValue(meta.UserParams{DomainId: &meta.UserParamValue{Value: "forTestTooLongProjectIdOrDomainId"}, Mode: &meta.UserParamValue{Value: string(meta.AkSk)}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
 
 	profile.AccessKeyId = util.NullString

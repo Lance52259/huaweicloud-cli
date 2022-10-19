@@ -24,7 +24,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 		config.ModeWithCli, util.BracketSliceToString(config.ModeList))))
 
 	ctx.InputParams[config.ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
-	ctx.InputParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
+	ctx.InputParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
 		config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
@@ -33,7 +33,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.SecurityTokenWithCli] = &meta.UserParamValue{Value: "TestSecretTokenWithClixxxxxXXXXXXXXXXXX01", HasParsed: true}
+	ctx.InputParams[config.SecurityTokenWithCli] = &meta.UserParamValue{Value: "testSecretTokenValue", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
@@ -41,7 +41,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.XAuthTokenWithCli] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
+	ctx.InputParams[config.XAuthTokenWithCli] = &meta.UserParamValue{Value: "testToken", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
@@ -68,16 +68,16 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 		util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, config.CustomKey, config.CustomFlag)))
 }
 
-func TestCheckSystemParamValue_agency(t *testing.T) {
+func TestCheckSystemParamValue_ag(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams[config.AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.AgName] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
-		config.AgencyDomainId+util.RefSeparator+config.AgencyDomainName+util.Comma+config.AgencyName)))
+		config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 
-	ctx.InputParams[config.AgencyDomainName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.AgDomainName] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	ctx.InputParams[config.SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
@@ -157,12 +157,12 @@ func TestCheckParams(t *testing.T) {
 	param[config.AccessKey] = &meta.UserParamValue{Value: "custom.ak", IsCustom: true}
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR,
-		"access-key", util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
+		config.AccessKey, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
 
 	paramMap := meta.UserParams{
 		config.ProfileField: &meta.UserParamValue{Value: "testCustom", HasParsed: true},
-		config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
-		config.SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}}
+		config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		config.SecretKey:    &meta.UserParamValue{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	configuration, err := setCustomProfileAndAddCustomParamForTest(paramMap, "testCustom")
 	assert.Nil(t, err)
 	if err != nil {
@@ -203,7 +203,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
 		config.SystemProjectIdWithCli, util.GetSupportUrl(util.AuthSupport))))
 
-	param = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM0102"}
+	param = &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE1"}
 	err = checkSysParamValueValid(config.AccessKey, config.AccessKeyWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR,
 		config.AccessKeyWithCli, "20")))
@@ -220,7 +220,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	err = checkSysParamValueValid(config.SkipSecureVerify, config.SecretKeyWithCli, param)
 	assert.Nil(t, err)
 
-	param = &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+	param = &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength"}
 	err = checkSysParamValueValid(config.SecretKey, config.SecretKeyWithCli, param)
 	assert.Nil(t, err)
 
@@ -231,7 +231,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	err = checkSysParamValueValid(config.MaxFileNum, config.MaxFileNum, param)
 	assert.Nil(t, err)
 
-	param = &meta.UserParamValue{Value: "387356xxxxxxxxxxxxxxxxxxxxe81228"}
+	param = &meta.UserParamValue{Value: "testDomainIdValueForNormalLength"}
 	err = checkSysParamValueValid(config.DomainId, config.DomainIdWithCli, param)
 	assert.Nil(t, err)
 }

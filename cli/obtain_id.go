@@ -46,7 +46,7 @@ func sendRequestForId(ctx *model.Context) (*http.Response, error) {
 		return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
 	}
 	util.CLIDebug("RequestUrl: " + debugUrl)
-	err = model.GetCredential(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode, ctx.DebugRequest.Host)
+	err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode, ctx.DebugRequest.Host)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +100,7 @@ func setDomainIdByRemote(cliContext *model.Context) {
 	util.CLIDebug("Domain ID obtained.")
 }
 
-// 根据profile中的认证信息获取父级project
+// 根据profile中的Auth信息获取父级project
 func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.UserParamValue) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")

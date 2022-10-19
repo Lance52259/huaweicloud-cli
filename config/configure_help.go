@@ -40,34 +40,34 @@ func GetSysParamDescTip() map[string]string {
 		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
 		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)),
 		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
-		MaxFileNum:             util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP),
-		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
-		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
-		TemplateId:             util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP),
-		DownloadPath:           util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP),
-		CustomFlagWithCli:      util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP),
-		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP),
-		SkipSecureVerify:       util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP),
-		OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)),
-		QueryWithCli:           util.GetMessage(util.MSG_QUERY_USAGE_TIP),
-		AgencyDomainId:         util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP),
-		AgencyDomainName:       util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
-		AgencyName:             util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
-		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
-		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(OfflineList)),
+		MaxFileNum:        util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP),
+		RetentionPeriod:   util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
+		JsonFilterWithCli: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
+		TemplateId:        util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP),
+		DownloadPath:      util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP),
+		CustomFlagWithCli: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP),
+		CustomKeyWithCli:  util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP),
+		SkipSecureVerify:  util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP),
+		OutputWithCli:     util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)),
+		QueryWithCli:      util.GetMessage(util.MSG_QUERY_USAGE_TIP),
+		AgDomainId:        util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP),
+		AgDomainName:      util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
+		AgName:            util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
+		SourceProfile:     util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
+		Offline:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(OfflineList)),
 	}
 }
 
-// 判断map中某个key是否存在及它的值是否为空
+// 判断map中某个键是否存在及它的值是否为空
 func IsKeyEmpty(paramMap map[string]string, targetParam string) bool {
 	paramValue, ok := paramMap[targetParam]
 	return !ok || paramValue == util.NullString
 }
 
 // 查看传入的参数中是否有目标参数中的任何一个
-func AnyTargetParamExist(targetParam []string, authParams meta.UserParams) bool {
+func AnyTargetParamExist(targetParam []string, certParams meta.UserParams) bool {
 	for _, v := range targetParam {
-		reservedParamKey, _ := GetReservedParamValue(authParams, v)
+		reservedParamKey, _ := GetReservedParamValue(certParams, v)
 		if reservedParamKey != util.NullString {
 			return true
 		}
@@ -77,7 +77,7 @@ func AnyTargetParamExist(targetParam []string, authParams meta.UserParams) bool 
 
 // 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
 func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isAutoComplete bool) (string, *meta.UserParamValue) {
-	userParamValue, hasParam := paramMap[param]
+	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
 		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
@@ -86,15 +86,15 @@ func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isA
 				return paramWithCli, cliUserParamValue
 			}
 
-			if userParamValue.ParamType != meta.ApiTypeParam {
+			if paramValue.ParamType != meta.ApiTypeParam {
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
 			}
-			userParamValue.ParamType = meta.ApiTypeParam
+			paramValue.ParamType = meta.ApiTypeParam
 			return paramWithCli, cliUserParamValue
 		}
 	}
 	if hasParam {
-		return param, userParamValue
+		return param, paramValue
 	}
 	return util.NullString, &meta.UserParamValue{}
 }
@@ -114,15 +114,15 @@ func GetReservedParamValue(paramMap meta.UserParams, param string) (string, *met
 	return util.NullString, &meta.UserParamValue{}
 }
 
-// 获取入参中的目标系统参数值和其对应的key,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
+// 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
 func GetReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
-	userParamValue, hasParam := paramMap[param]
+	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
 		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
 		if hasCliParam {
-			if hasParam && userParamValue.ParamType != meta.ApiTypeParam {
-				userParamValue.ParamType = meta.ApiTypeParam
+			if hasParam && paramValue.ParamType != meta.ApiTypeParam {
+				paramValue.ParamType = meta.ApiTypeParam
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
 				delete(paramMap, param)
 			}
@@ -130,20 +130,20 @@ func GetReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) 
 		}
 	}
 	if hasParam {
-		return param, userParamValue
+		return param, paramValue
 	}
 	return util.NullString, &meta.UserParamValue{}
 }
 
 func FormatPrintWithOutParam(tip, command string) string {
-	return fmt.Sprintf(formatWithOutParam, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command)
+	return fmt.Sprintf(formatWithOutParam, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command)
 }
 
 func FormatPrint(format, tip, command, prompt string) string {
 	if strings.EqualFold(prompt, Params) {
-		return fmt.Sprintf(format, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, prompt+Colon)
+		return fmt.Sprintf(format, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command, prompt+util.Colon)
 	}
-	return fmt.Sprintf(format, Description+Colon, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, AvailableOperation+Colon)
+	return fmt.Sprintf(format, Description+util.Colon, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command, AvailableOperation+util.Colon)
 
 }
 
@@ -233,7 +233,7 @@ func PrintCliParamTipWhenHelp(write io.Writer, param string, reservedParamOption
 // configure级命令的帮助信息
 func ConfigureOperationHelp(operation string, write io.Writer) {
 	ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", Description, Colon)
+	util.WritePrint(write, "%s%s\n", Description, util.Colon)
 	if operationFunc, ok := ConfigureOperationHelpMap[operation]; ok {
 		operationFunc(write)
 		return
@@ -254,10 +254,10 @@ func ConfigureHelp(write io.Writer) {
 // 打印版权信息
 func ShowCliInfo(write io.Writer) {
 	if util.IsG42Environment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 www.g42cloud.com"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, util.G42CLICopyright))
 	} else if util.IsECloudEnvironment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "2022-2022 ecloud.10086.cn"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, util.ECloudCLICopyright))
 	} else {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "2020-2022 www.huaweicloud.com"))
+		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, util.KooCLICopyright))
 	}
 }

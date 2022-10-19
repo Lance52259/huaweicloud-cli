@@ -25,10 +25,10 @@ func (conf *Configuration) setOffline(offline string) {
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
-func autoSetMode(paramMap meta.UserParams, authMode meta.AuthMode) {
+func autoSetMode(paramMap meta.UserParams, certMode meta.AuthMode) {
 	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
 	if modeKey == util.NullString {
-		modeValue.Value = string(authMode)
+		modeValue.Value = string(certMode)
 		modeValue.HasParsed = true
 		paramMap[ModeWithCli] = modeValue
 	}
@@ -52,8 +52,8 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 		return util.UseTagError(err)
 	}
 
-	skipSecureVerifyParamKey, skipSecureVerifyParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-	if err := profile.SetSkipSecureVerify(skipSecureVerifyParamKey, skipSecureVerifyParamValue.Value); err != nil {
+	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
+	if err := profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 
@@ -87,7 +87,7 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 }
 
 func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
-	setAgencyAuthParam(paramMap, profile)
+	setAgAuthParam(paramMap, profile)
 	err := SetAKSKAuthParam(paramMap, profile)
 	if err != nil {
 		return err
@@ -100,29 +100,29 @@ func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
 	return nil
 }
 
-// 向配置项中设置agency模式相关认证参数
-func setAgencyAuthParam(paramMap meta.UserParams, profile *Profile) {
-	_, agencyDomainIdValue := GetReservedParamValue(paramMap, AgencyDomainId)
-	_, agencyDomainNameValue := GetReservedParamValue(paramMap, AgencyDomainName)
-	_, agencyNameValue := GetReservedParamValue(paramMap, AgencyName)
+// 向配置项中设置委托模式相关参数
+func setAgAuthParam(paramMap meta.UserParams, profile *Profile) {
+	_, agDomainId := GetReservedParamValue(paramMap, AgDomainId)
+	_, agDomainName := GetReservedParamValue(paramMap, AgDomainName)
+	_, agName := GetReservedParamValue(paramMap, AgName)
 	_, sourceProfileValue := GetReservedParamValue(paramMap, SourceProfile)
-	profile.setAgencyDelegating(agencyDomainIdValue.Value, agencyDomainNameValue.Value, agencyNameValue.Value)
+	profile.setAgencyDelegating(agDomainId.Value, agDomainName.Value, agName.Value)
 	profile.setSourceProfile(sourceProfileValue.Value)
 }
 
-// 向配置项中设置AKSK模式相关认证参数
+// 向配置项中设置AKSK模式相关参数
 func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
-	accessParamKey, accessParamValue := GetReservedParamValue(paramMap, AccessKey)
-	secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
-	if accessParamKey != util.NullString && secretParamKey != util.NullString {
-		if err := checkOldAkSk([]byte(accessParamValue.Value), []byte(secretParamValue.Value), profile); err != nil {
+	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
+	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
+	if akName != util.NullString && skName != util.NullString {
+		if err := checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value), profile); err != nil {
 			return util.CliTagError(err)
 		}
-		if err := profile.SetEncryptAkAndSk(accessParamKey, secretParamKey, []byte(accessParamValue.Value), []byte(secretParamValue.Value)); err != nil {
+		if err := profile.SetEncryptAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return util.CliTagError(err)
 		}
-		securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
-		if err := profile.SetEncryptSecurityToken(securityTokenKey, []byte(securityTokenValue.Value)); err != nil {
+		stName, stValue := GetReservedParamValue(paramMap, SecurityToken)
+		if err := profile.SetEncryptSecurityToken(stName, []byte(stValue.Value)); err != nil {
 			return util.CliTagError(err)
 		}
 	}
@@ -130,21 +130,21 @@ func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数
-func checkOldAkSk(accessParamValue, secretParamValue []byte, profile *Profile) error {
+func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
 	if len(profile.AccessKeyId) == 0 {
 		return nil
 	}
-	accessKeyId, secretAccessKey, err := profile.GetProfileEncryptAKSK()
+	ak, sk, err := profile.GetProfileEncryptAKSK()
 	if err != nil {
 		return err
 	}
-	if bytes.Equal(accessKeyId, accessParamValue) && bytes.Equal(secretAccessKey, secretParamValue) {
+	if bytes.Equal(ak, akValue) && bytes.Equal(sk, skValue) {
 		return nil
 	}
 
-	accessKey := util.AnonymizePartial(accessKeyId)
-	util.ClearByteMemory(accessKeyId, secretAccessKey)
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, accessKey))
+	anonymizeAK := util.AnonymizePartial(ak)
+	util.ClearByteMemory(ak, sk)
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, anonymizeAK))
 	return nil
 }
 
@@ -172,7 +172,7 @@ func handleErrorForWriteConfFile(err error) error {
 
 func saveConfiguration(configuration *Configuration) error {
 	// 修改明文字段为密文
-	cipherKey, err := LoadCipherKey()
+	ck, err := LoadCipherKey()
 	if err != nil {
 		return err
 	}
@@ -185,9 +185,9 @@ func saveConfiguration(configuration *Configuration) error {
 	}
 	// 获取用于加密的根密钥
 	nonceStr = configuration.Nonce
-	rootCryptKey := util.CreateCryptKey(cipherKey.roots, nonceStr)
-	decryptCryptKey := configuration.Crypter
-	cryptKey, err := getEncryptCryptKey([]byte(decryptCryptKey), []byte(rootCryptKey), []byte(nonceStr))
+	rootCryptKey := util.CreateCryptKey(ck.roots, nonceStr)
+	deCryptKey := configuration.Crypter
+	cryptKey, err := getEncryptCryptKey([]byte(deCryptKey), []byte(rootCryptKey), []byte(nonceStr))
 	if err != nil {
 		util.CLIDebug("Failed to obtain message when saving configuration file.")
 		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
@@ -198,7 +198,7 @@ func saveConfiguration(configuration *Configuration) error {
 		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
 	}
 	// 加密保存后，把其Crypter恢复，避免重复加密
-	configuration.Crypter = decryptCryptKey
+	configuration.Crypter = deCryptKey
 	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
 	return handleWriteErrorForSaveConf(err)
 }
@@ -330,23 +330,23 @@ func ModifyAndSaveConfiguration(configuration *Configuration, profileName string
 	return saveConfiguration(configuration)
 }
 
-// 新增配置项时，校验输入的认证参数是否完整；是否符合指定的cli-mode的要求
+// 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求
 func checkNewSet(paramMap meta.UserParams) error {
 	_, modeValue := GetReservedParamValue(paramMap, Mode)
-	agencyExist := AnyTargetParamExist(AgencyAuthentication, paramMap)
+	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
 	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)
-	tokenExist := AnyTargetParamExist(TokenAuthentication, paramMap)
-	if agencyExist {
-		agencyDomainIdKey, _ := GetReservedParamValue(paramMap, AgencyDomainId)
-		agencyDomainNameKey, _ := GetReservedParamValue(paramMap, AgencyDomainName)
-		agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
+	tkExist := AnyTargetParamExist(TokenAuthentication, paramMap)
+	if agExist {
+		agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
+		agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
+		agNameKey, _ := GetReservedParamValue(paramMap, AgName)
 		sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile)
-		if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString || sourceProfileName == util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+		if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString || sourceProfileName == util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
 		autoSetMode(paramMap, meta.Agency)
 	} else if modeValue.Value == string(meta.Agency) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 	}
 	if akSkExist {
 		if err := AllParamForAkSkExist(paramMap); err != nil {
@@ -356,19 +356,19 @@ func checkNewSet(paramMap meta.UserParams) error {
 	} else if modeValue.Value == string(meta.AkSk) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
 	}
-	if tokenExist {
+	if tkExist {
 		autoSetMode(paramMap, meta.XAuthToken)
 	} else if modeValue.Value == string(meta.XAuthToken) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
 	}
-	if !agencyExist && !akSkExist && !tokenExist && modeValue.Value != string(meta.EcsAgency) {
+	if !agExist && !akSkExist && !tkExist && modeValue.Value != string(meta.EcsAgency) {
 		return util.UseTagError(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
 	}
 	return nil
 }
 
 func SetConfigKeyAndNonce(tempProfile *Profile) error {
-	key, err := util.GenerateRandomData(util.WorkCrypterLen)
+	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate key.")
 		return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
@@ -378,6 +378,6 @@ func SetConfigKeyAndNonce(tempProfile *Profile) error {
 		util.CLIDebug("Failed to generate nonce.")
 		return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
 	}
-	tempProfile.SetConfiguration(&Configuration{Crypter: key, Nonce: nonceStr})
+	tempProfile.SetConfiguration(&Configuration{Crypter: cryptStr, Nonce: nonceStr})
 	return nil
 }

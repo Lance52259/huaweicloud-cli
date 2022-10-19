@@ -427,7 +427,7 @@ func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
 	if command != nil && command.Profile != nil && !config.IsInternational() {
-		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
 	if err != nil {
@@ -476,7 +476,7 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
 	if command != nil && command.Profile != nil && !config.IsInternational() {
-		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	if err != nil {
@@ -493,7 +493,7 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	queryUrl := fmt.Sprintf("product_short=%s&name=%s", command.Service, operationSplits[0])
 	if len(operationSplits) == 2 {
-		queryUrl += "&info_version=" + operationSplits[1]
+		queryUrl = queryUrl + addSign + "info_version=" + operationSplits[1]
 	}
 	responseBodyBytes, err := getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
 	if err != nil {
@@ -512,7 +512,7 @@ func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
 	if command != nil && command.Profile != nil && !config.IsInternational() {
-		_ = model.GetCredential(request, command.Profile, command.Profile.AuthMode, util.NullString)
+		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
 	if err != nil {

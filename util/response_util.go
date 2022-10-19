@@ -48,7 +48,7 @@ func getResponseFileName(header http.Header) string {
 
 // 对要下载的文件的名称格式化处理
 func standardDownloadFileName(fileName string) string {
-	for _, char := range []string{"\\", "/", "<", ":", "*", "?", ">", "|"} {
+	for _, char := range []string{"\\", "/", "<", Colon, Asterisk, "?", ">", "|"} {
 		fileName = strings.ReplaceAll(fileName, char, "_")
 	}
 	fileName = UnquoteValue(fileName)
@@ -93,7 +93,7 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 	}
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return nil, fmt.Errorf("API response status code is %s", response.Status)
+		return nil, errors.New(GetMessageWithOneParam(MSG_READ_RESPONSE_BODY_ERROR, err.Error()))
 	}
 	defer response.Body.Close()
 	if len(string(bodyByte)) == 0 {

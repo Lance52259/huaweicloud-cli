@@ -103,7 +103,7 @@ func TestShowLogConfig(t *testing.T) {
 func TestLogOperationHelp(t *testing.T) {
 	write.Reset()
 	LogOperationHelp(write)
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  " +
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  " +
 		"配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {
 		assert.Equal(t, expect, write.String())

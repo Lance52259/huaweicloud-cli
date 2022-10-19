@@ -21,11 +21,11 @@ type xmlMapEntry struct {
 }
 
 // 将Map序列化为XML格式的字符串
-func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
+func (bodyMap ApiRequestBodyMap) MarshalXML(e *xml.Encoder, startElement xml.StartElement) error {
 	if len(bodyMap) == 0 {
 		return nil
 	}
-	err := encoder.EncodeToken(startElement)
+	err := e.EncodeToken(startElement)
 	if err != nil {
 		return err
 	}
@@ -37,7 +37,7 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement x
 				continue
 			}
 			ps := xml.StartElement{Name: xml.Name{Local: k}}
-			err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
+			err = ApiRequestBodyMap(bodies).MarshalXML(e, ps)
 			if err != nil {
 				return err
 			}
@@ -47,7 +47,7 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement x
 				continue
 			}
 			ps := xml.StartElement{Name: xml.Name{Local: k}}
-			err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
+			err = ApiRequestBodyItem(bodies).MarshalXML(e, ps)
 			if err != nil {
 				return err
 			}
@@ -56,14 +56,14 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement x
 			if err != nil {
 				return err
 			}
-			err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: valueStr})
+			err = e.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: valueStr})
 			if err != nil {
 				return err
 			}
 		}
 
 	}
-	return encoder.EncodeToken(startElement.End())
+	return e.EncodeToken(startElement.End())
 }
 
 // 将数组序列化为XML格式的字符串
