@@ -36,6 +36,8 @@ func paramDictCN() {
 	dictCN[MSG_PARAM_INVALID_POSITION_ERROR] = "%s的位置不正确:%s"
 	dictCN[MSG_PARAM_NO_ERROR] = "参数为空"
 	dictCN[MSG_PARAM_INVALID_ERROR] = "不正确的参数:%s"
+	dictCN[MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR] = "仅支持参数%s的值为\"{}\"或\"[]\""
+	dictCN[MSG_BODY_PARAM_CONFLICT_ERROR] = "参数%s与%s冲突"
 	dictCN[MSG_PARAMETER_CONVERSION_ERROR] = "参数%s类型转换失败"
 	dictCN[MSG_OPERATION_INVALID_ERROR] = "不支持的operation:%s,可用operation如下'Available Operations'所列"
 	dictCN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "不支持的operation:%s"

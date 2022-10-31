@@ -31,18 +31,17 @@ type CustomList struct {
 }
 
 // 向指定profile中设置用户自定义参数列表
-func setCustomParam(conf *Conf, inputParams meta.UserParams) {
-	if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
-		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
-		return
-	} else {
-		if conf.ConfigureErr != nil {
-			util.CLIDebug("Failed to obtain configuration file to modify.")
-			util.Errorln(conf.ConfigureErr)
+func setCustomParam(conf *Conf, inputParams meta.InputParams) {
+	if conf.ConfigureErr != nil {
+		if NoConfigExistError(conf.ConfigureErr.Error()) {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 			ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 			return
 		}
+		util.CLIDebug("Failed to obtain configuration file to modify.")
+		util.Errorln(conf.ConfigureErr)
+		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
+		return
 	}
 	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
@@ -203,7 +202,7 @@ func deleteProfileCustomParam(configuration *Configuration, profileName, customP
 }
 
 // 根据profile名称和用户自定义参数名获取参数值
-func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.UserParamValue) error {
+func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.InputParamValue) error {
 	customs := profile.CustomParam
 	if customs == nil {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
@@ -247,7 +246,7 @@ func IsCustom(paramValue string) bool {
 }
 
 // 当命令中的profile为系统参数时，根据profile的值获取当前的profile
-func GetCustomProfileByProfileName(conf *Conf, profileName *meta.UserParamValue, profileKey string) error {
+func GetCustomProfileByProfileName(conf *Conf, profileName *meta.InputParamValue, profileKey string) error {
 	if profileName.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
 	}

@@ -48,7 +48,7 @@ var (
 		config.DownloadOperation: templateDownloadHelp,
 	}
 
-	templateOperations = map[string]func(paramMap meta.UserParams) error{
+	templateOperations = map[string]func(paramMap meta.InputParams) error{
 		config.ListOperation:     templateList,
 		config.DownloadOperation: templateDownload,
 	}

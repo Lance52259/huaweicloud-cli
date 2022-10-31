@@ -18,7 +18,7 @@ func CheckParamLen(name, actualName string, paramValue []byte) error {
 }
 
 // 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
-func SourceProfileValid(conf *Conf, paramMap meta.UserParams, sourceProfileName string) (Profile, error) {
+func SourceProfileValid(conf *Conf, paramMap meta.InputParams, sourceProfileName string) (Profile, error) {
 	var sourceProfile Profile
 	if conf.ConfigureErr != nil {
 		if NoConfigExistError(conf.ConfigureErr.Error()) {
@@ -48,7 +48,7 @@ func SourceProfileValid(conf *Conf, paramMap meta.UserParams, sourceProfileName 
 }
 
 // 校验retryCount参数是否合法
-func CheckRetryCount(paramKey string, paramValue *meta.UserParamValue) (int, error) {
+func CheckRetryCount(paramKey string, paramValue *meta.InputParamValue) (int, error) {
 	retryCount, err := strconv.Atoi(paramValue.Value)
 	if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
 		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
@@ -58,7 +58,7 @@ func CheckRetryCount(paramKey string, paramValue *meta.UserParamValue) (int, err
 }
 
 // 检查配置文件格式是否正确
-func CheckConfigureFormat(conf *Conf, paramMap meta.UserParams) {
+func CheckConfigureFormat(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return

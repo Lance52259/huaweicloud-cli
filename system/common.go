@@ -75,7 +75,7 @@ func checkSystemParamValue(context *model.Context, sysParam []string) error {
 	return nil
 }
 
-func checkParams(command *model.Command, inputParams meta.UserParams, sysParam []string) error {
+func checkParams(command *model.Command, inputParams meta.InputParams, sysParam []string) error {
 	var err error
 	for _, standardParam := range sysParam {
 		paramKey, paramValue := config.GetReservedParamAndDeleteRedundant(inputParams, standardParam)
@@ -107,7 +107,7 @@ func checkParams(command *model.Command, inputParams meta.UserParams, sysParam [
 }
 
 // 校验系统参数的值是否合法
-func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.UserParamValue) error {
+func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.InputParamValue) error {
 	var allowValues []string
 	var hasAllowValue bool
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
@@ -147,7 +147,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.Us
 	return nil
 }
 
-func checkTimeout(standardParam, paramKey string, paramValue *meta.UserParamValue) error {
+func checkTimeout(standardParam, paramKey string, paramValue *meta.InputParamValue) error {
 	if standardParam == config.ReadTimeout || standardParam == config.ConnectTimeout {
 		timeout, err := strconv.Atoi(paramValue.Value)
 		if err != nil || timeout <= 0 {

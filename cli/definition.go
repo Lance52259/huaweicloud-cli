@@ -60,7 +60,7 @@ var (
 )
 
 var (
-	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error{
+	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error{
 		string(model.StringType):    parseStringAndFile,
 		string(model.FileParamType): parseStringAndFile,
 		string(model.IntegerType):   parseInteger,

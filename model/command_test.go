@@ -30,8 +30,8 @@ func TestObsReadFile(t *testing.T) {
 		return
 	}
 	cliContext := InitializeNewCLIContext()
-	cliContext.PathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
+	cliContext.PathParams = meta.InputParams{objectName: &meta.InputParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err = obsReadFile(cliContext, cliRequest)
 	assert.Nil(t, err)
 	if err != nil {
@@ -40,7 +40,7 @@ func TestObsReadFile(t *testing.T) {
 	assert.Equal(t, bodyByte, cliRequest.Body)
 	assert.Equal(t, TagApplicationJson, cliRequest.ContentType)
 	fileName2 := filepath.Join(filePath, "Test.tar.")
-	cliContext.PathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: fileName2, IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	cliContext.PathParams = meta.InputParams{objectName: &meta.InputParamValue{Value: fileName2, IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	err = obsReadFile(cliContext, cliRequest)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	util.RemovePath(fileName1, fileName2)
@@ -54,7 +54,7 @@ func TestObsSaveFile(t *testing.T) {
 	err := obsSaveFile(util.NullString, resp, context)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName)))
 	targetFileName := "TestObsSaveFile.txt"
-	context.PathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: targetFileName, HasParsed: true}}
+	context.PathParams = meta.InputParams{objectName: &meta.InputParamValue{Value: targetFileName, HasParsed: true}}
 	err = obsSaveFile(util.NullString, resp, context)
 	assert.Nil(t, err)
 	info, err := os.Stat(targetFileName)
@@ -105,20 +105,20 @@ func TestSetTimeoutByCondition(t *testing.T) {
 	isConnectTimeoutFromCommand, err := setTimeoutByCondition(context, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
-	context.InputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "1", HasParsed: true}
+	context.InputParams[config.ConnectTimeout] = &meta.InputParamValue{Value: "1", HasParsed: true}
 	isConnectTimeoutFromCommand, err = setTimeoutByCondition(context, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
-	context.InputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
+	context.InputParams[config.ConnectTimeout] = &meta.InputParamValue{Value: "-1", HasParsed: true}
 	_, err = setTimeoutByCondition(context, config.ConnectTimeout)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
 }
 
-func parseInputParamToMapForTest(input []string) meta.UserParams {
-	params := meta.UserParams{}
+func parseInputParamToMapForTest(input []string) meta.InputParams {
+	params := meta.InputParams{}
 	for _, v := range input {
 		paramKey, paramValue := GetParamDetail(v)
-		params[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
+		params[paramKey] = &meta.InputParamValue{Value: paramValue, HasParsed: true}
 	}
 	return params
 }
@@ -176,7 +176,7 @@ func TestCheckTimeoutParams(t *testing.T) {
 	assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
 	assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
 
-	context.InputParams = meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "testTime01", HasParsed: true}}
+	context.InputParams = meta.InputParams{config.ProfileField: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
 	context.Command.Conf.CustomProfile = nil
 	err = CheckTimeoutParams(context)
 	assert.Nil(t, err)

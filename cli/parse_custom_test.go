@@ -12,14 +12,14 @@ import (
 func TestValueForDryRun(t *testing.T) {
 	tempDryRunMode := util.DryRunMode
 	util.DryRunMode = true
-	result := valueForDryRun(&meta.UserParamValue{Value: "xx", IsEncrypt: true})
+	result := valueForDryRun(&meta.InputParamValue{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, util.AnonymousString, result)
 
-	result = valueForDryRun(&meta.UserParamValue{Value: "xx", IsEncrypt: false})
+	result = valueForDryRun(&meta.InputParamValue{Value: "xx", IsEncrypt: false})
 	assert.Equal(t, "xx", result)
 
 	util.DryRunMode = false
-	result = valueForDryRun(&meta.UserParamValue{Value: "xx", IsEncrypt: true})
+	result = valueForDryRun(&meta.InputParamValue{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, "xx", result)
 
 	util.DryRunMode = tempDryRunMode

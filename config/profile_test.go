@@ -11,13 +11,13 @@ import (
 	"time"
 )
 
-var paramMap = meta.UserParams{
-	ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
-	Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
-	AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-	SecretKey:       &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
-	Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-	SystemProjectId: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+var paramMap = meta.InputParams{
+	ProfileField:    &meta.InputParamValue{Value: "test", HasParsed: true},
+	Mode:            &meta.InputParamValue{Value: string(meta.AkSk), HasParsed: true},
+	AccessKey:       &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+	SecretKey:       &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+	Region:          &meta.InputParamValue{Value: "cn-north-1", HasParsed: true},
+	SystemProjectId: &meta.InputParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 }
 
 func TestProfile_IsValid(t *testing.T) {
@@ -67,10 +67,10 @@ func TestProfile_IsValid(t *testing.T) {
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
-	paramMap := meta.UserParams{
-		ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		XAuthToken:   &meta.UserParamValue{Value: "1", HasParsed: true},
-		Mode:         &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+	paramMap := meta.InputParams{
+		ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		XAuthToken:   &meta.InputParamValue{Value: "1", HasParsed: true},
+		Mode:         &meta.InputParamValue{Value: string(meta.XAuthToken), HasParsed: true},
 	}
 	customProfile, err := createCustomProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -83,13 +83,13 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 }
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
-	paramMap := meta.UserParams{
-		ProfileFieldWithCli:    &meta.UserParamValue{Value: "test", HasParsed: true},
-		ModeWithCli:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
-		SecurityTokenWithCli:   &meta.UserParamValue{Value: "testSecurityToken", HasParsed: true},
-		XAuthTokenWithCli:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
-		RegionWithCli:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-		SystemProjectIdWithCli: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+	paramMap := meta.InputParams{
+		ProfileFieldWithCli:    &meta.InputParamValue{Value: "test", HasParsed: true},
+		ModeWithCli:            &meta.InputParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+		SecurityTokenWithCli:   &meta.InputParamValue{Value: "testSecurityToken", HasParsed: true},
+		XAuthTokenWithCli:      &meta.InputParamValue{Value: "XAuthToken", HasParsed: true},
+		RegionWithCli:          &meta.InputParamValue{Value: "cn-north-1", HasParsed: true},
+		SystemProjectIdWithCli: &meta.InputParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -99,8 +99,8 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 	err = ModifyConfiguration(configuration, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
-	paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
-	paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
+	paramMap[AccessKeyWithCli] = &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
+	paramMap[SecretKeyWithCli] = &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
 	err = ModifyConfiguration(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -174,7 +174,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sK))
 }
 
-func createCustomProfileForTest(paramMap meta.UserParams) (*Profile, error) {
+func createCustomProfileForTest(paramMap meta.InputParams) (*Profile, error) {
 	conf := &Conf{}
 	err := createConfigForTest(conf, paramMap)
 	if err != nil {
@@ -204,14 +204,14 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
-	paramMap := meta.UserParams{
-		ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
-		Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
-		SecurityToken:   &meta.UserParamValue{Value: "testSecurityToken", HasParsed: true},
-		Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-		AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		SecretKey:       &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
-		SystemProjectId: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+	paramMap := meta.InputParams{
+		ProfileField:    &meta.InputParamValue{Value: "test", HasParsed: true},
+		Mode:            &meta.InputParamValue{Value: string(meta.AkSk), HasParsed: true},
+		SecurityToken:   &meta.InputParamValue{Value: "testSecurityToken", HasParsed: true},
+		Region:          &meta.InputParamValue{Value: "cn-north-1", HasParsed: true},
+		AccessKey:       &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		SecretKey:       &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+		SystemProjectId: &meta.InputParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 	customProfile, err := createCustomProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -235,10 +235,10 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
 }
 
 func TestProfile_SetEncryptToken(t *testing.T) {
-	paramMap := meta.UserParams{
-		ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Mode:         &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
-		XAuthToken:   &meta.UserParamValue{Value: "token", HasParsed: true},
+	paramMap := meta.InputParams{
+		ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Mode:         &meta.InputParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+		XAuthToken:   &meta.InputParamValue{Value: "token", HasParsed: true},
 	}
 	customProfile, err := createCustomProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -322,7 +322,7 @@ func TestSetSkpSecureVerify(t *testing.T) {
 }
 
 func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
-	paramMap[SecurityToken] = &meta.UserParamValue{Value: "testtesttesttesttest", HasParsed: true}
+	paramMap[SecurityToken] = &meta.InputParamValue{Value: "testtesttesttesttest", HasParsed: true}
 	customProfile, err := createCustomProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -350,7 +350,7 @@ func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
 
 func TestSetRetryCount(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
-	retryCountParamValue := &meta.UserParamValue{Value: util.NullString}
+	retryCountParamValue := &meta.InputParamValue{Value: util.NullString}
 	err := profile.SetRetryCount(RetryCountWithCli, retryCountParamValue)
 	assert.Nil(t, err)
 	assert.Equal(t, minRetryCount, profile.RetryCount)

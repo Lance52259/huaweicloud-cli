@@ -2,6 +2,8 @@
 package cli
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -25,7 +27,7 @@ func checkParamFormat(param string) bool {
 	return false
 }
 
-func checkAndSetOutputParams(command *model.Command, optionParams meta.UserParams) error {
+func checkAndSetOutputParams(command *model.Command, optionParams meta.InputParams) error {
 	command.Output = config.BuildInitOutputInfo()
 	if len(optionParams) == 0 {
 		return nil
@@ -113,7 +115,7 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {
-	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput, ctx.Command.IsAutoComplete)
+	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput)
 	if jsonInputKey == util.NullString {
 		return false, nil
 	}
@@ -126,25 +128,18 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
-	systemParam, both, err := model.IsInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
-	if err != nil {
+	if err := model.IsInCustomizeBody(jsonInputValue, jsonInputKey, customizeBodyApi); err != nil {
 		return true, err
 	}
-	if systemParam {
-		jsonInputValue.ParamType = meta.SystemTypeParam
+	if jsonInputValue.ParamType == meta.SystemTypeParam || jsonInputValue.ParamType == meta.SysAndApiTypeParam {
 		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
-	if both {
-		jsonInputValue.ParamType = meta.SysAndApiTypeParam
-		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-	}
-	jsonInputValue.ParamType = meta.ApiTypeParam
 	return false, nil
 }
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
-func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
+func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.InputParamValue, jsonInputKey string) error {
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
 	if jsonInputValue.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
@@ -173,7 +168,7 @@ func checkRequiredParam(ctx *model.Context) error {
 			continue
 		}
 		for paramKey := range ctx.InputParams {
-			if paramMach, _ := model.CheckIsParamObject(requireParam.ParamName, paramKey); paramMach {
+			if !model.IsNotMatch(model.GetMatchType(requireParam, paramKey)) {
 				isMissRequire = false
 				break
 			}
@@ -196,28 +191,112 @@ func checkRequiredParam(ctx *model.Context) error {
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
-func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
+func checkAndSetTotalMatchParamValue(parentItem *interface{}, paramValue *meta.InputParamValue, innerParam meta.InnerParam, index int, currentKey string) error {
+	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 		if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
 			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
-			upItemMap[paramKey] = valueForDryRun(paramValue)
+			parentMap[currentKey] = valueForDryRun(paramValue)
 			return nil
 		}
 		if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-			return paramFunc(upItemMap, paramKey, paramValue, innerParam)
+			return paramFunc(parentMap, currentKey, paramValue, innerParam)
 		} else if model.ParamTypeIsItem(innerParam.ParamType) {
-			return parseArrayLike(upItemMap, index, paramKey, paramValue, innerParam)
+			return parseArrayLike(parentMap, index, currentKey, paramValue, innerParam)
 		} else if strings.EqualFold(innerParam.ParamType, string(model.ObjectType)) {
-			setObjectParamValue(paramKey, paramValue, upItemMap)
+			setObjectParamValue(currentKey, paramValue, parentMap)
 			return nil
 		}
-	} else if itemArray, ok := (*upItem).([]interface{}); ok && model.ParamTypeIsItem(innerParam.ParamType) {
-		return parseSliceArrayLike(&itemArray, index, paramKey, paramValue, innerParam)
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(innerParam.ParamType) {
+		return parseSliceArrayLike(&parentArr, index, currentKey, paramValue, innerParam)
 	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, paramKey, innerParam.ParamType))
-
+	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, currentKey, innerParam.ParamType))
 }
 
+func buildBlankValue(paramValue *meta.InputParamValue) util.SimplifyValue {
+	value := valueForDryRun(paramValue)
+	if len(value) == 0 {
+		return util.SimplifyValue{ValueType: util.BlankString, TransformedValue: util.NullString}
+	}
+	if value == "{}" {
+		return util.SimplifyValue{ValueType: util.BlankMap, TransformedValue: util.BlankMapValue}
+	}
+	if value == "[]" {
+		return util.SimplifyValue{ValueType: util.BlackArr, TransformedValue: util.BlankArrValue}
+	}
+	var result interface{}
+	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
+	err := json.Unmarshal([]byte(value), &result)
+	if err != nil {
+		return util.SimplifyValue{ValueType: util.CustomString, TransformedValue: value}
+	}
+	return util.SimplifyValue{ValueType: util.CustomInterface, TransformedValue: result}
+}
+
+func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value util.SimplifyValue, index int, paramKey string) error {
+	if _, ok := parentMap[currentKey].(map[string]interface{}); ok {
+		if value.ValueType != util.BlankMap {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
+		}
+		parentMap[currentKey] = value
+		return nil
+	}
+	if _, ok := parentMap[currentKey].([]interface{}); ok {
+		if value.ValueType != util.BlackArr {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
+		}
+		realIndex := index - 1
+		if realIndex == -1 {
+			parentMap[currentKey] = value
+		} else {
+			(parentMap[currentKey].([]interface{}))[realIndex] = value
+		}
+
+	}
+	return nil
+}
+
+func checkAndSetArrBlankValue(parentArr *[]interface{}, value util.SimplifyValue, index int, paramKey string) error {
+	if _, ok := (*parentArr)[index-1].(map[string]interface{}); ok {
+		if value.ValueType != util.BlankMap {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
+		}
+		(*parentArr)[index-1] = value
+	}
+	if _, ok := (*parentArr)[index-1].([]interface{}); ok {
+		if value.ValueType != util.BlackArr {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
+		}
+		(*parentArr)[index-1] = value
+		return nil
+	}
+	return nil
+}
+
+func checkAndSetPartialParamValue(parentItem *interface{}, paramValue *meta.InputParamValue, index int, sliceKeys []string, paramKey string) error {
+	sliceLen := len(sliceKeys)
+	currentKey := sliceKeys[sliceLen-1]
+	isDigit := util.IsDigits(currentKey)
+	if isDigit {
+		currentKey = sliceKeys[sliceLen-2]
+	}
+	value := buildBlankValue(paramValue)
+	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
+		if isDigit {
+			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
+				return checkAndSetArrBlankValue(&parentArr, value, index, paramKey)
+			}
+		}
+		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, paramKey)
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
+		if index > len(parentArr) {
+			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+		}
+		return checkAndSetArrBlankValue(&parentArr, value, index, paramKey)
+	}
+	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, strings.TrimPrefix(paramKey, "body.")))
+}
+
+// 将参数名中的字符串类型的数字转成数字，作为索引
 func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	arrayIdx, err := strconv.Atoi(index)
 	if err != nil || arrayIdx < 0 {
@@ -231,7 +310,7 @@ func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	return arrayIdx, nil
 }
 
-func getContentTypeParam(headers meta.UserParams) bool {
+func getContentTypeParam(headers meta.InputParams) bool {
 	for header := range headers {
 		if strings.EqualFold(util.HeaderContentType, header) {
 			return true
@@ -329,7 +408,7 @@ func shuffleInputParams(commandStr []string) {
 	}
 }
 
-func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
+func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
 	// 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
 	targetKeyInMap := make([]string, 0)
 	for paramKey, paramValue := range inputParams {

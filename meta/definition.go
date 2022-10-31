@@ -6,18 +6,18 @@ import (
 )
 
 type CLIRequest struct {
-	Scheme           string                 // 传输协议 HTTP HTTPS
-	Path             string                 // api 资源路径
-	Method           string                 // 请求方法
-	Query            string                 // 查询参数
-	Body             interface{}            // body 体
-	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
-	ContentType      string                 // 内容格式 默认application/json
+	Scheme           string                                             // 传输协议 HTTP HTTPS
+	Path             string                                             // api 资源路径
+	Method           string                                             // 请求方法
+	Query            string                                             // 查询参数
+	Body             interface{}                                        // body 体
+	XApiExplorerAuth bool                                               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
+	ContentType      string                                             // 内容格式 默认application/json
 	Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
 	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
 	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的Auth模式
-	Headers          UserParams             `json:"Headers,omitempty"`  // 请求头参数
-	Cookie           UserParams             `json:"Cookie,omitempty"`   // 请求的cookie位置参数
+	Headers          InputParams            `json:"Headers,omitempty"`  // 请求头参数
+	Cookie           InputParams            `json:"Cookie,omitempty"`   // 请求的cookie位置参数
 	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
 }
 
@@ -29,11 +29,11 @@ type WaitDefinition struct {
 }
 
 type InnerParam struct {
-	ParamName        string        // API参数名
-	Required         bool          // 是否必须
-	Position         string        // 参数位置 head, path, query, body
-	ParamType        string        // 参数类型 string integer boolean array object
-	Usage            string        // 使用说明
+	ParamName        string                                            // API参数名
+	Required         bool                                              // 是否必须
+	Position         string                                            // 参数位置 head, path, query, body
+	ParamType        string                                            // 参数类型 string integer boolean array object
+	Usage            string                                            // 使用说明
 	Default          interface{}   `json:"Default,omitempty"`          // 默认值
 	EnumValue        []interface{} `json:"EnumValue,omitempty"`        // 枚举值
 	MinLength        float64       `json:"MinLength,omitempty"`        // string 类型 字符串最小长度
@@ -48,17 +48,24 @@ type InnerParam struct {
 	Style            string        `json:"Style,omitempty"`            // 3.0数组类型的格式
 	Format           string        `json:"Format,omitempty"`           // 参数的特殊格式
 	Explode          bool          `json:"Explode,omitempty"`          // 3.0数组的每个值是否生成单独的参数
+	LastMatched      LastMatched   `json:"-"`
 }
 
-type UserParams map[string]*UserParamValue
+type LastMatched struct {
+	Total   string
+	Partial string
+}
 
-type UserParamValue struct {
-	Value     string // 用户入参的参数值
-	IsCustom  bool   // 用户入参的参数值是否使用custom
-	IsEncrypt bool   // 用户入参的custom参数值是否加密
-	IntValue  int    // 用户入参的参数值转为数字
-	HasParsed bool   // 标识此用户入参的参数值是否已经解析了
-	ParamType string // 标识此参数是系统参数（sys），Api参数（api），或（both），避免前后重复询问
+type InputParams map[string]*InputParamValue
+
+type InputParamValue struct {
+	Value     string         // 用户入参的参数值
+	IsCustom  bool           // 用户入参的参数值是否使用custom
+	IsEncrypt bool           // 用户入参的custom参数值是否加密
+	IntValue  int            // 用户入参的参数值转为数字
+	HasParsed bool           // 标识此用户入参的参数值是否已经解析了
+	ParamType string         // 标识此参数是系统参数（sys），Api参数（api），或（both），避免前后重复询问
+	MatchType ParamMatchType // 标识此参数是完全匹配还是部分匹配
 }
 
 type ApiDefinition struct {
@@ -196,4 +203,12 @@ var (
 		ParamCacheType:     TemplateExpireTime,
 		EndpointCacheType:  EndpointExpireTime,
 	}
+)
+
+type ParamMatchType int
+
+const (
+	TotalMatched ParamMatchType = iota
+	PartialMatched
+	NotMatched
 )

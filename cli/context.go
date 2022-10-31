@@ -11,8 +11,8 @@ import (
 )
 
 // 构建Context对象：处理参数存放位置和profile信息
-func BuildCLIContext(ctx *model.Context, regionValue *meta.UserParamValue) error {
-	err := ctx.TransformInputParams(ctx.InputParams)
+func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParamValue) error {
+	err := ctx.TransformInputParams()
 	if err != nil {
 		return err
 	}
@@ -49,8 +49,8 @@ func getInputProjectId(ctx *model.Context) (string, string, error) {
 		if err != nil {
 			return systemProjectIdKey, systemProjectIdValue, util.UseTagError(err)
 		}
-		ctx.PathParams[model.UserProjectId] = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		ctx.ProjectIdParam = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.PathParams[model.UserProjectId] = &meta.InputParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.ProjectIdParam = &meta.InputParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return systemProjectIdKey, systemProjectIdValue, nil
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
@@ -110,7 +110,7 @@ func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	cliRequest.AuthMode = ctx.Command.Profile.AuthMode
 }
 
-func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) (err error) {
+func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParamValue) (err error) {
 	// Host,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
 	buildEndpoint(ctx, cliRequest)
 	buildHost(ctx, cliRequest)
@@ -176,14 +176,14 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 		setDomainIdByRemote(ctx)
 	}
 	if ctx.Command.Profile.DomainId != util.NullString {
-		cliRequest.Headers[xDomainId] = &meta.UserParamValue{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[xDomainId] = &meta.InputParamValue{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
-func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) {
+func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParamValue) {
 	// 当云服务API本身包含"X-Project-Id"参数时，不再自动赋值，避免原参数值被覆盖
 	if projectHeader, ok := cliRequest.Headers[xProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
 		return
@@ -200,11 +200,11 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionV
 		setProjectIdByRemote(ctx, regionValue)
 	}
 	if ctx.Command.Profile.ProjectId != util.NullString {
-		cliRequest.Headers[xProjectId] = &meta.UserParamValue{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[xProjectId] = &meta.InputParamValue{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 }
 
-func constructCLIRequest(ctx *model.Context, regionValue *meta.UserParamValue) (meta.CLIRequest, error) {
+func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParamValue) (meta.CLIRequest, error) {
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	err := buildRequest(ctx, &cliRequest, regionValue)
 	return cliRequest, err
@@ -224,8 +224,8 @@ func SetSupportAndPrivacyStatement(lang string) {
 	}
 }
 
-func buildInputParams(command *model.Command, inputParams []string) (meta.UserParams, error) {
-	params := make(meta.UserParams, len(inputParams))
+func buildInputParams(command *model.Command, inputParams []string) (meta.InputParams, error) {
+	params := make(meta.InputParams, len(inputParams))
 	for _, param := range inputParams {
 		paramKey, paramValue := getParamKeyAndValue(param)
 		if paramKey == util.NullString {
@@ -237,7 +237,7 @@ func buildInputParams(command *model.Command, inputParams []string) (meta.UserPa
 		if command.IsAutoComplete {
 			paramValue = util.UnquoteValue(paramValue)
 		}
-		params[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		params[paramKey] = &meta.InputParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	return params, nil
 }

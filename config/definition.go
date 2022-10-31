@@ -200,7 +200,7 @@ var (
 		DomainId:        domainIdRegexp,
 	}
 
-	ConfigureOperations = map[string]func(conf *Conf, paramMap meta.UserParams){
+	ConfigureOperations = map[string]func(conf *Conf, paramMap meta.InputParams){
 		InitOperation:   InteractiveInitConfig,
 		SetOperation:    SetConfigure,
 		ShowOperation:   Show,
@@ -294,7 +294,7 @@ var (
 		ShowOperation: logShowHelp,
 	}
 
-	LogCheckOperations = map[string]func(paramKey string, paramValue *meta.UserParamValue) error{
+	LogCheckOperations = map[string]func(paramKey string, paramValue *meta.InputParamValue) error{
 		Level:           checkLevel,
 		MaxFileNum:      checkIntTypeParam,
 		MaxFileSize:     checkMaxFileSize,

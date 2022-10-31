@@ -126,8 +126,8 @@ func TestSetApiCustomProfile(t *testing.T) {
 	}
 	command := InitCommand()
 	command.Conf.Configuration = configure
-	testParams := meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "testTime01", HasParsed: true},
+	testParams := meta.InputParams{
+		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true},
 	}
 	err = command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
@@ -136,8 +136,8 @@ func TestSetApiCustomProfile(t *testing.T) {
 	}
 	assert.Equal(t, "testTime01", command.Conf.CustomProfile.ProfileName)
 
-	testParams = meta.UserParams{
-		config.ProfileField: &meta.UserParamValue{Value: "testTime02", HasParsed: true},
+	testParams = meta.InputParams{
+		config.ProfileField: &meta.InputParamValue{Value: "testTime02", HasParsed: true},
 	}
 	command.Conf.CustomProfile = nil
 	err = command.SetApiCustomProfile(testParams, "test")
@@ -179,46 +179,45 @@ func TestParseCustomParamValue(t *testing.T) {
 	conf := &config.Conf{Configuration: configure}
 	context := InitializeMiddleContext(conf, nil)
 	context.Command.Conf.Configuration = configure
-	context.InputParams = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "testTime01", HasParsed: true}}
-	paramValue := &meta.UserParamValue{Value: "aa"}
+	context.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
+	paramValue := &meta.InputParamValue{Value: "aa"}
 	err = context.ParseCustomParamValue(paramValue, "test")
 	assert.Nil(t, err)
 	assert.Equal(t, "aa", paramValue.Value)
 
-	paramValue = &meta.UserParamValue{Value: "custom.aa", IsCustom: true}
+	paramValue = &meta.InputParamValue{Value: "custom.aa", IsCustom: true}
 	err = context.ParseCustomParamValue(paramValue, "test")
 	assert.NotNil(t, err)
 	assert.Equal(t, "testTime01", context.Command.Conf.CustomProfile.ProfileName)
 }
 
 func TestIsInCustomizeBody(t *testing.T) {
-	systemParam, both, err := IsInCustomizeBody("testKey", "testValue", false)
+	testValue := &meta.InputParamValue{Value: "testValue"}
+	err := IsInCustomizeBody(testValue, "testKey", false)
 	assert.NotNil(t, err)
-	assert.False(t, systemParam, both)
-	systemParam, both, err = IsInCustomizeBody("testKey", "testValue", true)
+
+	err = IsInCustomizeBody(testValue, "testKey", true)
 	assert.NotNil(t, err)
-	assert.False(t, systemParam, both)
 }
 
 func TestHandleParamType(t *testing.T) {
-	systemParam, both, err := handleParamType("a", config.Region, "testValue")
+	testValue := &meta.InputParamValue{Value: "testValue"}
+	err := handleParamType(testValue,"a", config.Region)
 	assert.Nil(t, err)
-	assert.True(t, systemParam)
-	assert.False(t, both)
+	assert.True(t, testValue.ParamType == meta.SystemTypeParam)
 	util.Environment = "ecloud"
-	systemParam, both, err = handleParamType("b", config.Region, "testValue")
+	err = handleParamType(testValue,"b", config.Region)
 	assert.Nil(t, err)
-	assert.False(t, systemParam)
-	assert.False(t, both)
+	assert.True(t, testValue.ParamType == meta.ApiTypeParam)
 	util.Environment = "beta"
-	systemParam, both, err = handleParamType("B", config.Region, "testValue")
+	err = handleParamType(testValue,"B", config.Region)
 	assert.Nil(t, err)
-	assert.False(t, systemParam, both)
-	systemParam, both, err = handleParamType("c", config.Region, "testValue")
+	assert.True(t, testValue.ParamType == meta.ApiTypeParam)
+	err = handleParamType(testValue,"c", config.Region)
 	assert.Nil(t, err)
-	assert.False(t, systemParam)
-	assert.True(t, both)
-	systemParam, both, err = handleParamType("d", config.Region, "testValue")
+	assert.True(t, testValue.ParamType == meta.SysAndApiTypeParam)
+	testValue.ParamType = util.NullString
+	err = handleParamType(testValue,"d", config.Region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.False(t, systemParam, both)
+	assert.Equal(t, util.NullString, testValue.ParamType)
 }

@@ -152,24 +152,6 @@ func TestIsElemInSliceIgnoreCase(t *testing.T) {
 	assert.False(t, IsElemInSliceIgnoreCase("create", param))
 }
 
-func TestIsParameterMatchName(t *testing.T) {
-	param := "paths.test1.test2.operationId"
-	paramName := "paths." + ParamObject + Separator + ParamObject + ".operationId"
-	assert.True(t, IsParameterMatchName(param, paramName))
-
-	param = "paths.test1.test2.operationId"
-	paramName = "paths." + ParamObject + ".operationId." + ParamObject + ""
-	assert.False(t, IsParameterMatchName(param, paramName))
-
-	param = "paths.test1.operationId"
-	paramName = "paths." + ParamObject + Separator + ParamObject + ".operationId"
-	assert.False(t, IsParameterMatchName(param, paramName))
-
-	param = "paths.test1.name.operationId.1"
-	paramName = "paths." + ParamObject + Separator + ParamObject + ".operationId." + ParamArray
-	assert.True(t, IsParameterMatchName(param, paramName))
-}
-
 func TestReplaceUnicode(t *testing.T) {
 	input := `{"test": {"description": "\u7b2c01\u4e2a\u6d4b\u8bd5de\u6570\u636e","name": "test\u503c\u5728\u6b64O"}}`
 	output := `{"test": {"description": "第01个测试de数据","name": "test值在此O"}}`

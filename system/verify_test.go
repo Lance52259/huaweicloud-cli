@@ -44,41 +44,41 @@ func TestGetParamMapAndCheck(t *testing.T) {
 
 	context := model.InitializeNewCLIContext()
 	context.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
-	context.InputParams = meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.ModeWithCli:         &meta.UserParamValue{Value: "token", HasParsed: true},
-		config.XAuthTokenWithCli:   &meta.UserParamValue{Value: "1", HasParsed: true}}
+	context.InputParams = meta.InputParams{
+		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.ModeWithCli:         &meta.InputParamValue{Value: "token", HasParsed: true},
+		config.XAuthTokenWithCli:   &meta.InputParamValue{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(context)
 	assert.Nil(t, err)
 	assert.Len(t, context.InputParams, 3)
 
-	context.InputParams = meta.UserParams{
-		config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.Mode:         &meta.UserParamValue{Value: "token", HasParsed: true},
-		config.XAuthToken:   &meta.UserParamValue{Value: "1", HasParsed: true}}
+	context.InputParams = meta.InputParams{
+		config.ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.Mode:         &meta.InputParamValue{Value: "token", HasParsed: true},
+		config.XAuthToken:   &meta.InputParamValue{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(context)
 	assert.Nil(t, err)
 	assert.Len(t, context.InputParams, 3)
 
-	context.InputParams = meta.UserParams{}
+	context.InputParams = meta.InputParams{}
 	_ = getParamMapAndCheck(context)
 	assert.Len(t, context.InputParams, 0)
 }
 
 func TestCheckSystemParamKey(t *testing.T) {
-	paramMap := make(meta.UserParams)
+	paramMap := make(meta.InputParams)
 	operation := "init"
 	err := checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)
 
 	operation = "set"
-	paramMap[config.Region] = &meta.UserParamValue{Value: "testRegion", HasParsed: true}
+	paramMap[config.Region] = &meta.InputParamValue{Value: "testRegion", HasParsed: true}
 	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)
 	delete(paramMap, config.Region)
 
 	operation = "show"
-	paramMap[config.ProfileField] = &meta.UserParamValue{Value: "testProfile", HasParsed: true}
+	paramMap[config.ProfileField] = &meta.InputParamValue{Value: "testProfile", HasParsed: true}
 	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)
 
@@ -87,7 +87,7 @@ func TestCheckSystemParamKey(t *testing.T) {
 	assert.Nil(t, err)
 
 	operation = "list"
-	paramMap[config.OutputRows] = &meta.UserParamValue{Value: "profiles", HasParsed: true}
+	paramMap[config.OutputRows] = &meta.InputParamValue{Value: "profiles", HasParsed: true}
 	delete(paramMap, config.ProfileField)
 	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
 	assert.Nil(t, err)

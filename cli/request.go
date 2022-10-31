@@ -72,7 +72,7 @@ func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	}
 }
 
-func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) error {
+func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParamValue) error {
 	if !strings.Contains(cliRequest.Path, "{{") {
 		return nil
 	}
@@ -112,7 +112,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 }
 
 // 从ctx的projectIdParam和profile中获取project_id参数
-func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.UserParamValue) error {
+func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.InputParamValue) error {
 	if isSpecialCategory(ctx.Command.ServiceCategory) {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 	}
@@ -152,8 +152,8 @@ func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[stri
 }
 
 // 处理原jsonInput中的数据，若该数据为custom值，询问用户是否原样处理or退出
-func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) (meta.UserParams, error) {
-	result := make(meta.UserParams, len(params))
+func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) (meta.InputParams, error) {
+	result := make(meta.InputParams, len(params))
 	for k, v := range params {
 		arrayParam, ok := v.([]interface{})
 		if !ok {
@@ -165,7 +165,7 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 			if err != nil {
 				return nil, err
 			}
-			result[k] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[k] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 			continue
 		}
 		for i, v := range arrayParam {
@@ -178,7 +178,7 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 				return nil, err
 			}
 
-			result[fmt.Sprintf("%s.%v", k, i+1)] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[fmt.Sprintf("%s.%v", k, i+1)] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 	}
 	return result, nil
@@ -206,20 +206,19 @@ func buildQuery(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	return nil
 }
 
-func buildCookieParams(cookies meta.UserParams, request *http.Request) {
+func buildCookieParams(cookies meta.InputParams, request *http.Request) {
 	for cKey, cValue := range cookies {
 		request.AddCookie(&http.Cookie{Name: cKey, Value: valueForDryRun(cValue), HttpOnly: true})
 	}
 }
 
-func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
+func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
 	var sortBodyParams []string
-	for paramKey, paramValue := range bodyParams {
-		sortBodyParams = append(sortBodyParams, fmt.Sprintf("--%s=%s", paramKey, paramValue.Value))
+	for paramKey := range bodyParams {
+		sortBodyParams = append(sortBodyParams, paramKey)
 	}
 	// 排序
-	sort.Sort(UserParamSlice(sortBodyParams))
-
+	sort.Sort(model.ParamNames(sortBodyParams))
 	targetBody, err := buildBodyInner(bodyParams, sortBodyParams, bodyTemplate, paramLib)
 	if err != nil {
 		return nil, err
@@ -340,13 +339,13 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	// 解析jsonInput中的formData字段
 	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.FormData != nil {
-		ctx.FormData = make(meta.UserParams, len(ctx.Command.JsonInputInfo.JsonContent.FormData))
+		ctx.FormData = make(meta.InputParams, len(ctx.Command.JsonInputInfo.JsonContent.FormData))
 		for formDataKey, formDataValue := range ctx.Command.JsonInputInfo.JsonContent.FormData {
 			err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
 			if err != nil {
 				return util.UseTagError(err)
 			}
-			ctx.FormData[formDataKey] = &meta.UserParamValue{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.FormData[formDataKey] = &meta.InputParamValue{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 	}
 	if len(ctx.FormData) == 0 {
@@ -370,7 +369,7 @@ func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 
 func buildFormDataParams(ctx *model.Context, mpWriter *multipart.Writer) error {
 	for paramKey, paramValue := range ctx.FormData {
-		innerParam, err := getInnerParam(paramKey, ctx.Command.Definition.Params)
+		innerParam, err := getInnerParam(ctx.Command.Definition.Params, paramKey)
 		if err != nil {
 			return util.UseTagError(err)
 		}
@@ -388,7 +387,7 @@ func buildFormDataParams(ctx *model.Context, mpWriter *multipart.Writer) error {
 	return nil
 }
 
-func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, paramValue *meta.UserParamValue) error {
+func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, paramValue *meta.InputParamValue) error {
 	realPath, err := util.CheckInputFileExtAndSize(paramValue.Value, util.MaxUploadFileSize)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, fileParamKey, err.Error()))
@@ -479,7 +478,7 @@ func assembleHeader(ctx *model.Context, v meta.InnerParam, cliRequest *meta.CLIR
 		}
 	}
 	if flag {
-		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.UserParamValue{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.InputParamValue{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if !flag && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
 		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
@@ -610,7 +609,7 @@ func buildCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 			if err != nil {
 				return err
 			}
-			cliRequest.Cookie[cKey] = &meta.UserParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			cliRequest.Cookie[cKey] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		return nil
 	}

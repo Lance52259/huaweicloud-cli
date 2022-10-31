@@ -8,18 +8,18 @@ import (
 	"strings"
 )
 
-func setParamValueType(paramValue *meta.UserParamValue, systemParam bool, sysAndApi bool) {
-	if systemParam {
-		paramValue.ParamType = meta.SystemTypeParam
-	} else if sysAndApi {
-		paramValue.ParamType = meta.SysAndApiTypeParam
-	} else {
-		paramValue.ParamType = meta.ApiTypeParam
-	}
-}
+// func setParamValueType(paramValue *meta.InputParamValue, systemParam bool, sysAndApi bool) {
+// 	if systemParam {
+// 		paramValue.ParamType = meta.SystemTypeParam
+// 	} else if sysAndApi {
+// 		paramValue.ParamType = meta.SysAndApiTypeParam
+// 	} else {
+// 		paramValue.ParamType = meta.ApiTypeParam
+// 	}
+// }
 
 // debug模式下构造请求体时，对敏感/加密custom参数匿名处理
-func ValueForDebug(param *meta.UserParamValue) string {
+func ValueForDebug(param *meta.InputParamValue) string {
 	if param.IsEncrypt {
 		return util.AnonymizeAll()
 	}
@@ -93,7 +93,7 @@ func GetServiceName(service string) string {
 }
 
 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
-func BuildInvalidParamMess(params meta.UserParams) string {
+func BuildInvalidParamMess(params meta.InputParams) string {
 	var param string
 	var index int
 	for paramKey := range params {

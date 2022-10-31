@@ -21,10 +21,10 @@ func TestDoConfigureCmd(t *testing.T) {
 	DoConfigureCmd(context)
 	context.Command.Service = model.ConfigureOperate
 	context.Command.Operation = config.SetOperation
-	context.InputParams = meta.UserParams{"cli-profile": &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.AccessKeyWithCli: &meta.UserParamValue{Value: "testAK", HasParsed: true},
-		config.SecretKeyWithCli: &meta.UserParamValue{Value: "testSK", HasParsed: true},
-		"aa":                    &meta.UserParamValue{Value: "bb", HasParsed: true}}
+	context.InputParams = meta.InputParams{"cli-profile": &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK", HasParsed: true},
+		config.SecretKeyWithCli: &meta.InputParamValue{Value: "testSK", HasParsed: true},
+		"aa":                    &meta.InputParamValue{Value: "bb", HasParsed: true}}
 	DoConfigureCmd(context)
 	err := context.Command.SetCustomProfile(nil)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
@@ -56,7 +56,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	context.Command.Conf.CustomProfile.SetConfiguration(nil)
 	assert.Equal(t, expectProfile, *(context.Command.Conf.CustomProfile))
 
-	err = context.Command.SetCustomProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test",
+	err = context.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test",
 		IsCustom: false, IsEncrypt: false, HasParsed: true}})
 	assert.Nil(t, err)
 	if err == nil {
@@ -122,14 +122,14 @@ func TestDoConfigureCmd_set_delete(t *testing.T) {
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.XAuthTokenWithCli: &meta.UserParamValue{Value: "1", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.XAuthTokenWithCli: &meta.InputParamValue{Value: "1", HasParsed: true}}
 	util.RemovePath(meta.ConfigPath)
 	DoConfigureCmd(ctx)
 	assert.Equal(t, "token", ctx.InputParams[config.ModeWithCli].Value)
 	delete(ctx.InputParams, config.ModeWithCli)
 
-	err := ctx.Command.SetCustomProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}})
+	err := ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}})
 	assert.Nil(t, err)
 	expectProfile := config.Profile{
 		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
@@ -146,7 +146,7 @@ func TestDoConfigureCmd_set_delete(t *testing.T) {
 	delete(ctx.InputParams, config.XAuthTokenWithCli)
 	ctx.Write.(*bytes.Buffer).Reset()
 	DoConfigureCmd(ctx)
-	err = ctx.Command.SetCustomProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}})
+	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}})
 	assert.NotNil(t, err)
 	assert.Nil(t, ctx.Command.Conf.CustomProfile)
 	util.RemovePath(meta.ConfigPath)

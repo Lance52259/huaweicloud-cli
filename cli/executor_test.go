@@ -41,7 +41,7 @@ func TestConstructCommand(t *testing.T) {
 	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
 	assert.Equal(t, service, command.CommandType)
 	assert.False(t, command.IsHelp)
-	region := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	region := &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	err = constructCommand(command, region, config.RegionWithCli)
 	assert.NotNil(t, err)
 }
@@ -85,98 +85,39 @@ var (
     }
     }`
 
-	buildBodyTargetBody = `{
-    "body": {
-        "paths": {
-            "aaaPaths1": {
-                "bbbPaths2": {
-                    "parameters": [
-                        {
-                            "ip_address": "192.168.0.128",
-                            "ipv6_bandwidth": "testBandWidth1",
-                            "ipv6_enable": true,
-                            "subnet_id": "testSubnetId1"
-                        },
-                        {
-                            "ip_address": "192.168.0.111",
-                            "ipv6_bandwidth": "testBandWidth2",
-                            "ipv6_enable": false,
-                            "subnet_id": "testSubnetId1"
-                        }
-                    ],
-                    "responses": {
-                        "qqqResponses1": {
-                            "ip_address": "192.168.0.128",
-                            "ipv6_bandwidth": "testBandWidth1",
-                            "ipv6_enable": true,
-                            "subnet_id": "testSubnetId1"
-                        },
-                        "qqqResponses2": {
-                            "ip_address": "192.168.0.128",
-                            "ipv6_bandwidth": "testBandWidth1",
-                            "ipv6_enable": false,
-                            "subnet_id": "testSubnetId2"
-                        }
-                    },
-                    "schemes": [
-                        "dddSchemes1",
-                        "dddSchemes2"
-                    ],
-                    "security": [
-                        {
-                            "fffSecurity11": [
-                                "eee",
-                                "rrr"
-                            ],
-                            "iiiSecurity13": [
-                                "ooo"
-                            ],
-                            "ttttSecurity12": [
-                                "yyyy",
-                                "uuu"
-                            ]
-                        },
-                        {
-                            "pppSecurity21": [
-                                "lll"
-                            ]
-                        }
-                    ],
-                    "x_apigateway_access_control": [
-                        "x-apigateway-access-control1",
-                        "x-apigateway-access-control2"
-                    ]
-                }
-            }
-        }
-    }
-    }`
+	buildBodyTargetBody = `{"body":{"paths":{"aaaPaths1":{"bbbPaths2":{"parameters":[{"ip_address":"192.xxx.x.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},{"ip_address":"192.xxx.xx.xxx","ipv6_bandwidth":"testBandWidth2","ipv6_enable":false,"subnet_id":"testSubnetId1"},{}],"responses":{"qqqResponses1":{"ip_address":"192.xxx.xxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},"qqqResponses2":{"ip_address":"192.xxx.xxxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":false,"subnet_id":"testSubnetId2"}},"schemes":["dddSchemes1","dddSchemes2"],"security":[{"fffSecurity11":[]},{"fffSecurity11":["eee","rrr"],"iiiSecurity13":["ooo"],"tttSecurity12":["yyyy","uuu"]},{"pppSecurity21":["lll"]},{},{},{"pppSecurity51":[]},{"pppSecurity61":["mmm"]}],"x_apigateway_access_control":["x-apigateway-access-control1","x-apigateway-access-control2"]}}}}}`
 
 	paramsForTestBuildBody = []string{
-		"--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
+		"--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.xxx.x.xxx",
 		"--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=testBandWidth1",
 		"--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_enable=true",
 		"--paths.aaaPaths1.bbbPaths2.parameters.1.subnet_id=testSubnetId1",
-		"--paths.aaaPaths1.bbbPaths2.parameters.2.ip_address=192.168.0.111",
+		"--paths.aaaPaths1.bbbPaths2.parameters.2.ip_address=192.xxx.xx.xxx",
 		"--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_bandwidth=testBandWidth2",
 		"--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_enable=false",
 		"--paths.aaaPaths1.bbbPaths2.parameters.2.subnet_id=testSubnetId1",
-		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ip_address=192.168.0.128",
+		"--paths.aaaPaths1.bbbPaths2.parameters.3={}",
+		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ip_address=192.xxx.xxx.xxx",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_bandwidth=testBandWidth1",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable=true",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.subnet_id=testSubnetId1",
-		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ip_address=192.168.0.128",
+		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ip_address=192.xxx.xxxx.xxx",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_bandwidth=testBandWidth1",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_enable=false",
 		"--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.subnet_id=testSubnetId2",
 		"--paths.aaaPaths1.bbbPaths2.schemes.1=dddSchemes1",
 		"--paths.aaaPaths1.bbbPaths2.schemes.2=dddSchemes2",
-		"--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.1=eee",
-		"--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.2=rrr",
-		"--paths.aaaPaths1.bbbPaths2.security.1.ttttSecurity12.1=yyyy",
-		"--paths.aaaPaths1.bbbPaths2.security.1.ttttSecurity12.2=uuu",
-		"--paths.aaaPaths1.bbbPaths2.security.1.iiiSecurity13.1=ooo",
-		"--paths.aaaPaths1.bbbPaths2.security.2.pppSecurity21.1=lll",
+		"--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11=[]",
+		"--paths.aaaPaths1.bbbPaths2.security.2.fffSecurity11.1=eee",
+		"--paths.aaaPaths1.bbbPaths2.security.2.fffSecurity11.2=rrr",
+		"--paths.aaaPaths1.bbbPaths2.security.2.tttSecurity12.1=yyyy",
+		"--paths.aaaPaths1.bbbPaths2.security.2.tttSecurity12.2=uuu",
+		"--paths.aaaPaths1.bbbPaths2.security.2.iiiSecurity13.1=ooo",
+		"--paths.aaaPaths1.bbbPaths2.security.3.pppSecurity21.1=lll",
+		"--paths.aaaPaths1.bbbPaths2.security.4={}",
+		"--paths.aaaPaths1.bbbPaths2.security.5={}",
+		"--paths.aaaPaths1.bbbPaths2.security.6.pppSecurity51=[]",
+		"--paths.aaaPaths1.bbbPaths2.security.7.pppSecurity61.1=mmm",
 		"--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.1=x-apigateway-access-control1",
 		"--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
 	}
@@ -207,6 +148,10 @@ func TestBuildBody(t *testing.T) {
 	templateMap := make(map[string]interface{})
 	templateMap[model.ParamPositionBody] = bodyMap
 	delete(testParams, config.RegionWithCli)
+	err = ctx.TransformInputParams()
+	if err != nil {
+		return
+	}
 	objMap, _ := buildBody(testParams, templateMap, ctx.Command.Definition.Params)
 	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
@@ -239,9 +184,9 @@ func TestGetRegionForYaml(t *testing.T) {
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
-	ctx.InputParams = meta.UserParams{
-		"project_id": &meta.UserParamValue{Value: "123", HasParsed: true},
-		"region":     &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{
+		"project_id": &meta.InputParamValue{Value: "123", HasParsed: true},
+		"region":     &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}}
 	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -250,7 +195,7 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
-	ctx.InputParams[config.RegionWithCli] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.RegionWithCli] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -261,13 +206,13 @@ func TestGetRegionForYaml(t *testing.T) {
 
 	delete(ctx.InputParams, config.RegionWithCli)
 	delete(ctx.InputParams, config.Region)
-	ctx.InputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "notExistForRegionTest", HasParsed: true}
+	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
 	delete(ctx.InputParams, config.ProfileFieldWithCli)
-	ctx.InputParams[config.Region] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 
 	ctx.Command.Service = "RDS"
 	ctx.Command.Operation = "CreateInstance/v3"
@@ -296,30 +241,30 @@ func TestProcessServiceCommand(t *testing.T) {
 	ctx.Command.IsHelp = true
 	write.Reset()
 	ctx.Write = write
-	ctx.InputParams = meta.UserParams{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotNil(t, ctx.Command.Definition)
 
 	ctx.Command.IsHelp = false
-	ctx.InputParams = meta.UserParams{
-		config.RegionWithCli:                    &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
-		"paths.a.b.parameters.1.ip_address":     &meta.UserParamValue{Value: "Basic address", HasParsed: true},
-		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.UserParamValue{Value: "0", HasParsed: true},
-		"paths.a.b.responses.c.ipv6_enable":     &meta.UserParamValue{Value: "testEnable", HasParsed: true},
-		config.ConnectTimeout:                   &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ReadTimeout:                      &meta.UserParamValue{Value: "13", HasParsed: true},
-		config.ReadTimeoutWithCli:               &meta.UserParamValue{Value: "13", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{
+		config.RegionWithCli:                    &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true},
+		"paths.a.b.parameters.1.ip_address":     &meta.InputParamValue{Value: "Basic address", HasParsed: true},
+		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.InputParamValue{Value: "0", HasParsed: true},
+		"paths.a.b.responses.c.ipv6_enable":     &meta.InputParamValue{Value: "testEnable", HasParsed: true},
+		config.ConnectTimeout:                   &meta.InputParamValue{Value: "5", HasParsed: true},
+		config.ReadTimeout:                      &meta.InputParamValue{Value: "13", HasParsed: true},
+		config.ReadTimeoutWithCli:               &meta.InputParamValue{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
 	ctx.Write.(*bytes.Buffer).Reset()
 	delete(ctx.InputParams, config.ReadTimeoutWithCli)
-	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.UserParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.InputParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
 	assert.Equal(t, 13, ctx.InputParams[config.ReadTimeout].IntValue)
 
 	ctx.Command.Operation = util.NullString
-	ctx.InputParams = meta.UserParams{}
+	ctx.InputParams = meta.InputParams{}
 	ctx.Write.(*bytes.Buffer).Reset()
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
@@ -436,7 +381,7 @@ func TestNeedSkpParam(t *testing.T) {
 
 func TestSetObjectParamValue(t *testing.T) {
 	var aa interface{}
-	value := &meta.UserParamValue{
+	value := &meta.InputParamValue{
 		Value:     "[\"test\"]",
 		IsEncrypt: false,
 	}
@@ -446,7 +391,7 @@ func TestSetObjectParamValue(t *testing.T) {
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.EqualValues(t, []interface{}{"test"}, upItem["testSetObjectParamValue"])
 
-	value = &meta.UserParamValue{
+	value = &meta.InputParamValue{
 		Value:     "{\"testKey\":\"testValue\"}",
 		IsEncrypt: false,
 	}
@@ -456,14 +401,14 @@ func TestSetObjectParamValue(t *testing.T) {
 	}
 	assert.EqualValues(t, actual, upItem["testSetObjectParamValue"])
 
-	value = &meta.UserParamValue{
+	value = &meta.InputParamValue{
 		Value:     "123",
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.EqualValues(t, 123, upItem["testSetObjectParamValue"])
 
-	value = &meta.UserParamValue{
+	value = &meta.InputParamValue{
 		Value:     "testB",
 		IsEncrypt: false,
 	}
@@ -472,7 +417,7 @@ func TestSetObjectParamValue(t *testing.T) {
 
 	mode := util.DryRunMode
 	util.DryRunMode = true
-	value = &meta.UserParamValue{
+	value = &meta.InputParamValue{
 		Value:     "test",
 		IsEncrypt: true,
 	}

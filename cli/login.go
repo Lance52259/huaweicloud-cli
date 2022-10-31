@@ -53,21 +53,21 @@ func buildExchangeTokenMap(paramMap map[string]string) {
 	paramMap[config.SystemProjectId] = projectIdScope
 }
 
-func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
+func buildAuthScopeParam(params meta.InputParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
 	if hasProjectIdParam && profile.ProjectId != util.NullString {
-		params[paramMap[config.SystemProjectId]] = &meta.UserParamValue{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		params[paramMap[config.SystemProjectId]] = &meta.InputParamValue{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	if profile.Region != util.NullString {
-		params[paramMap[config.Region]] = &meta.UserParamValue{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		params[paramMap[config.Region]] = &meta.InputParamValue{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
 }
 
-func replaceObtainTokenParam(certParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile) (meta.UserParams, error) {
+func replaceObtainTokenParam(certParam meta.InputParams, hasProjectIdParam bool, profile *config.Profile) (meta.InputParams, error) {
 	paramMap := make(map[string]string)
-	params := meta.UserParams{identityMethods: &meta.UserParamValue{Value: passwordMethod, IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	params := meta.InputParams{identityMethods: &meta.InputParamValue{Value: passwordMethod, IsCustom: false, IsEncrypt: false, HasParsed: true}}
 
 	buildAccountTokenMap(paramMap)
 	for paramName, paramValue := range certParam {
@@ -84,8 +84,8 @@ func replaceObtainTokenParam(certParam meta.UserParams, hasProjectIdParam bool, 
 	return params, err
 }
 
-func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *config.Profile) (meta.UserParams, error) {
-	params := meta.UserParams{identityMethods: &meta.UserParamValue{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *config.Profile) (meta.InputParams, error) {
+	params := meta.InputParams{identityMethods: &meta.InputParamValue{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	// 添加token信息
 	tempToken, err := profile.GetEncryptToken()
 	if err != nil {
@@ -98,7 +98,7 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 
 	paramMap := make(map[string]string)
 	buildExchangeTokenMap(paramMap)
-	params[paramMap[config.XAuthToken]] = &meta.UserParamValue{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
+	params[paramMap[config.XAuthToken]] = &meta.InputParamValue{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
 	if forAgency || config.IsGlobalService {
 		return params, nil
 	}
@@ -106,7 +106,7 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 	return params, err
 }
 
-func prepareObtainAccountTokenParam(getTokenCtx *model.Context, certParam meta.UserParams, hasProjectIdParam bool) error {
+func prepareObtainAccountTokenParam(getTokenCtx *model.Context, certParam meta.InputParams, hasProjectIdParam bool) error {
 	bodyParams, err := replaceObtainTokenParam(certParam, hasProjectIdParam, getTokenCtx.Command.Profile)
 	if err != nil {
 		return util.UseTagError(err)
@@ -206,7 +206,7 @@ func obtainTokenFromRsp(response *http.Response) (string, error) {
 }
 
 // 构造获取Token时的request
-func buildObtainTokenReq(ctx *model.Context, regionValue *meta.UserParamValue) (*http.Request, error) {
+func buildObtainTokenReq(ctx *model.Context, regionValue *meta.InputParamValue) (*http.Request, error) {
 	var request *http.Request
 	// 构建api请求
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
@@ -237,7 +237,7 @@ func buildObtainTokenReq(ctx *model.Context, regionValue *meta.UserParamValue) (
 	return request, nil
 }
 
-func processObtainAccountToken(ctx *model.Context, regionValue *meta.UserParamValue) (string, error) {
+func processObtainAccountToken(ctx *model.Context, regionValue *meta.InputParamValue) (string, error) {
 	request, err := buildObtainTokenReq(ctx, regionValue)
 	if err != nil {
 		return util.NullString, err
@@ -273,7 +273,7 @@ func getBodyMap(strArr []string, value string, outParamMap map[string]interface{
 	}
 }
 
-func getAuthBody(params meta.UserParams) map[string]interface{} {
+func getAuthBody(params meta.InputParams) map[string]interface{} {
 	outParamMap := make(map[string]interface{})
 	for paramKey, paramValue := range params {
 		strArr := strings.Split(paramKey, util.Separator)
@@ -282,7 +282,7 @@ func getAuthBody(params meta.UserParams) map[string]interface{} {
 	return outParamMap
 }
 
-func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue *meta.UserParamValue) error {
+func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue *meta.InputParamValue) error {
 	getTokenCtx := model.InitializeMiddleContext(ctx.Command.Conf, profile)
 	if err := prepareObtainAccountTokenParam(getTokenCtx, ctx.AuthParams, ctx.Command.HasProjectIdParam); err != nil {
 		return err
@@ -300,7 +300,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue
 }
 
 // 用原有token换取调用接口的token
-func exchangeCurrentToken(context *model.Context, forAgency bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
+func exchangeCurrentToken(context *model.Context, forAgency bool, profile *config.Profile, regionValue *meta.InputParamValue) error {
 	if profile.AuthMode != meta.XAuthToken || len(profile.XAuthToken) == 0 {
 		return nil
 	}
@@ -329,7 +329,7 @@ func buildProfileByAKSK(cliContext *model.Context) error {
 }
 
 // 根据Auth参数校验cli-mode的取值
-func checkModeByAuthParams(params meta.UserParams, targetMode meta.AuthMode) error {
+func checkModeByAuthParams(params meta.InputParams, targetMode meta.AuthMode) error {
 	modeKey, modeValue := config.GetReservedParamValue(params, config.Mode)
 	if modeKey != util.NullString && modeValue.Value != string(targetMode) {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(targetMode), modeKey, string(targetMode)))
@@ -365,7 +365,7 @@ func buildTempTokenProfile(cliContext *model.Context, tempProfile *config.Profil
 }
 
 // 当传入用户名时,构建mode为Token的profile
-func buildProfileByAccount(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+func buildProfileByAccount(cliContext *model.Context, regionValue *meta.InputParamValue) error {
 	if err := buildTempTokenProfile(cliContext, cliContext.Command.Profile); err != nil {
 		return err
 	}
@@ -395,7 +395,7 @@ func buildTempInputTokenProfile(cliContext *model.Context, tempProfile *config.P
 }
 
 // 当传入X-Auth-Token时，构建mode为Token的profile
-func buildProfileByToken(cliContext *model.Context, regionValue *meta.UserParamValue) error {
+func buildProfileByToken(cliContext *model.Context, regionValue *meta.InputParamValue) error {
 	if err := checkModeByAuthParams(cliContext.Options, meta.XAuthToken); err != nil {
 		return err
 	}
@@ -448,7 +448,7 @@ func logWhenExchangeTokenFailed(err error) {
 	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
 }
 
-func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamValue) error {
+func buildTempProfileByParams(ctx *model.Context, regionValue *meta.InputParamValue) error {
 	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
 		return buildProfileByAg(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
@@ -463,7 +463,7 @@ func buildTempProfileByParams(ctx *model.Context, regionValue *meta.UserParamVal
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
-func allParamForAccountExist(certParams meta.UserParams) error {
+func allParamForAccountExist(certParams meta.InputParams) error {
 	uKey, _ := config.GetReservedParamValue(certParams, config.UserName)
 	pKey, _ := config.GetReservedParamValue(certParams, config.Password)
 	dKey, _ := config.GetReservedParamValue(certParams, config.Domain)
@@ -482,7 +482,7 @@ func allParamForAccountExist(certParams meta.UserParams) error {
 	return nil
 }
 
-func setProfileFromConfig(cliCtx *model.Context, regionValue *meta.UserParamValue) error {
+func setProfileFromConfig(cliCtx *model.Context, regionValue *meta.InputParamValue) error {
 	// 根据命令行输入的--profile字段的值加载profile信息
 	err := cliCtx.Command.SetCustomProfile(cliCtx.Options)
 	if err != nil {
@@ -528,7 +528,7 @@ func setProfileFromConfig(cliCtx *model.Context, regionValue *meta.UserParamValu
 }
 
 // 设置profile信息
-func setProfile(ctx *model.Context, regionValue *meta.UserParamValue) error {
+func setProfile(ctx *model.Context, regionValue *meta.InputParamValue) error {
 	var err error
 	ctx.Command.Profile = &config.Profile{Region: regionValue.Value}
 	if ctx.Command.HasProjectIdParam {

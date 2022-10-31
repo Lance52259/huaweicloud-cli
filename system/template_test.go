@@ -52,21 +52,21 @@ func TestCheckDownloadPath(t *testing.T) {
 		return
 	}
 
-	paramMap := meta.UserParams{}
+	paramMap := meta.InputParams{}
 	path, err := checkDownloadPath(paramMap, "template")
 	assert.Nil(t, err)
 	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
 	assert.Equal(t, filepath.Dir(path), currentPath)
 
 	tempPath := filepath.Join(currentPath, "abc", "template.zip")
-	paramMap[config.DownloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
+	paramMap[config.DownloadPath] = &meta.InputParamValue{Value: tempPath, HasParsed: true}
 	path, err = checkDownloadPath(paramMap, "template")
 	assert.Nil(t, err)
 	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
 	assert.Equal(t, filepath.Dir(path), tempPath)
 
 	tempPath = filepath.Join(currentPath, "abc")
-	paramMap[config.DownloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
+	paramMap[config.DownloadPath] = &meta.InputParamValue{Value: tempPath, HasParsed: true}
 	path, err = checkDownloadPath(paramMap, "template")
 	assert.Nil(t, err)
 	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
@@ -85,7 +85,7 @@ func TestCheckDownloadPath(t *testing.T) {
 		}
 		util.RemovePath(tempPath)
 	}()
-	paramMap[config.DownloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
+	paramMap[config.DownloadPath] = &meta.InputParamValue{Value: tempPath, HasParsed: true}
 	_, err = checkDownloadPath(paramMap, "template")
 	assert.NotNil(t, err)
 }
@@ -140,7 +140,7 @@ func TestParseSamples(t *testing.T) {
 }
 
 func TestTemplateList(t *testing.T) {
-	testParams := meta.UserParams{}
+	testParams := meta.InputParams{}
 	err := templateList(testParams)
 	assert.Nil(t, err)
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -151,10 +151,10 @@ func TestTemplateList(t *testing.T) {
 }
 
 func TestTemplateDownload(t *testing.T) {
-	testParams := meta.UserParams{}
+	testParams := meta.InputParams{}
 	err := templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
-	testParams[config.TemplateId] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	testParams[config.TemplateId] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	err = templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -190,9 +190,9 @@ func TestDoTemplate(t *testing.T) {
 	context.Command.IsHelp = true
 	DoTemplate(context)
 	context.Command.IsHelp = false
-	context.InputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	context.InputParams[config.ReadTimeoutWithCli] = &meta.InputParamValue{Value: "xx", HasParsed: true}
 	DoTemplate(context)
-	context.InputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+	context.InputParams["aa"] = &meta.InputParamValue{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 	delete(context.InputParams, "aa")
 	delete(context.InputParams, config.ReadTimeoutWithCli)

@@ -25,7 +25,7 @@ func (conf *Configuration) setOffline(offline string) {
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
-func autoSetMode(paramMap meta.UserParams, certMode meta.AuthMode) {
+func autoSetMode(paramMap meta.InputParams, certMode meta.AuthMode) {
 	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
 	if modeKey == util.NullString {
 		modeValue.Value = string(certMode)
@@ -34,7 +34,7 @@ func autoSetMode(paramMap meta.UserParams, certMode meta.AuthMode) {
 	}
 }
 
-func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
+func setProfileValue(paramMap meta.InputParams, profile *Profile) error {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	profile.setProfileName(profileName.Value)
 	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
@@ -86,7 +86,7 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 	return nil
 }
 
-func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
+func setAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	setAgAuthParam(paramMap, profile)
 	err := SetAKSKAuthParam(paramMap, profile)
 	if err != nil {
@@ -101,7 +101,7 @@ func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
 }
 
 // 向配置项中设置委托模式相关参数
-func setAgAuthParam(paramMap meta.UserParams, profile *Profile) {
+func setAgAuthParam(paramMap meta.InputParams, profile *Profile) {
 	_, agDomainId := GetReservedParamValue(paramMap, AgDomainId)
 	_, agDomainName := GetReservedParamValue(paramMap, AgDomainName)
 	_, agName := GetReservedParamValue(paramMap, AgName)
@@ -111,7 +111,7 @@ func setAgAuthParam(paramMap meta.UserParams, profile *Profile) {
 }
 
 // 向配置项中设置AKSK模式相关参数
-func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
+func SetAKSKAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
 	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
 	if akName != util.NullString && skName != util.NullString {
@@ -220,7 +220,7 @@ func handleWriteErrorForSaveConf(err error) error {
 }
 
 // 增加或修改配置信息
-func SetConfigure(conf *Conf, paramMap meta.UserParams) {
+func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
 			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
@@ -239,32 +239,32 @@ func SetConfigure(conf *Conf, paramMap meta.UserParams) {
 }
 
 // set分为新建profile和修改profile
-func Set(conf *Conf, paramMap meta.UserParams) (bool, error) {
+func Set1(conf *Conf, paramMap meta.InputParams) (bool, error) {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
-	if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
-		conf.Configuration, conf.ConfigureErr = CreateConfiguration()
-		if conf.ConfigureErr != nil {
-			return true, util.CliTagError(conf.ConfigureErr)
-		}
-		if profileName.Value != util.NullString {
-			conf.Configuration.CurrentProfile = profileName.Value
+	if conf.ConfigureErr != nil {
+		if NoConfigExistError(conf.ConfigureErr.Error()) {
+			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
+			if conf.ConfigureErr != nil {
+				return true, util.CliTagError(conf.ConfigureErr)
+			}
+			if profileName.Value != util.NullString {
+				conf.Configuration.CurrentProfile = profileName.Value
+			} else {
+				conf.Configuration.CurrentProfile = DefaultProfile
+			}
 		} else {
-			conf.Configuration.CurrentProfile = DefaultProfile
-		}
-	} else {
-		if conf.ConfigureErr != nil {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
 			return true, conf.ConfigureErr
 		}
-		// cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
-		hasDefaultProfileInCloudShell := util.CheckCloudShell() && conf.Configuration.getProfileIndex(DefaultProfile) != IndexInitValue
-		isModifyDefaultProfile := profileName.Value == DefaultProfile || (conf.Configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
-		if hasDefaultProfileInCloudShell && isModifyDefaultProfile {
-			if !util.IsMutual {
-				return processUserConfirmation(conf.Configuration, profileName.Value, paramMap)
-			}
-			util.IsMutual = false
-		}
+	}
+	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
+	if err != nil {
+		return false, err
+	}
+	if !confirmContinue {
+		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+		return false, nil
 	}
 	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
 		return true, err
@@ -274,28 +274,68 @@ func Set(conf *Conf, paramMap meta.UserParams) (bool, error) {
 	return false, nil
 }
 
-// CloudShell环境下询问用户,确认后修改配置项default
-func processUserConfirmation(configuration *Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
-	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-	flag, err := util.ReadUserConfirm()
-	if err != nil {
-		return false, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+// set分为新建profile和修改profile
+func Set(conf *Conf, paramMap meta.InputParams) (bool, error) {
+	_, profileName := GetReservedParamValue(paramMap, ProfileField)
+	if conf.ConfigureErr != nil {
+		if NoConfigExistError(conf.ConfigureErr.Error()) {
+			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
+			if conf.ConfigureErr != nil {
+				return true, util.CliTagError(conf.ConfigureErr)
+			}
+			conf.Configuration.CurrentProfile = DefaultProfile
+			if profileName.Value != util.NullString {
+				conf.Configuration.CurrentProfile = profileName.Value
+			}
+		} else {
+			util.CLIDebug("Failed to obtain configuration file to modify.")
+			return true, conf.ConfigureErr
+		}
 	}
-	if !flag {
+	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
+	if err != nil {
+		return false, err
+	}
+	if !confirmContinue {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-	} else {
-		if err := ModifyAndSaveConfiguration(configuration, profileName, paramMap); err != nil {
-			return true, err
-		}
-		util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+		return false, nil
 	}
+	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
+		handleConfigSetErr(util.CliTagError(conf.ConfigureErr))
+		return true, err
+	}
+	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	return false, nil
 }
 
+func handleConfigSetErr(err error) {
+	util.Errorln(err)
+	ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
+}
+
+func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
+	// cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
+	hasDefaultProfileInCloudShell := util.CheckCloudShell() && conf.Configuration.getProfileIndex(DefaultProfile) != IndexInitValue
+	isModifyDefaultProfile := profileName == DefaultProfile || (conf.Configuration.CurrentProfile == DefaultProfile && profileName == util.NullString)
+	if !hasDefaultProfileInCloudShell || !isModifyDefaultProfile {
+		return true, nil
+	}
+	if util.IsMutual {
+		util.IsMutual = false
+		return true, nil
+	}
+	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
+	confirmContinue, err := util.ReadUserConfirm()
+	if err != nil {
+		err = util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+	}
+	return confirmContinue, err
+}
+
 // 修改配置文件
-func ModifyConfiguration(configuration *Configuration, profileName string, paramMap meta.UserParams) error {
+func ModifyConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile
 	}
@@ -323,7 +363,7 @@ func ModifyConfiguration(configuration *Configuration, profileName string, param
 }
 
 // 修改配置文件并保存
-func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.UserParams) error {
+func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
 	if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
 		return err
 	}
@@ -331,7 +371,7 @@ func ModifyAndSaveConfiguration(configuration *Configuration, profileName string
 }
 
 // 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求
-func checkNewSet(paramMap meta.UserParams) error {
+func checkNewSet(paramMap meta.InputParams) error {
 	_, modeValue := GetReservedParamValue(paramMap, Mode)
 	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
 	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)

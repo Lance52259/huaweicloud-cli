@@ -47,16 +47,16 @@ func TestCheckParamFormat(t *testing.T) {
 
 func TestCheckAndSetOutputParams(t *testing.T) {
 	cliContext := model.InitializeNewCLIContext()
-	cliContext.Options = meta.UserParams{}
+	cliContext.Options = meta.InputParams{}
 	err := checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.Region] = &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}
+	cliContext.Options[config.Region] = &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.OutputColsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-	cliContext.Options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+	cliContext.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	cliContext.Options[config.OutputRowsWithCli] = &meta.InputParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli)))
 
@@ -64,7 +64,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.OutputNum] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	cliContext.Options[config.OutputNum] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.Command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList))))
 
@@ -75,7 +75,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, cliContext.Options[config.OutputRowsWithCli].Value, cliContext.Command.Output.FilterExpression)
 	assert.Equal(t, []string{"No.", "Name", "CreationDate"}, cliContext.Command.Output.Fields)
 
-	cliContext.Options[config.JsonFilter] = &meta.UserParamValue{Value: "vpcs[0].id", HasParsed: true}
+	cliContext.Options[config.JsonFilter] = &meta.InputParamValue{Value: "vpcs[0].id", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
 
@@ -87,19 +87,19 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, util.RawFormat, cliContext.Command.Output.OutputFormat)
 	assert.Equal(t, cliContext.Options[config.JsonFilter].Value, cliContext.Command.Output.FilterExpression)
 
-	cliContext.Options[config.QueryWithCli] = &meta.UserParamValue{Value: "vpcs[]", HasParsed: true}
+	cliContext.Options[config.QueryWithCli] = &meta.InputParamValue{Value: "vpcs[]", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	assert.Nil(t, err)
 	assert.Equal(t, util.JsonFormat, cliContext.Command.Output.QueryOutput.Format)
 	assert.Equal(t, cliContext.Options[config.QueryWithCli].Value, cliContext.Command.Output.QueryOutput.Query)
 
-	cliContext.Options[config.OutputWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	cliContext.Options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "vpcs[0].name", HasParsed: true}
+	cliContext.Options[config.OutputWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	cliContext.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: "vpcs[0].name", HasParsed: true}
 	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(config.OutputFormatList))))
 }
 
-func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.UserParams, error) {
+func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.InputParams, error) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		Configuration: &config.Configuration{}}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
@@ -159,50 +159,50 @@ func TestGetRequiredParams(t *testing.T) {
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
-	innerParam := meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: string(model.Header)}
+	innerParam := meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionHeader}
 	whitelist := isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.Authorization, Position: string(model.Header)}
+	innerParam = meta.InnerParam{ParamName: model.Authorization, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.Date, Position: string(model.Header)}
+	innerParam = meta.InnerParam{ParamName: model.Date, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: util.HeaderContentType, Position: string(model.Header)}
+	innerParam = meta.InnerParam{ParamName: util.HeaderContentType, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: string(model.Path)}
+	innerParam = meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Path)}
+	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Path)}
+	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "DevCloud")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: string(model.Header)}
+	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: config.SystemProjectId, Position: string(model.Path)}
+	innerParam = meta.InnerParam{ParamName: config.SystemProjectId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
 	itemGlobal := config.IsGlobalService
 	config.IsGlobalService = true
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: string(model.Path)}
+	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 	config.IsGlobalService = itemGlobal
 
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: string(model.Header)}
+	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 }
@@ -210,7 +210,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 func TestIsJsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.IsAutoComplete = false
-	ctx.InputParams = meta.UserParams{config.JsonInput: &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParamValue{Value: "test.json", HasParsed: true}}
 	result, err := isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -223,7 +223,7 @@ func TestIsJsonInput(t *testing.T) {
 	_, err = isJsonInput(ctx)
 	util.EqualError(t, err, "[USE_ERROR]EOF")
 
-	ctx.InputParams = meta.UserParams{"jsonInPut": &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"jsonInPut": &meta.InputParamValue{Value: "test.json", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -231,7 +231,7 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	assert.False(t, result)
 
-	ctx.InputParams = meta.UserParams{config.JsonInputWithCli: &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParamValue{Value: "test.json", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -239,12 +239,12 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	assert.True(t, result)
 
-	ctx.InputParams = meta.UserParams{config.JsonInputWithCli: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.NotNil(t, err)
 	assert.True(t, result)
 
-	ctx.InputParams = meta.UserParams{"paramKey": &meta.UserParamValue{Value: "paramValue", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"paramKey": &meta.InputParamValue{Value: "paramValue", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	assert.False(t, result)
@@ -255,9 +255,9 @@ func TestCheckRequiredParam(t *testing.T) {
 	ctx.Command.Service = "IAM"
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
 	ctx.Command.IsMultipleVersion = false
-	ctx.InputParams = meta.UserParams{
-		"X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
-		config.RegionWithCli: &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
+	ctx.InputParams = meta.InputParams{
+		"X-Access-Token":     &meta.InputParamValue{Value: "v2", HasParsed: true},
+		config.RegionWithCli: &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
 	}
 	region, regionKey, err := getRegionForYaml(ctx)
 	if err != nil {
@@ -273,28 +273,28 @@ func TestCheckRequiredParam(t *testing.T) {
 		assert.Contains(t, err.Error(), "缺少必填参数:\n"+identityMethods+util.Separator+util.ParamArray+"\n"+identityDomainName+"\n"+identityUserName+"\n"+identityPassword)
 	}
 
-	ctx.InputParams[identityMethods+".1"] = &meta.UserParamValue{Value: passwordMethod, HasParsed: true}
-	ctx.InputParams[identityDomainName] = &meta.UserParamValue{Value: "testDomainName", HasParsed: true}
-	ctx.InputParams[identityUserName] = &meta.UserParamValue{Value: "testUserName", HasParsed: true}
-	ctx.InputParams[identityPassword] = &meta.UserParamValue{Value: "testPassword", HasParsed: true}
-	ctx.InputParams[config.Region] = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[identityMethods+".1"] = &meta.InputParamValue{Value: passwordMethod, HasParsed: true}
+	ctx.InputParams[identityDomainName] = &meta.InputParamValue{Value: "testDomainName", HasParsed: true}
+	ctx.InputParams[identityUserName] = &meta.InputParamValue{Value: "testUserName", HasParsed: true}
+	ctx.InputParams[identityPassword] = &meta.InputParamValue{Value: "testPassword", HasParsed: true}
+	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	delete(ctx.InputParams, identityUserName)
 	err = checkRequiredParam(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, identityUserName)))
 
-	ctx.InputParams = meta.UserParams{}
-	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, []meta.InnerParam{{Required: true, Position: string(model.Body), ParamName: "test01"},
-		{Required: true, Position: string(model.Body), ParamName: "test02"}, {Required: true, Position: string(model.Body), ParamName: "test03"},
-		{Required: true, Position: string(model.Body), ParamName: "test04"}, {Required: true, Position: string(model.Body), ParamName: "test05"},
-		{Required: true, Position: string(model.Body), ParamName: "test06"}, {Required: true, Position: string(model.Header), ParamName: util.HeaderContentType}}...)
+	ctx.InputParams = meta.InputParams{}
+	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, []meta.InnerParam{{Required: true, Position: model.ParamPositionBody, ParamName: "test01"},
+		{Required: true, Position: string(model.Body), ParamName: "test02"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test03"},
+		{Required: true, Position: string(model.Body), ParamName: "test04"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test05"},
+		{Required: true, Position: string(model.Body), ParamName: "test06"}, {Required: true, Position: model.ParamPositionHeader, ParamName: util.HeaderContentType}}...)
 	err = checkRequiredParam(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), config.Ellipsis)
 	}
-	ctx.InputParams[config.JsonInput] = &meta.UserParamValue{Value: "test.json"}
+	ctx.InputParams[config.JsonInput] = &meta.InputParamValue{Value: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	ctx.InputParams[config.JsonInput].Value = util.NullString
@@ -314,12 +314,12 @@ func TestCheckAndSetParamValue(t *testing.T) {
 		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	for index := 0; index < len(params); index++ {
 		inputKey, inputValue := model.GetParamDetail(params[index])
-		paramValue := &meta.UserParamValue{Value: inputValue, HasParsed: true}
+		paramValue := &meta.InputParamValue{Value: inputValue, HasParsed: true}
 		if upItemMap != nil {
 			upItem = upItemMap
 		}
 		upItemMap[inputKey] = util.NullString
-		err := checkAndSetParamValue(&upItem, 0, inputKey, paramValue, innerParam)
+		err := checkAndSetTotalMatchParamValue(&upItem, paramValue, innerParam, 0, inputKey)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -328,11 +328,11 @@ func TestCheckAndSetParamValue(t *testing.T) {
 	assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
 
 	innerParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
-	err := checkAndSetParamValue(&upItem, 0, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, innerParam)
+	err := checkAndSetTotalMatchParamValue(&upItem, &meta.InputParamValue{Value: "testValue", HasParsed: true}, innerParam, 0, "testKey")
 	assert.Nil(t, err)
 
 	upItem = "test"
-	err = checkAndSetParamValue(&upItem, 0, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, innerParam)
+	err = checkAndSetTotalMatchParamValue(&upItem, &meta.InputParamValue{Value: "testValue", HasParsed: true}, innerParam, 0, "testKey")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "testKey", innerParam.ParamType))
 }
 
@@ -354,10 +354,10 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
 	for index := 0; index < len(params); index++ {
 		input := params[index]
 		inputKey, inputValue := model.GetParamDetail(input)
-		paramValue := &meta.UserParamValue{Value: inputValue, HasParsed: true}
+		paramValue := &meta.InputParamValue{Value: inputValue, HasParsed: true}
 		sliceKeys = strings.Split(inputKey, util.Separator)
 		splitParamKey = strings.Split("body."+innerParam.ParamName, util.Separator)
-		lastKey = getKeyFromKeys(sliceKeys, splitParamKey)
+		lastKey = getTotalMatchKeyFromKeys(sliceKeys, splitParamKey)
 		lastIndex, err = strconv.Atoi(lastKey)
 		assert.Nil(t, err)
 		if err != nil {
@@ -371,7 +371,7 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = checkAndSetParamValue(&upItem, currentIndex, lastKey, paramValue, innerParam)
+		err = checkAndSetTotalMatchParamValue(&upItem, paramValue, innerParam, currentIndex, lastKey)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -402,9 +402,9 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 }
 
 func TestGetContentTypeParam(t *testing.T) {
-	headersParams := meta.UserParams{
-		"Content-Type": &meta.UserParamValue{Value: "\"application/json\"", HasParsed: true},
-		"X-Domain-Id":  &meta.UserParamValue{Value: "testDomainId", HasParsed: true},
+	headersParams := meta.InputParams{
+		"Content-Type": &meta.InputParamValue{Value: "\"application/json\"", HasParsed: true},
+		"X-Domain-Id":  &meta.InputParamValue{Value: "testDomainId", HasParsed: true},
 	}
 
 	ok := getContentTypeParam(headersParams)
@@ -475,22 +475,22 @@ func TestPreProcessCommand(t *testing.T) {
 }
 
 func TestRemoveSystemParam(t *testing.T) {
-	inputParams := meta.UserParams{util.ParamDebug: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams := meta.InputParams{util.ParamDebug: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, util.ParamDebug)
 	assert.Len(t, inputParams, 0)
 
-	inputParams = meta.UserParams{model.Yes: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams = meta.InputParams{model.Yes: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, model.Yes)
 	assert.Len(t, inputParams, 0)
 
-	inputParams = meta.UserParams{util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams = meta.InputParams{util.ParamDryRun: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, util.ParamDryRun)
 	assert.Len(t, inputParams, 0)
 
-	inputParams = meta.UserParams{
-		model.Yes:        &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		util.ParamDebug:  &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+	inputParams = meta.InputParams{
+		model.Yes:        &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		util.ParamDryRun: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		util.ParamDebug:  &meta.InputParamValue{Value: util.NullString, HasParsed: true},
 	}
 	removeSystemParam(inputParams, model.Yes, util.ParamDryRun, util.ParamDebug)
 	assert.Len(t, inputParams, 0)

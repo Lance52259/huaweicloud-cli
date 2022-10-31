@@ -134,7 +134,7 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
-func IsInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, both bool, err error) {
+func IsInCustomizeBody(paramValue *meta.InputParamValue, paramKey string, isCustomize bool) error {
 	var inputStr string
 	if isCustomize {
 		util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
@@ -142,25 +142,18 @@ func IsInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
 		util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	}
 
-	if _, err = fmt.Scanln(&inputStr); err != nil {
-		return false, false, util.UseTagError(err)
+	if _, err := fmt.Scanln(&inputStr); err != nil {
+		return util.UseTagError(err)
 	}
-	return handleParamType(strings.TrimSpace(inputStr), paramKey, paramValue)
+	return handleParamType(paramValue, strings.TrimSpace(inputStr), paramKey)
 }
 
 // 根据用户交互选择的参数类型（系统参数/API参数/兼为两者）进行处理
-func handleParamType(inputStr string, paramKey string, paramValue string) (bool, bool, error) {
-	var systemParam bool
-	var both bool
-	if strings.EqualFold(inputStr, cTip) {
-		both = true
-	}
+func handleParamType(paramValue *meta.InputParamValue, inputStr string, paramKey string) error {
 	if strings.EqualFold(inputStr, aTip) {
-		systemParam = true
-	}
-	if systemParam {
 		util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
-		return systemParam, both, nil
+		paramValue.ParamType = meta.SystemTypeParam
+		return nil
 	}
 	if strings.EqualFold(inputStr, bTip) {
 		if paramKey != config.JsonInput {
@@ -170,17 +163,19 @@ func handleParamType(inputStr string, paramKey string, paramValue string) (bool,
 				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
 			}
 		}
-		return systemParam, both, nil
+		paramValue.ParamType = meta.ApiTypeParam
+		return nil
 	}
-	if both {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
-		return systemParam, both, nil
+	if strings.EqualFold(inputStr, cTip) {
+		util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue.Value))
+		paramValue.ParamType = meta.SysAndApiTypeParam
+		return nil
 	}
-	return systemParam, both, util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+	return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
 }
 
 // 根据command.customProfile解析获取custom的参数值
-func (ctx *Context) ParseCustomParamValue(paramValue *meta.UserParamValue, paramKey string) error {
+func (ctx *Context) ParseCustomParamValue(paramValue *meta.InputParamValue, paramKey string) error {
 	if paramValue.HasParsed {
 		return nil
 	}

@@ -143,7 +143,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 			paramType = param.ParamType
 		}
 		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName,
-			getRequired(&param), paramType, param.Position, getUsage(&param, command.ServiceCategory, symbol))
+			getRequired(&param), paramType, param.Position, getUsage(param, command.ServiceCategory, symbol))
 		params = append(params, paramInfo)
 	}
 
@@ -165,7 +165,7 @@ func isHiddenParams(param meta.InnerParam, service string) bool {
 	return util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header)
 }
 
-func execute(cliContext *model.Context, regionValue *meta.UserParamValue) {
+func execute(cliContext *model.Context, regionValue *meta.InputParamValue) {
 	cliRequest, err := constructCLIRequest(cliContext, regionValue)
 	if err != nil {
 		util.Errorln(err)

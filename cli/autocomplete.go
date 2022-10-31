@@ -268,13 +268,13 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 	// configure set 命令在交互模式下不提示custom参数
 	needSkpCustomFlag := needSkpCustomFlagParam(autoCompleteCommand)
 	currentParamKey := complete.CurrentArgs[2:idx]
-	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.UserParams{})
+	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.InputParams{})
 	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
-func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.UserParams) ([]prompt.Suggest, bool) {
+func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.InputParams) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
 		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
@@ -350,7 +350,7 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if model.IsParam(complete.CurrentArgs) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
 		if len(paramValue) > 0 {
-			ctx.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+			ctx.InputParams[paramKey] = &meta.InputParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 		}
 	}
 	currentRegionValue, currentRegionKey, _ := getRegionForYaml(ctx)
@@ -399,7 +399,7 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 }
 
 // 自动补全当前参数的value值
-func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
+func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.InputParamValue) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
 	if compCtx.Command == nil || !model.IsParam(complete.CurrentArgs) {
 		return paramSlice
@@ -432,7 +432,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 		return paramSlice
 	}
 	for _, param := range compCtx.Command.Definition.Params {
-		if paramMach, _ := model.CheckIsParamObject(param.ParamName, currentParamKey); paramMach {
+		if model.IsTotalMatch(model.GetMatchType(param, currentParamKey)) {
 			if completeProjectID(compCtx.Command.ServiceCategory, param) {
 				return completeProjectIDValue(compCtx, regionValue)
 			}
@@ -443,7 +443,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 }
 
 // 根据当前命令中的内容判断project_id的值是否来自于交互式提示
-func projectIdIsPrompted(params meta.UserParams) string {
+func projectIdIsPrompted(params meta.InputParams) string {
 	if len(promptProjectIDs) == 0 {
 		return util.NullString
 	}
@@ -467,7 +467,7 @@ func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool 
 }
 
 // 自动补全projectID值
-func completeProjectIDValue(compCtx *model.Context, regionValue *meta.UserParamValue) []prompt.Suggest {
+func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParamValue) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
 	promptProjectIDs = map[string]string{}
 	err := buildPromptProjectIdProfile(compCtx, regionValue)
@@ -483,7 +483,7 @@ func completeProjectIDValue(compCtx *model.Context, regionValue *meta.UserParamV
 }
 
 // 根据用户入参构建用于获取项目id的配置项
-func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.UserParamValue) error {
+func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.InputParamValue) error {
 	if compCtx.Command.Profile != nil && compCtx.Command.Profile.IsValid() == nil {
 		return nil
 	}
@@ -557,7 +557,7 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
 	return paramSlice
 }
 
-func isNeedChangeDescription(param *meta.InnerParam, category string) bool {
+func isNeedChangeDescription(param meta.InnerParam, category string) bool {
 	if param.ParamName == config.SystemProjectId {
 		return true
 	}

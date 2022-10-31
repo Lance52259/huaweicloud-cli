@@ -11,21 +11,22 @@ import (
 
 type Context struct {
 	Command                *Command
-	InputParams            meta.UserParams // 参数列表字符串
-	Options                meta.UserParams // 选项列表字符串
-	PathParams             meta.UserParams // 在path中的参数字符串
-	BodyParams             meta.UserParams // 在body中的参数字符串
-	QueryParams            meta.UserParams // 在query中的参数字符串
-	HeaderParams           meta.UserParams // 在header中的参数字符串
-	FormData               meta.UserParams // 在formdata中的参数字符串
-	CookieParams           meta.UserParams // 在cookie中的参数字符串
-	AuthParams             meta.UserParams // use Anonymous profile
-	ConfirmCustomJsonInput bool            // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
+	InputParams            meta.InputParams // 参数列表字符串
+	Options                meta.InputParams // 选项列表字符串
+	PathParams             meta.InputParams // 在path中的参数字符串
+	BodyParams             meta.InputParams // 在body中的参数字符串
+	QueryParams            meta.InputParams // 在query中的参数字符串
+	HeaderParams           meta.InputParams // 在header中的参数字符串
+	FormData               meta.InputParams // 在formdata中的参数字符串
+	CookieParams           meta.InputParams // 在cookie中的参数字符串
+	AuthParams             meta.InputParams // use Anonymous profile
+	ConfirmCustomJsonInput bool             // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	Write                  io.Writer
-	DebugRequest           meta.CLIRequest      // 保存用于debug信息的request数据
-	ProjectIdParam         *meta.UserParamValue // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam          *meta.UserParamValue // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	DebugRequest           meta.CLIRequest       // 保存用于debug信息的request数据
+	ProjectIdParam         *meta.InputParamValue // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	DomainIdParam          *meta.InputParamValue // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
+
 
 type CmdType string
 
@@ -67,9 +68,9 @@ type JsonInputInfo struct {
 type SkipSecureVerify struct {
 	isSkipSecureVerify    bool
 	isHandled             bool
-	skipSecureVerifyParam *meta.UserParamValue
-	profileParam          *meta.UserParamValue
-	cliProfileParam       *meta.UserParamValue
+	skipSecureVerifyParam *meta.InputParamValue
+	profileParam          *meta.InputParamValue
+	cliProfileParam       *meta.InputParamValue
 	command               *Command
 }
 
@@ -92,6 +93,7 @@ const (
 	arrayFloatType   ParamType = "array<float>"
 	ObjectType       ParamType = "object"
 	FileParamType    ParamType = "file"
+	MapParamType     ParamType = "map"
 )
 
 const (

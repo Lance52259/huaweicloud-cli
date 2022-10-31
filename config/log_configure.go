@@ -36,7 +36,7 @@ func ShowLogConfig(write io.Writer) {
 	util.WritePrint(write, "%s\n", logConfigStr.String())
 }
 
-func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
+func checkLevel(paramKey string, paramValue *meta.InputParamValue) error {
 	i, ok := levelParamMap[paramValue.Value]
 	if !ok {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
@@ -45,7 +45,7 @@ func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
 	return nil
 }
 
-func checkMaxFileSize(paramKey string, paramValue *meta.UserParamValue) error {
+func checkMaxFileSize(paramKey string, paramValue *meta.InputParamValue) error {
 	if err := checkIntTypeParam(paramKey, paramValue); err != nil {
 		return err
 	}
@@ -55,7 +55,7 @@ func checkMaxFileSize(paramKey string, paramValue *meta.UserParamValue) error {
 	return nil
 }
 
-func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
+func checkIntTypeParam(paramKey string, paramValue *meta.InputParamValue) error {
 	value, err := strconv.Atoi(paramValue.Value)
 	if err != nil || value < 0 {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
@@ -65,7 +65,7 @@ func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
 }
 
 // 设置日志相关参数
-func SetLogConfig(paramMap meta.UserParams) error {
+func SetLogConfig(paramMap meta.InputParams) error {
 	logFile, err := GetLogConfig()
 	if err != nil {
 		if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {

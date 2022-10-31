@@ -89,21 +89,21 @@ func IamPrintToken(result string, response *http.Response, cliContext *Context) 
 }
 
 // true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta.UserParamValue, error) {
-	timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(context.InputParams, standardTimeoutParam, context.Command.IsAutoComplete)
+func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta.InputParamValue, error) {
+	timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(context.InputParams, standardTimeoutParam)
 	if timeoutKey == util.NullString {
-		return &meta.UserParamValue{}, nil
+		return &meta.InputParamValue{}, nil
 	}
 	timeoutValue.ParamType = meta.SysAndApiTypeParam
 	err := context.ParseCustomParamValue(timeoutValue, timeoutKey)
 	if err != nil {
-		return &meta.UserParamValue{}, err
+		return &meta.InputParamValue{}, err
 	}
 	err = setTimeout(timeoutKey, standardTimeoutParam, timeoutValue)
 	return timeoutValue, err
 }
 
-func setTimeout(paramName, standardTimeoutParam string, value *meta.UserParamValue) error {
+func setTimeout(paramName, standardTimeoutParam string, value *meta.InputParamValue) error {
 	timeout, err := strconv.Atoi(value.Value)
 	if err != nil || timeout <= 0 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
@@ -133,7 +133,7 @@ func CheckTimeoutParams(ctx *Context) error {
 	return getTimeoutFromConfigure(ctx, readTimeoutInCommand, connectTimeoutInCommand)
 }
 
-func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.UserParamValue) error {
+func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParamValue) error {
 	err := context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
 	if err != nil {
 		profileKey, _ := config.GetReservedParamValue(context.InputParams, config.ProfileField)

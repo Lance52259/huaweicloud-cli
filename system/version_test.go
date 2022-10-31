@@ -12,8 +12,8 @@ import (
 
 func TestShowVersion(t *testing.T) {
 	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
-	params := []meta.UserParams{{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}},
-		{"XXX": &meta.UserParamValue{Value: util.NullString, HasParsed: true}}}
+	params := []meta.InputParams{{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
+		{"XXX": &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
 	write.Reset()
 	context := model.InitializeNewCLIContext()
 	context.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}
@@ -28,7 +28,7 @@ func TestShowVersion(t *testing.T) {
 		assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 	}
 	context.Write.(*bytes.Buffer).Reset()
-	context.InputParams = meta.UserParams{}
+	context.InputParams = meta.InputParams{}
 	ShowVersion(context)
 	if !util.IsWindows() {
 		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName, util.CliVersion)+"\n", context.Write.(*bytes.Buffer).String())
@@ -45,7 +45,7 @@ func TestVersionCmdParamValid(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Command = &model.Command{Service: "version", Operation: "test"}
 	context.Write = write
-	context.InputParams = meta.UserParams{}
+	context.InputParams = meta.InputParams{}
 	isRight := versionCmdParamValid(context)
 	assert.False(t, isRight)
 
@@ -53,7 +53,7 @@ func TestVersionCmdParamValid(t *testing.T) {
 	isRight = versionCmdParamValid(context)
 	assert.True(t, isRight)
 
-	context.InputParams = meta.UserParams{"a": &meta.UserParamValue{Value: "test", HasParsed: true}}
+	context.InputParams = meta.InputParams{"a": &meta.InputParamValue{Value: "test", HasParsed: true}}
 	isRight = versionCmdParamValid(context)
 	assert.False(t, isRight)
 }
