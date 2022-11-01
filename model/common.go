@@ -8,16 +8,6 @@ import (
 	"strings"
 )
 
-// func setParamValueType(paramValue *meta.InputParamValue, systemParam bool, sysAndApi bool) {
-// 	if systemParam {
-// 		paramValue.ParamType = meta.SystemTypeParam
-// 	} else if sysAndApi {
-// 		paramValue.ParamType = meta.SysAndApiTypeParam
-// 	} else {
-// 		paramValue.ParamType = meta.ApiTypeParam
-// 	}
-// }
-
 // debug模式下构造请求体时，对敏感/加密custom参数匿名处理
 func ValueForDebug(param *meta.InputParamValue) string {
 	if param.IsEncrypt {

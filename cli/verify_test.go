@@ -303,50 +303,55 @@ func TestCheckRequiredParam(t *testing.T) {
 }
 
 func TestCheckAndSetParamValue(t *testing.T) {
-	params := []string{
-		"--body.external_fields.paramJson={\"id\":\"123\",\"name\":\"123\"}",
-		"--external_fields.timestamps=7",
-		"--external_fields.id=\"home\"",
-	}
+	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"123\"}",
+		"--external_fields.timestamps=7", "--external_fields.id=\"home\""}
 	var upItem interface{}
-	upItemMap := make(map[string]interface{}, len(params))
-	innerParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject + "", Required: false,
-		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{}}}
+	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}}
+	var ok bool
 	for index := 0; index < len(params); index++ {
 		inputKey, inputValue := model.GetParamDetail(params[index])
-		paramValue := &meta.InputParamValue{Value: inputValue, HasParsed: true}
-		if upItemMap != nil {
-			upItem = upItemMap
+		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
+		bp.paramKey = addBodyPrefix(inputKey)
+		bp.setSplit()
+		upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
+		if !ok {
+			return
 		}
-		upItemMap[inputKey] = util.NullString
-		err := checkAndSetTotalMatchParamValue(&upItem, paramValue, innerParam, 0, inputKey)
+		err := bp.checkAndSetValue(&(upItem), 0)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
+		assert.NotNil(t, upItem.(map[string]interface{})[strings.TrimPrefix(inputKey, "external_fields.")])
 	}
-	assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
+	assert.Equal(t, "123", upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})["paramJson"].(map[string]interface{})["id"])
 
-	innerParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
-	err := checkAndSetTotalMatchParamValue(&upItem, &meta.InputParamValue{Value: "testValue", HasParsed: true}, innerParam, 0, "testKey")
+	bp.apiParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
+	bp.paramKey = addBodyPrefix("external_fields.testKey")
+	bp.paramValue = &meta.InputParamValue{Value: "testValue", HasParsed: true}
+	bp.setSplit()
+	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
+	if !ok {
+		return
+	}
+	err := bp.checkAndSetValue(&upItem, 0)
 	assert.Nil(t, err)
-
+	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
 	upItem = "test"
-	err = checkAndSetTotalMatchParamValue(&upItem, &meta.InputParamValue{Value: "testValue", HasParsed: true}, innerParam, 0, "testKey")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "testKey", innerParam.ParamType))
+	err = bp.checkAndSetValue(&upItem, 0)
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.apiParam.ParamType))
 }
 
-func TestCheckAndSetParamValueArray(t *testing.T) {
+func TestCheckAndSetValue_Array(t *testing.T) {
 	var upItem interface{}
 	params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
 	upItemArray := []interface{}{
 		[]interface{}{util.NullString, util.NullString, util.NullString},
-		[]interface{}{util.NullString},
-	}
-	innerParam := meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
-		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
-	var sliceKeys []string
-	var splitParamKey []string
+		[]interface{}{util.NullString}}
+	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
+		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}}
 	var lastIndex int
 	var currentIndex int
 	var lastKey string
@@ -354,10 +359,10 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
 	for index := 0; index < len(params); index++ {
 		input := params[index]
 		inputKey, inputValue := model.GetParamDetail(input)
-		paramValue := &meta.InputParamValue{Value: inputValue, HasParsed: true}
-		sliceKeys = strings.Split(inputKey, util.Separator)
-		splitParamKey = strings.Split("body."+innerParam.ParamName, util.Separator)
-		lastKey = getTotalMatchKeyFromKeys(sliceKeys, splitParamKey)
+		bp.paramKey = addBodyPrefix(inputKey)
+		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
+		bp.setSplit()
+		lastKey = getTotalMatchKeyFromKeys(bp.inputSpt, bp.apiParamSpt)
 		lastIndex, err = strconv.Atoi(lastKey)
 		assert.Nil(t, err)
 		if err != nil {
@@ -366,12 +371,12 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
 		if upItemArray != nil {
 			upItem = upItemArray[lastIndex-1]
 		}
-		currentIndex, err = strconv.Atoi(sliceKeys[len(sliceKeys)-1])
+		currentIndex, err = strconv.Atoi(bp.inputSpt[len(bp.inputSpt)-1])
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		err = checkAndSetTotalMatchParamValue(&upItem, paramValue, innerParam, currentIndex, lastKey)
+		err = bp.checkAndSetValue(&upItem, currentIndex)
 		assert.Nil(t, err)
 		if err != nil {
 			return

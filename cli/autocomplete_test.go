@@ -336,7 +336,7 @@ func TestGetSystemCommandParamForException(t *testing.T) {
 	ctx.InputParams = make(meta.InputParams, 0)
 	complete.CurrentArgs = "--cli-lang="
 	result = complete.getSystemCommandParam(ctx)
-	assert.Equal(t, []prompt.Suggest([]prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: ""}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}), result)
+	assert.Equal(t, []prompt.Suggest([]prompt.Suggest{{Text: "--cli-lang=\"cn\"", Description: ""}, {Text: "--cli-lang=\"en\"", Description: ""}}), result)
 }
 
 func TestGetSystemCommandParam(t *testing.T) {
@@ -499,17 +499,17 @@ func TestCompleteParamValues(t *testing.T) {
 	ctx.InputParams = meta.InputParams{model.UserProjectId: &meta.InputParamValue{Value: "test", HasParsed: true}}
 	promptProjectIDs = map[string]string{"test": "br-iaas-odin1"}
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
 	promptProjectIDs = map[string]string{}
 
 	ctx.Command.IsHelp = true
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}, prompt.Suggest{Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}, {Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
 
 	complete.CurrentArgs = "--cli-lang="
 	ctx.Command.IsHelp = false
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{prompt.Suggest{Text: "--cli-lang=\"cn\"", Description: util.NullString}, prompt.Suggest{Text: "--cli-lang=\"en\"", Description: ""}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--cli-lang=\"cn\"", Description: util.NullString}, {Text: "--cli-lang=\"en\"", Description: ""}}, paramValues)
 
 	complete.CurrentArgs = "--cc="
 	paramValues = complete.completeParamValues(ctx, tmpRegion)

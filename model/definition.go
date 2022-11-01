@@ -27,7 +27,6 @@ type Context struct {
 	DomainIdParam          *meta.InputParamValue // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
-
 type CmdType string
 
 type Command struct {

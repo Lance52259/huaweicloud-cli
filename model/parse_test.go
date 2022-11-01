@@ -202,22 +202,22 @@ func TestIsInCustomizeBody(t *testing.T) {
 
 func TestHandleParamType(t *testing.T) {
 	testValue := &meta.InputParamValue{Value: "testValue"}
-	err := handleParamType(testValue,"a", config.Region)
+	err := handleParamType(testValue, "a", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamType == meta.SystemTypeParam)
 	util.Environment = "ecloud"
-	err = handleParamType(testValue,"b", config.Region)
+	err = handleParamType(testValue, "b", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamType == meta.ApiTypeParam)
 	util.Environment = "beta"
-	err = handleParamType(testValue,"B", config.Region)
+	err = handleParamType(testValue, "B", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamType == meta.ApiTypeParam)
-	err = handleParamType(testValue,"c", config.Region)
+	err = handleParamType(testValue, "c", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamType == meta.SysAndApiTypeParam)
 	testValue.ParamType = util.NullString
-	err = handleParamType(testValue,"d", config.Region)
+	err = handleParamType(testValue, "d", config.Region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 	assert.Equal(t, util.NullString, testValue.ParamType)
 }

@@ -274,10 +274,8 @@ func TestBuildNotInputtedParamName(t *testing.T) {
 	apiParam := meta.InnerParam{ParamName: util.ParamObject}
 	name := buildNotInputtedParamName(apiParam)
 	assert.Len(t, name, 1)
-	assert.Equal(t, util.ParamObject, name[0])
+	assert.EqualValues(t, []string{util.ParamObject}, name)
 	apiParam.ParamName = util.ParamArray
 	name = buildNotInputtedParamName(apiParam)
-	assert.Len(t, name, 1)
-	assert.Equal(t, "1", name[0])
+	assert.EqualValues(t, []string{"1"}, name)
 }
-

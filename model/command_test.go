@@ -124,7 +124,7 @@ func parseInputParamToMapForTest(input []string) meta.InputParams {
 }
 
 func prepareAkSkProfileForTest() (*config.Configuration, error) {
-	cmd := []string{util.ParamPrefix+config.ProfileFieldWithCli+util.EqualSign+"testTime01", util.ParamPrefix+config.AccessKey+util.EqualSign+"TESTAK", util.ParamPrefix+config.SecretKey+util.EqualSign+"testSK", util.ParamPrefix+config.ReadTimeout+util.EqualSign+"5", util.ParamPrefix+config.ConnectTimeout+util.EqualSign+"6"}
+	cmd := []string{util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign + "testTime01", util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTAK", util.ParamPrefix + config.SecretKey + util.EqualSign + "testSK", util.ParamPrefix + config.ReadTimeout + util.EqualSign + "5", util.ParamPrefix + config.ConnectTimeout + util.EqualSign + "6"}
 	inputParams := parseInputParamToMapForTest(cmd)
 	configuration, err := config.CreateConfiguration()
 	if err != nil {
@@ -134,7 +134,7 @@ func prepareAkSkProfileForTest() (*config.Configuration, error) {
 	if err != nil {
 		return nil, err
 	}
-	cmd = []string{util.ParamPrefix+config.ProfileFieldWithCli+util.EqualSign+"testTime02", util.ParamPrefix+config.AccessKey+util.EqualSign+"TESTAK", util.ParamPrefix+config.SecretKey+util.EqualSign+"testSK", util.ParamPrefix+config.ReadTimeout+util.EqualSign+"7", util.ParamPrefix+config.ConnectTimeout+util.EqualSign+"8"}
+	cmd = []string{util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign + "testTime02", util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTAK", util.ParamPrefix + config.SecretKey + util.EqualSign + "testSK", util.ParamPrefix + config.ReadTimeout + util.EqualSign + "7", util.ParamPrefix + config.ConnectTimeout + util.EqualSign + "8"}
 	inputParams = parseInputParamToMapForTest(cmd)
 	err = config.ModifyConfiguration(configuration, "testTime02", inputParams)
 	if err != nil {

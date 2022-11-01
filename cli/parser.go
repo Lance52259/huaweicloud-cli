@@ -1172,50 +1172,50 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 	return &apiDef, nil
 }
 
-func parseStringAndFile(upItem map[string]interface{}, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
-	if err := model.IsStringValueValid(&innerParam, paramValue.Value); err != nil {
+func parseStringAndFile(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	if err := model.IsStringValueValid(&innerParam, paramKey, paramValue.Value); err != nil {
 		return err
 	}
 
-	upItem[paramKey] = valueForDryRun(paramValue)
+	upItem[currentKey] = valueForDryRun(paramValue)
 	return nil
 }
 
-func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
-	value, err := model.IsIntegerValueValid(&innerParam, paramValue.Value)
+func parseInteger(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	value, err := model.IsIntegerValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 		return nil
 	}
-	upItem[paramKey] = value
+	upItem[currentKey] = value
 	return nil
 }
 
-func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
-	value, err := model.IsFloatValueValid(&innerParam, paramValue.Value)
+func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	value, err := model.IsFloatValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 	} else {
-		upItem[paramKey] = value
+		upItem[currentKey] = value
 	}
 	return nil
 }
 
-func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
 	boolValue, err := strconv.ParseBool(paramValue.Value)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 	} else {
-		upItem[paramKey] = boolValue
+		upItem[currentKey] = boolValue
 	}
 	return nil
 }
@@ -1226,19 +1226,19 @@ func isDryRun() bool {
 }
 
 // 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(parentItem map[string]interface{}, index int, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
-	if err := IsArrayValueValid(&innerParam, parentItem[paramKey].([]interface{}), index, paramKey); err != nil {
+func parseArrayLike(parentItem map[string]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
+	if err := IsArrayValueValid(p.apiParam, parentItem[currentKey].([]interface{}), index, p.getParamName()); err != nil {
 		return err
 	}
-	paramType := getArrayParamType(innerParam.ParamType)
-	upItemMap := map[string]interface{}{paramKey: paramValue.Value}
+	paramType := getArrayParamType(p.apiParam.ParamType)
+	upItemMap := map[string]interface{}{currentKey: p.paramValue.Value}
 	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, paramKey, paramValue, innerParam)
+		err := paramFunc(upItemMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
 		if err != nil {
 			return err
 		}
 	}
-	(parentItem[paramKey].([]interface{}))[index-1] = upItemMap[paramKey]
+	(parentItem[currentKey].([]interface{}))[index-1] = upItemMap[currentKey]
 	return nil
 }
 
@@ -1260,24 +1260,24 @@ func getArrayParamType(paramType string) string {
 }
 
 // 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(parentArr *[]interface{}, index int, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
-	if err := IsArrayValueValid(&innerParam, *parentArr, index, paramKey); err != nil {
+func parseSliceArrayLike(parentArr *[]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
+	if err := IsArrayValueValid(p.apiParam, *parentArr, index, p.getParamName()); err != nil {
 		return err
 	}
-	paramType := getArrayParamType(innerParam.ParamType)
-	currentMap := map[string]interface{}{paramKey: paramValue.Value}
+	paramType := getArrayParamType(p.apiParam.ParamType)
+	currentMap := map[string]interface{}{currentKey: p.paramValue.Value}
 	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(currentMap, paramKey, paramValue, innerParam)
+		err := paramFunc(currentMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
 		if err != nil {
 			return err
 		}
 	}
-	(*parentArr)[index-1] = currentMap[paramKey]
+	(*parentArr)[index-1] = currentMap[currentKey]
 	return nil
 }
 
 // 数组元素个数校验
-func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
+func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
 	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
 		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
 	}

@@ -4,7 +4,6 @@ package cli
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -191,57 +190,38 @@ func checkRequiredParam(ctx *model.Context) error {
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
-func checkAndSetTotalMatchParamValue(parentItem *interface{}, paramValue *meta.InputParamValue, innerParam meta.InnerParam, index int, currentKey string) error {
-	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
-			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
-			parentMap[currentKey] = valueForDryRun(paramValue)
-			return nil
-		}
-		if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-			return paramFunc(parentMap, currentKey, paramValue, innerParam)
-		} else if model.ParamTypeIsItem(innerParam.ParamType) {
-			return parseArrayLike(parentMap, index, currentKey, paramValue, innerParam)
-		} else if strings.EqualFold(innerParam.ParamType, string(model.ObjectType)) {
-			setObjectParamValue(currentKey, paramValue, parentMap)
-			return nil
-		}
-	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(innerParam.ParamType) {
-		return parseSliceArrayLike(&parentArr, index, currentKey, paramValue, innerParam)
+// 对于“部分匹配”的参数根据实际参数值，返回 simplifyValue 类型的值，以便后续参数构造
+func buildBlankValue(paramValue *meta.InputParamValue) simplifyValue {
+	if paramValue.Value == util.NullString {
+		return simplifyValue{valueType: blankString, transformedValue: valueForBlank(paramValue, blankString)}
 	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, currentKey, innerParam.ParamType))
-}
-
-func buildBlankValue(paramValue *meta.InputParamValue) util.SimplifyValue {
+	if paramValue.Value == "{}" {
+		return simplifyValue{valueType: blankMap, transformedValue: valueForBlank(paramValue, blankMap)}
+	}
+	if paramValue.Value == "[]" {
+		return simplifyValue{valueType: blackArr, transformedValue: valueForBlank(paramValue, blackArr)}
+	}
 	value := valueForDryRun(paramValue)
-	if len(value) == 0 {
-		return util.SimplifyValue{ValueType: util.BlankString, TransformedValue: util.NullString}
-	}
-	if value == "{}" {
-		return util.SimplifyValue{ValueType: util.BlankMap, TransformedValue: util.BlankMapValue}
-	}
-	if value == "[]" {
-		return util.SimplifyValue{ValueType: util.BlackArr, TransformedValue: util.BlankArrValue}
-	}
 	var result interface{}
 	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
 	err := json.Unmarshal([]byte(value), &result)
 	if err != nil {
-		return util.SimplifyValue{ValueType: util.CustomString, TransformedValue: value}
+		return simplifyValue{valueType: customString, transformedValue: value}
 	}
-	return util.SimplifyValue{ValueType: util.CustomInterface, TransformedValue: result}
+	return simplifyValue{valueType: customInterface, transformedValue: result}
 }
 
-func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value util.SimplifyValue, index int, paramKey string) error {
+// 校验map类型的“部分匹配”的参数参数值是否符合逻辑
+func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value simplifyValue, index int, paramKey string) error {
 	if _, ok := parentMap[currentKey].(map[string]interface{}); ok {
-		if value.ValueType != util.BlankMap {
+		if value.valueType != blankMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
 		}
 		parentMap[currentKey] = value
 		return nil
 	}
 	if _, ok := parentMap[currentKey].([]interface{}); ok {
-		if value.ValueType != util.BlackArr {
+		if value.valueType != blackArr {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
 		}
 		realIndex := index - 1
@@ -250,50 +230,25 @@ func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey strin
 		} else {
 			(parentMap[currentKey].([]interface{}))[realIndex] = value
 		}
-
 	}
 	return nil
 }
 
-func checkAndSetArrBlankValue(parentArr *[]interface{}, value util.SimplifyValue, index int, paramKey string) error {
+// 校验array类型的“部分匹配”的参数参数值是否符合逻辑
+func checkAndSetArrBlankValue(parentArr *[]interface{}, value simplifyValue, index int, paramKey string) error {
 	if _, ok := (*parentArr)[index-1].(map[string]interface{}); ok {
-		if value.ValueType != util.BlankMap {
+		if value.valueType != blankMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
 		}
 		(*parentArr)[index-1] = value
 	}
 	if _, ok := (*parentArr)[index-1].([]interface{}); ok {
-		if value.ValueType != util.BlackArr {
+		if value.valueType != blackArr {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
 		}
 		(*parentArr)[index-1] = value
-		return nil
 	}
 	return nil
-}
-
-func checkAndSetPartialParamValue(parentItem *interface{}, paramValue *meta.InputParamValue, index int, sliceKeys []string, paramKey string) error {
-	sliceLen := len(sliceKeys)
-	currentKey := sliceKeys[sliceLen-1]
-	isDigit := util.IsDigits(currentKey)
-	if isDigit {
-		currentKey = sliceKeys[sliceLen-2]
-	}
-	value := buildBlankValue(paramValue)
-	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		if isDigit {
-			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
-				return checkAndSetArrBlankValue(&parentArr, value, index, paramKey)
-			}
-		}
-		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, paramKey)
-	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
-		if index > len(parentArr) {
-			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
-		}
-		return checkAndSetArrBlankValue(&parentArr, value, index, paramKey)
-	}
-	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, strings.TrimPrefix(paramKey, "body.")))
 }
 
 // 将参数名中的字符串类型的数字转成数字，作为索引

@@ -138,6 +138,6 @@ func TestStandardDownloadFileName(t *testing.T) {
 	assert.Equal(t, "file.txt", name)
 	name = standardDownloadFileName("\"-1959714607\\aa.zip\"")
 	assert.Equal(t, "_1959714607_aa.zip", name)
-	name = standardDownloadFileName("\"test\"The"+Asterisk+"new<file|name.txt\"")
+	name = standardDownloadFileName("\"test\"The" + Asterisk + "new<file|name.txt\"")
 	assert.Equal(t, "testThe_new_file_name.txt", name)
 }

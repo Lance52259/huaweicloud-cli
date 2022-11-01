@@ -10,25 +10,25 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string         `json:"name"`
-	AuthMode         meta.AuthMode  `json:"mode"`
-	AccessKeyId      string         `json:"accessKeyId"`
-	SecretAccessKey  string         `json:"secretAccessKey"`
-	SecurityToken    string         `json:"securityToken"`
-	XAuthToken       string         `json:"xAuthToken"`
-	ExpiresAt        string         `json:"expiresAt"`
-	Region           string         `json:"region"`
-	ProjectId        string         `json:"projectId"`
-	DomainId         string         `json:"domainId"`
-	SkipSecureVerify string         `json:"skipSecureVerify"`
-	ReadTimeout      int            `json:"readTimeout"`
-	ConnectTimeout   int            `json:"connectTimeout"`
-	RetryCount       int            `json:"retryCount"`
-	AgencyDomainId   string         `json:"agencyDomainId"`
-	AgencyDomainName string         `json:"agencyDomainName"`
-	AgencyName       string         `json:"agencyName"`
-	SourceProfile    string         `json:"sourceProfile"`
-	CustomParam      Customs        `json:"customParam,omitempty"`
+	ProfileName      string        `json:"name"`
+	AuthMode         meta.AuthMode `json:"mode"`
+	AccessKeyId      string        `json:"accessKeyId"`
+	SecretAccessKey  string        `json:"secretAccessKey"`
+	SecurityToken    string        `json:"securityToken"`
+	XAuthToken       string        `json:"xAuthToken"`
+	ExpiresAt        string        `json:"expiresAt"`
+	Region           string        `json:"region"`
+	ProjectId        string        `json:"projectId"`
+	DomainId         string        `json:"domainId"`
+	SkipSecureVerify string        `json:"skipSecureVerify"`
+	ReadTimeout      int           `json:"readTimeout"`
+	ConnectTimeout   int           `json:"connectTimeout"`
+	RetryCount       int           `json:"retryCount"`
+	AgencyDomainId   string        `json:"agencyDomainId"`
+	AgencyDomainName string        `json:"agencyDomainName"`
+	AgencyName       string        `json:"agencyName"`
+	SourceProfile    string        `json:"sourceProfile"`
+	CustomParam      Customs       `json:"customParam,omitempty"`
 	config           *Configuration // all profile set
 }
 

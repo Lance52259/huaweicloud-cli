@@ -4,6 +4,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -56,7 +57,7 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error)
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
 		}
-		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi);err != nil {
+		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi); err != nil {
 			return regionValue, regionKey, err
 		}
 		if regionValue.ParamType == meta.SystemTypeParam || regionValue.ParamType == meta.SysAndApiTypeParam {
@@ -173,9 +174,8 @@ func getTotalMatchKeyFromKeys(sliceKeys, paramKey []string) string {
 	return tempKey
 }
 
-// 遇到数值时 构造数组对象处理;bridgeItem用于关联父子数组的关系，不可删除
+// 遇到数字表示当前项目为数组,构造数组对象处理;bridgeItem用于关联父子数组的关系,不可删除
 func handleArrayWhenSetParam(childItem, parentItem *interface{}, bridgeItem *[]interface{}, splitKeys []string, idx int) (int, error) {
-	// 遇到数字表示当前项目为数组
 	paramName := strings.TrimPrefix(strings.Join(splitKeys, util.Separator), "body.")
 	childArr, ok := (*childItem).([]interface{})
 	if !ok {
@@ -203,7 +203,6 @@ func handleArrayWhenSetParam(childItem, parentItem *interface{}, bridgeItem *[]i
 				(*bridgeItem)[preItemLen-1] = *parentItem
 			}
 		} else {
-			util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
 			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}
 	}
@@ -212,78 +211,139 @@ func handleArrayWhenSetParam(childItem, parentItem *interface{}, bridgeItem *[]i
 	return currentIdx, nil
 }
 
-func setPartialMatchParamValue(paramValue *meta.InputParamValue, bodyMap map[string]interface{}, paramKey string) (err error) {
-	objName := util.NullString
-	var parentItem interface{}
-	var childItem interface{}
-	var previousItem []interface{}
-	var index int
-	splitKeys := strings.Split(paramKey, util.Separator)
-	if bodyMap == nil {
-		util.CLIDebug("BodyMap is null.")
-		return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
-	}
-	childItem = bodyMap
-	parentItem = bodyMap
-	for i := 0; i < len(splitKeys); i++ {
-		objName += splitKeys[i] + util.Separator
-		if util.IsDigits(splitKeys[i]) {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &previousItem, splitKeys, i); err != nil {
-				return err
-			}
-			if i != len(splitKeys)-1 {
-				parentItem = childItem
-			}
-			continue
-		}
-		parentItem = childItem
-		val, ok := childItem.(map[string]interface{})
-		if !ok {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &previousItem, splitKeys, i); err != nil {
-				return err
-			}
-			continue
-		}
-		if childItem = val[splitKeys[i]]; childItem == nil {
-			index = 0
-			// 如果是自定义名字的对象 先通过空字符串获取到对象
-			newItem := val[util.NullString]
-			childItem = util.DeepCopyObjItems(newItem)
-			if childItem == nil {
-				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
-			}
-			// 然后将对应的自定义名字设置上
-			parentItem.(map[string]interface{})[splitKeys[i]] = childItem
-		}
-	}
-	if err := checkAndSetPartialParamValue(&parentItem, paramValue, index, splitKeys, strings.TrimPrefix(paramKey, "body.")); err != nil {
-		return util.UseTagError(err)
-	}
-	return nil
+type bodyParse interface {
+	resetIndex(i int) int
+	setSplit()
+	getParamName() string
+	getInputSplit() []string
+	currentIsDigits(i int) bool
+	checkAndSetValue(*interface{}, int) error
 }
 
-// 构建body值
-func setTotalMatchParamValue(paramValue *meta.InputParamValue, bodyMap map[string]interface{}, innerParam meta.InnerParam, paramKey string) (err error) {
+type tMatchBodyParser struct {
+	paramValue  *meta.InputParamValue
+	apiParam    meta.InnerParam
+	paramKey    string
+	apiParamSpt []string
+	inputSpt    []string
+}
+
+type pMatchBodyParser struct {
+	paramValue *meta.InputParamValue
+	paramKey   string
+	inputSpt   []string
+}
+
+func (p *tMatchBodyParser) getParamName() string {
+	return strings.TrimPrefix(p.paramKey, "body.")
+}
+
+func (p *pMatchBodyParser) getParamName() string {
+	return strings.TrimPrefix(p.paramKey, "body.")
+}
+
+func (p *tMatchBodyParser) resetIndex(i int) int {
+	return i
+}
+
+func (p *pMatchBodyParser) resetIndex(i int) int {
+	return 0
+}
+
+func (p *tMatchBodyParser) setSplit() {
+	p.apiParamSpt = strings.Split("body."+p.apiParam.ParamName, util.Separator)
+	p.inputSpt = strings.Split(p.paramKey, util.Separator)
+}
+
+func (p *pMatchBodyParser) setSplit() {
+	p.inputSpt = strings.Split(p.paramKey, util.Separator)
+}
+
+func (p *tMatchBodyParser) getInputSplit() []string {
+	return p.inputSpt
+}
+
+func (p *pMatchBodyParser) getInputSplit() []string {
+	return p.inputSpt
+}
+
+func (p *tMatchBodyParser) currentIsDigits(i int) bool {
+	return util.IsDigits(p.inputSpt[i]) && len(p.apiParamSpt) > i && p.apiParamSpt[i] == util.ParamArray
+}
+
+func (p *pMatchBodyParser) currentIsDigits(i int) bool {
+	return util.IsDigits(p.inputSpt[i])
+}
+
+func (p *tMatchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+	currentKey := getTotalMatchKeyFromKeys(p.inputSpt, p.apiParamSpt)
+	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
+		if strings.HasPrefix(p.apiParam.ParamType, util.ParamTypeNonFlag) {
+			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
+			parentMap[currentKey] = valueForDryRun(p.paramValue)
+			return nil
+		}
+		if paramFunc, ok := parseParamKeyAndValue[p.apiParam.ParamType]; ok {
+			return paramFunc(parentMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
+		} else if model.ParamTypeIsItem(p.apiParam.ParamType) {
+			return parseArrayLike(parentMap, p, index, currentKey)
+		} else if strings.EqualFold(p.apiParam.ParamType, string(model.ObjectType)) {
+			setObjectParamValue(currentKey, p.paramValue, parentMap)
+			return nil
+		}
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(p.apiParam.ParamType) {
+		return parseSliceArrayLike(&parentArr, p, index, currentKey)
+	}
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, p.getParamName(), p.apiParam.ParamType))
+}
+
+func (p *pMatchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+	sliceLen := len(p.inputSpt)
+	currentKey := p.inputSpt[sliceLen-1]
+	isDigit := util.IsDigits(currentKey)
+	if isDigit {
+		currentKey = p.inputSpt[sliceLen-2]
+	}
+	value := buildBlankValue(p.paramValue)
+	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
+		if isDigit {
+			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
+				return checkAndSetArrBlankValue(&parentArr, value, index, p.paramKey)
+			}
+		}
+		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, p.paramKey)
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
+		if index > len(parentArr) {
+			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+		}
+		return checkAndSetArrBlankValue(&parentArr, value, index, p.paramKey)
+	}
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, p.getParamName()))
+}
+
+// 构建“部分匹配”参数的body值
+func setBodyParamValue(bp bodyParse, bodyMap map[string]interface{}) (err error) {
 	objName := util.NullString
 	var parentItem interface{}
 	var childItem interface{}
-	var previousItem []interface{}
+	var bridgeItem []interface{}
 	var index int
-	splitKeys := strings.Split(paramKey, util.Separator)
 	if bodyMap == nil {
 		util.CLIDebug("BodyMap is null.")
 		return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 	}
-	splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
+	bp.setSplit()
 	childItem = bodyMap
 	parentItem = bodyMap
-	for i := 0; i < len(splitKeys); i++ {
-		objName += splitKeys[i] + util.Separator
-		if util.IsDigits(splitKeys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &previousItem, splitKeys, i); err != nil {
+	inputSplit := bp.getInputSplit()
+	inputSplitLen := len(inputSplit)
+	for i := 0; i < inputSplitLen; i++ {
+		objName += inputSplit[i] + util.Separator
+		if bp.currentIsDigits(i) {
+			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &bridgeItem, inputSplit, i); err != nil {
 				return err
 			}
-			if i != len(splitKeys)-1 {
+			if i != inputSplitLen-1 {
 				parentItem = childItem
 			}
 			continue
@@ -291,23 +351,23 @@ func setTotalMatchParamValue(paramValue *meta.InputParamValue, bodyMap map[strin
 		parentItem = childItem
 		val, ok := childItem.(map[string]interface{})
 		if !ok {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &previousItem, splitKeys, i); err != nil {
+			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &bridgeItem, inputSplit, i); err != nil {
 				return err
 			}
 			continue
 		}
-
-		if childItem = val[splitKeys[i]]; childItem == nil {
+		if childItem = val[inputSplit[i]]; childItem == nil {
+			index = bp.resetIndex(index)
 			// 如果是自定义名字的对象 先通过空字符串获取到对象
 			childItem = util.DeepCopyObjItems(val[util.NullString])
 			if childItem == nil {
-				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
 			}
 			// 然后将对应的自定义名字设置上
-			parentItem.(map[string]interface{})[splitKeys[i]] = childItem
+			parentItem.(map[string]interface{})[inputSplit[i]] = childItem
 		}
 	}
-	if err := checkAndSetTotalMatchParamValue(&parentItem, paramValue, innerParam, index, getTotalMatchKeyFromKeys(splitKeys, splitParamKey)); err != nil {
+	if err := bp.checkAndSetValue(&parentItem, index); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil
@@ -325,25 +385,27 @@ func getInnerParam(paramLib []meta.InnerParam, paramKey string) (meta.InnerParam
 // 使用原始的body体，通过cli层级关系 填充json，然后删除空白的参数
 func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
 	var validBody interface{}
-	for _, paramKey := range sortedBodyParams {
+	var match meta.InnerParam
+	var err error
+	for _, name := range sortedBodyParams {
 		// 获取参数的参数名
-		value, ok := bodyParams[paramKey]
+		value, ok := bodyParams[name]
 		if !ok {
 			continue
 		}
 		if model.IsPartialMatch(value.MatchType) {
-			err := setPartialMatchParamValue(value, bodyMap, addBodyPrefix(paramKey))
-			if err != nil {
+			bp := &pMatchBodyParser{paramKey: addBodyPrefix(name), paramValue: value}
+			if err = setBodyParamValue(bp, bodyMap); err != nil {
 				return nil, err
 			}
 			continue
 		}
-		innerParam, err := getInnerParam(paramLib, paramKey)
+		match, err = getInnerParam(paramLib, name)
 		if err != nil {
 			return nil, util.UseTagError(err)
 		}
-		err = setTotalMatchParamValue(value, bodyMap, innerParam, addBodyPrefix(paramKey))
-		if err != nil {
+		bp := &tMatchBodyParser{paramKey: addBodyPrefix(name), paramValue: value, apiParam: match}
+		if err = setBodyParamValue(bp, bodyMap); err != nil {
 			return nil, err
 		}
 	}
@@ -374,8 +436,8 @@ func restoringEmptyValue(value interface{}) interface{} {
 		}
 		return newSlice
 	}
-	if simplifyValue, ok := value.(util.SimplifyValue); ok {
-		return simplifyValue.TransformedValue
+	if simplifyValue, ok := value.(simplifyValue); ok {
+		return simplifyValue.transformedValue
 	}
 	// 普通类型
 	return value

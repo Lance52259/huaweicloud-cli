@@ -55,9 +55,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 1)
 	assert.Equal(t, "test1", ctx.AuthParams[config.UserNameWithCli].Value)
 
-	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
-		{ParamName: "test", Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
-	}}
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{{ParamName: "test", Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}}
 	err = ctx.transformParam("test", paramValue, false)
 	assert.Nil(t, err)
 	if err != nil {
@@ -67,11 +65,9 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Equal(t, "test1", ctx.BodyParams["test"].Value)
 
 	paramValue.ParamType = meta.SysAndApiTypeParam
-	ctx.Command.Definition.Params = []meta.InnerParam{
-		{ParamName: config.UserName, Required: true, Position: ParamPositionHeader, ParamType: string(StringType)},
+	ctx.Command.Definition.Params = []meta.InnerParam{{ParamName: config.UserName, Required: true, Position: ParamPositionHeader, ParamType: string(StringType)},
 		{ParamName: config.XAuthToken, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)},
-		{ParamName: config.Mode, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)},
-	}
+		{ParamName: config.Mode, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)}}
 	err = ctx.transformParam(config.UserName, paramValue, true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -80,6 +76,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.HeaderParams, 1)
 	assert.Len(t, ctx.AuthParams, 2)
 	assert.Equal(t, "test1", ctx.HeaderParams[config.UserName].Value)
+
 	paramValue.ParamType = meta.ApiTypeParam
 	err = ctx.transformParam(config.XAuthToken, paramValue, true)
 	assert.Nil(t, err)
@@ -89,6 +86,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.HeaderParams, 1)
 	assert.Len(t, ctx.AuthParams, 3)
 	assert.Equal(t, "test1", ctx.AuthParams[config.XAuthToken].Value)
+
 	paramValue.ParamType = util.NullString
 	err = ctx.transformParam(config.Mode, paramValue, true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "EOF"))
@@ -430,8 +428,7 @@ func TestUserParamSliceLess(t *testing.T) {
 		"--mapping.rules.1.local.14.param.name",
 		"--mapping.rules.3.local.12.param.1",
 		"--mapping.rules.3.local.12.param.1.1",
-		"--mapping.rules.3.local.12.param.22",
-	}
+		"--mapping.rules.3.local.12.param.22"}
 
 	expected := ParamNames{
 		"--21.rules.1.local.5.param.name",

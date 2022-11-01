@@ -384,7 +384,7 @@ func TestGetJsonByte(t *testing.T) {
 		CurrentProfile: DefaultProfile,
 		Language:       util.LangCn,
 		Profiles: []Profile{
-			Profile{ProfileName: DefaultProfile},
+			{ProfileName: DefaultProfile},
 		},
 	}
 	bytesValue, err := getJsonByte(configuration)

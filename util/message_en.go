@@ -23,7 +23,7 @@ func paramDictEN() {
 	dictEN[MSG_PARAM_INVALID_LENGTH_ERROR] = "Parameter %s is the wrong length. %s"
 	dictEN[MSG_PARAM_INVALID_ENUM_ERROR] = "The value of %s must match %s."
 	dictEN[MSG_PARAM_INVALID_TYPE_VALUE_ERROR] = "The value of %s parameter %s is invalid."
-	dictEN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "The %s array can only contain %s to %s elements."
+	dictEN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "Parameter %s is in excess. (%s to %s elements only)."
 	dictEN[MSG_PARAM_UNSUPPORT_TYPE_ERROR] = "Unsupported parameter type: key=%s, type=%s."
 	dictEN[MSG_PARAM_ARRAY_INDEX_INVALID_ERROR] = "The index of array parameter %s is invalid."
 	dictEN[MSG_PARAM_ARRAY_INDEX_0_ERROR] = "The index of array parameter %s cannot be 0."

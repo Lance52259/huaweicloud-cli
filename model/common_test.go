@@ -16,18 +16,6 @@ func TestMain(m *testing.M) {
 	_ = m.Run()
 }
 
-// func TestSetParamValueType(t *testing.T) {
-// 	paramValue := &meta.InputParamValue{}
-// 	setParamValueType(paramValue, true, false)
-// 	assert.Equal(t, meta.SystemTypeParam, paramValue.ParamType)
-//
-// 	setParamValueType(paramValue, false, true)
-// 	assert.Equal(t, meta.SysAndApiTypeParam, paramValue.ParamType)
-//
-// 	setParamValueType(paramValue, false, false)
-// 	assert.Equal(t, meta.ApiTypeParam, paramValue.ParamType)
-// }
-
 func TestValueForDebug(t *testing.T) {
 	result := ValueForDebug(&meta.InputParamValue{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, util.AnonymousString, result)

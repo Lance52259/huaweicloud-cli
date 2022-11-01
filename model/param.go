@@ -24,7 +24,7 @@ func (ctx *Context) TransformInputParams() error {
 			if nonCliReservedParam {
 				checkHasCliReservedParam(ctx.InputParams, paramKey, paramValue)
 			}
-			// 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如用户名...)默认为系统参数
+			// 只存在旧系统参数时，旧系统参数为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如用户名...)默认为系统参数
 			if err := ctx.transformParam(paramKey, paramValue, nonCliReservedParam); err != nil {
 				return err
 			}
@@ -36,7 +36,7 @@ func (ctx *Context) TransformInputParams() error {
 	return ctx.getInputJsonFile()
 }
 
-// 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
+// 判断当前命令中是否同时存在新系统参数和旧系统参数，存在时，旧系统参数默认为接口参数
 func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramValue *meta.InputParamValue) {
 	cliParamKey, ok := config.ReservedParamLib[paramKey]
 	if !ok {
@@ -49,7 +49,7 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 	if paramValue.ParamType != meta.ApiTypeParam {
 		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
 	}
-	// 同时存在cli-xx和xx参数时，xx参数默认为接口参数
+	// 同时存在新系统参数和旧系统参数时，旧系统参数默认为接口参数
 	paramValue.ParamType = meta.ApiTypeParam
 }
 
@@ -188,13 +188,13 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
 	// 数组元素校验
 	if innerParam.ParamType == string(ArrayStringType) {
-		err = IsStringValueValid(innerParam, paramValue)
+		err = IsStringValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayIntegerType) {
-		_, err = IsIntegerValueValid(innerParam, paramValue)
+		_, err = IsIntegerValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayBooleanType) {
-		err = IsBoolValueValid(innerParam, paramValue)
+		err = IsBoolValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
-		_, err = IsFloatValueValid(innerParam, paramValue)
+		_, err = IsFloatValueValid(innerParam, paramKey, paramValue)
 	}
 	if err != nil {
 		return err
@@ -210,7 +210,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
 // 校验，并向ctx添加：Api参数
 func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
-	err := checkNotBodyParam(paramValue.Value, apiParam);
+	err := checkNotBodyParam(apiParam, paramKey, paramValue.Value)
 	if err != nil {
 		return util.UseTagError(err)
 	}
@@ -221,10 +221,8 @@ func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputPa
 		if err = transArrayQueryParam(paramKey, paramValue.Value, &apiParam); err != nil {
 			return util.UseTagError(err)
 		}
-		return ctx.putParamToCtxByPosition(ParamPosition(apiParam.Position), paramKey, paramValue)
-	} else {
-		return ctx.putParamToCtxByPosition(ParamPosition(apiParam.Position), paramKey, paramValue)
 	}
+	return ctx.putParamToCtxByPosition(ParamPosition(apiParam.Position), paramKey, paramValue)
 }
 
 // 解析，校验，并向ctx添加：系统参数 + Api参数

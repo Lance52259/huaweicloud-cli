@@ -27,10 +27,10 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 func TestOptionHelpWithFalseParam(t *testing.T) {
 	write.Reset()
 	optionHelp(write, false)
-	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP)+`
-  --help	    `+util.GetMessage(util.MSG_HELP_USAGE_TIP)+`
-  --debug	    `+util.GetMessage(util.MSG_DEBUG_USAGE_TIP)+`
-  --interactive	    `+util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)+`
+	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP) + `
+  --help	    ` + util.GetMessage(util.MSG_HELP_USAGE_TIP) + `
+  --debug	    ` + util.GetMessage(util.MSG_DEBUG_USAGE_TIP) + `
+  --interactive	    ` + util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP) + `
 `
 	assert.Equal(t, expect, write.String())
 }
@@ -109,9 +109,9 @@ func TestGetUsage(t *testing.T) {
 	assert.Equal(t, "项目ID。", result)
 
 	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name."+util.ParamObject, ParamType: "object"}
+		ParamName: "restore_point.database_name." + util.ParamObject, ParamType: "object"}
 	result = getUsage(param, "Test", symbol)
-	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP,"restore_point.database_name."+objectParamPlaceholder+"1") , result)
+	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, "restore_point.database_name."+objectParamPlaceholder+"1"), result)
 
 	param = meta.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
 		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
@@ -121,14 +121,14 @@ func TestGetUsage(t *testing.T) {
 
 	param = meta.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
-	expect = "项目Id。\n    32位\n    必填参数。\n    -。"+util.GetMessage(util.MSG_PROJECT_ID_TIP)
+	expect = "项目Id。\n    32位\n    必填参数。\n    -。" + util.GetMessage(util.MSG_PROJECT_ID_TIP)
 	assert.Equal(t, expect, result)
 }
 
 func TestAdditionalInfoForUsage(t *testing.T) {
 	param := meta.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode."+util.ParamArray,
+		ParamName: "charge_info.charge_mode." + util.ParamArray,
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
@@ -181,8 +181,6 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "AddFacesByBase64")
 	}
 }
-
-
 
 func TestApiDefinitionValid(t *testing.T) {
 	file := &meta.FileCache{}

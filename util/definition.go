@@ -17,28 +17,6 @@ type Column struct {
 	Max     int       `yaml:"max"`
 }
 
-type SimplifyValue struct {
-	ValueType        SimplifyValueType
-	TransformedValue BlankValue
-}
-
-type SimplifyValueType int
-
-const (
-	BlankString SimplifyValueType = iota
-	BlankMap
-	BlackArr
-	CustomInterface
-	CustomString
-)
-
-type BlankValue interface {}
-
-var (
-	BlankMapValue BlankValue = make(map[string]interface{}, 0)
-	BlankArrValue BlankValue = make([]interface{}, 0)
-)
-
 type OutputInfo struct {
 	OutputFormat     string
 	JsonFilterKey    string

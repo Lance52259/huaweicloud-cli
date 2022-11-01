@@ -42,3 +42,19 @@ func valueForDryRun(param *meta.InputParamValue) string {
 	}
 	return param.Value
 }
+
+// 参数值为空对象时，构造请求体，根据其内容返回构造body时的值
+func valueForBlank(paramValue *meta.InputParamValue, vt simplifyValueType) interface{} {
+	if isDryRun() && paramValue.IsEncrypt {
+		return util.AnonymizeAll()
+	}
+	switch vt {
+	case blankString:
+		return util.NullString
+	case blankMap:
+		return blankMapValue
+	case blackArr:
+		return blankArrValue
+	}
+	return paramValue.Value
+}

@@ -317,8 +317,6 @@ func (p ParamSlice) Less(i, j int) bool {
 	return p[i].ParamName < p[j].ParamName
 }
 
-
-
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {

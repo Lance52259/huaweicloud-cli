@@ -217,7 +217,7 @@ func TestGetMaxLength(t *testing.T) {
 		cols:  lineCols,
 		value: param,
 		count: 2,
-		path:  CliShortName + "["+Asterisk+"].",
+		path:  CliShortName + "[" + Asterisk + "].",
 	}
 	resultMap := getMaxLength(colParam, "output-cols")
 	expectMap := map[string]int{

@@ -239,42 +239,6 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 }
 
 // set分为新建profile和修改profile
-func Set1(conf *Conf, paramMap meta.InputParams) (bool, error) {
-	_, profileName := GetReservedParamValue(paramMap, ProfileField)
-	if conf.ConfigureErr != nil {
-		if NoConfigExistError(conf.ConfigureErr.Error()) {
-			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
-			if conf.ConfigureErr != nil {
-				return true, util.CliTagError(conf.ConfigureErr)
-			}
-			if profileName.Value != util.NullString {
-				conf.Configuration.CurrentProfile = profileName.Value
-			} else {
-				conf.Configuration.CurrentProfile = DefaultProfile
-			}
-		} else {
-			util.CLIDebug("Failed to obtain configuration file to modify.")
-			return true, conf.ConfigureErr
-		}
-	}
-	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
-	if err != nil {
-		return false, err
-	}
-	if !confirmContinue {
-		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		return false, nil
-	}
-	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
-		return true, err
-	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	return false, nil
-}
-
-// set分为新建profile和修改profile
 func Set(conf *Conf, paramMap meta.InputParams) (bool, error) {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if conf.ConfigureErr != nil {

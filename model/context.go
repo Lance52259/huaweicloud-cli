@@ -57,20 +57,6 @@ func (ctx *Context) HaveParsedJsonInput() bool {
 	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonContent != nil
 }
 
-// // 将参数中数组的索引转为模板中的N
-// func replaceDigits(srcString string) (dstString string) {
-// 	paramKeys := strings.Split(srcString, util.Separator)
-// 	for index := 0; index < len(paramKeys); index++ {
-// 		if util.IsDigits(paramKeys[index]) {
-// 			dstString += util.Separator + util.ParamArray
-// 		} else {
-// 			dstString += util.Separator + paramKeys[index]
-// 		}
-// 	}
-//
-// 	return dstString[1:]
-// }
-
 // 判断当前参数是否是数组类型的参数
 func ParamTypeIsItem(paramType string) bool {
 	return strings.HasPrefix(paramType, string(ArrayType))

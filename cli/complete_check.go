@@ -46,6 +46,7 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 func isPureArrayParam(apiParamName string) bool {
 	return strings.Contains(apiParamName, util.ParamArray) && !strings.Contains(apiParamName, util.ParamObject)
 }
+
 func isNotInputted(matched meta.LastMatched) bool {
 	return matched.Partial == util.NullString && matched.Total == util.NullString
 }
@@ -63,12 +64,11 @@ func buildPromptParamName(apiParam meta.InnerParam) []string {
 	}
 	if strings.Contains(apiParam.ParamName, util.ParamObject) {
 		return []string{apiParam.ParamName}
-	} else {
-		if strings.Contains(apiParam.ParamName, util.ParamArray) {
-			return buildArrayPrompt(apiParam)
-		}
-		return []string{}
 	}
+	if strings.Contains(apiParam.ParamName, util.ParamArray) {
+		return buildArrayPrompt(apiParam)
+	}
+	return []string{}
 }
 
 func getPartialMatchPart(partial, paramName string) string {
@@ -120,9 +120,8 @@ func buildArrayPrompt(apiParam meta.InnerParam) []string {
 	}
 	if len(apiKeys) == len(lastInputParamKeys) {
 		return buildTotalMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
-	} else {
-		return buildPartialMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
 	}
+	return buildPartialMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘部分匹配’参数，构造该参数的下一个提示名称
