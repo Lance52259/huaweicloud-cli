@@ -123,43 +123,6 @@ var (
 	}
 )
 
-func TestBuildBody(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
-	ctx.Command.IsMultipleVersion = true
-	testParams, err := buildInputParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
-	assert.Nil(t, err)
-	ctx.InputParams = testParams
-	region, regionKey, err := getRegionForYaml(ctx)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = constructCommand(ctx.Command, region, regionKey)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	bodyMap := make(map[string]interface{})
-	err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
-	assert.Nil(t, err)
-
-	templateMap := make(map[string]interface{})
-	templateMap[model.ParamPositionBody] = bodyMap
-	delete(testParams, config.RegionWithCli)
-	err = ctx.TransformInputParams()
-	if err != nil {
-		return
-	}
-	objMap, _ := buildBody(testParams, templateMap, ctx.Command.Definition.Params)
-	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
-
-	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
-	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
-	assert.Equal(t, buildBodyTargetBody, objBodyStr)
-}
-
 func TestNotNeedPrintBody(t *testing.T) {
 	result := notNeedPrintBody("obs", "GetObject")
 	assert.True(t, result)
@@ -377,53 +340,6 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.True(t, needSkpParam(command))
 	command.IsHelp = true
 	assert.False(t, needSkpParam(command))
-}
-
-func TestSetObjectParamValue(t *testing.T) {
-	var aa interface{}
-	value := &meta.InputParamValue{
-		Value:     "[\"test\"]",
-		IsEncrypt: false,
-	}
-	upItem := map[string]interface{}{
-		"testSetObjectParamValue": aa,
-	}
-	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, []interface{}{"test"}, upItem["testSetObjectParamValue"])
-
-	value = &meta.InputParamValue{
-		Value:     "{\"testKey\":\"testValue\"}",
-		IsEncrypt: false,
-	}
-	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	actual := map[string]interface{}{
-		"testKey": "testValue",
-	}
-	assert.EqualValues(t, actual, upItem["testSetObjectParamValue"])
-
-	value = &meta.InputParamValue{
-		Value:     "123",
-		IsEncrypt: false,
-	}
-	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, 123, upItem["testSetObjectParamValue"])
-
-	value = &meta.InputParamValue{
-		Value:     "testB",
-		IsEncrypt: false,
-	}
-	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, "testB", upItem["testSetObjectParamValue"])
-
-	mode := util.DryRunMode
-	util.DryRunMode = true
-	value = &meta.InputParamValue{
-		Value:     "test",
-		IsEncrypt: true,
-	}
-	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, util.AnonymousString, upItem["testSetObjectParamValue"])
-	util.DryRunMode = mode
 }
 
 func TestGetContentType(t *testing.T) {

@@ -201,11 +201,11 @@ var (
 	}
 
 	ConfigureOperations = map[string]func(conf *Conf, paramMap meta.InputParams){
-		InitOperation:   InteractiveInitConfig,
+		InitOperation:   InitConfigure,
 		SetOperation:    SetConfigure,
-		ShowOperation:   Show,
-		ListOperation:   List,
-		DeleteOperation: Delete,
+		ShowOperation:   ShowConfigure,
+		ListOperation:   ListConfigure,
+		DeleteOperation: DeleteConfigure,
 		TestOperation:   CheckConfigureFormat,
 		ClearOperation:  clearAllConfigure,
 	}

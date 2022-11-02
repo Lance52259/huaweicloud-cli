@@ -187,7 +187,7 @@ func TestSetConfigure(t *testing.T) {
 	util.InteractiveMode = temp
 }
 
-func TestSet(t *testing.T) {
+func TestSetConfigureContent(t *testing.T) {
 	if util.CheckCloudShell() {
 		util.IsMutual = true
 	}
@@ -195,7 +195,7 @@ func TestSet(t *testing.T) {
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	isSetErr, err := Set(conf, paramMap)
+	isSetErr, err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	assert.False(t, isSetErr)
 	config, err := GetConfiguration()
@@ -215,7 +215,7 @@ func TestSet(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
-	isSetErr, err = Set(conf, paramMap)
+	isSetErr, err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	assert.False(t, isSetErr)
 	config, err = GetConfiguration()

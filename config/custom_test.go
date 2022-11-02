@@ -70,7 +70,7 @@ func setCustomProfileForTest(conf *Conf) error {
 
 func deleteCustomProfileForTest(conf *Conf) {
 	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParamValue{Value: "testCustom", HasParsed: true}}
-	Delete(conf, testParams)
+	DeleteConfigure(conf, testParams)
 }
 
 func addCustomParamForTest(conf *Conf) (*Configuration, error) {

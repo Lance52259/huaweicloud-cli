@@ -69,6 +69,43 @@ var headerParamCtx = &model.Context{
 	DomainIdParam:  &meta.InputParamValue{},
 }
 
+func TestBuildBody(t *testing.T) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
+	ctx.Command.IsMultipleVersion = true
+	testParams, err := buildInputParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
+	assert.Nil(t, err)
+	ctx.InputParams = testParams
+	region, regionKey, err := getRegionForYaml(ctx)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = constructCommand(ctx.Command, region, regionKey)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	bodyMap := make(map[string]interface{})
+	err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
+	assert.Nil(t, err)
+
+	templateMap := make(map[string]interface{})
+	templateMap[model.ParamPositionBody] = bodyMap
+	delete(testParams, config.RegionWithCli)
+	err = ctx.TransformInputParams()
+	if err != nil {
+		return
+	}
+	objMap, _ := buildBody(testParams, templateMap, ctx.Command.Definition.Params)
+	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
+
+	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
+	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
+	assert.Equal(t, buildBodyTargetBody, objBodyStr)
+}
+
 func TestBuildQuery(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}

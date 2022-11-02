@@ -142,7 +142,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 		config.AccessKey: &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		config.SecretKey: &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
 	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err = config.Set(conf, paramMap)
+	_, err = config.SetConfigureContent(conf, paramMap)
 	SetLanguageAndMetaMode(command)
 	assert.Equal(t, util.LangCn, command.Conf.Language)
 	assert.Equal(t, util.FalseStr, command.Conf.Offline)

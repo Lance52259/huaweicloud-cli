@@ -516,9 +516,9 @@ func TestSetProfileFromConfig(t *testing.T) {
 	assert.Equal(t, "testTime01", ctx.Command.Profile.ProfileName)
 
 	inputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
-	config.Delete(ctx.Command.Conf, inputParams)
+	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
-	config.Delete(ctx.Command.Conf, inputParams)
+	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 }
 
 func prepareContextForAgProfileTest() *model.Context {

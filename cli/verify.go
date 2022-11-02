@@ -2,8 +2,6 @@
 package cli
 
 import (
-	"encoding/json"
-	"errors"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -159,20 +157,20 @@ func checkRequiredParam(ctx *model.Context) error {
 	if len(requiredParams) == 0 || jsonInput {
 		return nil
 	}
-	var isMissRequire bool
+	var containsRequire bool
 	var missedRequiredParam []string
 	for _, requireParam := range requiredParams {
-		isMissRequire = true
+		containsRequire = false
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
 		for paramKey := range ctx.InputParams {
-			if !model.IsNotMatch(model.GetMatchType(requireParam, paramKey)) {
-				isMissRequire = false
+			if model.IsMatch(model.GetMatchType(requireParam, paramKey)) {
+				containsRequire = true
 				break
 			}
 		}
-		if isMissRequire {
+		if !containsRequire {
 			missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
 		}
 	}
@@ -188,67 +186,6 @@ func checkRequiredParam(ctx *model.Context) error {
 	}
 	requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
-}
-
-// 对于“部分匹配”的参数根据实际参数值，返回 simplifyValue 类型的值，以便后续参数构造
-func buildBlankValue(paramValue *meta.InputParamValue) simplifyValue {
-	if paramValue.Value == util.NullString {
-		return simplifyValue{valueType: blankString, transformedValue: valueForBlank(paramValue, blankString)}
-	}
-	if paramValue.Value == "{}" {
-		return simplifyValue{valueType: blankMap, transformedValue: valueForBlank(paramValue, blankMap)}
-	}
-	if paramValue.Value == "[]" {
-		return simplifyValue{valueType: blackArr, transformedValue: valueForBlank(paramValue, blackArr)}
-	}
-	value := valueForDryRun(paramValue)
-	var result interface{}
-	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
-	err := json.Unmarshal([]byte(value), &result)
-	if err != nil {
-		return simplifyValue{valueType: customString, transformedValue: value}
-	}
-	return simplifyValue{valueType: customInterface, transformedValue: result}
-}
-
-// 校验map类型的“部分匹配”的参数参数值是否符合逻辑
-func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value simplifyValue, index int, paramKey string) error {
-	if _, ok := parentMap[currentKey].(map[string]interface{}); ok {
-		if value.valueType != blankMap {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
-		}
-		parentMap[currentKey] = value
-		return nil
-	}
-	if _, ok := parentMap[currentKey].([]interface{}); ok {
-		if value.valueType != blackArr {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
-		}
-		realIndex := index - 1
-		if realIndex == -1 {
-			parentMap[currentKey] = value
-		} else {
-			(parentMap[currentKey].([]interface{}))[realIndex] = value
-		}
-	}
-	return nil
-}
-
-// 校验array类型的“部分匹配”的参数参数值是否符合逻辑
-func checkAndSetArrBlankValue(parentArr *[]interface{}, value simplifyValue, index int, paramKey string) error {
-	if _, ok := (*parentArr)[index-1].(map[string]interface{}); ok {
-		if value.valueType != blankMap {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
-		}
-		(*parentArr)[index-1] = value
-	}
-	if _, ok := (*parentArr)[index-1].([]interface{}); ok {
-		if value.valueType != blackArr {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
-		}
-		(*parentArr)[index-1] = value
-	}
-	return nil
 }
 
 // 将参数名中的字符串类型的数字转成数字，作为索引

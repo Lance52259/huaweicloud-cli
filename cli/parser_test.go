@@ -11,7 +11,6 @@ import (
 	"hwcloudcli/util"
 	"math"
 	"net/http"
-	"strconv"
 	"testing"
 )
 
@@ -585,55 +584,11 @@ func TestIsDryRun(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestParseArrayLike(t *testing.T) {
-	upItem := make(map[string]interface{}, 2)
-	upItem["testKey"] = []interface{}{"test1", "test2"}
-	p := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "testKey" + util.Separator + util.ParamArray, MinItems: 1, MaxItems: 2, ParamType: "array<string>"},
-		paramValue: &meta.InputParamValue{Value: "test", HasParsed: true}, paramKey: "testKey.1"}
-	err := parseArrayLike(upItem, p, 2, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
-	p.paramValue.Value = "testValue"
-	err = parseArrayLike(upItem, p, 1, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
-	upItem["testKey"] = []interface{}{"test1", "test2", util.NullString}
-	p.paramValue.Value = "test3"
-	err = parseArrayLike(upItem, p, 3, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.apiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.apiParam.MaxItems, 'f', -1, 64)))
-
-	p.apiParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
-	upItem["testKey"] = []interface{}{1, 2}
-	p.paramValue.Value = "3"
-	err = parseArrayLike(upItem, p, 2, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, 3, upItem["testKey"].([]interface{})[1].(int))
-
-	p.paramValue.Value = "4.2"
-	err = parseArrayLike(upItem, p, 2, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.apiParam.ParamType, p.paramKey))
-}
-
 func TestSetParamDefault(t *testing.T) {
 	nextParam := map[string]interface{}{"default": nil}
 	var paramTmp *meta.InnerParam
 	setParamDefault(nextParam, paramTmp)
 	assert.Nil(t, paramTmp)
-}
-
-func TestIsArrayValueValid(t *testing.T) {
-	upItem := make(map[string]interface{}, 2)
-	upItem["testKey"] = []interface{}{"test1", "test2"}
-	tmpParam := meta.InnerParam{ParamType: "array<string>"}
-	err := IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
-	assert.Nil(t, err)
-	tmpParam.MinItems = 1
-	tmpParam.MaxItems = 2
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
-	assert.Nil(t, err)
-	upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
-	assert.NotNil(t, err)
 }
 
 func TestDoOutput(t *testing.T) {
@@ -917,30 +872,6 @@ func TestCompOperationDefinition(t *testing.T) {
 	assert.Equal(t, "v3-version", opeDef.Suggests["v3"])
 }
 
-func TestParseSliceArrayLike(t *testing.T) {
-	item := &[]interface{}{util.NullString}
-	p := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "test." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2},
-		paramValue: &meta.InputParamValue{Value: "test1", HasParsed: true}, paramKey: "test.1"}
-	err := parseSliceArrayLike(item, p, 1, "1")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, *item, 1)
-	assert.Equal(t, "test1", (*item)[0])
-	p.paramValue.Value = "test1"
-	err = parseSliceArrayLike(item, p, 2, "1")
-	assert.NotNil(t, err)
-	*item = append(*item, util.NullString)
-	p.paramValue.Value = "test2"
-	err = parseSliceArrayLike(item, p, 2, "1")
-	assert.Nil(t, err)
-	if err == nil {
-		assert.Len(t, *item, 2)
-		assert.Equal(t, "test2", (*item)[1])
-	}
-}
-
 func TestWhetherSetParamType(t *testing.T) {
 	paramMap := map[string]interface{}{
 		tagItems: map[string]interface{}{
@@ -1117,20 +1048,6 @@ func TestSetParamInfo(t *testing.T) {
 	assert.Equal(t, "path", param.Position)
 	assert.Equal(t, "form", param.Style)
 	assert.True(t, param.Explode)
-}
-
-func TestGetArrayParamType(t *testing.T) {
-	paramType := getArrayParamType("string")
-	assert.Equal(t, "string", paramType)
-
-	paramType = getArrayParamType("array")
-	assert.Equal(t, "array", paramType)
-
-	paramType = getArrayParamType("array<string>")
-	assert.Equal(t, "string", paramType)
-
-	paramType = getArrayParamType("array<array<string>>")
-	assert.Equal(t, "string", paramType)
 }
 
 func TestSetParamFormat(t *testing.T) {

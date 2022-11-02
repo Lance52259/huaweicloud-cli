@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/util"
 	"math"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -1223,68 +1222,6 @@ func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, pa
 // 判断是否是dry-run模式
 func isDryRun() bool {
 	return util.DryRunMode
-}
-
-// 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(parentItem map[string]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.apiParam, parentItem[currentKey].([]interface{}), index, p.getParamName()); err != nil {
-		return err
-	}
-	paramType := getArrayParamType(p.apiParam.ParamType)
-	upItemMap := map[string]interface{}{currentKey: p.paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
-		if err != nil {
-			return err
-		}
-	}
-	(parentItem[currentKey].([]interface{}))[index-1] = upItemMap[currentKey]
-	return nil
-}
-
-// 获取数组类型参数的最里层的参数类型
-func getArrayParamType(paramType string) string {
-	if !model.ParamTypeIsItem(paramType) {
-		return paramType
-	}
-	compile := regexp.MustCompile("array<(.*)>")
-	for model.ParamTypeIsItem(paramType) {
-		subMatch := compile.FindStringSubmatch(paramType)
-		if len(subMatch) == 2 {
-			paramType = subMatch[1]
-		} else {
-			return paramType
-		}
-	}
-	return paramType
-}
-
-// 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(parentArr *[]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.apiParam, *parentArr, index, p.getParamName()); err != nil {
-		return err
-	}
-	paramType := getArrayParamType(p.apiParam.ParamType)
-	currentMap := map[string]interface{}{currentKey: p.paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(currentMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
-		if err != nil {
-			return err
-		}
-	}
-	(*parentArr)[index-1] = currentMap[currentKey]
-	return nil
-}
-
-// 数组元素个数校验
-func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
-	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
-		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
-	}
-	if index > len(paramValue) {
-		return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
-	}
-	return nil
 }
 
 func doOutput(result string, response *http.Response, cliContext *model.Context) {

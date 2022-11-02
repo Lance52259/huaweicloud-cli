@@ -112,11 +112,12 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParamV
 	return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
 }
 
+// 获取与当前入参关联的API参数：“完全匹配”优先,多个“部分匹配”的情况下,取第一个；匹配成功后将当前入参赋值给API的LastMatched（用于自动补全逻辑）
 func (ctx *Context) associateMatchParam(paramValue *meta.InputParamValue, paramKey string) meta.InnerParam {
 	var partialMatchApiParamIndex []int
 	for i := 0; i < len(ctx.Command.Definition.Params); i++ {
 		matchType := GetMatchType(ctx.Command.Definition.Params[i], paramKey)
-		if IsNotMatch(matchType) {
+		if !IsMatch(matchType) {
 			continue
 		}
 		if IsTotalMatch(matchType) {
@@ -375,8 +376,8 @@ func IsTotalMatch(matchType meta.ParamMatchType) bool {
 	return matchType == meta.TotalMatched
 }
 
-func IsNotMatch(matchType meta.ParamMatchType) bool {
-	return matchType == meta.NotMatched
+func IsMatch(matchType meta.ParamMatchType) bool {
+	return matchType != meta.NotMatched
 }
 
 // 部分匹配,校验入参是否为目标参数

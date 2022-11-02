@@ -173,13 +173,13 @@ func TestNormalInit(t *testing.T) {
 	assert.Equal(t, p, pf)
 }
 
-func TestDelete(t *testing.T) {
+func TestDeleteConfigure(t *testing.T) {
 	_, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err := Set(conf, paramMap)
+	_, err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	deleteMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true}}
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	deleteMap[ProfileField].Value = DefaultProfile
@@ -187,26 +187,26 @@ func TestDelete(t *testing.T) {
 	util.IsMutual = false
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	deleteMap[CustomKey] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	delete(deleteMap, CustomKey)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
-	_, err = Set(conf, paramMap)
+	_, err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	_, err = Set(conf, paramMap)
+	_, err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
@@ -333,7 +333,7 @@ func TestCheckInitSk(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
-func TestList(t *testing.T) {
+func TestListConfigure(t *testing.T) {
 	listParam := meta.InputParams{}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
@@ -342,11 +342,11 @@ func TestList(t *testing.T) {
 		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	err := createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
-	List(conf, listParam)
+	ListConfigure(conf, listParam)
 	_, err = setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParamValue{Value: util.TrueStr, HasParsed: true}
-	List(conf, listParam)
+	ListConfigure(conf, listParam)
 	assert.True(t, true)
 }
 
@@ -364,7 +364,7 @@ func createConfigForTest(conf *Conf, paramMap meta.InputParams) error {
 	return conf.ConfigureErr
 }
 
-func TestShow(t *testing.T) {
+func TestShowConfigure(t *testing.T) {
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
 		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
@@ -375,7 +375,7 @@ func TestShow(t *testing.T) {
 	params := meta.InputParams{
 		ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
-	Show(conf, params)
+	ShowConfigure(conf, params)
 	assert.True(t, true)
 }
 
@@ -514,11 +514,11 @@ func TestAllParamForAgExist(t *testing.T) {
 	assert.Nil(t, AllParamForAgExist(inputParams))
 }
 
-func TestInteractiveInitConfig(t *testing.T) {
+func TestInitConfigure(t *testing.T) {
 	temp := util.InteractiveMode
 	util.InteractiveMode = true
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	InteractiveInitConfig(conf, meta.InputParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.InteractiveMode = temp
 
@@ -533,18 +533,18 @@ func TestInteractiveInitConfig(t *testing.T) {
 	}
 	temp = util.IsMutual
 	util.IsMutual = false
-	InteractiveInitConfig(conf, meta.InputParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	InteractiveInitConfig(conf, meta.InputParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	util.IsMutual = true
-	InteractiveInitConfig(conf, meta.InputParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 }

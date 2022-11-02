@@ -78,15 +78,19 @@ var (
 		model.LogOperate:          system.DoLogCmd,
 		model.TemplateOperate:     system.DoTemplate,
 	}
-)
 
-var (
 	systemOperationSuggests = map[string]func() []prompt.Suggest{
 		model.ConfigureOperate:    buildConfigureOperateSuggests,
 		model.AutoCompleteOperate: buildAutoCompleteOperateSuggests,
 		model.LogOperate:          buildLogOperateMap,
 		model.TemplateOperate:     buildTemplateOperateSuggests,
 		model.MetaOperate:         buildMetaOperateSuggests,
+	}
+
+	simplifyTypeMap = map[string]simplifyValueType{
+		util.NullString: blankString,
+		"{}":            blankMap,
+		"[]":            blackArr,
 	}
 )
 

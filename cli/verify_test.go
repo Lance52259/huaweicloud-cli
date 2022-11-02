@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -300,92 +299,6 @@ func TestCheckRequiredParam(t *testing.T) {
 	ctx.InputParams[config.JsonInput].Value = util.NullString
 	err = checkRequiredParam(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)))
-}
-
-func TestCheckAndSetParamValue(t *testing.T) {
-	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"123\"}",
-		"--external_fields.timestamps=7", "--external_fields.id=\"home\""}
-	var upItem interface{}
-	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{}}}
-	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
-		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}}
-	var ok bool
-	for index := 0; index < len(params); index++ {
-		inputKey, inputValue := model.GetParamDetail(params[index])
-		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
-		bp.paramKey = addBodyPrefix(inputKey)
-		bp.setSplit()
-		upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
-		if !ok {
-			return
-		}
-		err := bp.checkAndSetValue(&(upItem), 0)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		assert.NotNil(t, upItem.(map[string]interface{})[strings.TrimPrefix(inputKey, "external_fields.")])
-	}
-	assert.Equal(t, "123", upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})["paramJson"].(map[string]interface{})["id"])
-
-	bp.apiParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
-	bp.paramKey = addBodyPrefix("external_fields.testKey")
-	bp.paramValue = &meta.InputParamValue{Value: "testValue", HasParsed: true}
-	bp.setSplit()
-	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
-	if !ok {
-		return
-	}
-	err := bp.checkAndSetValue(&upItem, 0)
-	assert.Nil(t, err)
-	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
-	upItem = "test"
-	err = bp.checkAndSetValue(&upItem, 0)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.apiParam.ParamType))
-}
-
-func TestCheckAndSetValue_Array(t *testing.T) {
-	var upItem interface{}
-	params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
-	upItemArray := []interface{}{
-		[]interface{}{util.NullString, util.NullString, util.NullString},
-		[]interface{}{util.NullString}}
-	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
-		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}}
-	var lastIndex int
-	var currentIndex int
-	var lastKey string
-	var err error
-	for index := 0; index < len(params); index++ {
-		input := params[index]
-		inputKey, inputValue := model.GetParamDetail(input)
-		bp.paramKey = addBodyPrefix(inputKey)
-		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
-		bp.setSplit()
-		lastKey = getTotalMatchKeyFromKeys(bp.inputSpt, bp.apiParamSpt)
-		lastIndex, err = strconv.Atoi(lastKey)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		if upItemArray != nil {
-			upItem = upItemArray[lastIndex-1]
-		}
-		currentIndex, err = strconv.Atoi(bp.inputSpt[len(bp.inputSpt)-1])
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		err = bp.checkAndSetValue(&upItem, currentIndex)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-	}
-	assert.Equal(t, "test01", upItemArray[0].([]interface{})[0])
-	assert.Equal(t, "test02", upItemArray[0].([]interface{})[1])
-	assert.Equal(t, "数组嵌套测试01", upItemArray[0].([]interface{})[2])
-	assert.Equal(t, "数组嵌套测试02", upItemArray[1].([]interface{})[0])
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {

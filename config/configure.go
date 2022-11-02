@@ -355,7 +355,7 @@ func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error 
 }
 
 // 交互式初始化配置
-func InteractiveInitConfig(conf *Conf, params meta.InputParams) {
+func InitConfigure(conf *Conf, params meta.InputParams) {
 	if util.InteractiveMode {
 		util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		return
@@ -451,7 +451,7 @@ func AllParamForAgExist(paramMap meta.InputParams) error {
 }
 
 // 查看配置项
-func Show(conf *Conf, paramMap meta.InputParams) {
+func ShowConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -528,7 +528,7 @@ func getJsonByte(config interface{}) ([]byte, error) {
 }
 
 // 配置项列表查询
-func List(conf *Conf, paramMap meta.InputParams) {
+func ListConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -576,7 +576,7 @@ func List(conf *Conf, paramMap meta.InputParams) {
 }
 
 // 删除指定配置项或其custom参数
-func Delete(conf *Conf, paramMap meta.InputParams) {
+func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return

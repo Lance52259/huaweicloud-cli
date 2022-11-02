@@ -229,7 +229,7 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 		setCustomParam(conf, paramMap)
 		return
 	}
-	isSetErr, err := Set(conf, paramMap)
+	isSetErr, err := SetConfigureContent(conf, paramMap)
 	if err != nil {
 		util.Errorln(err)
 		if isSetErr {
@@ -239,7 +239,7 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 }
 
 // set分为新建profile和修改profile
-func Set(conf *Conf, paramMap meta.InputParams) (bool, error) {
+func SetConfigureContent(conf *Conf, paramMap meta.InputParams) (bool, error) {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if conf.ConfigureErr != nil {
 		if NoConfigExistError(conf.ConfigureErr.Error()) {
