@@ -82,4 +82,3 @@ func TestGetCredAKSK(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Len(t, request.Header, 3)
 }
-

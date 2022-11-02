@@ -8,45 +8,36 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 )
 
-func (ctx *Context) TransformInputParams(paramMap meta.UserParams) (err error) {
-	for paramKey, paramValue := range paramMap {
+func (ctx *Context) TransformInputParams() error {
+	for paramKey, paramValue := range ctx.InputParams {
 		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)
 		if cliReservedParam {
-			err := ctx.ParseCustomParamValue(paramValue, paramKey)
-			if err != nil {
-				return err
-			}
-			err = ctx.putParamToCtxByPosition(option, paramKey, paramValue)
-			if err != nil {
-				return err
-			}
-		} else if nonCliReservedParam {
-			checkHasCliReservedParam(paramMap, paramKey, paramValue)
-			// 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如用户名...)默认为系统参数
-			err = ctx.transformParam(paramKey, paramValue, true)
-			if err != nil {
+			if err := ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false); err != nil {
 				return err
 			}
 		} else {
-			err = ctx.transformParam(paramKey, paramValue, false)
-			if err != nil {
+			if nonCliReservedParam {
+				checkHasCliReservedParam(ctx.InputParams, paramKey, paramValue)
+			}
+			// 只存在旧系统参数时，旧系统参数为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如用户名...)默认为系统参数
+			if err := ctx.transformParam(paramKey, paramValue, nonCliReservedParam); err != nil {
 				return err
 			}
 		}
 	}
-	if err = ctx.checkSingleAuthParamGroup(); err != nil {
+	if err := ctx.checkSingleAuthParamGroup(); err != nil {
 		return util.UseTagError(err)
 	}
-
 	return ctx.getInputJsonFile()
 }
 
-// 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
-func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramValue *meta.UserParamValue) {
+// 判断当前命令中是否同时存在新系统参数和旧系统参数，存在时，旧系统参数默认为接口参数
+func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramValue *meta.InputParamValue) {
 	cliParamKey, ok := config.ReservedParamLib[paramKey]
 	if !ok {
 		return
@@ -58,7 +49,7 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
 	if paramValue.ParamType != meta.ApiTypeParam {
 		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
 	}
-	// 同时存在cli-xx和xx参数时，xx参数默认为接口参数
+	// 同时存在新系统参数和旧系统参数时，旧系统参数默认为接口参数
 	paramValue.ParamType = meta.ApiTypeParam
 }
 
@@ -88,47 +79,72 @@ func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 }
 
 // 将cli输入参数转换为内部API可识别参数
-func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
+func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParamValue, isReservedParam bool) error {
 	var err error
-	sysAndApi := false
 	// 将参数放到ctx的对应位置
 	if ctx.Command == nil || ctx.Command.Definition == nil || len(ctx.Command.Definition.Params) == 0 {
 		return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
 	}
-	for _, innerParam := range ctx.Command.Definition.Params {
-		requireParam := innerParam.ParamName
-		paramMatch, containsParamObject := CheckIsParamObject(requireParam, paramKey)
-		if !paramMatch {
-			continue
-		}
-		if requireParam == config.XAuthToken && ParamPosition(innerParam.Position) == Header {
-			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, innerParam.Format == meta.PasswordFormat)
+	apiParam := ctx.associateMatchParam(paramValue, paramKey)
+	if apiParam.ParamName != util.NullString {
+		if apiParam.ParamName == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
+			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, apiParam.Format == meta.PasswordFormat)
 		}
 		if !isReservedParam {
-			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, apiParam)
 		}
 		// 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-		if checkNeedAskUser(requireParam, paramValue.ParamType == util.NullString, containsParamObject) {
-			var systemParam bool
-			systemParam, sysAndApi, err = IsInCustomizeBody(paramKey, paramValue.Value, containsParamObject)
-			if err != nil {
+		if paramValue.ParamType == util.NullString {
+			if ctx.Command.IsAutoComplete {
+				paramValue.ParamType = meta.SystemTypeParam
+			} else if err = IsInCustomizeBody(paramValue, paramKey, apiParam.ParamName == util.ParamObject); err != nil {
 				return err
 			}
-			setParamValueType(paramValue, systemParam, sysAndApi)
 		}
 		if paramValue.ParamType == meta.SystemTypeParam {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
 		} else if paramValue.ParamType == meta.ApiTypeParam {
-			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, apiParam)
 		} else if paramValue.ParamType == meta.SysAndApiTypeParam {
-			return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+			return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, apiParam)
 		}
 	}
 	return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
 }
 
+// 获取与当前入参关联的API参数：“完全匹配”优先,多个“部分匹配”的情况下,取第一个；匹配成功后将当前入参赋值给API的LastMatched（用于自动补全逻辑）
+func (ctx *Context) associateMatchParam(paramValue *meta.InputParamValue, paramKey string) meta.InnerParam {
+	var partialMatchApiParamIndex []int
+	for i := 0; i < len(ctx.Command.Definition.Params); i++ {
+		matchType := GetMatchType(ctx.Command.Definition.Params[i], paramKey)
+		if !IsMatch(matchType) {
+			continue
+		}
+		if IsTotalMatch(matchType) {
+			paramValue.MatchType = meta.TotalMatched
+			ctx.Command.Definition.Params[i].LastMatched.Total = GetLastParam(ctx.Command.Definition.Params[i].LastMatched.Total, paramKey)
+			return ctx.Command.Definition.Params[i]
+		}
+		partialMatchApiParamIndex = append(partialMatchApiParamIndex, i)
+	}
+	if len(partialMatchApiParamIndex) == 0 {
+		return meta.InnerParam{}
+	}
+	paramValue.MatchType = meta.PartialMatched
+	for _, index := range partialMatchApiParamIndex {
+		ctx.Command.Definition.Params[index].LastMatched.Partial = GetLastParam(ctx.Command.Definition.Params[index].LastMatched.Partial, paramKey)
+	}
+	return ctx.Command.Definition.Params[partialMatchApiParamIndex[0]]
+}
+
+func GetLastParam(existed, current string) string {
+	all := ParamNames{existed, current}
+	sort.Sort(all)
+	return all[1]
+}
+
 // 当参数已确认不属于目标API时，确定参数的归属位置
-func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
+func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.InputParamValue, isReservedParam bool) error {
 	if paramValue.ParamType == meta.ApiTypeParam {
 		// 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
 		return nil
@@ -140,7 +156,7 @@ func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.
 }
 
 // 解析，并向ctx添加：系统参数
-func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.UserParamValue, isPasswordFormat bool) error {
+func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.InputParamValue, isPasswordFormat bool) error {
 	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
 		return err
 	}
@@ -151,59 +167,14 @@ func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.U
 }
 
 // 解析，校验，并向ctx添加：Api参数
-func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
+func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
 	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
 		return err
 	}
 	if innerParam.Format == meta.PasswordFormat {
 		paramValue.IsEncrypt = true
 	}
-	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
-}
-
-// 还原参数中的数组索引: srcString为带索引的参数; templateString为待替换的模板参数
-func resumeDigits(srcString string, templateString string) (dstString string) {
-	srcKeys := strings.Split(srcString, util.Separator)
-	templateKeys := strings.Split(templateString, util.Separator)
-
-	// 没有数字，说明没有数组，不用处理
-	if len(srcKeys) == 1 {
-		dstString = srcString
-		return
-	}
-
-	// 按顺序保存数组索引
-	var digits []string
-	for index := 0; index < len(srcKeys); index++ {
-		if util.IsDigits(srcKeys[index]) {
-			digits = append(digits, srcKeys[index])
-		}
-	}
-
-	// 没有数组索引
-	if len(digits) == 0 {
-		dstString = templateString
-		return
-	}
-
-	var counts = 0
-	var digitsIdx = 0
-	for index := 0; index < len(templateKeys); index++ {
-		if templateKeys[index] == util.ParamArray {
-			counts++
-			if len(digits) < counts {
-				util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, srcString, templateString)))
-				return util.NullString
-			}
-			dstString += util.Separator + digits[digitsIdx]
-			digitsIdx++
-
-		} else {
-			dstString += util.Separator + templateKeys[index]
-		}
-	}
-
-	return dstString[1:]
+	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam)
 }
 
 func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) error {
@@ -218,13 +189,13 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
 	// 数组元素校验
 	if innerParam.ParamType == string(ArrayStringType) {
-		err = IsStringValueValid(innerParam, paramValue)
+		err = IsStringValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayIntegerType) {
-		_, err = IsIntegerValueValid(innerParam, paramValue)
+		_, err = IsIntegerValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayBooleanType) {
-		err = IsBoolValueValid(innerParam, paramValue)
+		err = IsBoolValueValid(innerParam, paramKey, paramValue)
 	} else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
-		_, err = IsFloatValueValid(innerParam, paramValue)
+		_, err = IsFloatValueValid(innerParam, paramKey, paramValue)
 	}
 	if err != nil {
 		return err
@@ -239,35 +210,35 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 }
 
 // 校验，并向ctx添加：Api参数
-func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
-	err := checkNotBodyParam(paramValue.Value, innerParam)
+func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
+	err := checkNotBodyParam(apiParam, paramKey, paramValue.Value)
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	if !containsParamObject {
-		tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-		if err = transArrayQueryParam(tmpParamKey, paramValue.Value, &innerParam); err != nil {
+	if err = ctx.checkInputBodyParam(paramKey, paramValue); err != nil {
+		return err
+	}
+	if !strings.Contains(apiParam.ParamName, util.ParamObject) {
+		if err = transArrayQueryParam(paramKey, paramValue.Value, &apiParam); err != nil {
 			return util.UseTagError(err)
 		}
-		return ctx.putParamToCtxByPosition(ParamPosition(innerParam.Position), paramKey, paramValue)
-	} else {
-		return ctx.putParamToCtxByPosition(ParamPosition(innerParam.Position), paramKey, paramValue)
 	}
+	return ctx.putParamToCtxByPosition(ParamPosition(apiParam.Position), paramKey, paramValue)
 }
 
 // 解析，校验，并向ctx添加：系统参数 + Api参数
-func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam, containsParamObject bool) error {
+func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
 	if err := ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false); err != nil {
 		return err
 	}
 	if innerParam.Format == meta.PasswordFormat {
 		paramValue.IsEncrypt = true
 	}
-	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
+	return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam)
 }
 
 // 按位置信息将参数放入ctx对象的指定位置
-func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.UserParamValue) error {
+func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.InputParamValue) error {
 	if paramValue.Value == util.NullString {
 		if paramPosition == Body {
 			paramValue.Value = util.ParamWithEmptyValue
@@ -301,6 +272,32 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
 	}
 	return nil
+}
+
+func isConflict(f, s string) bool {
+	if len(f) == len(s) {
+		return f == s
+	}
+	if len(f) < len(s) {
+		return s[:len(f)] == f && string(s[len(f)]) == util.Separator
+	}
+	return f[:len(s)] == s && string(f[len(s)]) == util.Separator
+}
+
+func (ctx *Context) compareWithAllBodyParams(paramKey string) error {
+	for existParamKey := range ctx.BodyParams {
+		if isConflict(existParamKey, paramKey) {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_BODY_PARAM_CONFLICT_ERROR, paramKey, existParamKey))
+		}
+	}
+	return nil
+}
+
+func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *meta.InputParamValue) error {
+	if IsPartialMatch(paramValue.MatchType) && !isBlankValue(paramValue.Value) {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, paramKey))
+	}
+	return ctx.compareWithAllBodyParams(paramKey)
 }
 
 // 判断入参是否与CLI预留权限参数重名
@@ -371,10 +368,111 @@ func isAllPropertiesEmpty(jsonContent *JsonInputMap) bool {
 		jsonContent.FormData == nil && jsonContent.Cookie == nil && jsonContent.Body == nil
 }
 
-// 判断当前参数是否需要询问用户参数位置信息
-func checkNeedAskUser(requireParam string, predict, containsParamObject bool) bool {
-	if containsParamObject {
-		return requireParam == util.ParamObject && predict
+func IsPartialMatch(matchType meta.ParamMatchType) bool {
+	return matchType == meta.PartialMatched
+}
+
+func IsTotalMatch(matchType meta.ParamMatchType) bool {
+	return matchType == meta.TotalMatched
+}
+
+func IsMatch(matchType meta.ParamMatchType) bool {
+	return matchType != meta.NotMatched
+}
+
+// 部分匹配,校验入参是否为目标参数
+func GetMatchType(apiParam meta.InnerParam, paramKey string) meta.ParamMatchType {
+	if paramKey == apiParam.ParamName && !strings.Contains(apiParam.ParamName, util.ParamArray) && !strings.Contains(apiParam.ParamName, util.ParamObject) {
+		return meta.TotalMatched
 	}
-	return predict
+	return matchParams(apiParam, paramKey)
+}
+
+// 判断 originParamKey 是否匹配 apiParam
+func matchParams(apiParam meta.InnerParam, paramKey string) meta.ParamMatchType {
+	apiParamSpt := strings.Split(apiParam.ParamName, util.Separator)
+	inputParamSpt := strings.Split(paramKey, util.Separator)
+	if len(apiParamSpt) < len(inputParamSpt) {
+		return meta.NotMatched
+	}
+	if matchParamSplits(inputParamSpt, apiParamSpt) {
+		if len(apiParamSpt) == len(inputParamSpt) {
+			return meta.TotalMatched
+		}
+		if apiParam.Position == ParamPositionBody {
+			return meta.PartialMatched
+		}
+	}
+	return meta.NotMatched
+}
+
+func isBlankValue(value string) bool {
+	return value == "[]" || value == "{}"
+}
+
+// 比较两者是否实为同一参数
+func matchParamSplits(inputParamArr, apiParamArr []string) bool {
+	for index, value := range inputParamArr {
+		if value != apiParamArr[index] {
+			if (apiParamArr[index] == util.ParamArray && util.IsDigits(value)) || apiParamArr[index] == util.ParamObject {
+				continue
+			}
+			return false
+		} else if apiParamArr[index] == util.ParamArray && value == util.ParamArray {
+			return false
+		}
+	}
+	return true
+}
+
+type ParamNames []string
+
+// 返回长度值
+func (u ParamNames) Len() int {
+	return len(u)
+}
+
+// 重写交换方法
+func (u ParamNames) Swap(i, j int) {
+	u[i], u[j] = u[j], u[i]
+}
+
+// 重写排序方法
+func (u ParamNames) Less(i, j int) bool {
+	iList := strings.Split(u[i], util.Separator)
+	jList := strings.Split(u[j], util.Separator)
+	length := getMinValue(len(iList), len(jList))
+	for k := 0; k < length; k++ {
+		iValue, err := strconv.Atoi(iList[k])
+		if err != nil || iValue < 0 {
+			if iList[k] == jList[k] {
+				continue
+			} else {
+				return iList[k] < jList[k]
+			}
+		}
+		jValue, err := strconv.Atoi(jList[k])
+		if err != nil || jValue < 0 {
+			if iList[k] == jList[k] {
+				continue
+			} else {
+				return iList[k] < jList[k]
+			}
+		}
+
+		if iValue == jValue {
+			continue
+		} else {
+			return iValue < jValue
+		}
+	}
+
+	return len(iList) < len(jList)
+}
+
+func getMinValue(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

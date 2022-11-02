@@ -63,7 +63,7 @@ func TestGetOfflineByRegion(t *testing.T) {
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 }
 
-func createAndSaveConfigureForTest(paramMap meta.UserParams) (*Conf, error) {
+func createAndSaveConfigureForTest(paramMap meta.InputParams) (*Conf, error) {
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	err := createConfigForTest(conf, paramMap)
 	if err != nil {
@@ -77,10 +77,10 @@ func TestGetConfiguration(t *testing.T) {
 	config, err := GetConfiguration()
 	assert.NotNil(t, err)
 	assert.Equal(t, &Configuration{}, config)
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	_, err = createAndSaveConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -107,11 +107,11 @@ func TestConfiguration_getProfile(t *testing.T) {
 	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: configuration}, p)
 }
 
-func getProfileAndParamMapForTest(profileName string, ak, sk []byte) (Profile, meta.UserParams) {
-	paramMap := meta.UserParams{
-		ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true},
-		AccessKey:    &meta.UserParamValue{Value: string(ak), HasParsed: true},
-		SecretKey:    &meta.UserParamValue{Value: string(sk), HasParsed: true},
+func getProfileAndParamMapForTest(profileName string, ak, sk []byte) (Profile, meta.InputParams) {
+	paramMap := meta.InputParams{
+		ProfileField: &meta.InputParamValue{Value: profileName, HasParsed: true},
+		AccessKey:    &meta.InputParamValue{Value: string(ak), HasParsed: true},
+		SecretKey:    &meta.InputParamValue{Value: string(sk), HasParsed: true},
 	}
 
 	p := Profile{
@@ -173,13 +173,13 @@ func TestNormalInit(t *testing.T) {
 	assert.Equal(t, p, pf)
 }
 
-func TestDelete(t *testing.T) {
+func TestDeleteConfigure(t *testing.T) {
 	_, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err := Set(conf, paramMap)
+	_, err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	deleteMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	Delete(conf, deleteMap)
+	deleteMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	deleteMap[ProfileField].Value = DefaultProfile
@@ -187,26 +187,26 @@ func TestDelete(t *testing.T) {
 	util.IsMutual = false
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
-	deleteMap[CustomKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
-	Delete(conf, deleteMap)
+	deleteMap[CustomKey] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	DeleteConfigure(conf, deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	delete(deleteMap, CustomKey)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
-	_, err = Set(conf, paramMap)
+	_, err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	_, err = Set(conf, paramMap)
+	_, err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	Delete(conf, deleteMap)
+	DeleteConfigure(conf, deleteMap)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
@@ -227,10 +227,10 @@ func TestGetProfile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
 	conf.ConfigureErr = nil
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	err = createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -295,7 +295,7 @@ func TestGetInitParam(t *testing.T) {
 	profile.SetConfiguration(&configuration)
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	paramMap := meta.UserParams{}
+	paramMap := meta.InputParams{}
 	assert.Nil(t, getInitParam(paramMap, XAuthToken))
 	assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 	assert.Error(t, io.EOF, getInitParam(paramMap, SecretKey))
@@ -333,24 +333,24 @@ func TestCheckInitSk(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
-func TestList(t *testing.T) {
-	listParam := meta.UserParams{}
+func TestListConfigure(t *testing.T) {
+	listParam := meta.InputParams{}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	err := createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
-	List(conf, listParam)
+	ListConfigure(conf, listParam)
 	_, err = setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
-	listParam[CustomFlag] = &meta.UserParamValue{Value: util.TrueStr, HasParsed: true}
-	List(conf, listParam)
+	listParam[CustomFlag] = &meta.InputParamValue{Value: util.TrueStr, HasParsed: true}
+	ListConfigure(conf, listParam)
 	assert.True(t, true)
 }
 
-func createConfigForTest(conf *Conf, paramMap meta.UserParams) error {
+func createConfigForTest(conf *Conf, paramMap meta.InputParams) error {
 	newConfigure, err := CreateConfiguration()
 	if err != nil {
 		return err
@@ -364,18 +364,18 @@ func createConfigForTest(conf *Conf, paramMap meta.UserParams) error {
 	return conf.ConfigureErr
 }
 
-func TestShow(t *testing.T) {
+func TestShowConfigure(t *testing.T) {
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	err := createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
-	params := meta.UserParams{
-		ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+	params := meta.InputParams{
+		ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
-	Show(conf, params)
+	ShowConfigure(conf, params)
 	assert.True(t, true)
 }
 
@@ -384,7 +384,7 @@ func TestGetJsonByte(t *testing.T) {
 		CurrentProfile: DefaultProfile,
 		Language:       util.LangCn,
 		Profiles: []Profile{
-			Profile{ProfileName: DefaultProfile},
+			{ProfileName: DefaultProfile},
 		},
 	}
 	bytesValue, err := getJsonByte(configuration)
@@ -397,10 +397,10 @@ func TestReadConfigureFile(t *testing.T) {
 	err := readConfigureFile(meta.ConfigPath, &configuration)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Empty(t, configuration.Crypter)
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	_, err = createAndSaveConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -413,7 +413,7 @@ func TestReadConfigureFile(t *testing.T) {
 }
 
 func TestSourceProfileValid(t *testing.T) {
-	params := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
+	params := meta.InputParams{ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	_, err := SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
@@ -429,11 +429,11 @@ func TestSourceProfileValid(t *testing.T) {
 	_, err = SourceProfileValid(conf, params, "testA")
 	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
-	sourceProfileMap := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testA", HasParsed: true},
-		ModeWithCli: &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true}, RegionWithCli: &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-		AgDomainId: &meta.UserParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true},
-		AgName:     &meta.UserParamValue{Value: "testB", HasParsed: true}, SourceProfile: &meta.UserParamValue{Value: "testC", HasParsed: true},
-		SystemProjectIdWithCli: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap := meta.InputParams{ProfileFieldWithCli: &meta.InputParamValue{Value: "testA", HasParsed: true},
+		ModeWithCli: &meta.InputParamValue{Value: string(meta.Agency), HasParsed: true}, RegionWithCli: &meta.InputParamValue{Value: "cn-north-1", HasParsed: true},
+		AgDomainId: &meta.InputParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		AgName:     &meta.InputParamValue{Value: "testB", HasParsed: true}, SourceProfile: &meta.InputParamValue{Value: "testC", HasParsed: true},
+		SystemProjectIdWithCli: &meta.InputParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyConfiguration(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -452,8 +452,8 @@ func TestSourceProfileValid(t *testing.T) {
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
-	sourceProfileMap = meta.UserParams{ModeWithCli: &meta.UserParamValue{Value: string(meta.EcsAgency), HasParsed: true},
-		RegionWithCli: &meta.UserParamValue{Value: "cn-north-1", HasParsed: true}, SystemProjectIdWithCli: &meta.UserParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap = meta.InputParams{ModeWithCli: &meta.InputParamValue{Value: string(meta.EcsAgency), HasParsed: true},
+		RegionWithCli: &meta.InputParamValue{Value: "cn-north-1", HasParsed: true}, SystemProjectIdWithCli: &meta.InputParamValue{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyConfiguration(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -464,16 +464,16 @@ func TestSourceProfileValid(t *testing.T) {
 }
 
 func TestClearAllConfigure(t *testing.T) {
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	conf, err := createAndSaveConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	clearAllConfigure(conf, meta.UserParams{})
+	clearAllConfigure(conf, meta.InputParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath))
 
 	for _, path := range []string{meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath} {
@@ -483,7 +483,7 @@ func TestClearAllConfigure(t *testing.T) {
 			return
 		}
 	}
-	clearAllConfigure(conf, meta.UserParams{})
+	clearAllConfigure(conf, meta.InputParams{})
 	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
 		_, err := os.Stat(path)
 		assert.NotNil(t, err)
@@ -500,32 +500,32 @@ func TestClearConfigureError(t *testing.T) {
 }
 
 func TestAllParamForAgExist(t *testing.T) {
-	inputParams := meta.UserParams{
-		AgDomainId: &meta.UserParamValue{Value: "test", HasParsed: true},
+	inputParams := meta.InputParams{
+		AgDomainId: &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
 	err := AllParamForAgExist(inputParams)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
 
-	inputParams[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	inputParams[SourceProfile] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	err = AllParamForAgExist(inputParams)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 
-	inputParams[AgName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	inputParams[AgName] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	assert.Nil(t, AllParamForAgExist(inputParams))
 }
 
-func TestInteractiveInitConfig(t *testing.T) {
+func TestInitConfigure(t *testing.T) {
 	temp := util.InteractiveMode
 	util.InteractiveMode = true
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	InteractiveInitConfig(conf, meta.UserParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.InteractiveMode = temp
 
-	paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-		Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
+	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
+		Region:    &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParamValue{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParamValue{Value: "TestSK", HasParsed: true}}
 	conf, err := createAndSaveConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -533,18 +533,18 @@ func TestInteractiveInitConfig(t *testing.T) {
 	}
 	temp = util.IsMutual
 	util.IsMutual = false
-	InteractiveInitConfig(conf, meta.UserParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
-	InteractiveInitConfig(conf, meta.UserParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	util.IsMutual = true
-	InteractiveInitConfig(conf, meta.UserParams{})
+	InitConfigure(conf, meta.InputParams{})
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 	util.IsMutual = temp
 }

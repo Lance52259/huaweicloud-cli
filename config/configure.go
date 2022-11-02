@@ -182,7 +182,7 @@ func LoadCurrentProfile(conf *Conf) error {
 }
 
 // 将初始化信息缓存至本地并给出操作提示
-func NormalInit(paramMap meta.UserParams) {
+func NormalInit(paramMap meta.InputParams) {
 	configuration, err := CreateConfiguration()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
@@ -285,7 +285,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 	return saveFlag
 }
 
-func getInitParam(paramMap meta.UserParams, paramKey string) error {
+func getInitParam(paramMap meta.InputParams, paramKey string) error {
 	var input []byte
 	var err error
 	initParamKey, ok := AKSKConfigureParamMessage[paramKey]
@@ -303,7 +303,7 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
 	}
 	inputByte := bytes.TrimSpace(input)
 	if err = checkInitParamValid(inputByte, paramKey, initParamKey); err == nil {
-		paramMap[paramKey] = &meta.UserParamValue{Value: string(inputByte)}
+		paramMap[paramKey] = &meta.InputParamValue{Value: string(inputByte)}
 	}
 	return err
 }
@@ -355,7 +355,7 @@ func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error 
 }
 
 // 交互式初始化配置
-func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
+func InitConfigure(conf *Conf, params meta.InputParams) {
 	if util.InteractiveMode {
 		util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		return
@@ -377,7 +377,7 @@ func InteractiveInitConfig(conf *Conf, params meta.UserParams) {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 		util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 	}
-	paramMap := make(meta.UserParams, len(configureInitParams))
+	paramMap := make(meta.InputParams, len(configureInitParams))
 	var err error
 	for _, param := range configureInitParams {
 		for flag := 0; ; flag++ {
@@ -418,7 +418,7 @@ func isNeedInit() bool {
 }
 
 // 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
-func AllParamForAkSkExist(paramMap meta.UserParams) error {
+func AllParamForAkSkExist(paramMap meta.InputParams) error {
 	akName, _ := GetReservedParamValue(paramMap, AccessKey)
 	skName, _ := GetReservedParamValue(paramMap, SecretKey)
 	if akName == util.NullString || skName == util.NullString {
@@ -437,7 +437,7 @@ func AllParamForAkSkExist(paramMap meta.UserParams) error {
 }
 
 // 已知存在委托相关参数的情况下,检查与委托模式相关的参数是否输入完整
-func AllParamForAgExist(paramMap meta.UserParams) error {
+func AllParamForAgExist(paramMap meta.InputParams) error {
 	agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
 	agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
 	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
@@ -451,7 +451,7 @@ func AllParamForAgExist(paramMap meta.UserParams) error {
 }
 
 // 查看配置项
-func Show(conf *Conf, paramMap meta.UserParams) {
+func ShowConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -528,7 +528,7 @@ func getJsonByte(config interface{}) ([]byte, error) {
 }
 
 // 配置项列表查询
-func List(conf *Conf, paramMap meta.UserParams) {
+func ListConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -576,7 +576,7 @@ func List(conf *Conf, paramMap meta.UserParams) {
 }
 
 // 删除指定配置项或其custom参数
-func Delete(conf *Conf, paramMap meta.UserParams) {
+func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -637,7 +637,7 @@ func deleteProfile(configuration *Configuration, profileName string) {
 }
 
 // 删除所有配置项及其custom参数
-func clearAllConfigure(conf *Conf, paramMap meta.UserParams) {
+func clearAllConfigure(conf *Conf, paramMap meta.InputParams) {
 	var needRemovePath []string
 	var notExistPathNum int
 	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {

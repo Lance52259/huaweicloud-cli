@@ -454,24 +454,6 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	return false
 }
 
-// 判断对于参数originParamKey是否满足targetParamArr描述的自定义参数要求
-func IsParameterMatchName(originParamKey, targetParam string) bool {
-	inputParamArr := strings.Split(originParamKey, Separator)
-	targetParamArr := strings.Split(targetParam, Separator)
-	if len(inputParamArr) != len(targetParamArr) {
-		return false
-	}
-	for index, value := range targetParamArr {
-		if value != inputParamArr[index] {
-			if value == ParamObject || (value == ParamArray && IsDigits(inputParamArr[index])) {
-				continue
-			}
-			return false
-		}
-	}
-	return true
-}
-
 // 拷贝文件
 func CopyFile(srcPath, dstPath string) error {
 	in, err := os.Open(srcPath)

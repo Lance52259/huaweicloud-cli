@@ -21,22 +21,22 @@ func TestCheckAKSKLen(t *testing.T) {
 }
 
 func TestCheckRetryCount(t *testing.T) {
-	value, result := CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "1", HasParsed: true})
+	value, result := CheckRetryCount(RetryCountWithCli, &meta.InputParamValue{Value: "1", HasParsed: true})
 	assert.Equal(t, 1, value)
 	assert.Nil(t, result)
-	value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "6", HasParsed: true})
+	value, result = CheckRetryCount(RetryCountWithCli, &meta.InputParamValue{Value: "6", HasParsed: true})
 	assert.Equal(t, 6, value)
 	assert.NotNil(t, result)
-	value, result = CheckRetryCount(RetryCount, &meta.UserParamValue{Value: "-1", HasParsed: true})
+	value, result = CheckRetryCount(RetryCount, &meta.InputParamValue{Value: "-1", HasParsed: true})
 	assert.Equal(t, -1, value)
 	assert.NotNil(t, result)
-	value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "aa", HasParsed: true})
+	value, result = CheckRetryCount(RetryCountWithCli, &meta.InputParamValue{Value: "aa", HasParsed: true})
 	assert.Equal(t, 0, value)
 	assert.NotNil(t, result)
 }
 
 func TestCheckConfigureFormat(t *testing.T) {
-	var paramMap meta.UserParams
+	var paramMap meta.InputParams
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	CheckConfigureFormat(conf, paramMap)
 	assert.True(t, true)

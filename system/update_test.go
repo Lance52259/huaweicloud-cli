@@ -39,8 +39,8 @@ func TestUpdateCli(t *testing.T) {
 		context.Write = write
 		UpdateCli(context)
 		assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
-		context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
-			config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "6", HasParsed: true}}
+		context.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
+			config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "6", HasParsed: true}}
 
 		context.Command.Service = model.UpdateOperate
 		UpdateCli(context)
@@ -115,14 +115,14 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 
 	context.Command.Operation = util.NullString
 	context.Command.Service = model.UpdateOperate
-	context.InputParams = meta.UserParams{
-		config.Lang: &meta.UserParamValue{Value: util.FalseStr, HasParsed: true},
+	context.InputParams = meta.InputParams{
+		config.Lang: &meta.InputParamValue{Value: util.FalseStr, HasParsed: true},
 	}
 	result = checkUpdateCmdParam(&context)
 	assert.True(t, result)
 
-	context.InputParams = meta.UserParams{
-		config.ReadTimeout: &meta.UserParamValue{Value: "5", HasParsed: true},
+	context.InputParams = meta.InputParams{
+		config.ReadTimeout: &meta.InputParamValue{Value: "5", HasParsed: true},
 	}
 	result = checkUpdateCmdParam(&context)
 	assert.False(t, result)

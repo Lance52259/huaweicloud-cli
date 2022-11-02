@@ -19,39 +19,10 @@ func TestParamTypeIsItem(t *testing.T) {
 	assert.True(t, ParamTypeIsItem(fmt.Sprintf(string(ArrayTempType), StringType)))
 }
 
-func TestCheckIsParamObject(t *testing.T) {
-	paramMach, containsParamObject := CheckIsParamObject("aa", "bb")
-	assert.False(t, paramMach)
-	assert.False(t, containsParamObject)
-	paramMach, containsParamObject = CheckIsParamObject(util.ParamObject, "bb")
-	assert.True(t, paramMach)
-	assert.True(t, containsParamObject)
-	paramMach, containsParamObject = CheckIsParamObject("aa."+util.ParamArray+util.Separator+util.ParamObject+".bb", "aa."+util.ParamArray+".aa.bb")
-	assert.True(t, paramMach)
-	assert.True(t, containsParamObject)
-	paramMach, containsParamObject = CheckIsParamObject("aa."+util.ParamArray+".aa.bb", "aa."+util.ParamArray+".cc.bb")
-	assert.False(t, paramMach)
-	assert.False(t, containsParamObject)
-}
-
-func TestReplaceDigits(t *testing.T) {
-	srcParam := "server.nics.2.subnet_id"
-	dstParam := replaceDigits(srcParam)
-	assert.Equal(t, "server.nics."+util.ParamArray+".subnet_id", dstParam)
-
-	srcParam = "servers.nics.1.grouip.2.id"
-	dstParam = replaceDigits(srcParam)
-	assert.Equal(t, "servers.nics."+util.ParamArray+".grouip."+util.ParamArray+".id", dstParam)
-
-	srcParam = "server.volume.extendparam.resourceSpecCode"
-	dstParam = replaceDigits(srcParam)
-	assert.Equal(t, "server.volume.extendparam.resourceSpecCode", dstParam)
-}
-
 func TestGetSystemCommandCustomProfile(t *testing.T) {
-	testParams := meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "GetSystemCommandCustomProfile"},
-		config.ProfileField:        &meta.UserParamValue{Value: "testGetSystemCommandCustomProfile"},
+	testParams := meta.InputParams{
+		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "GetSystemCommandCustomProfile"},
+		config.ProfileField:        &meta.InputParamValue{Value: "testGetSystemCommandCustomProfile"},
 	}
 	command := InitCommand()
 	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
@@ -86,7 +57,7 @@ func TestReplaceLastDigits(t *testing.T) {
 func TestSetCustomProfile(t *testing.T) {
 	command := InitCommand()
 	command.Conf.Configuration = &config.Configuration{Profiles: []config.Profile{}}
-	testParams := meta.UserParams{}
+	testParams := meta.InputParams{}
 	err := command.SetCustomProfile(testParams)
 	assert.NotNil(t, err)
 	command.Conf.CustomProfile = &config.Profile{}

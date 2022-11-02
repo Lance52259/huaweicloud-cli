@@ -10,14 +10,14 @@ import (
 )
 
 func TestGetOutPutParamsFromMap(t *testing.T) {
-	paramMap := meta.UserParams{
-		OutputCols:        &meta.UserParamValue{Value: "aa", HasParsed: true},
-		OutputRowsWithCli: &meta.UserParamValue{Value: "bb", HasParsed: true},
-		OutputRows:        &meta.UserParamValue{Value: "bbb", HasParsed: true},
-		OutputNum:         &meta.UserParamValue{Value: "false", HasParsed: true},
-		"aa":              &meta.UserParamValue{Value: "false", HasParsed: true},
-		JsonFilter:        &meta.UserParamValue{Value: "what", HasParsed: true},
-		JsonFilterWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
+	paramMap := meta.InputParams{
+		OutputCols:        &meta.InputParamValue{Value: "aa", HasParsed: true},
+		OutputRowsWithCli: &meta.InputParamValue{Value: "bb", HasParsed: true},
+		OutputRows:        &meta.InputParamValue{Value: "bbb", HasParsed: true},
+		OutputNum:         &meta.InputParamValue{Value: "false", HasParsed: true},
+		"aa":              &meta.InputParamValue{Value: "false", HasParsed: true},
+		JsonFilter:        &meta.InputParamValue{Value: "what", HasParsed: true},
+		JsonFilterWithCli: &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
 	outputInfo := BuildInitOutputInfo()
 	targetValue := GetOutPutParamsFromMap(outputInfo, paramMap)
@@ -32,11 +32,11 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestPrintResultAccordingToFormat(t *testing.T) {
 	write.Reset()
-	inputMap := meta.UserParams{
-		JsonFilterWithCli: &meta.UserParamValue{Value: "testKey1", HasParsed: true},
-		JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
-		OutputCols:        &meta.UserParamValue{Value: "testKey2", HasParsed: true},
-		OutputNum:         &meta.UserParamValue{Value: "false", HasParsed: true},
+	inputMap := meta.InputParams{
+		JsonFilterWithCli: &meta.InputParamValue{Value: "testKey1", HasParsed: true},
+		JsonFilter:        &meta.InputParamValue{Value: "aa.cc", HasParsed: true},
+		OutputCols:        &meta.InputParamValue{Value: "testKey2", HasParsed: true},
+		OutputNum:         &meta.InputParamValue{Value: "false", HasParsed: true},
 	}
 	testMap := map[string]string{
 		"testKey1": "testValue1",
@@ -53,9 +53,9 @@ func TestPrintResultAccordingToFormat(t *testing.T) {
 	assert.Equal(t, util.NullString, write.String())
 
 	write.Reset()
-	inputMap = meta.UserParams{
-		JsonFilterWithCli: &meta.UserParamValue{Value: "testKey2", HasParsed: true},
-		JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
+	inputMap = meta.InputParams{
+		JsonFilterWithCli: &meta.InputParamValue{Value: "testKey2", HasParsed: true},
+		JsonFilter:        &meta.InputParamValue{Value: "aa.cc", HasParsed: true},
 	}
 	printResultByOutPutParams(inputMap, jsonStr, write)
 	assert.Equal(t, "\"testValue2\"\n", write.String())

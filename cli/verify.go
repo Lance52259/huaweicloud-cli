@@ -2,7 +2,6 @@
 package cli
 
 import (
-	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -25,7 +24,7 @@ func checkParamFormat(param string) bool {
 	return false
 }
 
-func checkAndSetOutputParams(command *model.Command, optionParams meta.UserParams) error {
+func checkAndSetOutputParams(command *model.Command, optionParams meta.InputParams) error {
 	command.Output = config.BuildInitOutputInfo()
 	if len(optionParams) == 0 {
 		return nil
@@ -113,7 +112,7 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {
-	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput, ctx.Command.IsAutoComplete)
+	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput)
 	if jsonInputKey == util.NullString {
 		return false, nil
 	}
@@ -126,25 +125,18 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
-	systemParam, both, err := model.IsInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
-	if err != nil {
+	if err := model.IsInCustomizeBody(jsonInputValue, jsonInputKey, customizeBodyApi); err != nil {
 		return true, err
 	}
-	if systemParam {
-		jsonInputValue.ParamType = meta.SystemTypeParam
+	if jsonInputValue.ParamType == meta.SystemTypeParam || jsonInputValue.ParamType == meta.SysAndApiTypeParam {
 		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
-	if both {
-		jsonInputValue.ParamType = meta.SysAndApiTypeParam
-		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
-	}
-	jsonInputValue.ParamType = meta.ApiTypeParam
 	return false, nil
 }
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
-func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
+func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.InputParamValue, jsonInputKey string) error {
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
 	if jsonInputValue.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
@@ -165,20 +157,20 @@ func checkRequiredParam(ctx *model.Context) error {
 	if len(requiredParams) == 0 || jsonInput {
 		return nil
 	}
-	var isMissRequire bool
+	var containsRequire bool
 	var missedRequiredParam []string
 	for _, requireParam := range requiredParams {
-		isMissRequire = true
+		containsRequire = false
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
 		for paramKey := range ctx.InputParams {
-			if paramMach, _ := model.CheckIsParamObject(requireParam.ParamName, paramKey); paramMach {
-				isMissRequire = false
+			if model.IsMatch(model.GetMatchType(requireParam, paramKey)) {
+				containsRequire = true
 				break
 			}
 		}
-		if isMissRequire {
+		if !containsRequire {
 			missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
 		}
 	}
@@ -196,28 +188,7 @@ func checkRequiredParam(ctx *model.Context) error {
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
-func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
-		if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
-			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
-			upItemMap[paramKey] = valueForDryRun(paramValue)
-			return nil
-		}
-		if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-			return paramFunc(upItemMap, paramKey, paramValue, innerParam)
-		} else if model.ParamTypeIsItem(innerParam.ParamType) {
-			return parseArrayLike(upItemMap, index, paramKey, paramValue, innerParam)
-		} else if strings.EqualFold(innerParam.ParamType, string(model.ObjectType)) {
-			setObjectParamValue(paramKey, paramValue, upItemMap)
-			return nil
-		}
-	} else if itemArray, ok := (*upItem).([]interface{}); ok && model.ParamTypeIsItem(innerParam.ParamType) {
-		return parseSliceArrayLike(&itemArray, index, paramKey, paramValue, innerParam)
-	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, paramKey, innerParam.ParamType))
-
-}
-
+// 将参数名中的字符串类型的数字转成数字，作为索引
 func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	arrayIdx, err := strconv.Atoi(index)
 	if err != nil || arrayIdx < 0 {
@@ -231,7 +202,7 @@ func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	return arrayIdx, nil
 }
 
-func getContentTypeParam(headers meta.UserParams) bool {
+func getContentTypeParam(headers meta.InputParams) bool {
 	for header := range headers {
 		if strings.EqualFold(util.HeaderContentType, header) {
 			return true
@@ -329,7 +300,7 @@ func shuffleInputParams(commandStr []string) {
 	}
 }
 
-func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
+func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
 	// 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
 	targetKeyInMap := make([]string, 0)
 	for paramKey, paramValue := range inputParams {

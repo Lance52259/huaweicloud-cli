@@ -10,25 +10,25 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string         `json:"name"`
-	AuthMode         meta.AuthMode  `json:"mode"`
-	AccessKeyId      string         `json:"accessKeyId"`
-	SecretAccessKey  string         `json:"secretAccessKey"`
-	SecurityToken    string         `json:"securityToken"`
-	XAuthToken       string         `json:"xAuthToken"`
-	ExpiresAt        string         `json:"expiresAt"`
-	Region           string         `json:"region"`
-	ProjectId        string         `json:"projectId"`
-	DomainId         string         `json:"domainId"`
-	SkipSecureVerify string         `json:"skipSecureVerify"`
-	ReadTimeout      int            `json:"readTimeout"`
-	ConnectTimeout   int            `json:"connectTimeout"`
-	RetryCount       int            `json:"retryCount"`
-	AgencyDomainId   string         `json:"agencyDomainId"`
-	AgencyDomainName string         `json:"agencyDomainName"`
-	AgencyName       string         `json:"agencyName"`
-	SourceProfile    string         `json:"sourceProfile"`
-	CustomParam      Customs        `json:"customParam,omitempty"`
+	ProfileName      string        `json:"name"`
+	AuthMode         meta.AuthMode `json:"mode"`
+	AccessKeyId      string        `json:"accessKeyId"`
+	SecretAccessKey  string        `json:"secretAccessKey"`
+	SecurityToken    string        `json:"securityToken"`
+	XAuthToken       string        `json:"xAuthToken"`
+	ExpiresAt        string        `json:"expiresAt"`
+	Region           string        `json:"region"`
+	ProjectId        string        `json:"projectId"`
+	DomainId         string        `json:"domainId"`
+	SkipSecureVerify string        `json:"skipSecureVerify"`
+	ReadTimeout      int           `json:"readTimeout"`
+	ConnectTimeout   int           `json:"connectTimeout"`
+	RetryCount       int           `json:"retryCount"`
+	AgencyDomainId   string        `json:"agencyDomainId"`
+	AgencyDomainName string        `json:"agencyDomainName"`
+	AgencyName       string        `json:"agencyName"`
+	SourceProfile    string        `json:"sourceProfile"`
+	CustomParam      Customs       `json:"customParam,omitempty"`
 	config           *Configuration // all profile set
 }
 
@@ -122,7 +122,7 @@ func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue stri
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.UserParamValue) error {
+func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.InputParamValue) error {
 	if retryCountParamValue.Value != util.NullString {
 		retryCountInt, err := CheckRetryCount(retryCountParamName, retryCountParamValue)
 		if err != nil {

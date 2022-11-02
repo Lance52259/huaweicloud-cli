@@ -40,7 +40,7 @@ func getParamMapAndCheck(ctx *model.Context) error {
 }
 
 // 校验系统级命令的参数是否是该命令允许输入的参数；同时校验参数是否输入了多种指定output类型的参数
-func checkSystemParamKey(inputParams meta.UserParams, sysParam []string) error {
+func checkSystemParamKey(inputParams meta.InputParams, sysParam []string) error {
 	if len(sysParam) == 0 {
 		if len(inputParams) > 0 {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, model.BuildInvalidParamMess(inputParams)))

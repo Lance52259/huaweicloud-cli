@@ -15,7 +15,7 @@ func BuildInitOutputInfo() *util.OutputInfo {
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
-func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParams) map[string]string {
+func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.InputParams) map[string]string {
 	targetValue := make(map[string]string)
 	if len(paramMap) == 0 {
 		return targetValue
@@ -42,7 +42,7 @@ func SetOutputParamKey(outputInfo *util.OutputInfo, paramKey string) {
 }
 
 // 根据输出参数打印结果：表格化输出 或 对json结构体的内容进行JMESPath查询过滤
-func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write io.Writer) {
+func printResultByOutPutParams(paramMap meta.InputParams, jsonStr []byte, write io.Writer) {
 	outputInfo := BuildInitOutputInfo()
 	outputValues := GetOutPutParamsFromMap(outputInfo, paramMap)
 	OutputInFormat(outputValues, jsonStr, outputInfo, write)

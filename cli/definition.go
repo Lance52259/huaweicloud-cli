@@ -60,7 +60,7 @@ var (
 )
 
 var (
-	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error{
+	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error{
 		string(model.StringType):    parseStringAndFile,
 		string(model.FileParamType): parseStringAndFile,
 		string(model.IntegerType):   parseInteger,
@@ -78,15 +78,19 @@ var (
 		model.LogOperate:          system.DoLogCmd,
 		model.TemplateOperate:     system.DoTemplate,
 	}
-)
 
-var (
 	systemOperationSuggests = map[string]func() []prompt.Suggest{
 		model.ConfigureOperate:    buildConfigureOperateSuggests,
 		model.AutoCompleteOperate: buildAutoCompleteOperateSuggests,
 		model.LogOperate:          buildLogOperateMap,
 		model.TemplateOperate:     buildTemplateOperateSuggests,
 		model.MetaOperate:         buildMetaOperateSuggests,
+	}
+
+	simplifyTypeMap = map[string]simplifyValueType{
+		util.NullString: blankString,
+		"{}":            blankMap,
+		"[]":            blackArr,
 	}
 )
 
@@ -164,4 +168,26 @@ var (
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
 		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
+)
+
+type simplifyValue struct {
+	valueType        simplifyValueType
+	transformedValue blankValue
+}
+
+type simplifyValueType int
+
+const (
+	blankString simplifyValueType = iota
+	blankMap
+	blackArr
+	customInterface
+	customString
+)
+
+type blankValue interface{}
+
+var (
+	blankMapValue blankValue = make(map[string]interface{}, 0)
+	blankArrValue blankValue = make([]interface{}, 0)
 )

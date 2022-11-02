@@ -25,41 +25,41 @@ var (
 
 func TestNewCLIContext(t *testing.T) {
 	serviceCmd := append(commonServiceCmd, "--retry-count=a")
-	context, _, err := getContextForTest(serviceCmd)
+	ctx, _, err := getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, "Min.: 0; max.: 5")))
 
 	serviceCmd = append(commonServiceCmd, "--output-rows=")
-	context, _, err = getContextForTest(serviceCmd)
+	ctx, _, err = getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.OutputRows)))
 
 	serviceCmd = append(commonServiceCmd, "--output-rows= ")
-	context, _, err = getContextForTest(serviceCmd)
+	ctx, _, err = getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputRows)))
 
 	serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--project-id=testProjectIdValueOfNormalLength", "--cli-region=br-iaas-odin1"}
-	context, _, err = getContextForTest(serviceCmd)
+	ctx, _, err = getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 
 	serviceCmd = append(commonServiceCmd, "--cli-retry-count=4")
-	context, _, err = getContextForTest(serviceCmd)
+	ctx, _, err = getContextForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, context.BodyParams, 26)
-	assert.Equal(t, "rrr", context.BodyParams["paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.2"].Value)
-	assert.Equal(t, "true", context.BodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
-	assert.Equal(t, meta.UserParams{}, context.PathParams)
-	assert.Equal(t, meta.UserParams{}, context.QueryParams)
-	assert.Equal(t, meta.UserParams{}, context.HeaderParams)
-	assert.Len(t, context.Options, 2)
-	assert.Equal(t, "br-iaas-odin1", context.Options[config.RegionWithCli].Value)
-	assert.Equal(t, "4", context.Options[config.RetryCountWithCli].Value)
-	assert.Len(t, context.AuthParams, 3)
-	assert.Equal(t, "TESTACCESSKEYIDVALUE", context.AuthParams[config.AccessKey].Value)
-	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", context.AuthParams[config.SecretKey].Value)
-	assert.Equal(t, "testProjectIdValueOfNormalLength", context.AuthParams[model.UserProjectId].Value)
-	assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, context.AuthParams))
+	assert.Len(t, ctx.BodyParams, 32)
+	assert.Equal(t, "rrr", ctx.BodyParams["paths.aaaPaths1.bbbPaths2.security.2.fffSecurity11.2"].Value)
+	assert.Equal(t, "true", ctx.BodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
+	assert.Equal(t, meta.InputParams{}, ctx.PathParams)
+	assert.Equal(t, meta.InputParams{}, ctx.QueryParams)
+	assert.Equal(t, meta.InputParams{}, ctx.HeaderParams)
+	assert.Len(t, ctx.Options, 2)
+	assert.Equal(t, "br-iaas-odin1", ctx.Options[config.RegionWithCli].Value)
+	assert.Equal(t, "4", ctx.Options[config.RetryCountWithCli].Value)
+	assert.Len(t, ctx.AuthParams, 3)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", ctx.AuthParams[config.AccessKey].Value)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", ctx.AuthParams[config.SecretKey].Value)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.AuthParams[model.UserProjectId].Value)
+	assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, ctx.AuthParams))
 }
 
 func TestAccountAnonymousProfile(t *testing.T) {
@@ -78,46 +78,46 @@ func TestAccountAnonymousProfile(t *testing.T) {
 func TestGetInputProjectId(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Command = &model.Command{HasProjectIdParam: true}
-	context.AuthParams = meta.UserParams{config.SystemProjectId: &meta.UserParamValue{Value: "testProjectId", HasParsed: true}}
+	context.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "testProjectId", HasParsed: true}}
 
 	projectKey, projectValue, err := getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectId", projectValue)
 	assert.Equal(t, "project-id", projectKey)
 
-	context.AuthParams = meta.UserParams{config.DomainId: &meta.UserParamValue{Value: "testDomainId", HasParsed: true}}
+	context.AuthParams = meta.InputParams{config.DomainId: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, projectValue)
 	assert.Equal(t, util.NullString, projectKey)
 
-	context.AuthParams = meta.UserParams{
-		config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectId:        &meta.UserParamValue{Value: "test02", HasParsed: true}}
+	context.AuthParams = meta.InputParams{
+		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test01", HasParsed: true},
+		config.SystemProjectId:        &meta.InputParamValue{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "cli-project-id", projectKey)
 
-	context.AuthParams = meta.UserParams{
-		model.UserProjectId:           &meta.UserParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test02", HasParsed: true}}
+	context.AuthParams = meta.InputParams{
+		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
+		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 
-	context.AuthParams = meta.UserParams{
-		model.UserProjectId:           &meta.UserParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test02", HasParsed: true},
-		config.SystemProjectId:        &meta.UserParamValue{Value: "test03", HasParsed: true}}
+	context.AuthParams = meta.InputParams{
+		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
+		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true},
+		config.SystemProjectId:        &meta.InputParamValue{Value: "test03", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 
 	context.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
-	context.AuthParams = meta.UserParams{}
+	context.AuthParams = meta.InputParams{}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
 	assert.Equal(t, "test04", projectValue)
@@ -177,8 +177,8 @@ func TestAddDomainIdHeader(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Profile.DomainId = util.NullString
-	ctx.DomainIdParam = &meta.UserParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}
-	cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
+	ctx.DomainIdParam = &meta.InputParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}
+	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err := addDomainIdHeader(ctx, cliRequest)
 	assert.Nil(t, err)
 	if err != nil {
@@ -195,7 +195,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 	assert.Len(t, cliRequest.Headers, 1)
 
 	delete(cliRequest.Headers, xDomainId)
-	ctx.DomainIdParam = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	ctx.DomainIdParam = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	err = addDomainIdHeader(ctx, cliRequest)
 	assert.NotNil(t, err)
 	assert.Len(t, cliRequest.Headers, 0)
@@ -216,7 +216,7 @@ func TestAddProjectIdHeader(t *testing.T) {
 		return
 	}
 	config.IsGlobalService = true
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	cliRequest, _ := constructCLIRequest(ctx, regionValue)
 	config.IsGlobalService = false
 	ctx.Command.HasProjectIdParam = true

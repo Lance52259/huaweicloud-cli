@@ -217,7 +217,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 		cols:  lineCols,
 		value: values,
 		count: count,
-		path:  CliShortName + "["+Asterisk+"].",
+		path:  CliShortName + "[" + Asterisk + "].",
 	}
 	maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
 	if maxLengthMap == nil {

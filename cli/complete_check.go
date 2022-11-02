@@ -7,85 +7,92 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"sort"
 	"strconv"
 	"strings"
 )
 
-// 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的paramKey做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compCtx *model.Context, itemParamMap, objectParamMap map[string]string) ([]string, bool, error) {
-	var hasRegion bool
-	var inputParams []string
-	sort.Sort(UserParamSlice(complete.Parameter))
-	for _, param := range complete.Parameter {
-		paramKey, _ := model.GetParamDetail(param)
-		paramValue, ok := compCtx.InputParams[paramKey]
-		if !ok {
-			return nil, hasRegion, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-		}
-		// 校验已输入参数是否是允许输入的系统参数/接口参数
-		originParamKey, isItemParam, err := checkInputParamAllow(compCtx, paramKey, paramValue)
-		if err != nil {
-			return nil, hasRegion, err
-		}
-		if isItemParam {
-			// 数组类型的参数可重复提示
-			itemParamMap[originParamKey] = paramKey
-			continue
-		}
-		// 自定义map类型的参数可重复提示
-		if strings.Contains(originParamKey, util.ParamObject) {
-			objectParamMap[originParamKey] = paramKey
-			continue
-		}
-		inputParams = append(inputParams, originParamKey)
-		if originParamKey == config.Region || originParamKey == config.RegionWithCli {
-			hasRegion = true
-		}
-	}
-	return inputParams, hasRegion, nil
+func dontContainsRegion(options meta.InputParams) bool {
+	_, containsRegion := options[config.Region]
+	_, containsRegionWithCli := options[config.RegionWithCli]
+	return containsRegion || containsRegionWithCli
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
-func (complete *Complete) getApiParamPrompts(compContext *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
-	itemParamMap := make(map[string]string, len(complete.Parameter))
-	objectParamMap := make(map[string]string, len(complete.Parameter))
-	// 处理参数，非必要参数不展示
-	inputParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, objectParamMap)
-	if err != nil {
+func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
+	if err := compCtx.TransformInputParams(); err != nil {
 		return paramSlice
 	}
-	if !hasRegion {
+	if !dontContainsRegion(compCtx.Options) {
 		// 添加默认参数cli-region
 		paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
 	}
 	var description string
-	for _, param := range compContext.Command.Definition.Params {
-		if param.ParamName == util.NullString || isHiddenParams(param, compContext.Command.Service) || util.IsElemInSliceIgnoreCase(param.ParamName, inputParams) {
+	for _, apiParam := range compCtx.Command.Definition.Params {
+		if apiParam.ParamName == util.NullString || isHiddenParams(apiParam, compCtx.Command.Service) {
 			continue
 		}
-		description = replaceSpecialCharacters(param.Usage)
-		if isNeedChangeDescription(&param, compContext.Command.ServiceCategory) {
-			description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
-		}
-		if param.ParamType != util.NullString {
-			if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
-				param.ParamType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
-			}
-			description = util.LeftBracket + param.ParamType + util.RightBracket + util.OneSpaceStr + description
-		}
-		_, itemInputted := itemParamMap[param.ParamName]
-		_, objectInputted := objectParamMap[param.ParamName]
-		if !itemInputted && !objectInputted && param.Required {
-			description = "(required) " + description
-		}
-		if strings.Contains(param.ParamName, util.ParamArray) && !strings.Contains(param.ParamName, util.ParamObject) {
-			paramSlice = append(paramSlice, ItemParamKey(itemParamMap, param, description)...)
+		promptParamName := buildPromptParamName(apiParam)
+		if len(promptParamName) == 0 {
 			continue
 		}
-		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
+		description = buildPromptParamDesc(apiParam, compCtx.Command.ServiceCategory)
+		for _, name := range promptParamName {
+			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + name, Description: description})
+		}
 	}
 	return paramSlice
+}
+
+func isPureArrayParam(apiParamName string) bool {
+	return strings.Contains(apiParamName, util.ParamArray) && !strings.Contains(apiParamName, util.ParamObject)
+}
+
+func isNotInputted(matched meta.LastMatched) bool {
+	return matched.Partial == util.NullString && matched.Total == util.NullString
+}
+
+func buildPromptParamName(apiParam meta.InnerParam) []string {
+	if isNotInputted(apiParam.LastMatched) {
+		return buildNotInputtedParamName(apiParam)
+	}
+	if apiParam.LastMatched.Partial != util.NullString {
+		// 部分匹配的部分，若与参数名前半部分（不含[N]或{*}）完全匹配,则此参数不再提示
+		matchedPart := getPartialMatchPart(apiParam.LastMatched.Partial, apiParam.ParamName)
+		if !strings.Contains(matchedPart, util.ParamObject) && !strings.Contains(matchedPart, util.ParamArray) {
+			return []string{}
+		}
+	}
+	if strings.Contains(apiParam.ParamName, util.ParamObject) {
+		return []string{apiParam.ParamName}
+	}
+	if strings.Contains(apiParam.ParamName, util.ParamArray) {
+		return buildArrayPrompt(apiParam)
+	}
+	return []string{}
+}
+
+func getPartialMatchPart(partial, paramName string) string {
+	partialSplit := strings.Split(partial, util.Separator)
+	paramSplit := strings.Split(paramName, util.Separator)
+	return strings.Join(paramSplit[:len(partialSplit)], util.Separator)
+}
+
+// 构造待提示参数的描述信息
+func buildPromptParamDesc(apiParam meta.InnerParam, category string) string {
+	description := replaceSpecialCharacters(apiParam.Usage)
+	if isNeedChangeDescription(apiParam, category) {
+		description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+	}
+	if apiParam.ParamType != util.NullString {
+		if strings.Contains(apiParam.ParamType, util.ParamTypeNonFlag) {
+			apiParam.ParamType = strings.ReplaceAll(apiParam.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+		}
+		description = util.LeftBracket + apiParam.ParamType + util.RightBracket + util.OneSpaceStr + description
+	}
+	if apiParam.Required && isNotInputted(apiParam.LastMatched) {
+		description = "(required) " + description
+	}
+	return description
 }
 
 // 替换描述信息中的特殊字符
@@ -97,111 +104,73 @@ func replaceSpecialCharacters(desc string) string {
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
-func ItemParamKey(itemParamMap map[string]string, param meta.InnerParam, description string) []prompt.Suggest {
-	var itemPrompt []prompt.Suggest
-	inputParam, ok := itemParamMap[param.ParamName]
-	if !ok {
-		itemPrompt = append(itemPrompt, prompt.Suggest{Text: util.ParamPrefix + strings.ReplaceAll(param.ParamName, util.ParamArray, itemInitIndex), Description: description})
-		return itemPrompt
+func buildNotInputtedParamName(apiParam meta.InnerParam) []string {
+	if isPureArrayParam(apiParam.ParamName) {
+		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
 	}
-	paramKeys := strings.Split(param.ParamName, util.Separator)
-	inputParamKeys := strings.Split(inputParam, util.Separator)
+	return []string{apiParam.ParamName}
+}
+
+// 根据数组类型参数的名称构建提示时的参数名
+func buildArrayPrompt(apiParam meta.InnerParam) []string {
+	apiKeys := strings.Split(apiParam.ParamName, util.Separator)
+	lastInputParamKeys := strings.Split(model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial), util.Separator)
+	if len(lastInputParamKeys) == 0 {
+		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
+	}
+	if len(apiKeys) == len(lastInputParamKeys) {
+		return buildTotalMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+	}
+	return buildPartialMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+}
+
+// 对于纯数组类型的参数，根据已输入的排序后最后一个‘部分匹配’参数，构造该参数的下一个提示名称
+func buildPartialMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+	var prompts []string
+	suffix := util.Separator + strings.ReplaceAll(strings.Join(apiKeys[len(inputParamKeys):], util.Separator), util.ParamArray, itemInitIndex)
+	for i := len(inputParamKeys) - 1; i >= 0; i-- {
+		if apiKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
+			value, err := strconv.Atoi(inputParamKeys[i])
+			if err != nil {
+				return []string{apiParam.ParamName}
+			}
+			inputParamKeys[i] = strconv.Itoa(value + 1)
+			prompts = append(prompts, strings.Join(inputParamKeys, util.Separator)+suffix)
+			inputParamKeys[i] = itemInitIndex
+		}
+	}
+	return prompts
+}
+
+// 对于纯数组类型的参数，根据已输入的排序后最后一个‘完全匹配’参数，构造该参数的下一个提示名称
+func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+	var prompts []string
 	acrossNTime := 0
-	for i := len(paramKeys) - 1; i >= 0; i-- {
-		if paramKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
+	for i := len(apiKeys) - 1; i >= 0; i-- {
+		if apiKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
 			acrossNTime++
 			value, err := strconv.Atoi(inputParamKeys[i])
 			if err != nil {
-				return []prompt.Suggest{{Text: util.ParamPrefix + param.ParamName, Description: description}}
+				return []string{apiParam.ParamName}
 			}
 			// 预防超出数组个数最大限制
-			if acrossNTime == 1 && param.MaxItems > 0 && float64(value+1) > param.MaxItems {
+			if acrossNTime == 1 && apiParam.MaxItems > 0 && float64(value+1) > apiParam.MaxItems {
 				inputParamKeys[i] = itemInitIndex
 				continue
 			}
 			inputParamKeys[i] = strconv.Itoa(value + 1)
-			itemPrompt = append(itemPrompt, prompt.Suggest{Text: util.ParamPrefix + strings.Join(inputParamKeys, util.Separator), Description: description})
+			prompts = append(prompts, strings.Join(inputParamKeys, util.Separator))
 			inputParamKeys[i] = itemInitIndex
 		}
 	}
-	return itemPrompt
-}
-
-// 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数;同时校验参数值是否为空
-func checkInputParamAllow(compContext *model.Context, paramKey string, paramValue *meta.UserParamValue) (string, bool, error) {
-	if err := compContext.ParseCustomParamValue(paramValue, paramKey); err != nil {
-		return paramKey, false, err
-	}
-	if util.IsElemInSliceIgnoreCase(paramKey, apiNoValueParamList) {
-		return paramKey, false, nil
-	}
-	cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKey)
-	if cliReservedParam {
-		if paramValue.Value == util.NullString {
-			return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-		}
-		return paramKey, false, nil
-	} else if nonCliReservedParam {
-		if paramValue.Value == util.NullString {
-			cliParamKey, ok := config.ReservedParamLib[paramKey]
-			if !ok {
-				return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-			}
-			if _, ok := compContext.InputParams[cliParamKey]; !ok {
-				return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-			}
-		}
-		return paramKey, false, nil
-	}
-	var paramMach bool
-	for _, innerParam := range compContext.Command.Definition.Params {
-		if paramMach, _ = model.CheckIsParamObject(innerParam.ParamName, paramKey); paramMach {
-			originParamKey, isItemParam, err := checkItemParamKeyValid(paramKey, innerParam)
-			if err != nil {
-				return originParamKey, isItemParam, err
-			}
-			if innerParam.Position != model.ParamPositionBody && paramValue.Value == util.NullString {
-				return originParamKey, isItemParam, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-			}
-			return originParamKey, isItemParam, nil
-		}
-	}
-	if paramKey == model.UserProjectId {
-		if paramValue.Value == util.NullString {
-			return paramKey, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-		}
-		return paramKey, false, nil
-	}
-	return util.NullString, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
-// 校验入参中数组类型的参数的名字是否合法，即:保证参数名中的数组参数占位符被数字替代
-func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (string, bool, error) {
-	if strings.Contains(innerParam.ParamName, util.ParamArray) {
-		if innerParam.ParamName == paramName {
-			return innerParam.ParamName, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
-		}
-		paramKeys := strings.Split(innerParam.ParamName, util.Separator)
-		inputParamKeys := strings.Split(paramName, util.Separator)
-		for k, v := range paramKeys {
-			// 如果用户的入参中包含数组参数占位符没有被替换成数字，即认为参数输入错误，不再提示
-			if v == util.ParamArray && inputParamKeys[k] == util.ParamArray {
-				return innerParam.ParamName, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
-			}
-		}
-		if strings.Contains(innerParam.ParamName, util.ParamObject) {
-			return innerParam.ParamName, false, nil
-		}
-		return innerParam.ParamName, true, nil
-	}
-	return innerParam.ParamName, false, nil
+	return prompts
 }
 
 // 补全系统命令参数，对已输入paramKey校验（即当前命令是否允许输入该参数）
 func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
 	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
-		ctx.InputParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		ctx.InputParams[paramKey] = &meta.InputParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
 	for inputParamKey := range ctx.InputParams {

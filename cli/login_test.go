@@ -36,7 +36,7 @@ func TestBuildAuthScopeParam(t *testing.T) {
 	paramMap := make(map[string]string)
 	buildExchangeTokenMap(paramMap)
 	profile := &config.Profile{}
-	params := meta.UserParams{}
+	params := meta.InputParams{}
 	err := buildAuthScopeParam(params, true, paramMap, profile)
 	assert.NotNil(t, err)
 	assert.Len(t, params, 0)
@@ -48,22 +48,22 @@ func TestBuildAuthScopeParam(t *testing.T) {
 	assert.Equal(t, "test", params[paramMap[config.SystemProjectId]].Value)
 
 	profile.ProjectId = util.NullString
-	params = meta.UserParams{}
+	params = meta.InputParams{}
 	err = buildAuthScopeParam(params, false, paramMap, profile)
 	assert.NotNil(t, err)
 
 	profile.Region = "test"
-	params = meta.UserParams{}
+	params = meta.InputParams{}
 	err = buildAuthScopeParam(params, false, paramMap, profile)
 	assert.Nil(t, err)
 	assert.Equal(t, "test", params[paramMap[config.Region]].Value)
 }
 
-func parseInputUserParamToMapForTest(input []string) meta.UserParams {
-	params := meta.UserParams{}
+func parseInputUserParamToMapForTest(input []string) meta.InputParams {
+	params := meta.InputParams{}
 	for _, v := range input {
 		paramKey, paramValue := model.GetParamDetail(v)
-		params[paramKey] = &meta.UserParamValue{Value: paramValue, HasParsed: true}
+		params[paramKey] = &meta.InputParamValue{Value: paramValue, HasParsed: true}
 	}
 	return params
 }
@@ -74,10 +74,10 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 	params := parseInputUserParamToMapForTest([]string{util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUserName", util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword", util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomainId"})
 	paramSlice, err := replaceObtainTokenParam(params, false, anonymousProfile)
 	assert.Nil(t, err)
-	expect := meta.UserParams{identityMethods: &meta.UserParamValue{Value: passwordMethod, HasParsed: true},
-		identityUserName:   &meta.UserParamValue{Value: "testUserName", HasParsed: true},
-		identityPassword:   &meta.UserParamValue{Value: "testPassword", HasParsed: true},
-		identityDomainName: &meta.UserParamValue{Value: "testDomainId", HasParsed: true}}
+	expect := meta.InputParams{identityMethods: &meta.InputParamValue{Value: passwordMethod, HasParsed: true},
+		identityUserName:   &meta.InputParamValue{Value: "testUserName", HasParsed: true},
+		identityPassword:   &meta.InputParamValue{Value: "testPassword", HasParsed: true},
+		identityDomainName: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
 	assert.Equal(t, expect, paramSlice)
 
 	paramSlice, err = replaceObtainTokenParam(params, true, anonymousProfile)
@@ -93,7 +93,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 	anonymousProfile.Region = "testRegion"
 	paramSlice, err = replaceObtainTokenParam(params, false, anonymousProfile)
 	assert.Nil(t, err)
-	expect[projectNameScope] = &meta.UserParamValue{Value: "testRegion", HasParsed: true}
+	expect[projectNameScope] = &meta.InputParamValue{Value: "testRegion", HasParsed: true}
 	assert.Equal(t, expect, paramSlice)
 
 	anonymousProfile.Region = util.NullString
@@ -105,7 +105,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 	anonymousProfile.ProjectId = "testProjectId"
 	paramSlice, err = replaceObtainTokenParam(params, true, anonymousProfile)
 	assert.Nil(t, err)
-	expect[projectIdScope] = &meta.UserParamValue{Value: "testProjectId", HasParsed: true}
+	expect[projectIdScope] = &meta.InputParamValue{Value: "testProjectId", HasParsed: true}
 	assert.Equal(t, expect, paramSlice)
 }
 
@@ -231,17 +231,17 @@ func TestObtainTokenFromRsp(t *testing.T) {
 }
 
 func TestProcessObtainAccountAuth(t *testing.T) {
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	context := model.InitializeNewCLIContext()
 	_, err := processObtainAccountToken(context, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 
 	context.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
-	context.InputParams = meta.UserParams{"offset": &meta.UserParamValue{Value: "1", HasParsed: true},
-		config.UserNameWithCli: &meta.UserParamValue{Value: "testUserName", HasParsed: true},
-		config.PasswordWithCli: &meta.UserParamValue{Value: "testPassword", HasParsed: true},
-		config.DomainWithCli:   &meta.UserParamValue{Value: "testDomain", HasParsed: true},
-		config.RegionWithCli:   &meta.UserParamValue{Value: "testRegion", HasParsed: true}}
+	context.InputParams = meta.InputParams{"offset": &meta.InputParamValue{Value: "1", HasParsed: true},
+		config.UserNameWithCli: &meta.InputParamValue{Value: "testUserName", HasParsed: true},
+		config.PasswordWithCli: &meta.InputParamValue{Value: "testPassword", HasParsed: true},
+		config.DomainWithCli:   &meta.InputParamValue{Value: "testDomain", HasParsed: true},
+		config.RegionWithCli:   &meta.InputParamValue{Value: "testRegion", HasParsed: true}}
 	context.Command.Definition = &meta.ApiDefinition{}
 	result, err := processObtainAccountToken(context, regionValue)
 	assert.NotNil(t, err)
@@ -249,7 +249,7 @@ func TestProcessObtainAccountAuth(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	regionParam := config.IsGlobalService
 	anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
 	err := prepareTokenProfileForTest(&anonymousProfile)
@@ -271,10 +271,10 @@ func TestExchangeCurrentToken(t *testing.T) {
 func TestCreateAndSetProfileByAKSK(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.HasProjectIdParam = true
-	ctx.Options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	ctx.AuthParams = meta.UserParams{
-		config.AccessKeyWithCli: &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		config.SecretKeyWithCli: &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{
+		config.AccessKeyWithCli: &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		config.SecretKeyWithCli: &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
 	}
 	err := buildProfileByAKSK(ctx)
 	assert.Nil(t, err)
@@ -286,7 +286,7 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 		SecretAccessKey: "testSK",
 	}
 
-	ctx.Options = meta.UserParams{}
+	ctx.Options = meta.InputParams{}
 	ctx.Command.Profile = &config.Profile{}
 	err = buildProfileByAKSK(ctx)
 	assert.Nil(t, err)
@@ -296,15 +296,15 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 func TestCreateAndSetProfileByAccount(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "testRegion", ProjectId: "testProjectId"})
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.InputParams = meta.UserParams{
-		config.UserNameWithCli: &meta.UserParamValue{Value: "testUserName", HasParsed: true},
-		config.DomainWithCli:   &meta.UserParamValue{Value: "testDomain", HasParsed: true},
-		model.UserProjectId:    &meta.UserParamValue{Value: "testProjectId", HasParsed: true},
-		config.RegionWithCli:   &meta.UserParamValue{Value: "testRegion", HasParsed: true}}
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams = meta.InputParams{
+		config.UserNameWithCli: &meta.InputParamValue{Value: "testUserName", HasParsed: true},
+		config.DomainWithCli:   &meta.InputParamValue{Value: "testDomain", HasParsed: true},
+		model.UserProjectId:    &meta.InputParamValue{Value: "testProjectId", HasParsed: true},
+		config.RegionWithCli:   &meta.InputParamValue{Value: "testRegion", HasParsed: true}}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	err := buildProfileByAccount(ctx, regionValue)
 	assert.NotNil(t, err)
-	ctx.InputParams[config.PasswordWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	ctx.InputParams[config.PasswordWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	err = buildProfileByAccount(ctx, regionValue)
 	assert.NotNil(t, err)
 }
@@ -312,13 +312,13 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
 func TestCreateAndSetProfileByToken(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	ctx.Command.HasProjectIdParam = true
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
-	ctx.Options = meta.UserParams{config.Mode: &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true}}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.Options = meta.InputParams{config.Mode: &meta.InputParamValue{Value: string(meta.AkSk), HasParsed: true}}
 	err := buildProfileByToken(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
 	delete(ctx.Options, config.Mode)
 
-	ctx.AuthParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "testToken1", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "testToken1", HasParsed: true}}
 	assert.Nil(t, buildProfileByToken(ctx, regionValue))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
 	assert.Equal(t, "cn-north-7", ctx.Command.Profile.Region)
@@ -326,14 +326,14 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
 
 	ctx.Command.Profile = &config.Profile{}
 	ctx.Command.HasProjectIdParam = false
-	ctx.AuthParams = meta.UserParams{config.XAuthTokenWithCli: &meta.UserParamValue{Value: "testToken2", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParamValue{Value: "testToken2", HasParsed: true}}
 	assert.Nil(t, buildProfileByToken(ctx, regionValue))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 
-	ctx.Options = meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: config.DefaultProfile, HasParsed: true},
-		config.ProfileField:        &meta.UserParamValue{Value: "aoding", HasParsed: true},
+	ctx.Options = meta.InputParams{
+		config.ProfileFieldWithCli: &meta.InputParamValue{Value: config.DefaultProfile, HasParsed: true},
+		config.ProfileField:        &meta.InputParamValue{Value: "aoding", HasParsed: true},
 	}
 	assert.Nil(t, buildProfileByToken(ctx, regionValue))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
@@ -342,7 +342,7 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
 
 func TestBuildTempInputTokenProfile(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
-	ctx.AuthParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "token", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "token", HasParsed: true}}
 	ctx.Command.HasProjectIdParam = true
 	profile := &config.Profile{}
 	err := buildTempInputTokenProfile(ctx, profile)
@@ -350,17 +350,17 @@ func TestBuildTempInputTokenProfile(t *testing.T) {
 	assert.True(t, len(profile.XAuthToken) > 0)
 	assert.Equal(t, meta.XAuthToken, profile.AuthMode)
 
-	ctx.AuthParams = meta.UserParams{
-		config.XAuthToken:        &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		config.XAuthTokenWithCli: &meta.UserParamValue{Value: "token", HasParsed: true},
+	ctx.AuthParams = meta.InputParams{
+		config.XAuthToken:        &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		config.XAuthTokenWithCli: &meta.InputParamValue{Value: "token", HasParsed: true},
 	}
 	err = buildTempInputTokenProfile(ctx, profile)
 	assert.Nil(t, err)
 	assert.True(t, len(profile.XAuthToken) > 0)
 	assert.Equal(t, meta.XAuthToken, profile.AuthMode)
 
-	ctx.AuthParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "token", HasParsed: true}}
-	ctx.Options = meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "ss", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "token", HasParsed: true}}
+	ctx.Options = meta.InputParams{config.ProfileField: &meta.InputParamValue{Value: "ss", HasParsed: true}}
 	err = buildTempInputTokenProfile(ctx, profile)
 	assert.Nil(t, err)
 	assert.True(t, len(profile.XAuthToken) > 0)
@@ -369,16 +369,16 @@ func TestBuildTempInputTokenProfile(t *testing.T) {
 
 func TestBuildTempAKSKProfile(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
-	ctx.AuthParams = meta.UserParams{
-		config.SecurityTokenWithCli: &meta.UserParamValue{Value: "Eugxxos", HasParsed: true},
+	ctx.AuthParams = meta.InputParams{
+		config.SecurityTokenWithCli: &meta.InputParamValue{Value: "Eugxxos", HasParsed: true},
 	}
 	ctx.Command.HasProjectIdParam = true
 	profile := &config.Profile{}
 	err := buildTempAKSKProfile(ctx, profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli+util.Comma+config.SecurityTokenWithCli)))
 
-	ctx.AuthParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
-	ctx.AuthParams[config.SecretKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
+	ctx.AuthParams[config.AccessKeyWithCli] = &meta.InputParamValue{Value: "ggpj", HasParsed: true}
+	ctx.AuthParams[config.SecretKeyWithCli] = &meta.InputParamValue{Value: "ggpj", HasParsed: true}
 	err = buildTempAKSKProfile(ctx, profile)
 	assert.Nil(t, err)
 	assert.Equal(t, meta.AkSk, profile.AuthMode)
@@ -390,12 +390,12 @@ func TestBuildTempAKSKProfile(t *testing.T) {
 func TestObtainAccountToken(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{ProfileName: "test", Region: "cn-north-7", ProjectId: "testProjectId"})
-	ctx.AuthParams = meta.UserParams{
-		config.UserName: &meta.UserParamValue{Value: "testUserName", HasParsed: true},
-		config.Password: &meta.UserParamValue{Value: "testPassword", HasParsed: true},
-		config.Domain:   &meta.UserParamValue{Value: "testDomain", HasParsed: true},
+	ctx.AuthParams = meta.InputParams{
+		config.UserName: &meta.InputParamValue{Value: "testUserName", HasParsed: true},
+		config.Password: &meta.InputParamValue{Value: "testPassword", HasParsed: true},
+		config.Domain:   &meta.InputParamValue{Value: "testDomain", HasParsed: true},
 	}
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	err := obtainAccountToken(ctx, ctx.Command.Profile, regionValue)
 	assert.NotNil(t, err)
 }
@@ -469,11 +469,11 @@ func TestBuildIamCommand(t *testing.T) {
 }
 
 func TestAllParamForAccountExist(t *testing.T) {
-	params := meta.UserParams{config.UserNameWithCli: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	params := meta.InputParams{config.UserNameWithCli: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	err := allParamForAccountExist(params)
 	assert.NotNil(t, err)
-	params[config.PasswordWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
-	params[config.DomainWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	params[config.PasswordWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	params[config.DomainWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	err = allParamForAccountExist(params)
 	assert.Nil(t, err)
 }
@@ -484,12 +484,12 @@ func TestSetProfileFromConfig(t *testing.T) {
 	if err != nil {
 		return
 	}
-	inputParams := meta.UserParams{
-		config.ProfileFieldWithCli:   &meta.UserParamValue{Value: "testTime01", HasParsed: true},
-		config.AccessKeyWithCli:      &meta.UserParamValue{Value: "TESTACCESSKEY", HasParsed: true},
-		config.SecretKeyWithCli:      &meta.UserParamValue{Value: "TESTSECRETKEY", HasParsed: true},
-		config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "6", HasParsed: true}}
+	inputParams := meta.InputParams{
+		config.ProfileFieldWithCli:   &meta.InputParamValue{Value: "testTime01", HasParsed: true},
+		config.AccessKeyWithCli:      &meta.InputParamValue{Value: "TESTACCESSKEY", HasParsed: true},
+		config.SecretKeyWithCli:      &meta.InputParamValue{Value: "TESTSECRETKEY", HasParsed: true},
+		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "6", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(configuration, "testTime01", inputParams)
 	assert.Nil(t, err)
 	if err != nil {
@@ -505,8 +505,8 @@ func TestSetProfileFromConfig(t *testing.T) {
 	}
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: configuration, Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
-	ctx.Options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.Options[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "testTime01", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	err = setProfileFromConfig(ctx, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -515,20 +515,20 @@ func TestSetProfileFromConfig(t *testing.T) {
 	assert.Equal(t, "testProjectId", ctx.Command.Profile.ProjectId)
 	assert.Equal(t, "testTime01", ctx.Command.Profile.ProfileName)
 
-	inputParams = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "testTime01", HasParsed: true}}
-	config.Delete(ctx.Command.Conf, inputParams)
+	inputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
+	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
-	config.Delete(ctx.Command.Conf, inputParams)
+	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 }
 
 func prepareContextForAgProfileTest() *model.Context {
 	cliContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{})
 	cliContext.Command.HasProjectIdParam = true
-	cliContext.Options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	cliContext.AuthParams = meta.UserParams{
-		config.AgDomainName: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.AgName:       &meta.UserParamValue{Value: "test", HasParsed: true},
+	cliContext.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	cliContext.AuthParams = meta.InputParams{
+		config.AgDomainName: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.AgName:       &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
 	return cliContext
 }
@@ -537,29 +537,29 @@ func TestSetProfile(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	context.Command.HasProjectIdParam = true
-	context.AuthParams = meta.UserParams{config.AccessKey: &meta.UserParamValue{Value: "test", HasParsed: true}}
-	region := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	context.AuthParams = meta.InputParams{config.AccessKey: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	region := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	err := setProfile(context, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
 
-	context.AuthParams[config.SecretKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
+	context.AuthParams[config.SecretKey] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	err = setProfile(context, region)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	context.AuthParams = meta.UserParams{config.UserName: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.Password: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.Domain:   &meta.UserParamValue{Value: "test", HasParsed: true}}
+	context.AuthParams = meta.InputParams{config.UserName: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.Password: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.Domain:   &meta.InputParamValue{Value: "test", HasParsed: true}}
 	err = setProfile(context, region)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
 	}
 
-	context.AuthParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "test", HasParsed: true},
-		config.DomainId: &meta.UserParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
+	context.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "test", HasParsed: true},
+		config.DomainId: &meta.InputParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
 	context.Command.HasDomainIdParam = true
 	err = setProfile(context, region)
 	assert.Nil(t, err)
@@ -568,7 +568,7 @@ func TestSetProfile(t *testing.T) {
 	err = setProfile(context, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, util.GetSupportUrl(util.AuthSupport))))
 
-	context.AuthParams = meta.UserParams{config.SystemProjectId: &meta.UserParamValue{Value: "test", HasParsed: true}}
+	context.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "test", HasParsed: true}}
 	err = setProfile(context, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 

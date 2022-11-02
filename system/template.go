@@ -17,7 +17,7 @@ import (
 )
 
 // 列出所有模板的信息
-func templateList(paramMap meta.UserParams) error {
+func templateList(paramMap meta.InputParams) error {
 	samples, err := getTemplateListFromRemote()
 	if err != nil {
 		return err
@@ -110,7 +110,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
 	return string(templateBytes), nil
 }
 
-func templatesTableOutput(paramMap meta.UserParams, result string) {
+func templatesTableOutput(paramMap meta.InputParams, result string) {
 	outputInfo := config.BuildInitOutputInfo()
 	outputValues := config.GetOutPutParamsFromMap(outputInfo, paramMap)
 	queryPath := []string{"templates", "templates[]"}
@@ -135,7 +135,7 @@ func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
 }
 
 // 下载指定模板到指定目录下
-func templateDownload(paramMap meta.UserParams) error {
+func templateDownload(paramMap meta.InputParams) error {
 	templateIdKey, templateIdValue := config.GetReservedParamValue(paramMap, config.TemplateId)
 	if templateIdKey == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId))
@@ -194,7 +194,7 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
 	return util.NullString, util.UseTagError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
 }
 
-func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, error) {
+func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, error) {
 	var dirPath string
 	downloadPathKey, downloadPathValue := config.GetReservedParamValue(paramMap, config.DownloadPath)
 	if downloadPathKey != util.NullString {

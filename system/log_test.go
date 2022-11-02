@@ -25,16 +25,16 @@ func TestDoLogCmd(t *testing.T) {
 	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
 	context.Command.IsHelp = true
 	DoLogCmd(context)
-	context.InputParams = meta.UserParams{"test": &meta.UserParamValue{Value: "test", HasParsed: true}}
+	context.InputParams = meta.InputParams{"test": &meta.InputParamValue{Value: "test", HasParsed: true}}
 	DoLogCmd(context)
 	context.Write.(*bytes.Buffer).Reset()
 	context.Command.Service = model.LogOperate
 	context.Command.Operation = config.SetOperation
 	context.Command.IsHelp = false
-	context.InputParams = meta.UserParams{"level": &meta.UserParamValue{Value: "info", HasParsed: true},
-		"max-file-size":    &meta.UserParamValue{Value: "5", HasParsed: true},
-		"max-file-num":     &meta.UserParamValue{Value: "3", HasParsed: true},
-		"retention-period": &meta.UserParamValue{Value: "30", HasParsed: true}}
+	context.InputParams = meta.InputParams{"level": &meta.InputParamValue{Value: "info", HasParsed: true},
+		"max-file-size":    &meta.InputParamValue{Value: "5", HasParsed: true},
+		"max-file-num":     &meta.InputParamValue{Value: "3", HasParsed: true},
+		"retention-period": &meta.InputParamValue{Value: "30", HasParsed: true}}
 	DoLogCmd(context)
 	cliLogger, err := config.GetLogConfig()
 	assert.Nil(t, err)
@@ -44,7 +44,7 @@ func TestDoLogCmd(t *testing.T) {
 	assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
 
 	context.Write.(*bytes.Buffer).Reset()
-	context.InputParams = meta.UserParams{}
+	context.InputParams = meta.InputParams{}
 	context.Command.Operation = config.ShowOperation
 	DoLogCmd(context)
 	expect := `{

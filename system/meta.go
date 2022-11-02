@@ -63,7 +63,7 @@ func OperatorMeta(ctx *model.Context) {
 	util.Infoln(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
 }
 
-func isMetaCmdValid(metaCommand meta.UserParams) bool {
+func isMetaCmdValid(metaCommand meta.InputParams) bool {
 	for paramKey := range metaCommand {
 		if !strings.EqualFold(paramKey, model.Clear) {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey)))

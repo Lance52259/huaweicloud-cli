@@ -11,19 +11,19 @@ import (
 // 初始化空context和其各参数集合
 func InitializeNewCLIContext() *Context {
 	return &Context{
-		InputParams:    make(meta.UserParams),
-		Options:        make(meta.UserParams),
-		PathParams:     make(meta.UserParams),
-		QueryParams:    make(meta.UserParams),
-		HeaderParams:   make(meta.UserParams),
-		FormData:       make(meta.UserParams),
-		CookieParams:   make(meta.UserParams),
-		AuthParams:     make(meta.UserParams),
-		BodyParams:     make(meta.UserParams),
+		InputParams:    make(meta.InputParams),
+		Options:        make(meta.InputParams),
+		PathParams:     make(meta.InputParams),
+		QueryParams:    make(meta.InputParams),
+		HeaderParams:   make(meta.InputParams),
+		FormData:       make(meta.InputParams),
+		CookieParams:   make(meta.InputParams),
+		AuthParams:     make(meta.InputParams),
+		BodyParams:     make(meta.InputParams),
 		Command:        InitCommand(),
-		DebugRequest:   meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}},
-		ProjectIdParam: &meta.UserParamValue{},
-		DomainIdParam:  &meta.UserParamValue{},
+		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
+		ProjectIdParam: &meta.InputParamValue{},
+		DomainIdParam:  &meta.InputParamValue{},
 	}
 }
 
@@ -43,10 +43,10 @@ func InitializeMiddleContext(conf *config.Conf, profile *config.Profile) *Contex
 func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
 	cliRequest := ctx.Command.Definition.Request
 	if cliRequest.Headers == nil {
-		cliRequest.Headers = make(meta.UserParams)
+		cliRequest.Headers = make(meta.InputParams)
 	}
 	if cliRequest.Cookie == nil {
-		cliRequest.Cookie = make(meta.UserParams)
+		cliRequest.Cookie = make(meta.InputParams)
 	}
 	ctx.DebugRequest = cliRequest
 	return cliRequest
@@ -55,33 +55,6 @@ func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
 // 校验用户是否已经使用jsonInput传入参数
 func (ctx *Context) HaveParsedJsonInput() bool {
 	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonContent != nil
-}
-
-// 校验当前参数是否是带自定义参数的占位符的参数且参数名匹配正确
-func CheckIsParamObject(requireParam, paramKey string) (paramMach, containsParamObject bool) {
-	originParamKey := paramKey
-	if paramKey != requireParam {
-		// 将参数中数组的索引转为模板中的数组参数占位符
-		originParamKey = replaceDigits(paramKey)
-	}
-	if strings.Contains(requireParam, util.ParamObject) {
-		return util.IsParameterMatchName(originParamKey, requireParam), true
-	}
-	return originParamKey == requireParam, false
-}
-
-// 将参数中数组的索引转为模板中的N
-func replaceDigits(srcString string) (dstString string) {
-	paramKeys := strings.Split(srcString, util.Separator)
-	for index := 0; index < len(paramKeys); index++ {
-		if util.IsDigits(paramKeys[index]) {
-			dstString += util.Separator + util.ParamArray
-		} else {
-			dstString += util.Separator + paramKeys[index]
-		}
-	}
-
-	return dstString[1:]
 }
 
 // 判断当前参数是否是数组类型的参数
@@ -99,7 +72,7 @@ func ReplaceLastDigits(srcString string) string {
 }
 
 // 若command的customProfile属性为空，则向其设置
-func (c *Command) SetCustomProfile(options meta.UserParams) error {
+func (c *Command) SetCustomProfile(options meta.InputParams) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
@@ -111,17 +84,17 @@ func (c *Command) SetCustomProfile(options meta.UserParams) error {
 }
 
 // 在transformInputParam方法之前根据当前命令行的参数获取profile
-func (c *Command) SetApiCustomProfile(params meta.UserParams, paramKey string) error {
+func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
 	var profileKey string
-	var profileName *meta.UserParamValue
+	var profileName *meta.InputParamValue
 	if paramKey == config.ProfileFieldWithCli || paramKey == config.ProfileField {
 		// 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
 		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileField)
 	} else {
-		profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField, c.IsAutoComplete)
+		profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField)
 	}
 	if profileKey != util.NullString {
 		return c.GetApiCommandCustomProfileByParam(profileName, profileKey)
@@ -129,7 +102,7 @@ func (c *Command) SetApiCustomProfile(params meta.UserParams, paramKey string) e
 	return config.LoadCurrentProfile(c.Conf)
 }
 
-func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamValue, profileKey string) error {
+func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParamValue, profileKey string) error {
 	if profileKey == config.ProfileFieldWithCli {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
@@ -144,12 +117,9 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamV
 			// 非特殊接口则不询问用户参数位置归属,直接根据profile的名称返回profile的值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
-
-		systemParam, both, err := IsInCustomizeBody(config.ProfileField, profileName.Value, customizeBodyApi)
-		if err != nil {
+		if err := IsInCustomizeBody(profileName, config.ProfileField, customizeBodyApi); err != nil {
 			return err
 		}
-		setParamValueType(profileName, systemParam, both)
 	}
 	if profileName.ParamType == meta.SystemTypeParam || profileName.ParamType == meta.SysAndApiTypeParam {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
@@ -159,7 +129,7 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.UserParamV
 }
 
 // 执行系统命令时，获取用于解析用户custom参数的配置项
-func (c *Command) GetSystemCommandCustomProfile(inputParams meta.UserParams) error {
+func (c *Command) GetSystemCommandCustomProfile(inputParams meta.InputParams) error {
 	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(inputParams, config.ProfileField)
 	if profileKey != util.NullString {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)

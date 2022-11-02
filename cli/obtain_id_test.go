@@ -26,7 +26,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 func TestSetProjectIdByRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(context, regionValue)
 	assert.Equal(t, util.NullString, context.Command.Profile.ProjectId)
 	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
@@ -37,14 +37,14 @@ func TestSetProjectIdByRemote(t *testing.T) {
 func TestGetParentProjectIdFromRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
-	regionValue := &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, regionValue)
 	assert.Error(t, err, "Region parameter is empty.")
 	assert.Equal(t, util.NullString, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 
 	context.Command.Profile.Region = "cn-north-7"
-	regionValue = &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(context, regionValue)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, projectIdFromRemote)
@@ -54,7 +54,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 func TestGetProjectIdsFromRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	regionValue := &meta.UserParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	projectIdsFromRemote := GetProjectIdsFromRemote(context, regionValue)
 	assert.Len(t, projectIdsFromRemote, 0)
 }

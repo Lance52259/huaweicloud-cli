@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"sort"
 	"testing"
 )
 
@@ -28,10 +27,10 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 func TestOptionHelpWithFalseParam(t *testing.T) {
 	write.Reset()
 	optionHelp(write, false)
-	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP)+`
-  --help	    `+util.GetMessage(util.MSG_HELP_USAGE_TIP)+`
-  --debug	    `+util.GetMessage(util.MSG_DEBUG_USAGE_TIP)+`
-  --interactive	    `+util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)+`
+	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP) + `
+  --help	    ` + util.GetMessage(util.MSG_HELP_USAGE_TIP) + `
+  --debug	    ` + util.GetMessage(util.MSG_DEBUG_USAGE_TIP) + `
+  --interactive	    ` + util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP) + `
 `
 	assert.Equal(t, expect, write.String())
 }
@@ -39,9 +38,9 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 func TestDisplayAvailableServices(t *testing.T) {
 	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	ctx.InputParams = meta.UserParams{
-		config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
+	ctx.InputParams = meta.InputParams{
+		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
 	displayAvailableServices(ctx)
@@ -49,7 +48,7 @@ func TestDisplayAvailableServices(t *testing.T) {
 	assert.Contains(t, write.String(), "ELB")
 
 	ctx.Write.(*bytes.Buffer).Reset()
-	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.UserParamValue{Value: "str", HasParsed: true}
+	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.InputParamValue{Value: "str", HasParsed: true}
 	displayAvailableServices(ctx)
 	assert.NotContains(t, write.String(), "IoTDA")
 }
@@ -57,9 +56,9 @@ func TestDisplayAvailableServices(t *testing.T) {
 func TestSystemHelp(t *testing.T) {
 	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	ctx.InputParams = meta.UserParams{
-		config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
+	ctx.InputParams = meta.InputParams{
+		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "2", HasParsed: true},
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write
@@ -94,42 +93,42 @@ func TestSystemHelp(t *testing.T) {
 func TestGetUsage(t *testing.T) {
 	param := meta.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
 	symbol := "。"
-	result := getUsage(&param, "Test", symbol)
+	result := getUsage(param, "Test", symbol)
 	assert.Equal(t, "校验query中枚举适配的参数。", result)
 
 	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
-	result = getUsage(&param, "Test", symbol)
+	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
 	param.Position = string(model.Path)
-	result = getUsage(&param, "Test", symbol)
+	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIP), result)
 
 	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
-	result = getUsage(&param, "DevCloud", symbol)
+	result = getUsage(param, "DevCloud", symbol)
 	assert.Equal(t, "项目ID。", result)
 
 	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name."+util.ParamObject, ParamType: "object"}
-	result = getUsage(&param, "Test", symbol)
-	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP,"restore_point.database_name."+objectParamPlaceholder+"1") , result)
+		ParamName: "restore_point.database_name." + util.ParamObject, ParamType: "object"}
+	result = getUsage(param, "Test", symbol)
+	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, "restore_point.database_name."+objectParamPlaceholder+"1"), result)
 
 	param = meta.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
 		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
-	result = getUsage(&param, "Test", symbol)
+	result = getUsage(param, "Test", symbol)
 	expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
 	assert.Equal(t, expect, result)
 
 	param = meta.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
-	result = getUsage(&param, "Test", symbol)
-	expect = "项目Id。\n    32位\n    必填参数。\n    -。"+util.GetMessage(util.MSG_PROJECT_ID_TIP)
+	result = getUsage(param, "Test", symbol)
+	expect = "项目Id。\n    32位\n    必填参数。\n    -。" + util.GetMessage(util.MSG_PROJECT_ID_TIP)
 	assert.Equal(t, expect, result)
 }
 
 func TestAdditionalInfoForUsage(t *testing.T) {
-	param := &meta.InnerParam{
+	param := meta.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode."+util.ParamArray,
+		ParamName: "charge_info.charge_mode." + util.ParamArray,
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
@@ -181,62 +180,6 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "AddCorpPattern")
 		assert.Contains(t, write.String(), "AddFacesByBase64")
 	}
-}
-
-func TestGetMinValue(t *testing.T) {
-	result := getMinValue(1, 2)
-	assert.Equal(t, 1, result)
-
-	result = getMinValue(2, 1)
-	assert.Equal(t, 1, result)
-
-	result = getMinValue(2, 2)
-	assert.Equal(t, 2, result)
-}
-
-func TestUserParamSliceLess(t *testing.T) {
-	testParamCmd := UserParamSlice{
-		"--mapping.rules.1.local.1.param.name=LocalUser",
-		"--mapping.rules.1.local.2.param.name=LocalUser",
-		"--mapping.rules.1.remote.1.type=orgPersonType",
-		"--test.rules.1.local.3.param.name=LocalUser",
-		"--21.rules.1.local.5.param.name=LocalUser",
-		"--21.rules.1.local.5.param.name=LocalUser",
-		"--22.rules.1.local1.4.param.name=LocalUser",
-		"--mapping1.rules.1.local.7.param.name=LocalUser",
-		"--mapping.rules.1.remote.8.param.name=LocalUser",
-		"--mapping.rules.2.local.6.param.name=LocalUser",
-		"--mapping.rules.1.local.14.param.name=LocalUser",
-		"--mapping.rules.3.local.12.param.1=LocalUser",
-		"--mapping.rules.3.local.12.param.1.1=LocalUser",
-		"--mapping.rules.3.local.12.param.22=LocalUser",
-	}
-
-	expected := UserParamSlice{
-		"--21.rules.1.local.5.param.name=LocalUser",
-		"--21.rules.1.local.5.param.name=LocalUser",
-		"--22.rules.1.local1.4.param.name=LocalUser",
-		"--mapping.rules.1.local.1.param.name=LocalUser",
-		"--mapping.rules.1.local.2.param.name=LocalUser",
-		"--mapping.rules.1.local.14.param.name=LocalUser",
-		"--mapping.rules.1.remote.1.type=orgPersonType",
-		"--mapping.rules.1.remote.8.param.name=LocalUser",
-		"--mapping.rules.2.local.6.param.name=LocalUser",
-		"--mapping.rules.3.local.12.param.1=LocalUser",
-		"--mapping.rules.3.local.12.param.1.1=LocalUser",
-		"--mapping.rules.3.local.12.param.22=LocalUser",
-		"--mapping1.rules.1.local.7.param.name=LocalUser",
-		"--test.rules.1.local.3.param.name=LocalUser"}
-
-	result := testParamCmd.Len()
-	assert.Equal(t, 14, result)
-
-	flag := testParamCmd.Less(2, 3)
-	assert.True(t, flag)
-
-	sort.Sort(testParamCmd)
-
-	assert.Equal(t, expected, testParamCmd)
 }
 
 func TestApiDefinitionValid(t *testing.T) {

@@ -16,23 +16,11 @@ func TestMain(m *testing.M) {
 	_ = m.Run()
 }
 
-func TestSetParamValueType(t *testing.T) {
-	paramValue := &meta.UserParamValue{}
-	setParamValueType(paramValue, true, false)
-	assert.Equal(t, meta.SystemTypeParam, paramValue.ParamType)
-
-	setParamValueType(paramValue, false, true)
-	assert.Equal(t, meta.SysAndApiTypeParam, paramValue.ParamType)
-
-	setParamValueType(paramValue, false, false)
-	assert.Equal(t, meta.ApiTypeParam, paramValue.ParamType)
-}
-
 func TestValueForDebug(t *testing.T) {
-	result := ValueForDebug(&meta.UserParamValue{Value: "xx", IsEncrypt: true})
+	result := ValueForDebug(&meta.InputParamValue{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, util.AnonymousString, result)
 
-	result = ValueForDebug(&meta.UserParamValue{Value: "xx", IsEncrypt: false})
+	result = ValueForDebug(&meta.InputParamValue{Value: "xx", IsEncrypt: false})
 	assert.Equal(t, "xx", result)
 }
 
@@ -107,18 +95,18 @@ func TestGetServiceName(t *testing.T) {
 }
 
 func TestBuildInvalidParamMess(t *testing.T) {
-	inputParams := meta.UserParams{}
+	inputParams := meta.InputParams{}
 	mess := BuildInvalidParamMess(inputParams)
 	assert.Empty(t, mess)
-	inputParams = meta.UserParams{
-		"test1": &meta.UserParamValue{Value: "test1", HasParsed: true},
-		"test2": &meta.UserParamValue{Value: "test2", HasParsed: true},
-		"test3": &meta.UserParamValue{Value: "test3", HasParsed: true},
+	inputParams = meta.InputParams{
+		"test1": &meta.InputParamValue{Value: "test1", HasParsed: true},
+		"test2": &meta.InputParamValue{Value: "test2", HasParsed: true},
+		"test3": &meta.InputParamValue{Value: "test3", HasParsed: true},
 	}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
 	assert.NotContains(t, mess, "...")
-	inputParams["test4"] = &meta.UserParamValue{Value: "test4", HasParsed: true}
+	inputParams["test4"] = &meta.InputParamValue{Value: "test4", HasParsed: true}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
 	assert.Contains(t, mess, "...")
@@ -150,11 +138,11 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 		return
 	}
 	util.Environment = "beta"
-	paramMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "SetLanguageAndMetaMode", HasParsed: true},
-		config.AccessKey: &meta.UserParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		config.SecretKey: &meta.UserParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
+	paramMap := meta.InputParams{config.ProfileField: &meta.InputParamValue{Value: "SetLanguageAndMetaMode", HasParsed: true},
+		config.AccessKey: &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		config.SecretKey: &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
 	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err = config.Set(conf, paramMap)
+	_, err = config.SetConfigureContent(conf, paramMap)
 	SetLanguageAndMetaMode(command)
 	assert.Equal(t, util.LangCn, command.Conf.Language)
 	assert.Equal(t, util.FalseStr, command.Conf.Offline)
@@ -173,11 +161,11 @@ func TestSetDefaultPathLanguageMataMode(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramMap := meta.UserParams{
-		config.ProfileFieldWithCli: &meta.UserParamValue{Value: "SetDefaultPathLanguageMataMode", HasParsed: true},
-		config.LangWithCli:         &meta.UserParamValue{Value: util.LangEn, HasParsed: true},
-		config.Offline:             &meta.UserParamValue{Value: util.TrueStr, HasParsed: true},
-		config.ModeWithCli:         &meta.UserParamValue{Value: "ecsAgency", HasParsed: true}}
+	paramMap := meta.InputParams{
+		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "SetDefaultPathLanguageMataMode", HasParsed: true},
+		config.LangWithCli:         &meta.InputParamValue{Value: util.LangEn, HasParsed: true},
+		config.Offline:             &meta.InputParamValue{Value: util.TrueStr, HasParsed: true},
+		config.ModeWithCli:         &meta.InputParamValue{Value: "ecsAgency", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(configuration, "SetDefaultPathLanguageMataMode", paramMap)
 	assert.Nil(t, err)
 	if err != nil {

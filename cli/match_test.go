@@ -201,7 +201,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	assert.False(t, flag)
 	assert.True(t, context.Command.IsMultipleVersion)
 
-	context.InputParams = meta.UserParams{"limit": &meta.UserParamValue{Value: "10"}}
+	context.InputParams = meta.InputParams{"limit": &meta.InputParamValue{Value: "10"}}
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
 
@@ -224,7 +224,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	assert.True(t, context.Command.IsMultipleVersion)
 
 	context.Command.Operation = util.NullString
-	context.InputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	context.InputParams = meta.InputParams{"output": &meta.InputParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	context.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)

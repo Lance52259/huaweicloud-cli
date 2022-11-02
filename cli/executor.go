@@ -3,7 +3,6 @@ package cli
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -17,7 +16,7 @@ import (
 	"strings"
 )
 
-func constructCommand(command *model.Command, currentRegionValue *meta.UserParamValue, currentRegionKey string) error {
+func constructCommand(command *model.Command, currentRegionValue *meta.InputParamValue, currentRegionKey string) error {
 	command.CommandType = service
 	var err error
 	if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
@@ -34,9 +33,9 @@ func constructCommand(command *model.Command, currentRegionValue *meta.UserParam
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 // string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
-func getRegionForYaml(ctx *model.Context) (*meta.UserParamValue, string, error) {
+func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error) {
 	params := ctx.InputParams
-	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, ctx.Command.IsAutoComplete)
+	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region)
 	if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
 		(regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !ctx.Command.IsAutoComplete) {
 		// 命令中有cli-region时,直接返回cli-region的值,并返回region的paramKey(cli-region),方便校验region时的错误提示
@@ -56,33 +55,24 @@ func getRegionForYaml(ctx *model.Context) (*meta.UserParamValue, string, error) 
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
 		}
-		systemParam, both, err := model.IsInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
-		if err != nil {
+		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi); err != nil {
 			return regionValue, regionKey, err
 		}
-		if systemParam {
-			// 特殊接口,经用户确认将region作为系统参数,则返回当前region值及标识值0,同时标识当前region参数是系统参数,避免transformParam()时再次询问用户
-			regionValue.ParamType = meta.SystemTypeParam
+		if regionValue.ParamType == meta.SystemTypeParam || regionValue.ParamType == meta.SysAndApiTypeParam {
+			// 特殊接口,经用户确认将region同时作为系统参数 或 系统参数和接口参数,则返回当前region,并返回region的paramKey(region/cli-region),避免transformParam()时再次询问用户,方便校验region时的错误提示
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
 		}
-		if both {
-			regionValue.ParamType = meta.SysAndApiTypeParam
-			// 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并返回region的paramKey(region),方便校验region时的错误提示
-			err := ctx.ParseCustomParamValue(regionValue, regionKey)
-			return regionValue, regionKey, err
-		}
-		regionValue.ParamType = meta.ApiTypeParam
 	}
 	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回region的paramKey(空字符串）,方便校验region时的错误提示
 	err := ctx.Command.SetApiCustomProfile(params, config.Region)
 	if err != nil {
 		if ctx.Command.IsHelp {
-			return &meta.UserParamValue{}, regionKey, nil
+			return &meta.InputParamValue{}, regionKey, nil
 		}
-		return &meta.UserParamValue{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		return &meta.InputParamValue{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	return &meta.UserParamValue{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
+	return &meta.InputParamValue{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
@@ -126,7 +116,6 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 	}
 
 	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
-
 		if bodyStr == util.NullString {
 			return nil, nil
 		}
@@ -163,154 +152,13 @@ func setArray(bodyMap []interface{}) interface{} {
 	}
 }
 
-func setObjectParamValue(paramKey string, paramValue *meta.UserParamValue, upItem map[string]interface{}) {
-	var paramMap interface{}
-	var strData = []byte(valueForDryRun(paramValue))
-	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
-	if json.Unmarshal(strData, &paramMap) != nil {
-		upItem[paramKey] = valueForDryRun(paramValue)
-	} else {
-		upItem[paramKey] = paramMap
-	}
-}
-
-func getKeyFromKeys(sliceKeys, paramKey []string) string {
-	sliceLen := len(sliceKeys)
-	tempKey := sliceKeys[sliceLen-1]
-	if util.IsDigits(tempKey) && len(paramKey) >= sliceLen && paramKey[sliceLen-1] == util.ParamArray {
-		tempKey = sliceKeys[sliceLen-2]
-	}
-	return tempKey
-}
-
-// 遇到数值时 构造数组对象处理
-func handleArrayWhenSetParam(item, upItem *interface{}, splitKeys []string, idx int, previousItem *[]interface{}) (int, error) {
-	// 遇到数字表示当前项目为数组
-	param := strings.TrimPrefix(strings.Join(splitKeys, util.Separator), "body.")
-	itemSlice, ok := (*item).([]interface{})
-	if !ok {
-		return 0, util.CliTagError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
-	}
-	arrayLen := len(itemSlice)
-	arrayIdx, err := getAndCheckArrayIdx(param, splitKeys[idx])
-	if err != nil {
-		return 0, err
-	}
-
-	if arrayIdx <= arrayLen {
-		// array has been build
-		*previousItem = itemSlice
-		*item = itemSlice[arrayIdx-1]
-	} else {
-		if (arrayIdx - arrayLen) > 1 {
-			// 如果当前索引与已有的数组长度差异大于1，说明入参不连续，索引位出现跳跃式增长，不允许
-			return 0, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, param))
-		}
-
-		// 以数组中索引为为0的内容为模板，克隆一份其空内容（value值清空），作为待添加的新索引位的目标参数
-		var newItem = util.DeepCopyObjItems(itemSlice[0])
-		if itemMap, ok := (*upItem).(map[string]interface{}); ok {
-			itemSlice = append(itemSlice, newItem)
-			itemMap[splitKeys[idx-1]] = itemSlice
-			*item = itemSlice[arrayIdx-1]
-		} else if _, ok := (*upItem).([]interface{}); ok {
-			itemSlice = append(itemSlice, newItem)
-			*upItem = itemSlice
-			if preItemLen := len(*previousItem); preItemLen > 0 {
-				(*previousItem)[preItemLen-1] = *upItem
-			}
-			*item = itemSlice[arrayIdx-1]
-		} else {
-			util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
-			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
-		}
-	}
-	return arrayIdx, nil
-}
-
-// 构建body值
-func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
-	objName := util.NullString
-	var item, upItem interface{}
-	var previousItem []interface{}
-	var index int
-	splitKeys := strings.Split(paramKey, util.Separator)
-	if bodyMap == nil {
-		util.CLIDebug("BodyMap is null.")
-		return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
-	}
-	splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
-	item = bodyMap
-	upItem = bodyMap
-	for i := 0; i < len(splitKeys); i++ {
-		objName += splitKeys[i] + util.Separator
-		if util.IsDigits(splitKeys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
-			if index, err = handleArrayWhenSetParam(&item, &upItem, splitKeys, i, &previousItem); err != nil {
-				return err
-			}
-			if i != len(splitKeys)-1 {
-				upItem = item
-			}
-			continue
-		}
-		upItem = item
-		val, ok := item.(map[string]interface{})
-		if !ok {
-			if index, err = handleArrayWhenSetParam(&item, &upItem, splitKeys, i, &previousItem); err != nil {
-				return err
-			}
-			continue
-		}
-		if item = val[splitKeys[i]]; item == nil {
-			// 如果是自定义名字的对象 先通过空字符串获取到对象
-			newItem := val[util.NullString]
-			item = util.DeepCopyObjItems(newItem)
-			if item == nil {
-				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
-			}
-			// 然后将对应的自定义名字设置上
-			upItem.(map[string]interface{})[splitKeys[i]] = item
-		}
-	}
-	if err := checkAndSetParamValue(&upItem, index, getKeyFromKeys(splitKeys, splitParamKey), paramValue, innerParam); err != nil {
-		return util.UseTagError(err)
-	}
-	return nil
-}
-
-func getInnerParam(paramKey string, paramLib []meta.InnerParam) (meta.InnerParam, error) {
+func getInnerParam(paramLib []meta.InnerParam, paramKey string) (meta.InnerParam, error) {
 	for _, innerParam := range paramLib {
-		if paramMach, _ := model.CheckIsParamObject(innerParam.ParamName, paramKey); paramMach {
+		if model.IsTotalMatch(model.GetMatchType(innerParam, paramKey)) {
 			return innerParam, nil
 		}
 	}
 	return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
-// 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
-func buildBodyInner(bodyParams meta.UserParams, sortedBodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
-	var validBody interface{}
-	var paramKey string
-	for _, param := range sortedBodyParams {
-		// 获取参数的参数名
-		paramKey, _ = model.GetParamDetail(param)
-		innerParam, err := getInnerParam(paramKey, paramLib)
-		if err != nil {
-			return nil, util.UseTagError(err)
-		}
-		value, ok := bodyParams[paramKey]
-		if !ok {
-			continue
-		}
-		err = setParamValue(addBodyPrefix(paramKey), value, bodyMap, innerParam)
-		if err != nil {
-			return nil, err
-		}
-	}
-	// 清理body中的因自定义参数的占位符而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体参数名及参数值被追加其后
-	validBody = util.CopyValidObjItem(bodyMap)
-
-	return restoringEmptyValue(validBody), nil
 }
 
 func restoringEmptyValue(value interface{}) interface{} {
@@ -334,6 +182,9 @@ func restoringEmptyValue(value interface{}) interface{} {
 			newSlice = append(newSlice, tmpVar)
 		}
 		return newSlice
+	}
+	if simplifyValue, ok := value.(simplifyValue); ok {
+		return simplifyValue.transformedValue
 	}
 	// 普通类型
 	return value
@@ -391,7 +242,6 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
 		return nil, util.OpenApiTagError(err)
 	}
 	return response, nil
-
 }
 
 func isServerError(statusCode int) bool {
@@ -513,7 +363,7 @@ func processServiceCommand(ctx *model.Context) {
 	execute(ctx, regionValue)
 }
 
-func buildTempProfile(ctx *model.Context, regionValue *meta.UserParamValue) {
+func buildTempProfile(ctx *model.Context, regionValue *meta.InputParamValue) {
 	if ctx.Command.Conf != nil && ctx.Command.Conf.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		return
 	}
@@ -640,7 +490,7 @@ func buildCommand(command *model.Command, inputCmd []string) []string {
 }
 
 // 根据入参构建command对象，并将入参转为map类型
-func buildInputParamMapAndCommand(command *model.Command, inputCmd []string) (meta.UserParams, error) {
+func buildInputParamMapAndCommand(command *model.Command, inputCmd []string) (meta.InputParams, error) {
 	params := buildCommand(command, inputCmd)
 	inputParams, err := buildInputParams(command, params)
 	return inputParams, err

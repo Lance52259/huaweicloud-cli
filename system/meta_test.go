@@ -20,7 +20,7 @@ func TestOperatorMetaHelp(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Write = write
 	context.Command = &model.Command{Service: model.MetaOperate}
-	context.InputParams = meta.UserParams{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+	context.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	context.Command.IsHelp = true
 	context.Command.Operation = config.ClearOperation
 	OperatorMeta(context)
@@ -37,9 +37,9 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Write = write
 	context.Command = &model.Command{Service: model.MetaOperate}
-	inputParams := []meta.UserParams{{},
-		{"a": &meta.UserParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true}},
-		{model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}}
+	inputParams := []meta.InputParams{{},
+		{"a": &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
+		{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
 	for _, params := range inputParams {
 		context.InputParams = params
 		OperatorMeta(context)
@@ -58,8 +58,8 @@ func TestOperatorMetaDownload(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	context.Write = write
 	context.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
-	context.InputParams = meta.UserParams{config.ReadTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "5", HasParsed: true}}
+	context.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true}}
 	tempIsMutual := util.IsMutual
 	util.IsMutual = true
 	OperatorMeta(context)
@@ -72,20 +72,20 @@ func TestOperatorMetaDownload(t *testing.T) {
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
-	pathParams := meta.UserParams{}
+	pathParams := meta.InputParams{}
 	result := isMetaCmdValid(pathParams)
 	assert.True(t, result)
 
-	pathParams = meta.UserParams{
-		model.ParamHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		model.Clear:     &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+	pathParams = meta.InputParams{
+		model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		model.Clear:     &meta.InputParamValue{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)
 
-	pathParams = meta.UserParams{
-		"a":         &meta.UserParamValue{Value: util.NullString, HasParsed: true},
-		model.Clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+	pathParams = meta.InputParams{
+		"a":         &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)

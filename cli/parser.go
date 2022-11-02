@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/util"
 	"math"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -1172,50 +1171,50 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 	return &apiDef, nil
 }
 
-func parseStringAndFile(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if err := model.IsStringValueValid(&innerParam, paramValue.Value); err != nil {
+func parseStringAndFile(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	if err := model.IsStringValueValid(&innerParam, paramKey, paramValue.Value); err != nil {
 		return err
 	}
 
-	upItem[paramKey] = valueForDryRun(paramValue)
+	upItem[currentKey] = valueForDryRun(paramValue)
 	return nil
 }
 
-func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	value, err := model.IsIntegerValueValid(&innerParam, paramValue.Value)
+func parseInteger(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	value, err := model.IsIntegerValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 		return nil
 	}
-	upItem[paramKey] = value
+	upItem[currentKey] = value
 	return nil
 }
 
-func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	value, err := model.IsFloatValueValid(&innerParam, paramValue.Value)
+func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+	value, err := model.IsFloatValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 	} else {
-		upItem[paramKey] = value
+		upItem[currentKey] = value
 	}
 	return nil
 }
 
-func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
+func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
 	boolValue, err := strconv.ParseBool(paramValue.Value)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))
+		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	if isDryRun() && paramValue.IsEncrypt {
-		upItem[paramKey] = util.AnonymizeAll()
+		upItem[currentKey] = util.AnonymizeAll()
 	} else {
-		upItem[paramKey] = boolValue
+		upItem[currentKey] = boolValue
 	}
 	return nil
 }
@@ -1223,75 +1222,6 @@ func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *me
 // 判断是否是dry-run模式
 func isDryRun() bool {
 	return util.DryRunMode
-}
-
-// 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(upItem map[string]interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if err := IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{}), paramKey); err != nil {
-		return err
-	}
-	paramType := getArrayParamType(innerParam.ParamType)
-	upItemMap := map[string]interface{}{paramKey: paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, paramKey, paramValue, innerParam)
-		if err != nil {
-			return err
-		}
-	}
-	if index == 1 {
-		tmpInterface := make([]interface{}, 1)
-		tmpInterface[0] = upItemMap[paramKey]
-		upItem[paramKey] = tmpInterface
-	} else {
-		(upItem[paramKey].([]interface{}))[index-1] = upItemMap[paramKey]
-	}
-	return nil
-}
-
-// 获取数组类型参数的最里层的参数类型
-func getArrayParamType(paramType string) string {
-	if !model.ParamTypeIsItem(paramType) {
-		return paramType
-	}
-	compile := regexp.MustCompile("array<(.*)>")
-	for model.ParamTypeIsItem(paramType) {
-		subMatch := compile.FindStringSubmatch(paramType)
-		if len(subMatch) == 2 {
-			paramType = subMatch[1]
-		} else {
-			return paramType
-		}
-	}
-	return paramType
-}
-
-// 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
-	if err := IsArrayValueValid(&innerParam, *upItem, paramKey); err != nil {
-		return err
-	}
-	if index > len(*upItem) {
-		return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
-	}
-	paramType := getArrayParamType(innerParam.ParamType)
-	upItemMap := map[string]interface{}{paramKey: paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, paramKey, paramValue, innerParam)
-		if err != nil {
-			return err
-		}
-	}
-	(*upItem)[index-1] = upItemMap[paramKey]
-	return nil
-}
-
-// 数组元素个数校验
-func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, paramKey string) error {
-	itemLen := len(paramValue)
-	if paramStruct.MaxItems > 0 && float64(itemLen) > paramStruct.MaxItems {
-		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
-	}
-	return nil
 }
 
 func doOutput(result string, response *http.Response, cliContext *model.Context) {
