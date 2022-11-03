@@ -34,10 +34,20 @@ func InitCommand() *Command {
 
 // 构建调用中间服务的API时专用的Context
 func InitializeMiddleContext(conf *config.Conf, profile *config.Profile) *Context {
-	bridgeCtx := InitializeNewCLIContext()
-	bridgeCtx.Command.Conf = conf
-	bridgeCtx.Command.Profile = profile
-	return bridgeCtx
+	return &Context{
+		InputParams:    make(meta.InputParams),
+		FormData:       make(meta.InputParams),
+		CookieParams:   make(meta.InputParams),
+		AuthParams:     make(meta.InputParams),
+		BodyParams:     make(meta.InputParams),
+		Options:        make(meta.InputParams),
+		PathParams:     make(meta.InputParams),
+		QueryParams:    make(meta.InputParams),
+		HeaderParams:   make(meta.InputParams),
+		Command:        &Command{Conf: conf, Profile: profile},
+		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
+		ProjectIdParam: &meta.InputParamValue{},
+		DomainIdParam:  &meta.InputParamValue{}}
 }
 
 func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {

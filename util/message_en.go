@@ -456,7 +456,7 @@ func customDictEN() {
 	dictEN[MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS] = "All custom parameters in profile %s are deleted."
 	dictEN[MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS] = "From profile %s, custom parameter %s is deleted."
 	dictEN[MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR] = "Custom parameters cannot be used to specify a profile."
-	dictEN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "The profile %s does not contain the custom parameter used by the value of %s,. To add a custom parameter, run `%s configure set --cli-profile=%s --cli-custom=true`."
+	dictEN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "The profile %s does not contain the custom parameter used by the value of %s, To add a custom parameter, run `%s configure set --cli-profile=%s --cli-custom=true`."
 	dictEN[MSG_CANCELED_CONFIG_CUSTOM_TIP] = "Custom parameter setting canceled."
 	dictEN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "The %s file does not support custom parameters and all of its parameters will be used as is. Continue? (y/N): "
 	dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the default profile %s? (y/N): "
