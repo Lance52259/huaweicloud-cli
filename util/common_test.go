@@ -174,10 +174,9 @@ no-cache%2Cno-store&Signature=GL7c%2Test%3D",}],"status": "FINISH"}`
 
 func TestPrintPrettyJson(t *testing.T) {
 	input := `{"test":{"description":"english+\u4e2d\u6587+chinese","item":"123+\u4e2d\u6587+chinese","name":"\u4e2d\u6587+english+\u4e2d\u6587+123"}}`
-	write.Reset()
 	outputInfo := &OutputInfo{FilterExpression: NullString}
 	PrintPrettyJson(outputInfo, NullString, write)
-	assert.Equal(t, NullString, write.String())
+	assert.Empty(t, write.String())
 
 	PrintPrettyJson(outputInfo, input, write)
 	expect := `{
@@ -189,20 +188,17 @@ func TestPrintPrettyJson(t *testing.T) {
 }
 `
 	assert.Equal(t, expect, write.String())
-
 	write.Reset()
+
 	jsonStr, err := ToEscapeByte(nil)
 	if err != nil {
 		return
 	}
 	result := "{\"response_body\":" + string(jsonStr) + ",\"response_header\":" + string(jsonStr) + "}"
 	PrintPrettyJson(outputInfo, result, write)
-	expect = `{
-  "response_body": null,
-  "response_header": null
-}
-`
+	expect = "{\n  \"response_body\": null,\n  \"response_header\": null\n}\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestCheckInputFileSize(t *testing.T) {
@@ -477,7 +473,6 @@ func TestIsSuccess(t *testing.T) {
 }
 
 func TestPrintJsonResult(t *testing.T) {
-	write.Reset()
 	jsonStr := `{"name":"test","mode":"modeTest","AK":"testAK","SK":"testSK","ST":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
 	FormatPrintJsonResult(jsonStr, write)
 	except := `{
@@ -497,10 +492,11 @@ func TestPrintJsonResult(t *testing.T) {
 }
 `
 	assert.Equal(t, except, write.String())
-
 	write.Reset()
+
 	FormatPrintJsonResult("test", write)
 	assert.Equal(t, "test\n", write.String())
+	write.Reset()
 }
 
 func TestGetFilteredJsonResult(t *testing.T) {
@@ -565,16 +561,13 @@ func TestIsIntlEnvironment(t *testing.T) {
 }
 
 func TestIsCnEnvironment(t *testing.T) {
-	assert.False(t, IsCnEnvironment())
+	assert.True(t, IsCnEnvironment())
 	Environment = cnEnv
 	assert.True(t, IsCnEnvironment())
-	Environment = betaEnv
-}
-
-func TestIsGammaEnvironment(t *testing.T) {
-	assert.False(t, IsGammaEnvironment())
 	Environment = gammaEnv
-	assert.True(t, IsGammaEnvironment())
+	assert.True(t, IsCnEnvironment())
+	Environment = intlEnv
+	assert.False(t, IsCnEnvironment())
 	Environment = betaEnv
 }
 

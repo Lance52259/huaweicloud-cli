@@ -160,9 +160,9 @@ func TestNormalInit(t *testing.T) {
 	configuration.Crypter = config.Crypter
 	configuration.Nonce = config.Nonce
 	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	p.AccessKeyId = util.Base64Encode(cryptData)
+	p.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	p.SecretAccessKey = util.Base64Encode(cryptData)
+	p.SecretAccessKey = base64Encode(cryptData)
 	p.SkipSecureVerify = util.TrueStr
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
@@ -210,9 +210,9 @@ func TestDeleteConfigure(t *testing.T) {
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.AccessKeyId = util.Base64Encode(cryptData)
+	testProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	testProfile.SecretAccessKey = base64Encode(cryptData)
 	testProfile.ConnectTimeout = 5
 	testProfile.ReadTimeout = 10
 	testProfile.SkipSecureVerify = util.TrueStr
@@ -617,4 +617,18 @@ func TestDeleteProfile(t *testing.T) {
 	assert.Equal(t, "test01", updateConf.CurrentProfile)
 	deleteProfile(updateConf, "test01")
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
+}
+
+func TestBase64Encode(t *testing.T) {
+	expected := "test"
+	testBytes := []byte{0xb5, 0xeb, 0x2d}
+	result := base64Encode(testBytes)
+	assert.Equal(t, expected, result)
+}
+
+func TestBase64Decode(t *testing.T) {
+	expected := []byte{0xb5, 0xeb, 0x2d}
+	result, err := base64Decode("test")
+	assert.Nil(t, err)
+	assert.Equal(t, expected, result)
 }

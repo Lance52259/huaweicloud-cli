@@ -269,7 +269,8 @@ func TestCheckRequiredParam(t *testing.T) {
 	}
 	err = checkRequiredParam(ctx)
 	if err != nil {
-		assert.Contains(t, err.Error(), "缺少必填参数:\n"+identityMethods+util.Separator+util.ParamArray+"\n"+identityDomainName+"\n"+identityUserName+"\n"+identityPassword)
+		assert.Contains(t, err.Error(), "缺少必填参数:\n"+identityMethods+util.Separator+util.ParamArray+
+			util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)
 	}
 
 	ctx.InputParams[identityMethods+".1"] = &meta.InputParamValue{Value: passwordMethod, HasParsed: true}
@@ -376,20 +377,6 @@ func TestHandleDuplicateParamError(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 	err = handleDuplicateParamError("test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "test")))
-}
-
-func TestPreProcessCommand(t *testing.T) {
-	inputCommandStr1 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
-	preProcessCommand(inputCommandStr1)
-	assert.Equal(t, []string{util.CliShortName, "HWCloudCliTest", "ShowServer", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr1)
-
-	inputCommandStr2 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "--output=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
-	preProcessCommand(inputCommandStr2)
-	assert.Equal(t, []string{util.CliShortName, "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr2)
-
-	inputCommandStr3 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}
-	preProcessCommand(inputCommandStr3)
-	assert.Equal(t, []string{util.CliShortName, "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, inputCommandStr3)
 }
 
 func TestRemoveSystemParam(t *testing.T) {

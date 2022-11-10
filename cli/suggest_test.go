@@ -85,19 +85,24 @@ func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 
 func TestBuildSystemCommandSuggest(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 7)
+	assert.Len(t, suggest, 8)
 	assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
 	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
+	assert.Equal(t, model.ObsOperate, suggest[7].Text)
+	assert.Equal(t, util.GetMessage(util.MSG_OBS_HELP_TIP), suggest[7].Description)
 
-	temp := util.Environment
 	util.Environment = "intl"
 	suggest = buildSystemCommandSuggest()
-	assert.Len(t, suggest, 6)
+	assert.Len(t, suggest, 7)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})
-	util.Environment = temp
 
+	util.Environment = "ecloud"
+	suggest = buildSystemCommandSuggest()
+	assert.Len(t, suggest, 6)
+	assert.NotContains(t, suggest, prompt.Suggest{Text: model.ObsOperate, Description: util.GetMessage(util.MSG_OBS_HELP_TIP)})
+	util.Environment = "beta"
 }
 
 func TestBuildMetaOperateSuggests(t *testing.T) {

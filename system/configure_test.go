@@ -14,29 +14,28 @@ import (
 
 func TestDoConfigureCmd(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
-	write.Reset()
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
-	context.Write = write
-	DoConfigureCmd(context)
-	context.Command.Service = model.ConfigureOperate
-	context.Command.Operation = config.SetOperation
-	context.InputParams = meta.InputParams{"cli-profile": &meta.InputParamValue{Value: "test", HasParsed: true},
+	ctx.Write = write
+	DoConfigureCmd(ctx)
+	ctx.Command.Service = model.ConfigureOperate
+	ctx.Command.Operation = config.SetOperation
+	ctx.InputParams = meta.InputParams{"cli-profile": &meta.InputParamValue{Value: "test", HasParsed: true},
 		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK", HasParsed: true},
 		config.SecretKeyWithCli: &meta.InputParamValue{Value: "testSK", HasParsed: true},
 		"aa":                    &meta.InputParamValue{Value: "bb", HasParsed: true}}
-	DoConfigureCmd(context)
-	err := context.Command.SetCustomProfile(nil)
+	DoConfigureCmd(ctx)
+	err := ctx.Command.SetCustomProfile(nil)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
-	delete(context.InputParams, "aa")
-	context.Command.Operation = config.SetOperation
-	DoConfigureCmd(context)
-	err = context.Command.SetCustomProfile(nil)
+	delete(ctx.InputParams, "aa")
+	ctx.Command.Operation = config.SetOperation
+	DoConfigureCmd(ctx)
+	err = ctx.Command.SetCustomProfile(nil)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.NotNil(t, context.Command.Conf.CustomProfile)
+	assert.NotNil(t, ctx.Command.Conf.CustomProfile)
 	conf, err := config.GetConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
@@ -53,17 +52,18 @@ func TestDoConfigureCmd(t *testing.T) {
 		return
 	}
 	expectProfile.SetConfiguration(nil)
-	context.Command.Conf.CustomProfile.SetConfiguration(nil)
-	assert.Equal(t, expectProfile, *(context.Command.Conf.CustomProfile))
+	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
+	assert.Equal(t, expectProfile, *(ctx.Command.Conf.CustomProfile))
 
-	err = context.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test",
+	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test",
 		IsCustom: false, IsEncrypt: false, HasParsed: true}})
 	assert.Nil(t, err)
 	if err == nil {
-		context.Command.Conf.CustomProfile.SetConfiguration(nil)
-		assert.Equal(t, expectProfile, *(context.Command.Conf.CustomProfile))
+		ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
+		assert.Equal(t, expectProfile, *(ctx.Command.Conf.CustomProfile))
 	}
 	util.RemovePath(meta.ConfigPath)
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 var DoConfigureCmdExpect = `
@@ -89,34 +89,33 @@ Params:
 `
 
 func TestDoConfigureCmdHelp(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	context.Command = &model.Command{Service: model.ConfigureOperate}
-	DoConfigureCmd(context)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	ctx.Command = &model.Command{Service: model.ConfigureOperate}
+	DoConfigureCmd(ctx)
 	expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
+	ctx.Write.(*bytes.Buffer).Reset()
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.IsHelp = true
-	DoConfigureCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+	ctx.Command.IsHelp = true
+	DoConfigureCmd(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
+	ctx.Write.(*bytes.Buffer).Reset()
 
-	context.Command.Operation = "selp"
-	context.Command.IsHelp = false
-	context.Write.(*bytes.Buffer).Reset()
-	DoConfigureCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+	ctx.Command.Operation = "selp"
+	ctx.Command.IsHelp = false
+	DoConfigureCmd(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
+	ctx.Write.(*bytes.Buffer).Reset()
 
-	context.Command.Operation = "show"
-	context.Command.IsHelp = true
-	context.Write.(*bytes.Buffer).Reset()
-	DoConfigureCmd(context)
-	assert.Equal(t, DoConfigureCmdExpect, context.Write.(*bytes.Buffer).String())
+	ctx.Command.Operation = "show"
+	ctx.Command.IsHelp = true
+	DoConfigureCmd(ctx)
+	assert.Equal(t, DoConfigureCmdExpect, ctx.Write.(*bytes.Buffer).String())
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestDoConfigureCmd_set_delete(t *testing.T) {
-	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
@@ -144,10 +143,10 @@ func TestDoConfigureCmd_set_delete(t *testing.T) {
 
 	ctx.Command.Operation = config.DeleteOperation
 	delete(ctx.InputParams, config.XAuthTokenWithCli)
-	ctx.Write.(*bytes.Buffer).Reset()
 	DoConfigureCmd(ctx)
 	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}})
 	assert.NotNil(t, err)
 	assert.Nil(t, ctx.Command.Conf.CustomProfile)
 	util.RemovePath(meta.ConfigPath)
+	ctx.Write.(*bytes.Buffer).Reset()
 }

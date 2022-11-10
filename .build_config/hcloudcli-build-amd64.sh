@@ -33,6 +33,11 @@ elif [ ${Environment} == "ecloud" ]; then
   cliName="ecloud"
 fi
 
+// obsutil 修改了依赖包
+go mod tidy
+echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}/template.go
+
+
 echo "Building project for Windows..."
 cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe

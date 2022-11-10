@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
@@ -81,7 +82,7 @@ func TestMatchService(t *testing.T) {
 	command = &model.Command{Service: "hwcloud"}
 	err = matchService(command, serviceDefinition)
 	assert.Equal(t, "hwcloud", command.Service)
-	assert.Equal(t, util.NullString, command.ServiceCategory)
+	assert.Empty(t, command.ServiceCategory)
 	assert.NotNil(t, err)
 	assert.False(t, config.IsGlobalService)
 	command = &model.Command{Service: "IAM"}
@@ -182,7 +183,6 @@ func TestMatchOperation(t *testing.T) {
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
-	write.Reset()
 	context := model.InitializeNewCLIContext()
 	context.Write = write
 	flag := checkServiceAndOperation(context)
@@ -229,6 +229,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	flag = checkServiceAndOperation(context)
 	assert.False(t, flag)
 	assert.True(t, context.Command.IsMultipleVersion)
+	context.Write.(*bytes.Buffer).Reset()
 }
 
 func TestIsRegionValid(t *testing.T) {

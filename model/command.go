@@ -7,73 +7,23 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 )
 
-// 对obs服务和iam服务做特殊处理
+// 对iam服务做特殊处理
 func (c *Command) SetServiceCustomOperation() {
-	switch strings.ToLower(c.Service) {
-	case IamServer:
-		initIamOperation(c)
-	case ObsServer:
-		initObsOperation(c)
+	if !strings.EqualFold(c.Service, IamServer) {
+		return
 	}
-}
-
-func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-	paramValue, ok := cliContext.PathParams[objectName]
-	if !ok {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
-	}
-	realPath, err := util.CheckInputFileSize(paramValue.Value, util.MaxUploadFileSize)
-	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
-	}
-	_, filename, err := util.GetFileDirAndName(realPath)
-	if err != nil {
-		return err
-	}
-	cliRequest.ContentType, ok = config.ContentTypeMap[strings.ToLower(filepath.Ext(filename))]
-	if !ok {
-		cliRequest.ContentType = TagApplicationJson
-	}
-	jsonBytes, err := util.ReadFileWithLock(realPath)
-	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
-	}
-	cliRequest.Body = jsonBytes
-	return nil
-}
-
-func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
-	ProcessOutput(result, cliContext)
-	paramValue, ok := cliContext.PathParams[objectName]
-	if !ok {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
-	}
-	return util.DownloadFileToLocal(paramValue.Value, response.Body)
-}
-
-func initIamOperation(command *Command) {
 	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-	if util.IsElemInSliceIgnoreCase(strings.Split(command.Operation, util.RefSeparator)[0], operations) {
-		command.HandleAfterRequest = IamPrintToken
+	if util.IsElemInSliceIgnoreCase(strings.Split(c.Operation, util.RefSeparator)[0], operations) {
+		c.HandleAfterRequest = IamPrintToken
 	}
 }
 
-func initObsOperation(command *Command) {
-	splits := strings.Split(command.Operation, util.RefSeparator)
-	if strings.EqualFold(splits[0], "GetObject") {
-		command.HandleAfterRequest = obsSaveFile
-	} else if strings.EqualFold(splits[0], "PutObject") {
-		command.HandleBeforeRequest = obsReadFile
-	}
-}
-
-func IamPrintToken(result string, response *http.Response, cliContext *Context) error {
+func IamPrintToken(result string, response *http.Response, cliContext *Context) {
 	headerByte, err := util.ToEscapeByte(response.Header)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
@@ -85,7 +35,6 @@ func IamPrintToken(result string, response *http.Response, cliContext *Context) 
 		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
 		ProcessOutput(result, cliContext)
 	}
-	return nil
 }
 
 // true代表timeout的值是从命令行输入的参数中获取

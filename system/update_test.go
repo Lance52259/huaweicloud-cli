@@ -38,14 +38,14 @@ func TestUpdateCli(t *testing.T) {
 		context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
 		context.Write = write
 		UpdateCli(context)
-		assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+		assert.Empty(t, context.Write.(*bytes.Buffer).String())
 		context.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
 			config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "6", HasParsed: true}}
 
 		context.Command.Service = model.UpdateOperate
 		UpdateCli(context)
 		util.IsMutual = tempIsMutual
-		assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+		assert.Empty(t, context.Write.(*bytes.Buffer).String())
 		util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
 	}
 }

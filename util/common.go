@@ -343,7 +343,6 @@ func IsHelp(commandStr []string) bool {
 
 // 判断是否为自定义host
 func IsSelfDefHost(hostStr string) bool {
-	// obs normal endpoint
 	if strings.HasSuffix(hostStr, "myhuaweicloud"+DotCom) || strings.HasSuffix(hostStr, "huawei"+DotCom) || strings.HasSuffix(hostStr, "myhwclouds"+DotCom) {
 		return false
 	}
@@ -564,12 +563,7 @@ func IsIntlEnvironment() bool {
 
 // 返回是否为华为云中国站环境
 func IsCnEnvironment() bool {
-	return Environment == cnEnv
-}
-
-// 返回是否为华为云预发环境
-func IsGammaEnvironment() bool {
-	return Environment == gammaEnv
+	return Environment == cnEnv || Environment == gammaEnv || Environment == betaEnv
 }
 
 // 返回是否为伙伴云G42环境

@@ -88,8 +88,8 @@ func TestGetInputProjectId(t *testing.T) {
 	context.AuthParams = meta.InputParams{config.DomainId: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(context)
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, projectValue)
-	assert.Equal(t, util.NullString, projectKey)
+	assert.Empty(t, projectValue)
+	assert.Empty(t, projectKey)
 
 	context.AuthParams = meta.InputParams{
 		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test01", HasParsed: true},
@@ -133,8 +133,8 @@ func TestGetInputProjectId(t *testing.T) {
 func TestGetJsonInputProjectId(t *testing.T) {
 	context := model.InitializeNewCLIContext()
 	projectKey, projectValue := getJsonInputProjectId(context)
-	assert.Equal(t, util.NullString, projectKey)
-	assert.Equal(t, util.NullString, projectValue)
+	assert.Empty(t, projectKey)
+	assert.Empty(t, projectValue)
 
 	context.Command = &model.Command{
 		JsonInputInfo: &model.JsonInputInfo{
@@ -151,12 +151,9 @@ func TestGetJsonInputProjectId(t *testing.T) {
 
 func TestBuildAuthMode(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	ctx.Command.Service = model.ObsServer
 	cliRequest := &meta.CLIRequest{}
-	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.ObsAkSk, cliRequest.AuthMode)
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	ctx.Command.Service = "iam"
+	ctx.Command.Service = model.IamServer
 	buildAuthMode(ctx, cliRequest)
 	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
 
@@ -266,17 +263,17 @@ func TestParseCliInputParam(t *testing.T) {
 
 func TestGetParamKeyAndValue(t *testing.T) {
 	paramKey, paramValue := getParamKeyAndValue("aa")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--=")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa=")
 	assert.Equal(t, "aa", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa=aa")
 	assert.Equal(t, "aa", paramKey)
 	assert.Equal(t, "aa", paramValue)

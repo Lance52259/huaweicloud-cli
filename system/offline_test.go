@@ -225,27 +225,27 @@ func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", true)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, "tempDir")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", false)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, "tempDir")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, "tempDir")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, "tempDir")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", true)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, "error")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 
 	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", false)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, "error")))
-	assert.Equal(t, util.NullString, tempPath)
+	assert.Empty(t, tempPath)
 }
 
 func TestGetOriginFileAndCheckSha(t *testing.T) {

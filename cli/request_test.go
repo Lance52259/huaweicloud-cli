@@ -211,11 +211,6 @@ func TestBuildHost(t *testing.T) {
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}, Host: "query"}
 	buildHost(ctx, cliRequest)
-	assert.Equal(t, "query", cliRequest.Host)
-	assert.Equal(t, "cloud", ctx.DebugRequest.Host)
-
-	ctx.Command.Service = model.ObsServer
-	buildHost(ctx, cliRequest)
 	assert.Equal(t, "test22.query", cliRequest.Host)
 	assert.Equal(t, "test22.cloud", ctx.DebugRequest.Host)
 
@@ -373,11 +368,6 @@ func TestAssemblePathBasicParam(t *testing.T) {
 	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
 	assert.Equal(t, paramValue, pathParams[paramKey])
 	assert.Equal(t, paramValue, debugPathParams[paramKey])
-	ctx.Command.Service = model.ObsServer
-	ctx.PathParams = meta.InputParams{paramKey: &meta.InputParamValue{Value: paramValue, HasParsed: true, IsEncrypt: true}}
-	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
-	assert.Equal(t, paramValue, pathParams[paramKey])
-	assert.Equal(t, util.AnonymousString, debugPathParams[paramKey])
 }
 
 func TestBuildHeader(t *testing.T) {

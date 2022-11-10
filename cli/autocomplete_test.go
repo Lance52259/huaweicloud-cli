@@ -869,27 +869,26 @@ func TestProjectIdIsPrompted(t *testing.T) {
 }
 
 func TestPrintAutoComplete(t *testing.T) {
-	write.Reset()
 	PrintAutoComplete(write, []prompt.Suggest{}, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoComplete(write, suggests, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	PrintAutoComplete(write, suggests, "sug")
 	assert.Equal(t, "suggest\n", write.String())
 	write.Reset()
 	PrintAutoComplete(write, suggests, "te")
 	assert.Equal(t, "text\n", write.String())
-	suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
 	write.Reset()
+	suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
 	PrintAutoComplete(write, suggests, "--cli-mode=")
 	assert.Equal(t, "\"AKSK\"\n\"token\"\n", write.String())
+	write.Reset()
 }
 
 func TestPrintAutoCompleteForToolKit(t *testing.T) {
-	write.Reset()
 	PrintAutoCompleteForToolKit(write, []prompt.Suggest{}, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoCompleteForToolKit(write, suggests, "sup")
 	assert.Equal(t, "null\n", write.String())
@@ -903,6 +902,7 @@ func TestPrintAutoCompleteForToolKit(t *testing.T) {
 	write.Reset()
 	PrintAutoCompleteForToolKit(write, suggests, "--cli-mode=")
 	assert.Equal(t, "[{\"Text\":\"\\\"AKSK\\\"\",\"Description\":\"testA\"},{\"Text\":\"\\\"token\\\"\",\"Description\":\"testB\"}]\n", write.String())
+	write.Reset()
 }
 
 func TestIsProfileFieldRequired(t *testing.T) {

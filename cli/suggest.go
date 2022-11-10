@@ -74,18 +74,27 @@ func buildLogOperateMap() []prompt.Suggest {
 	}
 }
 
-func buildSystemCommandSuggest() []prompt.Suggest {
-	systemCommandSuggest := []prompt.Suggest{
-		{Text: model.ConfigureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-		{Text: model.UpdateOperate, Description: util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)},
-		{Text: model.MetaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-		{Text: model.VersionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
-		{Text: model.AutoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
-		{Text: model.LogOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
-		{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
+func getSystemCommandMap() map[string]string {
+	return map[string]string{
+		model.ConfigureOperate:    util.GetMessage(util.MSG_CONFIG_HELP_TIP),
+		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName),
+		model.MetaOperate:         util.GetMessage(util.MSG_META_USAGE_TIP),
+		model.VersionOperate:      util.GetMessage(util.MSG_VERSION_USAGE_TIP),
+		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP),
+		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIP),
+		model.TemplateOperate:     util.GetMessage(util.MSG_TEMPLATE_HELP_TIP),
+		model.ObsOperate:          util.GetMessage(util.MSG_OBS_HELP_TIP),
 	}
-	if config.IsInternational() {
-		return systemCommandSuggest[:len(systemCommandSuggest)-1]
+}
+
+func buildSystemCommandSuggest() []prompt.Suggest {
+	sysCommands := getSysCommandByEnv()
+	systemCommandMap := getSystemCommandMap()
+	systemCommandSuggest := []prompt.Suggest{}
+	for _, sysCommand := range sysCommands {
+		if sysCommandDesc, ok := systemCommandMap[sysCommand]; ok {
+			systemCommandSuggest = append(systemCommandSuggest, prompt.Suggest{Text: sysCommand, Description: sysCommandDesc})
+		}
 	}
 	return systemCommandSuggest
 }

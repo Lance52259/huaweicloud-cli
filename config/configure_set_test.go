@@ -12,21 +12,6 @@ import (
 	"testing"
 )
 
-func TestIsInternational(t *testing.T) {
-	flag := IsInternational()
-	assert.False(t, flag)
-
-	util.Environment = "intl"
-	flag = IsInternational()
-	assert.True(t, flag)
-
-	util.Environment = "g42"
-	flag = IsInternational()
-	assert.True(t, flag)
-
-	util.Environment = "beta"
-}
-
 func TestSetOffline(t *testing.T) {
 	conf := Configuration{}
 	conf.setOffline(util.TrueStr)
@@ -204,9 +189,9 @@ func TestSetConfigureContent(t *testing.T) {
 	configuration.Crypter = config.Crypter
 	configuration.Nonce = config.Nonce
 	cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
+	defaultProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	defaultProfile.SecretAccessKey = base64Encode(cryptData)
 	defaultProfile.SkipSecureVerify = util.TrueStr
 	configuration.modifyProfile(defaultProfile)
 	assert.Equal(t, configuration, config)
@@ -221,9 +206,9 @@ func TestSetConfigureContent(t *testing.T) {
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.AccessKeyId = util.Base64Encode(cryptData)
+	testProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	testProfile.SecretAccessKey = base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
 	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)

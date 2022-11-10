@@ -40,10 +40,7 @@ func TestGetCred(t *testing.T) {
 	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
 	assert.Nil(t, err)
 
-	profile.AccessKeyId = "tk"
-	err = GetCred(request, &profile, meta.ObsAkSk, "debugRequestHost")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
-
+	profile.AccessKeyId = "ak"
 	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
@@ -52,8 +49,6 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = GetCred(request, &profile, meta.ObsAkSk, "debugRequestHost")
-	assert.Nil(t, err)
 
 	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
 	assert.Nil(t, err)

@@ -37,8 +37,8 @@ func TestGetReservedParamValueAndWarning(t *testing.T) {
 	assert.Equal(t, "testCustom", paramValue.Value)
 
 	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, SystemProjectId)
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue.Value)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue.Value)
 
 	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
@@ -57,14 +57,13 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 }
 
 func TestConfigureInitHelp(t *testing.T) {
-	write.Reset()
 	configureInitHelp(write)
 	expect := "  初始化并添加配置项'default'\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestConfigureSetHelp(t *testing.T) {
-	write.Reset()
 	configureSetHelp(write)
 	expect := `
 Params:
@@ -101,10 +100,10 @@ Params:
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), expect)
+	write.Reset()
 }
 
 func TestConfigureListHelp(t *testing.T) {
-	write.Reset()
 	configureListHelp(write)
 	expect := `
 Params:
@@ -119,93 +118,96 @@ Params:
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
 	assert.Contains(t, write.String(), expect)
+	write.Reset()
 }
 
 func TestConfigureShowHelp(t *testing.T) {
-	write.Reset()
 	configureShowHelp(write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
 	assert.Contains(t, write.String(), "--cli-profile")
 	assert.Contains(t, write.String(), "--cli-output")
 	assert.Contains(t, write.String(), "--cli-query")
 	assert.Contains(t, write.String(), "--cli-output-num")
+	write.Reset()
 }
 
 func TestConfigureDeleteHelp(t *testing.T) {
-	write.Reset()
 	configureDeleteHelp(write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
 	assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
+	write.Reset()
 }
 
 func TestConfigureTestHelp(t *testing.T) {
-	write.Reset()
 	configureTestHelp(write)
 	expect := "  检查配置文件格式\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestConfigureClearHelp(t *testing.T) {
-	write.Reset()
 	configureClearHelp(write)
 	expect := "  删除所有配置项\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestConfigureOperationHelp(t *testing.T) {
-	write.Reset()
 	ConfigureOperationHelp(InitOperation, write)
 	assert.Contains(t, write.String(), "初始化并添加配置项'default'")
 	assert.Contains(t, write.String(), util.CliShortName+" configure init")
-
 	write.Reset()
+
 	ConfigureOperationHelp(SetOperation, write)
 	assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       请求连接重试次数")
 	assert.Contains(t, write.String(), "--cli-lang\n    optional    string    语言[cn|en]")
-
 	write.Reset()
+
 	ConfigureOperationHelp(ShowOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
 	assert.Contains(t, write.String(), "--cli-output\n    optional    string    响应数据的输出格式[json|table|tsv]")
-
 	write.Reset()
+
 	ConfigureOperationHelp(ListOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
 	assert.Contains(t, write.String(), "--cli-query\n    optional    string    筛选响应数据的JMESPath路径")
-
 	write.Reset()
+
 	ConfigureOperationHelp(DeleteOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
 	assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
+	write.Reset()
 }
 
 func TestConfigureHelp(t *testing.T) {
-	write.Reset()
 	ConfigureHelp(write)
 	assert.Contains(t, write.String(), "Description:\n  配置管理,进行配置项添加、删除和修改等操作")
 	assert.Contains(t, write.String(), "Usage:\n  "+util.CliShortName+" configure <operation> --param1=value1 ...")
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
 	}
+	write.Reset()
 }
 
 func TestShowCliInfo(t *testing.T) {
-	write.Reset()
-	ShowCliInfo(write)
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
 	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nG42Cloud CLI Version " + util.CliVersion + util.OneSpaceStr + util.G42CLICopyright + "\n\n"
+	expect := "\nG42Cloud CLI Version " + util.CliVersion + util.OneSpaceStr + util.G42CLICopyright + "\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+
 	util.Environment = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
 	expect = "\nECLI Version " + util.CliVersion + util.OneSpaceStr + util.ECloudCLICopyright + "\n\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
+
 	util.Environment = "beta"
 	util.SetCliName()
+	ShowCliInfo(write)
+	expect = "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
 }

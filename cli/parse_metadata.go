@@ -289,8 +289,7 @@ func parseOperations(OperationArr []interface{}, operationList *meta.OperationLi
 // 解析operation详情信息的返回体
 func parseApiDetailsData(responseBodyByte []byte) (*meta.ApiDefinition, error) {
 	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(responseBodyByte), &dataMap)
-	if err != nil {
+	if err := util.ConvertStrToMap(string(responseBodyByte), &dataMap); err != nil {
 		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	return getApiDefinition(dataMap)

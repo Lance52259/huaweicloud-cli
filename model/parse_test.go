@@ -219,5 +219,5 @@ func TestHandleParamType(t *testing.T) {
 	testValue.ParamType = util.NullString
 	err = handleParamType(testValue, "d", config.Region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.Equal(t, util.NullString, testValue.ParamType)
+	assert.Empty(t, testValue.ParamType)
 }

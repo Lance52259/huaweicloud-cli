@@ -299,41 +299,53 @@ func TestIsBasicTypeValue(t *testing.T) {
 }
 
 func TestFormatOutput(t *testing.T) {
-	write.Reset()
 	outputInfo := &Output{Format: JsonFormat}
 	data := `{"vpcs":[{"i`
 	FormatOutput(outputInfo, data, write)
-	assert.Equal(t, write.String(), "{\"vpcs\":[{\"i\n")
+	assert.Equal(t, "{\"vpcs\":[{\"i\n", write.String())
+	write.Reset()
 
-	write.Reset()
-	data = `{"vpcs":[{"id":"testVpcId1","name":"vpc_1","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"testVpcId2","name":"vpc_2","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"},{"id":"testVpcId3","name":"vpc_3","description":"","cidr":"testIP","status":"OK","routes":[],"enterprise_project_id":"0"}]}`
-	FormatPrintJsonResult(data, write)
-	expect := write.String()
-	write.Reset()
+	data = `{"vpcs":[{"id":"testVpcId1","name":"vpc_1","description":"","status":"OK"},{"id":"testVpcId2","name":"vpc_2","description":"","status":"OK"}]}`
 	FormatOutput(outputInfo, data, write)
-	assert.Equal(t, write.String(), expect)
-
+	expected := `{
+  "vpcs": [
+    {
+      "id": "testVpcId1",
+      "name": "vpc_1",
+      "description": "",
+      "status": "OK"
+    },
+    {
+      "id": "testVpcId2",
+      "name": "vpc_2",
+      "description": "",
+      "status": "OK"
+    }
+  ]
+}
+`
+	assert.Equal(t, expected, write.String())
 	write.Reset()
+
 	outputInfo.Query = "vpcs[:2].id"
 	FormatOutput(outputInfo, data, write)
-	expect = "[\n  \"testVpcId1\",\n  \"testVpcId2\"\n]\n"
-	assert.Equal(t, write.String(), expect)
-
+	assert.Equal(t, "[\n  \"testVpcId1\",\n  \"testVpcId2\"\n]\n", write.String())
 	write.Reset()
+
 	outputInfo.Format = TsvFormat
 	FormatOutput(outputInfo, data, write)
 	assert.Contains(t, write.String(), "testVpcId1	testVpcId2")
-
 	write.Reset()
+
 	outputInfo.Query = ""
 	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), "VPCS	testIP		0	testVpcId2	vpc_2	OK")
-
+	assert.Contains(t, write.String(), "VPCS		testVpcId1	vpc_1	OK")
 	write.Reset()
+
 	outputInfo.Format = TableFormat
 	outputInfo.Query = "vpcs[1].routes"
 	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), NullString)
+	assert.Empty(t, write.String())
 }
 
 func TestGetNonKeyDataWides(t *testing.T) {

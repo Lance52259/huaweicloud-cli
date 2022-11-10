@@ -4,6 +4,7 @@ package config
 import (
 	"bufio"
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"hwcloudcli/meta"
@@ -131,12 +132,12 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, er
 	if err != nil {
 		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 	}
-	return util.Base64Encode(cryptData), nil
+	return base64Encode(cryptData), nil
 }
 
 // 获取Crypter字段的明文信息
 func getDecryptCryptKey(configuration *Configuration, rootCryptKey []byte) ([]byte, error) {
-	data, err := util.Base64Decode(configuration.Crypter)
+	data, err := base64Decode(configuration.Crypter)
 	if err != nil {
 		return nil, err
 	}
@@ -731,4 +732,18 @@ func AskSkpSecureVerify(isConfig bool) (bool, error) {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
 	}
 	return skpValue, nil
+}
+
+// 进行base64编码
+func base64Encode(input []byte) string {
+	return base64.StdEncoding.EncodeToString(input)
+}
+
+// 进行base64解码
+func base64Decode(input string) ([]byte, error) {
+	output, err := base64.StdEncoding.DecodeString(input)
+	if err != nil {
+		return []byte(util.NullString), fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+	}
+	return output, nil
 }

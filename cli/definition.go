@@ -150,11 +150,10 @@ var (
 		config.SourceProfile, config.AccessKey, config.SecretKey, config.SecurityToken, config.UserName, config.Password,
 		config.Domain, config.XAuthToken}
 	systemCommand = []string{model.ConfigureOperate, model.UpdateOperate, model.MetaOperate, model.VersionOperate,
-		model.AutoCompleteOperate, model.LogOperate, model.TemplateOperate}
+		model.AutoCompleteOperate, model.LogOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	reqAuthHeader        = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
-	apiNoValueParamList  = []string{model.ParamHelp, util.ParamDebug, model.Yes, util.ParamDryRun, util.ParamInteractive}
+	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.SecurityTokenHeader}
 	cliSysParamWhiteList = []string{util.ParamDebug, model.Yes, model.ParamHelp}
 	OptionsLibForHelp    = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,

@@ -11,59 +11,63 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright +
+		"\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []meta.InputParams{{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
 		{"XXX": &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}
-	context.Write = write
-	ShowVersion(context)
-	assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
-	context.Command.Operation = util.NullString
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}
+	ctx.Write = write
+	ShowVersion(ctx)
+	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+	ctx.Write.(*bytes.Buffer).Reset()
+
+	ctx.Command.Operation = util.NullString
 	for _, param := range params {
-		context.Write.(*bytes.Buffer).Reset()
-		context.InputParams = param
-		ShowVersion(context)
-		assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
-	}
-	context.Write.(*bytes.Buffer).Reset()
-	context.InputParams = meta.InputParams{}
-	ShowVersion(context)
-	if !util.IsWindows() {
-		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName, util.CliVersion)+"\n", context.Write.(*bytes.Buffer).String())
+		ctx.InputParams = param
+		ShowVersion(ctx)
+		assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command = nil
-	ShowVersion(context)
-	assert.Empty(t, context.Write.(*bytes.Buffer).String())
+	ctx.InputParams = meta.InputParams{}
+	ShowVersion(ctx)
+	if !util.IsWindows() {
+		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName,
+			util.CliVersion)+util.NewlineSeparator, ctx.Write.(*bytes.Buffer).String())
+	}
+	ctx.Write.(*bytes.Buffer).Reset()
+
+	ctx.Command = nil
+	ShowVersion(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestVersionCmdParamValid(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Command = &model.Command{Service: "version", Operation: "test"}
-	context.Write = write
-	context.InputParams = meta.InputParams{}
-	isRight := versionCmdParamValid(context)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{Service: "version", Operation: "test"}
+	ctx.Write = write
+	ctx.InputParams = meta.InputParams{}
+	isRight := versionCmdParamValid(ctx)
 	assert.False(t, isRight)
 
-	context.Command.Operation = util.NullString
-	isRight = versionCmdParamValid(context)
+	ctx.Command.Operation = util.NullString
+	isRight = versionCmdParamValid(ctx)
 	assert.True(t, isRight)
 
-	context.InputParams = meta.InputParams{"a": &meta.InputParamValue{Value: "test", HasParsed: true}}
-	isRight = versionCmdParamValid(context)
+	ctx.InputParams = meta.InputParams{"a": &meta.InputParamValue{Value: "test", HasParsed: true}}
+	isRight = versionCmdParamValid(ctx)
 	assert.False(t, isRight)
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestVersionOperationHelp(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Command.Service = model.VersionOperate
-	context.Write = write
-	versionOperationHelp(context)
-	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
-	assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command.Service = model.VersionOperate
+	ctx.Write = write
+	versionOperationHelp(ctx)
+	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright +
+		"\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
+	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+	ctx.Write.(*bytes.Buffer).Reset()
 }

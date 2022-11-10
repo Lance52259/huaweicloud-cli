@@ -31,7 +31,6 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 }
 
 func TestPrintResultAccordingToFormat(t *testing.T) {
-	write.Reset()
 	inputMap := meta.InputParams{
 		JsonFilterWithCli: &meta.InputParamValue{Value: "testKey1", HasParsed: true},
 		JsonFilter:        &meta.InputParamValue{Value: "aa.cc", HasParsed: true},
@@ -50,15 +49,15 @@ func TestPrintResultAccordingToFormat(t *testing.T) {
 		return
 	}
 	printResultByOutPutParams(inputMap, jsonStr, write)
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 
-	write.Reset()
 	inputMap = meta.InputParams{
 		JsonFilterWithCli: &meta.InputParamValue{Value: "testKey2", HasParsed: true},
 		JsonFilter:        &meta.InputParamValue{Value: "aa.cc", HasParsed: true},
 	}
 	printResultByOutPutParams(inputMap, jsonStr, write)
 	assert.Equal(t, "\"testValue2\"\n", write.String())
+	write.Reset()
 }
 
 func TestCheckOutputFormatParams(t *testing.T) {
@@ -100,34 +99,28 @@ func TestCheckOutputFormatParams(t *testing.T) {
 }
 
 func TestJMESPathAndPrintln(t *testing.T) {
-	write.Reset()
 	outputInfo := BuildInitOutputInfo()
 	outputInfo.FilterExpression = "cliJsonFilter"
 	inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"test","output-num":"false"}`
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
-	except := `{
-  "cli-json-filter": "mode",
-  "json-filter": "aa.cc",
-  "outputCols": "test",
-  "output-num": "false"
-}
-`
+	except := "{\n  \"cli-json-filter\": \"mode\",\n  \"json-filter\": \"aa.cc\",\n  \"outputCols\": \"test\",\n  \"output-num\": \"false\"\n}\n"
 	assert.Equal(t, except, write.String())
-
 	write.Reset()
+
 	outputInfo.FilterExpression = "outputCols"
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
 	assert.Equal(t, "\"test\"\n", write.String())
-
 	write.Reset()
+
 	outputInfo.FilterExpression = util.NullString
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
 	assert.Equal(t, except, write.String())
-
 	write.Reset()
+
 	outputInfo.FilterExpression = JsonFilterWithCli
 	JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
 	assert.Equal(t, "\"mode\"\n", write.String())
+	write.Reset()
 }
 
 func TestBuildTableParamAndOutput(t *testing.T) {
@@ -182,7 +175,7 @@ func TestGetColAndRowValues(t *testing.T) {
 	tableParam[OutputCols] = "name,mode,projectId"
 	cols, rows = GetColAndRowValues(tableParam)
 	assert.Len(t, cols, 4)
-	assert.Equal(t, util.NullString, rows)
+	assert.Empty(t, rows)
 
 	tableParam[OutputNum] = util.FalseStr
 	cols, _ = GetColAndRowValues(tableParam)

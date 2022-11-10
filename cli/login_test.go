@@ -221,13 +221,13 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	resp.StatusCode = 401
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
-	assert.Equal(t, util.NullString, token)
+	assert.Empty(t, token)
 
 	temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
 	resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
-	assert.Equal(t, util.NullString, token)
+	assert.Empty(t, token)
 }
 
 func TestProcessObtainAccountAuth(t *testing.T) {
@@ -245,7 +245,7 @@ func TestProcessObtainAccountAuth(t *testing.T) {
 	context.Command.Definition = &meta.ApiDefinition{}
 	result, err := processObtainAccountToken(context, regionValue)
 	assert.NotNil(t, err)
-	assert.Equal(t, util.NullString, result)
+	assert.Empty(t, result)
 }
 
 func TestExchangeCurrentToken(t *testing.T) {

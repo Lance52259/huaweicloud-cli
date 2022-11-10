@@ -17,7 +17,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	setDomainIdByRemote(context)
-	assert.Equal(t, util.NullString, context.Command.Profile.DomainId)
+	assert.Empty(t, context.Command.Profile.DomainId)
 	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
 	setDomainIdByRemote(context)
 	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.DomainId)
@@ -28,7 +28,7 @@ func TestSetProjectIdByRemote(t *testing.T) {
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(context, regionValue)
-	assert.Equal(t, util.NullString, context.Command.Profile.ProjectId)
+	assert.Empty(t, context.Command.Profile.ProjectId)
 	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
 	setProjectIdByRemote(context, regionValue)
 	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.ProjectId)
@@ -40,14 +40,14 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 	regionValue := &meta.InputParamValue{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, regionValue)
 	assert.Error(t, err, "Region parameter is empty.")
-	assert.Equal(t, util.NullString, projectIdFromRemote)
+	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 
 	context.Command.Profile.Region = "cn-north-7"
 	regionValue = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(context, regionValue)
 	assert.NotNil(t, err)
-	assert.Equal(t, util.NullString, projectIdFromRemote)
+	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 }
 
@@ -64,7 +64,7 @@ func TestCreateProjectId(t *testing.T) {
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	projectId, err := createProjectId(context)
 	assert.NotNil(t, err)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 }
 
 func TestGetPublicRegionList(t *testing.T) {
@@ -85,7 +85,7 @@ func TestSendRequestForId(t *testing.T) {
 func TestParseDomainId(t *testing.T) {
 	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
 	domainId, err := parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "invalid character")
@@ -93,27 +93,27 @@ func TestParseDomainId(t *testing.T) {
 
 	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"ss\"}"))
 	domainId, err = parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "incorrect response body")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[]}"))
 	domainId, err = parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[\"testDomainId\",\"testDomainId\"]}"))
 	domainId, err = parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body contains multiple domain IDs")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[\"testDomainId\"]}"))
 	domainId, err = parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[{\"test\":\"DomainId\"}]}"))
 	domainId, err = parseDomainId(response)
-	assert.Equal(t, util.NullString, domainId)
+	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[{\"id\":\"DomainId\"}]}"))
@@ -173,31 +173,31 @@ func TestParseChildProjectIds(t *testing.T) {
 func TestParseParentProjectId(t *testing.T) {
 	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
 	projectId, flag, err := parseParentProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.False(t, flag)
 	assert.Contains(t, err.Error(), "invalid character")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[]}"))
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.True(t, flag)
 	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"s\",\"f\"]}"))
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.False(t, flag)
 	assert.Contains(t, err.Error(), "the response body contains multiple project IDs")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"s\"]}"))
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.False(t, flag)
 	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"s\":\"f\"}]}"))
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.False(t, flag)
 	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
 
@@ -211,22 +211,22 @@ func TestParseParentProjectId(t *testing.T) {
 func TestParseNewProjectId(t *testing.T) {
 	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
 	projectId, err := parseNewProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.Contains(t, err.Error(), "invalid character")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"test\"}"))
 	projectId, err = parseNewProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.Contains(t, err.Error(), "incorrect response body")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"project\":\"test\"}"))
 	projectId, err = parseNewProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"project\":{\"test\":\"testProjectId\"}}"))
 	projectId, err = parseNewProjectId(response)
-	assert.Equal(t, util.NullString, projectId)
+	assert.Empty(t, projectId)
 	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
 
 	response.Body = io.NopCloser(strings.NewReader("{\"project\":{\"id\":\"testProjectId\"}}"))

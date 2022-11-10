@@ -12,20 +12,23 @@ import (
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
-	write.Reset()
 	util.Environment = "ecloud"
 	optionHelp(write, true)
 	assert.NotContains(t, write.String(), config.UserNameWithCli)
+	write.Reset()
+	util.Environment = "g42"
+	optionHelp(write, true)
+	assert.Contains(t, write.String(), config.UserNameWithCli)
 	write.Reset()
 	util.Environment = "beta"
 	optionHelp(write, true)
 	assert.Contains(t, write.String(), config.Help)
 	assert.Contains(t, write.String(), util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP))
 	assert.Contains(t, write.String(), config.UserNameWithCli)
+	write.Reset()
 }
 
 func TestOptionHelpWithFalseParam(t *testing.T) {
-	write.Reset()
 	optionHelp(write, false)
 	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP) + `
   --help	    ` + util.GetMessage(util.MSG_HELP_USAGE_TIP) + `
@@ -33,10 +36,10 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
   --interactive	    ` + util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP) + `
 `
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestDisplayAvailableServices(t *testing.T) {
-	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
@@ -54,7 +57,6 @@ func TestDisplayAvailableServices(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-	write.Reset()
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
@@ -62,8 +64,7 @@ func TestSystemHelp(t *testing.T) {
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write
-	for _, env := range []string{"g42", "beta"} {
-		write.Reset()
+	for _, env := range []string{"g42", "ecloud", "beta"} {
 		util.Environment = env
 		util.SetCliName()
 		SystemHelp(ctx)
@@ -71,23 +72,85 @@ func TestSystemHelp(t *testing.T) {
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 		assert.Contains(t, write.String(), "IAM")
 		if !util.IsWindows() {
-			if util.Environment == "beta" {
-				assert.Contains(t, write.String(), "template")
-			} else {
+			if util.IsBetaEnvironment() {
+				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template | obs")
+			} else if env == "ecloud" {
 				assert.NotContains(t, write.String(), "template")
+				assert.NotContains(t, write.String(), "obs")
+			} else {
+				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | obs")
 			}
-			assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
 			assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
-			assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
+			if env != "ecloud" {
+				assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
+			} else {
+				assert.NotContains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
+			}
 		}
+		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
-	write.Reset()
 	ctx.Command.IsHelp = true
 	SystemHelp(ctx)
-	assert.Contains(t, write.String(), "APIExplorer")
-	assert.Contains(t, write.String(), "APIG")
-	assert.Contains(t, write.String(), "ProjectMan")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIExplorer")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIG")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "ProjectMan")
+	ctx.Write.(*bytes.Buffer).Reset()
+}
+
+func TestPrintLogo(t *testing.T) {
+	util.Environment = "g42"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
+	write.Reset()
+
+	util.Environment = "ecloud"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to ECLI!")
+	write.Reset()
+
+	util.Environment = "beta"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	write.Reset()
+}
+
+func TestGetSysCommandByEnv(t *testing.T) {
+	util.Environment = "ecloud"
+	result := getSysCommandByEnv()
+	assert.Len(t, result, 6)
+	assert.NotContains(t, result, model.ObsOperate)
+	assert.NotContains(t, result, model.TemplateOperate)
+
+	util.Environment = "g42"
+	result = getSysCommandByEnv()
+	assert.Len(t, result, 7)
+	assert.Contains(t, result, model.ObsOperate)
+	assert.NotContains(t, result, model.TemplateOperate)
+
+	util.Environment = "beta"
+	result = getSysCommandByEnv()
+	assert.Len(t, result, 8)
+	assert.Contains(t, result, model.ObsOperate)
+	assert.Contains(t, result, model.TemplateOperate)
+}
+
+func TestPrintCLILogo(t *testing.T) {
+	printCLILogo(write)
+	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	write.Reset()
+}
+
+func TestPrintG42Logo(t *testing.T) {
+	printG42Logo(write)
+	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
+	write.Reset()
+}
+
+func TestPrintECloudLogo(t *testing.T) {
+	printECloudLogo(write)
+	assert.Contains(t, write.String(), "Welcome to ECLI!")
+	write.Reset()
 }
 
 func TestGetUsage(t *testing.T) {
@@ -152,8 +215,15 @@ func TestGetRequired(t *testing.T) {
 	assert.Equal(t, "required", result)
 }
 
+func TestGetRegionOrProjectUsage(t *testing.T) {
+	result := getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+	assert.Equal(t, util.GetMessage(util.MSG_PROJECT_ID_TIP), result)
+
+	result = getRegionOrProjectUsage(config.RegionWithCli)
+	assert.Equal(t, util.GetMessage(util.MSG_REGION_ID_TIP), result)
+}
+
 func TestAssociationService(t *testing.T) {
-	write.Reset()
 	operationList := &meta.OperationList{
 		ApiList: map[string]meta.OperationDefinition{
 			"addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
@@ -164,15 +234,7 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "AddCorpPattern")
 		assert.Contains(t, write.String(), "AddFacesByBase64")
 	}
-
-	operationList.ApiList = map[string]meta.OperationDefinition{
-		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
-	command.Operation = "ShowStone"
-	AssociationService(write, command, operationList)
-	if !util.IsWindows() {
-		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v1")
-		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v2")
-	}
+	write.Reset()
 
 	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: false}
 	AssociationService(write, command, operationList)
@@ -180,46 +242,22 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "AddCorpPattern")
 		assert.Contains(t, write.String(), "AddFacesByBase64")
 	}
+	write.Reset()
+
+	operationList.ApiList = map[string]meta.OperationDefinition{
+		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
+	command.Operation = "ShowStone"
+	command.IsMultipleVersion = true
+	AssociationService(write, command, operationList)
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v1")
+		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v2")
+	}
+	write.Reset()
 }
 
 func TestApiDefinitionValid(t *testing.T) {
-	file := &meta.FileCache{}
-	assert.False(t, apiDefinitionValid(file))
-}
-
-func TestGetLangFormHeaderLang(t *testing.T) {
-	tempRequestHeaderLang := util.RequestHeaderLang
-	util.RequestHeaderLang = util.RequestHeaderEn
-	result := getLangFormHeaderLang()
-	assert.Equal(t, util.LangEn, result)
-	util.RequestHeaderLang = util.RequestHeaderCn
-	result = getLangFormHeaderLang()
-	assert.Equal(t, util.LangCn, result)
-	util.RequestHeaderLang = tempRequestHeaderLang
-}
-
-func TestCommandPrintHelpInfo(t *testing.T) {
-	write.Reset()
-	command := model.InitCommand()
-	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), util.KooCLICopyright)
-
-	write.Reset()
-	command.Service = "test"
-	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 "+util.KooCLICopyright+"\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
-}
-
-func TestPrintCLILogo(t *testing.T) {
-	write.Reset()
-	printCLILogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
-}
-
-func TestPrintG42Logo(t *testing.T) {
-	write.Reset()
-	printG42Logo(write)
-	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
+	assert.False(t, apiDefinitionValid(&meta.FileCache{}))
 }
 
 func TestGetYamlName(t *testing.T) {
@@ -246,4 +284,37 @@ func TestGetYamlName(t *testing.T) {
 	assert.NotNil(t, err)
 	_, err = getYamlName([]string{"test"}, true, true)
 	assert.NotNil(t, err)
+}
+
+func TestGetLangFormHeaderLang(t *testing.T) {
+	util.RequestHeaderLang = util.RequestHeaderEn
+	result := getLangFormHeaderLang()
+	assert.Equal(t, util.LangEn, result)
+	util.RequestHeaderLang = util.RequestHeaderCn
+	result = getLangFormHeaderLang()
+	assert.Equal(t, util.LangCn, result)
+}
+
+func TestIsOpenApiV3(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	result := isOpenApiV3(resultMap)
+	assert.False(t, result)
+	resultMap[model.VersionOperate] = true
+	result = isOpenApiV3(resultMap)
+	assert.False(t, result)
+	resultMap[model.VersionOperate] = openApiV3
+	result = isOpenApiV3(resultMap)
+	assert.True(t, result)
+}
+
+func TestCommandPrintHelpInfo(t *testing.T) {
+	command := model.InitCommand()
+	printHelpInfo(command, write)
+	assert.Contains(t, write.String(), util.KooCLICopyright)
+	write.Reset()
+
+	command.Service = "test"
+	printHelpInfo(command, write)
+	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 "+util.KooCLICopyright+"\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	write.Reset()
 }

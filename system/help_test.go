@@ -11,7 +11,6 @@ import (
 )
 
 func TestMetaCmdHelp(t *testing.T) {
-	write.Reset()
 	metaCmdHelp(write)
 	expect := "Description:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  " + util.CliShortName + " meta <operation>\n\nAvailable Operations:\n"
 	assert.Contains(t, write.String(), expect)
@@ -22,40 +21,42 @@ func TestMetaCmdHelp(t *testing.T) {
 		assert.Contains(t, write.String(), config.DownloadOperation)
 		assert.Contains(t, write.String(), config.ClearOperation)
 	}
+	write.Reset()
 }
 
 func TestMetaOperationHelp(t *testing.T) {
-	write.Reset()
 	metaOperationHelp(config.ClearOperation, write)
 	expect := "Description:\n  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
+
 	metaOperationHelp(config.DownloadOperation, write)
-	expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n"
+	expect = "Description:\n  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--" +
+		config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n"
 	assert.Contains(t, write.String(), expect)
+	write.Reset()
 }
 
 func TestMetaClearHelp(t *testing.T) {
-	write.Reset()
 	metaClearHelp(write)
 	expect := "  清除本地元数据缓存\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestMetaDownloadHelp(t *testing.T) {
-	write.Reset()
 	metaDownloadHelp(write)
 	expect := "  下载离线元数据包\n\nUsage:\n  " + util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" + config.SkipSecureVerify + "\n    optional    bool      " + util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP) + "\n  --" + config.ProfileFieldWithCli + "\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
 	assert.Contains(t, write.String(), expect)
+	write.Reset()
 }
 
 func TestUpdateOperationHelp(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Command.Service = model.VersionOperate
-	context.Write = write
-	updateOperationHelp(context)
-	result := context.Write.(*bytes.Buffer).String()
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command.Service = model.VersionOperate
+	ctx.Write = write
+	updateOperationHelp(ctx)
+	result := ctx.Write.(*bytes.Buffer).String()
 	assert.Contains(t, result, "Copyright(C) 2020-2022")
 	assert.Contains(t, result, "将"+util.CliName+"更新到最新版本")
 	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
@@ -63,25 +64,26 @@ func TestUpdateOperationHelp(t *testing.T) {
 	assert.Contains(t, result, util.ParamPrefix+config.ProfileFieldWithCli)
 	assert.Contains(t, result, util.ParamPrefix+config.ReadTimeoutWithCli)
 	assert.Contains(t, result, util.ParamPrefix+config.ConnectTimeoutWithCli)
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestTemplateHelp(t *testing.T) {
-	write.Reset()
 	templateHelp(write)
 	assert.Contains(t, write.String(), "模板管理,进行模板的查看和下载操作")
 	assert.Contains(t, write.String(), util.CliShortName+" template <operation> --param1=value1 ...")
+	write.Reset()
 }
 
 func TestTemplateOperationHelp(t *testing.T) {
-	write.Reset()
 	templateOperationHelp("list", write)
 	assert.Contains(t, write.String(), "查询所有模板")
 	assert.Contains(t, write.String(), util.CliShortName+" template list [--cli-output=table --cli-query=templates]")
-
 	write.Reset()
+
 	templateOperationHelp("download", write)
 	assert.Contains(t, write.String(), "下载指定模板到指定目录下")
 	assert.Contains(t, write.String(), util.CliShortName+" template download --template-id=templateId [--download-path=downloadPath]")
 	assert.Contains(t, write.String(), "--template-id")
 	assert.Contains(t, write.String(), "--download-path")
+	write.Reset()
 }

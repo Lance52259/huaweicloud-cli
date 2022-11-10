@@ -65,20 +65,17 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
 	if response == nil || len(response.Header) == 0 {
 		return
 	}
-	for _, header := range []string{"X-Request-Id", "X-Obs-Request-Id"} {
-		if requestId := response.Header.Get(header); requestId != NullString {
-			logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
-			if debugFlag {
-				CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
-			} else if response.Request != nil {
-				logStr = fmt.Sprintf("URL: %s, %s", response.Request.URL.String(), logStr)
-			}
-			if IsSuccess(response.StatusCode) {
-				CliLogInfo(logStr)
-			} else {
-				CliLogError(logStr)
-			}
-			break
+	if requestId := response.Header.Get("X-Request-Id"); requestId != NullString {
+		logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
+		if debugFlag {
+			CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
+		} else if response.Request != nil {
+			logStr = fmt.Sprintf("URL: %s, %s", response.Request.URL.String(), logStr)
+		}
+		if IsSuccess(response.StatusCode) {
+			CliLogInfo(logStr)
+		} else {
+			CliLogError(logStr)
 		}
 	}
 }

@@ -4,6 +4,7 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"huaweicloud.com/obs/obs-util/src/obsutil"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -248,11 +249,6 @@ func isServerError(statusCode int) bool {
 	return statusCode >= 500 && statusCode < 600
 }
 
-func notNeedPrintBody(service, operation string) bool {
-	splits := strings.Split(operation, util.RefSeparator)
-	return strings.EqualFold(model.ObsServer, service) && strings.EqualFold("GetObject", splits[0])
-}
-
 func getContentType(response *http.Response) string {
 	if len(response.Header["Content-Type"]) > 0 {
 		return response.Header["Content-Type"][0]
@@ -322,7 +318,7 @@ func processServiceCommand(ctx *model.Context) {
 	// 获取region的值
 	regionValue, regionKey, getRegionErr := getRegionForYaml(ctx)
 
-	if getRegionErr == nil && !config.IsInternational() {
+	if getRegionErr == nil && util.IsCnEnvironment() {
 		// 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
 		buildTempProfile(ctx, regionValue)
 	}
@@ -410,8 +406,17 @@ func interactiveCommand(write io.Writer) {
 }
 
 func ProcessCommand(ctx *model.Context, inputCmd []string) {
-	// 把非参数字段移动到参数前，并校验参数是否重复
-	if err := preProcessCommand(inputCmd); err != nil {
+	// 把非参数字段移动到参数前
+	shuffleInputParams(inputCmd)
+
+	// 处理obs组合命令
+	if len(inputCmd) >= 2 && strings.EqualFold(inputCmd[1], model.ObsOperate) {
+		obsutil.Run(inputCmd[2:])
+		return
+	}
+
+	// 校验参数是否重复
+	if err := hasDuplicateParam(inputCmd); err != nil {
 		util.Errorln(err)
 		return
 	}

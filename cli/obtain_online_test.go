@@ -249,7 +249,7 @@ func TestGetApiDetailsFromRemote(t *testing.T) {
 	assert.Len(t, result.Params, 11)
 	assert.Equal(t, "测试自定义复杂body体参数组合", result.Description)
 	assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", result.Request.Path)
-	assert.Equal(t, util.NullString, result.Request.Host)
+	assert.Empty(t, result.Request.Host)
 }
 
 func TestGetServicesFromRemote(t *testing.T) {
@@ -393,7 +393,7 @@ func TestGetApiDetailFromAPIERemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "StartInstance/v1"}
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, apiDetails.Request.Host)
+	assert.Empty(t, apiDetails.Request.Host)
 	assert.NotEmpty(t, apiDetails.Request.Path)
 }
 

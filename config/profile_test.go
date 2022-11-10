@@ -45,7 +45,7 @@ func TestProfile_IsValid(t *testing.T) {
 	err = p.IsValid()
 	assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
 
-	p = &Profile{AuthMode: meta.ObsAkSk}
+	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
 	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
 
@@ -378,7 +378,7 @@ func TestSetProjectId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.SetProjectId(SystemProjectId, util.NullString)
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, profile.ProjectId)
+	assert.Empty(t, profile.ProjectId)
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
@@ -397,21 +397,21 @@ func TestGetProjectId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
 	res, err := profile.GetProjectId()
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, res)
+	assert.Empty(t, res)
 
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile.config = configuration
 	cryptData, err := util.AesEncrypt([]byte(paramMap[SystemProjectId].Value), []byte(configuration.Crypter), []byte(configuration.Nonce), util.GCM)
 	assert.Nil(t, err)
-	profile.ProjectId = util.Base64Encode(cryptData)
+	profile.ProjectId = base64Encode(cryptData)
 	res, err = profile.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, paramMap[SystemProjectId].Value, res)
 
 	profile.ProjectId = "test"
 	res, err = profile.GetProjectId()
-	assert.Equal(t, util.NullString, res)
+	assert.Empty(t, res)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 }
 

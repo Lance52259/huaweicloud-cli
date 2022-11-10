@@ -53,25 +53,25 @@ func TestWarnPrintf(t *testing.T) {
 }
 
 func TestWarnWrite(t *testing.T) {
-	write.Reset()
 	WarnWrite(write, "testWarnWrite")
 	if !IsWindows() {
 		assert.Equal(t, "testWarnWrite\n", write.String())
 	}
+	write.Reset()
 }
 
 func TestNoteWrite(t *testing.T) {
-	write.Reset()
 	NoteWrite(write, "testNoteWrite")
 	if !IsWindows() {
 		assert.Equal(t, "testNoteWrite\n", write.String())
 	}
+	write.Reset()
 }
 
 func TestInfoWrite(t *testing.T) {
-	write.Reset()
 	InfoWrite(write, "testInfoWrite")
 	if !IsWindows() {
 		assert.Equal(t, "testInfoWrite\n", write.String())
 	}
+	write.Reset()
 }

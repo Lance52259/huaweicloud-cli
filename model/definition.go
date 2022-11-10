@@ -30,23 +30,22 @@ type Context struct {
 type CmdType string
 
 type Command struct {
-	CommandType         CmdType                                      // 命令类型 系统命令 业务命令
-	Service             string                                       // 服务名称
-	ServiceCategory     string                                       // 服务类别
-	IsMultipleVersion   bool                                         // 服务是否是多版本
-	Operation           string                                       // 具体操作
-	HasProjectIdParam   bool                                         // 接口的project_id参数含义是否与系统参数project-id相同
-	HasDomainIdParam    bool                                         // 接口的domain_id参数含义是否与系统参数domain-id相同
-	Definition          *meta.ApiDefinition                          // 命令模板
-	IsHelp              bool                                         // 是否是 帮助命令
-	IsAutoComplete      bool                                         // 是否是 自动补全
-	Host                string                                       // 从endpoint列表中根据region获取的host值
-	Output              *util.OutputInfo                             // 输出格式相关的信息
-	Conf                *config.Conf                                 // 保存配置项相关的信息
-	Profile             *config.Profile                              // 当前配置
-	JsonInputInfo       *JsonInputInfo                               // jsonInput结构体
-	HandleBeforeRequest func(*Context, *meta.CLIRequest) error       // context解析后接口调用前调用
-	HandleAfterRequest  func(string, *http.Response, *Context) error // 接口调用后调用
+	CommandType        CmdType                                // 命令类型 系统命令 业务命令
+	Service            string                                 // 服务名称
+	ServiceCategory    string                                 // 服务类别
+	IsMultipleVersion  bool                                   // 服务是否是多版本
+	Operation          string                                 // 具体操作
+	HasProjectIdParam  bool                                   // 接口的project_id参数含义是否与系统参数project-id相同
+	HasDomainIdParam   bool                                   // 接口的domain_id参数含义是否与系统参数domain-id相同
+	Definition         *meta.ApiDefinition                    // 命令模板
+	IsHelp             bool                                   // 是否是 帮助命令
+	IsAutoComplete     bool                                   // 是否是 自动补全
+	Host               string                                 // 从endpoint列表中根据region获取的host值
+	Output             *util.OutputInfo                       // 输出格式相关的信息
+	Conf               *config.Conf                           // 保存配置项相关的信息
+	Profile            *config.Profile                        // 当前配置
+	JsonInputInfo      *JsonInputInfo                         // jsonInput结构体
+	HandleAfterRequest func(string, *http.Response, *Context) // 接口调用后调用
 }
 
 type JsonInputMap struct {
@@ -124,13 +123,12 @@ const (
 	VersionOperate      = "version"
 	AutoCompleteOperate = "auto-complete"
 	TemplateOperate     = "template"
+	ObsOperate          = "obs"
 )
 
 const (
 	// 服务名称
-	ObsServer                  = "obs"
 	IamServer                  = "iam"
-	objectName                 = "objectName" // Obs Path 参数
 	TagApplicationJson         = "application/json"
 	Authorization              = "authorization"
 	TagHttps                   = "https"

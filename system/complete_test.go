@@ -151,77 +151,75 @@ func TestRemoveContentFromFile(t *testing.T) {
 	if err != nil {
 		util.RemovePath(path)
 	}
-	assert.Equal(t, util.NullString, string(result))
+	assert.Empty(t, string(result))
 	util.RemovePath(path)
 }
 
 func TestAutoCompleteOperationHelp(t *testing.T) {
-	write.Reset()
 	autoCompleteOperationHelp(config.On, write)
 	assert.Contains(t, write.String(), "开启自动补全功能")
 	assert.Contains(t, write.String(), util.CliShortName+" auto-complete on")
-
 	write.Reset()
+
 	autoCompleteOperationHelp(config.Off, write)
 	assert.Contains(t, write.String(), "关闭自动补全功能")
 	assert.Contains(t, write.String(), util.CliShortName+" auto-complete off")
+	write.Reset()
 }
 
 func TestAutoCompleteHelp(t *testing.T) {
-	write.Reset()
 	autoCompleteHelp(write)
 	assert.Contains(t, write.String(), "Description:\n  开启和关闭自动补全")
 	assert.Contains(t, write.String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
 	}
+	write.Reset()
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	DoAutoCompleteCmd(context)
-	context.Command = &model.Command{Service: model.AutoCompleteOperate}
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	DoAutoCompleteCmd(ctx)
+	ctx.Command = &model.Command{Service: model.AutoCompleteOperate}
 	params := []meta.InputParams{{}, {model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
 		{model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
 	for _, param := range params {
-		context.InputParams = param
-		DoAutoCompleteCmd(context)
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
+		ctx.InputParams = param
+		DoAutoCompleteCmd(ctx)
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
 		if !util.IsWindows() {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
+			assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
 		}
+		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.Operation = config.On
-	context.InputParams = meta.InputParams{}
-	DoAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, write.String())
+	ctx.Command.Operation = config.On
+	ctx.InputParams = meta.InputParams{}
+	DoAutoCompleteCmd(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.Operation = config.Off
-	DoAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	ctx.Command.Operation = config.Off
+	DoAutoCompleteCmd(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.Operation = config.On
-	context.Command.IsHelp = true
-	DoAutoCompleteCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
+	ctx.Command.Operation = config.On
+	ctx.Command.IsHelp = true
+	DoAutoCompleteCmd(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
+	ctx.Write.(*bytes.Buffer).Reset()
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.Operation = config.Off
-	DoAutoCompleteCmd(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
+	ctx.Command.Operation = config.Off
+	DoAutoCompleteCmd(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
+	ctx.Write.(*bytes.Buffer).Reset()
 
-	context.Write.(*bytes.Buffer).Reset()
-	context.Command.IsHelp = false
-	context.InputParams = meta.InputParams{"test": &meta.InputParamValue{Value: "test", HasParsed: true}}
-	DoAutoCompleteCmd(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	ctx.Command.IsHelp = false
+	ctx.InputParams = meta.InputParams{"test": &meta.InputParamValue{Value: "test", HasParsed: true}}
+	DoAutoCompleteCmd(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	ctx.Write.(*bytes.Buffer).Reset()
 }

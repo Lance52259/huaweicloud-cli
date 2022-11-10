@@ -10,25 +10,25 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string        `json:"name"`
-	AuthMode         meta.AuthMode `json:"mode"`
-	AccessKeyId      string        `json:"accessKeyId"`
-	SecretAccessKey  string        `json:"secretAccessKey"`
-	SecurityToken    string        `json:"securityToken"`
-	XAuthToken       string        `json:"xAuthToken"`
-	ExpiresAt        string        `json:"expiresAt"`
-	Region           string        `json:"region"`
-	ProjectId        string        `json:"projectId"`
-	DomainId         string        `json:"domainId"`
-	SkipSecureVerify string        `json:"skipSecureVerify"`
-	ReadTimeout      int           `json:"readTimeout"`
-	ConnectTimeout   int           `json:"connectTimeout"`
-	RetryCount       int           `json:"retryCount"`
-	AgencyDomainId   string        `json:"agencyDomainId"`
-	AgencyDomainName string        `json:"agencyDomainName"`
-	AgencyName       string        `json:"agencyName"`
-	SourceProfile    string        `json:"sourceProfile"`
-	CustomParam      Customs       `json:"customParam,omitempty"`
+	ProfileName      string         `json:"name"`
+	AuthMode         meta.AuthMode  `json:"mode"`
+	AccessKeyId      string         `json:"accessKeyId"`
+	SecretAccessKey  string         `json:"secretAccessKey"`
+	SecurityToken    string         `json:"securityToken"`
+	XAuthToken       string         `json:"xAuthToken"`
+	ExpiresAt        string         `json:"expiresAt"`
+	Region           string         `json:"region"`
+	ProjectId        string         `json:"projectId"`
+	DomainId         string         `json:"domainId"`
+	SkipSecureVerify string         `json:"skipSecureVerify"`
+	ReadTimeout      int            `json:"readTimeout"`
+	ConnectTimeout   int            `json:"connectTimeout"`
+	RetryCount       int            `json:"retryCount"`
+	AgencyDomainId   string         `json:"agencyDomainId"`
+	AgencyDomainName string         `json:"agencyDomainName"`
+	AgencyName       string         `json:"agencyName"`
+	SourceProfile    string         `json:"sourceProfile"`
+	CustomParam      Customs        `json:"customParam,omitempty"`
 	config           *Configuration // all profile set
 }
 
@@ -37,7 +37,7 @@ func (p Profile) GetEncryptToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
 		return nil, nil
 	}
-	bytes, err := util.Base64Decode(p.XAuthToken)
+	bytes, err := base64Decode(p.XAuthToken)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
 			util.CLIDebug("Failed to encrypt token.")
 			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
 		}
-		p.XAuthToken = util.Base64Encode(cryptData)
+		p.XAuthToken = base64Encode(cryptData)
 	}
 	return nil
 }
@@ -184,7 +184,7 @@ func (p Profile) GetProjectId() (string, error) {
 	if p.ProjectId == util.NullString {
 		return util.NullString, nil
 	}
-	bytes, err := util.Base64Decode(p.ProjectId)
+	bytes, err := base64Decode(p.ProjectId)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -237,7 +237,7 @@ func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
 			util.CLIDebug("Failed to encrypt security token.")
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 		}
-		p.SecurityToken = util.Base64Encode(cryptData)
+		p.SecurityToken = base64Encode(cryptData)
 	}
 	return nil
 }
@@ -247,7 +247,7 @@ func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
 	if p.SecurityToken == util.NullString {
 		return nil, nil
 	}
-	bytes, err := util.Base64Decode(p.SecurityToken)
+	bytes, err := base64Decode(p.SecurityToken)
 	if err != nil {
 		return nil, err
 	}
@@ -264,7 +264,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 		util.CLIDebug("Failed to encrypt the custom parameter.")
 		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
-	return util.Base64Encode(cryptData), nil
+	return base64Encode(cryptData), nil
 }
 
 // 获取解密后的custom参数值
@@ -272,7 +272,7 @@ func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
-	bytes, err := util.Base64Decode(customValue)
+	bytes, err := base64Decode(customValue)
 	if err != nil {
 		return nil, err
 	}
@@ -284,7 +284,7 @@ func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
 	if p.AccessKeyId == util.NullString {
 		return nil, nil
 	}
-	bytes, err := util.Base64Decode(p.AccessKeyId)
+	bytes, err := base64Decode(p.AccessKeyId)
 	if err != nil {
 		return nil, err
 	}
@@ -299,7 +299,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 			util.CLIDebug("Failed to encrypt AK.")
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 		}
-		p.AccessKeyId = util.Base64Encode(cryptAk)
+		p.AccessKeyId = base64Encode(cryptAk)
 	}
 	if len(skValue) != 0 {
 		cryptSk, err := util.AesEncrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
@@ -307,7 +307,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 			util.CLIDebug("Failed to encrypt SK.")
 			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
 		}
-		p.SecretAccessKey = util.Base64Encode(cryptSk)
+		p.SecretAccessKey = base64Encode(cryptSk)
 	}
 	return nil
 }
@@ -317,7 +317,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 	if p.SecretAccessKey == util.NullString {
 		return nil, nil
 	}
-	bytes, err := util.Base64Decode(p.SecretAccessKey)
+	bytes, err := base64Decode(p.SecretAccessKey)
 	if err != nil {
 		return nil, err
 	}

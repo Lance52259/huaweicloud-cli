@@ -23,10 +23,12 @@ func printServiceInfo(service string, write io.Writer) {
 	util.WritePrint(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(command *model.Command, write io.Writer) error {
+func printServiceOperations(command *model.Command, write io.Writer) {
 	operations, err := getServiceOperations(command)
 	if err != nil {
-		return err
+		fmt.Println()
+		util.Errorln(err)
+		return
 	}
 	operationList := getParamMessage(operations)
 	util.WritePrint(write, "%s\n", "Available Operations:")
@@ -35,9 +37,7 @@ func printServiceOperations(command *model.Command, write io.Writer) error {
 			util.NoteWrite(write, util.SpaceStr+operation)
 		}
 	}
-	fmt.Println()
-	util.WarnWrite(write, util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
-	return nil
+	util.WarnWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
 }
 
 func getParamMessage(operations *meta.OperationList) []string {
@@ -171,15 +171,6 @@ func execute(cliContext *model.Context, regionValue *meta.InputParamValue) {
 		util.Errorln(err)
 		return
 	}
-	c := cliContext.Command
-	if c.HandleBeforeRequest != nil {
-		err = c.HandleBeforeRequest(cliContext, &cliRequest)
-		if err != nil {
-			util.Errorln(err)
-			return
-		}
-	}
-
 	response, err := restInvoke(&cliRequest, &(cliContext.DebugRequest), cliContext.Command.Profile, cliContext.Write)
 	if err != nil {
 		util.Errorln(err)
@@ -188,7 +179,7 @@ func execute(cliContext *model.Context, regionValue *meta.InputParamValue) {
 	if response == nil {
 		return
 	}
-	waitOpera := c.Definition.Wait
+	waitOpera := cliContext.Command.Definition.Wait
 	if waitOpera != nil && util.IsSuccess(response.StatusCode) {
 		waitCtx, err := buildWaitContext(cliContext, response)
 		if err != nil {
