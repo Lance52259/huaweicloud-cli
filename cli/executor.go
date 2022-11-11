@@ -411,7 +411,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 
 	// 处理obs组合命令
 	if len(inputCmd) >= 2 && strings.EqualFold(inputCmd[1], model.ObsOperate) {
-		obsutil.Run(inputCmd[2:])
+		handleObsCommand(inputCmd)
 		return
 	}
 
@@ -462,6 +462,19 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 	processServiceCommand(ctx)
+}
+
+func handleObsCommand(inputCmd []string) {
+	// 校验此环境是否支持OBS命令,目前中国站、国际站、G42支持OBS命令,交互模式下不支持OBS命令
+	if util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment() {
+		if util.InteractiveMode {
+			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+		} else {
+			obsutil.Run(inputCmd[2:])
+		}
+	} else {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.ObsOperate)))
+	}
 }
 
 func needSkpParam(command *model.Command) bool {

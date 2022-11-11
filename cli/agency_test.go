@@ -80,49 +80,49 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 }
 
 func TestBuildProfileByAg(t *testing.T) {
-	cliContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	cliContext.Command.HasProjectIdParam = true
-	cliContext.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
-	cliContext.AuthParams = meta.InputParams{
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.Command.HasProjectIdParam = true
+	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{
 		config.AgDomainName: &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	err := buildProfileByAg(cliContext, regionValue)
+	err := buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 
-	cliContext.AuthParams[config.AgName] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	cliContext.Options[config.ModeWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = buildProfileByAg(cliContext, regionValue)
+	ctx.AuthParams[config.AgName] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.Options[config.ModeWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.ModeWithCli, string(meta.Agency))))
 }
 
 func TestBuildProfileByAg_SourceProfile(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.Options[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "testA", HasParsed: true}
-	cliContext.AuthParams[config.SourceProfile] = &meta.InputParamValue{Value: "testCreateAndSetProfileByAg", HasParsed: true}
-	cliContext.AuthParams[config.UserNameWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err := buildProfileByAg(cliContext, regionValue)
+	ctx.Options[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "testA", HasParsed: true}
+	ctx.AuthParams[config.SourceProfile] = &meta.InputParamValue{Value: "testCreateAndSetProfileByAg", HasParsed: true}
+	ctx.AuthParams[config.UserNameWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err := buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
 
-	delete(cliContext.AuthParams, config.UserNameWithCli)
-	err = buildProfileByAg(cliContext, regionValue)
+	delete(ctx.AuthParams, config.UserNameWithCli)
+	err = buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testCreateAndSetProfileByAg")))
 }
 
 func TestBuildProfileByAg_AKSK(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.AuthParams[config.AccessKeyWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err := buildProfileByAg(cliContext, regionValue)
+	ctx.AuthParams[config.AccessKeyWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err := buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 
-	cliContext.AuthParams[config.SecretKeyWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = buildProfileByAg(cliContext, regionValue)
+	ctx.AuthParams[config.SecretKeyWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 
-	cliContext.Command.Profile.Region = "cn-north-7"
-	err = buildProfileByAg(cliContext, regionValue)
+	ctx.Command.Profile.Region = "cn-north-7"
+	err = buildProfileByAg(ctx, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "error")
@@ -130,15 +130,15 @@ func TestBuildProfileByAg_AKSK(t *testing.T) {
 }
 
 func TestBuildProfileByAg_Account(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.AuthParams[config.UserNameWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err := buildProfileByAg(cliContext, regionValue)
+	ctx.AuthParams[config.UserNameWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err := buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
 
-	cliContext.AuthParams[config.PasswordWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	cliContext.AuthParams[config.DomainWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = buildProfileByAg(cliContext, regionValue)
+	ctx.AuthParams[config.PasswordWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.AuthParams[config.DomainWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = buildProfileByAg(ctx, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "Unauthorized")
@@ -146,11 +146,11 @@ func TestBuildProfileByAg_Account(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAg_Token(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.Command.Profile.Region = "cn-north-7"
-	cliContext.AuthParams[config.XAuthTokenWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err := buildProfileByAg(cliContext, regionValue)
+	ctx.Command.Profile.Region = "cn-north-7"
+	ctx.AuthParams[config.XAuthTokenWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err := buildProfileByAg(ctx, regionValue)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "error")
@@ -158,55 +158,55 @@ func TestCreateAndSetProfileByAg_Token(t *testing.T) {
 }
 
 func TestBuildProfileByAg_Profile(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.Command.Profile.Region = "cn-north-7"
-	cliContext.Command.Conf.CustomProfile = &config.Profile{SourceProfile: "testBB"}
-	err := buildProfileByAg(cliContext, regionValue)
+	ctx.Command.Profile.Region = "cn-north-7"
+	ctx.Command.Conf.CustomProfile = &config.Profile{SourceProfile: "testBB"}
+	err := buildProfileByAg(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testBB")))
 }
 
 func TestBuildTempAgProfile(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
-	err := buildTempAgProfile(cliContext)
+	ctx := prepareContextForAgProfileTest()
+	err := buildTempAgProfile(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	cliContext.Options[config.Mode] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = buildTempAgProfile(cliContext)
+	ctx.Options[config.Mode] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = buildTempAgProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.Mode, string(meta.Agency))))
-	delete(cliContext.AuthParams, config.AgName)
-	err = buildTempAgProfile(cliContext)
+	delete(ctx.AuthParams, config.AgName)
+	err = buildTempAgProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 }
 
 func TestGetAgToken(t *testing.T) {
 	test := meta.InputParamValue{Value: "test", HasParsed: true}
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
-	err := getAgToken(context, &test)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+	err := getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.XAuthToken] = &test
-	err = getAgToken(context, &test)
+	ctx.AuthParams[config.XAuthToken] = &test
+	err = getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.UserName] = &test
-	context.AuthParams[config.Password] = &test
-	context.AuthParams[config.Domain] = &test
-	err = getAgToken(context, &test)
+	ctx.AuthParams[config.UserName] = &test
+	ctx.AuthParams[config.Password] = &test
+	ctx.AuthParams[config.Domain] = &test
+	err = getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.AccessKey] = &test
-	context.AuthParams[config.SecretKey] = &test
-	err = getAgToken(context, &test)
+	ctx.AuthParams[config.AccessKey] = &test
+	ctx.AuthParams[config.SecretKey] = &test
+	err = getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.SourceProfile] = &test
-	err = getAgToken(context, &test)
+	ctx.AuthParams[config.SourceProfile] = &test
+	err = getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 }
 
@@ -224,14 +224,14 @@ func createConfigureForTest(paramMap meta.InputParams) (*config.Configuration, e
 }
 
 func TestGetAgTokenBySourceProfile(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
 		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
 	test := meta.InputParamValue{Value: "test", HasParsed: true}
-	context.AuthParams[config.AccessKey] = &test
-	err := getAgTokenBySourceProfile(context, "test01", &test)
+	ctx.AuthParams[config.AccessKey] = &test
+	err := getAgTokenBySourceProfile(ctx, "test01", &test)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
-	delete(context.AuthParams, config.AccessKey)
-	err = getAgTokenBySourceProfile(context, "test", &test)
+	delete(ctx.AuthParams, config.AccessKey)
+	err = getAgTokenBySourceProfile(ctx, "test", &test)
 	assert.NotNil(t, err)
 
 	paramMap := meta.InputParams{config.ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
@@ -252,58 +252,58 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	context.Command.Conf.Configuration = configuration
-	err = getAgTokenBySourceProfile(context, "test", &test)
+	ctx.Command.Conf.Configuration = configuration
+	err = getAgTokenBySourceProfile(ctx, "test", &test)
 	assert.NotNil(t, err)
 
-	context.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test"}
-	err = getAgTokenBySourceProfile(context, "test", &test)
+	ctx.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test"}
+	err = getAgTokenBySourceProfile(ctx, "test", &test)
 	assert.NotNil(t, err)
 
-	context.Command.Conf.CustomProfile.AgencyName = "test"
-	context.Command.Conf.CustomProfile.AgencyDomainId = "test"
-	err = getAgTokenBySourceProfile(context, "test", &test)
+	ctx.Command.Conf.CustomProfile.AgencyName = "test"
+	ctx.Command.Conf.CustomProfile.AgencyDomainId = "test"
+	err = getAgTokenBySourceProfile(ctx, "test", &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.AgDomainName] = &test
-	err = getAgTokenBySourceProfile(context, "test", &test)
+	ctx.AuthParams[config.AgDomainName] = &test
+	err = getAgTokenBySourceProfile(ctx, "test", &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgTokenByAkSk(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.InputParamValue{Value: "test", HasParsed: true}
-	err := getAgTokenByAkSk(context, &test)
+	err := getAgTokenByAkSk(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.AccessKey] = &test
-	context.AuthParams[config.SecretKey] = &test
-	err = getAgTokenByAkSk(context, &test)
+	ctx.AuthParams[config.AccessKey] = &test
+	ctx.AuthParams[config.SecretKey] = &test
+	err = getAgTokenByAkSk(ctx, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgTokenByAccount(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.InputParamValue{Value: "test", HasParsed: true}
-	err := getAgTokenByAccount(context, &test)
+	err := getAgTokenByAccount(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.UserName] = &test
-	context.AuthParams[config.Password] = &test
-	context.AuthParams[config.Domain] = &test
-	err = getAgTokenByAccount(context, &test)
+	ctx.AuthParams[config.UserName] = &test
+	ctx.AuthParams[config.Password] = &test
+	ctx.AuthParams[config.Domain] = &test
+	err = getAgTokenByAccount(ctx, &test)
 	assert.NotNil(t, err)
 }
 
 func TestGetAgTokenByToken(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	test := meta.InputParamValue{Value: "test", HasParsed: true}
-	err := getAgTokenByToken(context, &test)
+	err := getAgTokenByToken(ctx, &test)
 	assert.NotNil(t, err)
 
-	context.AuthParams[config.XAuthToken] = &test
-	context.Command.Profile.Region = "cn-north-7"
-	err = getAgTokenByToken(context, &test)
+	ctx.AuthParams[config.XAuthToken] = &test
+	ctx.Command.Profile.Region = "cn-north-7"
+	err = getAgTokenByToken(ctx, &test)
 	assert.NotNil(t, err)
 }
 
@@ -344,16 +344,16 @@ func TestGetAgTokenByProfile(t *testing.T) {
 }
 
 func TestChangeAgProfileToTokenProfile(t *testing.T) {
-	cliContext := prepareContextForAgProfileTest()
+	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	cliContext.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg", Region: "cn-north-7",
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg", Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
-	cliContext.Command.Profile = cliContext.Command.Conf.CustomProfile
-	err := changeAgProfileToTokenProfile(cliContext, regionValue)
+	ctx.Command.Profile = ctx.Command.Conf.CustomProfile
+	err := changeAgProfileToTokenProfile(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "testAg", util.CliShortName, "testAg")))
 
-	cliContext.Command.Conf.CustomProfile.AuthMode = meta.Agency
-	err = changeAgProfileToTokenProfile(cliContext, regionValue)
+	ctx.Command.Conf.CustomProfile.AuthMode = meta.Agency
+	err = changeAgProfileToTokenProfile(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testTK")))
 
 	paramMap := meta.InputParams{
@@ -372,9 +372,9 @@ func TestChangeAgProfileToTokenProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	cliContext.Command.Conf.Configuration = configuration
-	cliContext.Command.Conf.CustomProfile.AgencyDomainName = "test"
-	err = changeAgProfileToTokenProfile(cliContext, regionValue)
+	ctx.Command.Conf.Configuration = configuration
+	ctx.Command.Conf.CustomProfile.AgencyDomainName = "test"
+	err = changeAgProfileToTokenProfile(ctx, regionValue)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
 }

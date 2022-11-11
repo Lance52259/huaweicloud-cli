@@ -16,7 +16,6 @@ func TestIsKeyEmpty(t *testing.T) {
 	assert.False(t, result)
 	result = IsKeyEmpty(paramMap, OutputRows)
 	assert.True(t, result)
-
 }
 
 func TestGetReservedParamValueAndWarning(t *testing.T) {

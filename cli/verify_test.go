@@ -45,56 +45,56 @@ func TestCheckParamFormat(t *testing.T) {
 }
 
 func TestCheckAndSetOutputParams(t *testing.T) {
-	cliContext := model.InitializeNewCLIContext()
-	cliContext.Options = meta.InputParams{}
-	err := checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Options = meta.InputParams{}
+	err := checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.Region] = &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.Region] = &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
-	cliContext.Options[config.OutputRowsWithCli] = &meta.InputParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	ctx.Options[config.OutputRowsWithCli] = &meta.InputParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli)))
 
-	cliContext.Options[config.OutputColsWithCli].Value = "Name,CreationDate"
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.OutputColsWithCli].Value = "Name,CreationDate"
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
 
-	cliContext.Options[config.OutputNum] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, cliContext.Command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList))))
+	ctx.Options[config.OutputNum] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ctx.Command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList))))
 
-	cliContext.Options[config.OutputNum].Value = util.TrueStr
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.OutputNum].Value = util.TrueStr
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
-	assert.Equal(t, util.TableFormat, cliContext.Command.Output.OutputFormat)
-	assert.Equal(t, cliContext.Options[config.OutputRowsWithCli].Value, cliContext.Command.Output.FilterExpression)
-	assert.Equal(t, []string{"No.", "Name", "CreationDate"}, cliContext.Command.Output.Fields)
+	assert.Equal(t, util.TableFormat, ctx.Command.Output.OutputFormat)
+	assert.Equal(t, ctx.Options[config.OutputRowsWithCli].Value, ctx.Command.Output.FilterExpression)
+	assert.Equal(t, []string{"No.", "Name", "CreationDate"}, ctx.Command.Output.Fields)
 
-	cliContext.Options[config.JsonFilter] = &meta.InputParamValue{Value: "vpcs[0].id", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.JsonFilter] = &meta.InputParamValue{Value: "vpcs[0].id", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
 
-	delete(cliContext.Options, config.OutputColsWithCli)
-	delete(cliContext.Options, config.OutputRowsWithCli)
-	delete(cliContext.Options, config.OutputNum)
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	delete(ctx.Options, config.OutputColsWithCli)
+	delete(ctx.Options, config.OutputRowsWithCli)
+	delete(ctx.Options, config.OutputNum)
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
-	assert.Equal(t, util.RawFormat, cliContext.Command.Output.OutputFormat)
-	assert.Equal(t, cliContext.Options[config.JsonFilter].Value, cliContext.Command.Output.FilterExpression)
+	assert.Equal(t, util.RawFormat, ctx.Command.Output.OutputFormat)
+	assert.Equal(t, ctx.Options[config.JsonFilter].Value, ctx.Command.Output.FilterExpression)
 
-	cliContext.Options[config.QueryWithCli] = &meta.InputParamValue{Value: "vpcs[]", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.QueryWithCli] = &meta.InputParamValue{Value: "vpcs[]", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	assert.Nil(t, err)
-	assert.Equal(t, util.JsonFormat, cliContext.Command.Output.QueryOutput.Format)
-	assert.Equal(t, cliContext.Options[config.QueryWithCli].Value, cliContext.Command.Output.QueryOutput.Query)
+	assert.Equal(t, util.JsonFormat, ctx.Command.Output.QueryOutput.Format)
+	assert.Equal(t, ctx.Options[config.QueryWithCli].Value, ctx.Command.Output.QueryOutput.Query)
 
-	cliContext.Options[config.OutputWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	cliContext.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: "vpcs[0].name", HasParsed: true}
-	err = checkAndSetOutputParams(cliContext.Command, cliContext.Options)
+	ctx.Options[config.OutputWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: "vpcs[0].name", HasParsed: true}
+	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(config.OutputFormatList))))
 }
 

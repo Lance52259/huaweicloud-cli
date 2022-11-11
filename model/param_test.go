@@ -160,32 +160,32 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
-	context := InitializeNewCLIContext()
+	ctx := InitializeNewCLIContext()
 	param := meta.InnerParam{ParamName: config.UserName, Required: true, ParamType: string(StringType), Position: ParamPositionQuery, Format: meta.PasswordFormat}
 	paramValue := &meta.InputParamValue{Value: "test", HasParsed: true}
-	err := context.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param)
+	err := ctx.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, context.AuthParams, 1)
-	assert.Len(t, context.QueryParams, 1)
+	assert.Len(t, ctx.AuthParams, 1)
+	assert.Len(t, ctx.QueryParams, 1)
 	assert.True(t, paramValue.IsEncrypt)
 
 	param = meta.InnerParam{ParamName: "param." + util.ParamObject + ".bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
 	paramValue = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = context.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
+	err = ctx.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
 	assert.NotNil(t, err)
 
 	param.ParamName = "ww"
 	paramValue = &meta.InputParamValue{Value: "ww", HasParsed: true}
-	err = context.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
+	err = ctx.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, context.HeaderParams, 1)
-	assert.Len(t, context.Options, 1)
+	assert.Len(t, ctx.HeaderParams, 1)
+	assert.Len(t, ctx.Options, 1)
 }
 
 func TestPutParamToCtxByPosition(t *testing.T) {

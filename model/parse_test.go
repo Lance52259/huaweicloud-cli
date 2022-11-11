@@ -177,18 +177,18 @@ func TestParseCustomParamValue(t *testing.T) {
 		return
 	}
 	conf := &config.Conf{Configuration: configure}
-	context := InitializeMiddleContext(conf, nil)
-	context.Command.Conf.Configuration = configure
-	context.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
+	ctx := InitializeMiddleContext(conf, nil)
+	ctx.Command.Conf.Configuration = configure
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
 	paramValue := &meta.InputParamValue{Value: "aa"}
-	err = context.ParseCustomParamValue(paramValue, "test")
+	err = ctx.ParseCustomParamValue(paramValue, "test")
 	assert.Nil(t, err)
 	assert.Equal(t, "aa", paramValue.Value)
 
 	paramValue = &meta.InputParamValue{Value: "custom.aa", IsCustom: true}
-	err = context.ParseCustomParamValue(paramValue, "test")
+	err = ctx.ParseCustomParamValue(paramValue, "test")
 	assert.NotNil(t, err)
-	assert.Equal(t, "testTime01", context.Command.Conf.CustomProfile.ProfileName)
+	assert.Equal(t, "testTime01", ctx.Command.Conf.CustomProfile.ProfileName)
 }
 
 func TestIsInCustomizeBody(t *testing.T) {

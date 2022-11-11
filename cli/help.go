@@ -124,8 +124,8 @@ func getSysCommandByEnv() []string {
 		newSystemCommand = append(systemCommand, model.TemplateOperate)
 	}
 
-	// 移动云环境不支持obs命令
-	if !util.IsECloudEnvironment() {
+	// 中国站、国际站、G42支持obs命令 交互式模式下不支持obs命令
+	if (util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment()) && !util.InteractiveMode {
 		newSystemCommand = append(newSystemCommand, model.ObsOperate)
 	}
 

@@ -261,17 +261,11 @@ func SetConfigureContent(conf *Conf, paramMap meta.InputParams) (bool, error) {
 		return false, nil
 	}
 	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
-		handleConfigSetErr(util.CliTagError(conf.ConfigureErr))
 		return true, err
 	}
 	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	return false, nil
-}
-
-func handleConfigSetErr(err error) {
-	util.Errorln(err)
-	ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 }
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {

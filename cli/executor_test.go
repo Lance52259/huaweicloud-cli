@@ -341,22 +341,22 @@ func TestGetContentType(t *testing.T) {
 }
 
 func TestProcessResponse(t *testing.T) {
-	context := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
-	processResponse(nil, context)
+	ctx := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
+	processResponse(nil, ctx)
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
-	processResponse(response, context)
+	processResponse(response, ctx)
 
 	response.Header = http.Header{"Content-Type": []string{"application/xml"}}
 	response.StatusCode = 203
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header.Del("Content-Type")
 	response.StatusCode = 500
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header["X-Request-Id"] = []string{"test"}
 	response.StatusCode = 700
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header["Content-Type"] = []string{"test"}
-	processResponse(response, context)
+	processResponse(response, ctx)
 }
 
 func TestBuildCommand(t *testing.T) {

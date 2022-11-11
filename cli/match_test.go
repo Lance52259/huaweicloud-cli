@@ -183,53 +183,53 @@ func TestMatchOperation(t *testing.T) {
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	flag := checkServiceAndOperation(context)
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	flag := checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.False(t, context.Command.IsMultipleVersion)
+	assert.False(t, ctx.Command.IsMultipleVersion)
 
-	context.Command.Service = "asdf"
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.Service = "test"
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.False(t, context.Command.IsMultipleVersion)
+	assert.False(t, ctx.Command.IsMultipleVersion)
 
-	context.Command.Service = "HWCloudCliTest"
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultipleVersion)
+	assert.True(t, ctx.Command.IsMultipleVersion)
 
-	context.InputParams = meta.InputParams{"limit": &meta.InputParamValue{Value: "10"}}
-	flag = checkServiceAndOperation(context)
+	ctx.InputParams = meta.InputParams{"limit": &meta.InputParamValue{Value: "10"}}
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
 
-	context.Command.IsHelp = true
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.IsHelp = true
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultipleVersion)
+	assert.True(t, ctx.Command.IsMultipleVersion)
 
-	context.Command.Operation = "BindServerVirtualIp"
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.Operation = "BindServerVirtualIp"
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultipleVersion)
+	assert.True(t, ctx.Command.IsMultipleVersion)
 
-	context.Command.Operation = "AddResource/v1"
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.Operation = "AddResource/v1"
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.True(t, flag)
-	assert.True(t, context.Command.IsMultipleVersion)
+	assert.True(t, ctx.Command.IsMultipleVersion)
 
-	context.Command.Operation = util.NullString
-	context.InputParams = meta.InputParams{"output": &meta.InputParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	context.Command.IsMultipleVersion = false
-	flag = checkServiceAndOperation(context)
+	ctx.Command.Operation = util.NullString
+	ctx.InputParams = meta.InputParams{"output": &meta.InputParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	ctx.Command.IsMultipleVersion = false
+	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
-	assert.True(t, context.Command.IsMultipleVersion)
-	context.Write.(*bytes.Buffer).Reset()
+	assert.True(t, ctx.Command.IsMultipleVersion)
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestIsRegionValid(t *testing.T) {

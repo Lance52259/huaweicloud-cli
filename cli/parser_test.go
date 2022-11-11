@@ -611,13 +611,12 @@ func TestDoOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	cliContext := model.InitializeNewCLIContext()
+	ctx := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
 	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
-	cliContext.Command = command
-	doOutput(result, response, cliContext)
+	ctx.Command = command
+	doOutput(result, response, ctx)
 	assert.True(t, true)
-
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {

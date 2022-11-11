@@ -35,17 +35,17 @@ func TestUpdateCli(t *testing.T) {
 		tempIsMutual := util.IsMutual
 		util.IsMutual = true
 		write := new(bytes.Buffer)
-		context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
-		context.Write = write
-		UpdateCli(context)
-		assert.Empty(t, context.Write.(*bytes.Buffer).String())
-		context.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
+		ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+		ctx.Write = write
+		UpdateCli(ctx)
+		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+		ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
 			config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "6", HasParsed: true}}
 
-		context.Command.Service = model.UpdateOperate
-		UpdateCli(context)
+		ctx.Command.Service = model.UpdateOperate
+		UpdateCli(ctx)
 		util.IsMutual = tempIsMutual
-		assert.Empty(t, context.Write.(*bytes.Buffer).String())
+		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 		util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
 	}
 }
@@ -104,27 +104,27 @@ func TestDecompressCli(t *testing.T) {
 }
 
 func TestCheckUpdateCmdParam(t *testing.T) {
-	context := model.Context{Command: &model.Command{IsHelp: true}, Write: new(bytes.Buffer)}
-	result := checkUpdateCmdParam(&context)
+	ctx := model.Context{Command: &model.Command{IsHelp: true}, Write: new(bytes.Buffer)}
+	result := checkUpdateCmdParam(&ctx)
 	assert.True(t, result)
 
-	context.Command.IsHelp = false
-	context.Command.Operation = config.SetOperation
-	result = checkUpdateCmdParam(&context)
+	ctx.Command.IsHelp = false
+	ctx.Command.Operation = config.SetOperation
+	result = checkUpdateCmdParam(&ctx)
 	assert.True(t, result)
 
-	context.Command.Operation = util.NullString
-	context.Command.Service = model.UpdateOperate
-	context.InputParams = meta.InputParams{
+	ctx.Command.Operation = util.NullString
+	ctx.Command.Service = model.UpdateOperate
+	ctx.InputParams = meta.InputParams{
 		config.Lang: &meta.InputParamValue{Value: util.FalseStr, HasParsed: true},
 	}
-	result = checkUpdateCmdParam(&context)
+	result = checkUpdateCmdParam(&ctx)
 	assert.True(t, result)
 
-	context.InputParams = meta.InputParams{
+	ctx.InputParams = meta.InputParams{
 		config.ReadTimeout: &meta.InputParamValue{Value: "5", HasParsed: true},
 	}
-	result = checkUpdateCmdParam(&context)
+	result = checkUpdateCmdParam(&ctx)
 	assert.False(t, result)
 }
 

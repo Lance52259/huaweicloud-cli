@@ -14,70 +14,69 @@ import (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	setDomainIdByRemote(context)
-	assert.Empty(t, context.Command.Profile.DomainId)
-	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
-	setDomainIdByRemote(context)
-	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.DomainId)
+	setDomainIdByRemote(ctx)
+	assert.Empty(t, ctx.Command.Profile.DomainId)
+	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
+	setDomainIdByRemote(ctx)
+	assert.Equal(t, "testDomainIdValueForNormalLength", ctx.Command.Profile.DomainId)
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	setProjectIdByRemote(context, regionValue)
-	assert.Empty(t, context.Command.Profile.ProjectId)
-	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
-	setProjectIdByRemote(context, regionValue)
-	assert.Equal(t, "testDomainIdValueForNormalLength", context.Command.Profile.ProjectId)
+	setProjectIdByRemote(ctx, regionValue)
+	assert.Empty(t, ctx.Command.Profile.ProjectId)
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
+	setProjectIdByRemote(ctx, regionValue)
+	assert.Equal(t, "testDomainIdValueForNormalLength", ctx.Command.Profile.ProjectId)
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	regionValue := &meta.InputParamValue{Value: util.NullString, HasParsed: true}
-	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, regionValue)
+	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
 	assert.Error(t, err, "Region parameter is empty.")
 	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 
-	context.Command.Profile.Region = "cn-north-7"
+	ctx.Command.Profile.Region = "cn-north-7"
 	regionValue = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(context, regionValue)
+	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(ctx, regionValue)
 	assert.NotNil(t, err)
 	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	projectIdsFromRemote := GetProjectIdsFromRemote(context, regionValue)
+	projectIdsFromRemote := GetProjectIdsFromRemote(ctx, regionValue)
 	assert.Len(t, projectIdsFromRemote, 0)
 }
 
 func TestCreateProjectId(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	projectId, err := createProjectId(context)
+	projectId, err := createProjectId(ctx)
 	assert.NotNil(t, err)
 	assert.Empty(t, projectId)
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	publicRegionList, err := getPublicRegionList(context)
+	publicRegionList, err := getPublicRegionList(ctx)
 	assert.NotNil(t, err)
 	assert.Nil(t, publicRegionList)
 }
 
 func TestSendRequestForId(t *testing.T) {
-	context := &model.Context{}
-	response, err := sendRequestForId(context)
+	response, err := sendRequestForId(&model.Context{})
 	assert.Nil(t, response)
 	assert.EqualError(t, err, "failed to obtain API details")
 }
