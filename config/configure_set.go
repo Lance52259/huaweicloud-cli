@@ -224,23 +224,20 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 		setCustomParam(conf, paramMap)
 		return
 	}
-	isSetErr, err := SetConfigureContent(conf, paramMap)
-	if err != nil {
+
+	if err := SetConfigureContent(conf, paramMap); err != nil {
 		util.Errorln(err)
-		if isSetErr {
-			ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
-		}
 	}
 }
 
 // set分为新建profile和修改profile
-func SetConfigureContent(conf *Conf, paramMap meta.InputParams) (bool, error) {
+func SetConfigureContent(conf *Conf, paramMap meta.InputParams) error {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if conf.ConfigureErr != nil {
 		if NoConfigExistError(conf.ConfigureErr.Error()) {
 			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
 			if conf.ConfigureErr != nil {
-				return true, util.CliTagError(conf.ConfigureErr)
+				return util.CliTagError(conf.ConfigureErr)
 			}
 			conf.Configuration.CurrentProfile = DefaultProfile
 			if profileName.Value != util.NullString {
@@ -248,24 +245,24 @@ func SetConfigureContent(conf *Conf, paramMap meta.InputParams) (bool, error) {
 			}
 		} else {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
-			return true, conf.ConfigureErr
+			return conf.ConfigureErr
 		}
 	}
 	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
 	if err != nil {
-		return false, err
+		return err
 	}
 	if !confirmContinue {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		return false, nil
+		return nil
 	}
 	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
-		return true, err
+		return err
 	}
 	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	return false, nil
+	return nil
 }
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {

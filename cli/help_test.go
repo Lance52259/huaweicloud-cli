@@ -14,28 +14,40 @@ import (
 func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Environment = "ecloud"
 	optionHelp(write, true)
-	assert.NotContains(t, write.String(), config.UserNameWithCli)
+	if !util.IsWindows() {
+		assert.NotContains(t, write.String(), config.UserNameWithCli)
+	}
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
 	write.Reset()
+
 	util.Environment = "g42"
 	optionHelp(write, true)
-	assert.Contains(t, write.String(), config.UserNameWithCli)
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), config.UserNameWithCli)
+	}
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
 	write.Reset()
-	util.Environment = "beta"
+
 	optionHelp(write, true)
-	assert.Contains(t, write.String(), config.Help)
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), config.Help)
+		assert.Contains(t, write.String(), config.UserNameWithCli)
+	}
 	assert.Contains(t, write.String(), util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP))
-	assert.Contains(t, write.String(), config.UserNameWithCli)
 	write.Reset()
 }
 
 func TestOptionHelpWithFalseParam(t *testing.T) {
 	optionHelp(write, false)
-	expect := util.GetMessage(util.MSG_COMMON_OPTIONS_TIP) + `
-  --help	    ` + util.GetMessage(util.MSG_HELP_USAGE_TIP) + `
-  --debug	    ` + util.GetMessage(util.MSG_DEBUG_USAGE_TIP) + `
-  --interactive	    ` + util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP) + `
-`
-	assert.Equal(t, expect, write.String())
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), config.Help)
+		assert.Contains(t, write.String(), config.Debug)
+		assert.Contains(t, write.String(), config.Interactive)
+	}
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_HELP_USAGE_TIP))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_DEBUG_USAGE_TIP))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP))
 	write.Reset()
 }
 

@@ -312,6 +312,16 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
 
+func TestHandleObsCommand(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, config.Help}
+	util.Environment = "ecloud"
+	handleObsCommand(input)
+	util.Environment = "beta"
+	util.InteractiveMode = true
+	handleObsCommand(input)
+	util.InteractiveMode = false
+}
+
 func TestNeedSkpParam(t *testing.T) {
 	command := &model.Command{}
 	assert.True(t, needSkpParam(command))

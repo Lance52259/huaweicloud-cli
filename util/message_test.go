@@ -11,11 +11,11 @@ var write = new(bytes.Buffer)
 
 func TestGetMessageWithTwoParam(t *testing.T) {
 	SetMessageDict(LangEn)
-	mesg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
-	assert.Equal(t, "Profile default deleted. The default profile is test.", mesg)
+	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
 	SetMessageDict(LangCn)
-	mesg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
-	assert.Equal(t, "删除配置项default成功,默认配置项为test", mesg)
+	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
 }
 
 func TestErrorln(t *testing.T) {
@@ -25,6 +25,14 @@ func TestErrorln(t *testing.T) {
 
 func TestNoteln(t *testing.T) {
 	Noteln("testNoteLn")
+}
+
+func TestNoteWithOutLineWrap(t *testing.T) {
+	NoteWithOutLineWrap(write, "testNoteLn")
+	if !IsWindows() {
+		assert.Equal(t, "testNoteLn", write.String())
+	}
+	write.Reset()
 }
 
 func TestInfoln(t *testing.T) {

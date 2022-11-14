@@ -176,7 +176,7 @@ func TestNormalInit(t *testing.T) {
 func TestDeleteConfigure(t *testing.T) {
 	_, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err := SetConfigureContent(conf, paramMap)
+	err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	deleteMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true}}
 	DeleteConfigure(conf, deleteMap)
@@ -201,10 +201,10 @@ func TestDeleteConfigure(t *testing.T) {
 	DeleteConfigure(conf, deleteMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
-	_, err = SetConfigureContent(conf, paramMap)
+	err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	_, err = SetConfigureContent(conf, paramMap)
+	err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
 	DeleteConfigure(conf, deleteMap)
 	config, err := GetConfiguration()

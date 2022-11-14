@@ -180,9 +180,8 @@ func TestSetConfigureContent(t *testing.T) {
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	isSetErr, err := SetConfigureContent(conf, paramMap)
+	err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	assert.False(t, isSetErr)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
@@ -200,9 +199,8 @@ func TestSetConfigureContent(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
-	isSetErr, err = SetConfigureContent(conf, paramMap)
+	err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	assert.False(t, isSetErr)
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)

@@ -16,7 +16,6 @@ import (
 
 func optionHelp(write io.Writer, flag bool) {
 	params := commonOptionsForHelp
-	splitTag := util.Tabs
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
 		// 移动云不支持根据用户名获取Token
@@ -25,24 +24,16 @@ func optionHelp(write io.Writer, flag bool) {
 		} else {
 			params = OptionsLibForHelp
 		}
-		splitTag = util.NewlineSeparator
 	} else {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
 	}
 	reservedParamOptions := config.GetSysParamDescTip()
-	for index := 0; index < len(params); index++ {
-		param := params[index]
-		if model.IsNoValueParam(util.ParamPrefix + param) {
-			util.WritePrint(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
-		} else if param == config.SkipSecureVerify {
-			util.WritePrint(write, "  --%v"+splitTag, param)
-		} else {
-			util.WritePrint(write, "  --%v"+splitTag, param)
-		}
+	for _, param := range params {
+		util.NoteWithOutLineWrap(write, fmt.Sprintf("  %-26s", util.ParamPrefix+param))
 		if val, ok := reservedParamOptions[param]; ok {
-			util.WritePrint(write, "%s%s\n", util.FourSpaceStr, val)
+			util.WritePrint(write, "%s\n", val)
 		} else {
-			util.WritePrint(write, "%s%s\n", util.FourSpaceStr, param)
+			util.WritePrint(write, "%s\n", param)
 		}
 	}
 }
@@ -85,7 +76,8 @@ func SystemHelp(context *model.Context) {
 		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		for _, systemCommandSuggest := range buildSystemCommandSuggest() {
-			util.NoteWrite(context.Write, fmt.Sprintf("  %-20s%s", systemCommandSuggest.Text, systemCommandSuggest.Description))
+			util.NoteWithOutLineWrap(context.Write, fmt.Sprintf("  %-20s", systemCommandSuggest.Text))
+			util.WritePrint(context.Write, fmt.Sprintf("%s\n", systemCommandSuggest.Description))
 		}
 		util.WritePrint(context.Write, util.NewlineSeparator)
 		displayAvailableServices(context)
