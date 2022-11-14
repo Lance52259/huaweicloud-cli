@@ -12,21 +12,6 @@ import (
 	"testing"
 )
 
-func TestIsInternational(t *testing.T) {
-	flag := IsInternational()
-	assert.False(t, flag)
-
-	util.Environment = "intl"
-	flag = IsInternational()
-	assert.True(t, flag)
-
-	util.Environment = "g42"
-	flag = IsInternational()
-	assert.True(t, flag)
-
-	util.Environment = "beta"
-}
-
 func TestSetOffline(t *testing.T) {
 	conf := Configuration{}
 	conf.setOffline(util.TrueStr)
@@ -195,18 +180,17 @@ func TestSetConfigureContent(t *testing.T) {
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	isSetErr, err := SetConfigureContent(conf, paramMap)
+	err := SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	assert.False(t, isSetErr)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
 	configuration.Crypter = config.Crypter
 	configuration.Nonce = config.Nonce
 	cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
+	defaultProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	defaultProfile.SecretAccessKey = base64Encode(cryptData)
 	defaultProfile.SkipSecureVerify = util.TrueStr
 	configuration.modifyProfile(defaultProfile)
 	assert.Equal(t, configuration, config)
@@ -215,15 +199,14 @@ func TestSetConfigureContent(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
-	isSetErr, err = SetConfigureContent(conf, paramMap)
+	err = SetConfigureContent(conf, paramMap)
 	assert.Nil(t, err)
-	assert.False(t, isSetErr)
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.AccessKeyId = util.Base64Encode(cryptData)
+	testProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	testProfile.SecretAccessKey = base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
 	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)

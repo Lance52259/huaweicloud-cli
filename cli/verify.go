@@ -278,11 +278,6 @@ func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool 
 	return true
 }
 
-func preProcessCommand(commandStr []string) error {
-	shuffleInputParams(commandStr)
-	return hasDuplicateParam(commandStr)
-}
-
 // 把非参数字段移动到参数前
 func shuffleInputParams(commandStr []string) {
 	optionIdx := 0

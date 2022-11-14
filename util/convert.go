@@ -56,7 +56,7 @@ func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
 	return json.MarshalIndent(srcDate, NullString, Tabs)
 }
 
-// 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
+// 将xml形式的数据转为json形式
 func ConvertXMLtoJson(xmlStr string) (string, error) {
 	mv, err := mxj.NewMapXml([]byte(xmlStr))
 	if err != nil {

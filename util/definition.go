@@ -132,10 +132,6 @@ const (
 )
 
 const (
-	obsAuthPrefix           = "OBS"
-	headerDate              = "Date"
-	headerDateLower         = "date"
-	headerDateObs           = "x-obs-date"
 	HeaderContentType       = "content-type"
 	HeaderHost              = "Host"
 	DerivedBasicDateFormat  = "20060102T150405Z"
@@ -143,12 +139,7 @@ const (
 	HeaderContentSha256     = "X-Sdk-Content-Sha256"
 	DerivationAlgorithm     = "V11-HMAC-SHA256"
 	DerivedDateFormat       = "20060102"
-	headerContentMd5        = "content-md5"
 	HeaderAuth              = "Authorization"
-	headerPrefixObs         = "x-obs-"
-	headerPrefixMetaObs     = "x-obs-meta-"
-	HeaderStsTokenObs       = "x-obs-security-token"
-	obsHostPrefix           = "obs"
 	InfoLevel               = "info"
 	WarningLevel            = "warning"
 	ErrorLevel              = "error"

@@ -27,16 +27,16 @@ func TestValueForDebug(t *testing.T) {
 func TestGetParamDetail(t *testing.T) {
 	paramKey, paramValue := GetParamDetail("--HELP")
 	assert.Equal(t, "--HELP", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = GetParamDetail("-y")
 	assert.Equal(t, "-y", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=")
 	assert.Equal(t, paramValue, util.NullString)
 	assert.Equal(t, "paramKey", paramKey)
 	paramKey, paramValue = GetParamDetail("--=")
 	assert.Equal(t, "--=", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=\"\"")
 	assert.Equal(t, "paramKey", paramKey)
 	assert.Equal(t, "\"\"", paramValue)
@@ -48,7 +48,7 @@ func TestGetParamDetail(t *testing.T) {
 	assert.Equal(t, " value", paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey")
 	assert.Equal(t, "paramKey", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 }
 
 func TestIsParam(t *testing.T) {
@@ -77,7 +77,7 @@ func TestIsContainReservedParam(t *testing.T) {
 	standardParamKey := IsContainReservedParam(config.PasswordWithCli, CertifyReservedParams)
 	assert.Equal(t, config.Password, standardParamKey)
 	standardParamKey = IsContainReservedParam("aa", CertifyReservedParams)
-	assert.Equal(t, util.NullString, standardParamKey)
+	assert.Empty(t, standardParamKey)
 }
 
 func TestGetServiceName(t *testing.T) {
@@ -142,7 +142,7 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 		config.AccessKey: &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		config.SecretKey: &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
 	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	_, err = config.SetConfigureContent(conf, paramMap)
+	err = config.SetConfigureContent(conf, paramMap)
 	SetLanguageAndMetaMode(command)
 	assert.Equal(t, util.LangCn, command.Conf.Language)
 	assert.Equal(t, util.FalseStr, command.Conf.Offline)

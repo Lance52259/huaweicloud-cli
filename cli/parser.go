@@ -1225,16 +1225,8 @@ func isDryRun() bool {
 }
 
 func doOutput(result string, response *http.Response, cliContext *model.Context) {
-	if notNeedPrintBody(cliContext.Command.Service, cliContext.Command.Operation) {
-		result = util.NullString
-	}
-
 	if cliContext.Command.HandleAfterRequest != nil {
-		err := cliContext.Command.HandleAfterRequest(result, response, cliContext)
-		if err != nil {
-			util.Errorln(err)
-			return
-		}
+		cliContext.Command.HandleAfterRequest(result, response, cliContext)
 	} else {
 		model.ProcessOutput(result, cliContext)
 	}

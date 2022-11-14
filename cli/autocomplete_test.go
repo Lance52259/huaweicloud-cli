@@ -89,51 +89,51 @@ func TestAutoCompletion(t *testing.T) {
 func TestGetPromptSuggest(t *testing.T) {
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
-	completeContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
 	paramList := []string{config.ProfileFieldWithCli, config.Interactive}
 	complete := &Complete{}
-	result := complete.getSysCommandPromptSuggest(completeContext, paramList)
+	result := complete.getSysCommandPromptSuggest(ctx, paramList)
 	expectedResult := []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
 		{Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)}}
 	assert.Equal(t, expectedResult, result)
 
-	completeContext.InputParams = meta.InputParams{"--deBug": &meta.InputParamValue{Value: util.NullString, IsCustom: false},
+	ctx.InputParams = meta.InputParams{"--deBug": &meta.InputParamValue{Value: util.NullString, IsCustom: false},
 		config.RegionWithCli: &meta.InputParamValue{Value: "xx", IsCustom: false}}
-	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
+	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
 	assert.Len(t, result, len(OptionsLibForHelp)-2)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
 	assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
 
-	completeContext.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParamValue{Value: "xx", IsCustom: false}}
-	completeContext.Command.IsHelp = true
-	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
+	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParamValue{Value: "xx", IsCustom: false}}
+	ctx.Command.IsHelp = true
+	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
 	assert.Len(t, result, 0)
-	completeContext.Command.IsHelp = false
+	ctx.Command.IsHelp = false
 
 	complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
-	params, err := buildInputParams(completeContext.Command, complete.Parameter)
+	params, err := buildInputParams(ctx.Command, complete.Parameter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	completeContext.InputParams = params
-	result = complete.getSysCommandPromptSuggest(completeContext, OptionsLibForHelp)
+	ctx.InputParams = params
+	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
 	assert.Len(t, result, len(OptionsLibForHelp)-2)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.UserNameWithCli, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 
-	completeContext.InputParams = meta.InputParams{config.ModeWithCli: &meta.InputParamValue{Value: "AKSK", IsCustom: false}}
-	completeContext.Command.Service = model.ConfigureOperate
-	completeContext.Command.Operation = config.SetOperation
-	result = complete.getSysCommandPromptSuggest(completeContext, config.ConfigureSetParams)
+	ctx.InputParams = meta.InputParams{config.ModeWithCli: &meta.InputParamValue{Value: "AKSK", IsCustom: false}}
+	ctx.Command.Service = model.ConfigureOperate
+	ctx.Command.Operation = config.SetOperation
+	result = complete.getSysCommandPromptSuggest(ctx, config.ConfigureSetParams)
 	assert.Len(t, result, len(config.ConfigureSetParams)-2)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
 
-	completeContext.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParamValue{Value: util.TrueStr, IsCustom: false}}
-	completeContext.Command.Operation = config.DeleteOperation
-	result = complete.getSysCommandPromptSuggest(completeContext, config.ConfigureDeleteParams)
+	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParamValue{Value: util.TrueStr, IsCustom: false}}
+	ctx.Command.Operation = config.DeleteOperation
+	result = complete.getSysCommandPromptSuggest(ctx, config.ConfigureDeleteParams)
 	assert.Len(t, result, len(config.ConfigureDeleteParams)-1)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -762,17 +762,17 @@ func TestCompleteProjectID(t *testing.T) {
 }
 
 func TestCompleteProjectIDValue(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, nil)
-	context.InputParams[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, nil)
+	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
 	regionValue := &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}
-	suggests := completeProjectIDValue(context, regionValue)
+	suggests := completeProjectIDValue(ctx, regionValue)
 	assert.Len(t, suggests, 0)
 
-	context.InputParams = meta.InputParams{
+	ctx.InputParams = meta.InputParams{
 		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK", HasParsed: true},
 		config.SecretKeyWithCli: &meta.InputParamValue{Value: "testSK", HasParsed: true},
 	}
-	suggests = completeProjectIDValue(context, regionValue)
+	suggests = completeProjectIDValue(ctx, regionValue)
 	assert.Len(t, suggests, 0)
 }
 
@@ -806,13 +806,13 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
 
 func TestBuildCtxParam(t *testing.T) {
 	getProjectIdCtx := model.InitializeNewCLIContext()
-	context := model.InitializeNewCLIContext()
-	context.InputParams = meta.InputParams{
+	ctx := model.InitializeNewCLIContext()
+	ctx.InputParams = meta.InputParams{
 		config.AccessKey:        &meta.InputParamValue{Value: "testAK1", HasParsed: true},
 		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK2", HasParsed: true},
 		config.ModeWithCli:      &meta.InputParamValue{Value: "testMode", HasParsed: true},
 	}
-	err := buildCtxParam(context, getProjectIdCtx)
+	err := buildCtxParam(ctx, getProjectIdCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -822,7 +822,7 @@ func TestBuildCtxParam(t *testing.T) {
 
 	getProjectIdCtx.AuthParams = meta.InputParams{}
 	getProjectIdCtx.Options = meta.InputParams{}
-	context.InputParams = meta.InputParams{
+	ctx.InputParams = meta.InputParams{
 		config.SecretKey:        &meta.InputParamValue{Value: "testSK", HasParsed: true},
 		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK", HasParsed: true},
 		config.ModeWithCli:      &meta.InputParamValue{Value: "testMode", HasParsed: true},
@@ -830,7 +830,7 @@ func TestBuildCtxParam(t *testing.T) {
 		config.UserNameWithCli:  &meta.InputParamValue{Value: "testUsername", HasParsed: true},
 		config.UserName:         &meta.InputParamValue{Value: "testName", HasParsed: true},
 	}
-	err = buildCtxParam(context, getProjectIdCtx)
+	err = buildCtxParam(ctx, getProjectIdCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -869,27 +869,26 @@ func TestProjectIdIsPrompted(t *testing.T) {
 }
 
 func TestPrintAutoComplete(t *testing.T) {
-	write.Reset()
 	PrintAutoComplete(write, []prompt.Suggest{}, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoComplete(write, suggests, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	PrintAutoComplete(write, suggests, "sug")
 	assert.Equal(t, "suggest\n", write.String())
 	write.Reset()
 	PrintAutoComplete(write, suggests, "te")
 	assert.Equal(t, "text\n", write.String())
-	suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
 	write.Reset()
+	suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
 	PrintAutoComplete(write, suggests, "--cli-mode=")
 	assert.Equal(t, "\"AKSK\"\n\"token\"\n", write.String())
+	write.Reset()
 }
 
 func TestPrintAutoCompleteForToolKit(t *testing.T) {
-	write.Reset()
 	PrintAutoCompleteForToolKit(write, []prompt.Suggest{}, "sup")
-	assert.Equal(t, util.NullString, write.String())
+	assert.Empty(t, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoCompleteForToolKit(write, suggests, "sup")
 	assert.Equal(t, "null\n", write.String())
@@ -903,6 +902,7 @@ func TestPrintAutoCompleteForToolKit(t *testing.T) {
 	write.Reset()
 	PrintAutoCompleteForToolKit(write, suggests, "--cli-mode=")
 	assert.Equal(t, "[{\"Text\":\"\\\"AKSK\\\"\",\"Description\":\"testA\"},{\"Text\":\"\\\"token\\\"\",\"Description\":\"testB\"}]\n", write.String())
+	write.Reset()
 }
 
 func TestIsProfileFieldRequired(t *testing.T) {

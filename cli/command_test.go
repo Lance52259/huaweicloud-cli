@@ -17,16 +17,15 @@ var write = new(bytes.Buffer)
 func TestCommand(t *testing.T) {
 	logConfig := util.NewDefaultLogger(meta.GetLogPath())
 	util.NewCliLogger(logConfig)
-
 	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", model.ParamHelp}
 	command, _, err := getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	write.Reset()
 	help(command, write)
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
+	write.Reset()
 
 	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", model.ParamHelp}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
@@ -34,9 +33,9 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	write.Reset()
 	help(command, write)
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
+	write.Reset()
 
 	serviceCmd = []string{
 		util.CliShortName,
@@ -52,10 +51,6 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	execute(context, region)
-	context.Command.Service = model.ObsServer
-	context.Command.Operation = "PutObject"
-	context.Command.SetServiceCustomOperation()
 	execute(context, region)
 	assert.True(t, true)
 }
@@ -82,27 +77,26 @@ func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParamVal
 }
 
 func TestPrintServiceUsage(t *testing.T) {
-	write.Reset()
 	printServiceUsage("HWCloudCliTest", write)
 	assert.Equal(t, "Usage:\n  "+util.CliShortName+" HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
+	write.Reset()
 }
 
 func TestPrintServiceInfo(t *testing.T) {
-	write.Reset()
 	printServiceInfo("HWCloudCliTest", write)
 	assert.Equal(t, "Service:\n  HWCloudCliTest\n\n", write.String())
+	write.Reset()
 }
 
 func TestPrintServiceOperations(t *testing.T) {
-	write.Reset()
 	testCommand := buildCommandForTest()
 	testCommand.Service = "hwcloudclitesttriple"
-	err := printServiceOperations(testCommand, write)
-	assert.Nil(t, err)
+	printServiceOperations(testCommand, write)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "ListPools")
 		assert.Contains(t, write.String(), "ReclaimItem")
 	}
+	write.Reset()
 }
 
 func TestGetParamMessage(t *testing.T) {
@@ -187,20 +181,19 @@ func TestGetParamDescription(t *testing.T) {
 }
 
 func TestPrintOperationDescription(t *testing.T) {
-	write.Reset()
 	describe := "用户自定义键值对\n 格式为 --param1=value1 --param2=value2 ..."
 	printOperationDescription(describe, write)
 	assert.Equal(t, "Description:\n  用户自定义键值对\n   格式为 --param1=value1 --param2=value2 ...\n", write.String())
+	write.Reset()
 }
 
 func TestPrintOperationMethod(t *testing.T) {
-	write.Reset()
 	printOperationMethod("GET", write)
 	assert.Equal(t, "Method:\n  GET\n\n", write.String())
+	write.Reset()
 }
 
 func TestPrintOperationParams(t *testing.T) {
-	write.Reset()
 	command := &model.Command{Service: "HWCloudCliTest", ServiceCategory: "Test",
 		Conf: &config.Conf{Offline: util.FalseStr, Language: util.LangCn},
 		Definition: &meta.ApiDefinition{Params: []meta.InnerParam{
@@ -214,6 +207,7 @@ func TestPrintOperationParams(t *testing.T) {
   --limit
     optional	boolean	body	这是limit参数。`
 	assert.Contains(t, write.String(), except)
+	write.Reset()
 }
 
 func TestAppendStrip(t *testing.T) {

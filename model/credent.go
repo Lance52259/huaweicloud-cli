@@ -22,13 +22,6 @@ func GetCred(request *http.Request, currentProfile *config.Profile, certMode met
 		}
 		request.Header.Add(config.XAuthToken, string(token))
 		util.ClearByteMemory(token)
-	case meta.ObsAkSk:
-		ak, sk, st, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
-		if obsAkSkErr != nil {
-			return util.UseTagError(obsAkSkErr)
-		}
-		err = util.GetCredOBSAkSk(request, ak, sk, st, debugReqHost)
-		util.ClearByteMemory(ak, sk, st)
 	case meta.DerivedAkSk:
 		ak, sk, st, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
 		if akSkErr != nil {

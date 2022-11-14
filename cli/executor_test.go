@@ -123,15 +123,6 @@ var (
 	}
 )
 
-func TestNotNeedPrintBody(t *testing.T) {
-	result := notNeedPrintBody("obs", "GetObject")
-	assert.True(t, result)
-	result = notNeedPrintBody("obs", "AddResource")
-	assert.False(t, result)
-	result = notNeedPrintBody("HWCloudCliTest", "AddResource")
-	assert.False(t, result)
-}
-
 func TestIsServerError(t *testing.T) {
 	statusCode := 502
 	result := isServerError(statusCode)
@@ -172,8 +163,8 @@ func TestGetRegionForYaml(t *testing.T) {
 	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
-	assert.Equal(t, util.NullString, currentRegionValue.Value)
-	assert.Equal(t, util.NullString, currentRegionKey)
+	assert.Empty(t, currentRegionValue.Value)
+	assert.Empty(t, currentRegionKey)
 	delete(ctx.InputParams, config.ProfileFieldWithCli)
 	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
 
@@ -202,7 +193,6 @@ func TestProcessServiceCommand(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true
-	write.Reset()
 	ctx.Write = write
 	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
 	processServiceCommand(ctx)
@@ -220,7 +210,6 @@ func TestProcessServiceCommand(t *testing.T) {
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
-	ctx.Write.(*bytes.Buffer).Reset()
 	delete(ctx.InputParams, config.ReadTimeoutWithCli)
 	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.InputParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
@@ -228,9 +217,9 @@ func TestProcessServiceCommand(t *testing.T) {
 
 	ctx.Command.Operation = util.NullString
 	ctx.InputParams = meta.InputParams{}
-	ctx.Write.(*bytes.Buffer).Reset()
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestRestoringEmptyValue(t *testing.T) {
@@ -323,6 +312,16 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
 
+func TestHandleObsCommand(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, config.Help}
+	util.Environment = "ecloud"
+	handleObsCommand(input)
+	util.Environment = "beta"
+	util.InteractiveMode = true
+	handleObsCommand(input)
+	util.InteractiveMode = false
+}
+
 func TestNeedSkpParam(t *testing.T) {
 	command := &model.Command{}
 	assert.True(t, needSkpParam(command))
@@ -345,29 +344,29 @@ func TestNeedSkpParam(t *testing.T) {
 func TestGetContentType(t *testing.T) {
 	response := &http.Response{Header: http.Header{}}
 	contentType := getContentType(response)
-	assert.Equal(t, util.NullString, contentType)
+	assert.Empty(t, contentType)
 	response.Header["Content-Type"] = []string{"test"}
 	contentType = getContentType(response)
 	assert.Equal(t, "test", contentType)
 }
 
 func TestProcessResponse(t *testing.T) {
-	context := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
-	processResponse(nil, context)
+	ctx := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
+	processResponse(nil, ctx)
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
-	processResponse(response, context)
+	processResponse(response, ctx)
 
 	response.Header = http.Header{"Content-Type": []string{"application/xml"}}
 	response.StatusCode = 203
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header.Del("Content-Type")
 	response.StatusCode = 500
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header["X-Request-Id"] = []string{"test"}
 	response.StatusCode = 700
-	processResponse(response, context)
+	processResponse(response, ctx)
 	response.Header["Content-Type"] = []string{"test"}
-	processResponse(response, context)
+	processResponse(response, ctx)
 }
 
 func TestBuildCommand(t *testing.T) {
@@ -379,7 +378,7 @@ func TestBuildCommand(t *testing.T) {
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)
-	assert.Equal(t, util.NullString, command.Operation)
+	assert.Empty(t, command.Operation)
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "test", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)

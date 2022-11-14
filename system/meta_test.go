@@ -16,59 +16,61 @@ import (
 )
 
 func TestOperatorMetaHelp(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	context.Command = &model.Command{Service: model.MetaOperate}
-	context.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
-	context.Command.IsHelp = true
-	context.Command.Operation = config.ClearOperation
-	OperatorMeta(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地元数据缓存")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta clear")
-	context.Command.Operation = config.DownloadOperation
-	OperatorMeta(context)
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
-	assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	ctx.Command = &model.Command{Service: model.MetaOperate}
+	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.Command.IsHelp = true
+	ctx.Command.Operation = config.ClearOperation
+	OperatorMeta(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  清除本地元数据缓存")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta clear")
+	ctx.Write.(*bytes.Buffer).Reset()
+
+	ctx.Command.Operation = config.DownloadOperation
+	OperatorMeta(ctx)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
+	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestOperatorMetaNoOperation(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	context.Command = &model.Command{Service: model.MetaOperate}
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	ctx.Command = &model.Command{Service: model.MetaOperate}
 	inputParams := []meta.InputParams{{},
 		{"a": &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
 		{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
 	for _, params := range inputParams {
-		context.InputParams = params
-		OperatorMeta(context)
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  缓存文件管理,下载、清除元数据缓存文件")
-		assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta <operation>")
+		ctx.InputParams = params
+		OperatorMeta(ctx)
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  缓存文件管理,下载、清除元数据缓存文件")
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta <operation>")
 		if util.IsWindows() {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n")
+			assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Available Operations:\n")
 		} else {
-			assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  clear\n  download\n")
+			assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Available Operations:\n  clear\n  download\n")
 		}
+		ctx.Write.(*bytes.Buffer).Reset()
 	}
 }
 
 func TestOperatorMetaDownload(t *testing.T) {
-	write.Reset()
-	context := model.InitializeNewCLIContext()
-	context.Write = write
-	context.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
-	context.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
+	ctx := model.InitializeNewCLIContext()
+	ctx.Write = write
+	ctx.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
+	ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true}}
 	tempIsMutual := util.IsMutual
 	util.IsMutual = true
-	OperatorMeta(context)
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	OperatorMeta(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+
 	util.IsMutual = true
 	model.OriginRepoUrl = os.Getenv("originRepoUrl")
-	OperatorMeta(context)
+	OperatorMeta(ctx)
 	util.IsMutual = tempIsMutual
-	assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestIsMetaCmdValid(t *testing.T) {

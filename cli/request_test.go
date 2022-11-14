@@ -211,11 +211,6 @@ func TestBuildHost(t *testing.T) {
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}, Host: "query"}
 	buildHost(ctx, cliRequest)
-	assert.Equal(t, "query", cliRequest.Host)
-	assert.Equal(t, "cloud", ctx.DebugRequest.Host)
-
-	ctx.Command.Service = model.ObsServer
-	buildHost(ctx, cliRequest)
 	assert.Equal(t, "test22.query", cliRequest.Host)
 	assert.Equal(t, "test22.cloud", ctx.DebugRequest.Host)
 
@@ -373,11 +368,6 @@ func TestAssemblePathBasicParam(t *testing.T) {
 	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
 	assert.Equal(t, paramValue, pathParams[paramKey])
 	assert.Equal(t, paramValue, debugPathParams[paramKey])
-	ctx.Command.Service = model.ObsServer
-	ctx.PathParams = meta.InputParams{paramKey: &meta.InputParamValue{Value: paramValue, HasParsed: true, IsEncrypt: true}}
-	assemblePathBasicParam(ctx, apiParam, pathParams, debugPathParams)
-	assert.Equal(t, paramValue, pathParams[paramKey])
-	assert.Equal(t, util.AnonymousString, debugPathParams[paramKey])
 }
 
 func TestBuildHeader(t *testing.T) {
@@ -565,74 +555,74 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 }
 
 func TestGetProjectIdFromCtx(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	context.ProjectIdParam = &meta.InputParamValue{Value: "testProjectId", HasParsed: true}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx.ProjectIdParam = &meta.InputParamValue{Value: "testProjectId", HasParsed: true}
 	paramMap := map[string]string{}
 	debugParamMap := map[string]string{}
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	err := getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	err := getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testProjectId", paramMap[model.UserProjectId])
-	context.Command.ServiceCategory = "DevCloud"
-	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	ctx.Command.ServiceCategory = "DevCloud"
+	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.NotNil(t, err)
-	context.Command.ServiceCategory = util.NullString
-	context.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
-	context.Command.Profile.ProjectId = "testProjectIdValue"
-	context.ProjectIdParam.Value = util.NullString
-	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	ctx.Command.ServiceCategory = util.NullString
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
+	ctx.Command.Profile.ProjectId = "testProjectIdValue"
+	ctx.ProjectIdParam.Value = util.NullString
+	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testProjectIdValue", paramMap[model.UserProjectId])
 
-	context.Command.Profile.ProjectId = util.NullString
-	context.Command.Profile.AuthMode = meta.XAuthToken
-	context.ProjectIdParam.Value = util.NullString
-	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	ctx.Command.Profile.ProjectId = util.NullString
+	ctx.Command.Profile.AuthMode = meta.XAuthToken
+	ctx.ProjectIdParam.Value = util.NullString
+	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testProjectIdValueOfNormalLength", paramMap[model.UserProjectId])
 
-	context.Command.Conf.CustomProfile.ProjectId = util.NullString
-	context.Command.Profile.ProjectId = util.NullString
-	err = getProjectIdFromCtx(context, paramMap, debugParamMap, regionValue)
+	ctx.Command.Conf.CustomProfile.ProjectId = util.NullString
+	ctx.Command.Profile.ProjectId = util.NullString
+	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.NotNil(t, err)
 }
 
 func TestGetDomainIdFromCtx(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	context.DomainIdParam = &meta.InputParamValue{Value: "testDomainId", HasParsed: true}
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx.DomainIdParam = &meta.InputParamValue{Value: "testDomainId", HasParsed: true}
 	templateCtx := map[string]string{}
 	debugTemplateCtx := map[string]string{}
-	err := getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
+	err := getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testDomainId", templateCtx[pathDomainId])
 
-	context.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
-	context.Command.Profile.DomainId = "testDomainIdValue"
-	context.DomainIdParam.Value = util.NullString
-	err = getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
+	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
+	ctx.Command.Profile.DomainId = "testDomainIdValue"
+	ctx.DomainIdParam.Value = util.NullString
+	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testDomainIdValue", templateCtx[pathDomainId])
 
-	context.Command.Profile.DomainId = util.NullString
-	context.DomainIdParam.Value = util.NullString
+	ctx.Command.Profile.DomainId = util.NullString
+	ctx.DomainIdParam.Value = util.NullString
 	itemGlobal := config.IsGlobalService
 	config.IsGlobalService = true
-	err = getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
+	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -640,9 +630,9 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	config.IsGlobalService = itemGlobal
 	assert.Equal(t, "testDomainIdValueForNormalLength", templateCtx[pathDomainId])
 
-	context.Command.Conf.CustomProfile.DomainId = util.NullString
-	context.Command.Profile.DomainId = util.NullString
-	err = getDomainIdFromCtx(context, templateCtx, debugTemplateCtx)
+	ctx.Command.Conf.CustomProfile.DomainId = util.NullString
+	ctx.Command.Profile.DomainId = util.NullString
+	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.NotNil(t, err)
 }
 

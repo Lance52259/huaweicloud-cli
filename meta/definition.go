@@ -6,13 +6,13 @@ import (
 )
 
 type CLIRequest struct {
-	Scheme           string                                             // 传输协议 HTTP HTTPS
-	Path             string                                             // api 资源路径
-	Method           string                                             // 请求方法
-	Query            string                                             // 查询参数
-	Body             interface{}                                        // body 体
-	XApiExplorerAuth bool                                               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
-	ContentType      string                                             // 内容格式 默认application/json
+	Scheme           string                 // 传输协议 HTTP HTTPS
+	Path             string                 // api 资源路径
+	Method           string                 // 请求方法
+	Query            string                 // 查询参数
+	Body             interface{}            // body 体
+	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
+	ContentType      string                 // 内容格式 默认application/json
 	Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
 	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
 	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的Auth模式
@@ -29,11 +29,11 @@ type WaitDefinition struct {
 }
 
 type InnerParam struct {
-	ParamName        string                                            // API参数名
-	Required         bool                                              // 是否必须
-	Position         string                                            // 参数位置 head, path, query, body
-	ParamType        string                                            // 参数类型 string integer boolean array object
-	Usage            string                                            // 使用说明
+	ParamName        string        // API参数名
+	Required         bool          // 是否必须
+	Position         string        // 参数位置 head, path, query, body
+	ParamType        string        // 参数类型 string integer boolean array object
+	Usage            string        // 使用说明
 	Default          interface{}   `json:"Default,omitempty"`          // 默认值
 	EnumValue        []interface{} `json:"EnumValue,omitempty"`        // 枚举值
 	MinLength        float64       `json:"MinLength,omitempty"`        // string 类型 字符串最小长度
@@ -181,7 +181,6 @@ const (
 	AkSk        AuthMode = "AKSK"
 	DerivedAkSk AuthMode = "DerivedAkSk"
 	XAuthToken  AuthMode = "token"
-	ObsAkSk     AuthMode = "obsAKSK"
 	Agency      AuthMode = "agency"
 	EcsAgency   AuthMode = "ecsAgency"
 )

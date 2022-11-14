@@ -48,9 +48,6 @@ func buildEndpoint(ctx *model.Context, cliRequest *meta.CLIRequest) {
 }
 
 func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	if !strings.EqualFold(model.ObsServer, ctx.Command.Service) {
-		return
-	}
 	bucketKey, bucketValue := config.GetReservedParamValue(ctx.HeaderParams, util.HeaderHost)
 	if len(bucketKey) > 0 {
 		strArr := strings.Split(bucketValue.Value, util.Separator)
@@ -526,16 +523,8 @@ func assemblePathArrayParam(ctx *model.Context, v meta.InnerParam, pathParams, d
 func assemblePathBasicParam(ctx *model.Context, v meta.InnerParam, pathParams, debugPathParams map[string]string) {
 	paramValue, ok := ctx.PathParams[v.ParamName]
 	if ok {
-		if strings.EqualFold(ctx.Command.Service, model.ObsServer) {
-			pathParams[v.ParamName] = filepath.Base(paramValue.Value)
-			debugPathParams[v.ParamName] = filepath.Base(paramValue.Value)
-			if paramValue.IsEncrypt {
-				debugPathParams[v.ParamName] = util.AnonymizeAll()
-			}
-		} else {
-			pathParams[v.ParamName] = paramValue.Value
-			debugPathParams[v.ParamName] = model.ValueForDebug(paramValue)
-		}
+		pathParams[v.ParamName] = paramValue.Value
+		debugPathParams[v.ParamName] = model.ValueForDebug(paramValue)
 	}
 }
 

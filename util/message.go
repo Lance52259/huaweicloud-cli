@@ -144,6 +144,15 @@ func Noteln(a ...interface{}) {
 	Note.Println(a...)
 }
 
+// Noteln 以 Note style 打印信息
+func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
+	if IsWindows() {
+		Note.Print(a...)
+	} else {
+		WritePrint(write, "%s", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+	}
+}
+
 // 以流的形式打印Warn信息
 func WarnWrite(write io.Writer, a ...interface{}) {
 	if IsWindows() {

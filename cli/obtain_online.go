@@ -13,9 +13,9 @@ import (
 	"strings"
 )
 
-// 是否支持服务降级
+// 是否支持服务降级（只有华为云环境支持服务降级）
 func isSupportServiceDowngrade() bool {
-	return util.IsBetaEnvironment() || util.IsIntlEnvironment() || util.IsCnEnvironment() || util.IsGammaEnvironment()
+	return util.IsIntlEnvironment() || util.IsCnEnvironment()
 }
 
 // 获取服务列表
@@ -426,12 +426,12 @@ func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && !config.IsInternational() {
+	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && !config.IsInternational() {
+		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
 			return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
 		}
@@ -475,12 +475,12 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && !config.IsInternational() {
+	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && !config.IsInternational() {
+		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
 			return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
 		}
@@ -511,12 +511,12 @@ func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && !config.IsInternational() {
+	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && !config.IsInternational() {
+		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
 			return getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
 		}

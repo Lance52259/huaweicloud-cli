@@ -45,7 +45,7 @@ func TestGetDecryptProfileProjectId(t *testing.T) {
 
 	profile := Profile{ProfileName: "test1", config: configuration}
 	cryptData, _ := util.AesEncrypt([]byte("testProjectIdValueOfNormalLength"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
-	profile.ProjectId = util.Base64Encode(cryptData)
+	profile.ProjectId = base64Encode(cryptData)
 	configuration.Profiles = append(configuration.Profiles, profile)
 	err = getDecryptProfileProjectId(configuration)
 	assert.Nil(t, err)
@@ -85,6 +85,6 @@ func TestUpgradeOldConf(t *testing.T) {
 	configuration.CryptKey = oldCry
 	err = upgradeOldConf(configuration)
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, configuration.Profiles[0].ProjectId)
+	assert.Empty(t, configuration.Profiles[0].ProjectId)
 	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
 }

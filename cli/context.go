@@ -91,11 +91,6 @@ func getJsonInputProjectId(ctx *model.Context) (string, string) {
 }
 
 func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	// obs服务只支持特定AKSK模式
-	if strings.EqualFold(model.ObsServer, ctx.Command.Service) {
-		cliRequest.AuthMode = meta.ObsAkSk
-		return
-	}
 	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
 	if strings.EqualFold("iotda", ctx.Command.Service) && ctx.Command.Profile.AuthMode == meta.AkSk {
 		host := cliRequest.Endpoint

@@ -260,12 +260,12 @@ func TestGetTypeFromRef(t *testing.T) {
 
 	paramTmp.ParamType = util.NullString
 	getTypeFromRef(schemaMap, paramTmp)
-	assert.Equal(t, util.NullString, paramTmp.ParamType)
+	assert.Empty(t, paramTmp.ParamType)
 
 	paramTmp.ParamType = util.NullString
 	schemaMap[tagRef] = refPrefix + "components/schemas/UpdateSchemaBody"
 	getTypeFromRef(schemaMap, paramTmp)
-	assert.Equal(t, util.NullString, paramTmp.ParamType)
+	assert.Empty(t, paramTmp.ParamType)
 
 	paramTmp.ParamType = "string"
 	getTypeFromRef(schemaMap, paramTmp)

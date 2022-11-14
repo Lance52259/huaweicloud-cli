@@ -611,13 +611,12 @@ func TestDoOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	cliContext := model.InitializeNewCLIContext()
+	ctx := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
 	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
-	cliContext.Command = command
-	doOutput(result, response, cliContext)
+	ctx.Command = command
+	doOutput(result, response, ctx)
 	assert.True(t, true)
-
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {
@@ -766,7 +765,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, util.NullString, value.(string))
+	assert.Empty(t, value.(string))
 	assert.Len(t, outParamArr, 1)
 
 	paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(model.StringType), tagEnum: []interface{}{"aaa", "bbb"}}
@@ -776,7 +775,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, util.NullString, value.(string))
+	assert.Empty(t, value.(string))
 	assert.Len(t, outParamArr, 2)
 
 	paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(model.ArrayType)}
@@ -786,7 +785,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
+	assert.Empty(t, value.([]interface{})[0].(string))
 	assert.Len(t, outParamArr, 3)
 }
 
@@ -930,7 +929,7 @@ func TestSetParamType(t *testing.T) {
 		},
 	}
 	setParamType(paramMap, paramTmp, true)
-	assert.Equal(t, util.NullString, paramTmp.ParamType)
+	assert.Empty(t, paramTmp.ParamType)
 
 	paramTmp.ParamType = "array"
 	setParamType(paramMap, paramTmp, true)

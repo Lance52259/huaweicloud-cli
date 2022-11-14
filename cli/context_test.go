@@ -76,87 +76,84 @@ func TestAccountAnonymousProfile(t *testing.T) {
 }
 
 func TestGetInputProjectId(t *testing.T) {
-	context := model.InitializeNewCLIContext()
-	context.Command = &model.Command{HasProjectIdParam: true}
-	context.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "testProjectId", HasParsed: true}}
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command = &model.Command{HasProjectIdParam: true}
+	ctx.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "testProjectId", HasParsed: true}}
 
-	projectKey, projectValue, err := getInputProjectId(context)
+	projectKey, projectValue, err := getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectId", projectValue)
 	assert.Equal(t, "project-id", projectKey)
 
-	context.AuthParams = meta.InputParams{config.DomainId: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
-	projectKey, projectValue, err = getInputProjectId(context)
+	ctx.AuthParams = meta.InputParams{config.DomainId: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, projectValue)
-	assert.Equal(t, util.NullString, projectKey)
+	assert.Empty(t, projectValue)
+	assert.Empty(t, projectKey)
 
-	context.AuthParams = meta.InputParams{
+	ctx.AuthParams = meta.InputParams{
 		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test01", HasParsed: true},
 		config.SystemProjectId:        &meta.InputParamValue{Value: "test02", HasParsed: true}}
-	projectKey, projectValue, err = getInputProjectId(context)
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "cli-project-id", projectKey)
 
-	context.AuthParams = meta.InputParams{
+	ctx.AuthParams = meta.InputParams{
 		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
 		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true}}
-	projectKey, projectValue, err = getInputProjectId(context)
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 
-	context.AuthParams = meta.InputParams{
+	ctx.AuthParams = meta.InputParams{
 		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
 		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true},
 		config.SystemProjectId:        &meta.InputParamValue{Value: "test03", HasParsed: true}}
-	projectKey, projectValue, err = getInputProjectId(context)
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 
-	context.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
-	context.AuthParams = meta.InputParams{}
-	projectKey, projectValue, err = getInputProjectId(context)
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
+	ctx.AuthParams = meta.InputParams{}
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test04", projectValue)
 	assert.Equal(t, "project-id", projectKey)
 
-	context.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test05"
-	projectKey, projectValue, err = getInputProjectId(context)
+	ctx.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test05"
+	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test05", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
-	context := model.InitializeNewCLIContext()
-	projectKey, projectValue := getJsonInputProjectId(context)
-	assert.Equal(t, util.NullString, projectKey)
-	assert.Equal(t, util.NullString, projectValue)
+	ctx := model.InitializeNewCLIContext()
+	projectKey, projectValue := getJsonInputProjectId(ctx)
+	assert.Empty(t, projectKey)
+	assert.Empty(t, projectValue)
 
-	context.Command = &model.Command{
+	ctx.Command = &model.Command{
 		JsonInputInfo: &model.JsonInputInfo{
 			JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test01"}}}}
-	projectKey, projectValue = getJsonInputProjectId(context)
+	projectKey, projectValue = getJsonInputProjectId(ctx)
 	assert.Equal(t, "project-id", projectKey)
 	assert.Equal(t, "test01", projectValue)
 
-	context.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test02"
-	projectKey, projectValue = getJsonInputProjectId(context)
+	ctx.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test02"
+	projectKey, projectValue = getJsonInputProjectId(ctx)
 	assert.Equal(t, "project_id", projectKey)
 	assert.Equal(t, "test02", projectValue)
 }
 
 func TestBuildAuthMode(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	ctx.Command.Service = model.ObsServer
 	cliRequest := &meta.CLIRequest{}
-	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.ObsAkSk, cliRequest.AuthMode)
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	ctx.Command.Service = "iam"
+	ctx.Command.Service = model.IamServer
 	buildAuthMode(ctx, cliRequest)
 	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
 
@@ -266,17 +263,17 @@ func TestParseCliInputParam(t *testing.T) {
 
 func TestGetParamKeyAndValue(t *testing.T) {
 	paramKey, paramValue := getParamKeyAndValue("aa")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--=")
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramKey)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa=")
 	assert.Equal(t, "aa", paramKey)
-	assert.Equal(t, util.NullString, paramValue)
+	assert.Empty(t, paramValue)
 	paramKey, paramValue = getParamKeyAndValue("--aa=aa")
 	assert.Equal(t, "aa", paramKey)
 	assert.Equal(t, "aa", paramValue)

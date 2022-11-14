@@ -208,7 +208,7 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment", IsMultipleVersion: true}
 	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, apiDetails.Request.Host)
+	assert.Empty(t, apiDetails.Request.Host)
 	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment"})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }

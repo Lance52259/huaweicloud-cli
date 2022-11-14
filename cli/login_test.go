@@ -221,31 +221,31 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	resp.StatusCode = 401
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
-	assert.Equal(t, util.NullString, token)
+	assert.Empty(t, token)
 
 	temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
 	resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
-	assert.Equal(t, util.NullString, token)
+	assert.Empty(t, token)
 }
 
 func TestProcessObtainAccountAuth(t *testing.T) {
 	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	context := model.InitializeNewCLIContext()
-	_, err := processObtainAccountToken(context, regionValue)
+	ctx := model.InitializeNewCLIContext()
+	_, err := processObtainAccountToken(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 
-	context.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
-	context.InputParams = meta.InputParams{"offset": &meta.InputParamValue{Value: "1", HasParsed: true},
+	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
+	ctx.InputParams = meta.InputParams{"offset": &meta.InputParamValue{Value: "1", HasParsed: true},
 		config.UserNameWithCli: &meta.InputParamValue{Value: "testUserName", HasParsed: true},
 		config.PasswordWithCli: &meta.InputParamValue{Value: "testPassword", HasParsed: true},
 		config.DomainWithCli:   &meta.InputParamValue{Value: "testDomain", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParamValue{Value: "testRegion", HasParsed: true}}
-	context.Command.Definition = &meta.ApiDefinition{}
-	result, err := processObtainAccountToken(context, regionValue)
+	ctx.Command.Definition = &meta.ApiDefinition{}
+	result, err := processObtainAccountToken(ctx, regionValue)
 	assert.NotNil(t, err)
-	assert.Equal(t, util.NullString, result)
+	assert.Empty(t, result)
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
@@ -522,58 +522,58 @@ func TestSetProfileFromConfig(t *testing.T) {
 }
 
 func prepareContextForAgProfileTest() *model.Context {
-	cliContext := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
 		&config.Profile{})
-	cliContext.Command.HasProjectIdParam = true
-	cliContext.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
-	cliContext.AuthParams = meta.InputParams{
+	ctx.Command.HasProjectIdParam = true
+	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{
 		config.AgDomainName: &meta.InputParamValue{Value: "test", HasParsed: true},
 		config.AgName:       &meta.InputParamValue{Value: "test", HasParsed: true},
 	}
-	return cliContext
+	return ctx
 }
 
 func TestSetProfile(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
-	context.Command.HasProjectIdParam = true
-	context.AuthParams = meta.InputParams{config.AccessKey: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.Command.HasProjectIdParam = true
+	ctx.AuthParams = meta.InputParams{config.AccessKey: &meta.InputParamValue{Value: "test", HasParsed: true}}
 	region := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
-	err := setProfile(context, region)
+	err := setProfile(ctx, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKey+util.Comma+config.SecretKeyWithCli)))
 
-	context.AuthParams[config.SecretKey] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = setProfile(context, region)
+	ctx.AuthParams[config.SecretKey] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	err = setProfile(ctx, region)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	context.AuthParams = meta.InputParams{config.UserName: &meta.InputParamValue{Value: "test", HasParsed: true},
+	ctx.AuthParams = meta.InputParams{config.UserName: &meta.InputParamValue{Value: "test", HasParsed: true},
 		config.Password: &meta.InputParamValue{Value: "test", HasParsed: true},
 		config.Domain:   &meta.InputParamValue{Value: "test", HasParsed: true}}
-	err = setProfile(context, region)
+	err = setProfile(ctx, region)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
 	}
 
-	context.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "test", HasParsed: true},
+	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParamValue{Value: "test", HasParsed: true},
 		config.DomainId: &meta.InputParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
-	context.Command.HasDomainIdParam = true
-	err = setProfile(context, region)
+	ctx.Command.HasDomainIdParam = true
+	err = setProfile(ctx, region)
 	assert.Nil(t, err)
 
-	context.AuthParams[config.DomainId].Value = "test"
-	err = setProfile(context, region)
+	ctx.AuthParams[config.DomainId].Value = "test"
+	err = setProfile(ctx, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainId, util.GetSupportUrl(util.AuthSupport))))
 
-	context.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "test", HasParsed: true}}
-	err = setProfile(context, region)
+	ctx.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "test", HasParsed: true}}
+	err = setProfile(ctx, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
-	context.Command.JsonInputInfo = &model.JsonInputInfo{JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: util.NullString}}}
-	err = setProfile(context, region)
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: util.NullString}}}
+	err = setProfile(ctx, region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.SystemProjectId)))
 }
 

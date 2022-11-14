@@ -120,7 +120,7 @@ func canonicalHeaders(r *http.Request, signerHeaders []string) string {
 			headerList = append(headerList, strings.ToLower(signerHeader)+util.Colon+strings.TrimSpace(v))
 		}
 	}
-	return fmt.Sprintf("%s\n", strings.Join(headerList, "\n"))
+	return fmt.Sprintf("%s\n", strings.Join(headerList, util.NewlineSeparator))
 }
 
 // Body体hash转换编码

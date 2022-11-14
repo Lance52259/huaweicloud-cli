@@ -88,7 +88,6 @@ func TestGetLogConfig(t *testing.T) {
 
 func TestShowLogConfig(t *testing.T) {
 	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
-	write.Reset()
 	ShowLogConfig(write)
 	assert.Empty(t, write.String())
 
@@ -98,10 +97,10 @@ func TestShowLogConfig(t *testing.T) {
 	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
 	assert.Equal(t, expect, write.String())
 	util.RemovePath(util.CliLogConfigName)
+	write.Reset()
 }
 
 func TestLogOperationHelp(t *testing.T) {
-	write.Reset()
 	LogOperationHelp(write)
 	expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\nDescription:\n  " +
 		"配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
@@ -110,10 +109,10 @@ func TestLogOperationHelp(t *testing.T) {
 	} else {
 		assert.Equal(t, expect+"  set\n  show\n", write.String())
 	}
+	write.Reset()
 }
 
 func TestLogDetailOperationHelp(t *testing.T) {
-	write.Reset()
 	LogDetailOperationHelp(SetOperation, write)
 	expect := `
 Params:
@@ -129,9 +128,10 @@ Params:
 	assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
 	assert.Contains(t, write.String(), expect)
-
 	write.Reset()
+
 	LogDetailOperationHelp(ShowOperation, write)
 	assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
+	write.Reset()
 }

@@ -16,7 +16,6 @@ import (
 
 func optionHelp(write io.Writer, flag bool) {
 	params := commonOptionsForHelp
-	splitTag := util.Tabs
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
 		// 移动云不支持根据用户名获取Token
@@ -25,24 +24,16 @@ func optionHelp(write io.Writer, flag bool) {
 		} else {
 			params = OptionsLibForHelp
 		}
-		splitTag = util.NewlineSeparator
 	} else {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
 	}
 	reservedParamOptions := config.GetSysParamDescTip()
-	for index := 0; index < len(params); index++ {
-		param := params[index]
-		if model.IsNoValueParam(util.ParamPrefix + param) {
-			util.WritePrint(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
-		} else if param == config.SkipSecureVerify {
-			util.WritePrint(write, "  --%v"+splitTag, param)
-		} else {
-			util.WritePrint(write, "  --%v"+splitTag, param)
-		}
+	for _, param := range params {
+		util.NoteWithOutLineWrap(write, fmt.Sprintf("  %-26s", util.ParamPrefix+param))
 		if val, ok := reservedParamOptions[param]; ok {
-			util.WritePrint(write, "%s%s\n", util.FourSpaceStr, val)
+			util.WritePrint(write, "%s\n", val)
 		} else {
-			util.WritePrint(write, "%s%s\n", util.FourSpaceStr, param)
+			util.WritePrint(write, "%s\n", param)
 		}
 	}
 }
@@ -80,15 +71,19 @@ func SystemHelp(context *model.Context) {
 	simple := util.GetMessage(util.MSG_SIMPLE_TIP)
 	simpleDetail := util.SpaceStr + util.CliShortName + " ECS NovaListServers --cli-region=xxx"
 	util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
-	sysCommands := getSysCommandByEnv()
+
 	if context.Command.IsHelp {
 		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
+		for _, systemCommandSuggest := range buildSystemCommandSuggest() {
+			util.NoteWithOutLineWrap(context.Write, fmt.Sprintf("  %-20s", systemCommandSuggest.Text))
+			util.WritePrint(context.Write, fmt.Sprintf("%s\n", systemCommandSuggest.Description))
+		}
+		util.WritePrint(context.Write, util.NewlineSeparator)
 		displayAvailableServices(context)
 	} else {
 		util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(getSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
 		optionHelp(context.Write, context.Command.IsHelp)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		displayAvailableServices(context)
@@ -115,17 +110,18 @@ func printLogo(write io.Writer) {
 }
 
 func getSysCommandByEnv() []string {
-	if !config.IsInternational() {
-		return systemCommand
+	newSystemCommand := systemCommand
+	// 只有中国站支持template命令
+	if util.IsCnEnvironment() {
+		newSystemCommand = append(systemCommand, model.TemplateOperate)
 	}
-	// 若是国际化环境,不提示template命令
-	var internalSysCommands []string
-	for _, sysCommand := range systemCommand {
-		if sysCommand != model.TemplateOperate {
-			internalSysCommands = append(internalSysCommands, sysCommand)
-		}
+
+	// 中国站、国际站、G42支持obs命令 交互式模式下不支持obs命令
+	if (util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment()) && !util.InteractiveMode {
+		newSystemCommand = append(newSystemCommand, model.ObsOperate)
 	}
-	return internalSysCommands
+
+	return newSystemCommand
 }
 
 func printCLILogo(write io.Writer) {
@@ -232,14 +228,11 @@ func additionalInfoForUsage(param meta.InnerParam) string {
 	return message
 }
 
-func getRequired(param *meta.InnerParam) (paramValue string) {
+func getRequired(param *meta.InnerParam) string {
 	if param.Required {
-		paramValue = "required"
-	} else {
-		paramValue = "optional"
+		return "required"
 	}
-
-	return paramValue
+	return "optional"
 }
 
 func getRegionOrProjectUsage(name string) string {
@@ -323,7 +316,6 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
 	if isOpenApiV3(apiDefMap) {
 		return parseAndReturnApiDefinitionV3(apiDefMap)
 	}
-
 	return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
@@ -363,30 +355,25 @@ func getLangFormHeaderLang() string {
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
-	if version, ok := resultMap[model.VersionOperate].(string); ok && strings.Split(version, util.Separator)[0] == openApiV3 {
-		return true
+	versionStr, ok := resultMap[model.VersionOperate].(string)
+	if !ok {
+		return false
 	}
-	return false
+	return strings.Split(versionStr, util.Separator)[0] == openApiV3
 }
 
 func printHelpInfo(command *model.Command, write io.Writer) {
+	config.ShowCliInfo(write)
 	if command.Service == util.NullString {
-		config.ShowCliInfo(write)
 		return
 	}
 	if command.Operation == util.NullString {
 		// service帮助信息
-		config.ShowCliInfo(write)
 		printServiceUsage(command.Service, write)
 		printServiceInfo(command.Service, write)
-		err := printServiceOperations(command, write)
-		if err != nil {
-			fmt.Println()
-			util.Errorln(err)
-		}
+		printServiceOperations(command, write)
 	} else {
 		// operation帮助信息
-		config.ShowCliInfo(write)
 		printServiceInfo(command.Service, write)
 		printOperationDescription(command.Definition.Description, write)
 		printOperationMethod(command.Definition.Request.Method, write)

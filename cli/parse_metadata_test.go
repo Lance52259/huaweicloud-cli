@@ -209,7 +209,7 @@ func TestParseEndpoints(t *testing.T) {
 	parseEndpoints(endpointGroupSlice, endpointList)
 	assert.Len(t, endpointList.GroupList, 2)
 	assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
-	assert.Equal(t, util.NullString, endpointList.GroupList[1].GroupId)
+	assert.Empty(t, endpointList.GroupList[1].GroupId)
 
 	endpointGroupSlice = []interface{}{
 		map[string]interface{}{
@@ -318,6 +318,7 @@ func TestParseOperations(t *testing.T) {
 func TestParseApiDetailsData(t *testing.T) {
 	definition, err := parseApiDetailsData([]byte{'r'})
 	assert.Nil(t, definition)
+	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")
 	}

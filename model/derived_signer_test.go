@@ -65,7 +65,7 @@ func TestCanonicalHeaders(t *testing.T) {
 	}
 	signerHeaders := []string{}
 	headerStr := canonicalHeaders(request, signerHeaders)
-	assert.Equal(t, "\n", headerStr)
+	assert.Equal(t, util.NewlineSeparator, headerStr)
 
 	signerHeaders = append(signerHeaders, util.HeaderHost)
 	request.Header.Add(util.HeaderHost, "test")
@@ -95,7 +95,7 @@ func TestCanonicalBody(t *testing.T) {
 func TestStringToSignDerived(t *testing.T) {
 	hashStr, err := stringToSignDerived("canonicalRequest", "iotdm", time.Now())
 	assert.Nil(t, err)
-	assert.Contains(t, hashStr, util.DerivationAlgorithm+"\n")
+	assert.Contains(t, hashStr, util.DerivationAlgorithm+util.NewlineSeparator)
 	assert.Contains(t, hashStr, "iotdm\n52720711e97500e48eda91ad8bc7c83b2caa23ddae28671dfb1d7c06e46c6709")
 }
 
