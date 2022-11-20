@@ -470,7 +470,12 @@ func handleObsCommand(inputCmd []string) {
 		if util.InteractiveMode {
 			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		} else {
-			obsutil.Run(inputCmd[2:])
+			// 不支持obs update命令
+			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
+				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
+			} else {
+				obsutil.Run(inputCmd[2:])
+			}
 		}
 	} else {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.ObsOperate)))

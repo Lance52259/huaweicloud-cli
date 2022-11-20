@@ -18,17 +18,19 @@ func initCli() (*model.Context, error) {
 	util.SetCLIWorkMode(os.Args)
 	util.SetCliName()
 	// 设置可执行文件全路径  记录日志用全路径
-	if err := util.SetCliAbsPath(); err != nil {
-		return ctx, err
-	}
-	err := model.SetDefaultPathLanguageMataMode(ctx.Command)
+	err := util.SetCliAbsPath()
 	if err != nil {
 		return ctx, err
 	}
-
+	if err = model.SetDefaultPathLanguageMataMode(ctx.Command); err != nil {
+		return ctx, err
+	}
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
 	meta.SetMetaExpireTime()
 	cli.SetCliIsMutual(os.Args)
+	if err = cli.SetDependencyRequestUrl(); err != nil {
+		return ctx, err
+	}
 	cli.SetSupportAndPrivacyStatement(ctx.Command.Conf.Language)
 	util.SetRequestHeaderLang(ctx.Command.Conf.Language)
 	debug.SetTraceback("crash")

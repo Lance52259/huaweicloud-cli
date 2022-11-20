@@ -67,7 +67,6 @@ func TestOperatorMetaDownload(t *testing.T) {
 	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 
 	util.IsMutual = true
-	model.OriginRepoUrl = os.Getenv("originRepoUrl")
 	OperatorMeta(ctx)
 	util.IsMutual = tempIsMutual
 	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())

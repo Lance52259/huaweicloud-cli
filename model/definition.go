@@ -154,11 +154,6 @@ const (
 )
 
 var (
-	IamApiHost    string
-	OriginRepoUrl string
-)
-
-var (
 	SystemParamMap = map[string]map[string][]string{
 		ConfigureOperate: config.ConfigureCmdParams,
 		LogOperate:       config.LogCmdParams,

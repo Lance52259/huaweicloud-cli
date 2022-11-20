@@ -86,8 +86,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
 	}
-	OriginRepoUrl = os.Getenv("originRepoUrl")
-	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	servicesUrl := fmt.Sprintf("%slatest/%s/%s", os.Getenv("Depository")+"/openapi-metadata/", meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
@@ -111,8 +110,8 @@ func TestSendRequest(t *testing.T) {
 	assert.Nil(t, err)
 	_, err = SendRequest(request, 2)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
-	config.ServicesUrl = os.Getenv("Api_Url") + "/v4/products?online_cli=true"
-	request, err = http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
+	servicesUrl := os.Getenv("Api_Url") + "/v4/products?online_cli=true"
+	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequest(request, -1)
 	assert.Nil(t, err)

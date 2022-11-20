@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
 	"net/http"
@@ -16,17 +17,11 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	model.OriginRepoUrl = os.Getenv("originRepoUrl")
 	defaultIamHost = os.Getenv("defaultIamHost")
-	config.DepositoryUrl = os.Getenv("Depository")
-	config.ApiExplorerDomain = os.Getenv("Api_Url")
-	config.ServicesUrl = config.ApiExplorerDomain + "/v4/products?online_cli=true"
-	config.ApiListUrl = config.ApiExplorerDomain + "/v3/apis"
-	config.ApiUrl = config.ApiExplorerDomain + "/v4/apis/detail"
-	config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
-	config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
-	command := model.InitCommand()
-	_ = model.SetDefaultPathLanguageMataMode(command)
+	system.DepositoryUrl = os.Getenv("Depository")
+	apiExplorerDomain = os.Getenv("Api_Url")
+	_ = SetDependencyRequestUrl()
+	_ = model.SetDefaultPathLanguageMataMode(model.InitCommand())
 	saveTimeRecord(networkPromptType)
 	_ = m.Run()
 }
@@ -320,6 +315,8 @@ func TestHandleObsCommand(t *testing.T) {
 	util.InteractiveMode = true
 	handleObsCommand(input)
 	util.InteractiveMode = false
+	input[2] = model.UpdateOperate
+	handleObsCommand(input)
 }
 
 func TestNeedSkpParam(t *testing.T) {

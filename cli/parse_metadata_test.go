@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
@@ -239,7 +238,7 @@ func TestParseAPIEOperations(t *testing.T) {
 	_, err = parseAPIEOperations([]byte("{\"count\":12,\"api_basic_infos\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
-	response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
+	response, err := prepareResponseForTest(apiListUrl + "?product_short=" +
 		model.GetServiceName("HWCloudCliTest") + "&offset=0&limit=100")
 	assert.Nil(t, err)
 	if err != nil {
@@ -270,7 +269,7 @@ func TestParseOriginOperations(t *testing.T) {
 	err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo,
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo,
 		model.GetServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)

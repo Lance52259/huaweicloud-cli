@@ -26,12 +26,12 @@ import (
 // 下载离线元数据包:校验sha256文件,解压到“.${cliShortName}/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
-	util.CLIDebug("DepositoryUrl is " + model.OriginRepoUrl)
+	util.CLIDebug("OriginRepoUrl is " + OriginRepoUrl)
 	_, fileType, contentType := GetDownloadParam()
 	fileName := meta.OfflineMetaRepo + util.Separator + fileType
-	url := model.OriginRepoUrl + model.LatestVersion + fileName
+	url := OriginRepoUrl + model.LatestVersion + fileName
 	util.CLIDebug("Downloading offline metadata package…")
-	body, err := SendUpdateRequest(url, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(url, contentType, downloadOfflinePackage)
 	if err != nil {
 		return err
 	}
@@ -90,8 +90,8 @@ func GetDownloadParam() (systemType, fileType, contentType string) {
 	return
 }
 
-func SendUpdateRequest(url string, contentType string, action remoteRepoAction) ([]byte, error) {
-	messageStr, ok := updateErrorPrefix[action]
+func SendRequestToRemoteRepo(url string, contentType string, action remoteRepoAction) ([]byte, error) {
+	messageStr, ok := remoteRepoErrorPrefix[action]
 	if !ok {
 		messageStr = util.MSG_UPDATE_FAILED_ERROR
 	}
@@ -267,7 +267,7 @@ func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMod
 
 // 获取对应的sha256文件用于校验包完整性
 func GetShaValue(url, contentType string, action remoteRepoAction) (string, error) {
-	body, err := SendUpdateRequest(url, contentType, action)
+	body, err := SendRequestToRemoteRepo(url, contentType, action)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -367,7 +367,7 @@ func removeTempPath(tempPath string) {
 func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]byte, error) {
 	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error()))
+		return nil, util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error()))
 	}
 	request.URL.Scheme = model.TagHttps
 	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
@@ -384,14 +384,14 @@ func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
 	response, err := model.SendRequest(request, -1)
 	if err != nil {
-		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error())))
 	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
 		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
 			util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
-		return bodyByte, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType], err.Error())))
+		return bodyByte, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error())))
 	}
 	return bodyByte, nil
 }
@@ -405,11 +405,11 @@ func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) 
 	}
 	calValue, err := CalShaValue(body)
 	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+		return util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType],
 			util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error())))
 	}
 	if calValue != shaValue {
-		return util.CliTagError(util.GetMessageWithOneParam(responseBodyErrorPrefix[cacheType],
+		return util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType],
 			util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
 	}
 	return nil
@@ -423,7 +423,7 @@ func GetOriginOfflineFile(filePath string, cacheType meta.CacheType, downloaded 
 	}
 	var result []byte
 	if info.Size() > util.MaxMetadataFileSize {
-		prefix, ok := responseBodyErrorPrefix[cacheType]
+		prefix, ok := cacheErrorPrefix[cacheType]
 		if !ok {
 			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
 		}
@@ -433,7 +433,7 @@ func GetOriginOfflineFile(filePath string, cacheType meta.CacheType, downloaded 
 	if err == nil {
 		return result, nil
 	}
-	prefix, ok := responseBodyErrorPrefix[cacheType]
+	prefix, ok := cacheErrorPrefix[cacheType]
 	if os.IsPermission(err) {
 		if !ok {
 			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
@@ -448,7 +448,7 @@ func GetOriginOfflineFile(filePath string, cacheType meta.CacheType, downloaded 
 
 func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType, downloaded bool, err error) ([]byte, error) {
 	var result []byte
-	prefix, ok := responseBodyErrorPrefix[cacheType]
+	prefix, ok := cacheErrorPrefix[cacheType]
 	if os.IsPermission(err) {
 		if !ok {
 			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))

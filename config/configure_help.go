@@ -44,7 +44,7 @@ func GetSysParamDescTip() map[string]string {
 		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
 		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
 		TemplateId:             util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP),
-		DownloadPath:           util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP),
+		DownloadPath:           util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIP),
 		CustomFlagWithCli:      util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP),
 		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP),
 		SkipSecureVerify:       util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP),
