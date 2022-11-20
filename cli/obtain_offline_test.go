@@ -154,6 +154,9 @@ func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 	operation := strings.Split(command.Operation, util.RefSeparator)
 	apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	assert.NotEmpty(t, apiDefinition.Params)
 	setOnlineModeForTest()
 }

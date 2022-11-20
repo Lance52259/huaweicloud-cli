@@ -642,13 +642,13 @@ func isPathValid(path string) error {
 	pathSplits := strings.Split(path, "{{")
 	if len(pathSplits) <= 1 {
 		if strings.Contains(path, "{") {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 		}
 		return nil
 	}
 	paramName := strings.Split(pathSplits[1], "}}")
 	if len(paramName) > 1 {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramName[0]))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramName[0]))
 	}
-	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 }
