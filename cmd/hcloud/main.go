@@ -14,12 +14,12 @@ import (
 )
 
 func initCli() (*model.Context, error) {
+	var err error
 	ctx := model.InitializeNewCLIContext()
 	util.SetCLIWorkMode(os.Args)
 	util.SetCliName()
 	// 设置可执行文件全路径  记录日志用全路径
-	err := util.SetCliAbsPath()
-	if err != nil {
+	if err = util.SetCliAbsPath(); err != nil {
 		return ctx, err
 	}
 	if err = model.SetDefaultPathLanguageMataMode(ctx.Command); err != nil {

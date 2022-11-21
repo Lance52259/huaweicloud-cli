@@ -244,12 +244,9 @@ func isAllowReqUrl(reqUrl string) bool {
 	if !util.IsIntlEnvironment() && !util.IsCnEnvironment() {
 		return true
 	}
-	// 校验请求协议
-	if !strings.HasPrefix(reqUrl, model.TagHttps) {
-		return false
-	}
-	// 校验请求地址
-	return strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com")
+	// 校验请求协议与地址
+	return strings.HasPrefix(reqUrl, model.TagHttps) &&
+		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))
 }
 
 func buildInputParams(command *model.Command, inputParams []string) (meta.InputParams, error) {
