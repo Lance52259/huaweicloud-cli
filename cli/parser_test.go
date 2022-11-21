@@ -996,7 +996,8 @@ func TestReplaceReference(t *testing.T) {
 }
 
 func getTestDataForReplaceReference(service, operation string) error {
-	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation}, apiUrl, fmt.Sprintf("product_short=%s&name=%s", service, operation))
+	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation},
+		fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
 	if err != nil {
 		return err
 	}

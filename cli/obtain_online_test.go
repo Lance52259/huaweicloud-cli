@@ -334,21 +334,25 @@ func TestGetRegionsFromEndpoints(t *testing.T) {
 }
 
 func TestGetServicesFromAPIERemote(t *testing.T) {
-	serviceDefinitions, err := getServicesFromAPIERemote(servicesUrl)
+	serviceDefinitions, err := getServicesFromAPIERemote()
 	assert.Nil(t, err)
 	assert.True(t, len(serviceDefinitions) > 0)
-	_, err = getServicesFromAPIERemote(versionListUrl)
+	servicesUrl = "testUrl"
+	_, err = getServicesFromAPIERemote()
 	assert.NotNil(t, err)
+	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 }
 
 func TestGetVersionsFromAPIERemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest"}
-	versions, err := getVersionsFromAPIERemote(command, versionListUrl)
+	versions, err := getVersionsFromAPIERemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
 	assert.True(t, command.IsMultipleVersion)
-	_, err = getVersionsFromAPIERemote(command, servicesUrl)
+	versionListUrl = "testUrl"
+	_, err = getVersionsFromAPIERemote(command)
 	assert.NotNil(t, err)
+	versionListUrl = apiExplorerDomain + "/v2/versions"
 }
 
 func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
@@ -369,12 +373,12 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 
 func TestGetOperationsFromAPIE(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
-	_, err := getOperationsFromAPIE(command, apiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
+	_, err := getOperationsFromAPIE(command, apiListUrl+"?product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
 	// apie接口暂不稳定
 	if err != nil {
 		util.EqualError(t, err, "[APIE_ERROR]获取API列表失败:API response body: {\"error_code\":\"APIEXPLORER.1041\",\"error_msg\":\"资源不存在\"}")
 	}
-	operations, err := getOperationsFromAPIE(command, apiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
+	operations, err := getOperationsFromAPIE(command, apiListUrl+"?product_short=hwcloudclitest&offset=0&limit=100")
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
 }
