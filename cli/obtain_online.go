@@ -483,7 +483,8 @@ func getEndpointsFromAPIE(command *model.Command, endpointsUrl string) ([]byte, 
 
 // 调用APIE接口,远程获取api参数列表
 func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
-	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, command.Service, operationSplits[0])
+	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl,
+		model.GetServiceName(command.Service), operationSplits[0])
 	if len(operationSplits) == 2 {
 		detailUrl = detailUrl + addSign + "info_version=" + operationSplits[1]
 	}
