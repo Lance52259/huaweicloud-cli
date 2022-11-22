@@ -43,6 +43,13 @@ var (
 	ecsAgencyAKSKUrl    string
 	defaultIamHost      string
 	privacyStatementUrl string
+	apiExplorerDomain   string
+	servicesUrl         string
+	versionListUrl      string
+	apiListUrl          string
+	endPointsUrl        string
+	apiUrl              string
+	iamApiHost          string
 )
 
 const (

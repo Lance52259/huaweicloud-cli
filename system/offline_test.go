@@ -48,11 +48,11 @@ func TestGetDownloadParam(t *testing.T) {
 
 func TestCheckOfflinePackageShaValue(t *testing.T) {
 	_, fileType, contentType := GetDownloadParam()
-	downloadUrl := model.OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
+	downloadUrl := OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
 	checkUrl := downloadUrl + ".sha256"
 	err := checkOfflinePackageShaValue([]byte("test"), checkUrl)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR)))
-	body, err := SendUpdateRequest(downloadUrl, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadOfflinePackage)
 	if err != nil {
 		return
 	}
@@ -99,16 +99,15 @@ func TestUnGzip(t *testing.T) {
 }
 
 func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
-	model.OriginRepoUrl = os.Getenv("originRepoUrl")
 	fileName := meta.OfflineMetaRepo + util.Separator + fileType
-	downloadUrl := model.OriginRepoUrl + model.LatestVersion + fileName
+	downloadUrl := OriginRepoUrl + model.LatestVersion + fileName
 	var contentType string
 	if fileType == "zip" {
 		contentType = "application/zip"
 	} else if fileType == "tar.gz" {
 		contentType = "application/gzip"
 	}
-	body, err := SendUpdateRequest(downloadUrl, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadOfflinePackage)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -249,18 +248,18 @@ func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
 }
 
 func TestGetOriginFileAndCheckSha(t *testing.T) {
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
 	operations, err := GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
-	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", model.OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
+	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, model.GetServiceName(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
 	operations, err = GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.NotNil(t, err)
 	assert.Nil(t, operations)
 }
 
 func TestCheckOriginFileShaValue(t *testing.T) {
-	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", model.OriginRepoUrl, model.GetServiceName(model.IamServer), meta.EndpointsOriginCnFile)
+	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, model.GetServiceName(model.IamServer), meta.EndpointsOriginCnFile)
 	err := checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
 	assert.NotNil(t, err)
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
@@ -352,14 +351,13 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 
-	requestUrl := os.Getenv("originRepoUrl")
-	request, err = http.NewRequest("GET", requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+	request, err = http.NewRequest("GET", OriginRepoUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], "API response body"))
+	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(cacheErrorPrefix[meta.EndpointCacheType], "API response body"))
 
-	servicesUrl := fmt.Sprintf("%slatest/%s/%s", requestUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
@@ -368,5 +366,5 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(responseBodyErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test"))))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(cacheErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test"))))
 }

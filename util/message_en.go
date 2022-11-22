@@ -421,6 +421,7 @@ func otherDictEN() {
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. In addition, API Explorer records your access time when you use this tool to call APIs, which is only used to collect statistics on user access traffic. The preceding data collection, storage, and destruction must comply with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue to use (y)/Disagree and exit (N): "
 	dictEN[MSG_CONNECT_NETWORK_TIP] = "You have agreed and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIP] = "Object Storage Service."
+	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "The request address %s is incorrect."
 }
 
 func templateDictEN() {
@@ -428,7 +429,7 @@ func templateDictEN() {
 	dictEN[MSG_TEMPLATE_LIST_USAGE_TIP] = "List all templates."
 	dictEN[MSG_TEMPLATE_DOWNLOAD_USAGE_TIP] = "Download a template to the specified directory."
 	dictEN[MSG_TEMPLATE_ID_USAGE_TIP] = "Template ID."
-	dictEN[MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP] = "Template download directory."
+	dictEN[MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIP] = "Template download directory."
 	dictEN[MSG_TEMPLATE_LIST_ERROR] = "Failed to query template list. Cause: %s"
 	dictEN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "Failed to query template list."
 	dictEN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "Failed to download template. Cause: %s"

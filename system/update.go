@@ -7,7 +7,6 @@ import (
 	"compress/gzip"
 	"errors"
 	"fmt"
-	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -250,9 +249,9 @@ func getUpdateFileName() (string, string, string) {
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
 	fileName, fileType, contentType := getUpdateFileName()
-	url := config.DepositoryUrl + model.LatestVersion + fileName
+	url := CliToolUrl + model.LatestVersion + fileName
 	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
-	body, err := SendUpdateRequest(url, contentType, downloadTool)
+	body, err := SendRequestToRemoteRepo(url, contentType, downloadTool)
 	if err != nil {
 		return err
 	}
@@ -323,7 +322,7 @@ func UpdateCli(ctx *model.Context) {
 	if ctx.Command == nil {
 		return
 	}
-	util.CLIDebug("DepositoryUrl is " + config.DepositoryUrl)
+	util.CLIDebug("DepositoryUrl is " + CliToolUrl)
 	util.CLIDebug("CliHome is " + util.CliHome)
 	util.CLIDebug("CliFilePath is " + util.CliFileAbsPath)
 	if checkUpdateCmdParam(ctx) {
@@ -369,14 +368,14 @@ func UpdateCli(ctx *model.Context) {
 
 func GetLatestVersion() (string, error) {
 	var version string
-	url := config.DepositoryUrl + "latest/version.txt"
+	url := CliToolUrl + "latest/version.txt"
 	contentType := "application/gzip"
 	if util.IsWindows() {
 		contentType = "application/zip"
 	}
 
 	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
-	body, err := SendUpdateRequest(url, contentType, checkVersion)
+	body, err := SendRequestToRemoteRepo(url, contentType, checkVersion)
 	if nil != err {
 		return version, err
 	}

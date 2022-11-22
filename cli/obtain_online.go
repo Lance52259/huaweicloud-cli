@@ -4,7 +4,6 @@ package cli
 import (
 	"bytes"
 	"fmt"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
@@ -63,7 +62,7 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 // 远程获取云服务列表
 func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	// 先调用APIE接口,失败则从远程仓库获取
-	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote(config.ServicesUrl)
+	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote()
 	// G42、移动云环境暂不支持服务降级
 	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain service list from origin metadata…")
@@ -116,7 +115,7 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 
 // 在线模式下，远程获取服务版本号
 func getVersionsFromRemote(command *model.Command) ([]string, error) {
-	apieVersionList, apieErr := getVersionsFromAPIERemote(command, config.VersionListUrl)
+	apieVersionList, apieErr := getVersionsFromAPIERemote(command)
 	// G42、移动云环境暂不支持服务降级
 	if apieErr != nil && isSupportServiceDowngrade() {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
@@ -288,9 +287,9 @@ func getRegionsFromEndpoints(endpoints *meta.EndpointList) []string {
 }
 
 // 调用APIE,远程获取云服务列表
-func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, error) {
-	util.CLIDebug("ServicesUrl: " + requestUrl)
-	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+func getServicesFromAPIERemote() ([]meta.ServiceDefinition, error) {
+	util.CLIDebug("ServiceListUrl: " + servicesUrl)
+	request, err := http.NewRequest(util.GetMethod, servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
 	}
@@ -304,14 +303,15 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
 }
 
 // 调用APIE接口，远程获取服务版本号
-func getVersionsFromAPIERemote(command *model.Command, versionsUrl string) ([]string, error) {
+func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 	var responseBodyBytes []byte
 	var err error
-	var offset uint16
-	util.CLIDebug("VersionListUrl: " + versionsUrl)
+	var offset uint16 // 偏移量
+	util.CLIDebug("VersionListUrl: " + versionListUrl)
 	definition := &meta.VersionDefinition{}
 	for {
-		responseBodyBytes, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100", versionsUrl, model.GetServiceName(command.Service), offset))
+		responseBodyBytes, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100",
+			versionListUrl, model.GetServiceName(command.Service), offset))
 		if err != nil {
 			return nil, err
 		}
@@ -345,15 +345,13 @@ func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
 func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.OperationList, error) {
 	var responseBodyBytes []byte
 	var err error
-	// offset不是pageNum是偏移量从多少开始
-	var offset uint16
+	var offset uint16 // 偏移量
 	var apiCount uint16
-	var queryUrl string
-	util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
+	util.CLIDebug("ApiListUrl: " + apiListUrl)
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	for {
-		queryUrl = fmt.Sprintf("product_short=%s&offset=%v&limit=100", model.GetServiceName(command.Service), offset)
-		responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+		responseBodyBytes, err = getOperationsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&offset=%v&limit=100",
+			apiListUrl, model.GetServiceName(command.Service), offset))
 		if err != nil {
 			return operationList, err
 		}
@@ -381,18 +379,16 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 	}
 	var responseBodyBytes []byte
 	var err error
-	// offset不是pageNum是偏移量从多少开始
-	var offset uint16
+	var offset uint16 // 偏移量
 	var apiCount uint16
-	var queryUrl string
 	var hasOperations bool
-	util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
+	util.CLIDebug("ApiListUrl: " + apiListUrl)
 	for _, currentVersion := range versions {
 		offset = 0
 		apiCount = 0
 		for {
-			queryUrl = fmt.Sprintf("product_short=%s&info_version=%s&offset=%v&limit=100", model.GetServiceName(command.Service), currentVersion, offset)
-			responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+			responseBodyBytes, err = getOperationsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&info_version=%s&offset=%v&limit=100",
+				apiListUrl, model.GetServiceName(command.Service), currentVersion, offset))
 			if err != nil {
 				return operationList, err
 			}
@@ -419,8 +415,7 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 }
 
 // 从APIE接口获取operation列表
-func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
-	operationsUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
+func getOperationsFromAPIE(command *model.Command, operationsUrl string) ([]byte, error) {
 	request, err := http.NewRequest(util.GetMethod, operationsUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -433,7 +428,7 @@ func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
-			return getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
+			return getOperationsFromAPIE(command, operationsUrl)
 		}
 		return nil, util.OpenApiTagError(err)
 	}
@@ -444,14 +439,12 @@ func getOperationsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]
 func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, error) {
 	var responseBodyBytes []byte
 	var err error
-	// offset不是pageNum是偏移量从多少开始
-	var offset uint16
-	var queryUrl string
-	util.CLIDebug("EndpointsUrl: " + config.EndPointsUrl)
+	var offset uint16 // 偏移量
+	util.CLIDebug("EndpointListUrl: " + endPointsUrl)
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
 	for {
-		queryUrl = fmt.Sprintf("productshort=%s&limit=100&offset=%v", model.GetServiceName(command.Service), offset)
-		responseBodyBytes, err = getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
+		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?productshort=%s&limit=100&offset=%v",
+			endPointsUrl, model.GetServiceName(command.Service), offset))
 		if err != nil {
 			return endpointList, err
 		}
@@ -468,9 +461,8 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 }
 
 // 调用APIE接口,远程获取endpoint列表
-func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
-	url := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
-	request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+func getEndpointsFromAPIE(command *model.Command, endpointsUrl string) ([]byte, error) {
+	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
@@ -482,7 +474,7 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
-			return getEndpointsFromAPIE(command, config.EndPointsUrl, queryUrl)
+			return getEndpointsFromAPIE(command, endpointsUrl)
 		}
 		return nil, util.OpenApiTagError(err)
 	}
@@ -491,11 +483,13 @@ func getEndpointsFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 
 // 调用APIE接口,远程获取api参数列表
 func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
-	queryUrl := fmt.Sprintf("product_short=%s&name=%s", command.Service, operationSplits[0])
+	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl,
+		model.GetServiceName(command.Service), operationSplits[0])
 	if len(operationSplits) == 2 {
-		queryUrl = queryUrl + addSign + "info_version=" + operationSplits[1]
+		detailUrl = detailUrl + addSign + "info_version=" + operationSplits[1]
 	}
-	responseBodyBytes, err := getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
+	util.CLIDebug("ApiDetailUrl: " + detailUrl)
+	responseBodyBytes, err := getApiDetailFromAPIE(command, detailUrl)
 	if err != nil {
 		return nil, err
 	}
@@ -503,10 +497,8 @@ func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string
 }
 
 // 从APIE接口operation详情信息
-func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]byte, error) {
-	apiUrl := fmt.Sprintf("%s?%s", hostUrl, queryUrl)
-	util.CLIDebug("ApiUrl: " + apiUrl)
-	request, err := http.NewRequest(util.GetMethod, apiUrl, bytes.NewBuffer([]byte(util.NullString)))
+func getApiDetailFromAPIE(command *model.Command, detailUrl string) ([]byte, error) {
+	request, err := http.NewRequest(util.GetMethod, detailUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
@@ -518,7 +510,7 @@ func getApiDetailFromAPIE(command *model.Command, hostUrl, queryUrl string) ([]b
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
 			command.Profile = nil
-			return getApiDetailFromAPIE(command, config.ApiUrl, queryUrl)
+			return getApiDetailFromAPIE(command, detailUrl)
 		}
 		return nil, util.ApiExplorerTagError(err)
 	}

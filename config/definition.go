@@ -125,16 +125,6 @@ type Conf struct {
 }
 
 var (
-	ApiExplorerDomain string
-	DepositoryUrl     string
-)
-
-var (
-	ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
-	VersionListUrl           = ApiExplorerDomain + "/v2/versions"
-	ApiListUrl               = ApiExplorerDomain + "/v3/apis"
-	EndPointsUrl             = ApiExplorerDomain + "/v1/groups"
-	ApiUrl                   = ApiExplorerDomain + "/v4/apis/detail"
 	IsGlobalService          = false
 	NonParam                 []string
 	ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,

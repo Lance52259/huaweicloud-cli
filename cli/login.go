@@ -135,10 +135,10 @@ func completeIamCommand(iamCommand *model.Command, apiName string) {
 // 构建访问iam服务时使用的command对象
 func buildIamCommand(iamCtx *model.Context, apiName string) error {
 	completeIamCommand(iamCtx.Command, apiName)
-	if model.IamApiHost == util.NullString {
-		model.IamApiHost = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
+	if iamApiHost == util.NullString {
+		iamApiHost = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
 	}
-	iamCtx.Command.Definition.Request.Host = model.IamApiHost
+	iamCtx.Command.Definition.Request.Host = iamApiHost
 	if err := buildIamApiCommand(iamCtx.Command, apiName); err != nil {
 		return err
 	}
@@ -408,7 +408,7 @@ func buildProfileByToken(cliContext *model.Context, regionValue *meta.InputParam
 	return nil
 }
 
-// 通过region获取目标host,并设置在command.definition.Request.Host中
+// 通过region获取目标host
 func buildIamServiceHost(command *model.Command, regionValue string) string {
 	if util.IsG42Environment() || util.IsECloudEnvironment() || util.IsBetaEnvironment() {
 		util.CLIDebug("The default endpoint will be used.")

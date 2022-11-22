@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -297,4 +298,52 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", privacyStatementUrl)
 	util.Environment = "beta"
+}
+
+func TestSetDependencyRequestUrl(t *testing.T) {
+	util.Environment = "prod"
+	apiExplorerDomainBak := apiExplorerDomain
+	depositoryUrlBak := system.DepositoryUrl
+	apiExplorerDomain = "http://test.huawei.com"
+	err := SetDependencyRequestUrl()
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain)))
+	apiExplorerDomain = "https://test.com"
+	err = SetDependencyRequestUrl()
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain)))
+	apiExplorerDomain = "https://test.huaweicloud.com"
+	system.DepositoryUrl = "http://test.huawei.com"
+	err = SetDependencyRequestUrl()
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl)))
+	system.DepositoryUrl = "https://test.com"
+	err = SetDependencyRequestUrl()
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl)))
+	system.DepositoryUrl = "https://test.huawei.com"
+	err = SetDependencyRequestUrl()
+	assert.Nil(t, err)
+	assert.Equal(t, "https://test.huaweicloud.com/v4/products?online_cli=true", servicesUrl)
+	assert.Equal(t, "https://test.huaweicloud.com/v2/versions", versionListUrl)
+	assert.Equal(t, "https://test.huaweicloud.com/v3/apis", apiListUrl)
+	assert.Equal(t, "https://test.huaweicloud.com/v1/groups", endPointsUrl)
+	assert.Equal(t, "https://test.huaweicloud.com/v4/apis/detail", apiUrl)
+	assert.Equal(t, "https://test.huawei.com/cli/", system.CliToolUrl)
+	assert.Equal(t, "https://test.huawei.com/openapi-metadata/", system.OriginRepoUrl)
+	util.Environment = "beta"
+	apiExplorerDomain = apiExplorerDomainBak
+	system.DepositoryUrl = depositoryUrlBak
+	err = SetDependencyRequestUrl()
+	assert.Nil(t, err)
+}
+
+func TestIsAllowReqUrl(t *testing.T) {
+	util.Environment = "g42"
+	reqUrl := "http://huawei.com"
+	assert.True(t, isAllowReqUrl(reqUrl))
+	util.Environment = "beta"
+	assert.False(t, isAllowReqUrl(reqUrl))
+	reqUrl = "https://test.com"
+	assert.False(t, isAllowReqUrl(reqUrl))
+	reqUrl = "https://huaweicloud.com"
+	assert.True(t, isAllowReqUrl(reqUrl))
+	reqUrl = "https://huawei.com"
+	assert.True(t, isAllowReqUrl(reqUrl))
 }

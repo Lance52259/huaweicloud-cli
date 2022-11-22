@@ -601,7 +601,7 @@ func TestDoOutput(t *testing.T) {
             ]
         }
     }`
-	request, err := http.NewRequest(util.GetMethod, config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
+	request, err := http.NewRequest(util.GetMethod, servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -996,7 +996,8 @@ func TestReplaceReference(t *testing.T) {
 }
 
 func getTestDataForReplaceReference(service, operation string) error {
-	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation}, config.ApiUrl, fmt.Sprintf("product_short=%s&name=%s", service, operation))
+	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation},
+		fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
 	if err != nil {
 		return err
 	}

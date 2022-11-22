@@ -5,6 +5,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"regexp"
 	"strings"
@@ -217,6 +218,35 @@ func SetSupportAndPrivacyStatement(lang string) {
 			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
 		}
 	}
+}
+
+// 赋值APIE以及OBS相关请求地址
+func SetDependencyRequestUrl() error {
+	if !isAllowReqUrl(apiExplorerDomain) {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain))
+	}
+	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
+	versionListUrl = apiExplorerDomain + "/v2/versions"
+	apiListUrl = apiExplorerDomain + "/v3/apis"
+	endPointsUrl = apiExplorerDomain + "/v1/groups"
+	apiUrl = apiExplorerDomain + "/v4/apis/detail"
+	// beta环境的obs地址特殊，暂不校验
+	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))
+	}
+	system.CliToolUrl = system.DepositoryUrl + "/cli/"
+	system.OriginRepoUrl = system.DepositoryUrl + "/openapi-metadata/"
+	return nil
+}
+
+func isAllowReqUrl(reqUrl string) bool {
+	// 伙伴云暂不校验
+	if !util.IsIntlEnvironment() && !util.IsCnEnvironment() {
+		return true
+	}
+	// 校验请求协议与地址
+	return strings.HasPrefix(reqUrl, model.TagHttps) &&
+		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))
 }
 
 func buildInputParams(command *model.Command, inputParams []string) (meta.InputParams, error) {

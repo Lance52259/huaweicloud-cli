@@ -29,6 +29,9 @@ var (
 	codelabsListCodeSamples     string // 查询模板列表
 	codelabsTemplateDetailUrl   string // 单个模板页面链接
 	devStarDomain               string
+	OriginRepoUrl               string
+	CliToolUrl                  string
+	DepositoryUrl               string
 	codelabsDownloadTemplateUrl = devStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download" // 下载模板
 )
 
@@ -53,7 +56,7 @@ var (
 		config.DownloadOperation: templateDownload,
 	}
 
-	updateErrorPrefix = map[remoteRepoAction]string{
+	remoteRepoErrorPrefix = map[remoteRepoAction]string{
 		checkVersion:           util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
 		downloadTool:           util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
 		checkUpdateSha:         util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
@@ -62,7 +65,7 @@ var (
 		checkOriginFileSha:     util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
 	}
 
-	responseBodyErrorPrefix = map[meta.CacheType]string{
+	cacheErrorPrefix = map[meta.CacheType]string{
 		meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
 		meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
 		meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
@@ -72,6 +75,7 @@ var (
 )
 
 var (
-	apiNeedClearFileList     = []string{meta.ApiListFile, meta.ApiListCnFile, meta.ApiListEnFile, meta.EndpointFile, meta.EndpointsCnFile, meta.EndpointsEnFile}
+	apiNeedClearFileList = []string{meta.ApiListFile, meta.ApiListCnFile, meta.ApiListEnFile, meta.EndpointFile,
+		meta.EndpointsCnFile, meta.EndpointsEnFile}
 	serviceNeedClearFileList = []string{meta.ServiceListFile, meta.ServiceListCnFile, meta.ServiceListEnFile}
 )

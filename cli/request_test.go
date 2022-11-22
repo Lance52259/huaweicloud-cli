@@ -347,7 +347,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
         "group_id": "group_id_01"
     }`}
 	write := new(bytes.Buffer)
-	buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
+	buildRequestWhenDryRun(request, preRequest, apiExplorerDomain, write)
 	assert.Contains(t, write.String(), "POST")
 	assert.Contains(t, write.String(), "apiexplorer.cn-north-7.myhuaweicloud")
 	assert.Contains(t, write.String(), "param1: value1a;value1b")

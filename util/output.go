@@ -4,6 +4,7 @@ package util
 import (
 	"container/list"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/jmespath/go-jmespath"
 	"golang.org/x/term"
@@ -103,7 +104,7 @@ func compatibleInput(outputDef *OutputInfo, value interface{}) (interface{}, err
 		return nil, err
 	}
 	if reflect.TypeOf(specifiedValue).Kind() != reflect.Array && reflect.TypeOf(specifiedValue).Kind() != reflect.Slice {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, outputDef.TableRowsKey, tempPath))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, outputDef.TableRowsKey, tempPath))
 	}
 	var tempValues []interface{}
 	if specValues, ok := specifiedValue.([]interface{}); ok {
@@ -111,11 +112,11 @@ func compatibleInput(outputDef *OutputInfo, value interface{}) (interface{}, err
 		for _, v := range indexArray {
 			index, err := strconv.Atoi(v)
 			if err != nil {
-				return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_ROWS_PARAM_INDEX_ERROR, outputDef.TableRowsKey, currentField, v))
+				return nil, errors.New(GetMessageWithThreeParam(MSG_ROWS_PARAM_INDEX_ERROR, outputDef.TableRowsKey, currentField, v))
 			}
 			currentFieldLen := reflect.ValueOf(specifiedValue).Len()
 			if index >= currentFieldLen {
-				return nil, fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, outputDef.TableRowsKey, currentField, strconv.Itoa(currentFieldLen), v))
+				return nil, errors.New(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, outputDef.TableRowsKey, currentField, strconv.Itoa(currentFieldLen), v))
 			}
 			tempValues = append(tempValues, specValues[index])
 		}

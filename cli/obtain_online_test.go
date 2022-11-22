@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"regexp"
 	"strings"
@@ -68,10 +69,10 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.False(t, isLocalCache)
 	assert.Nil(t, err)
 
-	servicesUrl := config.ServicesUrl
-	config.ServicesUrl = "test"
-	repoUrl := model.OriginRepoUrl
-	model.OriginRepoUrl = "test"
+	servicesUrlBak := servicesUrl
+	servicesUrl = "test"
+	originRepoUrlBak := system.OriginRepoUrl
+	system.OriginRepoUrl = "test"
 	err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
 	assert.Nil(t, err)
 	if err != nil {
@@ -83,8 +84,8 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.Nil(t, err)
 	util.RemovePath(meta.GetServicesMetaPath(false))
 
-	config.ServicesUrl = servicesUrl
-	model.OriginRepoUrl = repoUrl
+	servicesUrl = servicesUrlBak
+	system.OriginRepoUrl = originRepoUrlBak
 }
 
 func TestGetServiceOperations(t *testing.T) {
@@ -123,18 +124,18 @@ func TestGetOnlineOperations(t *testing.T) {
 	if err != nil {
 		return
 	}
-	apiListUrl := config.ApiListUrl
-	config.ApiListUrl = "test"
-	repoUrl := model.OriginRepoUrl
-	model.OriginRepoUrl = "test"
+	apiListUrlBak := apiListUrl
+	apiListUrl = "test"
+	originRepoUrlBak := system.OriginRepoUrl
+	system.OriginRepoUrl = "test"
 	operations, isLocalCache, err = getOnlineOperations(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations)
 	assert.True(t, isLocalCache)
 
 	util.RemovePath(fileName)
-	config.ApiListUrl = apiListUrl
-	model.OriginRepoUrl = repoUrl
+	apiListUrl = apiListUrlBak
+	system.OriginRepoUrl = originRepoUrlBak
 }
 
 func TestGetServiceEndpoints(t *testing.T) {
@@ -207,10 +208,10 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	assert.False(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 2)
 
-	endPointsUrl := config.EndPointsUrl
-	config.EndPointsUrl = "test"
-	repoUrl := model.OriginRepoUrl
-	model.OriginRepoUrl = "test"
+	endPointsUrlBak := endPointsUrl
+	endPointsUrl = "test"
+	originRepoUrlBak := system.OriginRepoUrl
+	system.OriginRepoUrl = "test"
 	err = setExpiredCacheForTest(fileName)
 	assert.Nil(t, err)
 	if err != nil {
@@ -221,8 +222,8 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	assert.True(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 2)
 
-	config.EndPointsUrl = endPointsUrl
-	model.OriginRepoUrl = repoUrl
+	endPointsUrl = endPointsUrlBak
+	system.OriginRepoUrl = originRepoUrlBak
 }
 
 func TestGetApiDetails(t *testing.T) {
@@ -333,21 +334,25 @@ func TestGetRegionsFromEndpoints(t *testing.T) {
 }
 
 func TestGetServicesFromAPIERemote(t *testing.T) {
-	serviceDefinitions, err := getServicesFromAPIERemote(config.ServicesUrl)
+	serviceDefinitions, err := getServicesFromAPIERemote()
 	assert.Nil(t, err)
 	assert.True(t, len(serviceDefinitions) > 0)
-	_, err = getServicesFromAPIERemote(config.VersionListUrl)
+	servicesUrl = "testUrl"
+	_, err = getServicesFromAPIERemote()
 	assert.NotNil(t, err)
+	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 }
 
 func TestGetVersionsFromAPIERemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest"}
-	versions, err := getVersionsFromAPIERemote(command, config.VersionListUrl)
+	versions, err := getVersionsFromAPIERemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
 	assert.True(t, command.IsMultipleVersion)
-	_, err = getVersionsFromAPIERemote(command, config.ServicesUrl)
+	versionListUrl = "testUrl"
+	_, err = getVersionsFromAPIERemote(command)
 	assert.NotNil(t, err)
+	versionListUrl = apiExplorerDomain + "/v2/versions"
 }
 
 func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
@@ -368,12 +373,12 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 
 func TestGetOperationsFromAPIE(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
-	_, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
+	_, err := getOperationsFromAPIE(command, apiListUrl+"?product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
 	// apie接口暂不稳定
 	if err != nil {
 		util.EqualError(t, err, "[APIE_ERROR]获取API列表失败:API response body: {\"error_code\":\"APIEXPLORER.1041\",\"error_msg\":\"资源不存在\"}")
 	}
-	operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
+	operations, err := getOperationsFromAPIE(command, apiListUrl+"?product_short=hwcloudclitest&offset=0&limit=100")
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
 }

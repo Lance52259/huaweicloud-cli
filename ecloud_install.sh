@@ -55,15 +55,15 @@ function assert_download_path() {
 function check_system() {
     if [ "$(uname)" == "Darwin" ]; then
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url="DEPOSITORYlatest/ecloud-cli-mac-amd64.tar.gz"
+            download_url="DEPOSITORY/cli/latest/ecloud-cli-mac-amd64.tar.gz"
         else
-            download_url="DEPOSITORYlatest/ecloud-cli-mac-arm64.tar.gz"
+            download_url="DEPOSITORY/cli/latest/ecloud-cli-mac-arm64.tar.gz"
         fi
     elif [ "$(uname)" == "Linux" ]; then
         if [ $(echo $HOSTTYPE) == 'aarch64' ]; then
-            download_url="DEPOSITORYlatest/ecloud-cli-linux-arm64.tar.gz"
+            download_url="DEPOSITORY/cli/latest/ecloud-cli-linux-arm64.tar.gz"
         elif [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url="DEPOSITORYlatest/ecloud-cli-linux-amd64.tar.gz"
+            download_url="DEPOSITORY/cli/latest/ecloud-cli-linux-amd64.tar.gz"
         fi
     elif [ "$(expr substr $(uname -s) 1 10)" == "MINGW64_NT" ]; then
         echo -e "\033[31mInstallation failed. Cause: The script is not supported in the current environment. \033[0m"

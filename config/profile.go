@@ -2,6 +2,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -99,7 +100,7 @@ func (p *Profile) setReadTimeout(readTimeoutName, readTimeoutValue string) error
 	}
 	timeout, err := strconv.Atoi(readTimeoutValue)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutName))
 	}
 	p.ReadTimeout = timeout
 	return nil
@@ -115,7 +116,7 @@ func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue stri
 	}
 	timeout, err := strconv.Atoi(connectTimeoutValue)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutName))
 	}
 	p.ConnectTimeout = timeout
 	return nil
@@ -139,7 +140,7 @@ func (p *Profile) SetSkpSecureVerify(ssvName string, ssvValue string) error {
 		return nil
 	}
 	if !util.IsElemInSlice(ssvValue, BoolValueList) {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvName, util.BracketSliceToString(BoolValueList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvName, util.BracketSliceToString(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
 		skpFlag, err := AskSkpSecureVerify(true)
@@ -235,7 +236,7 @@ func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
 		cryptData, err := util.AesEncrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt security token.")
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 		}
 		p.SecurityToken = base64Encode(cryptData)
 	}
@@ -262,7 +263,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 	cryptData, err := util.AesEncrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
 		util.CLIDebug("Failed to encrypt the custom parameter.")
-		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
+		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
 	return base64Encode(cryptData), nil
 }
@@ -346,25 +347,25 @@ func (p Profile) IsAgValid() bool {
 // 校验各模式下的参数
 func (p Profile) IsValid() error {
 	if len(p.AuthMode) == 0 {
-		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
+		return errors.New(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
 	switch p.AuthMode {
 	case meta.Agency:
 		if !p.IsAgValid() {
-			return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+			return errors.New(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
 	case meta.AkSk:
 		if !p.IsAKSKValid() {
-			return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+			return errors.New(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
 		}
 	case meta.XAuthToken:
 		if p.XAuthToken == util.NullString {
-			return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
+			return errors.New(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
 		}
 	case meta.EcsAgency:
 		return nil
 	default:
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
 	}
 
 	return nil

@@ -421,6 +421,7 @@ func otherDictCN() {
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIP] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIP] = "对象存储服务"
+	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
 }
 
 func templateDictCN() {
@@ -428,7 +429,7 @@ func templateDictCN() {
 	dictCN[MSG_TEMPLATE_LIST_USAGE_TIP] = "查询所有模板"
 	dictCN[MSG_TEMPLATE_DOWNLOAD_USAGE_TIP] = "下载指定模板到指定目录下"
 	dictCN[MSG_TEMPLATE_ID_USAGE_TIP] = "模板ID"
-	dictCN[MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP] = "模板的下载目录"
+	dictCN[MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIP] = "模板的下载目录"
 	dictCN[MSG_TEMPLATE_LIST_ERROR] = "查询模板列表失败:%s"
 	dictCN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "查询模板列表失败"
 	dictCN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "下载模板失败:%s"
