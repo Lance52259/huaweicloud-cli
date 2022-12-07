@@ -53,7 +53,8 @@ const (
 	cnEnv     = "prod"
 	gammaEnv  = "gamma"
 	g42Env    = "g42"
-	eCloudEnv = "ecloud"
+	eCloudEnv = "eCloud"
+	caeEnv    = "cae"
 	intlEnv   = "intl"
 )
 
@@ -217,32 +218,40 @@ var (
 
 	SupportDocUrlMap = map[supportDocUsage]supportDocument{
 		HomeSupport: {
-			betaEnv:  "/productdesc-hcli/hcli_01.html",
-			gammaEnv: "/productdesc-hcli/hcli_01.html",
-			cnEnv:    "/productdesc-hcli/hcli_01.html",
-			intlEnv:  "/productdesc-hcli/hcli_01.html",
-			g42Env:   "/hcli_01.html",
+			betaEnv:   "/productdesc-hcli/hcli_01.html",
+			gammaEnv:  "/productdesc-hcli/hcli_01.html",
+			cnEnv:     "/productdesc-hcli/hcli_01.html",
+			intlEnv:   "/productdesc-hcli/hcli_01.html",
+			g42Env:    "/hcli_01.html",
+			eCloudEnv: "/61776",
+			caeEnv:    "/hcli_01.html",
 		},
 		DownloadSupport: {
-			betaEnv:  "/qs-hcli/hcli_02_003.html",
-			gammaEnv: "/qs-hcli/hcli_02_003.html",
-			cnEnv:    "/qs-hcli/hcli_02_003.html",
-			intlEnv:  "/qs-hcli/hcli_02_003.html",
-			g42Env:   "/hcli_02_003.html",
+			betaEnv:   "/qs-hcli/hcli_02_003.html",
+			gammaEnv:  "/qs-hcli/hcli_02_003.html",
+			cnEnv:     "/qs-hcli/hcli_02_003.html",
+			intlEnv:   "/qs-hcli/hcli_02_003.html",
+			g42Env:    "/hcli_02_003.html",
+			eCloudEnv: "/61781",
+			caeEnv:    "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
-			betaEnv:  "/usermanual-hcli/hcli_05_12.html",
-			gammaEnv: "/usermanual-hcli/hcli_05_12.html",
-			cnEnv:    "/usermanual-hcli/hcli_05_12.html",
-			intlEnv:  "/usermanual-hcli/hcli_05_12.html",
-			g42Env:   "/hcli_05_12.html",
+			betaEnv:   "/usermanual-hcli/hcli_05_12.html",
+			gammaEnv:  "/usermanual-hcli/hcli_05_12.html",
+			cnEnv:     "/usermanual-hcli/hcli_05_12.html",
+			intlEnv:   "/usermanual-hcli/hcli_05_12.html",
+			g42Env:    "/hcli_05_12.html",
+			eCloudEnv: "/61955",
+			caeEnv:    "/hcli_05_12.html",
 		},
 		AuthSupport: {
-			betaEnv:  "/usermanual-hcli/hcli_09.html",
-			gammaEnv: "/usermanual-hcli/hcli_09.html",
-			cnEnv:    "/usermanual-hcli/hcli_09.html",
-			intlEnv:  "/usermanual-hcli/hcli_09.html",
-			g42Env:   "/hcli_09.html",
+			betaEnv:   "/usermanual-hcli/hcli_09.html",
+			gammaEnv:  "/usermanual-hcli/hcli_09.html",
+			cnEnv:     "/usermanual-hcli/hcli_09.html",
+			intlEnv:   "/usermanual-hcli/hcli_09.html",
+			g42Env:    "/hcli_09.html",
+			eCloudEnv: "/61970",
+			caeEnv:    "/hcli_09.html",
 		},
 	}
 )
@@ -262,10 +271,4 @@ const (
 	XLanguage       = "X-language"
 	RequestHeaderCn = "zh-cn"
 	RequestHeaderEn = "en-us"
-)
-
-const (
-	KooCLICopyright    = "Copyright(C) 2020-2022 www.huaweicloud.com"
-	G42CLICopyright    = "Copyright(C) 2022-2022 www.g42cloud.com"
-	ECloudCLICopyright = "Copyright(C) 2022-2022 ecloud.10086.cn"
 )

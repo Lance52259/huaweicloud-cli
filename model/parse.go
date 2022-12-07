@@ -157,11 +157,7 @@ func handleParamType(paramValue *meta.InputParamValue, inputStr string, paramKey
 	}
 	if strings.EqualFold(inputStr, bTip) {
 		if paramKey != config.JsonInput {
-			if util.IsECloudEnvironment() {
-				util.Warnln(util.GetMessage(util.MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD))
-			} else {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
-			}
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
 		}
 		paramValue.ParamType = meta.ApiTypeParam
 		return nil

@@ -101,14 +101,13 @@ func getMaskingIpData(message string) string {
 func getUserAgentValue() string {
 	if util.CheckCloudShell() {
 		return fmt.Sprintf("CloudShell-CLI/%s", util.CliVersion)
-	}
-	if util.IsG42Environment() {
+	} else if util.IsG42Environment() {
 		return fmt.Sprintf("G42Cloud-CLI/%s", util.CliVersion)
-	}
-	if util.IsECloudEnvironment() {
+	} else if util.IsECloudEnvironment() {
 		return fmt.Sprintf("ECloud-CLI/%s", util.CliVersion)
+	} else {
+		return fmt.Sprintf("HCloud-CLI/%s", util.CliVersion)
 	}
-	return fmt.Sprintf("HCloud-CLI/%s", util.CliVersion)
 }
 
 func GetResponseBodyMap(response *http.Response) (map[string]interface{}, error) {

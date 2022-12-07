@@ -465,7 +465,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 }
 
 func handleObsCommand(inputCmd []string) {
-	// 校验此环境是否支持OBS命令,目前中国站、国际站、G42支持OBS命令,交互模式下不支持OBS命令
+	// 校验此环境是否支持OBS命令,目前仅中国站、国际站、G42支持OBS命令,所有环境的交互模式下均不支持OBS命令
 	if util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment() {
 		if util.InteractiveMode {
 			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))

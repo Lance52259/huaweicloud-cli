@@ -49,6 +49,9 @@ func TestGetUserAgentValue(t *testing.T) {
 	util.Environment = "g42"
 	testAgent = getUserAgentValue()
 	assert.Equal(t, "G42Cloud-CLI/0.1", testAgent)
+	util.Environment = "cae"
+	testAgent = getUserAgentValue()
+	assert.Equal(t, "CaeCloud-CLI/0.1", testAgent)
 	util.Environment = "beta"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)

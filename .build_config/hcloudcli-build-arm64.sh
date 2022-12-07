@@ -9,15 +9,16 @@ elif [ ${Environment} == "g42" ]; then
   mv README-G42.md README.md
 elif [ ${Environment} == "ecloud" ]; then
   mv README-ECLOUD.md README.md
+elif [ ${Environment} == "cae" ]; then
+  mv README-CAE.md README.md
 else
   mv README-CN.md README.md
 fi
 
-cliName="hcloud"
-if [ ${Environment} == "g42" ]; then
-  cliName="g42"
-elif [ ${Environment} == "ecloud" ]; then
-  cliName="ecloud"
+if [ ${Environment} == "beta" ] || [ ${Environment} == "gamma" ] || [ ${Environment} == "prod" ] || [ ${Environment} == "intl" ]; then
+  cliName="hcloud"
+else
+  cliName=${Environment}
 fi
 
 // obsutil 修改了依赖包

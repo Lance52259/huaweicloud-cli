@@ -3,7 +3,6 @@ package config
 
 import (
 	"errors"
-	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"regexp"
@@ -170,9 +169,6 @@ func (p *Profile) SetSkpSecureVerify(ssvName string, ssvValue string) error {
 func (p *Profile) SetProjectId(projectIdName, projectIdValue string) error {
 	if projectIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
-			if util.IsECloudEnvironment() {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, projectIdName))
-			}
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdName, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.ProjectId = projectIdValue
@@ -218,9 +214,6 @@ func (p *Profile) SetAuthMode(certModeName, certModeValue string) error {
 func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	if domainIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(domainIdRegexp, domainIdValue); err != nil || !regExp {
-			if util.IsECloudEnvironment() {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD, domainIdName))
-			}
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.DomainId = domainIdValue
@@ -298,7 +291,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 		cryptAk, err := util.AesEncrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt AK.")
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 		}
 		p.AccessKeyId = base64Encode(cryptAk)
 	}
@@ -306,7 +299,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 		cryptSk, err := util.AesEncrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt SK.")
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
 		}
 		p.SecretAccessKey = base64Encode(cryptSk)
 	}
@@ -324,7 +317,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 	}
 	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
-		return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+		return nil, errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 	}
 	return text, nil
 }
@@ -367,19 +360,18 @@ func (p Profile) IsValid() error {
 	default:
 		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
 	}
-
 	return nil
 }
 
 func (p Profile) GetProfileEncryptAKSK() (ak, sk []byte, err error) {
 	ak, err = p.GetEncryptAccessKeyId()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
+		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
 		return
 	}
 	sk, err = p.GetEncryptSecretAccessKey()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
+		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
 	}
 	return
 }
@@ -391,7 +383,7 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (ak, sk, st []byte, err error) 
 	}
 	st, err = p.GetEncryptSecurityToken()
 	if err != nil {
-		err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
+		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
 	}
 	return
 }

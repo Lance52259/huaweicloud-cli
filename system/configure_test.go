@@ -67,7 +67,7 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 var DoConfigureCmdExpect = `
-KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + `
+KooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com
 
 Description:
   查询指定配置项

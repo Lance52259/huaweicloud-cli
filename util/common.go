@@ -576,6 +576,11 @@ func IsECloudEnvironment() bool {
 	return Environment == eCloudEnv
 }
 
+// 返回是否为马电云环境
+func IsCaeEnvironment() bool {
+	return Environment == caeEnv
+}
+
 // 判断是否为测试（beta）环境
 func IsBetaEnvironment() bool {
 	return Environment == betaEnv
@@ -602,6 +607,9 @@ func SetCliName() {
 	} else if IsECloudEnvironment() {
 		CliName = "ECLI"
 		CliShortName = "ecloud"
+	} else if IsCaeEnvironment() {
+		CliName = "CaeCLI"
+		CliShortName = "cae"
 	} else {
 		CliName = "KooCLI"
 		CliShortName = "hcloud"

@@ -105,14 +105,18 @@ func ConfirmAccessToNetwork() bool {
 		return true
 	}
 	// 不同环境提示不同信息
-	if util.IsG42Environment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP, util.CliName, privacyStatementUrl))
-	} else if util.IsECloudEnvironment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP, util.CliName, privacyStatementUrl))
-	} else if util.IsIntlEnvironment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, privacyStatementUrl))
-	} else {
+	if util.IsCnEnvironment() {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))
+	} else {
+		privacyStatementName := "隐私声明"
+		if util.IsIntlEnvironment() {
+			privacyStatementName = "《华为云隐私政策声明》"
+		} else if util.IsG42Environment() {
+			privacyStatementName = "《隐私声明》"
+		} else if util.IsECloudEnvironment() {
+			privacyStatementName = "《移动云隐私权政策》"
+		}
+		util.WarnWithOutLineWrap(util.GetMessageWithThreeParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_TIP, util.CliName, privacyStatementName, privacyStatementUrl))
 	}
 	return isConnectNetwork()
 }

@@ -121,6 +121,11 @@ func TestPrintLogo(t *testing.T) {
 	assert.Contains(t, write.String(), "Welcome to ECLI!")
 	write.Reset()
 
+	util.Environment = "cae"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
+	write.Reset()
+
 	util.Environment = "beta"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to KooCLI!")
@@ -322,11 +327,11 @@ func TestIsOpenApiV3(t *testing.T) {
 func TestCommandPrintHelpInfo(t *testing.T) {
 	command := model.InitCommand()
 	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), util.KooCLICopyright)
+	assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
 	write.Reset()
 
 	command.Service = "test"
 	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 "+util.KooCLICopyright+"\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 	write.Reset()
 }

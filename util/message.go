@@ -52,8 +52,6 @@ func init() {
 	customDictEN()
 	agDictCN()
 	agDictEN()
-	ecloudDictCN()
-	ecloudDictEN()
 }
 
 var dict = make(map[string]string)
