@@ -12,6 +12,6 @@ require (
 	github.com/stretchr/testify v1.7.0
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.0.0-20220411220226-7b82a4e95df4
-	golang.org/x/term v0.0.0-20210422114643-f5beecf764ed
-	huaweicloud.com/obs/obs-util v0.0.3-202210171500
+	golang.org/x/term v0.0.0-20210927222741-03fcf44c2211
+	huaweicloud.com/obs/obs-util v0.0.3-202212091715-202212091715
 )
