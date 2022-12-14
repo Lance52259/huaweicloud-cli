@@ -93,11 +93,7 @@ func TestSystemHelp(t *testing.T) {
 				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | obs")
 			}
 			assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
-			if env != "ecloud" {
-				assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
-			} else {
-				assert.NotContains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
-			}
+			assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
 		}
 		ctx.Write.(*bytes.Buffer).Reset()
 	}

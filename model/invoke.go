@@ -105,6 +105,8 @@ func getUserAgentValue() string {
 		return fmt.Sprintf("G42Cloud-CLI/%s", util.CliVersion)
 	} else if util.IsECloudEnvironment() {
 		return fmt.Sprintf("ECloud-CLI/%s", util.CliVersion)
+	} else if util.IsCaeEnvironment() {
+		return fmt.Sprintf("CaeCloud-CLI/%s", util.CliVersion)
 	} else {
 		return fmt.Sprintf("HCloud-CLI/%s", util.CliVersion)
 	}

@@ -53,7 +53,7 @@ const (
 	cnEnv     = "prod"
 	gammaEnv  = "gamma"
 	g42Env    = "g42"
-	eCloudEnv = "eCloud"
+	eCloudEnv = "ecloud"
 	caeEnv    = "cae"
 	intlEnv   = "intl"
 )
