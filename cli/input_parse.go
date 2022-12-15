@@ -131,21 +131,17 @@ func (pp *processProcessor) processStartStat(nextRuneType runeType, nextRune run
 		return io.EOF
 	case spaceRuneType:
 		// 忽略初始的空格
-		return nil
 	case doubleQuoteRuneType:
 		pp.currentState = doubleQuotingState
-		return nil
 	case singleQuoteRuneType:
 		pp.currentState = singleQuotingState
-		return nil
 	case escapeRuneType:
 		pp.currentState = escapingState
-		return nil
 	default:
 		pp.currentState = inWordState
 		pp.currentByte.WriteRune(nextRune)
-		return nil
 	}
+	return nil
 }
 
 // 处理解析到一半的词语,返回值标识当前词语是否处理完成
@@ -155,17 +151,14 @@ func (pp *processProcessor) processInWordState(nextRuneType runeType, nextRune r
 		return true
 	case doubleQuoteRuneType:
 		pp.currentState = doubleQuotingState
-		return false
 	case singleQuoteRuneType:
 		pp.currentState = singleQuotingState
-		return false
 	case escapeRuneType:
 		pp.currentState = escapingState
-		return false
 	default:
 		pp.currentByte.WriteRune(nextRune)
-		return false
 	}
+	return false
 }
 
 // 处理转义符后的字符.转义符的下一个字符不允许是结束符
@@ -199,14 +192,12 @@ func (pp *processProcessor) processDoubleQuotingState(nextRuneType runeType, nex
 		return errors.New("EOF found when expecting closing quote")
 	case doubleQuoteRuneType:
 		pp.currentState = inWordState
-		return nil
 	case escapeRuneType:
 		pp.currentState = escapingQuotedState
-		return nil
 	default:
 		pp.currentByte.WriteRune(nextRune)
-		return nil
 	}
+	return nil
 }
 
 // 处理在单引号中(不支持转义)的内容.前半个单引号的下一个字符不允许是结束符
@@ -216,11 +207,10 @@ func (pp *processProcessor) processSingleQuotingState(nextRuneType runeType, nex
 		return errors.New("EOF found when expecting closing quote")
 	case singleQuoteRuneType:
 		pp.currentState = inWordState
-		return nil
 	default:
 		pp.currentByte.WriteRune(nextRune)
-		return nil
 	}
+	return nil
 }
 
 // 将入参字符串切分,便于后续处理.处理过程中会去除参数的转义、引号及多余的空格

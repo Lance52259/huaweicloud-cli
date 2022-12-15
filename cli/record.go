@@ -99,6 +99,19 @@ func isConnectNetwork() bool {
 	return true
 }
 
+func getPrivacyStatementName() string {
+	if util.IsIntlEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL)
+	} else if util.IsG42Environment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42)
+	} else if util.IsECloudEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD)
+	} else if util.IsCaeEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE)
+	}
+	return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT)
+}
+
 // 首次联网前确认
 func ConfirmAccessToNetwork() bool {
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() || !isFirstConnectNetwork() {
@@ -108,15 +121,7 @@ func ConfirmAccessToNetwork() bool {
 	if util.IsCnEnvironment() {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))
 	} else {
-		privacyStatementName := "隐私声明"
-		if util.IsIntlEnvironment() {
-			privacyStatementName = "《华为云隐私政策声明》"
-		} else if util.IsG42Environment() {
-			privacyStatementName = "《隐私声明》"
-		} else if util.IsECloudEnvironment() {
-			privacyStatementName = "《移动云隐私权政策》"
-		}
-		util.WarnWithOutLineWrap(util.GetMessageWithThreeParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_TIP, util.CliName, privacyStatementName, privacyStatementUrl))
+		util.WarnWithOutLineWrap(util.GetMessageWithThreeParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_TIP, util.CliName, getPrivacyStatementName(), privacyStatementUrl))
 	}
 	return isConnectNetwork()
 }

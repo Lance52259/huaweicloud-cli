@@ -476,3 +476,11 @@ func agDictCN() {
 	dictCN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "已指定%s认证模式相关参数,命令中%s取值应为%s"
 	dictCN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "使用%s认证模式,当前配置项%s中无%s,请在命令中指定该参数"
 }
+
+func envDictCN() {
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT] = "隐私声明"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_INTL] = "《华为云隐私政策声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42] = "《隐私声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD] = "《移动云隐私权政策》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE] = "《隐私声明》"
+}

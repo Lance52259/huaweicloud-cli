@@ -52,6 +52,8 @@ func init() {
 	customDictEN()
 	agDictCN()
 	agDictEN()
+	envDictCN()
+	envDictEN()
 }
 
 var dict = make(map[string]string)

@@ -17,7 +17,7 @@ elif [ ${Environment} == "ecloud" ]; then
   cliName = "ECLI"
   cliShortName="ecloud"
   installFileName="ecloud_install.sh"
-elif [ ${Environment} == "caecloud" ]; then
+elif [ ${Environment} == "cae" ]; then
   packageNamePrefix="caecloud"
   cliName = "CaeCLI"
   cliShortName="cae"
