@@ -369,7 +369,7 @@ func TestHasDuplicateParam(t *testing.T) {
 func TestHandleDuplicateParamError(t *testing.T) {
 	util.Environment = "ecloud"
 	err := handleDuplicateParamError(config.RegionWithCli)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD, config.RegionWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.RegionWithCli, util.GetSupportUrl(util.JsonInputSupport))))
 	util.Environment = "beta"
 	err = handleDuplicateParamError(config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.RegionWithCli, util.GetSupportUrl(util.JsonInputSupport))))

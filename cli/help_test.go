@@ -93,11 +93,7 @@ func TestSystemHelp(t *testing.T) {
 				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | obs")
 			}
 			assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
-			if env != "ecloud" {
-				assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
-			} else {
-				assert.NotContains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
-			}
+			assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
 		}
 		ctx.Write.(*bytes.Buffer).Reset()
 	}
@@ -119,6 +115,11 @@ func TestPrintLogo(t *testing.T) {
 	util.Environment = "ecloud"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to ECLI!")
+	write.Reset()
+
+	util.Environment = "cae"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
 	write.Reset()
 
 	util.Environment = "beta"
@@ -322,11 +323,11 @@ func TestIsOpenApiV3(t *testing.T) {
 func TestCommandPrintHelpInfo(t *testing.T) {
 	command := model.InitCommand()
 	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), util.KooCLICopyright)
+	assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
 	write.Reset()
 
 	command.Service = "test"
 	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI(Koo Command Line Interface) Version 0.1 "+util.KooCLICopyright+"\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 	write.Reset()
 }

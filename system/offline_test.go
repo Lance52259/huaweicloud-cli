@@ -76,6 +76,7 @@ func TestUnGzip(t *testing.T) {
 		if err := srcFile.Close(); err != nil {
 			return
 		}
+		RemoveTempCompressedPackage(tempPath)
 	}()
 
 	gr, err := gzip.NewReader(srcFile)
@@ -94,7 +95,6 @@ func TestUnGzip(t *testing.T) {
 	assert.Nil(t, err)
 	_, err = os.Stat(meta.GetServicesMetaPath(true))
 	assert.Nil(t, err)
-	RemoveTempCompressedPackage(tempPath)
 	onlineModeForTest()
 }
 
@@ -146,6 +146,7 @@ func TestUnZip(t *testing.T) {
 		if err != nil {
 			return
 		}
+		RemoveTempCompressedPackage(tempPath)
 	}()
 
 	mtZip := metadataZip{dstPath: meta.RootPath}
@@ -154,7 +155,6 @@ func TestUnZip(t *testing.T) {
 	assert.Nil(t, err)
 	_, err = os.Stat(meta.GetServicesMetaPath(true))
 	assert.Nil(t, err)
-	RemoveTempCompressedPackage(tempPath)
 	onlineModeForTest()
 }
 

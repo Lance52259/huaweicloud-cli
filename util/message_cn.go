@@ -415,9 +415,7 @@ func otherDictCN() {
 	dictCN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "使用%s调用时,文件大小不能超过20MB.利用SDK、代码等方式调用此API时则无此输入限制"
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《移动云隐私权政策》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
+	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循%s(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIP] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIP] = "对象存储服务"
@@ -479,10 +477,10 @@ func agDictCN() {
 	dictCN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "使用%s认证模式,当前配置项%s中无%s,请在命令中指定该参数"
 }
 
-func ecloudDictCN() {
-	dictCN[MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD] = "重复的%s,如非误输,请将其中的API参数通过'--cli-jsonInput=xx'传入"
-	dictCN[MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD] = "开始初始化配置,其中\"Secret Access Key\"输入内容匿名化处理"
-	dictCN[MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD] = "为避免交互,可使用'--cli-jsonInput=xx'输入当前API参数"
-	dictCN[MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD] = "%s文件内容不符合要求"
-	dictCN[MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD] = "%s的值不合法"
+func envDictCN() {
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT] = "隐私声明"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_INTL] = "《华为云隐私政策声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42] = "《隐私声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD] = "《移动云隐私权政策》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE] = "《隐私声明》"
 }

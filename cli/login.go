@@ -371,10 +371,6 @@ func buildProfileByAccount(cliContext *model.Context, regionValue *meta.InputPar
 	}
 	if err := obtainAccountToken(cliContext, cliContext.Command.Profile, regionValue); err != nil {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
-		// 移动云首次上线，暂无文档链接
-		if util.IsECloudEnvironment() {
-			return err
-		}
 		return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), util.GetSupportUrl(util.AuthSupport)))
 	}
 	return nil
@@ -410,7 +406,7 @@ func buildProfileByToken(cliContext *model.Context, regionValue *meta.InputParam
 
 // 通过region获取目标host
 func buildIamServiceHost(command *model.Command, regionValue string) string {
-	if util.IsG42Environment() || util.IsECloudEnvironment() || util.IsBetaEnvironment() {
+	if util.IsG42Environment() || util.IsECloudEnvironment() || util.IsCaeEnvironment() || util.IsBetaEnvironment() {
 		util.CLIDebug("The default endpoint will be used.")
 		return defaultIamHost
 	}

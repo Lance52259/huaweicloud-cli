@@ -208,8 +208,8 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParamValue) 
 
 // 赋值support正确的文档链接以及隐私声明的文档链接
 func SetSupportAndPrivacyStatement(lang string) {
-	// 国际站及G42环境支持中英文文档，需要按需切换语言
-	if util.IsIntlEnvironment() || util.IsG42Environment() {
+	// 国际站、G42、马电环境支持中英文文档，需要按需切换语言
+	if util.IsIntlEnvironment() || util.IsG42Environment() || util.IsCaeEnvironment() {
 		if lang == util.LangCn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderEn) {
 			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
 			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)

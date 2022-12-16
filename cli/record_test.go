@@ -106,3 +106,24 @@ func TestPromptUpdate(t *testing.T) {
 		assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
 	}
 }
+
+func TestGetPrivacyStatementName(t *testing.T) {
+	name := getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT), name)
+	util.Environment = "intl"
+	name = getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL), name)
+	util.Environment = "g42"
+	name = getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42), name)
+	util.Environment = "ecloud"
+	name = getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD), name)
+	util.Environment = "cae"
+	name = getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE), name)
+	util.Environment = "test"
+	name = getPrivacyStatementName()
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT), name)
+	util.Environment = "beta"
+}

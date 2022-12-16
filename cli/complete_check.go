@@ -181,7 +181,7 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 			}
 
 			param = withCliFirst(param)
-			if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || isTheSameParam(inputParamKey, param) {
+			if util.IsElemInSliceIgnoreCase(inputParamKey, model.SysParamWhiteList) || isTheSameParam(inputParamKey, param) {
 				isAllowed = true
 				break
 			}
@@ -233,7 +233,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
 	paramList, ok := model.SystemParamMap[ctx.Command.Service]
 	if !ok {
-		return complete.checkSysParamLegal(ctx, cliSysParamWhiteList)
+		return complete.checkSysParamLegal(ctx, model.SysParamWhiteList)
 	}
 	var allowParams []string
 	allParams := map[string]bool{}

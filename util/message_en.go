@@ -415,9 +415,7 @@ func otherDictEN() {
 	dictEN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input file does not exceed 20 MB."
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse file for the %s parameter. Cause: File contains invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. Gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. Gateways and services record user access logs. Collect, store, and destroy the data in compliance with Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
+	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. Gateways and services record user access logs. Collect, store, and destroy the data in compliance with %s (address: %s). \nAgree and continue using (y)/Disagree and exit (N): "
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "%s will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. In addition, API Explorer records your access time when you use this tool to call APIs, which is only used to collect statistics on user access traffic. The preceding data collection, storage, and destruction must comply with HUAWEI CLOUD Privacy Policy Statement (address: %s). \nAgree and continue to use (y)/Disagree and exit (N): "
 	dictEN[MSG_CONNECT_NETWORK_TIP] = "You have agreed and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIP] = "Object Storage Service."
@@ -479,10 +477,10 @@ func agDictEN() {
 	dictEN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "In %s authentication mode, the current profile %s does not contain parameter %s. Specify this parameter in the command."
 }
 
-func ecloudDictEN() {
-	dictEN[MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD] = "Duplicate %s. Enter the API parameter using '--cli-jsonInput=xx'."
-	dictEN[MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD] = "Starting initialization. 'Secret Access Key' is anonymized."
-	dictEN[MSG_JSONINPUT_INVOKE_TIP_FOR_ECLOUD] = "To avoid interaction, enter the API parameters in '--cli-jsonInput=xx' format."
-	dictEN[MSG_PARAM_JSONINPUT_FORMAT_ERROR_FOR_ECLOUD] = "The %s file contains invalid content."
-	dictEN[MSG_PARAM_REQUIRED_UNVALID_ERROR_FOR_ECLOUD] = "The value of %s is invalid."
+func envDictEN() {
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_INTL] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42] = "Privacy Policy"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD] = "Privacy Policy"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE] = "Privacy Notice"
 }

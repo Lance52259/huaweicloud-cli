@@ -99,20 +99,29 @@ func isConnectNetwork() bool {
 	return true
 }
 
+func getPrivacyStatementName() string {
+	if util.IsIntlEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL)
+	} else if util.IsG42Environment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42)
+	} else if util.IsECloudEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD)
+	} else if util.IsCaeEnvironment() {
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE)
+	}
+	return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT)
+}
+
 // 首次联网前确认
 func ConfirmAccessToNetwork() bool {
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() || !isFirstConnectNetwork() {
 		return true
 	}
 	// 不同环境提示不同信息
-	if util.IsG42Environment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP, util.CliName, privacyStatementUrl))
-	} else if util.IsECloudEnvironment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_ECLOUD_TIP, util.CliName, privacyStatementUrl))
-	} else if util.IsIntlEnvironment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, privacyStatementUrl))
-	} else {
+	if util.IsCnEnvironment() {
 		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))
+	} else {
+		util.WarnWithOutLineWrap(util.GetMessageWithThreeParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_TIP, util.CliName, getPrivacyStatementName(), privacyStatementUrl))
 	}
 	return isConnectNetwork()
 }

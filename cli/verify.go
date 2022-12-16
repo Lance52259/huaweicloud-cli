@@ -245,9 +245,6 @@ func hasDuplicateParam(inputParams []string) error {
 func handleDuplicateParamError(paramKeyCur string) error {
 	cliReservedParam, nonCliReservedParam := model.CheckIsReservedParam(paramKeyCur)
 	if cliReservedParam {
-		if util.IsECloudEnvironment() {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR_FOR_ECLOUD, paramKeyCur))
-		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, util.GetSupportUrl(util.JsonInputSupport)))
 	}
 	if nonCliReservedParam {

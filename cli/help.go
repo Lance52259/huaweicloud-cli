@@ -92,10 +92,7 @@ func SystemHelp(context *model.Context) {
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		util.WarnWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 	}
-	// 移动云首次上线，暂无文档链接
-	if !util.IsECloudEnvironment() {
-		util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
-	}
+	util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
 }
 
 // 打印logo
@@ -104,6 +101,8 @@ func printLogo(write io.Writer) {
 		printG42Logo(write)
 	} else if util.IsECloudEnvironment() {
 		printECloudLogo(write)
+	} else if util.IsCaeEnvironment() {
+		printCaeLogo(write)
 	} else {
 		printCLILogo(write)
 	}
@@ -116,7 +115,7 @@ func getSysCommandByEnv() []string {
 		newSystemCommand = append(systemCommand, model.TemplateOperate)
 	}
 
-	// 中国站、国际站、G42支持obs命令 交互式模式下不支持obs命令
+	// 仅中国站、国际站、G42支持obs命令 所有环境的交互模式下均不支持obs命令
 	if (util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment()) && !util.InteractiveMode {
 		newSystemCommand = append(newSystemCommand, model.ObsOperate)
 	}
@@ -149,6 +148,14 @@ func printECloudLogo(write io.Writer) {
 	util.WritePrint(write, "%s\n", "| _| (__| |__ | | ")
 	util.WritePrint(write, "%s\n\n", "|___\\___|____|___|")
 	util.WritePrint(write, "%s\n\n", "Welcome to ECLI!")
+}
+
+func printCaeLogo(write io.Writer) {
+	util.WritePrint(write, "%s\n", "   ___           ___ _    ___ ")
+	util.WritePrint(write, "%s\n", "  / __|__ _ ___ / __| |  |_ _|")
+	util.WritePrint(write, "%s\n", " | (__/ _` / -_) (__| |__ | | ")
+	util.WritePrint(write, "%s\n\n", "  \\___\\__,_\\___|\\___|____|___|")
+	util.WritePrint(write, "%s\n\n", "Welcome to CaeCLI!")
 }
 
 func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {

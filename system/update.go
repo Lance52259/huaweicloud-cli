@@ -234,16 +234,18 @@ func checkUpdateShaValue(body []byte, url string) error {
 
 func getUpdateFileName() (string, string, string) {
 	systemType, fileType, contentType := GetDownloadParam()
-	packageName := "huawei"
+	packageNamePrefix := "huaweicloud"
 	if util.IsECloudEnvironment() {
-		packageName = "e"
+		packageNamePrefix = "ecloud"
 	} else if util.IsG42Environment() {
-		packageName = "g42"
+		packageNamePrefix = "g42cloud"
+	} else if util.IsCaeEnvironment() {
+		packageNamePrefix = "caecloud"
 	}
 	if util.IsBetaEnvironment() {
-		return fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType
+		return fmt.Sprintf("%s-cli-%s-%s-beta.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
 	}
-	return fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType), fileType, contentType
+	return fmt.Sprintf("%s-cli-%s-%s.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
 }
 
 // cli工具升级：校验sha256文件，替换为最新cli工具
@@ -352,10 +354,7 @@ func UpdateCli(ctx *model.Context) {
 
 	if err = upgrade(); err != nil {
 		util.Errorln(err)
-		// 移动云首次上线，暂无文档链接
-		if !util.IsECloudEnvironment() {
-			util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
-		}
+		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
 		return
 	}
 	util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))

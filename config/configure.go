@@ -64,14 +64,14 @@ func GetLangByZone() string {
 	return util.LangEn
 }
 
-// 根据当前站点设置默认MetaMode:国际站且非CloudShell && HcloudTookit,默认离线模式
+// 根据当前站点设置默认MetaMode:站点在海外且非CloudShell && HcloudTookit,默认离线模式
 func GetOfflineByRegion() string {
 	// CloudShell && HcloudTookit设置为在线模式
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
 		return util.FalseStr
 	}
-	// 国际站以及G42环境（阿联酋）设置为离线模式
-	if util.IsIntlEnvironment() || util.IsG42Environment() {
+	// 国际站、G42（阿联酋）、马电环境设置为离线模式
+	if util.IsIntlEnvironment() || util.IsG42Environment() || util.IsCaeEnvironment() {
 		return util.TrueStr
 	}
 	return util.FalseStr
@@ -371,13 +371,8 @@ func InitConfigure(conf *Conf, params meta.InputParams) {
 			util.IsMutual = false
 		}
 	}
-	if util.IsECloudEnvironment() {
-		util.Warnln(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD))
-		util.CliLogWarning(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP_FOR_ECLOUD))
-	} else {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
-		util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
-	}
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, util.GetSupportUrl(util.AuthSupport)))
 	paramMap := make(meta.InputParams, len(configureInitParams))
 	var err error
 	for _, param := range configureInitParams {

@@ -142,6 +142,19 @@ func TestGetUpdateFileName(t *testing.T) {
 		assert.Equal(t, "zip", fileType)
 		assert.Equal(t, "application/zip", contentType)
 	}
+
+	util.Environment = "cae"
+	packageName, fileType, contentType = getUpdateFileName()
+	if !util.IsWindows() {
+		assert.Equal(t, "caecloud-cli-linux-amd64.tar.gz", packageName)
+		assert.Equal(t, "tar.gz", fileType)
+		assert.Equal(t, "application/gzip", contentType)
+	} else {
+		assert.Equal(t, "caecloud-cli-windows-amd64.zip", packageName)
+		assert.Equal(t, "zip", fileType)
+		assert.Equal(t, "application/zip", contentType)
+	}
+
 	util.Environment = "ecloud"
 	packageName, fileType, contentType = getUpdateFileName()
 	if !util.IsWindows() {
@@ -153,6 +166,7 @@ func TestGetUpdateFileName(t *testing.T) {
 		assert.Equal(t, "zip", fileType)
 		assert.Equal(t, "application/zip", contentType)
 	}
+
 	util.Environment = "beta"
 	packageName, fileType, contentType = getUpdateFileName()
 	if !util.IsWindows() {

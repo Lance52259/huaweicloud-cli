@@ -4,7 +4,6 @@ package cli
 import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
-	"github.com/google/shlex"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -53,7 +52,7 @@ func Executor(s string) {
 	if s != util.NullString {
 		cmdStr = util.CliShortName + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)
 	}
-	args, err := shlex.Split(cmdStr)
+	args, err := splitInteractiveInput(cmdStr)
 	if err != nil {
 		printSplitError(err)
 		return

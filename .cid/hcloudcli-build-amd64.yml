@@ -21,9 +21,9 @@ scripts:
 #  定义构建产物，在编译完成后根据此配置项生成构建产物。
 artifacts:
   package:
-    - (huawei|g42|e)cloud-cli-linux-amd64.*.tar.gz$
-    - (huawei|g42|e)cloud-cli-linux-amd64.*.tar.gz.sha256$
-    - (huawei|g42|e)cloud-cli-mac-amd64.*.tar.gz$
-    - (huawei|g42|e)cloud-cli-mac-amd64.*.tar.gz.sha256$
-    - (huawei|g42|e)cloud-cli-windows-amd64.*.zip$
-    - (huawei|g42|e)cloud-cli-windows-amd64.*.zip.sha256$
+    - (huawei|g42|e|cae)cloud-cli-linux-amd64.*.tar.gz$
+    - (huawei|g42|e|cae)cloud-cli-linux-amd64.*.tar.gz.sha256$
+    - (huawei|g42|e|cae)cloud-cli-mac-amd64.*.tar.gz$
+    - (huawei|g42|e|cae)cloud-cli-mac-amd64.*.tar.gz.sha256$
+    - (huawei|g42|e|cae)cloud-cli-windows-amd64.*.zip$
+    - (huawei|g42|e|cae)cloud-cli-windows-amd64.*.zip.sha256$

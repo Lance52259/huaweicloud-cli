@@ -73,9 +73,11 @@ Params:
   ` + util.ParamPrefix + RegionWithCli + `
     optional    string    区域
   ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName +
+		" configure set`" + `命令配置在文件中
   ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName +
+		" configure set`" + `命令配置在文件中
   ` + util.ParamPrefix + XAuthTokenWithCli + `
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   ` + util.ParamPrefix + SecurityTokenWithCli + `
@@ -122,7 +124,8 @@ Params:
 
 func TestConfigureShowHelp(t *testing.T) {
 	configureShowHelp(write)
-	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+	assert.Contains(t, write.String(), util.CliShortName+
+		" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
 	assert.Contains(t, write.String(), "--cli-profile")
 	assert.Contains(t, write.String(), "--cli-output")
 	assert.Contains(t, write.String(), "--cli-query")
@@ -192,21 +195,28 @@ func TestShowCliInfo(t *testing.T) {
 	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect := "\nG42Cloud CLI Version " + util.CliVersion + util.OneSpaceStr + util.G42CLICopyright + "\n\n"
+	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-2022 www.g42cloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nECLI Version " + util.CliVersion + util.OneSpaceStr + util.ECloudCLICopyright + "\n\n"
+	expect = "\nECLI Version 0.1 Copyright(C) 2022-2022 ecloud.10086.cn\n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+
+	util.Environment = "cae"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-2022 www.tmone.com.my\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "beta"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + util.OneSpaceStr + util.KooCLICopyright + "\n\n"
+	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }

@@ -253,11 +253,17 @@ func ConfigureHelp(write io.Writer) {
 
 // 打印版权信息
 func ShowCliInfo(write io.Writer) {
+	util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, getCopyright()))
+}
+
+func getCopyright() string {
 	if util.IsG42Environment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, util.G42CLICopyright))
+		return "Copyright(C) 2022-2022 www.g42cloud.com"
 	} else if util.IsECloudEnvironment() {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, util.ECloudCLICopyright))
+		return "Copyright(C) 2022-2022 ecloud.10086.cn"
+	} else if util.IsCaeEnvironment() {
+		return "Copyright(C) 2022-2022 www.tmone.com.my"
 	} else {
-		util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, util.KooCLICopyright))
+		return "Copyright(C) 2020-2022 www.huaweicloud.com"
 	}
 }

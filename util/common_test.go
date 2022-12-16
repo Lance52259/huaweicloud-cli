@@ -578,6 +578,13 @@ func TestIsG42Environment(t *testing.T) {
 	Environment = betaEnv
 }
 
+func TestIsCaeEnvironment(t *testing.T) {
+	assert.False(t, IsCaeEnvironment())
+	Environment = caeEnv
+	assert.True(t, IsCaeEnvironment())
+	Environment = betaEnv
+}
+
 func TestIsECloudEnvironment(t *testing.T) {
 	assert.False(t, IsECloudEnvironment())
 	Environment = eCloudEnv
