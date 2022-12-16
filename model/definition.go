@@ -174,4 +174,5 @@ var (
 	customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
 		"FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
 	cliNoValueParamList = []string{ParamHelp, util.ParamDebug, Yes, Clear, util.ParamDryRun, util.ParamInteractive}
+	SysParamWhiteList   = []string{util.ParamDebug, Yes, ParamHelp}
 )

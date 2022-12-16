@@ -23,7 +23,7 @@ func TestMain(m *testing.M) {
 	apiExplorerDomain = os.Getenv("Api_Url")
 	_ = SetDependencyRequestUrl()
 	_ = model.SetDefaultPathLanguageMataMode(model.InitCommand())
-	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo),filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
+	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
 	saveTimeRecord(networkPromptType)
 	_ = m.Run()
 }

@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-// 下载离线元数据包:校验sha256文件,解压到“.${cliShortName}/metaOrigin/”目录下
+// 下载离线元数据包:校验sha256文件,解压到“.${cliToolName}/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
 	util.CLIDebug("OriginRepoUrl is " + OriginRepoUrl)
@@ -429,7 +429,7 @@ func GetOriginOfflineFile(filePath string, cacheType meta.CacheType, downloaded 
 		}
 		return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
 	}
-	result, err = ioutil.ReadFile(filePath)
+	result, err = util.ReadFileWithLock(filePath)
 	if err == nil {
 		return result, nil
 	}

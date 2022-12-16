@@ -15,6 +15,9 @@ import (
 
 func (ctx *Context) TransformInputParams() error {
 	for paramKey, paramValue := range ctx.InputParams {
+		if isSysWhiteParam(paramValue, paramKey) {
+			continue
+		}
 		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)
 		if cliReservedParam {
 			if err := ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false); err != nil {
@@ -34,6 +37,10 @@ func (ctx *Context) TransformInputParams() error {
 		return util.UseTagError(err)
 	}
 	return ctx.getInputJsonFile()
+}
+
+func isSysWhiteParam(paramValue *meta.InputParamValue, paramKey string) bool {
+	return util.IsElemInSliceIgnoreCase(paramKey, SysParamWhiteList) && paramValue.Value == util.NullString
 }
 
 // 判断当前命令中是否同时存在新系统参数和旧系统参数，存在时，旧系统参数默认为接口参数

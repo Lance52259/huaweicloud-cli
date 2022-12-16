@@ -69,7 +69,7 @@ function check_system() {
         echo -e "\033[31mInstallation failed. Cause: The script is not supported in the current environment. \033[0m"
         exit 1
     else
-        echo -e "\033[31mInstallation failed. Cause: CLI_NAME is not supported in this environment. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: SHORT_CLI_NAME is not supported in this environment. \033[0m"
         exit 1
     fi
 }
@@ -88,8 +88,8 @@ function check_integrity() {
 
 setup() {
     check_system
-    cli_path="/usr/local/CLI_SHORT_NAME/"
-    assert_download_path "Download CLI_NAME to the default '/usr/local/CLI_SHORT_NAME/' directory? To change directory, enter 'n'." ${global_flag}
+    cli_path="/usr/local/CLI_TOOL_NAME/"
+    assert_download_path "Download SHORT_CLI_NAME to the default '/usr/local/CLI_TOOL_NAME/' directory? To change directory, enter 'n'." ${global_flag}
     if [ ! -d ${cli_path} ]; then
         mkdir -p ${cli_path}
     fi
@@ -98,19 +98,19 @@ setup() {
     tar -zxvf ${cli_path}CLI_PACKAGE_NAME_PREFIX-cli.tar.gz -C ${cli_path}
     rm -rf ${cli_path}CLI_PACKAGE_NAME_PREFIX-cli.tar.gz
 
-    cli_link_path="/usr/local/bin/CLI_SHORT_NAME"
+    cli_link_path="/usr/local/bin/CLI_TOOL_NAME"
     if [ -e ${cli_link_path} ] || [ -L ${cli_link_path} ]; then
-        assert_flag "Delete existing '/usr/local/bin/CLI_SHORT_NAME' and create a symbolic link for CLI_NAME in '/usr/local/bin/'?" ${global_flag} "CLI_NAME installed. Run \`export PATH=\$PATH:${cli_path}\` to add CLI_NAME as a PATH environment variable."
+        assert_flag "Delete existing '/usr/local/bin/CLI_TOOL_NAME' and create a symbolic link for SHORT_CLI_NAME in '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`export PATH=\$PATH:${cli_path}\` to add SHORT_CLI_NAME as a PATH environment variable."
         rm -rf ${cli_link_path}
     else
-        assert_flag "Create symbolic link for CLI_NAME in '/usr/local/bin/'?" ${global_flag} "CLI_NAME installed. Run \`export PATH=\$PATH:${cli_path}\` to add CLI_NAME as a PATH environment variable."
+        assert_flag "Create symbolic link for SHORT_CLI_NAME in '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`export PATH=\$PATH:${cli_path}\` to add SHORT_CLI_NAME as a PATH environment variable."
         if [ ! -d /usr/local/bin/ ]; then
             mkdir -p /usr/local/bin/
         fi
     fi
-    ln -s ${cli_path}CLI_SHORT_NAME /usr/local/bin/
+    ln -s ${cli_path}CLI_TOOL_NAME /usr/local/bin/
 
-    echo -e "\033[32mCLI_NAMEinstalled. \033[0m"
+    echo -e "\033[32mSHORT_CLI_NAME installed. \033[0m"
     exit
 }
 

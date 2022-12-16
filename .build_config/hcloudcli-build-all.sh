@@ -3,36 +3,40 @@ Depository=${Depository}
 Environment=${Environment}
 CID_BUILD_TIME=${CID_BUILD_TIME}
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
+packageNamePrefix=''
+cliShortName=''
+cliToolName=''
+installFileName=''
 
 echo "Building version.txt..."
 echo "${Release_Version}" >> version.txt
 
 if [ ${Environment} == "g42" ]; then
   packageNamePrefix="g42cloud"
-  cliName = "G42Cloud CLI"
-  cliShortName="g42"
+  cliShortName="G42Cloud CLI"
+  cliToolName="g42"
   installFileName="g42_install.sh"
 elif [ ${Environment} == "ecloud" ]; then
   packageNamePrefix="ecloud"
-  cliName = "ECLI"
-  cliShortName="ecloud"
+  cliShortName="ECLI"
+  cliToolName="ecloud"
   installFileName="ecloud_install.sh"
 elif [ ${Environment} == "cae" ]; then
   packageNamePrefix="caecloud"
-  cliName = "CaeCLI"
-  cliShortName="cae"
+  cliShortName="CaeCLI"
+  cliToolName="cae"
   installFileName="cae_install.sh"
 else
   packageNamePrefix="huaweicloud"
-  cliName = "KooCLI"
-  cliShortName="hcloud"
+  cliShortName="KooCLI"
+  cliToolName="hcloud"
   installFileName="hcloud_install.sh"
 fi
 
 sed -i "s/DEPOSITORY/$(echo ${Depository//\//\\\/})/g" ./install.sh
 sed -i "s/CLI_PACKAGE_NAME_PREFIX/${packageNamePrefix}/g" ./install.sh
-sed -i "s/CLI_NAME/$(echo ${cliName})/g" ./install.sh
-sed -i "s/CLI_SHORT_NAME/${cliShortName}/g" ./install.sh
+sed -i "s/SHORT_CLI_NAME/${cliShortName}/g" ./install.sh
+sed -i "s/CLI_TOOL_NAME/${cliToolName}/g" ./install.sh
 if [ ${Environment} == "beta" ]; then
 	sed -i "s/64.tar/64-beta.tar/g" ./install.sh
 	sed -i "s/curl/curl --insecure/g" ./install.sh

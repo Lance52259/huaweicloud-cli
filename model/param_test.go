@@ -347,7 +347,7 @@ func TestGetInputJsonFile(t *testing.T) {
 func TestTransformInputParams(t *testing.T) {
 	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		Configuration: &config.Configuration{Profiles: []config.Profile{}}}, &config.Profile{})
-	ctx.InputParams = meta.InputParams{
+	ctx.InputParams = meta.InputParams{util.ParamDebug: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
 		config.ModeWithCli: &meta.InputParamValue{Value: aKSKAuthMode, HasParsed: true}}
 	err := ctx.TransformInputParams()
 	assert.Nil(t, err)
