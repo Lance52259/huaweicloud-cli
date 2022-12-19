@@ -66,7 +66,7 @@ func TestOperatorMetaDownload(t *testing.T) {
 	OperatorMeta(ctx)
 	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 
-	util.IsMutual = true
+	util.IsMutual = false
 	OperatorMeta(ctx)
 	util.IsMutual = tempIsMutual
 	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
