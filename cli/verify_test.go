@@ -183,7 +183,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 	assert.True(t, whitelist)
 
 	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
-	whitelist = isInParamWhitelist(innerParam, "DevCloud")
+	whitelist = isInParamWhitelist(innerParam, "CodeArts")
 	assert.False(t, whitelist)
 
 	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionHeader}
@@ -418,9 +418,9 @@ func TestSetCliIsMutual(t *testing.T) {
 func TestIsSpecialCategory(t *testing.T) {
 	result := isSpecialCategory("test")
 	assert.False(t, result)
-	result = isSpecialCategory("软件开发服务")
+	result = isSpecialCategory("软件开发生产线")
 	assert.True(t, result)
-	result = isSpecialCategory("DevCloud")
+	result = isSpecialCategory("CodeArts")
 	assert.True(t, result)
 }
 

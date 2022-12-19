@@ -181,7 +181,7 @@ func TestGetUsage(t *testing.T) {
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIP), result)
 
 	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
-	result = getUsage(param, "DevCloud", symbol)
+	result = getUsage(param, "CodeArts", symbol)
 	assert.Equal(t, "项目ID。", result)
 
 	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",

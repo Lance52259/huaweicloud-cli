@@ -98,7 +98,7 @@ func getRequiredParams(command *model.Command) []meta.InnerParam {
 
 // 判断服务的类别是否为软件开发服务类
 func isSpecialCategory(category string) bool {
-	return category == "软件开发服务" || category == "DevCloud"
+	return category == "软件开发生产线" || category == "CodeArts"
 }
 
 // 判断当前参数是否是白名单参数
