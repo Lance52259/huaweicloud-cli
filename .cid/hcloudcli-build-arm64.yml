@@ -22,6 +22,4 @@ scripts:
 artifacts:
   package:
     - (huawei|g42|e|cae)cloud-cli-linux-arm64.*.tar.gz$
-    - (huawei|g42|e|cae)cloud-cli-linux-arm64.*.tar.gz.sha256$
     - (huawei|g42|e|cae)cloud-cli-mac-arm64.*.tar.gz$
-    - (huawei|g42|e|cae)cloud-cli-mac-arm64.*.tar.gz.sha256$
