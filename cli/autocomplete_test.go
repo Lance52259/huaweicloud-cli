@@ -222,7 +222,7 @@ func TestIsNeedChangeDescription(t *testing.T) {
 	result = isNeedChangeDescription(param, "测试")
 	assert.True(t, result)
 	param = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
-	result = isNeedChangeDescription(param, "DevCloud")
+	result = isNeedChangeDescription(param, "CodeArts")
 	assert.False(t, result)
 }
 
@@ -735,7 +735,7 @@ func TestCompleteProjectID(t *testing.T) {
 	tmpInteractiveMode := util.InteractiveMode
 	util.InteractiveMode = false
 	param := meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
-	completed := completeProjectID("DevCloud", param)
+	completed := completeProjectID("CodeArts", param)
 	assert.False(t, completed)
 
 	completed = completeProjectID("Test", param)
@@ -753,7 +753,7 @@ func TestCompleteProjectID(t *testing.T) {
 	util.InteractiveMode = true
 	param.ParamName = model.UserProjectId
 	param.Position = string(model.Path)
-	completed = completeProjectID("DevCloud", param)
+	completed = completeProjectID("CodeArts", param)
 	assert.False(t, completed)
 
 	completed = completeProjectID("Test", param)

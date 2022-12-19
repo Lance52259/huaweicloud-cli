@@ -566,7 +566,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "testProjectId", paramMap[model.UserProjectId])
-	ctx.Command.ServiceCategory = "DevCloud"
+	ctx.Command.ServiceCategory = "CodeArts"
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.NotNil(t, err)
 	ctx.Command.ServiceCategory = util.NullString
