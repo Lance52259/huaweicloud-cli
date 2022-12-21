@@ -41,10 +41,8 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftr
 cd ../../
 if [ ${Environment} == "beta" ]; then
   zip ${Package_NAME}-windows-amd64-beta.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-windows-amd64-beta.zip >${Package_NAME}-windows-amd64-beta.zip.sha256
 else
   zip ${Package_NAME}-windows-amd64.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-windows-amd64.zip >${Package_NAME}-windows-amd64.zip.sha256
 fi
 rm -rf ./${cliName}.exe ./cmd/hcloud/hcloud.syso
 
@@ -55,10 +53,8 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz >${Package_NAME}-mac-amd64-beta.tar.gz.sha256
 else
   tar zcvf ${Package_NAME}-mac-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-mac-amd64.tar.gz >${Package_NAME}-mac-amd64.tar.gz.sha256
 fi
 rm -f ./${cliName}
 
@@ -69,9 +65,7 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz >${Package_NAME}-linux-amd64-beta.tar.gz.sha256
 else
   tar zcvf ${Package_NAME}-linux-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-linux-amd64.tar.gz >${Package_NAME}-linux-amd64.tar.gz.sha256
 fi
 rm -f ./${cliName}

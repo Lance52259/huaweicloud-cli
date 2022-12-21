@@ -1,5 +1,9 @@
 version: 1.0
 name: hcloudcli-build-all
+
+variables:
+  CID_DOWNLOAD_SIGNATURE: sha256,cms,cms.crl # 声明生成中间产物即xxx.tar.gz和xxx.zip的sha256,cms,cms.crl文件用于校验
+
 #  开发语言
 language:
   - go

@@ -32,10 +32,8 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-mac-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-mac-arm64-beta.tar.gz >${Package_NAME}-mac-arm64-beta.tar.gz.sha256
 else
   tar zcvf ${Package_NAME}-mac-arm64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-mac-arm64.tar.gz >${Package_NAME}-mac-arm64.tar.gz.sha256
 fi
 rm -f ./${cliName}
 
@@ -46,9 +44,7 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-linux-arm64-beta.tar.gz >${Package_NAME}-linux-arm64-beta.tar.gz.sha256
 else
   tar zcvf ${Package_NAME}-linux-arm64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-  sha256sum ${Package_NAME}-linux-arm64.tar.gz >${Package_NAME}-linux-arm64.tar.gz.sha256
 fi
 rm -f ./${cliName}
