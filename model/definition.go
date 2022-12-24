@@ -142,7 +142,7 @@ const (
 	aTip                       = "a"
 	bTip                       = "b"
 	cTip                       = "c"
-	userAgentReqHeader         = "user_agent"
+	userAgentReqHeader         = "User-Agent"
 	floatCount                 = 64
 	defaultWrongParamNumInMess = 3
 )
