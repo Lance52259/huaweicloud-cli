@@ -13,93 +13,67 @@ import (
 	"strings"
 )
 
-type bodyParser interface {
-	resetIndex(i int) int
-	setParamNameSplit()
-	getParamName() string
-	getInputSplit() []string
-	currentIsDigits(i int) bool
-	checkAndSetValue(*interface{}, int) error
-}
-
-type tMatchBodyParser struct {
-	paramValue  *meta.InputParamValue
-	apiParam    meta.InnerParam
+type matchBodyParser struct {
+	paramValue  *meta.InputParam
 	paramKey    string
 	apiParamSpt []string
 	inputSpt    []string
 }
 
-type pMatchBodyParser struct {
-	paramValue *meta.InputParamValue
-	paramKey   string
-	inputSpt   []string
-}
-
-func (p *tMatchBodyParser) getParamName() string {
+func (p *matchBodyParser) getParamName() string {
 	return strings.TrimPrefix(p.paramKey, "body.")
 }
 
-func (p *pMatchBodyParser) getParamName() string {
-	return strings.TrimPrefix(p.paramKey, "body.")
-}
-
-func (p *tMatchBodyParser) resetIndex(i int) int {
+func (p *matchBodyParser) resetIndex(i int) int {
+	if model.IsPartialMatch(p.paramValue.MatchedApiType) {
+		return 0
+	}
 	return i
 }
 
-func (p *pMatchBodyParser) resetIndex(i int) int {
-	return 0
-}
-
-func (p *tMatchBodyParser) setParamNameSplit() {
-	p.apiParamSpt = strings.Split("body."+p.apiParam.ParamName, util.Separator)
+func (p *matchBodyParser) setParamNameSplit() {
+	p.apiParamSpt = strings.Split("body."+p.paramValue.MatchedApiParam.ParamName, util.Separator)
 	p.inputSpt = strings.Split(p.paramKey, util.Separator)
 }
 
-func (p *pMatchBodyParser) setParamNameSplit() {
-	p.inputSpt = strings.Split(p.paramKey, util.Separator)
-}
-
-func (p *tMatchBodyParser) getInputSplit() []string {
+func (p *matchBodyParser) getInputSplit() []string {
 	return p.inputSpt
 }
 
-func (p *pMatchBodyParser) getInputSplit() []string {
-	return p.inputSpt
-}
-
-func (p *tMatchBodyParser) currentIsDigits(i int) bool {
+func (p *matchBodyParser) currentIsDigits(i int) bool {
 	return util.IsDigits(p.inputSpt[i]) && len(p.apiParamSpt) > i && p.apiParamSpt[i] == util.ParamArray
 }
 
-func (p *pMatchBodyParser) currentIsDigits(i int) bool {
-	return util.IsDigits(p.inputSpt[i])
+func (p *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+	if model.IsPartialMatch(p.paramValue.MatchedApiType) {
+		return p.checkAndSetValueForPartialMatched(parentItem, index)
+	}
+	return p.checkAndSetValueForTotalMatched(parentItem, index)
 }
 
-func (p *tMatchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+func (p *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int) error {
 	currentKey := getTotalMatchKeyFromKeys(p.inputSpt, p.apiParamSpt)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		if strings.HasPrefix(p.apiParam.ParamType, util.ParamTypeNonFlag) {
+		if strings.HasPrefix(p.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
 			parentMap[currentKey] = valueForDryRun(p.paramValue)
 			return nil
 		}
-		if paramFunc, ok := parseParamKeyAndValue[p.apiParam.ParamType]; ok {
-			return paramFunc(parentMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
-		} else if model.ParamTypeIsItem(p.apiParam.ParamType) {
+		if paramFunc, ok := parseParamKeyAndValue[p.paramValue.MatchedApiParam.ParamType]; ok {
+			return paramFunc(parentMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
+		} else if model.ParamTypeIsItem(p.paramValue.MatchedApiParam.ParamType) {
 			return parseArrayLike(parentMap, p, index, currentKey)
-		} else if strings.EqualFold(p.apiParam.ParamType, string(model.ObjectType)) {
+		} else if strings.EqualFold(p.paramValue.MatchedApiParam.ParamType, string(model.ObjectType)) {
 			setObjectParamValue(currentKey, p.paramValue, parentMap)
 			return nil
 		}
-	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(p.apiParam.ParamType) {
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(p.paramValue.MatchedApiParam.ParamType) {
 		return parseSliceArrayLike(&parentArr, p, index, currentKey)
 	}
-	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, p.getParamName(), p.apiParam.ParamType))
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, p.getParamName(), p.paramValue.MatchedApiParam.ParamType))
 }
 
-func (p *pMatchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+func (p *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int) error {
 	sliceLen := len(p.inputSpt)
 	currentKey := p.inputSpt[sliceLen-1]
 	isDigit := util.IsDigits(currentKey)
@@ -132,7 +106,7 @@ func getTotalMatchKeyFromKeys(sliceKeys, paramKey []string) string {
 	return tempKey
 }
 
-func setObjectParamValue(paramKey string, paramValue *meta.InputParamValue, upItem map[string]interface{}) {
+func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem map[string]interface{}) {
 	var paramMap interface{}
 	var strData = []byte(valueForDryRun(paramValue))
 	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
@@ -144,14 +118,14 @@ func setObjectParamValue(paramKey string, paramValue *meta.InputParamValue, upIt
 }
 
 // 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(parentItem map[string]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.apiParam, parentItem[currentKey].([]interface{}), index, p.getParamName()); err != nil {
+func parseArrayLike(parentItem map[string]interface{}, p *matchBodyParser, index int, currentKey string) error {
+	if err := IsArrayValueValid(p.paramValue.MatchedApiParam, parentItem[currentKey].([]interface{}), index, p.getParamName()); err != nil {
 		return err
 	}
-	paramType := getArrayParamType(p.apiParam.ParamType)
+	paramType := getArrayParamType(p.paramValue.MatchedApiParam.ParamType)
 	upItemMap := map[string]interface{}{currentKey: p.paramValue.Value}
 	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
+		err := paramFunc(upItemMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
 		if err != nil {
 			return err
 		}
@@ -189,14 +163,14 @@ func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, in
 }
 
 // 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(parentArr *[]interface{}, p *tMatchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.apiParam, *parentArr, index, p.getParamName()); err != nil {
+func parseSliceArrayLike(parentArr *[]interface{}, p *matchBodyParser, index int, currentKey string) error {
+	if err := IsArrayValueValid(p.paramValue.MatchedApiParam, *parentArr, index, p.getParamName()); err != nil {
 		return err
 	}
-	paramType := getArrayParamType(p.apiParam.ParamType)
+	paramType := getArrayParamType(p.paramValue.MatchedApiParam.ParamType)
 	currentMap := map[string]interface{}{currentKey: p.paramValue.Value}
 	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(currentMap, currentKey, p.getParamName(), p.paramValue, p.apiParam)
+		err := paramFunc(currentMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
 		if err != nil {
 			return err
 		}
@@ -206,11 +180,10 @@ func parseSliceArrayLike(parentArr *[]interface{}, p *tMatchBodyParser, index in
 }
 
 // 构建“部分匹配”参数的body值
-func setBodyParamValue(bp bodyParser, bodyMap map[string]interface{}) (err error) {
+func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err error) {
 	objName := util.NullString
 	var parentItem interface{}
 	var childItem interface{}
-	var bridgeItem []interface{}
 	var index int
 	if bodyMap == nil {
 		util.CLIDebug("BodyMap is null.")
@@ -224,21 +197,21 @@ func setBodyParamValue(bp bodyParser, bodyMap map[string]interface{}) (err error
 	for i := 0; i < inputSplitLen; i++ {
 		objName += inputSplit[i] + util.Separator
 		if bp.currentIsDigits(i) {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &bridgeItem, inputSplit, i); err != nil {
+			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, inputSplit, i); err != nil {
 				return err
 			}
-			if i != inputSplitLen-1 {
-				parentItem = childItem
+			parentItem = childItem
+			ca, ok := childItem.([]interface{})
+			if ok {
+				// 用户参数索引从1开始，故实际数据是当前索引的前一位
+				childItem = ca[index-1]
 			}
 			continue
 		}
 		parentItem = childItem
 		val, ok := childItem.(map[string]interface{})
 		if !ok {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, &bridgeItem, inputSplit, i); err != nil {
-				return err
-			}
-			continue
+			return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}
 		if childItem = val[inputSplit[i]]; childItem == nil {
 			index = bp.resetIndex(index)
@@ -257,29 +230,25 @@ func setBodyParamValue(bp bodyParser, bodyMap map[string]interface{}) (err error
 	return nil
 }
 
+// 构造body时，校验当前body参数是否已成功匹配到api参数
+func matchedApiParam(apiParam meta.InnerParam) bool {
+	return apiParam.ParamName != util.NullString
+}
+
 // 使用原始的body体，通过cli层级关系 填充json，然后删除空白的参数
-func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
+func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
 	var validBody interface{}
-	var match meta.InnerParam
 	var err error
 	for _, name := range sortedBodyParams {
 		// 获取参数的参数名
-		value, ok := bodyParams[name]
+		inputParam, ok := bodyParams[name]
 		if !ok {
 			continue
 		}
-		if model.IsPartialMatch(value.MatchType) {
-			bp := &pMatchBodyParser{paramKey: addBodyPrefix(name), paramValue: value}
-			if err = setBodyParamValue(bp, bodyMap); err != nil {
-				return nil, err
-			}
-			continue
+		if !matchedApiParam(inputParam.MatchedApiParam) {
+			return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, name))
 		}
-		match, err = getInnerParam(paramLib, name)
-		if err != nil {
-			return nil, util.UseTagError(err)
-		}
-		bp := &tMatchBodyParser{paramKey: addBodyPrefix(name), paramValue: value, apiParam: match}
+		bp := &matchBodyParser{paramKey: addBodyPrefix(name), paramValue: inputParam}
 		if err = setBodyParamValue(bp, bodyMap); err != nil {
 			return nil, err
 		}
@@ -307,7 +276,7 @@ func checkAndSetArrBlankValue(parentArr *[]interface{}, value simplifyValue, ind
 }
 
 // 对于“部分匹配”的参数根据实际参数值，返回 simplifyValue 类型的值，以便后续参数构造
-func buildBlankValue(paramValue *meta.InputParamValue) simplifyValue {
+func buildBlankValue(paramValue *meta.InputParam) simplifyValue {
 	if svt, ok := simplifyTypeMap[paramValue.Value]; ok {
 		return simplifyValue{valueType: svt, transformedValue: valueForBlank(paramValue, svt)}
 	}
@@ -344,8 +313,8 @@ func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey strin
 	return nil
 }
 
-// 遇到数字表示当前项目为数组,构造数组对象处理;bridgeItem用于关联父子数组的关系,不可删除
-func handleArrayWhenSetParam(childItem, parentItem *interface{}, bridgeItem *[]interface{}, splitKeys []string, idx int) (int, error) {
+// 遇到数字表示当前项目为数组,构造数组对象处理
+func handleArrayWhenSetParam(childItem, parentItem *interface{}, splitKeys []string, idx int) (int, error) {
 	paramName := strings.TrimPrefix(strings.Join(splitKeys, util.Separator), "body.")
 	childArr, ok := (*childItem).([]interface{})
 	if !ok {
@@ -363,20 +332,19 @@ func handleArrayWhenSetParam(childItem, parentItem *interface{}, bridgeItem *[]i
 	if currentIdx == childSliceLen {
 		// 以数组中上一个索引位的内容为模板，克隆一份其空内容（value值清空），作为待添加的新索引位的目标参数
 		var newItem = util.DeepCopyObjItems(childArr[childSliceLen-1])
+		childArr = append(childArr, newItem)
+		*childItem = childArr
 		if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-			childArr = append(childArr, newItem)
 			parentMap[splitKeys[idx-1]] = childArr
-		} else if _, ok := (*parentItem).([]interface{}); ok {
-			childArr = append(childArr, newItem)
-			*parentItem = childArr
-			if preItemLen := len(*bridgeItem); preItemLen > 0 {
-				(*bridgeItem)[preItemLen-1] = *parentItem
+		} else if paramItem2, ok := (*parentItem).([]interface{}); ok {
+			paramIndex, err := getAndCheckArrayIdx(paramName, splitKeys[idx-1])
+			if err != nil {
+				return 0, err
 			}
+			(paramItem2)[paramIndex-1] = childArr
 		} else {
 			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}
 	}
-	*bridgeItem = childArr[:len(childArr)-1]
-	*childItem = childArr[currentIdx-1]
 	return currentIdx, nil
 }

@@ -53,8 +53,8 @@ var headerParamCtx = &model.Context{
 		},
 	},
 	PathParams: meta.InputParams{
-		"level":      &meta.InputParamValue{Value: "create", HasParsed: true},
-		"service_id": &meta.InputParamValue{Value: "testServiceId", HasParsed: true},
+		"level":      &meta.InputParam{Value: "create", HasParsed: true},
+		"service_id": &meta.InputParam{Value: "testServiceId", HasParsed: true},
 	},
 	InputParams:    make(meta.InputParams),
 	Options:        make(meta.InputParams),
@@ -65,8 +65,8 @@ var headerParamCtx = &model.Context{
 	AuthParams:     make(meta.InputParams),
 	BodyParams:     make(meta.InputParams),
 	DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
-	ProjectIdParam: &meta.InputParamValue{},
-	DomainIdParam:  &meta.InputParamValue{},
+	ProjectIdParam: &meta.InputParam{},
+	DomainIdParam:  &meta.InputParam{},
 }
 
 func TestBuildBody(t *testing.T) {
@@ -98,7 +98,7 @@ func TestBuildBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	objMap, _ := buildBody(testParams, templateMap, ctx.Command.Definition.Params)
+	objMap, _ := buildBody(testParams, templateMap)
 	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
@@ -110,10 +110,10 @@ func TestBuildQuery(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}
 	ctx.QueryParams = meta.InputParams{
-		"test1":   &meta.InputParamValue{Value: "testValue1", HasParsed: true},
-		"test2":   &meta.InputParamValue{Value: "testValue2", HasParsed: true},
-		"test3.1": &meta.InputParamValue{Value: "testValue3", HasParsed: true},
-		"test3.2": &meta.InputParamValue{Value: "testValue4", HasParsed: true},
+		"test1":   &meta.InputParam{Value: "testValue1", HasParsed: true},
+		"test2":   &meta.InputParam{Value: "testValue2", HasParsed: true},
+		"test3.1": &meta.InputParam{Value: "testValue3", HasParsed: true},
+		"test3.2": &meta.InputParam{Value: "testValue4", HasParsed: true},
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	ctx.Command.Definition.Params = []meta.InnerParam{{
@@ -205,9 +205,9 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 func TestBuildHost(t *testing.T) {
 	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{Host: "cloud"}}
 	ctx.HeaderParams = meta.InputParams{
-		"test1": &meta.InputParamValue{Value: "test11", HasParsed: true},
-		"test2": &meta.InputParamValue{Value: "test22", HasParsed: true},
-		"Host":  &meta.InputParamValue{Value: "test22.huawei" + util.DotCom, HasParsed: true},
+		"test1": &meta.InputParam{Value: "test11", HasParsed: true},
+		"test2": &meta.InputParam{Value: "test22", HasParsed: true},
+		"Host":  &meta.InputParam{Value: "test22.huawei" + util.DotCom, HasParsed: true},
 	}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}, Host: "query"}
 	buildHost(ctx, cliRequest)
@@ -221,7 +221,7 @@ func TestBuildHost(t *testing.T) {
 	assert.Equal(t, "test22.query", cliRequest.Host)
 	assert.Equal(t, util.AnonymousString+".cloud", ctx.DebugRequest.Host)
 
-	ctx.HeaderParams = meta.InputParams{"Host": &meta.InputParamValue{Value: "test22.myself" + util.DotCom, HasParsed: true}}
+	ctx.HeaderParams = meta.InputParams{"Host": &meta.InputParam{Value: "test22.myself" + util.DotCom, HasParsed: true}}
 	buildHost(ctx, cliRequest)
 	assert.Equal(t, "test22", cliRequest.Host)
 	assert.Equal(t, "test22", ctx.DebugRequest.Host)
@@ -237,7 +237,7 @@ func TestBuildPath(t *testing.T) {
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}
 	// 无路径参数
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}, Path: "v1/path/"}
-	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	err := buildPath(ctx, cliRequest, regionValue)
 	assert.Nil(t, err)
 
@@ -254,8 +254,8 @@ func TestBuildPath(t *testing.T) {
 
 	ctx.Command.JsonInputInfo.JsonContent.Path = nil
 	ctx.PathParams = meta.InputParams{
-		config.Level: &meta.InputParamValue{Value: "create", HasParsed: true},
-		"service_id": &meta.InputParamValue{Value: "testServiceId", HasParsed: true},
+		config.Level: &meta.InputParam{Value: "create", HasParsed: true},
+		"service_id": &meta.InputParam{Value: "testServiceId", HasParsed: true},
 	}
 	// 路径参数以普通形式输入
 	if err = pathParamsNoInJsonInputForTest(cliRequest, ctx, regionValue, t); err != nil {
@@ -280,7 +280,7 @@ func buildNewParamForTest(name string) meta.InnerParam {
 	}
 }
 
-func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Context, regionValue *meta.InputParamValue, t *testing.T) error {
+func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Context, regionValue *meta.InputParam, t *testing.T) error {
 	cliRequest.Path = "v1/path/{{project_id}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest(model.UserProjectId))
 	err := buildPath(ctx, cliRequest, regionValue)
@@ -361,7 +361,7 @@ func TestAssemblePathBasicParam(t *testing.T) {
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Definition: &meta.ApiDefinition{}}
 	paramKey := "pathParam"
 	paramValue := "test"
-	ctx.PathParams = meta.InputParams{paramKey: &meta.InputParamValue{Value: paramValue, HasParsed: true}}
+	ctx.PathParams = meta.InputParams{paramKey: &meta.InputParam{Value: paramValue, HasParsed: true}}
 	apiParam := meta.InnerParam{ParamName: paramKey}
 	pathParams := map[string]string{}
 	debugPathParams := map[string]string{}
@@ -449,10 +449,10 @@ func TestBuildCookieNoSupport(t *testing.T) {
 
 	ctx = model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
-	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParamValue{Value: "blue", HasParsed: true},
-		"sidBoolean": &meta.InputParamValue{Value: "false", HasParsed: true},
-		"sidInt":     &meta.InputParamValue{Value: "11", HasParsed: true},
-		"sidNumber":  &meta.InputParamValue{Value: "22.55", HasParsed: true}}
+	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParam{Value: "blue", HasParsed: true},
+		"sidBoolean": &meta.InputParam{Value: "false", HasParsed: true},
+		"sidInt":     &meta.InputParam{Value: "11", HasParsed: true},
+		"sidNumber":  &meta.InputParam{Value: "22.55", HasParsed: true}}
 
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
 		ParamName: "sidInt",
@@ -468,10 +468,10 @@ func TestBuildCookieNoSupport(t *testing.T) {
 func TestBuildCookieOrdinary(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
-	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParamValue{Value: "blue", HasParsed: true},
-		"sidBoolean": &meta.InputParamValue{Value: "false", HasParsed: true},
-		"sidInt":     &meta.InputParamValue{Value: "11", HasParsed: true},
-		"sidNumber":  &meta.InputParamValue{Value: "22.55", HasParsed: true}}
+	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParam{Value: "blue", HasParsed: true},
+		"sidBoolean": &meta.InputParam{Value: "false", HasParsed: true},
+		"sidInt":     &meta.InputParam{Value: "11", HasParsed: true},
+		"sidNumber":  &meta.InputParam{Value: "22.55", HasParsed: true}}
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{
 		ParamName: "sidInt",
 		Required:  true,
@@ -531,7 +531,7 @@ func TestIsPathValid(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Context, regionValue *meta.InputParamValue, t *testing.T) error {
+func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Context, regionValue *meta.InputParam, t *testing.T) error {
 	cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
 	ctx.Command.Definition.Params = []meta.InnerParam{buildNewParamForTest(config.Level)}
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest("service_id"))
@@ -541,7 +541,7 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 		return err
 	}
 	assert.Equal(t, "v1/path/create/testServiceId", cliRequest.Path)
-	ctx.PathParams["domain_id"] = &meta.InputParamValue{Value: "testDomainId", HasParsed: true}
+	ctx.PathParams["domain_id"] = &meta.InputParam{Value: "testDomainId", HasParsed: true}
 
 	cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest("domain_id"))
@@ -556,10 +556,10 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 
 func TestGetProjectIdFromCtx(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	ctx.ProjectIdParam = &meta.InputParamValue{Value: "testProjectId", HasParsed: true}
+	ctx.ProjectIdParam = &meta.InputParam{Value: "testProjectId", HasParsed: true}
 	paramMap := map[string]string{}
 	debugParamMap := map[string]string{}
-	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	err := getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -598,7 +598,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 
 func TestGetDomainIdFromCtx(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
-	ctx.DomainIdParam = &meta.InputParamValue{Value: "testDomainId", HasParsed: true}
+	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainId", HasParsed: true}
 	templateCtx := map[string]string{}
 	debugTemplateCtx := map[string]string{}
 	err := getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
@@ -643,11 +643,11 @@ func TestBuildFormDataParams(t *testing.T) {
 		{ParamName: "test2", ParamType: string(model.StringType)}}}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
-	ctx.FormData = meta.InputParams{"test3": &meta.InputParamValue{Value: "testValue1", HasParsed: true}}
+	ctx.FormData = meta.InputParams{"test3": &meta.InputParam{Value: "testValue1", HasParsed: true}}
 	err := buildFormDataParams(ctx, mpWriter)
 	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test3"))
 
-	ctx.FormData = meta.InputParams{"test2": &meta.InputParamValue{Value: "testValue2", HasParsed: true}}
+	ctx.FormData = meta.InputParams{"test2": &meta.InputParam{Value: "testValue2", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
 	assert.Nil(t, err)
 	if err != nil {
@@ -656,8 +656,8 @@ func TestBuildFormDataParams(t *testing.T) {
 	assert.Contains(t, formDataBuff.String(), "test2")
 	assert.Contains(t, formDataBuff.String(), "Content-Disposition: form-data; name=\"test2\"")
 
-	ctx.FormData = meta.InputParams{"test1": &meta.InputParamValue{Value: "testValue3", HasParsed: true},
-		"test2": &meta.InputParamValue{Value: "testValue4", HasParsed: true}}
+	ctx.FormData = meta.InputParams{"test1": &meta.InputParam{Value: "testValue3", HasParsed: true},
+		"test2": &meta.InputParam{Value: "testValue4", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, "test1", util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	err = mpWriter.Close()
@@ -679,7 +679,7 @@ func TestBuildFileFormDataParams(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.FormData = meta.InputParams{"testFormDataFile": &meta.InputParamValue{Value: "formData.json", HasParsed: true}}
+	ctx.FormData = meta.InputParams{"testFormDataFile": &meta.InputParam{Value: "formData.json", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
 	assert.Nil(t, err)
 	err = mpWriter.Close()
@@ -693,7 +693,7 @@ func TestBuildFileFormDataParams(t *testing.T) {
 func TestBuildEndpoint(t *testing.T) {
 	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{}}
 	ctx.Options = meta.InputParams{
-		config.EndpointWithCli: &meta.InputParamValue{Value: "test1", HasParsed: true, IsEncrypt: true},
+		config.EndpointWithCli: &meta.InputParam{Value: "test1", HasParsed: true, IsEncrypt: true},
 	}
 	cliRequest := &meta.CLIRequest{Endpoint: "test"}
 	buildEndpoint(ctx, cliRequest)
@@ -707,7 +707,7 @@ func TestBuildEndpoint(t *testing.T) {
 }
 
 func TestBuildCookieParams(t *testing.T) {
-	params := meta.InputParams{"test": &meta.InputParamValue{Value: "testValue", HasParsed: true}}
+	params := meta.InputParams{"test": &meta.InputParam{Value: "testValue", HasParsed: true}}
 	request, err := http.NewRequest(util.GetMethod, "", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {

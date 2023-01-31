@@ -1171,7 +1171,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 	return &apiDef, nil
 }
 
-func parseStringAndFile(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func parseStringAndFile(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error {
 	if err := model.IsStringValueValid(&innerParam, paramKey, paramValue.Value); err != nil {
 		return err
 	}
@@ -1180,7 +1180,7 @@ func parseStringAndFile(upItem map[string]interface{}, currentKey, paramKey stri
 	return nil
 }
 
-func parseInteger(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func parseInteger(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error {
 	value, err := model.IsIntegerValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
@@ -1193,7 +1193,7 @@ func parseInteger(upItem map[string]interface{}, currentKey, paramKey string, pa
 	return nil
 }
 
-func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error {
 	value, err := model.IsFloatValueValid(&innerParam, paramKey, paramValue.Value)
 	if err != nil {
 		return err
@@ -1206,7 +1206,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey str
 	return nil
 }
 
-func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
+func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, apiParam meta.InnerParam) error {
 	boolValue, err := strconv.ParseBool(paramValue.Value)
 	if err != nil {
 		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
@@ -1224,10 +1224,10 @@ func isDryRun() bool {
 	return util.DryRunMode
 }
 
-func doOutput(result string, response *http.Response, cliContext *model.Context) {
-	if cliContext.Command.HandleAfterRequest != nil {
-		cliContext.Command.HandleAfterRequest(result, response, cliContext)
+func doOutput(result string, response *http.Response, cliCtx *model.Context) {
+	if cliCtx.Command.HandleAfterRequest != nil {
+		cliCtx.Command.HandleAfterRequest(result, response, cliCtx)
 	} else {
-		model.ProcessOutput(result, cliContext)
+		util.ProcessOutput(result, cliCtx.Command.Output, cliCtx.Write)
 	}
 }

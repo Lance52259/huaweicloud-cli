@@ -3,6 +3,7 @@ package util
 
 import (
 	"container/list"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
@@ -112,37 +113,37 @@ func TestGetColumnValueMaxLength(t *testing.T) {
 	}
 	outputInfo := &Output{Format: TableFormat, Query: "templates[].id", RowNumber: "aa"}
 	maxLengthMap, fields, specialPrint := getColumnValueMaxLength(filterData, outputInfo)
-	assert.True(t, specialPrint["isPrintTitle"])
-	assert.False(t, specialPrint["isEleTypeMultiple"])
+	assert.True(t, specialPrint.isPrintTitle)
+	assert.False(t, specialPrint.isEleTypeMultiple)
 	assert.Len(t, maxLengthMap, 0)
 	assert.Len(t, fields, 0)
 
 	outputInfo = &Output{Format: TableFormat, Query: "templates[].id", RowNumber: ""}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
-	assert.False(t, specialPrint["isPrintTitle"])
-	assert.False(t, specialPrint["isEleTypeMultiple"])
+	assert.False(t, specialPrint.isPrintTitle)
+	assert.False(t, specialPrint.isEleTypeMultiple)
 	assert.Len(t, maxLengthMap, 3)
 	assert.NotContains(t, fields, TableNum)
 
 	outputInfo = &Output{Format: TableFormat, Query: "templates[].[id,title]", RowNumber: ""}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
-	assert.False(t, specialPrint["isPrintTitle"])
-	assert.False(t, specialPrint["isEleTypeMultiple"])
+	assert.False(t, specialPrint.isPrintTitle)
+	assert.False(t, specialPrint.isEleTypeMultiple)
 	assert.Len(t, maxLengthMap, 3)
 	assert.NotContains(t, fields, TableNum)
 
 	filterData = append(filterData, "aa")
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
-	assert.False(t, specialPrint["isPrintTitle"])
-	assert.True(t, specialPrint["isEleTypeMultiple"])
+	assert.False(t, specialPrint.isPrintTitle)
+	assert.True(t, specialPrint.isEleTypeMultiple)
 	assert.Len(t, maxLengthMap, 4)
 	assert.NotContains(t, fields, TableNum)
 
 	filterData = testData
 	outputInfo = &Output{Format: TableFormat, Query: "templates[:2]", RowNumber: ""}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
-	assert.True(t, specialPrint["isPrintTitle"])
-	assert.False(t, specialPrint["isEleTypeMultiple"])
+	assert.True(t, specialPrint.isPrintTitle)
+	assert.False(t, specialPrint.isEleTypeMultiple)
 	assert.Equal(t, 50, maxLengthMap["title"])
 	assert.Len(t, maxLengthMap, 4)
 	assert.Equal(t, []string{TableNum, "id", "title"}, fields)
@@ -299,53 +300,56 @@ func TestIsBasicTypeValue(t *testing.T) {
 }
 
 func TestFormatOutput(t *testing.T) {
-	outputInfo := &Output{Format: JsonFormat}
-	data := `{"vpcs":[{"i`
-	FormatOutput(outputInfo, data, write)
-	assert.Equal(t, "{\"vpcs\":[{\"i\n", write.String())
-	write.Reset()
+	op := &Output{Format: JsonFormat}
+	data := `{"vpcs":[{"i\uu534e`
+	formatted, err := FormatOutput(op, data)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, op.Format)))
+	assert.Equal(t, "{\"vpcs\":[{\"i\\uu534e", formatted)
 
 	data = `{"vpcs":[{"id":"testVpcId1","name":"vpc_1","description":"","status":"OK"},{"id":"testVpcId2","name":"vpc_2","description":"","status":"OK"}]}`
-	FormatOutput(outputInfo, data, write)
-	expected := `{
-  "vpcs": [
-    {
-      "id": "testVpcId1",
-      "name": "vpc_1",
-      "description": "",
-      "status": "OK"
-    },
-    {
-      "id": "testVpcId2",
-      "name": "vpc_2",
-      "description": "",
-      "status": "OK"
-    }
-  ]
-}
-`
-	assert.Equal(t, expected, write.String())
-	write.Reset()
+	formatted, err = FormatOutput(op, data)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	prettied := PrettyJsonStr(data)
+	assert.Equal(t, prettied, formatted)
 
-	outputInfo.Query = "vpcs[:2].id"
-	FormatOutput(outputInfo, data, write)
-	assert.Equal(t, "[\n  \"testVpcId1\",\n  \"testVpcId2\"\n]\n", write.String())
-	write.Reset()
+	op.Query = "vpcs[:2].id"
+	formatted, err = FormatOutput(op, data)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "[\n  \"testVpcId1\",\n  \"testVpcId2\"\n]", formatted)
 
-	outputInfo.Format = TsvFormat
-	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), "testVpcId1	testVpcId2")
-	write.Reset()
+	op.Format = TableFormat
+	formatted, err = FormatOutput(op, data)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Contains(t, "+----------+\n|testVpcId1|\n+----------+\n|testVpcId2|\n+----------+\n", formatted)
 
-	outputInfo.Query = ""
-	FormatOutput(outputInfo, data, write)
-	assert.Contains(t, write.String(), "VPCS		testVpcId1	vpc_1	OK")
-	write.Reset()
+	op.Format = TsvFormat
+	op.Query = NullString
+	formatted, err = FormatOutput(op, data)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Contains(t, "VPCS\t\ttestVpcId1\tvpc_1\tOK\nVPCS\t\ttestVpcId2\tvpc_2\tOK\n", formatted)
 
-	outputInfo.Format = TableFormat
-	outputInfo.Query = "vpcs[1].routes"
-	FormatOutput(outputInfo, data, write)
-	assert.Empty(t, write.String())
+	op.Format = TableFormat
+	op.Query = "vpcs[1].routes"
+	formatted, err = FormatOutput(op, data)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR))))
+	assert.Equal(t, prettied, formatted)
+
+	op.Query = "vpcs[1"
+	formatted, err = FormatOutput(op, data)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, QueryWithCli, RightBracket))))
+	assert.Equal(t, prettied, formatted)
 }
 
 func TestGetNonKeyDataWides(t *testing.T) {
@@ -368,26 +372,86 @@ func TestGetNonKeyDataWides(t *testing.T) {
 	assert.Equal(t, 15, wideMap["lineLen"])
 }
 
-func TestTableFormatPrint(t *testing.T) {
-	testParam := []interface{}{
+func TestFormatTableResult(t *testing.T) {
+	testArray := []interface{}{
 		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
-	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
-	TableFormatPrint(testParam, outputInfo)
-	assert.True(t, true)
+	op := &Output{Format: TableFormat, Query: "[[]]", RowNumber: NullString}
+	filterValue, err := getSpecifiedValue(op.Query, testArray, QueryWithCli)
+	assert.Nil(t, err)
+	assert.NotNil(t, filterValue)
+	if err != nil || filterValue == nil {
+		return
+	}
+	formatted, err := formatTableResult(filterValue, op)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	except := "+------+-------+--------+---+\n|routes|success|resource|123|\n+------+-------+--------+---+\n"
+	assert.Equal(t, except, formatted)
+	testMap := map[string]interface{}{
+		"vpcs": map[string]interface{}{
+			"id": "testVpcId1", "name": "vpc_1", "description": "", "status": "OK"}}
+	op = &Output{Format: TableFormat, Query: "vpcs.id", RowNumber: "false"}
+	filterValue, err = getSpecifiedValue(op.Query, testMap, QueryWithCli)
+	assert.Nil(t, err)
+	assert.NotNil(t, filterValue)
+	if err != nil || filterValue == nil {
+		return
+	}
+	formatted, err = formatTableResult(filterValue, op)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	except = `+----------+
+|    Id    |
++----------+
+|testVpcId1|
++----------+
+`
+	assert.Equal(t, except, formatted)
 }
 
 func TestArrayOrSliceTableOutput(t *testing.T) {
-	testParam := []interface{}{
+	op := &Output{Format: TableFormat, Query: "[]", RowNumber: NullString}
+	testParam := []interface{}{}
+	output, err := arrayOrSliceTableOutput(op, testParam, 120)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_EMPTY_SLICE_ERROR)))
+	assert.Empty(t, output)
+	testArray := []interface{}{
 		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
-	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
-	arrayOrSliceTableOutput(outputInfo, testParam, 120)
-	assert.True(t, true)
+	filterValue, err := getSpecifiedValue(op.Query, testArray, QueryWithCli)
+	assert.Nil(t, err)
+	assert.NotNil(t, filterValue)
+	if err != nil || filterValue == nil {
+		return
+	}
+	output, err = arrayOrSliceTableOutput(op, filterValue, 120)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	except := "+------+-------+--------+---+\n|routes|success|resource|123|\n+------+-------+--------+---+\n"
+	assert.Equal(t, except, output)
 }
 
 func TestMapOrBasicTableOutput(t *testing.T) {
 	testParam := map[string]interface{}{
 		"testA": []interface{}{"routes", "success"}, "testB": []interface{}{"resource", 123}}
 	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
-	mapOrBasicTableOutput(outputInfo, testParam, 120)
-	assert.True(t, true)
+	output, err := mapOrBasicTableOutput(outputInfo, testParam, 120)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	except := `+---+-------+--------+
+|No.| TestA | TestB  |
++---+-------+--------+
+| 1 |[routes|[resourc|
+|   | succes| e 123] |
+|   |  s]   |        |
++---+-------+--------+
+`
+	assert.Equal(t, except, output)
 }

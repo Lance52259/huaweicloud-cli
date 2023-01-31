@@ -38,7 +38,7 @@ func TestConstructCommand(t *testing.T) {
 	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
 	assert.Equal(t, service, command.CommandType)
 	assert.False(t, command.IsHelp)
-	region := &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	region := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	err = constructCommand(command, region, config.RegionWithCli)
 	assert.NotNil(t, err)
 }
@@ -136,8 +136,8 @@ func TestGetRegionForYaml(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
 	ctx.InputParams = meta.InputParams{
-		"project_id": &meta.InputParamValue{Value: "123", HasParsed: true},
-		"region":     &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}}
+		"project_id": &meta.InputParam{Value: "123", HasParsed: true},
+		"region":     &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -146,7 +146,7 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
-	ctx.InputParams[config.RegionWithCli] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.RegionWithCli] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -157,13 +157,13 @@ func TestGetRegionForYaml(t *testing.T) {
 
 	delete(ctx.InputParams, config.RegionWithCli)
 	delete(ctx.InputParams, config.Region)
-	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParamValue{Value: "notExistForRegionTest", HasParsed: true}
+	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParam{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Empty(t, currentRegionValue.Value)
 	assert.Empty(t, currentRegionKey)
 	delete(ctx.InputParams, config.ProfileFieldWithCli)
-	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.Region] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 
 	ctx.Command.Service = "RDS"
 	ctx.Command.Operation = "CreateInstance/v3"
@@ -191,26 +191,26 @@ func TestProcessServiceCommand(t *testing.T) {
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true
 	ctx.Write = write
-	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotNil(t, ctx.Command.Definition)
 
 	ctx.Command.IsHelp = false
 	ctx.InputParams = meta.InputParams{
-		config.RegionWithCli:                    &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true},
-		"paths.a.b.parameters.1.ip_address":     &meta.InputParamValue{Value: "Basic address", HasParsed: true},
-		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.InputParamValue{Value: "0", HasParsed: true},
-		"paths.a.b.responses.c.ipv6_enable":     &meta.InputParamValue{Value: "testEnable", HasParsed: true},
-		config.ConnectTimeout:                   &meta.InputParamValue{Value: "5", HasParsed: true},
-		config.ReadTimeout:                      &meta.InputParamValue{Value: "13", HasParsed: true},
-		config.ReadTimeoutWithCli:               &meta.InputParamValue{Value: "13", HasParsed: true}}
+		config.RegionWithCli:                    &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true},
+		"paths.a.b.parameters.1.ip_address":     &meta.InputParam{Value: "Basic address", HasParsed: true},
+		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.InputParam{Value: "0", HasParsed: true},
+		"paths.a.b.responses.c.ipv6_enable":     &meta.InputParam{Value: "testEnable", HasParsed: true},
+		config.ConnectTimeout:                   &meta.InputParam{Value: "5", HasParsed: true},
+		config.ReadTimeout:                      &meta.InputParam{Value: "13", HasParsed: true},
+		config.ReadTimeoutWithCli:               &meta.InputParam{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
 	delete(ctx.InputParams, config.ReadTimeoutWithCli)
-	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.InputParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
-	assert.Equal(t, 13, ctx.InputParams[config.ReadTimeout].IntValue)
+	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeout].Value)
 
 	ctx.Command.Operation = util.NullString
 	ctx.InputParams = meta.InputParams{}
@@ -382,4 +382,33 @@ func TestBuildCommand(t *testing.T) {
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)
 	assert.Equal(t, "test", command.Operation)
+}
+
+func TestWarnSolFromErrCenter(t *testing.T) {
+	warnSolutionsFromErrCenter("1106", "iam")
+}
+
+func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
+	write.Reset()
+	ctx.Write = write
+	processFailedRespBodyAndErrInfo(ctx, "aa")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "aa")
+
+	inputStr := `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
+	ctx.Write.(*bytes.Buffer).Reset()
+	processFailedRespBodyAndErrInfo(ctx, inputStr)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.0005")
+
+	inputStr = `{"error": {"error_code": "HWCloudCliTest.0005","error_msg": "Requested resources not found."}}`
+	ctx.Write.(*bytes.Buffer).Reset()
+	processFailedRespBodyAndErrInfo(ctx, inputStr)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.0005")
+
+	ctx.Command.Output.FilterExpression = "error.error_code"
+	ctx.Write.(*bytes.Buffer).Reset()
+	processFailedRespBodyAndErrInfo(ctx, inputStr)
+	assert.Equal(t, ctx.Write.(*bytes.Buffer).String(), "\"HWCloudCliTest.0005\"\n")
 }

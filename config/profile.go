@@ -122,7 +122,7 @@ func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue stri
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.InputParamValue) error {
+func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.InputParam) error {
 	if retryCountParamValue.Value != util.NullString {
 		retryCountInt, err := CheckRetryCount(retryCountParamName, retryCountParamValue)
 		if err != nil {

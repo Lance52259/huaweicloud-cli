@@ -48,17 +48,16 @@ func SourceProfileValid(conf *Conf, paramMap meta.InputParams, sourceProfileName
 }
 
 // 校验retryCount参数是否合法
-func CheckRetryCount(paramKey string, paramValue *meta.InputParamValue) (int, error) {
+func CheckRetryCount(paramKey string, paramValue *meta.InputParam) (int, error) {
 	retryCount, err := strconv.Atoi(paramValue.Value)
 	if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
 		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
 	}
-	paramValue.IntValue = retryCount
 	return retryCount, nil
 }
 
 // 检查配置文件格式是否正确
-func CheckConfigureFormat(conf *Conf, paramMap meta.InputParams) {
+func CheckConfigureFormat(conf *Conf) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return

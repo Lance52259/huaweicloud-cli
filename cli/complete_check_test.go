@@ -41,7 +41,7 @@ func parseCompleteParameter(params []string, ctx *model.Context) {
 		if paramKey == model.ParamHelp && paramValue == util.NullString {
 			ctx.Command.IsHelp = true
 		}
-		ctx.InputParams[paramKey] = &meta.InputParamValue{Value: paramValue, HasParsed: true}
+		ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, HasParsed: true}
 	}
 }
 
@@ -188,7 +188,7 @@ func TestReplaceSpecialCharacters(t *testing.T) {
 
 func TestCheckSysParamLegal(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
-	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParamValue{Value: util.NullString, IsCustom: false}}
+	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign, "--Help"}, CurrentArgs: util.ParamPrefix + config.LangWithCli}
 	legal := complete.checkSysParamLegal(ctx, OptionsLibForHelp)
 	assert.True(t, legal)
@@ -198,22 +198,22 @@ func TestCheckSysParamLegal(t *testing.T) {
 	assert.False(t, legal)
 
 	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign + "ss", model.ParamHelp, util.ParamPrefix + config.Level + util.EqualSign + util.InfoLevel}
-	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParamValue{Value: "ss", IsCustom: false},
-		config.Level: &meta.InputParamValue{Value: util.InfoLevel, IsCustom: false}}
+	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "ss", IsCustom: false},
+		config.Level: &meta.InputParam{Value: util.InfoLevel, IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileField + util.EqualSign
 	legal = complete.checkSysParamLegal(ctx, OptionsLibForHelp)
 	assert.False(t, legal)
 
 	complete.Parameter = []string{"-Y", util.ParamDebug}
-	ctx.InputParams = meta.InputParams{model.Yes: &meta.InputParamValue{Value: util.NullString, IsCustom: false},
-		util.ParamDebug: &meta.InputParamValue{Value: util.NullString, IsCustom: false}}
+	ctx.InputParams = meta.InputParams{model.Yes: &meta.InputParam{Value: util.NullString, IsCustom: false},
+		util.ParamDebug: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	complete.CurrentArgs = "--c"
 	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRows, model.Clear})
 	assert.True(t, legal)
 
 	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign + "ss", model.ParamHelp, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
-	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParamValue{Value: "ss", IsCustom: false},
-		config.RegionWithCli: &meta.InputParamValue{Value: "xx", IsCustom: false}}
+	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "ss", IsCustom: false},
+		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign
 	confParameter, ok := config.ConfigureCmdParams[config.SetOperation]
 	assert.True(t, ok)
@@ -224,8 +224,8 @@ func TestCheckSysParamLegal(t *testing.T) {
 	assert.True(t, legal)
 
 	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagWithCli + util.EqualSign + "true", model.ParamHelp, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
-	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParamValue{Value: util.TrueStr, IsCustom: false},
-		config.RegionWithCli: &meta.InputParamValue{Value: "xx", IsCustom: false}}
+	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParam{Value: util.TrueStr, IsCustom: false},
+		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	legal = complete.checkSysParamLegal(ctx, confParameter)
 	assert.True(t, legal)
 }
@@ -254,7 +254,7 @@ func TestIsConflictParam(t *testing.T) {
 func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.Service = model.UpdateOperate
-	ctx.InputParams = map[string]*meta.InputParamValue{
+	ctx.InputParams = map[string]*meta.InputParam{
 		util.ParamDebug: {Value: util.NullString, HasParsed: true}, model.ParamHelp: {Value: util.NullString, HasParsed: true}}
 	complete := &Complete{Args: []string{model.UpdateOperate}}
 	result := complete.checkSysParamLegalWhenOnlyService(ctx)
@@ -262,7 +262,7 @@ func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
 	complete.Args = []string{model.AutoCompleteOperate}
 	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.True(t, result)
-	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	ctx.InputParams[config.Region] = &meta.InputParam{Value: util.NullString, HasParsed: true}
 	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.False(t, result)
 	complete.Args = []string{model.AutoCompleteOperate}

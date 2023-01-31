@@ -152,33 +152,37 @@ func TestIsElemInSliceIgnoreCase(t *testing.T) {
 	assert.False(t, IsElemInSliceIgnoreCase("create", param))
 }
 
-func TestReplaceUnicode(t *testing.T) {
+func TestJsonOutput(t *testing.T) {
 	input := `{"test": {"description": "\u7b2c01\u4e2a\u6d4b\u8bd5de\u6570\u636e","name": "test\u503c\u5728\u6b64O"}}`
-	output := `{"test": {"description": "第01个测试de数据","name": "test值在此O"}}`
-	outputInfo := &OutputInfo{FilterExpression: NullString}
-	unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
-	assert.Equal(t, output, unicodeStr)
-	_, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
-	assert.True(t, strings.Contains(errorCenterStr, "errorcode"))
+	output := "{\n  \"test\": {\n    \"description\": \"第01个测试de数据\",\n    \"name\": \"test值在此O\"\n  }\n}"
+	opi := &OutputInfo{FilterExpression: NullString}
+	result, err := JsonOutput(opi, input)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, output, result)
 
 	input = `{"test": {"description":`
-	outputInfo = &OutputInfo{FilterExpression: JsonFormat}
-	_, errorCenterStr = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
-	assert.Equal(t, NullString, errorCenterStr)
+	opi = &OutputInfo{FilterExpression: JsonFormat}
+	result, err = JsonOutput(opi, input)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, "json", "unexpected end of JSON input")))
+	assert.Equal(t, input, result)
 
-	input = `{"list": [{"file_l ink": "requestSchema://testUrl?AWS=TEST&bbb=012&response-cache-control=
-no-cache%2Cno-store&Signature=GL7c%2Test%3D",}],"status": "FINISH"}`
-	unicodeStr, _ = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
-	assert.Equal(t, input, unicodeStr)
+	input = `{"list": [{"file_link": "requestSchema://testUrl?AWS=TEST&bbb=012&response-cache-control=no-cache%2Cno-store&Signature=GL7c%2Test%3D",}],"status": "FINISH"}`
+	result, err = JsonOutput(opi, input)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, "json", "invalid character '}' looking for beginning of object key string")))
+	assert.Equal(t, input, result)
 }
 
-func TestPrintPrettyJson(t *testing.T) {
-	input := `{"test":{"description":"english+\u4e2d\u6587+chinese","item":"123+\u4e2d\u6587+chinese","name":"\u4e2d\u6587+english+\u4e2d\u6587+123"}}`
-	outputInfo := &OutputInfo{FilterExpression: NullString}
-	PrintPrettyJson(outputInfo, NullString, write)
+func TestPrettyJsonPrint(t *testing.T) {
+	write.Reset()
+	UnicodeAndPrintPrettyJson(write, NullString)
 	assert.Empty(t, write.String())
 
-	PrintPrettyJson(outputInfo, input, write)
+	input := `{"test":{"description":"english+\u4e2d\u6587+chinese","item":"123+\u4e2d\u6587+chinese","name":"\u4e2d\u6587+english+\u4e2d\u6587+123"}}`
+	write.Reset()
+	UnicodeAndPrintPrettyJson(write, input)
 	expect := `{
   "test": {
     "description": "english+中文+chinese",
@@ -195,10 +199,9 @@ func TestPrintPrettyJson(t *testing.T) {
 		return
 	}
 	result := "{\"response_body\":" + string(jsonStr) + ",\"response_header\":" + string(jsonStr) + "}"
-	PrintPrettyJson(outputInfo, result, write)
+	UnicodeAndPrintPrettyJson(write, result)
 	expect = "{\n  \"response_body\": null,\n  \"response_header\": null\n}\n"
 	assert.Equal(t, expect, write.String())
-	write.Reset()
 }
 
 func TestCheckInputFileSize(t *testing.T) {
@@ -300,106 +303,52 @@ func TestIsElemInSlice(t *testing.T) {
 	assert.False(t, IsElemInSlice("region04", regionListTemp))
 }
 
-func TestGetPrettyJson(t *testing.T) {
-	outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
-	stringOutput, errorCenterStr := GetPrettyJson(outputInfo, "aa", "HWCloudCliTest")
-	assert.Contains(t, stringOutput, "aa")
-	assert.Contains(t, errorCenterStr, "HWCloudCliTest")
+func TestGetErrInfo(t *testing.T) {
+	originStr := "test"
+	errCode, errMsg := GetErrInfo(originStr)
+	assert.Equal(t, NullString, errCode)
+	assert.Equal(t, NullString, errMsg)
 
-	inputStr := `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
-	stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
-	assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
-	assert.NotContains(t, errorCenterStr, "HWCloudCliTest.0005")
+	originStr = `{"error_msg": "Invalid instance ID format.","error_code": "DCS.4061", "error_ext_msg": null}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "DCS.4061", errCode)
+	assert.Equal(t, "Invalid instance ID format.", errMsg)
 
-	inputStr = `{"error": {"error_code": "HWCloudCliTest.0005","error_msg": "Requested resources not found."}}`
-	stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
-	assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
-	assert.Contains(t, stringOutput, "error_msg")
-	assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
+	originStr = `{"errorCode": "DIS.4332","message": "app not found. "}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "DIS.4332", errCode)
+	assert.Equal(t, "app not found. ", errMsg)
 
-	outputInfo.FilterExpression = "error.error_code"
-	stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
-	assert.Equal(t, stringOutput, "\"HWCloudCliTest.0005\"")
-	assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
-}
+	originStr = `{"request_id": "3324ce1d8e8f22e182f3908d0e8cb32b","code": "SMN.0005","message": "Parameter: TopicUrn is invalid."}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "SMN.0005", errCode)
+	assert.Equal(t, "Parameter: TopicUrn is invalid.", errMsg)
 
-func TestContestErrorCenterLink(t *testing.T) {
-	errorCenterLink := contestErrorCenterLink("test", NullString)
-	assert.Empty(t, errorCenterLink)
+	originStr = `{"errorcode": ["1109"]}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "1109", errCode)
+	assert.Equal(t, NullString, errMsg)
 
-	var bodyMap interface{}
-	err := ConvertStrToMap(`{"error_msg": "Invalid instance ID format.","error_code": "DCS.4061", "error_ext_msg": null}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "DCS.4061")
-
-	err = ConvertStrToMap(`{"errorCode": "DIS.4332","message": "app not found. "}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "DIS.4332")
-
-	input := `{"request_id": "3324ce1d8e8f22e182f3908d0e8cb32b","code": "SMN.0005","message": "Parameter: TopicUrn is invalid."}`
-	err = ConvertStrToMap(input, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "SMN.0005")
-
-	err = ConvertStrToMap(`{"errorcode": ["1109"]}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "1109")
-
-	input = `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
+	originStr = `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
              "details": {"details": "The request is invalid.","code": "ces.0011"}}`
-	err = ConvertStrToMap(input, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "ces.0011")
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "ces.0011", errCode)
+	assert.Equal(t, "The system received a request which cannot be recognized", errMsg)
 
-	input = `{"result": null,"error": {"code": "DEV-31-50010","reason": "权限不足，请核对后再试。","url": null},"status": "error"}`
-	err = ConvertStrToMap(input, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "DEV-31-50010")
+	originStr = `{"result": null,"error": {"code": "DEV-31-50010","reason": "权限不足，请核对后再试。","url": null},"status": "error"}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "DEV-31-50010", errCode)
+	assert.Equal(t, NullString, errMsg)
 
-	err = ConvertStrToMap(`{"error": {"error_code": "CDN.0105","error_msg": "The acceleration domain name does not exist."}}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "CDN.0105")
+	originStr = `{"error": {"error_code": "CDN.0105","error_msg": "The acceleration domain name does not exist."}}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Equal(t, "CDN.0105", errCode)
+	assert.Equal(t, "The acceleration domain name does not exist.", errMsg)
 
-	err = ConvertStrToMap(`{"error": {"error_code": 1000,"error_msg": "The acceleration domain name does not exist."}}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "word=1000")
-}
-
-func TestContestErrorCenterLink_returnErrorCenterHomePage(t *testing.T) {
-	errorCenterLink := contestErrorCenterLink("test", "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "errorcode")
-
-	var bodyMap interface{}
-	err := ConvertStrToMap(`{"errorcode": [1109]}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "errorcode")
-
-	input := `{"timestamp": "2020-11-23T01:52:46.900+0000","status": 500,"error": "Internal Server Error","message": 
-             "IOTDA.000021-Operation not allowed. User not found by IAM token or the has not subscribed IOTDA service.",
-             "path": "/v5/iot/iotId/amqp-queues/queueId"}`
-	err = ConvertStrToMap(input, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "errorcode")
-
-	err = ConvertStrToMap(`{"error": {"code": 400,"message": "Access Key is invalid","title": "Bad Request"}}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "errorcode")
-
-	err = ConvertStrToMap(`{"errorcode": 1109}`, &bodyMap)
-	assert.Nil(t, err)
-	errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-	assert.Contains(t, errorCenterLink, "errorcode")
+	originStr = `{"error": {"error_code": 1000,"error_msg": "The acceleration domain name does not exist."}}`
+	errCode, errMsg = GetErrInfo(originStr)
+	assert.Contains(t, "1000", errCode)
+	assert.Equal(t, "The acceleration domain name does not exist.", errMsg)
 }
 
 func TestUnicodeToChinese(t *testing.T) {
@@ -474,7 +423,7 @@ func TestIsSuccess(t *testing.T) {
 
 func TestPrintJsonResult(t *testing.T) {
 	jsonStr := `{"name":"test","mode":"modeTest","AK":"testAK","SK":"testSK","ST":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
-	FormatPrintJsonResult(jsonStr, write)
+	prettied := PrettyJsonStr(jsonStr)
 	except := `{
   "name": "test",
   "mode": "modeTest",
@@ -489,43 +438,43 @@ func TestPrintJsonResult(t *testing.T) {
   "readTimeout": 0,
   "connectTimeout": 0,
   "retryCount": 0
-}
-`
-	assert.Equal(t, except, write.String())
-	write.Reset()
-
-	FormatPrintJsonResult("test", write)
-	assert.Equal(t, "test\n", write.String())
-	write.Reset()
+}`
+	assert.Equal(t, except, prettied)
+	prettied = PrettyJsonStr("test")
+	assert.Equal(t, "test", prettied)
 }
 
 func TestGetFilteredJsonResult(t *testing.T) {
 	originStr := `{"name":"test","mode":"modeTest","AK":"testAK","SK":"testSK","readTimeout":0,"connectTimeout":0,"retryCount":0}`
-	var dateMap interface{}
-	err := ConvertStrToMap(originStr, &dateMap)
+	opi := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
+	filtered, err := GetFilteredJsonResult(opi, originStr)
+	assert.Equal(t, originStr, filtered)
+
+	opi.FilterExpression = "["
+	filtered, err = GetFilteredJsonResult(opi, originStr)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, opi.JsonFilterKey, "SyntaxError: Incomplete expression"))))
+	assert.Equal(t, originStr, filtered)
+
+	opi.FilterExpression = "test"
+	filtered, err = GetFilteredJsonResult(opi, originStr)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, opi.JsonFilterKey, opi.FilterExpression))))
+	assert.Equal(t, originStr, filtered)
+
+	opi.FilterExpression = "name"
+	filtered, err = GetFilteredJsonResult(opi, originStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
-	jsonResult := GetFilteredJsonResult(dateMap, originStr, outputInfo)
-	assert.Equal(t, originStr, jsonResult)
+	assert.Equal(t, "\"test\"", filtered)
 
-	outputInfo.FilterExpression = "["
-	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
-	assert.Equal(t, originStr, jsonResult)
-
-	outputInfo.FilterExpression = "test"
-	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
-	assert.Equal(t, originStr, jsonResult)
-
-	outputInfo.FilterExpression = "name"
-	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
-	assert.Equal(t, "\"test\"", jsonResult)
-
-	outputInfo.FilterExpression = "length(" + AtSign + ")"
-	jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
-	assert.Equal(t, "7", jsonResult)
+	opi.FilterExpression = "length(" + AtSign + ")"
+	filtered, err = GetFilteredJsonResult(opi, originStr)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "7", filtered)
 }
 
 func TestClearByteMemory(t *testing.T) {
@@ -653,4 +602,120 @@ func TestCheckInputFileExtAndSize(t *testing.T) {
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_FILE_INVALID_NAME_EXTENSION_ERROR)))
 	RemovePath(testFilepath)
+}
+
+func buildBodyMapForTest(originBody string) (map[string]interface{}, error) {
+	var dateMap interface{}
+	var bodyMap map[string]interface{}
+	var err error
+	var ok bool
+	err = ConvertStrToMap(originBody, &dateMap)
+	if err != nil {
+		return bodyMap, err
+	}
+	bodyMap, ok = dateMap.(map[string]interface{})
+	if !ok {
+		err = UseTagError("body is not a map")
+	}
+	return bodyMap, err
+}
+
+func TestGetErrCodeAndMsgFromRespBody_MultiCodesAndMsgs(t *testing.T) {
+	responseBody := `{"kind": "Status","apiVersion": "v1","metadata": {},"status": "Failure","code": 400,
+ "errorCode": "CCE.02400001","errorMessage": "Invalid request.","message": "Wrong cluster id","reason": "BadRequest"}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "CCE.02400001", code)
+	assert.Equal(t, NullString, msg)
+
+	responseBody = `{"errCode": "CDM.0001",
+ "externalMessage": "The resource does not exist or is illegal, Please contact technical support for assistance!",
+"error_code": "CDM.0001","error_msg": "The resource does not exist or is illegal, Please contact technical support for assistance!"}`
+	bodyMap, err = buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg = getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "CDM.0001", code)
+	assert.Equal(t, "The resource does not exist or is illegal, Please contact technical support for assistance!", msg)
+}
+
+func TestGetErrCodeAndMsgFromRespBody_LongMsg(t *testing.T) {
+	responseBody := `{"error": {"code": "AS.3045","message": "[{\"id\":\"rr\",\"errorCode\":\"AS.3020\",\"detail\":\"The AS policy does not exist.\"}]"}}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "AS.3045", code)
+	assert.Equal(t, "[{\"id\":\"rr\",\"errorCode\":\"AS.3020\",\"detail\":\"The AS policy does not exist.\"}]", msg)
+}
+
+func TestGetErrCodeAndMsgFromRespBody_ChineseMsg(t *testing.T) {
+	responseBody := `{"error": {"code": "CH.010202","message": "添加失败"},"status": "failed"}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "CH.010202", code)
+	assert.Equal(t, "添加失败", msg)
+}
+
+func TestGetErrCodeAndMsgFromRespBody_NoCode(t *testing.T) {
+	responseBody := `{"NeutronError": {"message": "Rules on create_group by xxx disallowed by policy","type": "PolicyNotAuthorized","detail": ""}}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, NullString, code)
+	assert.Equal(t, "Rules on create_group by xxx disallowed by policy", msg)
+}
+
+func TestGetErrCodeAndMsgFromRespBody_Slice(t *testing.T) {
+	responseBody := `{"errors": [{"errorCode": "SVCSTG.SWR.4010000","errorMessage": "test Error","detail": ""}]}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "SVCSTG.SWR.4010000", code)
+	assert.Equal(t, "test Error", msg)
+
+	responseBody= `[{"errors": [{"errorCode": "SVCSTG.SWR.4010000","errorMessage": "Test Error","detail": ""}]}]`
+	var dateMap interface{}
+	err = ConvertStrToMap(responseBody, &dateMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	bodyArray, ok := dateMap.([]interface{})
+	if !ok {
+		return
+	}
+	code, msg = getErrCodeAndMsgFromRespBody(bodyArray)
+	assert.Equal(t, "SVCSTG.SWR.4010000", code)
+	assert.Equal(t, "Test Error", msg)
+}
+
+func TestGetErrCodeAndMsgFromRespBody_CodeNotStandard(t *testing.T) {
+	responseBody := `{"error": {"code": 404,"message": "X-Subject-Test is invalid in the request","title": "Not Found"}}`
+	bodyMap, err := buildBodyMapForTest(responseBody)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
+	assert.Equal(t, "404", code)
+	assert.Equal(t, "X-Subject-Test is invalid in the request", msg)
 }

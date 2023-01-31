@@ -39,12 +39,12 @@ func (ctx *Context) TransformInputParams() error {
 	return ctx.getInputJsonFile()
 }
 
-func isSysWhiteParam(paramValue *meta.InputParamValue, paramKey string) bool {
+func isSysWhiteParam(paramValue *meta.InputParam, paramKey string) bool {
 	return util.IsElemInSliceIgnoreCase(paramKey, SysParamWhiteList) && paramValue.Value == util.NullString
 }
 
 // 判断当前命令中是否同时存在新系统参数和旧系统参数，存在时，旧系统参数默认为接口参数
-func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramValue *meta.InputParamValue) {
+func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramValue *meta.InputParam) {
 	cliParamKey, ok := config.ReservedParamLib[paramKey]
 	if !ok {
 		return
@@ -53,11 +53,11 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 	if !ok {
 		return
 	}
-	if paramValue.ParamType != meta.ApiTypeParam {
+	if paramValue.ParamPosition != meta.ApiPosParam {
 		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
 	}
 	// 同时存在新系统参数和旧系统参数时，旧系统参数默认为接口参数
-	paramValue.ParamType = meta.ApiTypeParam
+	paramValue.ParamPosition = meta.ApiPosParam
 }
 
 // 检查当前入参是否是CLI系统参数
@@ -86,13 +86,14 @@ func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 }
 
 // 将cli输入参数转换为内部API可识别参数
-func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParamValue, isReservedParam bool) error {
+func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParam, isReservedParam bool) error {
 	var err error
 	// 将参数放到ctx的对应位置
 	if ctx.Command == nil || ctx.Command.Definition == nil || len(ctx.Command.Definition.Params) == 0 {
 		return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
 	}
-	apiParam := ctx.associateMatchParam(paramValue, paramKey)
+	ctx.associateMatchParam(paramValue, paramKey)
+	apiParam := paramValue.MatchedApiParam
 	if apiParam.ParamName != util.NullString {
 		if apiParam.ParamName == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, apiParam.Format == meta.PasswordFormat)
@@ -101,18 +102,18 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParamV
 			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, apiParam)
 		}
 		// 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-		if paramValue.ParamType == util.NullString {
+		if paramValue.ParamPosition == util.NullString {
 			if ctx.Command.IsAutoComplete {
-				paramValue.ParamType = meta.SystemTypeParam
+				paramValue.ParamPosition = meta.SystemPosParam
 			} else if err = IsInCustomizeBody(paramValue, paramKey, apiParam.ParamName == util.ParamObject); err != nil {
 				return err
 			}
 		}
-		if paramValue.ParamType == meta.SystemTypeParam {
+		if paramValue.ParamPosition == meta.SystemPosParam {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
-		} else if paramValue.ParamType == meta.ApiTypeParam {
+		} else if paramValue.ParamPosition == meta.ApiPosParam {
 			return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, apiParam)
-		} else if paramValue.ParamType == meta.SysAndApiTypeParam {
+		} else if paramValue.ParamPosition == meta.SysAndApiPosParam {
 			return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, apiParam)
 		}
 	}
@@ -120,7 +121,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParamV
 }
 
 // 获取与当前入参关联的API参数：“完全匹配”优先,多个“部分匹配”的情况下,取第一个；匹配成功后将当前入参赋值给API的LastMatched（用于自动补全逻辑）
-func (ctx *Context) associateMatchParam(paramValue *meta.InputParamValue, paramKey string) meta.InnerParam {
+func (ctx *Context) associateMatchParam(paramValue *meta.InputParam, paramKey string) {
 	var partialMatchApiParamIndex []int
 	for i := 0; i < len(ctx.Command.Definition.Params); i++ {
 		matchType := GetMatchType(ctx.Command.Definition.Params[i], paramKey)
@@ -128,20 +129,21 @@ func (ctx *Context) associateMatchParam(paramValue *meta.InputParamValue, paramK
 			continue
 		}
 		if IsTotalMatch(matchType) {
-			paramValue.MatchType = meta.TotalMatched
+			paramValue.MatchedApiType = meta.TotalMatched
+			paramValue.MatchedApiParam = ctx.Command.Definition.Params[i]
 			ctx.Command.Definition.Params[i].LastMatched.Total = GetLastParam(ctx.Command.Definition.Params[i].LastMatched.Total, paramKey)
-			return ctx.Command.Definition.Params[i]
+			return
 		}
 		partialMatchApiParamIndex = append(partialMatchApiParamIndex, i)
 	}
 	if len(partialMatchApiParamIndex) == 0 {
-		return meta.InnerParam{}
+		return
 	}
-	paramValue.MatchType = meta.PartialMatched
+	paramValue.MatchedApiType = meta.PartialMatched
+	paramValue.MatchedApiParam = ctx.Command.Definition.Params[partialMatchApiParamIndex[0]]
 	for _, index := range partialMatchApiParamIndex {
 		ctx.Command.Definition.Params[index].LastMatched.Partial = GetLastParam(ctx.Command.Definition.Params[index].LastMatched.Partial, paramKey)
 	}
-	return ctx.Command.Definition.Params[partialMatchApiParamIndex[0]]
 }
 
 func GetLastParam(existed, current string) string {
@@ -151,8 +153,8 @@ func GetLastParam(existed, current string) string {
 }
 
 // 当参数已确认不属于目标API时，确定参数的归属位置
-func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.InputParamValue, isReservedParam bool) error {
-	if paramValue.ParamType == meta.ApiTypeParam {
+func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.InputParam, isReservedParam bool) error {
+	if paramValue.ParamPosition == meta.ApiPosParam {
 		// 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
 		return nil
 	}
@@ -163,7 +165,7 @@ func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.
 }
 
 // 解析，并向ctx添加：系统参数
-func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.InputParamValue, isPasswordFormat bool) error {
+func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.InputParam, isPasswordFormat bool) error {
 	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
 		return err
 	}
@@ -174,7 +176,7 @@ func (ctx *Context) parseAndAddSysParamToCtx(paramKey string, paramValue *meta.I
 }
 
 // 解析，校验，并向ctx添加：Api参数
-func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error {
 	if err := ctx.ParseCustomParamValue(paramValue, paramKey); err != nil {
 		return err
 	}
@@ -217,7 +219,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 }
 
 // 校验，并向ctx添加：Api参数
-func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, apiParam meta.InnerParam) error {
+func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputParam, apiParam meta.InnerParam) error {
 	err := checkNotBodyParam(apiParam, paramKey, paramValue.Value)
 	if err != nil {
 		return util.UseTagError(err)
@@ -234,7 +236,7 @@ func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *meta.InputPa
 }
 
 // 解析，校验，并向ctx添加：系统参数 + Api参数
-func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error {
+func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error {
 	if err := ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false); err != nil {
 		return err
 	}
@@ -245,7 +247,7 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
 }
 
 // 按位置信息将参数放入ctx对象的指定位置
-func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.InputParamValue) error {
+func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.InputParam) error {
 	if paramValue.Value == util.NullString {
 		if paramPosition == Body {
 			paramValue.Value = util.ParamWithEmptyValue
@@ -300,8 +302,8 @@ func (ctx *Context) compareWithAllBodyParams(paramKey string) error {
 	return nil
 }
 
-func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *meta.InputParamValue) error {
-	if IsPartialMatch(paramValue.MatchType) && !isBlankValue(paramValue.Value) {
+func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *meta.InputParam) error {
+	if IsPartialMatch(paramValue.MatchedApiType) && !isBlankValue(paramValue.Value) {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, paramKey))
 	}
 	return ctx.compareWithAllBodyParams(paramKey)
@@ -403,6 +405,7 @@ func matchParams(apiParam meta.InnerParam, paramKey string) meta.ParamMatchType 
 		if len(apiParamSpt) == len(inputParamSpt) {
 			return meta.TotalMatched
 		}
+		// 目前只允许body位置参数部分匹配
 		if apiParam.Position == ParamPositionBody {
 			return meta.PartialMatched
 		}

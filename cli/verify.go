@@ -24,57 +24,6 @@ func checkParamFormat(param string) bool {
 	return false
 }
 
-func checkAndSetOutputParams(command *model.Command, optionParams meta.InputParams) error {
-	command.Output = config.BuildInitOutputInfo()
-	if len(optionParams) == 0 {
-		return nil
-	}
-	outputValues := make(map[string]string)
-	for _, outputFormatParam := range config.OutputFormatParams {
-		paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
-		if paramKey != util.NullString {
-			if strings.TrimSpace(paramValue.Value) == util.NullString {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-			}
-			outputValues[outputFormatParam] = paramValue.Value
-			config.SetOutputParamKey(command.Output, paramKey)
-		}
-	}
-	if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
-		outputValues[util.OutputWithCli] = util.JsonFormat
-	}
-	if outputValues[util.OutputWithCli] != util.NullString {
-		if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
-			return err
-		}
-		command.Output.QueryOutput = &util.Output{
-			Format:    outputValues[util.OutputWithCli],
-			Query:     outputValues[util.QueryWithCli],
-			RowNumber: outputValues[config.OutputNum]}
-	} else {
-		if outputValues[config.JsonFilter] != util.NullString {
-			if outputValues[config.OutputRows] == util.NullString &&
-				outputValues[config.OutputCols] == util.NullString &&
-				outputValues[config.OutputNum] == util.NullString {
-				command.Output.FilterExpression = outputValues[config.JsonFilter]
-				return nil
-			}
-			return util.UseTagError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
-		}
-		if outputValues[config.OutputRows] == util.NullString && outputValues[config.OutputCols] == util.NullString {
-			return nil
-		}
-		if outputValues[config.OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList)))
-		}
-		command.Output.OutputFormat = util.TableFormat
-		cols, rows := config.GetColAndRowValues(outputValues)
-		command.Output.FilterExpression = rows
-		command.Output.Fields = cols
-	}
-	return nil
-}
-
 func getRequiredParams(command *model.Command) []meta.InnerParam {
 	var requiredParams []meta.InnerParam
 	if command.Definition == nil || len(command.Definition.Params) == 0 {
@@ -121,14 +70,14 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 	}
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 	if !customizeBodyApi {
-		jsonInputValue.ParamType = meta.SysAndApiTypeParam
+		jsonInputValue.ParamPosition = meta.SysAndApiPosParam
 		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	if err := model.IsInCustomizeBody(jsonInputValue, jsonInputKey, customizeBodyApi); err != nil {
 		return true, err
 	}
-	if jsonInputValue.ParamType == meta.SystemTypeParam || jsonInputValue.ParamType == meta.SysAndApiTypeParam {
+	if jsonInputValue.ParamPosition == meta.SystemPosParam || jsonInputValue.ParamPosition == meta.SysAndApiPosParam {
 		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
@@ -136,7 +85,7 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 }
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
-func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.InputParamValue, jsonInputKey string) error {
+func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.InputParam, jsonInputKey string) error {
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
 	if jsonInputValue.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))

@@ -2,6 +2,7 @@
 package util
 
 import (
+	"bytes"
 	"container/list"
 	"fmt"
 	"github.com/stretchr/testify/assert"
@@ -160,10 +161,18 @@ func TestPrintTableBody(t *testing.T) {
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
 	frameLines := [2]strings.Builder{}
 	writeString(&frameLines[0], "+---+---------+---------+")
-	fmt.Println(frameLines[0].String())
-	printTableBody(cols, row, frameLines)
-	fmt.Println(frameLines[0].String())
-	assert.True(t, true)
+	buf := &bytes.Buffer{}
+	writeContentLineToBuf(buf, frameLines[0].String())
+	printTableBody(cols, buf, row, frameLines)
+	writeContentLineToBuf(buf, frameLines[0].String())
+	except := `+---+---------+---------+
+| 1 |3********|   10    |
+|   |*********|         |
+|   |*********|         |
+|   |  ****8  |         |
++---+---------+---------+
+`
+	assert.Equal(t, except, buf.String())
 }
 
 func TestGetSpecifiedValueForTable(t *testing.T) {
@@ -557,14 +566,8 @@ func TestGetBasicKind(t *testing.T) {
 }
 
 func TestGetTerminalWide(t *testing.T) {
-	terminalWide, err := getTerminalWide()
-	if IsWindows() {
-		assert.Nil(t, err)
-		assert.Equal(t, 120, terminalWide)
-	} else {
-		assert.NotNil(t, err)
-		assert.Equal(t, -1, terminalWide)
-	}
+	terminalWide := getTerminalWide()
+	assert.Equal(t, 120, terminalWide)
 }
 
 func TestGetTempLen(t *testing.T) {
@@ -602,9 +605,63 @@ func TestCompleteColumns(t *testing.T) {
 }
 
 func TestTableOutput(t *testing.T) {
-	result := `{"request_id":"testRequestId","vpcs":[{"id":"testVpcId1","name":"vpc-55cb"},
-{"id":"testVpcId2","name":"huaweicloud_vpc_01"},{"id":"testVpcId3","name":"demo_vpc"}],
-"page_info":{"previous_marker":"testPreviousMarker","current_count":18}}`
-	outputTable := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{"No.", "id"}, FilterExpression: "vpcs[]"}
-	TableOutput(result, outputTable)
+	outputTest := `{
+  "request_id": "testRequestId",
+  "vpcs": [
+    {"id": "testVpcId1","name": "vpc-55cb"},
+    {"id": "testVpcId2","name": "huaweicloud_vpc_01"
+    }],
+  "page_info": {
+    "previous_marker": "testPreviousMarker",
+    "current_count": 18
+  }}`
+	opi := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{"No.", "id"}, FilterExpression: "vpcs[]"}
+	tableRes, err := TableOutput(opi, outputTest)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	except := `+---+----------+
+|No.|    Id    |
++---+----------+
+| 1 |testVpcId1|
++---+----------+
+| 2 |testVpcId2|
++---+----------+
+`
+	assert.Equal(t, except, tableRes)
+	opi.FilterExpression = "vpc[]"
+	tableRes, err = TableOutput(opi, outputTest)
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, opi.TableRowsKey, "vpc"))))
+	assert.Equal(t, PrettyJsonStr(outputTest), tableRes)
+}
+
+func TestSystemCmdOutput_complex(t *testing.T) {
+	opi := &OutputInfo{OutputFormat: RawFormat, QueryOutput: &Output{Format: TsvFormat, Query: "response_body.token.catalog[0].endpoints[0].[interface,region,region_id,url]"}}
+	bodyStr := `{"response_body": {"token": {"expires_at": "2021-08-07T02:44:04.178000Z","methods": ["test"],"catalog": [
+                {"endpoints": [{"id": "testId","interface": "public","region": "br-iaas-odin1","region_id": "br-iaas-odin1","url": "requestSchema://test.endpoint/v1/testId"}],
+                "name": "dss","type": "dss"}]}}}`
+	write.Reset()
+	ProcessOutput(bodyStr, opi, write)
+	except := "public\tbr-iaas-odin1\tbr-iaas-odin1\trequestSchema://test.endpoint/v1/testId\n\n"
+	assert.Equal(t, except, write.String())
+	write.Reset()
+	opi = &OutputInfo{OutputFormat: RawFormat, FilterExpression: "response_body.token.catalog[0].endpoints[0].[interface,region,region_id,url]"}
+	ProcessOutput(bodyStr, opi, write)
+	except = "[\n  \"public\",\n  \"br-iaas-odin1\",\n  \"br-iaas-odin1\",\n  \"requestSchema://test.endpoint/v1/testId\"\n]\n"
+	assert.Equal(t, except, write.String())
+	if IsWindows() {
+		write.Reset()
+		opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{"No.", "interface", "region", "region_id", "url"},
+			FilterExpression: "response_body.token.catalog[0].endpoints[0]"}
+		ProcessOutput(bodyStr, opi, write)
+		except = `+---+---------+-------------+-------------+---------------------------------------+
+|No.|Interface|   Region    |  Region_id  |                  Url                  |
++---+---------+-------------+-------------+---------------------------------------+
+| 1 | public  |br-iaas-odin1|br-iaas-odin1|requestSchema://test.endpoint/v1/testId|
++---+---------+-------------+-------------+---------------------------------------+
+
+`
+		assert.Equal(t, except, write.String())
+	}
 }

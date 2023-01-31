@@ -185,17 +185,33 @@ func IsDigits(input string) bool {
 	return true
 }
 
-// 以json形式输出
-func PrintPrettyJson(outputDef *OutputInfo, input string, write io.Writer) {
-	if len(input) == 0 {
+// 把参数中的中文unicode编码转为中文显示,并使用入参中的“cli-json-filter”对结果进行JMESPath过滤
+func JsonOutput(outputDef *OutputInfo, originBody string) (string, error) {
+	processedBody, err := unicodeToChinese(originBody)
+	if err != nil {
+		processedBody = originBody
+	}
+	result, err := GetFilteredJsonResult(outputDef, processedBody)
+	if err != nil {
+		return PrettyJsonStr(processedBody), err
+	}
+	return PrettyJsonStr(result), nil
+}
+
+// 对入参的json字符串格式化并输出
+func UnicodeAndPrintPrettyJson(write io.Writer, originStr string) {
+	if originStr == NullString {
 		return
 	}
-	replacedInput, _ := replaceUnicodeAndFilterResult(outputDef, input, NullString)
-	FormatPrintJsonResult(replacedInput, write)
+	processedBody, err := unicodeToChinese(originStr)
+	if err != nil {
+		processedBody = originStr
+	}
+	WritePrint(write, "%s\n", PrettyJsonStr(processedBody))
 }
 
 // 对json结果格式化并输出
-func FormatPrintJsonResult(jsonStr string, write io.Writer) {
+func PrettyJsonStr(jsonStr string) string {
 	var formatJsonStr bytes.Buffer
 	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
 		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
@@ -203,7 +219,7 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
-	WritePrint(write, "%s\n", jsonStr)
+	return jsonStr
 }
 
 // 根据write对象是否为空，输出参数内容
@@ -215,120 +231,158 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 	}
 }
 
-// 处理response内容，对其结果筛选并从中拼接出错误中心链接
-func GetPrettyJson(outputDef *OutputInfo, input, service string) (string, string) {
-	replacedUnicode, errorCenterLink := replaceUnicodeAndFilterResult(outputDef, input, service)
-	var prettyJson bytes.Buffer
-	err := json.Indent(&prettyJson, []byte(replacedUnicode), NullString, SpaceStr)
-	if err != nil {
-		return replacedUnicode, errorCenterLink
-	}
-	return prettyJson.String(), errorCenterLink
-}
-
 // 将response.Body中的unicode编码转成中文显示
 func unicodeToChinese(raw string) (string, error) {
 	return strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
 }
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
-func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service string) (string, string) {
-	originValue, err := unicodeToChinese(originStr)
+func GetErrInfo(originStr string) (errorCode string, errorMsg string) {
+	processedBody, err := unicodeToChinese(originStr)
 	if err != nil {
-		originValue = originStr
-	}
-
-	if service == NullString && outputDef.FilterExpression == NullString {
-		return originValue, NullString
+		processedBody = originStr
 	}
 	var dateMap interface{}
-	err = ConvertStrToMap(originStr, &dateMap)
+	err = ConvertStrToMap(processedBody, &dateMap)
 	if err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
-		if service != NullString {
-			return originValue, GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-		}
-		return originValue, NullString
+		return errorCode, errorMsg
 	}
-	return GetFilteredJsonResult(dateMap, originValue, outputDef), contestErrorCenterLink(dateMap, service)
+	errorCode, errorMsg = getErrCodeAndMsgFromRespBody(dateMap)
+	return errorCode, errorMsg
 }
 
 // 根据jsonFilter的值对json结果进行过滤
-func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *OutputInfo) string {
-	if outputInfo.OutputFormat != RawFormat || outputInfo.FilterExpression == NullString {
-		return originValue
+func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error) {
+	if opi.FilterExpression == NullString {
+		return processedBody, nil
 	}
-	result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
+	var dateMap interface{}
+	err := ConvertStrToMap(processedBody, &dateMap)
+	if err != nil {
+		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
+		return processedBody, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, "json", err.Error()))
+	}
+	result, err := getSpecifiedValueForJson(opi.FilterExpression, dateMap, opi.JsonFilterKey)
 	if err != nil {
 		CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-		return originValue
+		return processedBody, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
 	marshal, err := ConvertMapToJsonStr(result)
 	if err != nil {
 		CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-		return originValue
+		return processedBody, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
-	return marshal
+	return marshal, nil
 }
 
-// 根据返回体拼装错误中心访问链接
-func contestErrorCenterLink(body interface{}, service string) string {
-	if service == NullString {
+func getErrCodeAndMsgFromRespBody(body interface{}) (code string, msg string) {
+	re := &responseError{codes: make([]string, 0), messages: make([]string, 0)}
+	if bodyMap, ok := body.(map[string]interface{}); ok {
+		re.getErrCodesAndMsgsFromMap(bodyMap)
+	} else if bodyArray, ok := body.([]interface{}); ok {
+		re.getErrCodesAndMsgsFromSlices(bodyArray)
+	} else {
+		return NullString, NullString
+	}
+	return re.filterErrCodeAndMsg()
+}
+
+func (re *responseError) getErrCodesAndMsgsFromSlices(bodyArray []interface{}) {
+	for _, child := range bodyArray {
+		childMap, ok := child.(map[string]interface{})
+		if ok {
+			re.getErrCodesAndMsgsFromMap(childMap)
+		}
+	}
+}
+
+// 获取所有可能有用的错误码和错误信息
+func (re *responseError) getErrCodesAndMsgsFromMap(bodyMap map[string]interface{}) {
+	if len(bodyMap) == 0 {
+		return
+	}
+	var errorCode string
+	var errorMsg string
+	for bodyKey, bodyValue := range bodyMap {
+		if IsElemInSliceIgnoreCase(bodyKey, errorCodeSlice) {
+			errorCode = getErrCode(bodyValue)
+			if !IsElemInSliceIgnoreCase(errorCode, re.codes) {
+				re.codes = append(re.codes, errorCode)
+			}
+		} else if IsElemInSliceIgnoreCase(bodyKey, errorMessageSlice) {
+			errorMsg = getErrMessage(bodyValue)
+			if !IsElemInSliceIgnoreCase(errorMsg, re.messages) {
+				re.messages = append(re.messages, errorMsg)
+			}
+		} else if childMap, ok := bodyValue.(map[string]interface{}); ok {
+			re.getErrCodesAndMsgsFromMap(childMap)
+		} else if childArrays, ok := bodyValue.([]interface{}); ok {
+			re.getErrCodesAndMsgsFromSlices(childArrays)
+		}
+	}
+}
+
+func getErrCode(codeValue interface{}) string {
+	if codeValue == nil {
 		return NullString
 	}
-	bodyMap, ok := body.(map[string]interface{})
-	if !ok {
-		return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+	if codeStr, ok := codeValue.(string); ok {
+		return codeStr
+	} else if codeSlice, ok := codeValue.([]interface{}); ok {
+		if len(codeSlice) == 0 {
+			return NullString
+		}
+		// 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
+		if codeFirstStr, ok := codeSlice[0].(string); ok {
+			return codeFirstStr
+		}
+	} else if errorCodeFloat, ok := codeValue.(float64); ok {
+		// 不是字符串（即标准错误码：服务名.错误编号）的情况下，取一次float类型（即只有错误编号）
+		return strconv.FormatFloat(errorCodeFloat, 'f', -1, 64)
 	}
+	return NullString
+}
 
-	for _, v := range ErrorCodeSlice {
-		split := strings.Split(v, Separator)
-		errorCodeValue, containsOne := bodyMap[split[0]]
-		if !containsOne {
-			continue
-		}
-		if len(split) == 1 {
-			// 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
-			errorCodeString, isString := errorCodeValue.(string)
-			if isString {
-				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
-			}
-			// 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
-			errorCodeSet, isSet := errorCodeValue.([]interface{})
-			if !isSet {
-				continue
-			}
-			if errorCodeSetString, isSetString := errorCodeSet[0].(string); isSetString {
-				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeSetString, service)
-			}
-			// 都不是的情况下，返回链接为服务的错误中心主页
-			return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-		}
-		// 长度为2时，从第一次结果中取第二层的参数
-		errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
-		if !isMap {
-			return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
-		}
-		errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
-		if !containsTwo {
-			continue
-		}
-		errorCodeString, isString := errorCodeValue.(string)
-		if !isString {
-			// 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
-			errorCodeFloat, isFloat := errorCodeValue.(float64)
-			if isFloat && errorCodeFloat > 999 {
-				return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
-			}
-			continue
-		}
-
-		return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
+func getErrMessage(codeValue interface{}) string {
+	if codeValue == nil {
+		return NullString
 	}
-	// 咩都冇，则返回链接为服务的错误中心主页
-	return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
+	if codeStr, ok := codeValue.(string); ok {
+		return codeStr
+	}
+	return NullString
+}
+
+// 从所有的error code和error message列表中筛选最符合的
+func (re *responseError) filterErrCodeAndMsg() (code string, msg string) {
+	if re == nil {
+		return NullString, NullString
+	}
+	return getExceptedErrCode(re.codes), getExceptedErrMsg(re.messages)
+}
+
+// 优先选择服务名.错误码的格式
+func getExceptedErrCode(codes []string) string {
+	var exceptCode string
+	if len(codes) <= 0 {
+		return exceptCode
+	}
+	for _, code := range codes {
+		if exceptCode == NullString || strings.Contains(code, Separator) {
+			exceptCode = code
+		}
+	}
+	return exceptCode
+}
+
+// 存在多个error message时，无法确定使用哪一条，故直接置空；只存在一条时，直接使用
+func getExceptedErrMsg(messages []string) string {
+	msgLen := len(messages)
+	if msgLen <= 0 || msgLen > 1 {
+		return NullString
+	}
+	return messages[0]
 }
 
 // 判断是否包含--help参数

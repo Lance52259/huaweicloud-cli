@@ -107,7 +107,7 @@ func checkParams(command *model.Command, inputParams meta.InputParams, sysParam 
 }
 
 // 校验系统参数的值是否合法
-func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.InputParamValue) error {
+func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.InputParam) error {
 	var allowValues []string
 	var hasAllowValue bool
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
@@ -144,13 +144,12 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	return nil
 }
 
-func checkTimeout(standardParam, paramKey string, paramValue *meta.InputParamValue) error {
+func checkTimeout(standardParam, paramKey string, paramValue *meta.InputParam) error {
 	if standardParam == config.ReadTimeout || standardParam == config.ConnectTimeout {
 		timeout, err := strconv.Atoi(paramValue.Value)
 		if err != nil || timeout <= 0 {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", config.MinTimeout)))
 		}
-		paramValue.IntValue = timeout
 	}
 	return nil
 }

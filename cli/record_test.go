@@ -109,21 +109,21 @@ func TestPromptUpdate(t *testing.T) {
 
 func TestGetPrivacyStatementName(t *testing.T) {
 	name := getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), name)
 	util.Environment = "intl"
 	name = getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL_TIP), name)
 	util.Environment = "g42"
 	name = getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42_TIP), name)
 	util.Environment = "ecloud"
 	name = getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP), name)
 	util.Environment = "cae"
 	name = getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE_TIP), name)
 	util.Environment = "test"
 	name = getPrivacyStatementName()
-	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT), name)
+	assert.Equal(t, util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), name)
 	util.Environment = "beta"
 }

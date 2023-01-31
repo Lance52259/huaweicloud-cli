@@ -21,8 +21,8 @@ func TestParamTypeIsItem(t *testing.T) {
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
 	testParams := meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "GetSystemCommandCustomProfile"},
-		config.ProfileField:        &meta.InputParamValue{Value: "testGetSystemCommandCustomProfile"},
+		config.ProfileFieldWithCli: &meta.InputParam{Value: "GetSystemCommandCustomProfile"},
+		config.ProfileField:        &meta.InputParam{Value: "testGetSystemCommandCustomProfile"},
 	}
 	command := InitCommand()
 	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))

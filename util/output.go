@@ -2,12 +2,14 @@
 package util
 
 import (
+	"bytes"
 	"container/list"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/jmespath/go-jmespath"
 	"golang.org/x/term"
+	"io"
 	"os"
 	"reflect"
 	"strconv"
@@ -16,42 +18,44 @@ import (
 
 var minColWide = 3
 
-func TableOutput(body string, outputDef *OutputInfo) {
+// 将body字符串表格化输出
+func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
+	processedBody, err := unicodeToChinese(originBody)
+	if err != nil {
+		processedBody = originBody
+	}
 	var value interface{}
-	if err := json.Unmarshal([]byte(body), &value); err != nil {
+	if err := json.Unmarshal([]byte(processedBody), &value); err != nil {
 		CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, TableFormat))
-		outputDef.FilterExpression = NullString
-		PrintPrettyJson(outputDef, body, nil)
-		return
+		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
 	}
+	tableLines, err := GetTableLines(outputDef, value)
+	if err != nil {
+		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
+	}
+	return tableLines, nil
+}
+
+// 从value中获取table格式的字符串
+func GetTableLines(outputDef *OutputInfo, value interface{}) (string, error) {
 	// 根元素处理
-	value, err := rootElementHandle(outputDef, value)
+	handled, err := rootElementHandle(outputDef, value)
 	if err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
-
 	// 获取指定层级的值
-	specifiedValue, err := getValue(outputDef, value)
+	specifiedValue, err := getValue(outputDef, handled)
 	if err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
-
 	// 获取终端宽度
-	terminalWide, err := getTerminalWide()
-	if err != nil {
-		Errorln(err)
-		return
-	}
-
+	terminalWide := getTerminalWide()
 	colValueKind := reflect.TypeOf(specifiedValue).Kind()
 	if operationFunc, ok := getLineColsAndValues[colValueKind]; ok {
-		operationFunc(outputDef, specifiedValue, terminalWide)
+		return operationFunc(outputDef, specifiedValue, terminalWide)
 	} else {
 		// 不支持的类型
-		Errorln(CliTagError(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_ERROR, colValueKind.String())))
+		return NullString, CliTagError(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_ERROR, colValueKind.String()))
 	}
 }
 
@@ -149,19 +153,17 @@ func getRealPath(path string, outputDef *OutputInfo) (string, []string, error) {
 }
 
 // 打印map类型数据
-func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
+func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing map data…")
 	// 校验cols中字段
 	if err := checkCols(specifiedValue, outputDef); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 
 	lineCols := list.New()
 	// 组装表头信息
 	if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 
 	// 获取列宽
@@ -173,7 +175,7 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
 	}
 	maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
 	if maxLengthMap == nil {
-		return
+		return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_WIDE_ERROR))
 	}
 	colLengthMap := getColWides(maxLengthMap, terminalWide)
 	// 组装表格内容
@@ -185,30 +187,27 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
 	}
 	rowValue := getColsRowValue(rowParam, outputDef.TableColsKey)
 	if rowValue == nil {
-		return
+		return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_CONTENT_ERROR))
 	}
 	lineValues := list.New()
 	lineValues.PushBack(rowValue)
-	doPrintStandardTable(lineCols, lineValues, true)
+	return doPrintStandardTable(lineCols, lineValues, true), nil
 }
 
 // 打印数组或切片类型的数据
-func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
+func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing array or slice data…")
 	count := reflect.ValueOf(specifiedValue).Len()
 	if count <= 0 {
-		Errorln(UseTagError(GetMessage(MSG_EMPTY_SLICE_ERROR)))
-		return
+		return NullString, UseTagError(GetMessage(MSG_EMPTY_SLICE_ERROR))
 	}
 	if err := checkFields(outputDef, specifiedValue); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 	lineCols := list.New()
 	// 组装表头信息
 	if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 	// 获取列宽
 	var values = make(map[string]interface{})
@@ -222,7 +221,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 	}
 	maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
 	if maxLengthMap == nil {
-		return
+		return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_WIDE_ERROR))
 	}
 	colLengthMap := getColWides(maxLengthMap, terminalWide)
 
@@ -237,11 +236,11 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 		rowParam.num = index + 1
 		rowValue := getColsRowValue(rowParam, outputDef.TableColsKey)
 		if rowValue == nil {
-			return
+			return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_CONTENT_ERROR))
 		}
 		lineValues.PushBack(rowValue)
 	}
-	doPrintStandardTable(lineCols, lineValues, true)
+	return doPrintStandardTable(lineCols, lineValues, true), nil
 }
 
 func checkFields(outputDef *OutputInfo, specifiedValue interface{}) error {
@@ -290,31 +289,27 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 }
 
 // 打印普通类型数据
-func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
+func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing basic data…")
 	lineCols := list.New()
 	paths := strings.Split(outputDef.FilterExpression, Separator)
 	if len(outputDef.Fields) == 0 {
-		Errorln(UseTagError(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, outputDef.TableColsKey)))
-		return
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, outputDef.TableColsKey))
+
 	}
 	if len(outputDef.Fields) == 1 && outputDef.Fields[0] != TableNum && outputDef.Fields[0] != paths[len(paths)-1] {
-		Errorln(UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[0])))
-		return
+		return NullString, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[0]))
 	}
 	if len(outputDef.Fields) == 2 && outputDef.Fields[0] == TableNum && outputDef.Fields[1] != paths[len(paths)-1] {
-		Errorln(UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[1])))
-		return
+		return NullString, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, outputDef.Fields[1]))
 	}
 	if len(outputDef.Fields) == 2 && outputDef.Fields[0] != TableNum || len(outputDef.Fields) > 2 {
-		Errorln(UseTagError(GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, outputDef.TableColsKey)))
-		return
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, outputDef.TableColsKey))
 	}
 
 	// 组装表头信息
 	if err := tableHeaderAssemble(lineCols, outputDef.Fields, terminalWide, outputDef.TableColsKey); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 
 	maxLengthMap := getBasicKindMaxLen(outputDef, specifiedValue)
@@ -326,7 +321,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 	lineValues := list.New()
 	lineValues.PushBack(row)
 
-	doPrintStandardTable(lineCols, lineValues, true)
+	return doPrintStandardTable(lineCols, lineValues, true), nil
 }
 
 // 组装表头信息
@@ -507,16 +502,13 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
 }
 
 // 获取终端宽度,获取失败时默认宽度120
-func getTerminalWide() (int, error) {
+func getTerminalWide() int {
 	terminalWide, _, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil {
-		if !IsWindows() {
-			return -1, CliTagError(GetMessageWithOneParam(MSG_GET_TERMINAL_WIDE_ERROR, err.Error()))
-		}
 		Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
 		terminalWide = 120
 	}
-	return terminalWide, nil
+	return terminalWide
 }
 
 func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string]int) {
@@ -875,18 +867,23 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
 	return
 }
 
+func writeContentLineToBuf(buf *bytes.Buffer, content string) {
+	buf.WriteString(content + "\n")
+}
+
 // 表格化输出接口返回
-func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool) {
+func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool) string {
+	buf := &bytes.Buffer{}
 	// 打印表头
 	frameLines, frameLine := getStandardTableFrameLines(cols)
 	if isPrintTitle {
-		fmt.Println(frameLines[0].String())
+		writeContentLineToBuf(buf, frameLines[0].String())
 		for i := 0; i < len(frameLine); i++ {
 			value := frameLine[i]
-			fmt.Println(value.String())
+			writeContentLineToBuf(buf, value.String())
 		}
 	}
-	fmt.Println(frameLines[0].String())
+	writeContentLineToBuf(buf, frameLines[0].String())
 	// 打印内容
 	value := values.Front()
 	for value != nil {
@@ -896,17 +893,18 @@ func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool)
 			value = value.Next()
 			continue
 		}
-		printTableBody(cols, row, frameLines)
+		printTableBody(cols, buf, row, frameLines)
 		value = value.Next()
 		if value != nil {
-			fmt.Println(frameLines[0].String())
+			writeContentLineToBuf(buf, frameLines[0].String())
 		}
 	}
-	fmt.Println(frameLines[0].String())
+	writeContentLineToBuf(buf, frameLines[0].String())
+	return buf.String()
 }
 
 // 打印表格体内容：cols中包含当前的表头信息，row中包含当前的表格内容信息，frameLines是输出模板；其中frameLines[0]是行分割线，frameLines[1]是各行要打印的内容
-func printTableBody(cols *list.List, row []string, frameLines [2]strings.Builder) {
+func printTableBody(cols *list.List, buf *bytes.Buffer, row []string, frameLines [2]strings.Builder) {
 	var ins = 1
 	for _, v := range row {
 		// 获取内容打印的最大行数，即总行数
@@ -937,7 +935,7 @@ func printTableBody(cols *list.List, row []string, frameLines [2]strings.Builder
 			i++
 		}
 		// 打印当前行的内容
-		fmt.Println(frameLines[1].String())
+		writeContentLineToBuf(buf, frameLines[1].String())
 		// 清空当前行的内容
 		frameLines[1].Reset()
 		// 给当前行先写入一个行开始符
@@ -956,5 +954,29 @@ func writeRune(b *strings.Builder, r rune) {
 	_, err := b.WriteRune(r)
 	if err != nil {
 		Errorln(CliTagError(err))
+	}
+}
+
+// 格式化输出: 对originBody过滤并以表格/json/tsv输出过滤结果
+func ProcessOutput(originBody string, opi *OutputInfo, write io.Writer) {
+	if len(originBody) == 0 {
+		return
+	}
+	result, err := GetOutputStr(opi, originBody)
+	if err != nil {
+		Warnln(err.Error())
+	}
+	WritePrint(write, "%s\n", result)
+}
+
+func GetOutputStr(opi *OutputInfo, originBody string) (string, error) {
+	if opi.QueryOutput != nil {
+		return FormatOutput(opi.QueryOutput, originBody)
+	} else if opi.OutputFormat == TableFormat {
+		return TableOutput(opi, originBody)
+	} else if opi.OutputFormat == RawFormat {
+		return JsonOutput(opi, originBody)
+	} else {
+		return originBody, CliTagError(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_FORMAT_ERROR, opi.OutputFormat))
 	}
 }

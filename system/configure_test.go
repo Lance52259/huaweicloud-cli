@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"os"
 	"testing"
 )
 
@@ -20,10 +21,10 @@ func TestDoConfigureCmd(t *testing.T) {
 	DoConfigureCmd(ctx)
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams = meta.InputParams{"cli-profile": &meta.InputParamValue{Value: "test", HasParsed: true},
-		config.AccessKeyWithCli: &meta.InputParamValue{Value: "testAK", HasParsed: true},
-		config.SecretKeyWithCli: &meta.InputParamValue{Value: "testSK", HasParsed: true},
-		"aa":                    &meta.InputParamValue{Value: "bb", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"cli-profile": &meta.InputParam{Value: "test", HasParsed: true},
+		config.AccessKeyWithCli: &meta.InputParam{Value: "testAK", HasParsed: true},
+		config.SecretKeyWithCli: &meta.InputParam{Value: "testSK", HasParsed: true},
+		"aa":                    &meta.InputParam{Value: "bb", HasParsed: true}}
 	DoConfigureCmd(ctx)
 	err := ctx.Command.SetCustomProfile(nil)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
@@ -55,7 +56,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
 	assert.Equal(t, expectProfile, *(ctx.Command.Conf.CustomProfile))
 
-	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test",
+	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test",
 		IsCustom: false, IsEncrypt: false, HasParsed: true}})
 	assert.Nil(t, err)
 	if err == nil {
@@ -115,20 +116,32 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
-func TestDoConfigureCmd_set_delete(t *testing.T) {
+func prepareConfigForTest() *model.Context {
+	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+	ctx.Command.Service = model.ConfigureOperate
+	ctx.Command.Operation = config.SetOperation
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+		config.XAuthTokenWithCli: &meta.InputParam{Value: "1", HasParsed: true}}
+	util.RemovePath(meta.ConfigPath)
+	DoConfigureCmd(ctx)
+	return ctx
+}
+
+func TestDoConfigureCmd_set(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true},
-		config.XAuthTokenWithCli: &meta.InputParamValue{Value: "1", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+		config.XAuthTokenWithCli: &meta.InputParam{Value: "1", HasParsed: true}}
 	util.RemovePath(meta.ConfigPath)
 	DoConfigureCmd(ctx)
 	assert.Equal(t, "token", ctx.InputParams[config.ModeWithCli].Value)
 	delete(ctx.InputParams, config.ModeWithCli)
 
-	err := ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}})
+	err := ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}})
 	assert.Nil(t, err)
 	expectProfile := config.Profile{
 		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
@@ -139,14 +152,51 @@ func TestDoConfigureCmd_set_delete(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
 	profile := *(ctx.Command.Conf.CustomProfile)
 	assert.Equal(t, expectProfile, profile)
-	ctx.Command.Conf.CustomProfile = nil
-
-	ctx.Command.Operation = config.DeleteOperation
-	delete(ctx.InputParams, config.XAuthTokenWithCli)
-	DoConfigureCmd(ctx)
-	err = ctx.Command.SetCustomProfile(meta.InputParams{config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true}})
-	assert.NotNil(t, err)
-	assert.Nil(t, ctx.Command.Conf.CustomProfile)
 	util.RemovePath(meta.ConfigPath)
+}
+
+func TestDoConfigureCmd_list_show(t *testing.T) {
+	ctx := prepareConfigForTest()
+	write.Reset()
+	ctx.Write = write
+	ctx.Command.Operation = config.ListOperation
+	ctx.InputParams = meta.InputParams{}
+	DoConfigureCmd(ctx)
+	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
+	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
+
 	ctx.Write.(*bytes.Buffer).Reset()
+	ctx.Command.Operation = config.ShowOperation
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	DoConfigureCmd(ctx)
+	except = "{\n  \"name\": \"test\",\n  \"mode\": \"token\",\n  \"accessKeyId\": \"\",\n  \"secretAccessKey\": \"\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"****\",\n  \"expiresAt\": \"\",\n  \"region\": \"\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0,\n  \"agencyDomainId\": \"\",\n  \"agencyDomainName\": \"\",\n  \"agencyName\": \"\",\n  \"sourceProfile\": \"\"\n}\n"
+	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
+	util.RemovePath(meta.ConfigPath)
+}
+
+func TestDoConfigureCmd_test(t *testing.T) {
+	ctx := prepareConfigForTest()
+	write.Reset()
+	ctx.Write = write
+	ctx.Command.Operation = config.TestOperation
+	ctx.InputParams = meta.InputParams{}
+	DoConfigureCmd(ctx)
+	util.RemovePath(meta.ConfigPath)
+}
+
+func TestDoConfigureCmd_delete(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.DeleteOperation
+	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	DoConfigureCmd(ctx)
+	_, err := os.Stat(meta.ConfigPath)
+	assert.NotNil(t, err)
+	assert.True(t, os.IsNotExist(err))
+}
+
+func TestDoConfigureCmd_clear(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.ClearOperation
+	ctx.InputParams = meta.InputParams{}
+	DoConfigureCmd(ctx)
 }

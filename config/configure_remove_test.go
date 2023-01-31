@@ -9,12 +9,12 @@ import (
 )
 
 func TestSafeDeleteFile(t *testing.T) {
-	paramMap := meta.InputParams{ProfileField: &meta.InputParamValue{Value: "test", HasParsed: true},
-		Region:            &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
-		AccessKey:         &meta.InputParamValue{Value: "TestAK", HasParsed: true},
-		SecretKey:         &meta.InputParamValue{Value: "TestSK", HasParsed: true},
-		XAuthTokenWithCli: &meta.InputParamValue{Value: strings.Repeat("testXAuthToken", 1024), HasParsed: true}}
-	_, err := createAndSaveConfigureForTest(paramMap)
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+		Region:            &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKey:         &meta.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKey:         &meta.InputParam{Value: "TestSK", HasParsed: true},
+		XAuthTokenWithCli: &meta.InputParam{Value: strings.Repeat("testXAuthToken", 1024), HasParsed: true}}
+	err := createAndSaveConfigureForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

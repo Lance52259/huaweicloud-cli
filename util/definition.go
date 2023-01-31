@@ -25,7 +25,7 @@ type OutputInfo struct {
 	TableNumKey      string
 	Fields           []string // 表格化输出指定的字段
 	FilterExpression string   // 表格化输出指定的层级
-	QueryOutput      *Output  // 输出相关的信息
+	QueryOutput      *Output  // table/json/tsv输出相关的信息
 }
 
 type Output struct {
@@ -61,14 +61,14 @@ const (
 var SupportBaseUrl string
 
 var (
-	Environment        = betaEnv
-	RequestHeaderLang  = RequestHeaderCn
-	CliShortName       = "hcloud"
-	CliName            = "KooCLI"
-	CliVersion         = "0.1"
-	CliLogFileName     = "%s.log"
-	errorCenterBaseUrl = ""
-	IsMutual           = false // 是否是无交互模式
+	Environment       = betaEnv
+	RequestHeaderLang = RequestHeaderCn
+	CliShortName      = "hcloud"
+	CliName           = "KooCLI"
+	CliVersion        = "0.1"
+	CliLogFileName    = "%s.log"
+
+	IsMutual = false // 是否是无交互模式
 )
 
 type AlignMode int
@@ -159,6 +159,11 @@ const (
 	SpaceUrlEncodeStr       = "%20"
 )
 
+type responseError struct {
+	codes    []string
+	messages []string
+}
+
 var (
 	levelMap = map[int]logrus.Level{
 		4: logrus.InfoLevel,
@@ -167,9 +172,10 @@ var (
 	}
 	LangList             = []string{LangCn, LangEn}
 	fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
-	ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
+	errorCodeSlice       = []string{"error_code", "Code", "errorCode", "errCode"}
+	errorMessageSlice    = []string{"error_msg", "errMsg", "message", "errorMessage", "externalMessage", "error_message"}
 	blackUploadFileExt   = []string{".asp", ".aspx", ".php", ".jsp", ".cer", ".asa", ".sh", ".exe"}
-	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
+	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int) (string, error){
 		reflect.Map:     getMapKind,
 		reflect.Array:   getArrayKind,
 		reflect.Slice:   getArrayKind,

@@ -18,51 +18,51 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PARAM_NO_ERROR)))
 
-	ctx.InputParams[config.ModeWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		config.ModeWithCli, util.BracketSliceToString(config.ModeList))))
 
-	ctx.InputParams[config.ModeWithCli] = &meta.InputParamValue{Value: "AKSK", HasParsed: true}
-	ctx.InputParams[config.AccessKeyWithCli] = &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
+	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "AKSK", HasParsed: true}
+	ctx.InputParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
 		config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 
-	ctx.InputParams[config.SecretKeyWithCli] = &meta.InputParamValue{Value: "Test", HasParsed: true}
+	ctx.InputParams[config.SecretKeyWithCli] = &meta.InputParam{Value: "Test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.SecurityTokenWithCli] = &meta.InputParamValue{Value: "testSecretTokenValue", HasParsed: true}
+	ctx.InputParams[config.SecurityTokenWithCli] = &meta.InputParam{Value: "testSecretTokenValue", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.ModeWithCli] = &meta.InputParamValue{Value: "token", HasParsed: true}
+	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "token", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.XAuthTokenWithCli] = &meta.InputParamValue{Value: "testToken", HasParsed: true}
+	ctx.InputParams[config.XAuthTokenWithCli] = &meta.InputParam{Value: "testToken", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	assert.Nil(t, err)
 
-	ctx.InputParams[config.LangWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.LangWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		config.LangWithCli, util.BracketSliceToString(util.LangList))))
 
 	ctx.InputParams[config.LangWithCli].Value = util.LangCn
-	ctx.InputParams[config.CustomFlag] = &meta.InputParamValue{Value: util.TrueStr, HasParsed: true}
+	ctx.InputParams[config.CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlag, config.ProfileField)))
 
-	ctx.InputParams[config.ProfileField] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.ProfileField] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlag, config.ProfileField)))
 
-	ctx.InputParams[config.CustomFlag] = &meta.InputParamValue{Value: util.FalseStr, HasParsed: true}
-	ctx.InputParams[config.CustomKey] = &meta.InputParamValue{Value: util.FalseStr, HasParsed: true}
+	ctx.InputParams[config.CustomFlag] = &meta.InputParam{Value: util.FalseStr, HasParsed: true}
+	ctx.InputParams[config.CustomKey] = &meta.InputParam{Value: util.FalseStr, HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, config.CustomKey, config.CustomFlag)))
@@ -72,13 +72,13 @@ func TestCheckSystemParamValue_ag(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams[config.AgName] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
 		config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 
-	ctx.InputParams[config.AgDomainName] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	ctx.InputParams[config.SourceProfile] = &meta.InputParamValue{Value: "test", HasParsed: true}
+	ctx.InputParams[config.AgDomainName] = &meta.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams[config.SourceProfile] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 }
@@ -87,33 +87,33 @@ func TestCheckSystemParamValue_list(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParamValue{Value: "test", HasParsed: true},
-		config.CustomFlag:          &meta.InputParamValue{Value: util.TrueStr, HasParsed: true}}
+		config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+		config.CustomFlag:          &meta.InputParam{Value: util.TrueStr, HasParsed: true}}
 	ctx.Command.Operation = config.ListOperation
 	err := checkSystemParamValue(ctx, config.ConfigureListParams)
 	assert.Nil(t, err)
-	ctx.InputParams[config.QueryWithCli] = &meta.InputParamValue{Value: "custom.test", HasParsed: true, IsCustom: true}
+	ctx.InputParams[config.QueryWithCli] = &meta.InputParam{Value: "custom.test", HasParsed: true, IsCustom: true}
 	err = checkSystemParamValue(ctx, config.ConfigureListParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.QueryWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
 }
 
 func TestCheckTimeout(t *testing.T) {
-	result := checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParamValue{Value: "5", HasParsed: true})
+	result := checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParam{Value: "5", HasParsed: true})
 	assert.Nil(t, result)
-	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParamValue{Value: "-80", HasParsed: true})
+	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParam{Value: "-80", HasParsed: true})
 	assert.NotNil(t, result)
-	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParamValue{Value: "0", HasParsed: true})
+	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParam{Value: "0", HasParsed: true})
 	assert.NotNil(t, result)
-	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParamValue{Value: "abc", HasParsed: true})
+	result = checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParam{Value: "abc", HasParsed: true})
 	assert.NotNil(t, result)
-	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParamValue{Value: "5", HasParsed: true})
+	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParam{Value: "5", HasParsed: true})
 	assert.Nil(t, result)
-	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParamValue{Value: "-50", HasParsed: true})
+	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParam{Value: "-50", HasParsed: true})
 	assert.NotNil(t, result)
-	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParamValue{Value: "0", HasParsed: true})
+	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParam{Value: "0", HasParsed: true})
 	assert.NotNil(t, result)
-	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParamValue{Value: "abc", HasParsed: true})
+	result = checkTimeout(config.ConnectTimeout, config.ConnectTimeout, &meta.InputParam{Value: "abc", HasParsed: true})
 	assert.NotNil(t, result)
 }
 
@@ -146,7 +146,7 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profile
 }
 
 func TestCheckParams(t *testing.T) {
-	param := meta.InputParams{config.Mode: &meta.InputParamValue{Value: "test"}}
+	param := meta.InputParams{config.Mode: &meta.InputParam{Value: "test"}}
 	command := model.InitCommand()
 	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	err := checkParams(command, param, config.ConfigureSetParams)
@@ -154,15 +154,15 @@ func TestCheckParams(t *testing.T) {
 		config.Mode, util.BracketSliceToString(config.ModeList))))
 
 	param[config.Mode].Value = string(meta.AkSk)
-	param[config.AccessKey] = &meta.InputParamValue{Value: "custom.ak", IsCustom: true}
+	param[config.AccessKey] = &meta.InputParam{Value: "custom.ak", IsCustom: true}
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR,
 		config.AccessKey, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
 
 	paramMap := meta.InputParams{
-		config.ProfileField: &meta.InputParamValue{Value: "testCustom", HasParsed: true},
-		config.AccessKey:    &meta.InputParamValue{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
-		config.SecretKey:    &meta.InputParamValue{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
+		config.ProfileField: &meta.InputParam{Value: "testCustom", HasParsed: true},
+		config.AccessKey:    &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		config.SecretKey:    &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	configuration, err := setCustomProfileAndAddCustomParamForTest(paramMap, "testCustom")
 	assert.Nil(t, err)
 	if err != nil {
@@ -180,14 +180,14 @@ func TestCheckParams(t *testing.T) {
 	assert.Nil(t, err)
 
 	delete(param, config.AccessKey)
-	param[config.RetryCount] = &meta.InputParamValue{Value: "custom.bb", IsCustom: true}
+	param[config.RetryCount] = &meta.InputParam{Value: "custom.bb", IsCustom: true}
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
 		config.RetryCount, "Min.: 0; max.: 5")))
 }
 
 func TestCheckSysParamValueValid(t *testing.T) {
-	param := &meta.InputParamValue{Value: "test"}
+	param := &meta.InputParam{Value: "test"}
 	err := checkSysParamValueValid(config.Lang, config.LangWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		config.LangWithCli, util.BracketSliceToString(util.LangList))))
@@ -203,12 +203,12 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
 		config.SystemProjectIdWithCli, util.GetSupportUrl(util.AuthSupport))))
 
-	param = &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE1"}
+	param = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE1"}
 	err = checkSysParamValueValid(config.AccessKey, config.AccessKeyWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR,
 		config.AccessKeyWithCli, "20")))
 
-	param = &meta.InputParamValue{Value: "12"}
+	param = &meta.InputParam{Value: "12"}
 	err = checkSysParamValueValid(config.RetryCount, config.RetryCountWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
 		config.RetryCountWithCli, "Min.: 0; max.: 5")))
@@ -216,22 +216,22 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	err = checkSysParamValueValid(config.ReadTimeout, config.ReadTimeoutWithCli, param)
 	assert.Nil(t, err)
 
-	param = &meta.InputParamValue{Value: util.TrueStr}
+	param = &meta.InputParam{Value: util.TrueStr}
 	err = checkSysParamValueValid(config.SkipSecureVerify, config.SecretKeyWithCli, param)
 	assert.Nil(t, err)
 
-	param = &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength"}
+	param = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength"}
 	err = checkSysParamValueValid(config.SecretKey, config.SecretKeyWithCli, param)
 	assert.Nil(t, err)
 
-	param = &meta.InputParamValue{Value: "3"}
+	param = &meta.InputParam{Value: "3"}
 	err = checkSysParamValueValid(config.RetryCount, config.RetryCountWithCli, param)
 	assert.Nil(t, err)
 
 	err = checkSysParamValueValid(config.MaxFileNum, config.MaxFileNum, param)
 	assert.Nil(t, err)
 
-	param = &meta.InputParamValue{Value: "testDomainIdValueForNormalLength"}
+	param = &meta.InputParam{Value: "testDomainIdValueForNormalLength"}
 	err = checkSysParamValueValid(config.DomainId, config.DomainIdWithCli, param)
 	assert.Nil(t, err)
 }

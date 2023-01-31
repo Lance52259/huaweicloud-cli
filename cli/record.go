@@ -101,15 +101,15 @@ func isConnectNetwork() bool {
 
 func getPrivacyStatementName() string {
 	if util.IsIntlEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL)
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL_TIP)
 	} else if util.IsG42Environment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42)
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42_TIP)
 	} else if util.IsECloudEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD)
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP)
 	} else if util.IsCaeEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE)
+		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE_TIP)
 	}
-	return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT)
+	return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP)
 }
 
 // 首次联网前确认

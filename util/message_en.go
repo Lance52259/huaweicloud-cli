@@ -50,19 +50,23 @@ func paramDictEN() {
 
 func outPutParamDictEN() {
 	dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "%s output error. The JSON result will be output as is."
+	dictEN[MSG_OUTPUT_KNOWN_ERROR] = "%s output error. The JSON result will be output as is. Cause: %s"
 	dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If characters are unreadable, adjust the command window width."
-	dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "Table output error. The %s parameter is required."
+	dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "The %s parameter is required."
 	dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "Too many columns."
 	dictEN[MSG_GET_TERMINAL_WIDE_ERROR] = "Failed to get terminal width. Cause: %s"
+	dictEN[MSG_GET_TABLE_COLS_WIDE_ERROR] = "Failed to obtain the table column width."
+	dictEN[MSG_GET_TABLE_COLS_CONTENT_ERROR] = "Failed to obtain the table column content."
 	dictEN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "In parameter %s, %s is null."
 	dictEN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "The %s parameter contains a non-array field (%s)."
 	dictEN[MSG_UNSUPPORTED_PRINT_ERROR] = "Unsupported print type: %s"
+	dictEN[MSG_UNSUPPORTED_PRINT_FORMAT_ERROR] = "Unsupported output mode: %s"
 	dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "The %s parameter contains a non-array field (%s). Please specify the column field to print."
 	dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The %s parameter does not contain the root element. Enter cli-output-rows to specify the print level."
 	dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "The %s parameter contains an incorrect field (%s). The array index is out of range and the array length is %s. Current index: %s."
 	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The %s parameter does not contain '%s'."
-	dictEN[MSG_EMPTY_SLICE_ERROR] = "Table output error. Cause: Empty array selected to print."
-	dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Table output error. Cause: Incorrect %s."
+	dictEN[MSG_EMPTY_SLICE_ERROR] = "Empty array selected to print."
+	dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Incorrect %s."
 	dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In %s, the %s field has an incorrect index (%s)."
 	dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The value of %s is incorrect."
 	dictEN[MSG_OUTPUT_PARAM_INVAILD_ERROR] = "Parameter %s is an incorrect value. Cause: %s"
@@ -74,6 +78,7 @@ func outPutParamDictEN() {
 	dictEN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "Parameter cli-output-num only specifies whether to print the row numbers during table output."
 	dictEN[MSG_CLI_OUTPUT_FIRST_TIP] = "Parameters cli-output/cli-query override %s when specifying output mode."
 	dictEN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "No data to print."
+	dictEN[MSG_REQUEST_DIAGNOSIS_TIP] = "Request diagnosis refer to the following:"
 }
 
 func autoCompleteDictEN() {
@@ -320,7 +325,7 @@ func apiExplorerDictEN() {
 	dictEN[MSG_INPUT_VALID_REGION_TIP] = "Specify cli-region."
 	dictEN[MSG_INPUT_VALID_REGION_FAILED] = "The value of %s is not supported. Supported regions: %s"
 	dictEN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "The value of cli-region in current profile is not supported. Supported regions: %s"
-	dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details, go to the API Error Center at '%s?keyword=%s&product=%s&locale=en-us'."
+	dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details, go to the API Error Center at '%s%s&locale=en-us'."
 	dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details, go to the API Error Center at '%s/errorcode?product=%s&locale=en-us'."
 	dictEN[MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain service list from remote server. The expired local cached data will be used."
 	dictEN[MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain API list from remote server. The expired local cached data will be used."
@@ -478,9 +483,9 @@ func agDictEN() {
 }
 
 func envDictEN() {
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT] = "Privacy Statement"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_INTL] = "Privacy Statement"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42] = "Privacy Policy"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD] = "Privacy Policy"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE] = "Privacy Notice"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_INTL_TIP] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42_TIP] = "Privacy Policy"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP] = "Privacy Policy"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIP] = "Privacy Notice"
 }

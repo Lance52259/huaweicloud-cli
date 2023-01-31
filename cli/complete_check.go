@@ -170,7 +170,7 @@ func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKey
 func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
 	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
-		ctx.InputParams[paramKey] = &meta.InputParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
 	for inputParamKey := range ctx.InputParams {

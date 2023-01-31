@@ -16,12 +16,13 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 		"--external_fields.timestamps=7", "--external_fields.id=\"home\""}
 	var upItem interface{}
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{}}}
-	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
-		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}}
+	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	bp := &matchBodyParser{}
 	var ok bool
 	for index := 0; index < len(params); index++ {
 		inputKey, inputValue := model.GetParamDetail(params[index])
-		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
+		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
 		bp.paramKey = addBodyPrefix(inputKey)
 		bp.setParamNameSplit()
 		upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
@@ -37,9 +38,9 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 	}
 	assert.Equal(t, "123", upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})["paramJson"].(map[string]interface{})["id"])
 
-	bp.apiParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
+	bp.paramValue.MatchedApiParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
 	bp.paramKey = addBodyPrefix("external_fields.testKey")
-	bp.paramValue = &meta.InputParamValue{Value: "testValue", HasParsed: true}
+	bp.paramValue.Value = "testValue"
 	bp.setParamNameSplit()
 	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
 	if !ok {
@@ -50,7 +51,7 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
 	upItem = "test"
 	err = bp.checkAndSetValue(&upItem, 0)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.apiParam.ParamType))
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.paramValue.MatchedApiParam.ParamType))
 }
 
 func TestCheckAndSetValue_Array(t *testing.T) {
@@ -59,8 +60,9 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 	upItemArray := []interface{}{
 		[]interface{}{util.NullString, util.NullString, util.NullString},
 		[]interface{}{util.NullString}}
-	bp := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
-		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}}
+	apiParam := meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
+		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
+	bp := &matchBodyParser{}
 	var lastIndex int
 	var currentIndex int
 	var lastKey string
@@ -69,7 +71,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 		input := params[index]
 		inputKey, inputValue := model.GetParamDetail(input)
 		bp.paramKey = addBodyPrefix(inputKey)
-		bp.paramValue = &meta.InputParamValue{Value: inputValue, HasParsed: true}
+		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
 		bp.setParamNameSplit()
 		lastKey = getTotalMatchKeyFromKeys(bp.inputSpt, bp.apiParamSpt)
 		lastIndex, err = strconv.Atoi(lastKey)
@@ -99,7 +101,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 
 func TestSetObjectParamValue(t *testing.T) {
 	var aa interface{}
-	value := &meta.InputParamValue{
+	value := &meta.InputParam{
 		Value:     "[\"test\"]",
 		IsEncrypt: false,
 	}
@@ -109,7 +111,7 @@ func TestSetObjectParamValue(t *testing.T) {
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.EqualValues(t, []interface{}{"test"}, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParamValue{
+	value = &meta.InputParam{
 		Value:     "{\"testKey\":\"testValue\"}",
 		IsEncrypt: false,
 	}
@@ -119,14 +121,14 @@ func TestSetObjectParamValue(t *testing.T) {
 	}
 	assert.EqualValues(t, actual, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParamValue{
+	value = &meta.InputParam{
 		Value:     "123",
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.EqualValues(t, 123, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParamValue{
+	value = &meta.InputParam{
 		Value:     "testB",
 		IsEncrypt: false,
 	}
@@ -135,7 +137,7 @@ func TestSetObjectParamValue(t *testing.T) {
 
 	mode := util.DryRunMode
 	util.DryRunMode = true
-	value = &meta.InputParamValue{
+	value = &meta.InputParam{
 		Value:     "test",
 		IsEncrypt: true,
 	}
@@ -146,21 +148,21 @@ func TestSetObjectParamValue(t *testing.T) {
 
 func TestParseSliceArrayLike(t *testing.T) {
 	item := &[]interface{}{util.NullString}
-	p := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "test." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2},
-		paramValue: &meta.InputParamValue{Value: "test1", HasParsed: true}, paramKey: "test.1"}
-	err := parseSliceArrayLike(item, p, 1, "1")
+	apiParam := meta.InnerParam{ParamName: "test." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2}
+	bp := &matchBodyParser{paramValue: &meta.InputParam{Value: "test1", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}, paramKey: "test.1"}
+	err := parseSliceArrayLike(item, bp, 1, "1")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, *item, 1)
 	assert.Equal(t, "test1", (*item)[0])
-	p.paramValue.Value = "test1"
-	err = parseSliceArrayLike(item, p, 2, "1")
+	bp.paramValue.Value = "test1"
+	err = parseSliceArrayLike(item, bp, 2, "1")
 	assert.NotNil(t, err)
 	*item = append(*item, util.NullString)
-	p.paramValue.Value = "test2"
-	err = parseSliceArrayLike(item, p, 2, "1")
+	bp.paramValue.Value = "test2"
+	err = parseSliceArrayLike(item, bp, 2, "1")
 	assert.Nil(t, err)
 	if err == nil {
 		assert.Len(t, *item, 2)
@@ -171,8 +173,8 @@ func TestParseSliceArrayLike(t *testing.T) {
 func TestParseArrayLike(t *testing.T) {
 	upItem := make(map[string]interface{}, 2)
 	upItem["testKey"] = []interface{}{"test1", "test2"}
-	p := &tMatchBodyParser{apiParam: meta.InnerParam{ParamName: "testKey" + util.Separator + util.ParamArray, MinItems: 1, MaxItems: 2, ParamType: "array<string>"},
-		paramValue: &meta.InputParamValue{Value: "test", HasParsed: true}, paramKey: "testKey.1"}
+	apiParam := meta.InnerParam{ParamName: "testKey" + util.Separator + util.ParamArray, MinItems: 1, MaxItems: 2, ParamType: "array<string>"}
+	p := &matchBodyParser{paramValue: &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam}, paramKey: "testKey.1"}
 	err := parseArrayLike(upItem, p, 2, "testKey")
 	assert.Nil(t, err)
 	assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
@@ -183,9 +185,9 @@ func TestParseArrayLike(t *testing.T) {
 	upItem["testKey"] = []interface{}{"test1", "test2", util.NullString}
 	p.paramValue.Value = "test3"
 	err = parseArrayLike(upItem, p, 3, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.apiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.apiParam.MaxItems, 'f', -1, 64)))
+	assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.paramValue.MatchedApiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.paramValue.MatchedApiParam.MaxItems, 'f', -1, 64)))
 
-	p.apiParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
+	p.paramValue.MatchedApiParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
 	upItem["testKey"] = []interface{}{1, 2}
 	p.paramValue.Value = "3"
 	err = parseArrayLike(upItem, p, 2, "testKey")
@@ -194,7 +196,7 @@ func TestParseArrayLike(t *testing.T) {
 
 	p.paramValue.Value = "4.2"
 	err = parseArrayLike(upItem, p, 2, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.apiParam.ParamType, p.paramKey))
+	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.paramValue.MatchedApiParam.ParamType, p.paramKey))
 }
 
 func TestIsArrayValueValid(t *testing.T) {

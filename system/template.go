@@ -110,16 +110,19 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
 	return string(templateBytes), nil
 }
 
-func templatesTableOutput(paramMap meta.InputParams, result string) {
-	outputInfo := config.BuildInitOutputInfo()
-	outputValues := config.GetOutPutParamsFromMap(outputInfo, paramMap)
-	queryPath := []string{"templates", "templates[]"}
-	// 表格输出仅传入--output-rows=templates或--output-rows=templates[]或--cli-output-rows=templates或--cli-output-rows=templates[]
-	isTableOutputByRows := len(outputValues[config.OutputCols]) == 0 && util.IsElemInSlice(outputValues[config.OutputRows], queryPath)
-	if len(outputValues[util.OutputWithCli]) == 0 && isTableOutputByRows {
-		outputValues[config.OutputCols] = "id,title,description,detail_url"
+func templatesTableOutput(paramMap meta.InputParams, originStr string) {
+	opi := config.BuildInitOutputInfo()
+	err := config.CheckAndSetOutputParams(opi, paramMap)
+	if err != nil {
+		util.Errorln(err)
+		return
 	}
-	config.OutputInFormat(outputValues, []byte(result), outputInfo, nil)
+	queryPath := []string{"templates", "templates[]"}
+	// 表格输出仅传入--(cli-)output-rows=templates/--(cli-)output-rows=templates[]时
+	if opi.OutputFormat == util.TableFormat && util.IsElemInSlice(opi.FilterExpression, queryPath) && len(opi.Fields) == 0 {
+		opi.Fields = []string{"id", "title", "description", "detail_url"}
+	}
+	util.ProcessOutput(originStr, opi, nil)
 }
 
 func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {

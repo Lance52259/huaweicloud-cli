@@ -79,39 +79,39 @@ func TestAccountAnonymousProfile(t *testing.T) {
 func TestGetInputProjectId(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{HasProjectIdParam: true}
-	ctx.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParamValue{Value: "testProjectId", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.SystemProjectId: &meta.InputParam{Value: "testProjectId", HasParsed: true}}
 
 	projectKey, projectValue, err := getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectId", projectValue)
 	assert.Equal(t, "project-id", projectKey)
 
-	ctx.AuthParams = meta.InputParams{config.DomainId: &meta.InputParamValue{Value: "testDomainId", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.DomainId: &meta.InputParam{Value: "testDomainId", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Empty(t, projectValue)
 	assert.Empty(t, projectKey)
 
 	ctx.AuthParams = meta.InputParams{
-		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectId:        &meta.InputParamValue{Value: "test02", HasParsed: true}}
+		config.SystemProjectIdWithCli: &meta.InputParam{Value: "test01", HasParsed: true},
+		config.SystemProjectId:        &meta.InputParam{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "cli-project-id", projectKey)
 
 	ctx.AuthParams = meta.InputParams{
-		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true}}
+		model.UserProjectId:           &meta.InputParam{Value: "test01", HasParsed: true},
+		config.SystemProjectIdWithCli: &meta.InputParam{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, "project_id", projectKey)
 
 	ctx.AuthParams = meta.InputParams{
-		model.UserProjectId:           &meta.InputParamValue{Value: "test01", HasParsed: true},
-		config.SystemProjectIdWithCli: &meta.InputParamValue{Value: "test02", HasParsed: true},
-		config.SystemProjectId:        &meta.InputParamValue{Value: "test03", HasParsed: true}}
+		model.UserProjectId:           &meta.InputParam{Value: "test01", HasParsed: true},
+		config.SystemProjectIdWithCli: &meta.InputParam{Value: "test02", HasParsed: true},
+		config.SystemProjectId:        &meta.InputParam{Value: "test03", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
@@ -175,7 +175,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Profile.DomainId = util.NullString
-	ctx.DomainIdParam = &meta.InputParamValue{Value: "testDomainIdValueForNormalLength", HasParsed: true}
+	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err := addDomainIdHeader(ctx, cliRequest)
 	assert.Nil(t, err)
@@ -193,7 +193,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 	assert.Len(t, cliRequest.Headers, 1)
 
 	delete(cliRequest.Headers, xDomainId)
-	ctx.DomainIdParam = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
+	ctx.DomainIdParam = &meta.InputParam{Value: util.NullString, HasParsed: true}
 	err = addDomainIdHeader(ctx, cliRequest)
 	assert.NotNil(t, err)
 	assert.Len(t, cliRequest.Headers, 0)
@@ -214,7 +214,7 @@ func TestAddProjectIdHeader(t *testing.T) {
 		return
 	}
 	config.IsGlobalService = true
-	regionValue := &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	cliRequest, _ := constructCLIRequest(ctx, regionValue)
 	config.IsGlobalService = false
 	ctx.Command.HasProjectIdParam = true

@@ -19,7 +19,7 @@ func TestOperatorMetaHelp(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate}
-	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	ctx.Command.IsHelp = true
 	ctx.Command.Operation = config.ClearOperation
 	OperatorMeta(ctx)
@@ -39,8 +39,8 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate}
 	inputParams := []meta.InputParams{{},
-		{"a": &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
-		{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
+		{"a": &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+		{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	for _, params := range inputParams {
 		ctx.InputParams = params
 		OperatorMeta(ctx)
@@ -59,8 +59,8 @@ func TestOperatorMetaDownload(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
-	ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "5", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true}}
 	tempIsMutual := util.IsMutual
 	util.IsMutual = true
 	OperatorMeta(ctx)
@@ -78,15 +78,15 @@ func TestIsMetaCmdValid(t *testing.T) {
 	assert.True(t, result)
 
 	pathParams = meta.InputParams{
-		model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
-		model.Clear:     &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.Clear:     &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)
 
 	pathParams = meta.InputParams{
-		"a":         &meta.InputParamValue{Value: util.NullString, HasParsed: true},
-		model.Clear: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		"a":         &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)

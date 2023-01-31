@@ -31,7 +31,7 @@ func TestDoLogCmd(t *testing.T) {
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
 	ctx.Write.(*bytes.Buffer).Reset()
 
-	ctx.InputParams = meta.InputParams{"test": &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
 	DoLogCmd(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -39,10 +39,10 @@ func TestDoLogCmd(t *testing.T) {
 	ctx.Command.Service = model.LogOperate
 	ctx.Command.Operation = config.SetOperation
 	ctx.Command.IsHelp = false
-	ctx.InputParams = meta.InputParams{"level": &meta.InputParamValue{Value: "info", HasParsed: true},
-		"max-file-size":    &meta.InputParamValue{Value: "5", HasParsed: true},
-		"max-file-num":     &meta.InputParamValue{Value: "3", HasParsed: true},
-		"retention-period": &meta.InputParamValue{Value: "30", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"level": &meta.InputParam{Value: "info", HasParsed: true},
+		"max-file-size":    &meta.InputParam{Value: "5", HasParsed: true},
+		"max-file-num":     &meta.InputParam{Value: "3", HasParsed: true},
+		"retention-period": &meta.InputParam{Value: "30", HasParsed: true}}
 	DoLogCmd(ctx)
 	cliLogger, err := config.GetLogConfig()
 	assert.Nil(t, err)

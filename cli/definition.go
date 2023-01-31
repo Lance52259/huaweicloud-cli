@@ -50,6 +50,8 @@ var (
 	endPointsUrl        string
 	apiUrl              string
 	iamApiHost          string
+	errorCenterNoteUrl  string
+	errCenterSolUrl     string
 )
 
 const (
@@ -67,7 +69,7 @@ var (
 )
 
 var (
-	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParamValue, innerParam meta.InnerParam) error{
+	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error{
 		string(model.StringType):    parseStringAndFile,
 		string(model.FileParamType): parseStringAndFile,
 		string(model.IntegerType):   parseInteger,
@@ -160,9 +162,8 @@ var (
 		model.AutoCompleteOperate, model.LogOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.SecurityTokenHeader}
-	cliSysParamWhiteList = []string{util.ParamDebug, model.Yes, model.ParamHelp}
-	OptionsLibForHelp    = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
+	reqAuthHeader     = []string{config.XAuthToken, util.HeaderAuth, util.SecurityTokenHeader}
+	OptionsLibForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,

@@ -85,7 +85,7 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 }
 
 // 当传入cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile时，构建mode为委托的profile
-func buildProfileByAg(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func buildProfileByAg(cliContext *model.Context, regionValue *meta.InputParam) error {
 	if err := buildTempAgProfile(cliContext); err != nil {
 		return err
 	}
@@ -110,7 +110,7 @@ func buildTempAgProfile(cliContext *model.Context) error {
 }
 
 // 根据具体入参，获取委托方的token
-func getAgToken(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func getAgToken(cliContext *model.Context, regionValue *meta.InputParam) error {
 	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(cliContext.AuthParams, config.SourceProfile)
 	if sourceProfileKey != util.NullString {
 		return getAgTokenBySourceProfile(cliContext, sourceProfileName.Value, regionValue)
@@ -126,7 +126,7 @@ func getAgToken(cliContext *model.Context, regionValue *meta.InputParamValue) er
 }
 
 // 入参中有cli-source-profile时，根据其值构造获取委托方的token的profile
-func getAgTokenBySourceProfile(cliContext *model.Context, sourceProfileName string, regionValue *meta.InputParamValue) error {
+func getAgTokenBySourceProfile(cliContext *model.Context, sourceProfileName string, regionValue *meta.InputParam) error {
 	if config.AnyTargetParamExist(config.AkSkAuthentication, cliContext.AuthParams) ||
 		config.AnyTargetParamExist(config.AccountAuthentication, cliContext.AuthParams) ||
 		config.AnyTargetParamExist(config.TokenAuthentication, cliContext.AuthParams) {
@@ -149,18 +149,18 @@ func getAgTokenBySourceProfile(cliContext *model.Context, sourceProfileName stri
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), customProfile.ProfileName, config.AgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
-			cliContext.AuthParams[config.AgDomainId] = &meta.InputParamValue{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			cliContext.AuthParams[config.AgDomainId] = &meta.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		if customProfile.AgencyDomainName != util.NullString {
-			cliContext.AuthParams[config.AgDomainName] = &meta.InputParamValue{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			cliContext.AuthParams[config.AgDomainName] = &meta.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
-		cliContext.AuthParams[config.AgName] = &meta.InputParamValue{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliContext.AuthParams[config.AgName] = &meta.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	return exchangeOriginThenGetAgToken(cliContext, regionValue, sourceProfile)
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和AkSk时,根据AkSk构造sourceProfile,获取委托方的Token
-func getAgTokenByAkSk(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func getAgTokenByAkSk(cliContext *model.Context, regionValue *meta.InputParam) error {
 	sourceProfile := config.Profile{}
 	err := buildTempAKSKProfile(cliContext, &sourceProfile)
 	if err != nil {
@@ -174,7 +174,7 @@ func getAgTokenByAkSk(cliContext *model.Context, regionValue *meta.InputParamVal
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Account时,根据Account构造sourceProfile,获取委托方的Token
-func getAgTokenByAccount(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func getAgTokenByAccount(cliContext *model.Context, regionValue *meta.InputParam) error {
 	sourceProfile := config.Profile{}
 	err := buildTempTokenProfile(cliContext, &sourceProfile)
 	if err != nil {
@@ -194,7 +194,7 @@ func getAgTokenByAccount(cliContext *model.Context, regionValue *meta.InputParam
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Token时,根据Token构造sourceProfile,获取委托方的Token
-func getAgTokenByToken(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func getAgTokenByToken(cliContext *model.Context, regionValue *meta.InputParam) error {
 	sourceProfile := config.Profile{}
 	err := buildTempInputTokenProfile(cliContext, &sourceProfile)
 	if err != nil {
@@ -204,7 +204,7 @@ func getAgTokenByToken(cliContext *model.Context, regionValue *meta.InputParamVa
 }
 
 // 命令中只有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name,取入参中的cli-profile/默认profile的sourceProfile,获取委托方的Token
-func getAgTokenByProfile(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func getAgTokenByProfile(cliContext *model.Context, regionValue *meta.InputParam) error {
 	err := cliContext.Command.SetCustomProfile(cliContext.Options)
 	if err != nil {
 		return err
@@ -221,7 +221,7 @@ func getAgTokenByProfile(cliContext *model.Context, regionValue *meta.InputParam
 }
 
 // 命令中Auth参数只有cli-profile/默认profile,且当前配置项为委托模式时,根据其委托参数获取委托方的Token,将该Token设置到当前配置项中,并切换当前配置项的模式
-func changeAgProfileToTokenProfile(cliContext *model.Context, regionValue *meta.InputParamValue) error {
+func changeAgProfileToTokenProfile(cliContext *model.Context, regionValue *meta.InputParam) error {
 	customProfile := cliContext.Command.Conf.CustomProfile
 	if err := customProfile.IsValid(); err != nil {
 		return util.UseTagError(err)
@@ -234,12 +234,12 @@ func changeAgProfileToTokenProfile(cliContext *model.Context, regionValue *meta.
 		logWhenExchangeTokenFailed(err)
 	}
 	if customProfile.AgencyDomainId != util.NullString {
-		cliContext.AuthParams[config.AgDomainId] = &meta.InputParamValue{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliContext.AuthParams[config.AgDomainId] = &meta.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if customProfile.AgencyDomainName != util.NullString {
-		cliContext.AuthParams[config.AgDomainName] = &meta.InputParamValue{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliContext.AuthParams[config.AgDomainName] = &meta.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
-	cliContext.AuthParams[config.AgName] = &meta.InputParamValue{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	cliContext.AuthParams[config.AgName] = &meta.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	if err = obtainAgToken(cliContext, regionValue, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 		return err
@@ -248,7 +248,7 @@ func changeAgProfileToTokenProfile(cliContext *model.Context, regionValue *meta.
 }
 
 // 切换被委托方Token，并以此获取委托方的Token
-func exchangeOriginThenGetAgToken(cliContext *model.Context, regionValue *meta.InputParamValue, sourceProfile config.Profile) error {
+func exchangeOriginThenGetAgToken(cliContext *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) error {
 	err := exchangeCurrentToken(cliContext, true, &sourceProfile, regionValue)
 	if err != nil {
 		logWhenExchangeTokenFailed(err)
@@ -261,7 +261,7 @@ func exchangeOriginThenGetAgToken(cliContext *model.Context, regionValue *meta.I
 }
 
 // 根据入参，获取委托方的Token
-func obtainAgToken(cliCtx *model.Context, regionValue *meta.InputParamValue, sourceProfile config.Profile) error {
+func obtainAgToken(cliCtx *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) error {
 	getAgTokenCtx := model.InitializeMiddleContext(cliCtx.Command.Conf, cliCtx.Command.Profile)
 	err := prepareObtainAgTokenParam(getAgTokenCtx, cliCtx.AuthParams, cliCtx.Command.HasProjectIdParam)
 	if err != nil {
@@ -293,7 +293,7 @@ func prepareObtainAgTokenParam(getAgTokenCtx *model.Context, certParam meta.Inpu
 // 构造获取委托方Token的request参数
 func replaceObtainAgTokenParam(certParam meta.InputParams, hasProjectId bool, tempProfile *config.Profile) (meta.InputParams, error) {
 	paramMap := make(map[string]string)
-	params := meta.InputParams{identityMethods: &meta.InputParamValue{Value: "assume_role", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	params := meta.InputParams{identityMethods: &meta.InputParam{Value: "assume_role", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 
 	buildAgTokenMap(paramMap)
 	for paramKey, paramValue := range certParam {
@@ -321,7 +321,7 @@ func buildGlobalScopeForAgToken(certParam meta.InputParams, targetParams meta.In
 	}
 }
 
-func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputParamValue, sourceProfile config.Profile) (string, error) {
+func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) (string, error) {
 	request, err := buildObtainTokenReq(getAgTokenCtx, regionValue)
 	if err != nil {
 		return util.NullString, err

@@ -36,31 +36,30 @@ func ShowLogConfig(write io.Writer) {
 	util.WritePrint(write, "%s\n", logConfigStr.String())
 }
 
-func checkLevel(paramKey string, paramValue *meta.InputParamValue) error {
-	i, ok := levelParamMap[paramValue.Value]
+func checkLevel(paramKey string, paramValue *meta.InputParam) error {
+	_, ok := levelParamMap[paramValue.Value]
 	if !ok {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
 	}
-	paramValue.IntValue = i
 	return nil
 }
 
-func checkMaxFileSize(paramKey string, paramValue *meta.InputParamValue) error {
-	if err := checkIntTypeParam(paramKey, paramValue); err != nil {
-		return err
+func checkMaxFileSize(paramKey string, paramValue *meta.InputParam) error {
+	value, err := strconv.Atoi(paramValue.Value)
+	if err != nil || value < 0 {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
 	}
-	if paramValue.IntValue > MaxFileSizeValue || paramValue.IntValue < MinFileSizeValue {
+	if value > MaxFileSizeValue || value < MinFileSizeValue {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue)))
 	}
 	return nil
 }
 
-func checkIntTypeParam(paramKey string, paramValue *meta.InputParamValue) error {
+func checkIntTypeParam(paramKey string, paramValue *meta.InputParam) error {
 	value, err := strconv.Atoi(paramValue.Value)
 	if err != nil || value < 0 {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
 	}
-	paramValue.IntValue = value
 	return nil
 }
 
@@ -75,19 +74,33 @@ func SetLogConfig(paramMap meta.InputParams) error {
 	}
 
 	if levelValue, ok := paramMap[Level]; ok {
-		logFile.SetLevel(levelValue.IntValue)
+		level, ok := levelParamMap[levelValue.Value]
+		if !ok {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma)))
+		}
+		logFile.SetLevel(level)
 	}
 
 	if numValue, ok := paramMap[MaxFileNum]; ok {
-		logFile.MaxFileNum = numValue.IntValue
+		logFile.MaxFileNum, err = strconv.Atoi(numValue.Value)
+		if err != nil {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileNum))
+		}
 	}
 
 	if sizeValue, ok := paramMap[MaxFileSize]; ok {
-		logFile.MaxFileSize = int64(sizeValue.IntValue)
+		intValue, err := strconv.Atoi(sizeValue.Value)
+		if err != nil {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize))
+		}
+		logFile.MaxFileSize = int64(intValue)
 	}
 
 	if timeValue, ok := paramMap[RetentionPeriod]; ok {
-		logFile.LogRetentionPeriod = timeValue.IntValue
+		logFile.LogRetentionPeriod, err = strconv.Atoi(timeValue.Value)
+		if err != nil {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, RetentionPeriod))
+		}
 	}
 
 	logConfigBytes, err := util.ToDefaultStyleByte(logFile)

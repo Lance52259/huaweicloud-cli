@@ -102,7 +102,7 @@ func recordSkipLog() {
 // 通过profile以及cli-profile参数给command的customProfile属性赋值
 func setProfileForCommandByParam() (bool, error) {
 	var profileKey string
-	var profileValue *meta.InputParamValue
+	var profileValue *meta.InputParam
 	if !ClientSkipSecureVerify.command.IsAutoComplete {
 		promptProfilePriority()
 	}
@@ -131,9 +131,9 @@ func setProfileForCommandByParam() (bool, error) {
 // 判断是否需要提示cli-profile优先
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
-		ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
+		ClientSkipSecureVerify.profileParam.ParamPosition != meta.ApiPosParam {
 		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
-		ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
+		ClientSkipSecureVerify.profileParam.ParamPosition = meta.ApiPosParam
 	}
 }
 

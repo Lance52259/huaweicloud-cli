@@ -3,7 +3,6 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"testing"
@@ -175,8 +174,8 @@ func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefiniti
 	if err != nil {
 		return nil, err
 	}
-	outputInfo := config.BuildInitOutputInfo()
-	util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
+	write.Reset()
+	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
 	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	if err != nil {
 		return apiDefinition, err
@@ -186,7 +185,8 @@ func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefiniti
 	if err != nil {
 		return apiDefinition, err
 	}
-	util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
+	write.Reset()
+	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
 	return apiDefinition, nil
 }
 

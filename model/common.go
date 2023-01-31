@@ -9,7 +9,7 @@ import (
 )
 
 // debug模式下构造请求体时，对敏感/加密custom参数匿名处理
-func ValueForDebug(param *meta.InputParamValue) string {
+func ValueForDebug(param *meta.InputParam) string {
 	if param.IsEncrypt {
 		return util.AnonymizeAll()
 	}
@@ -62,20 +62,6 @@ func IsContainReservedParam(name string, param []string) string {
 		}
 	}
 	return util.NullString
-}
-
-// 格式化输出：表格打印或json打印
-func ProcessOutput(body string, cliContext *Context) {
-	if len(body) == 0 {
-		return
-	}
-	if cliContext.Command.Output.QueryOutput != nil {
-		util.FormatOutput(cliContext.Command.Output.QueryOutput, body, cliContext.Write)
-	} else if cliContext.Command.Output.OutputFormat == util.TableFormat {
-		util.TableOutput(body, cliContext.Command.Output)
-	} else {
-		util.PrintPrettyJson(cliContext.Command.Output, body, cliContext.Write)
-	}
 }
 
 func GetServiceName(service string) string {
