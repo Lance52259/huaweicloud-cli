@@ -157,7 +157,6 @@ func TestDoConfigureCmd_set(t *testing.T) {
 
 func TestDoConfigureCmd_list_show(t *testing.T) {
 	ctx := prepareConfigForTest()
-	write.Reset()
 	ctx.Write = write
 	ctx.Command.Operation = config.ListOperation
 	ctx.InputParams = meta.InputParams{}
@@ -171,13 +170,12 @@ func TestDoConfigureCmd_list_show(t *testing.T) {
 	DoConfigureCmd(ctx)
 	except = "{\n  \"name\": \"test\",\n  \"mode\": \"token\",\n  \"accessKeyId\": \"\",\n  \"secretAccessKey\": \"\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"****\",\n  \"expiresAt\": \"\",\n  \"region\": \"\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0,\n  \"agencyDomainId\": \"\",\n  \"agencyDomainName\": \"\",\n  \"agencyName\": \"\",\n  \"sourceProfile\": \"\"\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
+	write.Reset()
 	util.RemovePath(meta.ConfigPath)
 }
 
 func TestDoConfigureCmd_test(t *testing.T) {
 	ctx := prepareConfigForTest()
-	write.Reset()
-	ctx.Write = write
 	ctx.Command.Operation = config.TestOperation
 	ctx.InputParams = meta.InputParams{}
 	DoConfigureCmd(ctx)

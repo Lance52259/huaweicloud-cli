@@ -417,7 +417,7 @@ func TestArrayOrSliceTableOutput(t *testing.T) {
 	op := &Output{Format: TableFormat, Query: "[]", RowNumber: NullString}
 	testParam := []interface{}{}
 	output, err := arrayOrSliceTableOutput(op, testParam, 120)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_EMPTY_SLICE_ERROR)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR)))
 	assert.Empty(t, output)
 	testArray := []interface{}{
 		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}

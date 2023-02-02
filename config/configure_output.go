@@ -69,7 +69,8 @@ func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 	return cols, rows
 }
 
-func SystemCmdOutput(params meta.InputParams, write io.Writer, originStr string) {
+// config命令格式化输出
+func configCmdOutput(params meta.InputParams, write io.Writer, originStr string) {
 	opi := BuildInitOutputInfo()
 	err := CheckAndSetOutputParams(opi, params)
 	if err != nil {

@@ -185,12 +185,9 @@ func IsDigits(input string) bool {
 	return true
 }
 
-// 把参数中的中文unicode编码转为中文显示,并使用入参中的“cli-json-filter”对结果进行JMESPath过滤
+// 命令中指定了--cli-json-filter时，把参数中的中文unicode编码转为中文显示,并对结果进行JMESPath过滤
 func JsonOutput(outputDef *OutputInfo, originBody string) (string, error) {
-	processedBody, err := unicodeToChinese(originBody)
-	if err != nil {
-		processedBody = originBody
-	}
+	processedBody := unicodeToChinese(originBody)
 	result, err := GetFilteredJsonResult(outputDef, processedBody)
 	if err != nil {
 		return PrettyJsonStr(processedBody), err
@@ -203,11 +200,7 @@ func UnicodeAndPrintPrettyJson(write io.Writer, originStr string) {
 	if originStr == NullString {
 		return
 	}
-	processedBody, err := unicodeToChinese(originStr)
-	if err != nil {
-		processedBody = originStr
-	}
-	WritePrint(write, "%s\n", PrettyJsonStr(processedBody))
+	WritePrint(write, "%s\n", PrettyJsonStr(unicodeToChinese(originStr)))
 }
 
 // 对json结果格式化并输出
@@ -232,18 +225,20 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 }
 
 // 将response.Body中的unicode编码转成中文显示
-func unicodeToChinese(raw string) (string, error) {
-	return strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
+func unicodeToChinese(raw string) string {
+	unquoted, err := strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
+	if err != nil {
+		CliLogError("Failed to unquote string. Cause: " + err.Error())
+		return raw
+	}
+	return unquoted
 }
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
 func GetErrInfo(originStr string) (errorCode string, errorMsg string) {
-	processedBody, err := unicodeToChinese(originStr)
-	if err != nil {
-		processedBody = originStr
-	}
+	processedBody := unicodeToChinese(originStr)
 	var dateMap interface{}
-	err = ConvertStrToMap(processedBody, &dateMap)
+	err := ConvertStrToMap(processedBody, &dateMap)
 	if err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
 		return errorCode, errorMsg
@@ -252,7 +247,7 @@ func GetErrInfo(originStr string) (errorCode string, errorMsg string) {
 	return errorCode, errorMsg
 }
 
-// 根据jsonFilter的值对json结果进行过滤
+// 根据“cli-json-filter”的值对json结果进行过滤
 func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error) {
 	if opi.FilterExpression == NullString {
 		return processedBody, nil
@@ -276,6 +271,7 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 	return marshal, nil
 }
 
+// 从调用云服务API的请求的返回体中获取筛选出来的error code和error message
 func getErrCodeAndMsgFromRespBody(body interface{}) (code string, msg string) {
 	re := &responseError{codes: make([]string, 0), messages: make([]string, 0)}
 	if bodyMap, ok := body.(map[string]interface{}); ok {
@@ -297,7 +293,7 @@ func (re *responseError) getErrCodesAndMsgsFromSlices(bodyArray []interface{}) {
 	}
 }
 
-// 获取所有可能有用的错误码和错误信息
+// 从调用云服务API的请求的返回体中解析获取所有可能用到的error code和error message
 func (re *responseError) getErrCodesAndMsgsFromMap(bodyMap map[string]interface{}) {
 	if len(bodyMap) == 0 {
 		return
@@ -323,6 +319,7 @@ func (re *responseError) getErrCodesAndMsgsFromMap(bodyMap map[string]interface{
 	}
 }
 
+// 从调用云服务API的请求的返回体中解析获取error code
 func getErrCode(codeValue interface{}) string {
 	if codeValue == nil {
 		return NullString
@@ -344,6 +341,7 @@ func getErrCode(codeValue interface{}) string {
 	return NullString
 }
 
+// 从调用云服务API的请求的返回体中解析获取error message
 func getErrMessage(codeValue interface{}) string {
 	if codeValue == nil {
 		return NullString
@@ -369,8 +367,12 @@ func getExceptedErrCode(codes []string) string {
 		return exceptCode
 	}
 	for _, code := range codes {
-		if exceptCode == NullString || strings.Contains(code, Separator) {
+		if exceptCode == NullString {
 			exceptCode = code
+			continue
+		}
+		if strings.Contains(code, Separator) {
+			return code
 		}
 	}
 	return exceptCode

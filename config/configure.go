@@ -497,7 +497,7 @@ func ShowConfigure(conf *Conf, paramMap meta.InputParams, write io.Writer) {
 		util.Errorln(util.CliTagError(err))
 		return
 	}
-	SystemCmdOutput(paramMap, write, string(jsonStr))
+	configCmdOutput(paramMap, write, string(jsonStr))
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -575,7 +575,7 @@ func ListConfigure(conf *Conf, paramMap meta.InputParams, write io.Writer) {
 		util.CLIDebug("Failed to marshal the configuration: " + err.Error())
 		util.Errorln(util.CliTagError(err))
 	}
-	SystemCmdOutput(paramMap, write, string(jsonStr))
+	configCmdOutput(paramMap, write, string(jsonStr))
 }
 
 // 删除指定配置项或其custom参数

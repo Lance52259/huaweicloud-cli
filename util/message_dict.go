@@ -313,7 +313,7 @@ const (
 	MSG_NOT_ROOT_ELEMENT_ERROR                               = "NOT_ROOT_ELEMENT_ERROR"
 	MSG_ROWS_PARAM_OUT_RANGE_ERROR                           = "ROWS_PARAM_OUT_RANGE_ERROR"
 	MSG_OUTPUT_ROWS_EXPRESSION_ERROR                         = "OUTPUT_ROWS_EXPRESSION_ERROR"
-	MSG_EMPTY_SLICE_ERROR                                    = "EMPTY_SLICE_ERROR"
+	MSG_TABLE_OUTPUT_NOT_SLICE_ERROR                         = "TABLE_OUTPUT_NOT_SLICE_ERROR"
 	MSG_PARAM_INVALID_VALUE_ERROR                            = "PARAM_INVALID_VALUE_ERROR"
 	MSG_ROWS_PARAM_INDEX_ERROR                               = "ROWS_PARAM_INDEX_ERROR"
 	MSG_OUTPUT_ROWS_SYNTAX_ERROR                             = "OUTPUT_ROWS_SYNTAX_ERROR"

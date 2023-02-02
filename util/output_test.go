@@ -163,7 +163,7 @@ func TestPrintTableBody(t *testing.T) {
 	writeString(&frameLines[0], "+---+---------+---------+")
 	buf := &bytes.Buffer{}
 	writeContentLineToBuf(buf, frameLines[0].String())
-	printTableBody(cols, buf, row, frameLines)
+	buildStandardTableBody(cols, buf, row, frameLines)
 	writeContentLineToBuf(buf, frameLines[0].String())
 	except := `+---+---------+---------+
 | 1 |3********|   10    |
@@ -641,7 +641,6 @@ func TestSystemCmdOutput_complex(t *testing.T) {
 	bodyStr := `{"response_body": {"token": {"expires_at": "2021-08-07T02:44:04.178000Z","methods": ["test"],"catalog": [
                 {"endpoints": [{"id": "testId","interface": "public","region": "br-iaas-odin1","region_id": "br-iaas-odin1","url": "requestSchema://test.endpoint/v1/testId"}],
                 "name": "dss","type": "dss"}]}}}`
-	write.Reset()
 	ProcessOutput(bodyStr, opi, write)
 	except := "public\tbr-iaas-odin1\tbr-iaas-odin1\trequestSchema://test.endpoint/v1/testId\n\n"
 	assert.Equal(t, except, write.String())
@@ -650,18 +649,17 @@ func TestSystemCmdOutput_complex(t *testing.T) {
 	ProcessOutput(bodyStr, opi, write)
 	except = "[\n  \"public\",\n  \"br-iaas-odin1\",\n  \"br-iaas-odin1\",\n  \"requestSchema://test.endpoint/v1/testId\"\n]\n"
 	assert.Equal(t, except, write.String())
-	if IsWindows() {
-		write.Reset()
-		opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{"No.", "interface", "region", "region_id", "url"},
-			FilterExpression: "response_body.token.catalog[0].endpoints[0]"}
-		ProcessOutput(bodyStr, opi, write)
-		except = `+---+---------+-------------+-------------+---------------------------------------+
+	write.Reset()
+	opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{"No.", "interface", "region", "region_id", "url"},
+		FilterExpression: "response_body.token.catalog[0].endpoints[0]"}
+	ProcessOutput(bodyStr, opi, write)
+	except = `+---+---------+-------------+-------------+---------------------------------------+
 |No.|Interface|   Region    |  Region_id  |                  Url                  |
 +---+---------+-------------+-------------+---------------------------------------+
 | 1 | public  |br-iaas-odin1|br-iaas-odin1|requestSchema://test.endpoint/v1/testId|
 +---+---------+-------------+-------------+---------------------------------------+
 
 `
-		assert.Equal(t, except, write.String())
-	}
+	assert.Equal(t, except, write.String())
+	write.Reset()
 }

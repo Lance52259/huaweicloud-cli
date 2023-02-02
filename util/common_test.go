@@ -176,7 +176,6 @@ func TestJsonOutput(t *testing.T) {
 }
 
 func TestPrettyJsonPrint(t *testing.T) {
-	write.Reset()
 	UnicodeAndPrintPrettyJson(write, NullString)
 	assert.Empty(t, write.String())
 
@@ -202,6 +201,7 @@ func TestPrettyJsonPrint(t *testing.T) {
 	UnicodeAndPrintPrettyJson(write, result)
 	expect = "{\n  \"response_body\": null,\n  \"response_header\": null\n}\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
 }
 
 func TestCheckInputFileSize(t *testing.T) {
@@ -356,11 +356,7 @@ func TestUnicodeToChinese(t *testing.T) {
 "description1":"last33\u534e\u4e3a\u4e91\u547d\u4ee4\u884c\u5de5\u5177\u670d\u52a1fd\u662f\u4e3a\u53d1\u5e03s2ud",
 "description2":"\u5728api explorer\u4e0a\u7684u7262\u534e\u4e3a\u4e91\u670d\u52a1api\u63d0\u4f9b\u7684\u547d\u4ee4\u884c&\u7ba1\u7406\u5de5\u5177",
 "description3":"\u53ef\u4ee5\u901a\u8fc7\u6b64\u5de5\u5177\u7ba1\u7406\u548c\u4f7f\u7528\u60a8\u7684\u5404\u7c7b?\u4e91\u670d\u52a1\u8d44\u6e90"}}`
-	chinese, err := unicodeToChinese(input)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	chinese := unicodeToChinese(input)
 	exception := `{"ag":{
 "description1":"last33华为云命令行工具服务fd是为发布s2ud",
 "description2":"在api explorer上的u7262华为云服务api提供的命令行&管理工具",
@@ -368,9 +364,8 @@ func TestUnicodeToChinese(t *testing.T) {
 	assert.Equal(t, exception, chinese)
 
 	input = `{"ag":{"description1":"last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"}}`
-	chinese, err = unicodeToChinese(input)
-	EqualError(t, err, "invalid syntax")
-	assert.Equal(t, NullString, chinese)
+	chinese = unicodeToChinese(input)
+	assert.Equal(t, input, chinese)
 }
 
 func TestCheckCloudShell(t *testing.T) {
@@ -692,7 +687,7 @@ func TestGetErrCodeAndMsgFromRespBody_Slice(t *testing.T) {
 	assert.Equal(t, "SVCSTG.SWR.4010000", code)
 	assert.Equal(t, "test Error", msg)
 
-	responseBody= `[{"errors": [{"errorCode": "SVCSTG.SWR.4010000","errorMessage": "Test Error","detail": ""}]}]`
+	responseBody = `[{"errors": [{"errorCode": "SVCSTG.SWR.4010000","errorMessage": "Test Error","detail": ""}]}]`
 	var dateMap interface{}
 	err = ConvertStrToMap(responseBody, &dateMap)
 	assert.Nil(t, err)

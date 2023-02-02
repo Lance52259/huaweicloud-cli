@@ -67,8 +67,7 @@ var (
 	CliName           = "KooCLI"
 	CliVersion        = "0.1"
 	CliLogFileName    = "%s.log"
-
-	IsMutual = false // 是否是无交互模式
+	IsMutual          = false // 是否是无交互模式
 )
 
 type AlignMode int

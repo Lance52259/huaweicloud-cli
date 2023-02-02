@@ -11,11 +11,9 @@ import (
 	"strings"
 )
 
+// 命令中指定了--cli-output、--cli-query时，根据实际情况构造格式化的输出结果
 func FormatOutput(op *Output, originBody string) (string, error) {
-	processedBody, err := unicodeToChinese(originBody)
-	if err != nil {
-		processedBody = originBody
-	}
+	processedBody := unicodeToChinese(originBody)
 	var data interface{}
 	if err := ConvertStrToMap(processedBody, &data); err != nil {
 		CLIDebug("Failed to unmarshal data. Cause: " + err.Error())
@@ -28,6 +26,7 @@ func FormatOutput(op *Output, originBody string) (string, error) {
 	return result, err
 }
 
+// 命令中指定了--cli-output、--cli-query时，构造格式化输出结果
 func OutputDataByFormat(op *Output, processedBody string, data interface{}) (string, error) {
 	if op.Query == NullString {
 		if op.Format == TableFormat || op.Format == TsvFormat {
@@ -48,14 +47,9 @@ func OutputDataByFormat(op *Output, processedBody string, data interface{}) (str
 	if filterValue == nil || (!isBasicTypeValue(filterValue) && reflect.ValueOf(filterValue).Len() == 0) || filterValue == NullString {
 		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR)))
 	}
-	var result string
 	switch op.Format {
 	case TableFormat:
-		result, err = formatTableResult(filterValue, op)
-		if err != nil {
-			err = UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
-		}
-		return result, err
+		return formatTableResult(filterValue, op)
 	case TsvFormat:
 		buf := &bytes.Buffer{}
 		formatTsvResult(filterValue, NullString, buf)
@@ -65,7 +59,7 @@ func OutputDataByFormat(op *Output, processedBody string, data interface{}) (str
 	}
 }
 
-// 输出格式参数传入--cli-query,--cli-output时，处理JSON格式输出
+// 输出格式参数传入--cli-output、--cli-query时，处理JSON格式输出
 func formatJsonResult(filterResult interface{}) (string, error) {
 	jsonByte, err := ToEscapeByte(filterResult)
 	if err != nil {
@@ -75,18 +69,24 @@ func formatJsonResult(filterResult interface{}) (string, error) {
 	return PrettyJsonStr(string(jsonByte)), nil
 }
 
-// 输出格式参数传入--cli-query,--cli-output时，处理Table格式输出
+// 输出格式参数传入--cli-output、--cli-query时，处理table格式输出
 func formatTableResult(filterValue interface{}, op *Output) (string, error) {
 	if filterValue == nil {
 		return NullString, nil
 	}
 	terminalWide := getTerminalWide()
 	colValueKind := reflect.TypeOf(filterValue).Kind()
+	var formatted string
+	var err error
 	if colValueKind == reflect.Array || colValueKind == reflect.Slice {
-		return arrayOrSliceTableOutput(op, filterValue, terminalWide)
+		formatted, err = arrayOrSliceTableOutput(op, filterValue, terminalWide)
 	} else {
-		return mapOrBasicTableOutput(op, filterValue, terminalWide)
+		formatted, err = mapOrBasicTableOutput(op, filterValue, terminalWide)
 	}
+	if err != nil {
+		return formatted, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
+	}
+	return formatted, nil
 }
 
 func getMaxLen(data interface{}) int {
@@ -129,7 +129,7 @@ func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[str
 	return maxLengthMap, fields, nil
 }
 
-// table打印map或基本类型的数据
+// 输出格式参数传入--cli-output、--cli-query指定table格式输出时，table打印map或基本类型的数据
 func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalWide int) (string, error) {
 	// 获取列宽
 	var maxLengthMap map[string]int
@@ -166,16 +166,18 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
 	lineValues.PushBack(rowValue)
 
 	// 打印表格
-	return doPrintStandardTable(lineCols, lineValues, true), nil
+	return buildStandardTableContent(lineCols, lineValues, true), nil
 }
 
-// table打印数组或切片类型的数据
+// 输出格式参数传入--cli-output、--cli-query指定Table格式输出时，table打印数组或切片类型的数据
 func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide int) (string, error) {
 	arrayData, ok := filterData.([]interface{})
 	if !ok || len(arrayData) <= 0 {
-		return NullString, UseTagError(GetMessage(MSG_EMPTY_SLICE_ERROR))
+		return NullString, UseTagError(GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR))
 	}
-
+	if len(arrayData) <= 0 {
+		return NullString, UseTagError(GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR))
+	}
 	// 获取列宽
 	maxLengthMap, fields, sp := getColumnValueMaxLength(arrayData, op)
 	if sp.err != nil {
@@ -200,9 +202,9 @@ func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide in
 		colLen: colLengthMap,
 	}
 	for index, data := range arrayData {
-		_, ok1 := data.([]interface{})
-		_, ok2 := data.(map[string]interface{})
-		if (ok1 || ok2) && !sp.isEleTypeMultiple {
+		_, isArray := data.([]interface{})
+		_, isMap := data.(map[string]interface{})
+		if (isArray || isMap) && !sp.isEleTypeMultiple {
 			pushRowValue(rowParam, index, lineValues, data)
 		} else {
 			if isMultiField(fields) {
@@ -215,7 +217,7 @@ func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide in
 		}
 	}
 	// 打印表格
-	return doPrintStandardTable(lineCols, lineValues, sp.isPrintTitle), nil
+	return buildStandardTableContent(lineCols, lineValues, sp.isPrintTitle), nil
 }
 
 func isMultiField(fields []string) bool {
@@ -456,7 +458,7 @@ func (p itemSlice) Less(i, j int) bool {
 	return p[i].itemKey < p[j].itemKey
 }
 
-// 输出格式参数传入--cli-query,--cli-output时，处理tsv格式输出
+// 输出格式参数传入--cli-output、--cli-query时，处理tsv格式输出
 func formatTsvResult(data interface{}, prefix string, buf *bytes.Buffer) {
 	prefix = strings.ToUpper(prefix)
 	tmpPrefix := prefix

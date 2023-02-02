@@ -18,12 +18,9 @@ import (
 
 var minColWide = 3
 
-// 将body字符串表格化输出
+// 当命令中指定--cli-output-rows、--cli-output-cols时，将originBody字符串表格化输出
 func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
-	processedBody, err := unicodeToChinese(originBody)
-	if err != nil {
-		processedBody = originBody
-	}
+	processedBody := unicodeToChinese(originBody)
 	var value interface{}
 	if err := json.Unmarshal([]byte(processedBody), &value); err != nil {
 		CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
@@ -36,7 +33,7 @@ func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
 	return tableLines, nil
 }
 
-// 从value中获取table格式的字符串
+// 当命令中指定--cli-output-rows、--cli-output-cols时，从value中获取table格式的字符串
 func GetTableLines(outputDef *OutputInfo, value interface{}) (string, error) {
 	// 根元素处理
 	handled, err := rootElementHandle(outputDef, value)
@@ -59,6 +56,7 @@ func GetTableLines(outputDef *OutputInfo, value interface{}) (string, error) {
 	}
 }
 
+// 当命令中指定--cli-output-rows、--cli-output-cols时，获取表格化输出指定层级的值
 func getValue(outputDef *OutputInfo, value interface{}) (interface{}, error) {
 	var specifiedValue interface{}
 	var err error
@@ -77,6 +75,7 @@ func getValue(outputDef *OutputInfo, value interface{}) (interface{}, error) {
 	return specifiedValue, nil
 }
 
+// 当命令中指定--cli-output-rows、--cli-output-cols时，处理表格化输出的根元素
 func rootElementHandle(outputDef *OutputInfo, value interface{}) (interface{}, error) {
 	if outputDef.FilterExpression != NullString {
 		return value, nil
@@ -152,7 +151,7 @@ func getRealPath(path string, outputDef *OutputInfo) (string, []string, error) {
 	return path, indexArray, nil
 }
 
-// 打印map类型数据
+// 当命令中指定--cli-output-rows、--cli-output-cols时，表格化输出，打印map类型数据
 func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing map data…")
 	// 校验cols中字段
@@ -191,15 +190,15 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
 	}
 	lineValues := list.New()
 	lineValues.PushBack(rowValue)
-	return doPrintStandardTable(lineCols, lineValues, true), nil
+	return buildStandardTableContent(lineCols, lineValues, true), nil
 }
 
-// 打印数组或切片类型的数据
+// 当命令中指定--cli-output-rows、--cli-output-cols时，表格化输出，打印数组或切片类型的数据
 func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing array or slice data…")
 	count := reflect.ValueOf(specifiedValue).Len()
 	if count <= 0 {
-		return NullString, UseTagError(GetMessage(MSG_EMPTY_SLICE_ERROR))
+		return NullString, UseTagError(GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR))
 	}
 	if err := checkFields(outputDef, specifiedValue); err != nil {
 		return NullString, UseTagError(err)
@@ -240,7 +239,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 		}
 		lineValues.PushBack(rowValue)
 	}
-	return doPrintStandardTable(lineCols, lineValues, true), nil
+	return buildStandardTableContent(lineCols, lineValues, true), nil
 }
 
 func checkFields(outputDef *OutputInfo, specifiedValue interface{}) error {
@@ -288,7 +287,7 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 	return nil
 }
 
-// 打印普通类型数据
+// 当命令中指定--cli-output-rows、--cli-output-cols时，表格化输出，打印普通类型数据
 func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) (string, error) {
 	CLIDebug("Printing basic data…")
 	lineCols := list.New()
@@ -321,7 +320,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 	lineValues := list.New()
 	lineValues.PushBack(row)
 
-	return doPrintStandardTable(lineCols, lineValues, true), nil
+	return buildStandardTableContent(lineCols, lineValues, true), nil
 }
 
 // 组装表头信息
@@ -550,7 +549,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
 	getWides(wideMap, resultMap, totalWide)
 }
 
-// 获取最大列宽
+// 获取表格输出的最大列宽
 func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
 	var resultMap = make(map[string]int)
 	var lineLen int
@@ -867,12 +866,13 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
 	return
 }
 
+// 向buffer中写入一行内容
 func writeContentLineToBuf(buf *bytes.Buffer, content string) {
 	buf.WriteString(content + "\n")
 }
 
-// 表格化输出接口返回
-func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool) string {
+// 构建表格化输出的各行内容
+func buildStandardTableContent(cols *list.List, values *list.List, isPrintTitle bool) string {
 	buf := &bytes.Buffer{}
 	// 打印表头
 	frameLines, frameLine := getStandardTableFrameLines(cols)
@@ -893,7 +893,7 @@ func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool)
 			value = value.Next()
 			continue
 		}
-		printTableBody(cols, buf, row, frameLines)
+		buildStandardTableBody(cols, buf, row, frameLines)
 		value = value.Next()
 		if value != nil {
 			writeContentLineToBuf(buf, frameLines[0].String())
@@ -904,7 +904,7 @@ func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool)
 }
 
 // 打印表格体内容：cols中包含当前的表头信息，row中包含当前的表格内容信息，frameLines是输出模板；其中frameLines[0]是行分割线，frameLines[1]是各行要打印的内容
-func printTableBody(cols *list.List, buf *bytes.Buffer, row []string, frameLines [2]strings.Builder) {
+func buildStandardTableBody(cols *list.List, buf *bytes.Buffer, row []string, frameLines [2]strings.Builder) {
 	var ins = 1
 	for _, v := range row {
 		// 获取内容打印的最大行数，即总行数
@@ -957,7 +957,7 @@ func writeRune(b *strings.Builder, r rune) {
 	}
 }
 
-// 格式化输出: 对originBody过滤并以表格/json/tsv输出过滤结果
+// 格式化输出: 对originBody过滤并以 table/json/tsv 输出过滤结果
 func ProcessOutput(originBody string, opi *OutputInfo, write io.Writer) {
 	if len(originBody) == 0 {
 		return
@@ -971,10 +971,13 @@ func ProcessOutput(originBody string, opi *OutputInfo, write io.Writer) {
 
 func GetOutputStr(opi *OutputInfo, originBody string) (string, error) {
 	if opi.QueryOutput != nil {
+		// 命令中指定了--cli-output、--cli-query时
 		return FormatOutput(opi.QueryOutput, originBody)
 	} else if opi.OutputFormat == TableFormat {
+		// 命令中指定了--cli-output-rows、--cli-output-cols时
 		return TableOutput(opi, originBody)
 	} else if opi.OutputFormat == RawFormat {
+		// 命令中指定了--cli-json-filter时
 		return JsonOutput(opi, originBody)
 	} else {
 		return originBody, CliTagError(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_FORMAT_ERROR, opi.OutputFormat))

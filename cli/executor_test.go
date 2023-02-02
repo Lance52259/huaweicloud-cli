@@ -392,7 +392,6 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
-	write.Reset()
 	ctx.Write = write
 	processFailedRespBodyAndErrInfo(ctx, "aa")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "aa")
@@ -410,5 +409,6 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx.Command.Output.FilterExpression = "error.error_code"
 	ctx.Write.(*bytes.Buffer).Reset()
 	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Equal(t, ctx.Write.(*bytes.Buffer).String(), "\"HWCloudCliTest.0005\"\n")
+	assert.Equal(t, "\"HWCloudCliTest.0005\"\n", ctx.Write.(*bytes.Buffer).String())
+	write.Reset()
 }

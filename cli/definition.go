@@ -198,3 +198,8 @@ var (
 	blankMapValue blankValue = make(map[string]interface{}, 0)
 	blankArrValue blankValue = make([]interface{}, 0)
 )
+
+type errorSolutions struct {
+	originSolutionsLen int
+	filedSolutions     []interface{}
+}

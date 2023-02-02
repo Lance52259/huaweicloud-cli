@@ -317,7 +317,7 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody string) {
 	}
 }
 
-// 从error center获取解决方案
+// 从error center获取解决方案并向用户提示
 func warnSolutionsFromErrCenter(errCode, serviceName string) {
 	if errCode == util.NullString {
 		if serviceName != util.NullString {
@@ -329,19 +329,24 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) {
 	if serviceName != util.NullString && (errCodeBelongsToCurrentService(errCode, serviceName) || errCodeHasNoService(errCode)) {
 		reqQuery += fmt.Sprintf("&product=%s", serviceName)
 	}
-	solutions, err := getSolutionsFromErrCenter(reqQuery, serviceName)
+	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
 	if err != nil {
 		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
 		return
 	}
-	if len(solutions) == 0 {
-		// 获取不到解决方案时,只提示错误码的错误中心链接
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
+	if len(es.filedSolutions) == 0 {
+		if es.originSolutionsLen > 0 {
+			// 有解决方案,但与不属于当前服务时,提示当前错误码的错误中心链接
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
+		} else {
+			// 获取不到解决方案时,只提示当前服务的错误中心链接
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
+		}
 		return
 	}
-	errorOutput := &util.OutputInfo{OutputFormat: util.TsvFormat, FilterExpression: "[:]", Fields: []string{util.TableNum, "product_short_name", "error_code", "error_message", "error_description", "error_solution"}}
+	opi := &util.OutputInfo{OutputFormat: util.TableFormat, FilterExpression: "[:]", Fields: []string{util.TableNum, "product_short_name", "error_code", "error_message", "error_description", "error_solution"}}
 	util.DebugMode = false
-	tableLines, err := util.GetTableLines(errorOutput, solutions)
+	tableLines, err := util.GetTableLines(opi, es.filedSolutions)
 	if err != nil {
 		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
 		return
@@ -350,46 +355,50 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) {
 	util.Warnln(tableLines)
 }
 
-// 调用error center获取解决方案
-func getSolutionsFromErrCenter(reqQuery, serviceName string) ([]interface{}, error) {
-	var solutions []interface{}
+// 调用error center获取解决方案列表
+func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, error) {
+	es := &errorSolutions{originSolutionsLen: 0, filedSolutions: make([]interface{}, 0)}
 	request, err := http.NewRequest(util.GetMethod, errCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
-		return solutions, err
+		return es, err
 	}
 	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
-		return solutions, err
+		return es, err
 	}
 	respBodyBytes, err := util.GetResponseBody(response, false)
 	if err != nil {
-		return solutions, err
+		return es, err
 	}
 	var bodyValue interface{}
 	if err := json.Unmarshal(respBodyBytes, &bodyValue); err != nil {
-		return solutions, err
+		return es, err
 	}
-	return getErrorListsFromErrCenter(bodyValue, serviceName), nil
+	getErrorListsFromErrCenter(es, bodyValue, serviceName)
+	return es, nil
 }
 
 // 从error center的返回体中获取解决方案列表: 只取与当前服务名一致的解决方案
-func getErrorListsFromErrCenter(bodyValue interface{}, serviceName string) []interface{} {
-	errList := make([]interface{}, 0)
+func getErrorListsFromErrCenter(es *errorSolutions, bodyValue interface{}, serviceName string) {
 	solMap, ok := bodyValue.(map[string]interface{})
 	if !ok {
-		return errList
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body is not a map.")
+		return
 	}
 	errListValue, ok := solMap["error_list"]
 	if !ok {
-		return errList
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body does not contain 'error_list' field.")
+		return
 	}
 	errSolutions, ok := errListValue.([]interface{})
 	if !ok || len(errSolutions) == 0 {
-		return errList
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: No solutions in response body.")
+		return
 	}
 	var solutionMap map[string]interface{}
 	var prodName interface{}
 	var prodStr string
+	es.originSolutionsLen = len(errSolutions)
 	for _, solution := range errSolutions {
 		solutionMap, ok = solution.(map[string]interface{})
 		if !ok {
@@ -404,10 +413,9 @@ func getErrorListsFromErrCenter(bodyValue interface{}, serviceName string) []int
 			continue
 		}
 		if strings.EqualFold(prodStr, serviceName) {
-			errList = append(errList, solution)
+			es.filedSolutions = append(es.filedSolutions, solution)
 		}
 	}
-	return errList
 }
 
 // 从名称上判断当前error code是否归属于当前服务

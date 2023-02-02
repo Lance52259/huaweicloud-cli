@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestSystemCmdOutput(t *testing.T) {
+func TestConfigCmdOutput(t *testing.T) {
 	inputMap := meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey1", HasParsed: true},
 		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true},
 		OutputCols: &meta.InputParam{Value: "testKey2", HasParsed: true},
@@ -20,15 +20,15 @@ func TestSystemCmdOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	write.Reset()
-	SystemCmdOutput(inputMap, write, string(jsonStr))
+	configCmdOutput(inputMap, write, string(jsonStr))
 	assert.Empty(t, write.String())
 
 	inputMap = meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey2", HasParsed: true},
 		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true}}
 	write.Reset()
-	SystemCmdOutput(inputMap, write, string(jsonStr))
+	configCmdOutput(inputMap, write, string(jsonStr))
 	assert.Equal(t, "\"testValue2\"\n", write.String())
+	write.Reset()
 }
 
 func TestCheckOutputFormatParams(t *testing.T) {

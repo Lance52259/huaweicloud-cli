@@ -51,7 +51,7 @@ func paramDictEN() {
 func outPutParamDictEN() {
 	dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "%s output error. The JSON result will be output as is."
 	dictEN[MSG_OUTPUT_KNOWN_ERROR] = "%s output error. The JSON result will be output as is. Cause: %s"
-	dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If characters are unreadable, adjust the command window width."
+	dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "Failed to obtain the command window width. The default width will be used. If characters are unreadable, adjust the command window width."
 	dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "The %s parameter is required."
 	dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "Too many columns."
 	dictEN[MSG_GET_TERMINAL_WIDE_ERROR] = "Failed to get terminal width. Cause: %s"
@@ -65,7 +65,7 @@ func outPutParamDictEN() {
 	dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The %s parameter does not contain the root element. Enter cli-output-rows to specify the print level."
 	dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "The %s parameter contains an incorrect field (%s). The array index is out of range and the array length is %s. Current index: %s."
 	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The %s parameter does not contain '%s'."
-	dictEN[MSG_EMPTY_SLICE_ERROR] = "Empty array selected to print."
+	dictEN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "The data to be printed is not an array."
 	dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Incorrect %s."
 	dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In %s, the %s field has an incorrect index (%s)."
 	dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The value of %s is incorrect."

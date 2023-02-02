@@ -20,81 +20,81 @@ type matchBodyParser struct {
 	inputSpt    []string
 }
 
-func (p *matchBodyParser) getParamName() string {
-	return strings.TrimPrefix(p.paramKey, "body.")
+func (mbp *matchBodyParser) getParamName() string {
+	return strings.TrimPrefix(mbp.paramKey, "body.")
 }
 
-func (p *matchBodyParser) resetIndex(i int) int {
-	if model.IsPartialMatch(p.paramValue.MatchedApiType) {
+func (mbp *matchBodyParser) resetIndex(i int) int {
+	if model.IsPartialMatch(mbp.paramValue.MatchedApiType) {
 		return 0
 	}
 	return i
 }
 
-func (p *matchBodyParser) setParamNameSplit() {
-	p.apiParamSpt = strings.Split("body."+p.paramValue.MatchedApiParam.ParamName, util.Separator)
-	p.inputSpt = strings.Split(p.paramKey, util.Separator)
+func (mbp *matchBodyParser) setParamNameSplit() {
+	mbp.apiParamSpt = strings.Split("body."+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
+	mbp.inputSpt = strings.Split(mbp.paramKey, util.Separator)
 }
 
-func (p *matchBodyParser) getInputSplit() []string {
-	return p.inputSpt
+func (mbp *matchBodyParser) getInputSplit() []string {
+	return mbp.inputSpt
 }
 
-func (p *matchBodyParser) currentIsDigits(i int) bool {
-	return util.IsDigits(p.inputSpt[i]) && len(p.apiParamSpt) > i && p.apiParamSpt[i] == util.ParamArray
+func (mbp *matchBodyParser) currentIsDigits(i int) bool {
+	return util.IsDigits(mbp.inputSpt[i]) && len(mbp.apiParamSpt) > i && mbp.apiParamSpt[i] == util.ParamArray
 }
 
-func (p *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
-	if model.IsPartialMatch(p.paramValue.MatchedApiType) {
-		return p.checkAndSetValueForPartialMatched(parentItem, index)
+func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+	if model.IsPartialMatch(mbp.paramValue.MatchedApiType) {
+		return mbp.checkAndSetValueForPartialMatched(parentItem, index)
 	}
-	return p.checkAndSetValueForTotalMatched(parentItem, index)
+	return mbp.checkAndSetValueForTotalMatched(parentItem, index)
 }
 
-func (p *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int) error {
-	currentKey := getTotalMatchKeyFromKeys(p.inputSpt, p.apiParamSpt)
+func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int) error {
+	currentKey := getTotalMatchKeyFromKeys(mbp.inputSpt, mbp.apiParamSpt)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		if strings.HasPrefix(p.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
+		if strings.HasPrefix(mbp.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
-			parentMap[currentKey] = valueForDryRun(p.paramValue)
+			parentMap[currentKey] = valueForDryRun(mbp.paramValue)
 			return nil
 		}
-		if paramFunc, ok := parseParamKeyAndValue[p.paramValue.MatchedApiParam.ParamType]; ok {
-			return paramFunc(parentMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
-		} else if model.ParamTypeIsItem(p.paramValue.MatchedApiParam.ParamType) {
-			return parseArrayLike(parentMap, p, index, currentKey)
-		} else if strings.EqualFold(p.paramValue.MatchedApiParam.ParamType, string(model.ObjectType)) {
-			setObjectParamValue(currentKey, p.paramValue, parentMap)
+		if paramFunc, ok := parseParamKeyAndValue[mbp.paramValue.MatchedApiParam.ParamType]; ok {
+			return paramFunc(parentMap, currentKey, mbp.getParamName(), mbp.paramValue, mbp.paramValue.MatchedApiParam)
+		} else if model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
+			return parseArrayLike(parentMap, mbp, index, currentKey)
+		} else if strings.EqualFold(mbp.paramValue.MatchedApiParam.ParamType, string(model.ObjectType)) {
+			setObjectParamValue(currentKey, mbp.paramValue, parentMap)
 			return nil
 		}
-	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(p.paramValue.MatchedApiParam.ParamType) {
-		return parseSliceArrayLike(&parentArr, p, index, currentKey)
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
+		return parseSliceArrayLike(&parentArr, mbp, index, currentKey)
 	}
-	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, p.getParamName(), p.paramValue.MatchedApiParam.ParamType))
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, mbp.getParamName(), mbp.paramValue.MatchedApiParam.ParamType))
 }
 
-func (p *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int) error {
-	sliceLen := len(p.inputSpt)
-	currentKey := p.inputSpt[sliceLen-1]
-	isDigit := util.IsDigits(currentKey)
+func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int) error {
+	sliceLen := len(mbp.inputSpt)
+	currentKey := mbp.inputSpt[sliceLen-1]
+	isDigit := mbp.currentIsDigits(sliceLen-1)
 	if isDigit {
-		currentKey = p.inputSpt[sliceLen-2]
+		currentKey = mbp.inputSpt[sliceLen-2]
 	}
-	value := buildBlankValue(p.paramValue)
+	value := buildBlankValue(mbp.paramValue)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 		if isDigit {
 			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
-				return checkAndSetArrBlankValue(&parentArr, value, index, p.getParamName())
+				return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
 			}
 		}
-		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, p.getParamName())
+		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, mbp.getParamName())
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
 		if index > len(parentArr) {
 			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 		}
-		return checkAndSetArrBlankValue(&parentArr, value, index, p.getParamName())
+		return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
 	}
-	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, p.getParamName()))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamName()))
 }
 
 func getTotalMatchKeyFromKeys(sliceKeys, paramKey []string) string {
@@ -336,12 +336,12 @@ func handleArrayWhenSetParam(childItem, parentItem *interface{}, splitKeys []str
 		*childItem = childArr
 		if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 			parentMap[splitKeys[idx-1]] = childArr
-		} else if paramItem2, ok := (*parentItem).([]interface{}); ok {
+		} else if parentArr, ok := (*parentItem).([]interface{}); ok {
 			paramIndex, err := getAndCheckArrayIdx(paramName, splitKeys[idx-1])
 			if err != nil {
 				return 0, err
 			}
-			(paramItem2)[paramIndex-1] = childArr
+			(parentArr)[paramIndex-1] = childArr
 		} else {
 			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}

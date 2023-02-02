@@ -120,9 +120,9 @@ func TestCliLogError(t *testing.T) {
 
 func TestCliLogErrorAndPrintln(t *testing.T) {
 	RemovePath(logFileForTest)
-	write.Reset()
 	CliLogErrorAndPrintln(write, "----i am an error----")
 	assert.Contains(t, write.String(), "----i am an error----")
+	write.Reset()
 	file, err := ioutil.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {

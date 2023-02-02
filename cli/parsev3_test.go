@@ -99,7 +99,7 @@ func TestParseAndReturnApiDefinitionV3(t *testing.T) {
 			},
 		},
 	}
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.NotNil(t, apiDefinition)
@@ -121,7 +121,7 @@ func TestGetParameters(t *testing.T) {
 		versionKey:    versionVal,
 		componentsKey: tempParameter4InV3,
 	}
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.NotNil(t, apiDefinition)
@@ -142,7 +142,7 @@ func TestGetParametersNoParameters(t *testing.T) {
 		},
 		componentsKey: tempParameter4InV3,
 	}
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.NotNil(t, apiDefinition)
@@ -161,33 +161,12 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
 		},
 	}
 
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.NotNil(t, apiDefinition)
 		assert.Len(t, apiDefinition.Params, 2)
 	}
-}
-
-func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	jsonByte, err := util.ToEscapeByte(resultMap)
-	if err != nil {
-		return nil, err
-	}
-	write.Reset()
-	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
-	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-	if err != nil {
-		return apiDefinition, err
-	}
-
-	jsonByte, err = util.ToEscapeByte(apiDefinition)
-	if err != nil {
-		return apiDefinition, err
-	}
-	write.Reset()
-	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
-	return apiDefinition, nil
 }
 
 func TestGetParametersNoBody(t *testing.T) {
@@ -203,7 +182,7 @@ func TestGetParametersNoBody(t *testing.T) {
 		versionKey: versionVal,
 	}
 
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -238,7 +217,7 @@ func TestGetParametersDuplicate(t *testing.T) {
 		versionKey:    versionVal,
 	}
 
-	apiDefinition, err := printApiDefinitionJson(resultMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

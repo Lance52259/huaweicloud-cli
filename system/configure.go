@@ -32,8 +32,8 @@ func DoConfigureCmd(ctx *model.Context) {
 	doConfigCmd(ctx, ctx.Command.Operation)
 }
 
-func doConfigCmd(ctx *model.Context, confOpt string) {
-	switch confOpt {
+func doConfigCmd(ctx *model.Context, configOpt string) {
+	switch configOpt {
 	case config.InitOperation:
 		config.InitConfigure()
 	case config.SetOperation:

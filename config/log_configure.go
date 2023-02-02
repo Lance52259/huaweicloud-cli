@@ -46,7 +46,7 @@ func checkLevel(paramKey string, paramValue *meta.InputParam) error {
 
 func checkMaxFileSize(paramKey string, paramValue *meta.InputParam) error {
 	value, err := strconv.Atoi(paramValue.Value)
-	if err != nil || value < 0 {
+	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
 	}
 	if value > MaxFileSizeValue || value < MinFileSizeValue {

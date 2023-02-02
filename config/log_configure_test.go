@@ -33,7 +33,7 @@ func TestCheckLevel(t *testing.T) {
 }
 
 func TestCheckMaxFileSize(t *testing.T) {
-	paramValue := &meta.InputParam{Value: "-1", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 	paramValue = &meta.InputParam{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
@@ -103,12 +103,11 @@ func TestGetLogConfig(t *testing.T) {
 
 func TestShowLogConfig(t *testing.T) {
 	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
-	write.Reset()
 	ShowLogConfig(write)
 	assert.Empty(t, write.String())
-
 	err := SetLogConfig(paramLog)
 	assert.Nil(t, err)
+	write.Reset()
 	ShowLogConfig(write)
 	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
 	assert.Equal(t, expect, write.String())

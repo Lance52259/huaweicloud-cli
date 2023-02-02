@@ -30,7 +30,7 @@ func IamPrintToken(result string, response *http.Response, cliCtx *Context) {
 		for k, v := range response.Header {
 			fmt.Println(k + util.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
 		}
-		util.PrettyJsonStr( result)
+		util.UnicodeAndPrintPrettyJson(cliCtx.Write, result)
 	} else {
 		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
 		util.ProcessOutput(result, cliCtx.Command.Output, cliCtx.Write)

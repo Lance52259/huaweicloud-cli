@@ -51,7 +51,7 @@ func paramDictCN() {
 func outPutParamDictCN() {
 	dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "json结果将会被原样输出:%s输出错误"
 	dictCN[MSG_OUTPUT_KNOWN_ERROR] = "json结果将会被原样输出:%s输出错误:%s"
-	dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "如果打印信息出现错乱情况,请调整终端宽度"
+	dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "获取终端宽度失败,将使用默认宽度.若打印信息出现错乱,请调整终端宽度"
 	dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "缺少%s参数"
 	dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
 	dictCN[MSG_GET_TERMINAL_WIDE_ERROR] = "获取终端宽度失败:%s"
@@ -65,7 +65,7 @@ func outPutParamDictCN() {
 	dictCN[MSG_NOT_ROOT_ELEMENT_ERROR] = "参数%s的值不是根元素,请输入cli-output-rows参数指定打印的层级"
 	dictCN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "参数%s中的字段%s输入错误:数组索引越界,数组长度为%s,输入的索引为%s"
 	dictCN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "参数%s缺少'%s'"
-	dictCN[MSG_EMPTY_SLICE_ERROR] = "待打印的数据为空数组"
+	dictCN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "待打印的数据不是数组"
 	dictCN[MSG_PARAM_INVALID_VALUE_ERROR] = "参数%s的值不正确"
 	dictCN[MSG_ROWS_PARAM_INDEX_ERROR] = "参数%s中的%s字段的索引%s不正确"
 	dictCN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "%s的值不正确"

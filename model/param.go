@@ -15,7 +15,7 @@ import (
 
 func (ctx *Context) TransformInputParams() error {
 	for paramKey, paramValue := range ctx.InputParams {
-		if isSysWhiteParam(paramValue, paramKey) {
+		if isSysWhiteParam(paramValue, paramKey) || (strings.EqualFold(paramKey, util.ParamDryRun) && paramValue.Value == util.NullString) {
 			continue
 		}
 		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)

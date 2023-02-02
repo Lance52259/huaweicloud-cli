@@ -341,13 +341,14 @@ func TestListConfigure(t *testing.T) {
 		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
 	err := createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
-	write.Reset()
 	ListConfigure(conf, listParam, write)
 	_, err = setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	ListConfigure(conf, listParam, write)
-	assert.True(t, true)
+	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	assert.Equal(t, except, write.String())
+	write.Reset()
 }
 
 func createConfigForTest(conf *Conf, paramMap meta.InputParams) error {
@@ -375,9 +376,10 @@ func TestShowConfigure(t *testing.T) {
 	params := meta.InputParams{
 		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 	}
-	write.Reset()
 	ShowConfigure(conf, params, write)
-	assert.True(t, true)
+	except := "{\n  \"name\": \"test\",\n  \"mode\": \"AKSK\",\n  \"accessKeyId\": \"T****K\",\n  \"secretAccessKey\": \"****\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"\",\n  \"expiresAt\": \"\",\n  \"region\": \"cn-north-7\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0,\n  \"agencyDomainId\": \"\",\n  \"agencyDomainName\": \"\",\n  \"agencyName\": \"\",\n  \"sourceProfile\": \"\"\n}\n"
+	assert.Equal(t, except, write.String())
+	write.Reset()
 }
 
 func TestGetJsonByte(t *testing.T) {

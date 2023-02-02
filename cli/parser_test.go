@@ -199,24 +199,9 @@ func TestReplaceParamReference(t *testing.T) {
 	bodyParamMap[tagSchema] = refMap
 	paramArr[1] = bodyParamMap
 	assembleDefinitions(resultMap)
-
-	jsonByte, err := util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	write.Reset()
-	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
-
 	replaceParamReference(bodyParamMap)
-
-	jsonByte, err = util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	write.Reset()
-	util.UnicodeAndPrintPrettyJson(write, string(jsonByte))
+	_, ok  := refMap["CreateServersReq"]
+	assert.True(t, ok)
 }
 
 func assembleDefinitions(resultMap map[string]interface{}) {
@@ -934,6 +919,7 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
+	// 避免触发APIE接口门禁
 	time.Sleep(5 * time.Second)
 	err := getTestDataForReplaceReference("HWCloudCliTestTriple", "StartInstance")
 	assert.Nil(t, err)
