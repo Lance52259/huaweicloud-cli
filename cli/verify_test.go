@@ -44,60 +44,6 @@ func TestCheckParamFormat(t *testing.T) {
 	assert.True(t, result)
 }
 
-func TestCheckAndSetOutputParams(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
-	ctx.Options = meta.InputParams{}
-	err := checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-
-	ctx.Options[config.Region] = &meta.InputParamValue{Value: "br-iaas-odin1", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-
-	ctx.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: util.NullString, HasParsed: true}
-	ctx.Options[config.OutputRowsWithCli] = &meta.InputParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputColsWithCli)))
-
-	ctx.Options[config.OutputColsWithCli].Value = "Name,CreationDate"
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-
-	ctx.Options[config.OutputNum] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ctx.Command.Output.TableNumKey, util.BracketSliceToString(config.BoolValueList))))
-
-	ctx.Options[config.OutputNum].Value = util.TrueStr
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-	assert.Equal(t, util.TableFormat, ctx.Command.Output.OutputFormat)
-	assert.Equal(t, ctx.Options[config.OutputRowsWithCli].Value, ctx.Command.Output.FilterExpression)
-	assert.Equal(t, []string{"No.", "Name", "CreationDate"}, ctx.Command.Output.Fields)
-
-	ctx.Options[config.JsonFilter] = &meta.InputParamValue{Value: "vpcs[0].id", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
-
-	delete(ctx.Options, config.OutputColsWithCli)
-	delete(ctx.Options, config.OutputRowsWithCli)
-	delete(ctx.Options, config.OutputNum)
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-	assert.Equal(t, util.RawFormat, ctx.Command.Output.OutputFormat)
-	assert.Equal(t, ctx.Options[config.JsonFilter].Value, ctx.Command.Output.FilterExpression)
-
-	ctx.Options[config.QueryWithCli] = &meta.InputParamValue{Value: "vpcs[]", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	assert.Nil(t, err)
-	assert.Equal(t, util.JsonFormat, ctx.Command.Output.QueryOutput.Format)
-	assert.Equal(t, ctx.Options[config.QueryWithCli].Value, ctx.Command.Output.QueryOutput.Query)
-
-	ctx.Options[config.OutputWithCli] = &meta.InputParamValue{Value: "test", HasParsed: true}
-	ctx.Options[config.OutputColsWithCli] = &meta.InputParamValue{Value: "vpcs[0].name", HasParsed: true}
-	err = checkAndSetOutputParams(ctx.Command, ctx.Options)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(config.OutputFormatList))))
-}
-
 func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.InputParams, error) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		Configuration: &config.Configuration{}}, nil)
@@ -209,7 +155,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 func TestIsJsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.Command.IsAutoComplete = false
-	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParam{Value: "test.json", HasParsed: true}}
 	result, err := isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -222,7 +168,7 @@ func TestIsJsonInput(t *testing.T) {
 	_, err = isJsonInput(ctx)
 	util.EqualError(t, err, "[USE_ERROR]EOF")
 
-	ctx.InputParams = meta.InputParams{"jsonInPut": &meta.InputParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"jsonInPut": &meta.InputParam{Value: "test.json", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -230,7 +176,7 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	assert.False(t, result)
 
-	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParamValue{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParam{Value: "test.json", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -238,12 +184,12 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	assert.True(t, result)
 
-	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.NotNil(t, err)
 	assert.True(t, result)
 
-	ctx.InputParams = meta.InputParams{"paramKey": &meta.InputParamValue{Value: "paramValue", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"paramKey": &meta.InputParam{Value: "paramValue", HasParsed: true}}
 	result, err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	assert.False(t, result)
@@ -255,8 +201,8 @@ func TestCheckRequiredParam(t *testing.T) {
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
 	ctx.Command.IsMultipleVersion = false
 	ctx.InputParams = meta.InputParams{
-		"X-Access-Token":     &meta.InputParamValue{Value: "v2", HasParsed: true},
-		config.RegionWithCli: &meta.InputParamValue{Value: "cn-north-7", HasParsed: true},
+		"X-Access-Token":     &meta.InputParam{Value: "v2", HasParsed: true},
+		config.RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 	}
 	region, regionKey, err := getRegionForYaml(ctx)
 	if err != nil {
@@ -273,11 +219,11 @@ func TestCheckRequiredParam(t *testing.T) {
 			util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)
 	}
 
-	ctx.InputParams[identityMethods+".1"] = &meta.InputParamValue{Value: passwordMethod, HasParsed: true}
-	ctx.InputParams[identityDomainName] = &meta.InputParamValue{Value: "testDomainName", HasParsed: true}
-	ctx.InputParams[identityUserName] = &meta.InputParamValue{Value: "testUserName", HasParsed: true}
-	ctx.InputParams[identityPassword] = &meta.InputParamValue{Value: "testPassword", HasParsed: true}
-	ctx.InputParams[config.Region] = &meta.InputParamValue{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[identityMethods+".1"] = &meta.InputParam{Value: passwordMethod, HasParsed: true}
+	ctx.InputParams[identityDomainName] = &meta.InputParam{Value: "testDomainName", HasParsed: true}
+	ctx.InputParams[identityUserName] = &meta.InputParam{Value: "testUserName", HasParsed: true}
+	ctx.InputParams[identityPassword] = &meta.InputParam{Value: "testPassword", HasParsed: true}
+	ctx.InputParams[config.Region] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	delete(ctx.InputParams, identityUserName)
@@ -294,7 +240,7 @@ func TestCheckRequiredParam(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), config.Ellipsis)
 	}
-	ctx.InputParams[config.JsonInput] = &meta.InputParamValue{Value: "test.json"}
+	ctx.InputParams[config.JsonInput] = &meta.InputParam{Value: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	ctx.InputParams[config.JsonInput].Value = util.NullString
@@ -322,8 +268,8 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 
 func TestGetContentTypeParam(t *testing.T) {
 	headersParams := meta.InputParams{
-		"Content-Type": &meta.InputParamValue{Value: "\"application/json\"", HasParsed: true},
-		"X-Domain-Id":  &meta.InputParamValue{Value: "testDomainId", HasParsed: true},
+		"Content-Type": &meta.InputParam{Value: "\"application/json\"", HasParsed: true},
+		"X-Domain-Id":  &meta.InputParam{Value: "testDomainId", HasParsed: true},
 	}
 
 	ok := getContentTypeParam(headersParams)
@@ -380,22 +326,22 @@ func TestHandleDuplicateParamError(t *testing.T) {
 }
 
 func TestRemoveSystemParam(t *testing.T) {
-	inputParams := meta.InputParams{util.ParamDebug: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams := meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, util.ParamDebug)
 	assert.Len(t, inputParams, 0)
 
-	inputParams = meta.InputParams{model.Yes: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams = meta.InputParams{model.Yes: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, model.Yes)
 	assert.Len(t, inputParams, 0)
 
-	inputParams = meta.InputParams{util.ParamDryRun: &meta.InputParamValue{Value: util.NullString, HasParsed: true}}
+	inputParams = meta.InputParams{util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputParams, util.ParamDryRun)
 	assert.Len(t, inputParams, 0)
 
 	inputParams = meta.InputParams{
-		model.Yes:        &meta.InputParamValue{Value: util.NullString, HasParsed: true},
-		util.ParamDryRun: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
-		util.ParamDebug:  &meta.InputParamValue{Value: util.NullString, HasParsed: true},
+		model.Yes:        &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamDebug:  &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	removeSystemParam(inputParams, model.Yes, util.ParamDryRun, util.ParamDebug)
 	assert.Len(t, inputParams, 0)

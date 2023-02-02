@@ -202,7 +202,7 @@ func deleteProfileCustomParam(configuration *Configuration, profileName, customP
 }
 
 // 根据profile名称和用户自定义参数名获取参数值
-func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.InputParamValue) error {
+func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.InputParam) error {
 	customs := profile.CustomParam
 	if customs == nil {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
@@ -246,7 +246,7 @@ func IsCustom(paramValue string) bool {
 }
 
 // 当命令中的profile为系统参数时，根据profile的值获取当前的profile
-func GetCustomProfileByProfileName(conf *Conf, profileName *meta.InputParamValue, profileKey string) error {
+func GetCustomProfileByProfileName(conf *Conf, profileName *meta.InputParam, profileKey string) error {
 	if profileName.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
 	}

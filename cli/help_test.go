@@ -54,8 +54,8 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 func TestDisplayAvailableServices(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
-		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "2", HasParsed: true},
+		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
 	displayAvailableServices(ctx)
@@ -63,7 +63,7 @@ func TestDisplayAvailableServices(t *testing.T) {
 	assert.Contains(t, write.String(), "ELB")
 
 	ctx.Write.(*bytes.Buffer).Reset()
-	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.InputParamValue{Value: "str", HasParsed: true}
+	ctx.InputParams[config.ReadTimeoutWithCli] = &meta.InputParam{Value: "str", HasParsed: true}
 	displayAvailableServices(ctx)
 	assert.NotContains(t, write.String(), "IoTDA")
 }
@@ -71,8 +71,8 @@ func TestDisplayAvailableServices(t *testing.T) {
 func TestSystemHelp(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
-		config.ReadTimeoutWithCli:    &meta.InputParamValue{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.InputParamValue{Value: "2", HasParsed: true},
+		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write

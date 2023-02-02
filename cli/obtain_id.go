@@ -101,7 +101,7 @@ func setDomainIdByRemote(cliContext *model.Context) {
 }
 
 // 根据profile中的Auth信息获取父级project
-func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.InputParamValue) (string, *model.Context, error) {
+func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
 		return util.NullString, nil, errors.New("Region parameter is empty.")
@@ -138,7 +138,7 @@ func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.I
 }
 
 // 获取父级project_id,再根据父级project_id获取子project_id
-func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputParamValue) map[string]string {
+func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputParam) map[string]string {
 	projectIds := make(map[string]string)
 	parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(cliContext, regionValue)
 	if err != nil {
@@ -151,9 +151,9 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputP
 		return projectIds
 	}
 	parentProjectIdCtx.QueryParams = meta.InputParams{
-		"parent_id": &meta.InputParamValue{Value: parentProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true},
-		"per_page":  &meta.InputParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
-		"page":      &meta.InputParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+		"parent_id": &meta.InputParam{Value: parentProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true},
+		"per_page":  &meta.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
+		"page":      &meta.InputParam{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	if len(parentProjectIdCtx.BodyParams) > 0 {
 		parentProjectIdCtx.Command.Definition.Request.Body = getAuthBody(parentProjectIdCtx.BodyParams)
 	}
@@ -166,7 +166,7 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputP
 	return projectIds
 }
 
-func setProjectIdByRemote(cliContext *model.Context, regionValue *meta.InputParamValue) {
+func setProjectIdByRemote(cliContext *model.Context, regionValue *meta.InputParam) {
 	projectId, _, err := getParentProjectIdFromRemote(cliContext, regionValue)
 	if err != nil {
 		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
@@ -203,8 +203,8 @@ func createProjectId(cliContext *model.Context) (string, error) {
 	}
 
 	createProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
-	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParamValue{Value: cliContext.Command.Profile.Region}
-	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParamValue{Value: cliContext.Command.Profile.DomainId}
+	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParam{Value: cliContext.Command.Profile.Region}
+	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParam{Value: cliContext.Command.Profile.DomainId}
 	if err := buildIamCommand(createProjectIdCtx, createProjectIdApi); err != nil {
 		return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
 	}

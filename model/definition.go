@@ -22,9 +22,9 @@ type Context struct {
 	AuthParams             meta.InputParams // use Anonymous profile
 	ConfirmCustomJsonInput bool             // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	Write                  io.Writer
-	DebugRequest           meta.CLIRequest       // 保存用于debug信息的request数据
-	ProjectIdParam         *meta.InputParamValue // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam          *meta.InputParamValue // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	DebugRequest           meta.CLIRequest  // 保存用于debug信息的request数据
+	ProjectIdParam         *meta.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	DomainIdParam          *meta.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
 type CmdType string
@@ -66,9 +66,9 @@ type JsonInputInfo struct {
 type SkipSecureVerify struct {
 	isSkipSecureVerify    bool
 	isHandled             bool
-	skipSecureVerifyParam *meta.InputParamValue
-	profileParam          *meta.InputParamValue
-	cliProfileParam       *meta.InputParamValue
+	skipSecureVerifyParam *meta.InputParam
+	profileParam          *meta.InputParam
+	cliProfileParam       *meta.InputParam
 	command               *Command
 }
 

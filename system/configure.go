@@ -19,7 +19,7 @@ func DoConfigureCmd(ctx *model.Context) {
 	}
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
 	if ctx.Command.IsHelp {
-		config.ConfigureOperationHelp(strings.ToLower(ctx.Command.Operation), ctx.Write)
+		config.ConfigureOperationHelp(ctx.Command.Operation, ctx.Write)
 		return
 	}
 
@@ -29,10 +29,27 @@ func DoConfigureCmd(ctx *model.Context) {
 		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
-	if operationFunc, ok := config.ConfigureOperations[ctx.Command.Operation]; ok {
-		operationFunc(ctx.Command.Conf, ctx.InputParams)
-		return
+	doConfigCmd(ctx, ctx.Command.Operation)
+}
+
+func doConfigCmd(ctx *model.Context, configOpt string) {
+	switch configOpt {
+	case config.InitOperation:
+		config.InitConfigure()
+	case config.SetOperation:
+		config.SetConfigure(ctx.Command.Conf, ctx.InputParams)
+	case config.ShowOperation:
+		config.ShowConfigure(ctx.Command.Conf, ctx.InputParams, ctx.Write)
+	case config.ListOperation:
+		config.ListConfigure(ctx.Command.Conf, ctx.InputParams, ctx.Write)
+	case config.DeleteOperation:
+		config.DeleteConfigure(ctx.Command.Conf, ctx.InputParams)
+	case config.TestOperation:
+		config.CheckConfigureFormat(ctx.Command.Conf)
+	case config.ClearOperation:
+		config.ClearAllConfigure()
+	default:
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.Command.Operation)))
+		config.ConfigureHelp(ctx.Write)
 	}
-	util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.Command.Operation)))
-	config.ConfigureHelp(ctx.Write)
 }

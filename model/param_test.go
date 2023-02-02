@@ -15,21 +15,21 @@ import (
 )
 
 func TestCheckHasCliReservedParam(t *testing.T) {
-	cliRegionValue := &meta.InputParamValue{Value: "testA", HasParsed: true}
-	regionValue := &meta.InputParamValue{Value: "testA", HasParsed: true}
+	cliRegionValue := &meta.InputParam{Value: "testA", HasParsed: true}
+	regionValue := &meta.InputParam{Value: "testA", HasParsed: true}
 	testParams := meta.InputParams{
 		config.RegionWithCli: cliRegionValue,
 		config.Region:        regionValue,
 	}
 	checkHasCliReservedParam(testParams, config.Region, regionValue)
-	assert.Equal(t, meta.ApiTypeParam, regionValue.ParamType)
+	assert.Equal(t, meta.ApiPosParam, regionValue.ParamPosition)
 
-	testProjectValue := &meta.InputParamValue{Value: "testA", HasParsed: true}
+	testProjectValue := &meta.InputParam{Value: "testA", HasParsed: true}
 	testParams = meta.InputParams{
 		UserProjectId: testProjectValue,
 	}
 	checkHasCliReservedParam(testParams, UserProjectId, testProjectValue)
-	assert.Empty(t, testProjectValue.ParamType)
+	assert.Empty(t, testProjectValue.ParamPosition)
 }
 
 func TestCheckIsReservedParam(t *testing.T) {
@@ -45,7 +45,7 @@ func TestCheckIsReservedParam(t *testing.T) {
 }
 
 func TestTransformParam_TotalMatch(t *testing.T) {
-	paramValue := &meta.InputParamValue{Value: "test1", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "test1", HasParsed: true}
 	ctx := InitializeNewCLIContext()
 	err := ctx.transformParam(config.UserNameWithCli, paramValue, true)
 	assert.Nil(t, err)
@@ -64,7 +64,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.BodyParams, 1)
 	assert.Equal(t, "test1", ctx.BodyParams["test"].Value)
 
-	paramValue.ParamType = meta.SysAndApiTypeParam
+	paramValue.ParamPosition = meta.SysAndApiPosParam
 	ctx.Command.Definition.Params = []meta.InnerParam{{ParamName: config.UserName, Required: true, Position: ParamPositionHeader, ParamType: string(StringType)},
 		{ParamName: config.XAuthToken, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)},
 		{ParamName: config.Mode, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)}}
@@ -77,7 +77,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 2)
 	assert.Equal(t, "test1", ctx.HeaderParams[config.UserName].Value)
 
-	paramValue.ParamType = meta.ApiTypeParam
+	paramValue.ParamPosition = meta.ApiPosParam
 	err = ctx.transformParam(config.XAuthToken, paramValue, true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -87,7 +87,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 3)
 	assert.Equal(t, "test1", ctx.AuthParams[config.XAuthToken].Value)
 
-	paramValue.ParamType = util.NullString
+	paramValue.ParamPosition = util.NullString
 	err = ctx.transformParam(config.Mode, paramValue, true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "EOF"))
 	ctx.Command.IsAutoComplete = true
@@ -101,7 +101,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 }
 
 func TestTransformParam_PartialMatch(t *testing.T) {
-	paramValue := &meta.InputParamValue{Value: "test1", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "test1", HasParsed: true}
 	ctx := InitializeNewCLIContext()
 	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
 		{ParamName: "a." + util.ParamObject + ".b", Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
@@ -110,21 +110,26 @@ func TestTransformParam_PartialMatch(t *testing.T) {
 	}}
 	err := ctx.transformParam("a", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, "a")))
-	paramValue.Value = "{}"
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("a", paramValue, false)
 	assert.Nil(t, err)
 	ctx.BodyParams = meta.InputParams{}
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("a.1", paramValue, false)
 	assert.Nil(t, err)
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("a.1.b", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_BODY_PARAM_CONFLICT_ERROR, "a.1.b", "a.1")))
 	ctx.BodyParams = meta.InputParams{}
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("a.1.b", paramValue, false)
 	assert.Nil(t, err)
 	ctx.BodyParams = meta.InputParams{}
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("b.[N].b", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "b.[N].b")))
 	ctx.BodyParams = meta.InputParams{}
+	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
 	err = ctx.transformParam("c", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "c")))
 }
@@ -162,7 +167,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	ctx := InitializeNewCLIContext()
 	param := meta.InnerParam{ParamName: config.UserName, Required: true, ParamType: string(StringType), Position: ParamPositionQuery, Format: meta.PasswordFormat}
-	paramValue := &meta.InputParamValue{Value: "test", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "test", HasParsed: true}
 	err := ctx.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param)
 	assert.Nil(t, err)
 	if err != nil {
@@ -173,12 +178,12 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	assert.True(t, paramValue.IsEncrypt)
 
 	param = meta.InnerParam{ParamName: "param." + util.ParamObject + ".bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
-	paramValue = &meta.InputParamValue{Value: "test", HasParsed: true}
+	paramValue = &meta.InputParam{Value: "test", HasParsed: true}
 	err = ctx.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
 	assert.NotNil(t, err)
 
 	param.ParamName = "ww"
-	paramValue = &meta.InputParamValue{Value: "ww", HasParsed: true}
+	paramValue = &meta.InputParam{Value: "ww", HasParsed: true}
 	err = ctx.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
 	assert.Nil(t, err)
 	if err != nil {
@@ -191,12 +196,12 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 func TestPutParamToCtxByPosition(t *testing.T) {
 	ctx := InitializeNewCLIContext()
 	paramKey := "status"
-	paramValue := meta.InputParamValue{Value: "test", HasParsed: true}
-	err := ctx.putParamToCtxByPosition(Body, paramKey, &meta.InputParamValue{Value: util.NullString, HasParsed: true})
+	paramValue := meta.InputParam{Value: "test", HasParsed: true}
+	err := ctx.putParamToCtxByPosition(Body, paramKey, &meta.InputParam{Value: util.NullString, HasParsed: true})
 	assert.Nil(t, err)
 	assert.Equal(t, util.ParamWithEmptyValue, ctx.BodyParams[paramKey].Value)
 
-	err = ctx.putParamToCtxByPosition(Query, paramKey, &meta.InputParamValue{Value: util.NullString, HasParsed: true})
+	err = ctx.putParamToCtxByPosition(Query, paramKey, &meta.InputParam{Value: util.NullString, HasParsed: true})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey)))
 
 	err = ctx.putParamToCtxByPosition(Query, paramKey, &paramValue)
@@ -263,15 +268,15 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 	ctx := &Context{}
 	assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
-	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParamValue{Value: "token", HasParsed: true}}
+	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
 	assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
 	ctx.AuthParams = meta.InputParams{
-		config.XAuthToken: &meta.InputParamValue{Value: "testToken", HasParsed: true},
-		config.UserName:   &meta.InputParamValue{Value: "testName", HasParsed: true},
-		config.Password:   &meta.InputParamValue{Value: "testPassword", HasParsed: true},
-		config.Domain:     &meta.InputParamValue{Value: "testDomain", HasParsed: true},
-		config.AccessKey:  &meta.InputParamValue{Value: "testAK", HasParsed: true},
+		config.XAuthToken: &meta.InputParam{Value: "testToken", HasParsed: true},
+		config.UserName:   &meta.InputParam{Value: "testName", HasParsed: true},
+		config.Password:   &meta.InputParam{Value: "testPassword", HasParsed: true},
+		config.Domain:     &meta.InputParam{Value: "testDomain", HasParsed: true},
+		config.AccessKey:  &meta.InputParam{Value: "testAK", HasParsed: true},
 	}
 	err := ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
@@ -281,10 +286,10 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 		assert.Contains(t, err.Error(), "AKSK")
 	}
 	ctx.AuthParams = meta.InputParams{
-		config.XAuthToken:        &meta.InputParamValue{Value: "testToken", HasParsed: true},
-		config.XAuthTokenWithCli: &meta.InputParamValue{Value: "testTokenWithCli", HasParsed: true},
-		config.AccessKey:         &meta.InputParamValue{Value: "testAK", HasParsed: true},
-		config.SecretKeyWithCli:  &meta.InputParamValue{Value: "testSK", HasParsed: true},
+		config.XAuthToken:        &meta.InputParam{Value: "testToken", HasParsed: true},
+		config.XAuthTokenWithCli: &meta.InputParam{Value: "testTokenWithCli", HasParsed: true},
+		config.AccessKey:         &meta.InputParam{Value: "testAK", HasParsed: true},
+		config.SecretKeyWithCli:  &meta.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
@@ -347,14 +352,14 @@ func TestGetInputJsonFile(t *testing.T) {
 func TestTransformInputParams(t *testing.T) {
 	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		Configuration: &config.Configuration{Profiles: []config.Profile{}}}, &config.Profile{})
-	ctx.InputParams = meta.InputParams{util.ParamDebug: &meta.InputParamValue{Value: util.NullString, HasParsed: true},
-		config.ModeWithCli: &meta.InputParamValue{Value: aKSKAuthMode, HasParsed: true}}
+	ctx.InputParams = meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		config.ModeWithCli: &meta.InputParam{Value: aKSKAuthMode, HasParsed: true}}
 	err := ctx.TransformInputParams()
 	assert.Nil(t, err)
-	ctx.InputParams[config.ModeWithCli] = &meta.InputParamValue{Value: "custom.aa", HasParsed: true}
+	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "custom.aa", HasParsed: true}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)
-	ctx.InputParams["test"] = &meta.InputParamValue{Value: aKSKAuthMode, HasParsed: true}
+	ctx.InputParams["test"] = &meta.InputParam{Value: aKSKAuthMode, HasParsed: true}
 	err = ctx.TransformInputParams()
 	assert.NotNil(t, err)
 }

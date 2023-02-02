@@ -2,85 +2,91 @@
 package util
 
 import (
+	"bytes"
 	"container/list"
-	"encoding/json"
 	"fmt"
-	"io"
 	"reflect"
 	"sort"
 	"strconv"
 	"strings"
 )
 
-func FormatOutput(outputInfo *Output, result string, write io.Writer) {
-	originValue, err := unicodeToChinese(result)
-	if err != nil {
-		originValue = result
-	}
+// 命令中指定了--cli-output、--cli-query时，根据实际情况构造格式化的输出结果
+func FormatOutput(op *Output, originBody string) (string, error) {
+	processedBody := unicodeToChinese(originBody)
 	var data interface{}
-	if err := json.Unmarshal([]byte(originValue), &data); err != nil {
+	if err := ConvertStrToMap(processedBody, &data); err != nil {
 		CLIDebug("Failed to unmarshal data. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, outputInfo.Format))
-		FormatPrintJsonResult(originValue, write)
-		return
+		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, op.Format))
 	}
-	if outputInfo.Query == NullString {
-		if outputInfo.Format == TableFormat || outputInfo.Format == TsvFormat {
-			outputInfo.Query = CliShortName
+	result, err := OutputDataByFormat(op, processedBody, data)
+	if err != nil {
+		result = PrettyJsonStr(processedBody)
+	}
+	return result, err
+}
+
+// 命令中指定了--cli-output、--cli-query时，构造格式化输出结果
+func OutputDataByFormat(op *Output, processedBody string, data interface{}) (string, error) {
+	if op.Query == NullString {
+		if op.Format == TableFormat || op.Format == TsvFormat {
+			op.Query = CliShortName
 			data = map[string]interface{}{
 				CliShortName: data,
 			}
 		} else {
-			FormatPrintJsonResult(originValue, write)
-			return
+			return PrettyJsonStr(processedBody), nil
 		}
 	}
 
-	filterValue, err := getSpecifiedValue(outputInfo.Query, data, QueryWithCli)
+	filterValue, err := getSpecifiedValue(op.Query, data, QueryWithCli)
 	if err != nil {
 		CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-		FormatPrintJsonResult(originValue, write)
-		return
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
 	if filterValue == nil || (!isBasicTypeValue(filterValue) && reflect.ValueOf(filterValue).Len() == 0) || filterValue == NullString {
-		Errorln(UseTagError(GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR)))
-		return
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR)))
 	}
-
-	switch outputInfo.Format {
+	switch op.Format {
 	case TableFormat:
-		TableFormatPrint(filterValue, outputInfo)
+		return formatTableResult(filterValue, op)
 	case TsvFormat:
-		TsvFormatPrint(filterValue, NullString, write)
+		buf := &bytes.Buffer{}
+		formatTsvResult(filterValue, NullString, buf)
+		return buf.String(), nil
 	default:
-		JsonFormatPrint(filterValue, originValue, write)
+		return formatJsonResult(filterValue)
 	}
 }
 
-func JsonFormatPrint(filterResult interface{}, result string, write io.Writer) {
+// 输出格式参数传入--cli-output、--cli-query时，处理JSON格式输出
+func formatJsonResult(filterResult interface{}) (string, error) {
 	jsonByte, err := ToEscapeByte(filterResult)
 	if err != nil {
 		CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
-		Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
-		PrintPrettyJson(&OutputInfo{}, result, write)
-		return
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
-	FormatPrintJsonResult(string(jsonByte), write)
+	return PrettyJsonStr(string(jsonByte)), nil
 }
 
-func TableFormatPrint(filterValue interface{}, outputInfo *Output) {
-	terminalWide, err := getTerminalWide()
-	if err != nil {
-		Errorln(err)
-		return
+// 输出格式参数传入--cli-output、--cli-query时，处理table格式输出
+func formatTableResult(filterValue interface{}, op *Output) (string, error) {
+	if filterValue == nil {
+		return NullString, nil
 	}
+	terminalWide := getTerminalWide()
 	colValueKind := reflect.TypeOf(filterValue).Kind()
+	var formatted string
+	var err error
 	if colValueKind == reflect.Array || colValueKind == reflect.Slice {
-		arrayOrSliceTableOutput(outputInfo, filterValue, terminalWide)
+		formatted, err = arrayOrSliceTableOutput(op, filterValue, terminalWide)
 	} else {
-		mapOrBasicTableOutput(outputInfo, filterValue, terminalWide)
+		formatted, err = mapOrBasicTableOutput(op, filterValue, terminalWide)
 	}
+	if err != nil {
+		return formatted, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
+	}
+	return formatted, nil
 }
 
 func getMaxLen(data interface{}) int {
@@ -123,8 +129,8 @@ func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[str
 	return maxLengthMap, fields, nil
 }
 
-// table打印map或基本类型的数据
-func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalWide int) {
+// 输出格式参数传入--cli-output、--cli-query指定table格式输出时，table打印map或基本类型的数据
+func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalWide int) (string, error) {
 	// 获取列宽
 	var maxLengthMap map[string]int
 	var fields []string
@@ -135,16 +141,14 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
 		maxLengthMap, fields, err = getBasicValueMaxLength(outputInfo, filterData)
 	}
 	if err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 	colLengthMap := getColWides(maxLengthMap, terminalWide)
 
 	// 组装表头信息
 	lineCols := list.New()
 	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 
 	// 组装表格内容
@@ -157,29 +161,30 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
 	lineValues := list.New()
 	rowValue := getRowValue(rowParam)
 	if rowValue == nil {
-		return
+		return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_CONTENT_ERROR))
 	}
 	lineValues.PushBack(rowValue)
 
 	// 打印表格
-	doPrintStandardTable(lineCols, lineValues, true)
+	return buildStandardTableContent(lineCols, lineValues, true), nil
 }
 
-// table打印数组或切片类型的数据
-func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, terminalWide int) {
+// 输出格式参数传入--cli-output、--cli-query指定Table格式输出时，table打印数组或切片类型的数据
+func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide int) (string, error) {
 	arrayData, ok := filterData.([]interface{})
-	if !ok {
-		return
+	if !ok || len(arrayData) <= 0 {
+		return NullString, UseTagError(GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR))
 	}
 	if len(arrayData) <= 0 {
-		Errorln(UseTagError(GetMessage(MSG_EMPTY_SLICE_ERROR)))
-		return
+		return NullString, UseTagError(GetMessage(MSG_EMPTY_DATA_TO_PRINT_ERROR))
 	}
-
 	// 获取列宽
-	maxLengthMap, fields, specialPrint := getColumnValueMaxLength(arrayData, outputInfo)
+	maxLengthMap, fields, sp := getColumnValueMaxLength(arrayData, op)
+	if sp.err != nil {
+		return NullString, sp.err
+	}
 	if maxLengthMap == nil {
-		return
+		return NullString, UseTagError(GetMessage(MSG_GET_TABLE_COLS_WIDE_ERROR))
 	}
 
 	colLengthMap := getColWides(maxLengthMap, terminalWide)
@@ -187,8 +192,7 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
 	// 组装表头信息
 	lineCols := list.New()
 	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
-		Errorln(UseTagError(err))
-		return
+		return NullString, UseTagError(err)
 	}
 
 	// 组装表格内容
@@ -198,23 +202,22 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
 		colLen: colLengthMap,
 	}
 	for index, data := range arrayData {
-		_, ok1 := data.([]interface{})
-		_, ok2 := data.(map[string]interface{})
-		if (ok1 || ok2) && !specialPrint["isEleTypeMultiple"] {
+		_, isArray := data.([]interface{})
+		_, isMap := data.(map[string]interface{})
+		if (isArray || isMap) && !sp.isEleTypeMultiple {
 			pushRowValue(rowParam, index, lineValues, data)
 		} else {
 			if isMultiField(fields) {
 				data = arrayData
 			}
 			pushRowValue(rowParam, index, lineValues, data)
-			if isMultiField(fields) || specialPrint["isEleTypeMultiple"] {
+			if isMultiField(fields) || sp.isEleTypeMultiple {
 				break
 			}
 		}
 	}
-
 	// 打印表格
-	doPrintStandardTable(lineCols, lineValues, specialPrint["isPrintTitle"])
+	return buildStandardTableContent(lineCols, lineValues, sp.isPrintTitle), nil
 }
 
 func isMultiField(fields []string) bool {
@@ -228,16 +231,19 @@ func pushRowValue(rowParam RowDefinition, index int, lineValues *list.List, data
 	lineValues.PushBack(rowValue)
 }
 
+type specialPrint struct {
+	isPrintTitle      bool
+	isEleTypeMultiple bool
+	err               error
+}
+
 // 获取最大列宽
-func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[string]int, []string, map[string]bool) {
-	specialPrint := map[string]bool{
-		"isPrintTitle":      true,
-		"isEleTypeMultiple": false,
-	}
-	fields, err := handleRowNumber(outputInfo)
+func getColumnValueMaxLength(filterData []interface{}, op *Output) (map[string]int, []string, specialPrint) {
+	sp := specialPrint{isPrintTitle: true, isEleTypeMultiple: false, err: nil}
+	fields, err := handleRowNumber(op)
 	if err != nil {
-		Errorln(UseTagError(err))
-		return nil, nil, specialPrint
+		sp.err = UseTagError(err)
+		return map[string]int{}, fields, sp
 	}
 	if mapData, ok := filterData[0].(map[string]interface{}); ok {
 		columns := make([]string, 0)
@@ -246,19 +252,19 @@ func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[
 		}
 		sort.Strings(columns)
 		fields = append(fields, columns...)
-		return getColumnsWide(fields, filterData, "[]."), fields, specialPrint
+		return getColumnsWide(fields, filterData, "[]."), fields, sp
 	}
-	specialPrint["isPrintTitle"] = false
+	sp.isPrintTitle = false
 	isEleTypeMultiple := isDataWithDiffEleType(filterData)
 	var resultMap map[string]int
 	var tempFields []string
 	if isEleTypeMultiple {
-		specialPrint["isEleTypeMultiple"] = true
+		sp.isEleTypeMultiple = true
 		resultMap, tempFields = getSpecialTypeDataWides(filterData)
 	} else {
 		resultMap, tempFields = getNonKeyDataWides(filterData)
 	}
-	return resultMap, tempFields, specialPrint
+	return resultMap, tempFields, sp
 }
 
 func isDataWithDiffEleType(filterData []interface{}) bool {
@@ -369,12 +375,12 @@ func getMapElementValueMaxLength(mapData map[string]interface{}, outputInfo *Out
 	return getColumnsWide(fields, mapData, NullString), fields, nil
 }
 
-func handleRowNumber(outputInfo *Output) ([]string, error) {
+func handleRowNumber(op *Output) ([]string, error) {
 	fields := make([]string, 0)
-	if outputInfo.RowNumber == NullString {
+	if op.RowNumber == NullString {
 		fields = append(fields, TableNum)
 	} else {
-		isNeedNum, err := strconv.ParseBool(outputInfo.RowNumber)
+		isNeedNum, err := strconv.ParseBool(op.RowNumber)
 		if err != nil {
 			return fields, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), NumberWithCli))
 		}
@@ -452,7 +458,8 @@ func (p itemSlice) Less(i, j int) bool {
 	return p[i].itemKey < p[j].itemKey
 }
 
-func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
+// 输出格式参数传入--cli-output、--cli-query时，处理tsv格式输出
+func formatTsvResult(data interface{}, prefix string, buf *bytes.Buffer) {
 	prefix = strings.ToUpper(prefix)
 	tmpPrefix := prefix
 	if mapData, ok := data.(map[string]interface{}); ok {
@@ -472,10 +479,10 @@ func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
 			}
 		}
 		if tmpPrefix != prefix {
-			WritePrint(write, "%s\n", strings.TrimSuffix(tmpPrefix, Tabs))
+			writeContentLineToBuf(buf, strings.TrimSuffix(tmpPrefix, Tabs))
 		}
 		for _, item := range tmpSlice {
-			TsvFormatPrint(item.itemValue, fmt.Sprintf("%s\t", item.itemKey), write)
+			formatTsvResult(item.itemValue, fmt.Sprintf("%s\t", item.itemKey), buf)
 		}
 	} else if arrayDate, ok := data.([]interface{}); ok {
 		var tmpSlice []interface{}
@@ -489,13 +496,13 @@ func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
 			}
 		}
 		if tmpPrefix != prefix {
-			WritePrint(write, "%s\n", strings.TrimSuffix(tmpPrefix, Tabs))
+			writeContentLineToBuf(buf, strings.TrimSuffix(tmpPrefix, Tabs))
 		}
 		for _, value := range tmpSlice {
-			TsvFormatPrint(value, prefix, write)
+			formatTsvResult(value, prefix, buf)
 		}
 	} else {
-		WritePrint(write, "%s%s\t\n", prefix, fmt.Sprint(data))
+		writeContentLineToBuf(buf, fmt.Sprintf("%s%s\t", prefix, fmt.Sprint(data)))
 	}
 }
 

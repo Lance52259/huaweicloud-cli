@@ -36,7 +36,7 @@ func executionWhenCustomInJsonInput(ctx *model.Context, val string, isBodyParam 
 }
 
 // dryRun模式下构造请求体时，对敏感/加密custom参数匿名处理
-func valueForDryRun(param *meta.InputParamValue) string {
+func valueForDryRun(param *meta.InputParam) string {
 	if isDryRun() && param.IsEncrypt {
 		return util.AnonymizeAll()
 	}
@@ -44,7 +44,7 @@ func valueForDryRun(param *meta.InputParamValue) string {
 }
 
 // 参数值为空对象时，构造请求体，根据其内容返回构造body时的值
-func valueForBlank(paramValue *meta.InputParamValue, vt simplifyValueType) interface{} {
+func valueForBlank(paramValue *meta.InputParam, vt simplifyValueType) interface{} {
 	if isDryRun() && paramValue.IsEncrypt {
 		return util.AnonymizeAll()
 	}

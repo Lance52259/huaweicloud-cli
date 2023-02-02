@@ -11,7 +11,7 @@ import (
 )
 
 func TestSetCustomParam(t *testing.T) {
-	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParamValue{Value: "testCustom01", HasParsed: true}}
+	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom01", HasParsed: true}}
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	setCustomParam(conf, testParams)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
@@ -58,9 +58,9 @@ func setCustomProfileForTest(conf *Conf) error {
 		return err
 	}
 	paramMap := meta.InputParams{
-		ProfileField: &meta.InputParamValue{Value: "testCustom", HasParsed: true},
-		AccessKey:    &meta.InputParamValue{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		SecretKey:    &meta.InputParamValue{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+		ProfileField: &meta.InputParam{Value: "testCustom", HasParsed: true},
+		AccessKey:    &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		SecretKey:    &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
 	}
 	err = ModifyConfiguration(configuration, "testCustom", paramMap)
 	conf.Configuration = configuration
@@ -69,7 +69,7 @@ func setCustomProfileForTest(conf *Conf) error {
 }
 
 func deleteCustomProfileForTest(conf *Conf) {
-	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParamValue{Value: "testCustom", HasParsed: true}}
+	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom", HasParsed: true}}
 	DeleteConfigure(conf, testParams)
 }
 
@@ -139,7 +139,7 @@ func TestGetCustomParamValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	customValue := &meta.InputParamValue{Value: "custom.test"}
+	customValue := &meta.InputParam{Value: "custom.test"}
 	err = GetCustomParamValue(Profile{CustomParam: nil, ProfileName: "test"}, "rr", customValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "test", "rr", util.CliShortName, "test")))
 
@@ -151,7 +151,7 @@ func TestGetCustomParamValue(t *testing.T) {
 	err = GetCustomParamValue(*conf.CustomProfile, "rr", customValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom", "rr", util.CliShortName, "testCustom")))
 
-	customValue = &meta.InputParamValue{Value: "custom.bb"}
+	customValue = &meta.InputParam{Value: "custom.bb"}
 	err = GetCustomParamValue(*conf.CustomProfile, "rr", customValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -159,7 +159,7 @@ func TestGetCustomParamValue(t *testing.T) {
 	}
 	assert.Equal(t, "test", customValue.Value)
 
-	customValue = &meta.InputParamValue{Value: "custom.aa"}
+	customValue = &meta.InputParam{Value: "custom.aa"}
 	err = GetCustomParamValue(*conf.CustomProfile, "rr", customValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -213,19 +213,19 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profileName := &meta.InputParamValue{Value: "custom.testCustom"}
+	profileName := &meta.InputParam{Value: "custom.testCustom"}
 	err = GetCustomProfileByProfileName(conf, profileName, ProfileFieldWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 
-	profileName = &meta.InputParamValue{Value: util.NullString}
+	profileName = &meta.InputParam{Value: util.NullString}
 	err = GetCustomProfileByProfileName(conf, profileName, ProfileFieldWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ProfileFieldWithCli)))
 
-	profileName = &meta.InputParamValue{Value: "testCustom"}
+	profileName = &meta.InputParam{Value: "testCustom"}
 	err = GetCustomProfileByProfileName(conf, profileName, ProfileFieldWithCli)
 	assert.Nil(t, err)
 
-	profileName = &meta.InputParamValue{Value: "testCustom", IsCustom: true}
+	profileName = &meta.InputParam{Value: "testCustom", IsCustom: true}
 	err = GetCustomProfileByProfileName(conf, profileName, ProfileFieldWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR)))
 	deleteCustomProfileForTest(conf)

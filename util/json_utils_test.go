@@ -31,30 +31,24 @@ func TestGetObject(t *testing.T) {
 	hookCreateMap["properties"] = propertiesMap
 
 	result := GetObject(resultMap, "components.schemas.HookCreate", Separator)
-	assert.NotNil(t, result)
+	assert.Equal(t, hookCreateMap, result)
 
 	result = GetObject(resultMap, "components/schemas/HookCreate", RefSeparator)
-	assert.NotNil(t, result)
+	assert.Equal(t, hookCreateMap, result)
 
 	result = GetObject(resultMap, "components.schemas.HookCreate", Separator)
-	assert.NotNil(t, result)
+	assert.Equal(t, hookCreateMap, result)
 
 	result = GetObject(resultMap, "components+schemas+HookCreate", "+")
-	assert.NotNil(t, result)
-	jsonByte, err := ToEscapeByte(result)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	FormatPrintJsonResult(string(jsonByte), nil)
+	assert.Equal(t, hookCreateMap, result)
 
-	result = GetObject(resultMap, "components+schemas+HookCreate", Separator)
+	result = GetObject(resultMap, "components.test.HookCreate", Separator)
 	assert.Nil(t, result)
 
 	result = GetObject(resultMap, "test+schemas+HookCreate", Separator)
 	assert.Nil(t, result)
 
-	result = GetObject(resultMap, "components.test.HookCreate", Separator)
+	result = GetObject(resultMap, "components+schemas+HookCreate", Separator)
 	assert.Nil(t, result)
 }
 

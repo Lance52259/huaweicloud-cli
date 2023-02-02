@@ -15,50 +15,50 @@ import (
 
 var (
 	paramLog = meta.InputParams{
-		MaxFileSize:     &meta.InputParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10},
-		MaxFileNum:      &meta.InputParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3},
-		Level:           &meta.InputParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4},
-		RetentionPeriod: &meta.InputParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30},
+		MaxFileSize:     &meta.InputParam{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		MaxFileNum:      &meta.InputParam{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		Level:           &meta.InputParam{Value: "info", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		RetentionPeriod: &meta.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false},
 	}
 )
 
 func TestCheckLevel(t *testing.T) {
-	paramValue := &meta.InputParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkLevel(Level, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
-	paramValue = &meta.InputParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkLevel(Level, paramValue)
 	assert.Nil(t, err)
-	assert.Equal(t, 4, paramValue.IntValue)
+	assert.Equal(t, "info", paramValue.Value)
 }
 
 func TestCheckMaxFileSize(t *testing.T) {
-	paramValue := &meta.InputParamValue{Value: "-1", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParamValue{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
-	paramValue = &meta.InputParamValue{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
-	paramValue = &meta.InputParamValue{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	assert.Nil(t, err)
-	assert.Equal(t, 50, paramValue.IntValue)
+	assert.Equal(t, "50", paramValue.Value)
 }
 
 func TestCheckIntTypeParam(t *testing.T) {
-	paramValue := &meta.InputParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkIntTypeParam(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkIntTypeParam(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &meta.InputParam{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkIntTypeParam(MaxFileSize, paramValue)
 	assert.Nil(t, err)
-	assert.Equal(t, 10, paramValue.IntValue)
+	assert.Equal(t, "10", paramValue.Value)
 }
 
 func TestSetLogConfig(t *testing.T) {
@@ -68,6 +68,21 @@ func TestSetLogConfig(t *testing.T) {
 	err = SetLogConfig(paramLog)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, util.CliLogConfigName)))
 	util.RemovePath(util.CliLogConfigName)
+	logParams := meta.InputParams{Level: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	err = SetLogConfig(logParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
+
+	logParams = meta.InputParams{MaxFileNum: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	err = SetLogConfig(logParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileNum)))
+
+	logParams = meta.InputParams{MaxFileSize: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	err = SetLogConfig(logParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
+
+	logParams = meta.InputParams{MaxFileSize: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	err = SetLogConfig(logParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 
 	err = SetLogConfig(paramLog)
 	assert.Nil(t, err)
@@ -90,9 +105,9 @@ func TestShowLogConfig(t *testing.T) {
 	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
 	ShowLogConfig(write)
 	assert.Empty(t, write.String())
-
 	err := SetLogConfig(paramLog)
 	assert.Nil(t, err)
+	write.Reset()
 	ShowLogConfig(write)
 	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
 	assert.Equal(t, expect, write.String())

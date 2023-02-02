@@ -76,7 +76,7 @@ func AnyTargetParamExist(targetParam []string, certParams meta.InputParams) bool
 }
 
 // 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
-func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (string, *meta.InputParamValue) {
+func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
@@ -86,21 +86,21 @@ func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (s
 				return paramWithCli, cliUserParamValue
 			}
 
-			if paramValue.ParamType != meta.ApiTypeParam {
+			if paramValue.ParamPosition != meta.ApiPosParam {
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
 			}
-			paramValue.ParamType = meta.ApiTypeParam
+			paramValue.ParamPosition = meta.ApiPosParam
 			return paramWithCli, cliUserParamValue
 		}
 	}
 	if hasParam {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParamValue{}
+	return util.NullString, &meta.InputParam{}
 }
 
 // 从map中获取cli系统参数的值,带cli-前缀的优先
-func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *meta.InputParamValue) {
+func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	reservedParamKey, ok := ReservedParamLib[param]
 	if ok {
 		paramValue, ok := paramMap[reservedParamKey]
@@ -111,18 +111,18 @@ func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *me
 	if paramValue, ok := paramMap[param]; ok {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParamValue{}
+	return util.NullString, &meta.InputParam{}
 }
 
 // 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
-func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string) (string, *meta.InputParamValue) {
+func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
 		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
 		if hasCliParam {
-			if hasParam && paramValue.ParamType != meta.ApiTypeParam {
-				paramValue.ParamType = meta.ApiTypeParam
+			if hasParam && paramValue.ParamPosition != meta.ApiPosParam {
+				paramValue.ParamPosition = meta.ApiPosParam
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
 				delete(paramMap, param)
 			}
@@ -132,7 +132,7 @@ func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string)
 	if hasParam {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParamValue{}
+	return util.NullString, &meta.InputParam{}
 }
 
 func FormatPrintWithOutParam(tip, command string) string {

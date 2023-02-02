@@ -39,11 +39,11 @@ func TestSetTimeoutByCondition(t *testing.T) {
 	isConnectTimeoutFromCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
-	ctx.InputParams[config.ConnectTimeout] = &meta.InputParamValue{Value: "1", HasParsed: true}
+	ctx.InputParams[config.ConnectTimeout] = &meta.InputParam{Value: "1", HasParsed: true}
 	isConnectTimeoutFromCommand, err = setTimeoutByCondition(ctx, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
-	ctx.InputParams[config.ConnectTimeout] = &meta.InputParamValue{Value: "-1", HasParsed: true}
+	ctx.InputParams[config.ConnectTimeout] = &meta.InputParam{Value: "-1", HasParsed: true}
 	_, err = setTimeoutByCondition(ctx, config.ConnectTimeout)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
 }
@@ -52,7 +52,7 @@ func parseInputParamToMapForTest(input []string) meta.InputParams {
 	params := meta.InputParams{}
 	for _, v := range input {
 		paramKey, paramValue := GetParamDetail(v)
-		params[paramKey] = &meta.InputParamValue{Value: paramValue, HasParsed: true}
+		params[paramKey] = &meta.InputParam{Value: paramValue, HasParsed: true}
 	}
 	return params
 }
@@ -110,7 +110,7 @@ func TestCheckTimeoutParams(t *testing.T) {
 	assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
 	assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
 
-	ctx.InputParams = meta.InputParams{config.ProfileField: &meta.InputParamValue{Value: "testTime01", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{config.ProfileField: &meta.InputParam{Value: "testTime01", HasParsed: true}}
 	ctx.Command.Conf.CustomProfile = nil
 	err = CheckTimeoutParams(ctx)
 	assert.Nil(t, err)

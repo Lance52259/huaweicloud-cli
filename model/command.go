@@ -23,42 +23,41 @@ func (c *Command) SetServiceCustomOperation() {
 	}
 }
 
-func IamPrintToken(result string, response *http.Response, cliContext *Context) {
+func IamPrintToken(result string, response *http.Response, cliCtx *Context) {
 	headerByte, err := util.ToEscapeByte(response.Header)
 	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
+		util.Warnln(util.CliTagError(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED)))
 		for k, v := range response.Header {
 			fmt.Println(k + util.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
 		}
-		util.PrintPrettyJson(cliContext.Command.Output, result, nil)
+		util.UnicodeAndPrintPrettyJson(cliCtx.Write, result)
 	} else {
 		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
-		ProcessOutput(result, cliContext)
+		util.ProcessOutput(result, cliCtx.Command.Output, cliCtx.Write)
 	}
 }
 
 // true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta.InputParamValue, error) {
-	timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(context.InputParams, standardTimeoutParam)
+func setTimeoutByCondition(ctx *Context, standardTimeoutParam string) (*meta.InputParam, error) {
+	timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(ctx.InputParams, standardTimeoutParam)
 	if timeoutKey == util.NullString {
-		return &meta.InputParamValue{}, nil
+		return &meta.InputParam{}, nil
 	}
-	timeoutValue.ParamType = meta.SysAndApiTypeParam
-	err := context.ParseCustomParamValue(timeoutValue, timeoutKey)
+	timeoutValue.ParamPosition = meta.SysAndApiPosParam
+	err := ctx.ParseCustomParamValue(timeoutValue, timeoutKey)
 	if err != nil {
-		return &meta.InputParamValue{}, err
+		return &meta.InputParam{}, err
 	}
 	err = setTimeout(timeoutKey, standardTimeoutParam, timeoutValue)
 	return timeoutValue, err
 }
 
-func setTimeout(paramName, standardTimeoutParam string, value *meta.InputParamValue) error {
+func setTimeout(paramName, standardTimeoutParam string, value *meta.InputParam) error {
 	timeout, err := strconv.Atoi(value.Value)
 	if err != nil || timeout <= 0 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
 	}
 	config.TimeoutMap[standardTimeoutParam] = time.Duration(timeout) * time.Second
-	value.IntValue = timeout
 	return nil
 }
 
@@ -82,7 +81,7 @@ func CheckTimeoutParams(ctx *Context) error {
 	return getTimeoutFromConfigure(ctx, readTimeoutInCommand, connectTimeoutInCommand)
 }
 
-func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParamValue) error {
+func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParam) error {
 	err := context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
 	if err != nil {
 		profileKey, _ := config.GetReservedParamValue(context.InputParams, config.ProfileField)

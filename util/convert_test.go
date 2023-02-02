@@ -22,7 +22,8 @@ func TestJsonOperator(t *testing.T) {
 
 	mapStr, err := ConvertMapToJsonStr(jsonMap)
 	assert.Nil(t, err)
-	FormatPrintJsonResult(mapStr, nil)
+	except := "{\"Address\":{\"City\":\"New York\",\"Street\":\"Carlton Rd\"},\"Age\":12,\"Citizenship\":[\"China\",\"USA\",\"Canada\"],\"Name\":\"Barron Trump\",\"Parents\":[{\"first\":\"Melania\",\"last\":\"Trump\"},{\"Fist\":\"Donald\",\"Last\":\"Trump\"}]}"
+	assert.Equal(t, except, mapStr)
 
 	emptyMap := DeepCopyObjItems(jsonMap)
 	assert.True(t, isEmpty(emptyMap))

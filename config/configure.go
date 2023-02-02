@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
+	"io"
 	"io/ioutil"
 	"os"
 	"strings"
@@ -158,6 +159,9 @@ func GetProfile(conf *Conf, name string) error {
 	if conf.ConfigureErr != nil {
 		return conf.ConfigureErr
 	}
+	if conf.Configuration == nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	}
 	if name == util.NullString {
 		name = conf.Configuration.CurrentProfile
 	}
@@ -173,6 +177,9 @@ func GetProfile(conf *Conf, name string) error {
 func LoadCurrentProfile(conf *Conf) error {
 	if conf.ConfigureErr != nil {
 		return conf.ConfigureErr
+	}
+	if conf.Configuration == nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	}
 	profile, ok := conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	if !ok {
@@ -304,7 +311,7 @@ func getInitParam(paramMap meta.InputParams, paramKey string) error {
 	}
 	inputByte := bytes.TrimSpace(input)
 	if err = checkInitParamValid(inputByte, paramKey, initParamKey); err == nil {
-		paramMap[paramKey] = &meta.InputParamValue{Value: string(inputByte)}
+		paramMap[paramKey] = &meta.InputParam{Value: string(inputByte)}
 	}
 	return err
 }
@@ -356,7 +363,7 @@ func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error 
 }
 
 // 交互式初始化配置
-func InitConfigure(conf *Conf, params meta.InputParams) {
+func InitConfigure() {
 	if util.InteractiveMode {
 		util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		return
@@ -447,7 +454,7 @@ func AllParamForAgExist(paramMap meta.InputParams) error {
 }
 
 // 查看配置项
-func ShowConfigure(conf *Conf, paramMap meta.InputParams) {
+func ShowConfigure(conf *Conf, paramMap meta.InputParams, write io.Writer) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -490,7 +497,7 @@ func ShowConfigure(conf *Conf, paramMap meta.InputParams) {
 		util.Errorln(util.CliTagError(err))
 		return
 	}
-	printResultByOutPutParams(paramMap, jsonStr, nil)
+	configCmdOutput(paramMap, write, string(jsonStr))
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -524,7 +531,7 @@ func getJsonByte(config interface{}) ([]byte, error) {
 }
 
 // 配置项列表查询
-func ListConfigure(conf *Conf, paramMap meta.InputParams) {
+func ListConfigure(conf *Conf, paramMap meta.InputParams, write io.Writer) {
 	if conf.ConfigureErr != nil {
 		util.Errorln(conf.ConfigureErr)
 		return
@@ -568,7 +575,7 @@ func ListConfigure(conf *Conf, paramMap meta.InputParams) {
 		util.CLIDebug("Failed to marshal the configuration: " + err.Error())
 		util.Errorln(util.CliTagError(err))
 	}
-	printResultByOutPutParams(paramMap, jsonStr, nil)
+	configCmdOutput(paramMap, write, string(jsonStr))
 }
 
 // 删除指定配置项或其custom参数
@@ -593,7 +600,7 @@ func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 		deleteProfileCustomParam(conf.Configuration, profileName.Value, customParamValue.Value)
 		return
 	}
-	// cloushell场景下删除'default'配置项时进行确认
+	// CloudShell场景下删除'default'配置项时进行确认
 	if !util.IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
 		util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
 		flag, err := util.ReadUserConfirm()
@@ -611,29 +618,29 @@ func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 	deleteProfile(conf.Configuration, profileName.Value)
 }
 
-func deleteProfile(configuration *Configuration, profileName string) {
-	configuration.deleteProfile(profileName)
-	if configuration.isEmpty() {
+func deleteProfile(config *Configuration, profileName string) {
+	config.deleteProfile(profileName)
+	if config.isEmpty() {
 		removeConfigFiles()
 		util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 	} else {
-		if profileName == configuration.CurrentProfile {
+		if profileName == config.CurrentProfile {
 			// 将第一个profile设为当前的
-			configuration.CurrentProfile = configuration.Profiles[0].ProfileName
+			config.CurrentProfile = config.Profiles[0].ProfileName
 		}
-		err := saveConfiguration(configuration)
+		err := saveConfiguration(config)
 		if err != nil {
 			util.Errorln(err)
 			return
 		}
-		util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
-		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
+		util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, config.CurrentProfile))
+		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, config.CurrentProfile))
 	}
 }
 
 // 删除所有配置项及其custom参数
-func clearAllConfigure(conf *Conf, paramMap meta.InputParams) {
+func ClearAllConfigure() {
 	var needRemovePath []string
 	var notExistPathNum int
 	for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
@@ -659,7 +666,12 @@ func clearAllConfigure(conf *Conf, paramMap meta.InputParams) {
 		return
 	}
 	for _, path := range needRemovePath {
-		err := os.RemoveAll(path)
+		if path == meta.ConfigPath {
+			writeContentToFile(fixedContentWriter{content: "0"}, path)
+			writeContentToFile(fixedContentWriter{content: "1"}, path)
+			writeContentToFile(randomContentWriter{}, path)
+		}
+		err = os.RemoveAll(path)
 		if err == nil {
 			continue
 		}

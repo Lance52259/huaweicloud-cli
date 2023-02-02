@@ -55,17 +55,17 @@ func TestCommand(t *testing.T) {
 	assert.True(t, true)
 }
 
-func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParamValue, error) {
+func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, error) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
-		return &model.Context{}, &meta.InputParamValue{}, err
+		return &model.Context{}, &meta.InputParam{}, err
 	}
 	ctx.InputParams = testParams
 	region, regionIndex, err := getRegionForYaml(ctx)
 	if err != nil {
-		return &model.Context{}, &meta.InputParamValue{}, err
+		return &model.Context{}, &meta.InputParam{}, err
 	}
 	err = constructCommand(ctx.Command, region, regionIndex)
 	if err != nil {

@@ -49,20 +49,24 @@ func paramDictCN() {
 }
 
 func outPutParamDictCN() {
-	dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "%s输出错误,json结果将会被原样输出"
-	dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "如果打印信息出现错乱情况,请调整终端宽度"
-	dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "table输出错误:缺少%s参数"
+	dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "json结果将会被原样输出:%s输出错误"
+	dictCN[MSG_OUTPUT_KNOWN_ERROR] = "json结果将会被原样输出:%s输出错误:%s"
+	dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "获取终端宽度失败,将使用默认宽度.若打印信息出现错乱,请调整终端宽度"
+	dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "缺少%s参数"
 	dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
 	dictCN[MSG_GET_TERMINAL_WIDE_ERROR] = "获取终端宽度失败:%s"
+	dictCN[MSG_GET_TABLE_COLS_WIDE_ERROR] = "获取表格各列宽度失败"
+	dictCN[MSG_GET_TABLE_COLS_CONTENT_ERROR] = "获取表格各列内容失败"
 	dictCN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "参数%s中字段%s对应的值为null"
 	dictCN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "参数%s中字段%s不是数组"
 	dictCN[MSG_UNSUPPORTED_PRINT_ERROR] = "不支持的打印类型:%s"
+	dictCN[MSG_UNSUPPORTED_PRINT_FORMAT_ERROR] = "不支持的输出方式:%s"
 	dictCN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "参数%s中的%s不是数组,需指定要打印的列字段"
 	dictCN[MSG_NOT_ROOT_ELEMENT_ERROR] = "参数%s的值不是根元素,请输入cli-output-rows参数指定打印的层级"
 	dictCN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "参数%s中的字段%s输入错误:数组索引越界,数组长度为%s,输入的索引为%s"
 	dictCN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "参数%s缺少'%s'"
-	dictCN[MSG_EMPTY_SLICE_ERROR] = "table输出错误:待打印的数据为空数组"
-	dictCN[MSG_PARAM_INVALID_VALUE_ERROR] = "table输出错误:参数%s的值不正确"
+	dictCN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "待打印的数据不是数组"
+	dictCN[MSG_PARAM_INVALID_VALUE_ERROR] = "参数%s的值不正确"
 	dictCN[MSG_ROWS_PARAM_INDEX_ERROR] = "参数%s中的%s字段的索引%s不正确"
 	dictCN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "%s的值不正确"
 	dictCN[MSG_OUTPUT_PARAM_INVAILD_ERROR] = "参数%s的值不正确:%s"
@@ -74,6 +78,7 @@ func outPutParamDictCN() {
 	dictCN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "仅允许table输出时通过输入cli-output-num参数指定是否打印行号"
 	dictCN[MSG_CLI_OUTPUT_FIRST_TIP] = "参数cli-output/cli-query指定的输出方式优先于%s输出"
 	dictCN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "待打印数据为空"
+	dictCN[MSG_REQUEST_DIAGNOSIS_TIP] = "请求诊断请参考以下内容:"
 }
 
 func autoCompleteDictCN() {
@@ -320,7 +325,7 @@ func apiExplorerDictCN() {
 	dictCN[MSG_INPUT_VALID_REGION_TIP] = "请输入cli-region"
 	dictCN[MSG_INPUT_VALID_REGION_FAILED] = "%s的值不支持,当前支持的区域值如下:%s"
 	dictCN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "当前配置项中cli-region的值不支持,当前支持的区域值如下:%s"
-	dictCN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "错误详情参见错误中心'%s?keyword=%s&product=%s'"
+	dictCN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "错误详情参见错误中心'%s%s'"
 	dictCN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "错误详情参见错误中心'%s/errorcode?product=%s'"
 	dictCN[MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取服务列表失败,将使用已过期的本地缓存数据"
 	dictCN[MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取API列表失败,将使用已过期的本地缓存数据"
@@ -478,9 +483,9 @@ func agDictCN() {
 }
 
 func envDictCN() {
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT] = "隐私声明"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_INTL] = "《华为云隐私政策声明》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42] = "《隐私声明》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD] = "《移动云隐私权政策》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE] = "《隐私声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP] = "隐私声明"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_INTL_TIP] = "《华为云隐私政策声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42_TIP] = "《隐私声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP] = "《移动云隐私权政策》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIP] = "《隐私声明》"
 }

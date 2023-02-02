@@ -69,7 +69,7 @@ func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	}
 }
 
-func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParamValue) error {
+func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
 	if !strings.Contains(cliRequest.Path, "{{") {
 		return nil
 	}
@@ -109,7 +109,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 }
 
 // 从ctx的projectIdParam和profile中获取project_id参数
-func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.InputParamValue) error {
+func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.InputParam) error {
 	if isSpecialCategory(ctx.Command.ServiceCategory) {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 	}
@@ -149,9 +149,9 @@ func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[stri
 }
 
 // 处理原jsonInput中的数据，若该数据为custom值，询问用户是否原样处理or退出
-func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) (meta.InputParams, error) {
-	result := make(meta.InputParams, len(params))
-	for k, v := range params {
+func assembleJsonInputParams(ctx *model.Context, jsonParams map[string]interface{}) (meta.InputParams, error) {
+	result := make(meta.InputParams, len(jsonParams))
+	for k, v := range jsonParams {
 		arrayParam, ok := v.([]interface{})
 		if !ok {
 			val, err := util.InterfaceToString(k, v)
@@ -162,7 +162,7 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 			if err != nil {
 				return nil, err
 			}
-			result[k] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[k] = &meta.InputParam{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 			continue
 		}
 		for i, v := range arrayParam {
@@ -175,7 +175,7 @@ func assembleJsonInputParams(ctx *model.Context, params map[string]interface{}) 
 				return nil, err
 			}
 
-			result[fmt.Sprintf("%s.%v", k, i+1)] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			result[fmt.Sprintf("%s.%v", k, i+1)] = &meta.InputParam{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 	}
 	return result, nil
@@ -209,14 +209,14 @@ func buildCookieParams(cookies meta.InputParams, request *http.Request) {
 	}
 }
 
-func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
+func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
 	var sortBodyParams []string
 	for paramKey := range bodyParams {
 		sortBodyParams = append(sortBodyParams, paramKey)
 	}
 	// 排序
 	sort.Sort(model.ParamNames(sortBodyParams))
-	targetBody, err := buildBodyInner(bodyParams, sortBodyParams, bodyTemplate, paramLib)
+	targetBody, err := buildBodyInner(bodyParams, sortBodyParams, bodyTemplate)
 	if err != nil {
 		return nil, err
 	}
@@ -311,7 +311,7 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 		return
 	}
 
-	cliRequest.BodyMap, err = buildBody(ctx.BodyParams, requestBody, ctx.Command.Definition.Params)
+	cliRequest.BodyMap, err = buildBody(ctx.BodyParams, requestBody)
 	if err != nil {
 		return err
 	}
@@ -342,7 +342,7 @@ func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 			if err != nil {
 				return util.UseTagError(err)
 			}
-			ctx.FormData[formDataKey] = &meta.InputParamValue{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.FormData[formDataKey] = &meta.InputParam{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 	}
 	if len(ctx.FormData) == 0 {
@@ -384,7 +384,7 @@ func buildFormDataParams(ctx *model.Context, mpWriter *multipart.Writer) error {
 	return nil
 }
 
-func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, paramValue *meta.InputParamValue) error {
+func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, paramValue *meta.InputParam) error {
 	realPath, err := util.CheckInputFileExtAndSize(paramValue.Value, util.MaxUploadFileSize)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, fileParamKey, err.Error()))
@@ -421,7 +421,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 	}
 	if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
 		fmt.Println()
-		util.PrintPrettyJson(&util.OutputInfo{OutputFormat: util.RawFormat, FilterExpression: util.NullString}, bodyStr, write)
+		util.UnicodeAndPrintPrettyJson(write, bodyStr)
 	} else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, xmlContentType) {
 		fmt.Println()
 		fmt.Println(string(bodyStr))
@@ -475,7 +475,7 @@ func assembleHeader(ctx *model.Context, v meta.InnerParam, cliRequest *meta.CLIR
 		}
 	}
 	if flag {
-		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.InputParamValue{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.InputParam{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if !flag && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
 		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
@@ -598,7 +598,7 @@ func buildCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 			if err != nil {
 				return err
 			}
-			cliRequest.Cookie[cKey] = &meta.InputParamValue{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			cliRequest.Cookie[cKey] = &meta.InputParam{Value: val, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		return nil
 	}

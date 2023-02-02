@@ -12,6 +12,7 @@ import (
 	"math"
 	"net/http"
 	"testing"
+	"time"
 )
 
 var tempParameter1 = []interface{}{
@@ -198,23 +199,9 @@ func TestReplaceParamReference(t *testing.T) {
 	bodyParamMap[tagSchema] = refMap
 	paramArr[1] = bodyParamMap
 	assembleDefinitions(resultMap)
-
-	jsonByte, err := util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	outputInfo := config.BuildInitOutputInfo()
-	util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
-
 	replaceParamReference(bodyParamMap)
-
-	jsonByte, err = util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
+	_, ok  := refMap["CreateServersReq"]
+	assert.True(t, ok)
 }
 
 func assembleDefinitions(resultMap map[string]interface{}) {
@@ -371,7 +358,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	assert.Equal(t, expect, outParamsArr)
 }
 
-func TestGetParametersV2(t *testing.T) {
+func TestParseAndReturnApiDefinitionV2(t *testing.T) {
 	jsonMap := map[string]interface{}{
 		"definitions": tempDefinitions,
 		"paths": map[string]interface{}{
@@ -379,65 +366,51 @@ func TestGetParametersV2(t *testing.T) {
 				"POST": map[string]interface{}{
 					"parameters": tempParameter1,
 				},
-				"parameters": tempParameter2[:2],
+				"parameters": tempParameter2[:1],
 			},
 		},
 		"version": "2.0.1",
 	}
-	jsonByte, err := util.ToEscapeByte(jsonMap)
+	apiDefinition, err := parseAndReturnApiDefinitionV2(jsonMap)
+	assert.Nil(t, err)
+	assert.NotNil(t, apiDefinition)
+	assert.Len(t, apiDefinition.Params, 3)
+
+	jsonByte, err := util.ToEscapeByte(apiDefinition)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	outputInfo := config.BuildInitOutputInfo()
-	util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
-
-	apiDefinition, err := parseAndReturnApiDefinitionV2(jsonMap)
-	assert.Nil(t, err)
-	assert.NotNil(t, apiDefinition)
-	assert.Len(t, apiDefinition.Params, 4)
-
-	jsonByte, err = util.ToEscapeByte(apiDefinition)
-	assert.Nil(t, err)
-	if err == nil {
-		util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
-	}
+	except := `{"Params":[{"ParamName":"X-Auth-Token","Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"ParamName":"project_id","Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"name","Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	assert.Equal(t, except, string(jsonByte))
 }
 
-func TestGetParametersNoParaV2(t *testing.T) {
+func TestParseAndReturnApiDefinitionV2_emptyPathMap(t *testing.T) {
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap[tagPaths] = pathMap
 	resultMap[model.VersionOperate] = "2.0.1"
 	pathValue := make(map[string]interface{})
 	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
-
 	pathValue[tagParameters] = tempParameter2[:2]
 
 	methodValue := make(map[string]interface{})
 	pathValue[util.PostMethod] = methodValue
-
-	jsonByte, err := util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	util.FormatPrintJsonResult(string(jsonByte), nil)
-
 	apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
 	assert.Nil(t, err)
 	assert.NotNil(t, apiDefinition)
 	assert.Len(t, apiDefinition.Params, 2)
 
-	jsonByte, err = util.ToEscapeByte(apiDefinition)
+	jsonByte, err := util.ToEscapeByte(apiDefinition)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	util.FormatPrintJsonResult(string(jsonByte), nil)
+	except := `{"Params":[{"ParamName":"project_id","Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"server_id","Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	assert.Equal(t, except, string(jsonByte))
 }
 
-func TestGetParametersDuplicateV2(t *testing.T) {
+func TestParseAndReturnApiDefinitionV2_DuplicateParameters(t *testing.T) {
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap[tagPaths] = pathMap
@@ -450,23 +423,18 @@ func TestGetParametersDuplicateV2(t *testing.T) {
 	methodValue[tagParameters] = tempParameter1
 	resultMap["definitions"] = tempDefinitions
 
-	jsonByte, err := util.ToEscapeByte(resultMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	util.FormatPrintJsonResult(string(jsonByte), nil)
-
 	apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
 	assert.Nil(t, err)
 	assert.NotNil(t, apiDefinition)
 	assert.Len(t, apiDefinition.Params, 4)
 
-	jsonByte, err = util.ToEscapeByte(apiDefinition)
+	jsonByte, err := util.ToEscapeByte(apiDefinition)
 	assert.Nil(t, err)
-	if err == nil {
-		util.FormatPrintJsonResult(string(jsonByte), nil)
+	if err != nil {
+		return
 	}
+	except := `{"Params":[{"ParamName":"X-Auth-Token","Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"ParamName":"project_id","Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"server_id","Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"},{"ParamName":"name","Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	assert.Equal(t, except, string(jsonByte))
 }
 
 func prepareResponseForTest(url string) (*http.Response, error) {
@@ -502,17 +470,17 @@ func TestParseStringAndFile(t *testing.T) {
 	}
 	currentKey := "testKey"
 	paramKey := "test.testKey"
-	err := parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParamValue{Value: "testValue", HasParsed: true}, tmpParam)
+	err := parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "testValue", HasParsed: true}, tmpParam)
 	assert.Nil(t, err)
 	assert.Equal(t, "testValue", upItem[currentKey].(string))
-	err = parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParamValue{Value: "0.125", HasParsed: true}, tmpParam)
+	err = parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "0.125", HasParsed: true}, tmpParam)
 	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
 }
 
 func TestParseInteger(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
 	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "integerParam", ParamType: string(model.IntegerType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	paramValue := &meta.InputParamValue{Value: "233", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "233", HasParsed: true}
 	currentParam := "integerParam"
 	paramKey := "test.integerParam"
 	err := parseInteger(upItem, currentParam, paramKey, paramValue, tmpParam)
@@ -533,7 +501,7 @@ func TestParseInteger(t *testing.T) {
 func TestParseNumberAndFloat(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
 	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "numberParam", ParamType: string(model.FloatType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	paramValue := &meta.InputParamValue{Value: "0.125", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "0.125", HasParsed: true}
 	currentParam := "numberParam"
 	paramKey := "test.numberParam"
 	err := parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
@@ -558,7 +526,7 @@ func TestParseNumberAndFloat(t *testing.T) {
 func TestParseBoolean(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
 	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "booleanParam", ParamType: string(model.BooleanType)}
-	paramValue := &meta.InputParamValue{Value: "false", HasParsed: true}
+	paramValue := &meta.InputParam{Value: "false", HasParsed: true}
 	currentParam := "booleanParam"
 	paramKey := "test.booleanParam"
 	err := parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)
@@ -951,6 +919,8 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
+	// 避免触发APIE接口门禁
+	time.Sleep(5 * time.Second)
 	err := getTestDataForReplaceReference("HWCloudCliTestTriple", "StartInstance")
 	assert.Nil(t, err)
 	if err != nil {

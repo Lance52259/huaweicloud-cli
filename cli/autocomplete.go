@@ -349,7 +349,7 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if model.IsParam(complete.CurrentArgs) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
 		if len(paramValue) > 0 {
-			ctx.InputParams[paramKey] = &meta.InputParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+			ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 		}
 	}
 	currentRegionValue, currentRegionKey, _ := getRegionForYaml(ctx)
@@ -398,7 +398,7 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 }
 
 // 自动补全当前参数的value值
-func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.InputParamValue) []prompt.Suggest {
+func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.InputParam) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
 	if compCtx.Command == nil || !model.IsParam(complete.CurrentArgs) {
 		return paramSlice
@@ -466,7 +466,7 @@ func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool 
 }
 
 // 自动补全projectID值
-func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParamValue) []prompt.Suggest {
+func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParam) []prompt.Suggest {
 	var paramSlice []prompt.Suggest
 	promptProjectIDs = map[string]string{}
 	err := buildPromptProjectIdProfile(compCtx, regionValue)
@@ -482,7 +482,7 @@ func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParam
 }
 
 // 根据用户入参构建用于获取项目id的配置项
-func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.InputParamValue) error {
+func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.InputParam) error {
 	if compCtx.Command.Profile != nil && compCtx.Command.Profile.IsValid() == nil {
 		return nil
 	}

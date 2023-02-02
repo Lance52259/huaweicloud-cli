@@ -22,8 +22,8 @@ func InitializeNewCLIContext() *Context {
 		BodyParams:     make(meta.InputParams),
 		Command:        InitCommand(),
 		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
-		ProjectIdParam: &meta.InputParamValue{},
-		DomainIdParam:  &meta.InputParamValue{},
+		ProjectIdParam: &meta.InputParam{},
+		DomainIdParam:  &meta.InputParam{},
 	}
 }
 
@@ -46,8 +46,8 @@ func InitializeMiddleContext(conf *config.Conf, profile *config.Profile) *Contex
 		HeaderParams:   make(meta.InputParams),
 		Command:        &Command{Conf: conf, Profile: profile},
 		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
-		ProjectIdParam: &meta.InputParamValue{},
-		DomainIdParam:  &meta.InputParamValue{}}
+		ProjectIdParam: &meta.InputParam{},
+		DomainIdParam:  &meta.InputParam{}}
 }
 
 func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
@@ -99,7 +99,7 @@ func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) 
 		return nil
 	}
 	var profileKey string
-	var profileName *meta.InputParamValue
+	var profileName *meta.InputParam
 	if paramKey == config.ProfileFieldWithCli || paramKey == config.ProfileField {
 		// 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
 		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileField)
@@ -112,18 +112,18 @@ func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) 
 	return config.LoadCurrentProfile(c.Conf)
 }
 
-func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParamValue, profileKey string) error {
+func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam, profileKey string) error {
 	if profileKey == config.ProfileFieldWithCli {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
-	if profileName.ParamType == util.NullString {
+	if profileName.ParamPosition == util.NullString {
 		if c.IsAutoComplete || c.IsHelp {
 			// 自动补全时,无cli-profile参数的情况下,直接返回当前接口中的profile值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
 		_, customizeBodyApi := IsSpecialServiceApi(c.Service, c.Operation)
 		if !customizeBodyApi {
-			profileName.ParamType = meta.SysAndApiTypeParam
+			profileName.ParamPosition = meta.SysAndApiPosParam
 			// 非特殊接口则不询问用户参数位置归属,直接根据profile的名称返回profile的值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
@@ -131,7 +131,7 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam
 			return err
 		}
 	}
-	if profileName.ParamType == meta.SystemTypeParam || profileName.ParamType == meta.SysAndApiTypeParam {
+	if profileName.ParamPosition == meta.SystemPosParam || profileName.ParamPosition == meta.SysAndApiPosParam {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	} else {
 		return config.LoadCurrentProfile(c.Conf)

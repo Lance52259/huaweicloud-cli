@@ -165,7 +165,7 @@ func isHiddenParams(param meta.InnerParam, service string) bool {
 	return util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header)
 }
 
-func execute(cliContext *model.Context, regionValue *meta.InputParamValue) {
+func execute(cliContext *model.Context, regionValue *meta.InputParam) {
 	cliRequest, err := constructCLIRequest(cliContext, regionValue)
 	if err != nil {
 		util.Errorln(err)

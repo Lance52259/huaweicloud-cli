@@ -21,9 +21,9 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := meta.InputParams{
-		config.ProfileField:     &meta.InputParamValue{Value: "testProfileName", HasParsed: true},
-		config.SkipSecureVerify: &meta.InputParamValue{Value: "testSkip", HasParsed: true},
-		config.SecretKey:        &meta.InputParamValue{Value: "testSK", HasParsed: true},
+		config.ProfileField:     &meta.InputParam{Value: "testProfileName", HasParsed: true},
+		config.SkipSecureVerify: &meta.InputParam{Value: "testSkip", HasParsed: true},
+		config.SecretKey:        &meta.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkpSecureVerify(command, inputCmd)
 	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
@@ -83,7 +83,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
-	ClientSkipSecureVerify.cliProfileParam = &meta.InputParamValue{Value: "noProfileForSkipSecureVerify", HasParsed: true}
+	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
 	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
@@ -97,7 +97,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
-	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.InputParamValue{Value: util.FalseStr, HasParsed: true}
+	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.InputParam{Value: util.FalseStr, HasParsed: true}
 	util.Environment = "prod"
 	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
@@ -120,15 +120,15 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	assert.NotNil(t, err)
 	assert.True(t, flag)
 
-	ClientSkipSecureVerify.cliProfileParam = &meta.InputParamValue{Value: "setProfileForCommandByParam", HasParsed: true}
+	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "setProfileForCommandByParam", HasParsed: true}
 	flag, err = setProfileForCommandByParam()
 	assert.NotNil(t, err)
 	assert.False(t, flag)
 
 	paramMap := meta.InputParams{
-		config.ProfileField: &meta.InputParamValue{Value: "setProfileForCommandByParam", HasParsed: true},
-		config.AccessKey:    &meta.InputParamValue{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
-		config.SecretKey:    &meta.InputParamValue{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
+		config.ProfileField: &meta.InputParam{Value: "setProfileForCommandByParam", HasParsed: true},
+		config.AccessKey:    &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		config.SecretKey:    &meta.InputParam{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
 	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
@@ -155,9 +155,9 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 
 func TestPromptProfilePriority(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{
-		cliProfileParam: &meta.InputParamValue{Value: "test"},
-		profileParam:    &meta.InputParamValue{ParamType: meta.SysAndApiTypeParam},
+		cliProfileParam: &meta.InputParam{Value: "test"},
+		profileParam:    &meta.InputParam{ParamPosition: meta.SysAndApiPosParam},
 	}
 	promptProfilePriority()
-	assert.Equal(t, meta.ApiTypeParam, ClientSkipSecureVerify.profileParam.ParamType)
+	assert.Equal(t, meta.ApiPosParam, ClientSkipSecureVerify.profileParam.ParamPosition)
 }

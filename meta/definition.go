@@ -6,13 +6,13 @@ import (
 )
 
 type CLIRequest struct {
-	Scheme           string                 // 传输协议 HTTP HTTPS
-	Path             string                 // api 资源路径
-	Method           string                 // 请求方法
-	Query            string                 // 查询参数
-	Body             interface{}            // body 体
-	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
-	ContentType      string                 // 内容格式 默认application/json
+	Scheme           string                                             // 传输协议 HTTP HTTPS
+	Path             string                                             // api 资源路径
+	Method           string                                             // 请求方法
+	Query            string                                             // 查询参数
+	Body             interface{}                                        // body 体
+	XApiExplorerAuth bool                                               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
+	ContentType      string                                             // 内容格式 默认application/json
 	Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
 	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
 	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的Auth模式
@@ -29,11 +29,11 @@ type WaitDefinition struct {
 }
 
 type InnerParam struct {
-	ParamName        string        // API参数名
-	Required         bool          // 是否必须
-	Position         string        // 参数位置 head, path, query, body
-	ParamType        string        // 参数类型 string integer boolean array object
-	Usage            string        // 使用说明
+	ParamName        string                                            // API参数名
+	Required         bool                                              // 是否必须
+	Position         string                                            // 参数位置 head, path, query, body
+	ParamType        string                                            // 参数类型 string integer boolean array object
+	Usage            string                                            // 使用说明
 	Default          interface{}   `json:"Default,omitempty"`          // 默认值
 	EnumValue        []interface{} `json:"EnumValue,omitempty"`        // 枚举值
 	MinLength        float64       `json:"MinLength,omitempty"`        // string 类型 字符串最小长度
@@ -56,16 +56,16 @@ type LastMatched struct {
 	Partial string
 }
 
-type InputParams map[string]*InputParamValue
+type InputParams map[string]*InputParam
 
-type InputParamValue struct {
-	Value     string         // 用户入参的参数值
-	IsCustom  bool           // 用户入参的参数值是否使用custom
-	IsEncrypt bool           // 用户入参的custom参数值是否加密
-	IntValue  int            // 用户入参的参数值转为数字
-	HasParsed bool           // 标识此用户入参的参数值是否已经解析了
-	ParamType string         // 标识此参数是系统参数（sys），Api参数（api），或（both），避免前后重复询问
-	MatchType ParamMatchType // 标识此参数是完全匹配还是部分匹配
+type InputParam struct {
+	Value           string         // 用户入参的参数值
+	IsCustom        bool           // 用户入参的参数值是否使用custom
+	IsEncrypt       bool           // 用户入参的custom参数值是否加密
+	HasParsed       bool           // 标识此用户入参的参数值是否已经解析了
+	ParamPosition   string         // 标识此参数的位置: 系统参数(sys),Api参数(api),或(both),避免前后重复询问
+	MatchedApiType  ParamMatchType // 标识此参数是完全匹配还是部分匹配
+	MatchedApiParam InnerParam     // 标识此参数匹配到的api参数
 }
 
 type ApiDefinition struct {
@@ -168,9 +168,9 @@ const (
 	YamlSuffix              = ".yaml"
 	JsonSuffix              = ".json"
 	BckSuffix               = ".bck"
-	ApiTypeParam            = "api"
-	SystemTypeParam         = "sys"
-	SysAndApiTypeParam      = "both"
+	ApiPosParam             = "api"
+	SystemPosParam          = "sys"
+	SysAndApiPosParam       = "both"
 	CommonFormat            = "common"
 	PasswordFormat          = "password"
 )

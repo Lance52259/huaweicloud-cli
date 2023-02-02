@@ -20,16 +20,16 @@ func TestIsKeyEmpty(t *testing.T) {
 
 func TestGetReservedParamValueAndWarning(t *testing.T) {
 	testParams := meta.InputParams{
-		ProfileFieldWithCli: &meta.InputParamValue{Value: "custom.testCustom", HasParsed: true},
-		ProfileField:        &meta.InputParamValue{Value: "testCustom", HasParsed: true},
+		ProfileFieldWithCli: &meta.InputParam{Value: "custom.testCustom", HasParsed: true},
+		ProfileField:        &meta.InputParam{Value: "testCustom", HasParsed: true},
 	}
 	paramKey, paramValue := GetReservedParamValueAndWarning(testParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 
 	testParams = meta.InputParams{
-		ProfileFieldWithCli: &meta.InputParamValue{Value: "custom.testCustom", HasParsed: true},
-		Region:              &meta.InputParamValue{Value: "testCustom", HasParsed: true},
+		ProfileFieldWithCli: &meta.InputParam{Value: "custom.testCustom", HasParsed: true},
+		Region:              &meta.InputParam{Value: "testCustom", HasParsed: true},
 	}
 	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, Region)
 	assert.Equal(t, Region, paramKey)
@@ -46,8 +46,8 @@ func TestGetReservedParamValueAndWarning(t *testing.T) {
 
 func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 	testParams := meta.InputParams{
-		ProfileFieldWithCli: &meta.InputParamValue{Value: "custom.testCustom", HasParsed: true},
-		ProfileField:        &meta.InputParamValue{Value: "testCustom", HasParsed: true},
+		ProfileFieldWithCli: &meta.InputParam{Value: "custom.testCustom", HasParsed: true},
+		ProfileField:        &meta.InputParam{Value: "testCustom", HasParsed: true},
 	}
 	paramKey, paramValue := GetReservedParamAndDeleteRedundant(testParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)

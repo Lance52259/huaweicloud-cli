@@ -4,6 +4,7 @@ package util
 import (
 	"fmt"
 	"github.com/sirupsen/logrus"
+	"io"
 	"io/ioutil"
 	"log"
 	"os"
@@ -192,8 +193,8 @@ func CliLogError(msg interface{}) {
 }
 
 // 记录ERROR级别日志、普通打印
-func CliLogErrorAndPrintln(msg interface{}) {
-	fmt.Println(msg)
+func CliLogErrorAndPrintln(write io.Writer, msg interface{}) {
+	WritePrint(write, "%s\n", msg)
 	CliLogError(msg)
 }
 

@@ -13,8 +13,8 @@ import (
 func TestShowVersion(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com" +
 		"\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
-	params := []meta.InputParams{{model.ParamHelp: &meta.InputParamValue{Value: util.NullString, HasParsed: true}},
-		{"XXX": &meta.InputParamValue{Value: util.NullString, HasParsed: true}}}
+	params := []meta.InputParams{{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+		{"XXX": &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}
 	ctx.Write = write
@@ -55,7 +55,7 @@ func TestVersionCmdParamValid(t *testing.T) {
 	isRight = versionCmdParamValid(ctx)
 	assert.True(t, isRight)
 
-	ctx.InputParams = meta.InputParams{"a": &meta.InputParamValue{Value: "test", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"a": &meta.InputParam{Value: "test", HasParsed: true}}
 	isRight = versionCmdParamValid(ctx)
 	assert.False(t, isRight)
 	ctx.Write.(*bytes.Buffer).Reset()

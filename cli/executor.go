@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
 	"hwcloudcli/config"
@@ -17,7 +18,7 @@ import (
 	"strings"
 )
 
-func constructCommand(command *model.Command, currentRegionValue *meta.InputParamValue, currentRegionKey string) error {
+func constructCommand(command *model.Command, currentRegionValue *meta.InputParam, currentRegionKey string) error {
 	command.CommandType = service
 	var err error
 	if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
@@ -34,7 +35,7 @@ func constructCommand(command *model.Command, currentRegionValue *meta.InputPara
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 // string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
-func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error) {
+func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 	params := ctx.InputParams
 	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region)
 	if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
@@ -51,7 +52,7 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error)
 		}
 		regionConflictApi, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 		if !regionConflictApi {
-			regionValue.ParamType = meta.SysAndApiTypeParam
+			regionValue.ParamPosition = meta.SysAndApiPosParam
 			// 非特殊接口则不询问用户参数位置归属,直接返回region的值,并返回region的paramKey(region),方便校验region时的错误提示
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
@@ -59,7 +60,7 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error)
 		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi); err != nil {
 			return regionValue, regionKey, err
 		}
-		if regionValue.ParamType == meta.SystemTypeParam || regionValue.ParamType == meta.SysAndApiTypeParam {
+		if regionValue.ParamPosition == meta.SystemPosParam || regionValue.ParamPosition == meta.SysAndApiPosParam {
 			// 特殊接口,经用户确认将region同时作为系统参数 或 系统参数和接口参数,则返回当前region,并返回region的paramKey(region/cli-region),避免transformParam()时再次询问用户,方便校验region时的错误提示
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
@@ -69,11 +70,11 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParamValue, string, error)
 	err := ctx.Command.SetApiCustomProfile(params, config.Region)
 	if err != nil {
 		if ctx.Command.IsHelp {
-			return &meta.InputParamValue{}, regionKey, nil
+			return &meta.InputParam{}, regionKey, nil
 		}
-		return &meta.InputParamValue{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		return &meta.InputParam{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	return &meta.InputParamValue{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
+	return &meta.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
@@ -256,7 +257,7 @@ func getContentType(response *http.Response) string {
 	return util.NullString
 }
 
-func processResponse(response *http.Response, cliContext *model.Context) {
+func processResponse(response *http.Response, cliCtx *model.Context) {
 	if response == nil {
 		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
 		return
@@ -286,7 +287,7 @@ func processResponse(response *http.Response, cliContext *model.Context) {
 		return
 	}
 	if util.IsSuccess(response.StatusCode) {
-		doOutput(bodyStr, response, cliContext)
+		doOutput(bodyStr, response, cliCtx)
 		return
 	}
 	if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
@@ -297,14 +298,134 @@ func processResponse(response *http.Response, cliContext *model.Context) {
 		return
 	}
 	if contentType == util.NullString {
-		util.CliLogErrorAndPrintln(bodyStr)
+		util.CliLogErrorAndPrintln(cliCtx.Write, bodyStr)
 	} else {
-		result, errorCenterLink := util.GetPrettyJson(cliContext.Command.Output, bodyStr, cliContext.Command.Service)
-		util.CliLogErrorAndPrintln(result)
-		if errorCenterLink != util.NullString {
-			util.Warnln(errorCenterLink)
+		processFailedRespBodyAndErrInfo(cliCtx, bodyStr)
+	}
+}
+
+// 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据返回的errorCode构造提示信息
+func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody string) {
+	result, err := util.GetOutputStr(cliCtx.Command.Output, originBody)
+	if err != nil {
+		util.Warnln(err.Error())
+	}
+	util.CliLogErrorAndPrintln(cliCtx.Write, result)
+	errCode, _ := util.GetErrInfo(originBody)
+	if errCode != util.NullString {
+		warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service)
+	}
+}
+
+// 从error center获取解决方案并向用户提示
+func warnSolutionsFromErrCenter(errCode, serviceName string) {
+	if errCode == util.NullString {
+		if serviceName != util.NullString {
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
+		}
+		return
+	}
+	reqQuery := fmt.Sprintf("?keyword=%s", errCode)
+	if serviceName != util.NullString && (errCodeBelongsToCurrentService(errCode, serviceName) || errCodeHasNoService(errCode)) {
+		reqQuery += fmt.Sprintf("&product=%s", serviceName)
+	}
+	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
+	if err != nil {
+		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
+		return
+	}
+	if len(es.filedSolutions) == 0 {
+		if es.originSolutionsLen > 0 {
+			// 有解决方案,但与不属于当前服务时,提示当前错误码的错误中心链接
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
+		} else {
+			// 获取不到解决方案时,只提示当前服务的错误中心链接
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
+		}
+		return
+	}
+	opi := &util.OutputInfo{OutputFormat: util.TableFormat, FilterExpression: "[:]", Fields: []string{util.TableNum, "product_short_name", "error_code", "error_message", "error_description", "error_solution"}}
+	util.DebugMode = false
+	tableLines, err := util.GetTableLines(opi, es.filedSolutions)
+	if err != nil {
+		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
+		return
+	}
+	util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
+	util.Warnln(tableLines)
+}
+
+// 调用error center获取解决方案列表
+func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, error) {
+	es := &errorSolutions{originSolutionsLen: 0, filedSolutions: make([]interface{}, 0)}
+	request, err := http.NewRequest(util.GetMethod, errCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
+	if err != nil {
+		return es, err
+	}
+	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	if err != nil {
+		return es, err
+	}
+	respBodyBytes, err := util.GetResponseBody(response, false)
+	if err != nil {
+		return es, err
+	}
+	var bodyValue interface{}
+	if err := json.Unmarshal(respBodyBytes, &bodyValue); err != nil {
+		return es, err
+	}
+	getErrorListsFromErrCenter(es, bodyValue, serviceName)
+	return es, nil
+}
+
+// 从error center的返回体中获取解决方案列表: 只取与当前服务名一致的解决方案
+func getErrorListsFromErrCenter(es *errorSolutions, bodyValue interface{}, serviceName string) {
+	solMap, ok := bodyValue.(map[string]interface{})
+	if !ok {
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body is not a map.")
+		return
+	}
+	errListValue, ok := solMap["error_list"]
+	if !ok {
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body does not contain 'error_list' field.")
+		return
+	}
+	errSolutions, ok := errListValue.([]interface{})
+	if !ok || len(errSolutions) == 0 {
+		util.CliLogError("Failed to obtain solutions from Error Center. Cause: No solutions in response body.")
+		return
+	}
+	var solutionMap map[string]interface{}
+	var prodName interface{}
+	var prodStr string
+	es.originSolutionsLen = len(errSolutions)
+	for _, solution := range errSolutions {
+		solutionMap, ok = solution.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		prodName, ok = solutionMap["product_short_name"]
+		if !ok {
+			continue
+		}
+		prodStr, ok = prodName.(string)
+		if !ok {
+			continue
+		}
+		if strings.EqualFold(prodStr, serviceName) {
+			es.filedSolutions = append(es.filedSolutions, solution)
 		}
 	}
+}
+
+// 从名称上判断当前error code是否归属于当前服务
+func errCodeBelongsToCurrentService(errCode, serviceName string) bool {
+	return len(serviceName) <= len(errCode) && strings.EqualFold(serviceName, errCode[:len(serviceName)])
+}
+
+// 如果error code不包含“.”,则其未声明自己所属的服务
+func errCodeHasNoService(errCode string) bool {
+	return !strings.Contains(errCode, util.Separator)
 }
 
 func processServiceCommand(ctx *model.Context) {
@@ -359,7 +480,7 @@ func processServiceCommand(ctx *model.Context) {
 	execute(ctx, regionValue)
 }
 
-func buildTempProfile(ctx *model.Context, regionValue *meta.InputParamValue) {
+func buildTempProfile(ctx *model.Context, regionValue *meta.InputParam) {
 	if ctx.Command.Conf != nil && ctx.Command.Conf.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		return
 	}
