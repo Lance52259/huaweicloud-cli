@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -85,7 +85,7 @@ func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTime
 	err := context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
 	if err != nil {
 		profileKey, _ := config.GetReservedParamValue(context.InputParams, config.ProfileField)
-		if profileKey == util.NullString && config.NoConfigExistError(err.Error()) {
+		if profileKey == util.NullString && (config.NoConfigExistError(err.Error()) || config.NoProfileExistError(err.Error())) {
 			util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
 			return nil
 		}

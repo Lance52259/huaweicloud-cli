@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -14,7 +14,7 @@ import (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	setDomainIdByRemote(ctx)
 	assert.Empty(t, ctx.Command.Profile.DomainId)
@@ -24,7 +24,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(ctx, regionValue)
@@ -35,7 +35,7 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
@@ -52,7 +52,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	projectIdsFromRemote := GetProjectIdsFromRemote(ctx, regionValue)
@@ -60,7 +60,7 @@ func TestGetProjectIdsFromRemote(t *testing.T) {
 }
 
 func TestCreateProjectId(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	projectId, err := createProjectId(ctx)
 	assert.NotNil(t, err)
@@ -68,7 +68,7 @@ func TestCreateProjectId(t *testing.T) {
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	publicRegionList, err := getPublicRegionList(ctx)
 	assert.NotNil(t, err)

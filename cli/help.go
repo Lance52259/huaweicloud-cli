@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -46,7 +46,7 @@ func displayAvailableServices(context *model.Context) {
 		util.Errorln(err)
 		return
 	}
-	serviceDefinitionList, err := getAllServices(context.Command.Conf.Offline)
+	serviceDefinitionList, err := getAllServices(context.Command.Conf.Configuration.Offline)
 	if err != nil {
 		util.Errorln(err)
 		return

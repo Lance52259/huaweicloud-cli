@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -37,7 +37,7 @@ func TestUpdateCli(t *testing.T) {
 		tempIsMutual := util.IsMutual
 		util.IsMutual = true
 		write := new(bytes.Buffer)
-		ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+		ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 		ctx.Write = write
 		UpdateCli(ctx)
 		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())

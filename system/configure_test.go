@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -9,13 +9,12 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"os"
 	"testing"
 )
 
 func TestDoConfigureCmd(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
 	DoConfigureCmd(ctx)
@@ -68,7 +67,7 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 var DoConfigureCmdExpect = `
-KooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com
 
 Description:
   查询指定配置项
@@ -117,7 +116,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 }
 
 func prepareConfigForTest() *model.Context {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
@@ -129,7 +128,7 @@ func prepareConfigForTest() *model.Context {
 }
 
 func TestDoConfigureCmd_set(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
@@ -161,7 +160,7 @@ func TestDoConfigureCmd_list_show(t *testing.T) {
 	ctx.Command.Operation = config.ListOperation
 	ctx.InputParams = meta.InputParams{}
 	DoConfigureCmd(ctx)
-	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -187,9 +186,11 @@ func TestDoConfigureCmd_delete(t *testing.T) {
 	ctx.Command.Operation = config.DeleteOperation
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
-	_, err := os.Stat(meta.ConfigPath)
-	assert.NotNil(t, err)
-	assert.True(t, os.IsNotExist(err))
+	conf, err := config.GetConfiguration()
+	assert.Nil(t, err)
+	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
+	assert.Empty(t, conf.CurrentProfile)
+	assert.Len(t, conf.Profiles, 0)
 }
 
 func TestDoConfigureCmd_clear(t *testing.T) {

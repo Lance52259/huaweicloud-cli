@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -70,7 +70,7 @@ var headerParamCtx = &model.Context{
 }
 
 func TestBuildBody(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
 	ctx.Command.IsMultipleVersion = true
@@ -555,7 +555,7 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 }
 
 func TestGetProjectIdFromCtx(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
 	ctx.ProjectIdParam = &meta.InputParam{Value: "testProjectId", HasParsed: true}
 	paramMap := map[string]string{}
 	debugParamMap := map[string]string{}
@@ -597,7 +597,8 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 }
 
 func TestGetDomainIdFromCtx(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
+		&config.Profile{Region: "cn-north-7"})
 	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainId", HasParsed: true}
 	templateCtx := map[string]string{}
 	debugTemplateCtx := map[string]string{}
@@ -718,7 +719,8 @@ func TestBuildCookieParams(t *testing.T) {
 }
 
 func TestBuildRequestBody_jsonInput(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
+		&config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
 		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{
@@ -730,7 +732,8 @@ func TestBuildRequestBody_jsonInput(t *testing.T) {
 }
 
 func TestBuildFormData_jsonInput(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
+		&config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
 		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
 		{ParamName: "testParam", ParamType: string(model.StringType)}}}

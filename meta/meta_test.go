@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package meta
 
 import (
@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -30,23 +29,6 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 		} else {
 			assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, OfflineMetaRepo, TemplateMeta))
 		}
-	}
-}
-
-func TestSetMetaExpireTime(t *testing.T) {
-	util.Environment = "intl"
-	SetMetaExpireTime()
-	for cacheType := range cliDataExpireTime {
-		if cacheType == ParamCacheType {
-			assert.Equal(t, int64(math.MaxInt64), cliDataExpireTime[cacheType])
-		} else {
-			assert.Equal(t, int64(60*60*24), cliDataExpireTime[cacheType])
-		}
-	}
-
-	util.Environment = "beta"
-	for cacheType := range cliDataExpireTime {
-		cliDataExpireTime[cacheType] = 60
 	}
 }
 

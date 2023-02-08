@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -75,7 +75,7 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 
 // 获取服务的operation列表
 func getServiceOperations(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return getOfflineOperations(command)
 	}
 	operationList, _, err := getOnlineOperations(command)
@@ -161,7 +161,7 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 
 // 获取服务的endpoint列表信息
 func getServiceEndpoints(command *model.Command) (*meta.EndpointList, error) {
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return getOfflineEndpoints(command)
 	}
 	endpoints, _, err := getOnlineEndpoints(command)
@@ -210,7 +210,7 @@ func getEndpointsFromRemote(command *model.Command) (endpointList *meta.Endpoint
 }
 
 func getApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return getOfflineApiDetails(command)
 	}
 	return getOnlineApiDetails(command)

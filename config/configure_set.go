@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -17,6 +17,15 @@ func (conf *Configuration) setLanguage(language string) {
 
 func (conf *Configuration) setOffline(offline string) {
 	conf.Offline = offline
+}
+
+func (conf *Configuration) SetAgreePrivacy(agreePrivacy string) {
+	if agreePrivacy == util.TrueStr && conf.AgreePrivacy != util.TrueStr {
+		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
+	} else if agreePrivacy == util.FalseStr && conf.AgreePrivacy == util.TrueStr {
+		util.CliLogError(util.GetMessage(util.MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP))
+	}
+	conf.AgreePrivacy = agreePrivacy
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -225,23 +234,19 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 		return
 	}
 
-	if err := SetConfigureContent(conf, paramMap); err != nil {
+	if err := SetProfileContent(conf, paramMap); err != nil {
 		util.Errorln(err)
 	}
 }
 
-// set分为新建profile和修改profile
-func SetConfigureContent(conf *Conf, paramMap meta.InputParams) error {
+// 分为新建profile和修改profile
+func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if conf.ConfigureErr != nil {
 		if NoConfigExistError(conf.ConfigureErr.Error()) {
 			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
 			if conf.ConfigureErr != nil {
 				return util.CliTagError(conf.ConfigureErr)
-			}
-			conf.Configuration.CurrentProfile = DefaultProfile
-			if profileName.Value != util.NullString {
-				conf.Configuration.CurrentProfile = profileName.Value
 			}
 		} else {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
@@ -257,7 +262,7 @@ func SetConfigureContent(conf *Conf, paramMap meta.InputParams) error {
 		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		return nil
 	}
-	if err := ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
+	if err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
 		return err
 	}
 	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -284,20 +289,45 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 	return confirmContinue, err
 }
 
-// 修改配置文件
-func ModifyConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
-	if profileName == util.NullString {
-		profileName = configuration.CurrentProfile
+// 修改配置文件并保存
+func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
+	ModifyCommonConfig(configuration, paramMap)
+	if len(paramMap) != 0 {
+		if err := ModifyProfile(configuration, profileName, paramMap); err != nil {
+			return err
+		}
 	}
-	_, langValue := GetReservedParamValue(paramMap, Lang)
+	return saveConfiguration(configuration)
+}
+
+// 修改配置文件中的公共配置
+func ModifyCommonConfig(configuration *Configuration, paramMap meta.InputParams) {
+	langKey, langValue := GetReservedParamValue(paramMap, Lang)
 	if langValue.Value != util.NullString {
 		configuration.setLanguage(langValue.Value)
+		delete(paramMap, langKey)
 	}
-	_, offlineValue := GetReservedParamValue(paramMap, Offline)
+	offlineKey, offlineValue := GetReservedParamValue(paramMap, Offline)
 	if offlineValue.Value != util.NullString {
 		configuration.setOffline(offlineValue.Value)
+		delete(paramMap, offlineKey)
 	}
+	AgreePrivacyKey, AgreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
+	if AgreePrivacyValue.Value != util.NullString {
+		configuration.SetAgreePrivacy(AgreePrivacyValue.Value)
+		delete(paramMap, AgreePrivacyKey)
+	}
+}
 
+// 修改配置项
+func ModifyProfile(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
+	if profileName == util.NullString {
+		if configuration.CurrentProfile != util.NullString {
+			profileName = configuration.CurrentProfile
+		} else {
+			profileName = DefaultProfile
+		}
+	}
 	profile, isExist := configuration.GetProfile(profileName)
 	if !isExist {
 		if err := checkNewSet(paramMap); err != nil {
@@ -310,14 +340,6 @@ func ModifyConfiguration(configuration *Configuration, profileName string, param
 	}
 	configuration.modifyAndSetCurrentProfile(profile)
 	return nil
-}
-
-// 修改配置文件并保存
-func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
-	if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
-		return err
-	}
-	return saveConfiguration(configuration)
 }
 
 // 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求

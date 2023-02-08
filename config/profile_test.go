@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -96,12 +96,12 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyConfiguration(configuration, "test", paramMap)
+	err = ModifyProfile(configuration, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
-	err = ModifyConfiguration(configuration, "test", paramMap)
+	err = ModifyProfile(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -261,6 +261,35 @@ func TestSetExpiredTime(t *testing.T) {
 	profile.setExpiredTime(time.Now().Format(time.RFC3339Nano))
 	time.Sleep(time.Nanosecond)
 	assert.True(t, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
+}
+
+func TestSetRegion(t *testing.T) {
+	profile := Profile{}
+	profile.setRegion(util.NullString)
+	assert.Empty(t, profile.Region)
+	profile.setRegion("test")
+	assert.Equal(t, "test", profile.Region)
+}
+
+func TestSetProfileName(t *testing.T) {
+	profile := Profile{}
+	profile.setProfileName(util.NullString)
+	assert.Empty(t, profile.Region)
+	profile.setProfileName("test")
+	assert.Equal(t, "test", profile.ProfileName)
+}
+
+func TestSetAuthMode(t *testing.T) {
+	profile := Profile{}
+	err := profile.SetAuthMode(ModeWithCli, util.NullString)
+	assert.Nil(t, err)
+	assert.Empty(t, profile.AuthMode)
+	err = profile.SetAuthMode(ModeWithCli, "test")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList))))
+	assert.Empty(t, profile.AuthMode)
+	err = profile.SetAuthMode(ModeWithCli, string(meta.AkSk))
+	assert.Nil(t, err)
+	assert.Equal(t, meta.AkSk, profile.AuthMode)
 }
 
 func TestSetDomainId(t *testing.T) {

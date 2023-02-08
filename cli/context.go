@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -21,12 +21,10 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err = config.CheckAndSetOutputParams(ctx.Command.Output, ctx.Options); err != nil {
 		return err
 	}
-
 	err = setProfile(ctx, regionValue)
 	if err != nil {
 		return err
 	}
-
 	// 是否需要赋值重试次数
 	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCount)
 	if len(retryCountKey) > 0 {
@@ -213,10 +211,10 @@ func SetSupportAndPrivacyStatement(lang string) {
 	if util.IsIntlEnvironment() || util.IsG42Environment() || util.IsCaeEnvironment() {
 		if lang == util.LangCn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderEn) {
 			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
-			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
+			config.PrivacyStatementUrl = strings.ReplaceAll(config.PrivacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
 		} else if lang == util.LangEn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderCn) {
 			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
-			privacyStatementUrl = strings.ReplaceAll(privacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
+			config.PrivacyStatementUrl = strings.ReplaceAll(config.PrivacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
 		}
 	}
 }

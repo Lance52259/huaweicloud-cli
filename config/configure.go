@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -17,13 +17,14 @@ import (
 )
 
 type Configuration struct {
-	CryptKey       string    `json:"cryptKey,omitempty"`
+	CryptKey       string    `json:"cryptKey,omitempty"` // 新版本已废弃，为了向下兼容保留
 	Crypter        string    `json:"crypter,omitempty"`
 	Nonce          string    `json:"nonce,omitempty"`
 	Language       string    `json:"language"`
 	Offline        string    `json:"offline"`
-	CurrentProfile string    `json:"current"`
-	Profiles       []Profile `json:"profiles"`
+	AgreePrivacy   string    `json:"agreePrivacy"`
+	CurrentProfile string    `json:"current,omitempty"`
+	Profiles       []Profile `json:"profiles,omitempty"`
 }
 
 var (
@@ -47,10 +48,11 @@ func CreateConfiguration() (*Configuration, error) {
 	}
 
 	return &Configuration{
-		Crypter:  cryptStr,
-		Nonce:    nonceStr,
-		Language: GetLangByZone(),
-		Offline:  GetOfflineByRegion(),
+		Crypter:      cryptStr,
+		Nonce:        nonceStr,
+		Language:     GetLangByZone(),
+		Offline:      GetOfflineByRegion(),
+		AgreePrivacy: util.FalseStr,
 	}, nil
 }
 
@@ -154,6 +156,10 @@ func NoConfigExistError(errMess string) bool {
 	return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)
 }
 
+func NoProfileExistError(errMess string) bool {
+	return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)
+}
+
 // 获取指定profile信息
 func GetProfile(conf *Conf, name string) error {
 	if conf.ConfigureErr != nil {
@@ -181,6 +187,10 @@ func LoadCurrentProfile(conf *Conf) error {
 	if conf.Configuration == nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	}
+	if len(conf.Configuration.Profiles) == 0 {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName))
+	}
+
 	profile, ok := conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	if !ok {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, conf.Configuration.CurrentProfile, util.CliShortName))
@@ -266,10 +276,26 @@ func GetConfiguration() (*Configuration, error) {
 	return configuration, nil
 }
 
+// 给AgreePrivacy字段赋初始值
+func GetAgreePrivacy(isResetPromptNetwork bool) string {
+	if hasAgreePrivacy() {
+		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
+		if isResetPromptNetwork {
+			resetPromptNetwork()
+		}
+		return util.TrueStr
+	}
+	return util.FalseStr
+}
+
 func assignDefaultValue(configuration *Configuration) bool {
 	var saveFlag bool
 	if configuration.Offline == util.NullString {
 		configuration.Offline = GetOfflineByRegion()
+		saveFlag = true
+	}
+	if configuration.AgreePrivacy == util.NullString {
+		configuration.AgreePrivacy = GetAgreePrivacy(true)
 		saveFlag = true
 	}
 	for i, v := range configuration.Profiles {
@@ -620,20 +646,24 @@ func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 
 func deleteProfile(config *Configuration, profileName string) {
 	config.deleteProfile(profileName)
+	// 修改CurrentProfile的值
 	if config.isEmpty() {
-		removeConfigFiles()
-		util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
-		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+		config.CurrentProfile = util.NullString
+	} else if profileName == config.CurrentProfile {
+		// 将第一个profile设为当前的
+		config.CurrentProfile = config.Profiles[0].ProfileName
+	}
+
+	err := saveConfiguration(config)
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
+
+	if config.isEmpty() {
+		util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
+		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
 	} else {
-		if profileName == config.CurrentProfile {
-			// 将第一个profile设为当前的
-			config.CurrentProfile = config.Profiles[0].ProfileName
-		}
-		err := saveConfiguration(config)
-		if err != nil {
-			util.Errorln(err)
-			return
-		}
 		util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, config.CurrentProfile))
 		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, config.CurrentProfile))
 	}
@@ -682,8 +712,8 @@ func ClearAllConfigure() {
 		}
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+	util.Infoln(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
+	util.CliLogInfo(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
 }
 
 func clearConfigureError(path string) {

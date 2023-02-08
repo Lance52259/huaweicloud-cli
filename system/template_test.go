@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -180,12 +180,12 @@ func TestGetTemplateName(t *testing.T) {
 }
 
 func TestDoTemplate(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}},
+	context := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	context.Write = io.Writer(os.Stdout)
 	context.Command = nil
 	DoTemplate(context)
-	context.Command = model.InitCommand()
+	context.Command = &model.Command{Conf: &config.Conf{}}
 	context.Command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	util.Environment = "intl"
 	DoTemplate(context)

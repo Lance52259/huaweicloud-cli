@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -11,25 +11,22 @@ import (
 // 初始化空context和其各参数集合
 func InitializeNewCLIContext() *Context {
 	return &Context{
-		InputParams:    make(meta.InputParams),
-		Options:        make(meta.InputParams),
-		PathParams:     make(meta.InputParams),
-		QueryParams:    make(meta.InputParams),
-		HeaderParams:   make(meta.InputParams),
-		FormData:       make(meta.InputParams),
-		CookieParams:   make(meta.InputParams),
-		AuthParams:     make(meta.InputParams),
-		BodyParams:     make(meta.InputParams),
-		Command:        InitCommand(),
+		InputParams:  make(meta.InputParams),
+		Options:      make(meta.InputParams),
+		PathParams:   make(meta.InputParams),
+		QueryParams:  make(meta.InputParams),
+		HeaderParams: make(meta.InputParams),
+		FormData:     make(meta.InputParams),
+		CookieParams: make(meta.InputParams),
+		AuthParams:   make(meta.InputParams),
+		BodyParams:   make(meta.InputParams),
+		Command: &Command{Conf: &config.Conf{Configuration: &config.Configuration{
+			Offline:  config.GetOfflineByRegion(),
+			Language: config.GetLangByZone()}}},
 		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
 		ProjectIdParam: &meta.InputParam{},
 		DomainIdParam:  &meta.InputParam{},
 	}
-}
-
-// 初始化空Command和其Conf属性
-func InitCommand() *Command {
-	return &Command{Conf: &config.Conf{Offline: config.GetOfflineByRegion(), Language: config.GetLangByZone()}}
 }
 
 // 构建调用中间服务的API时专用的Context

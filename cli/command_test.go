@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -23,7 +23,7 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	help(command, write)
+	printHelpInfo(command, write)
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 	write.Reset()
 
@@ -33,7 +33,7 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	help(command, write)
+	printHelpInfo(command, write)
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 	write.Reset()
 
@@ -56,7 +56,7 @@ func TestCommand(t *testing.T) {
 }
 
 func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, error) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
@@ -195,7 +195,7 @@ func TestPrintOperationMethod(t *testing.T) {
 
 func TestPrintOperationParams(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTest", ServiceCategory: "Test",
-		Conf: &config.Conf{Offline: util.FalseStr, Language: util.LangCn},
+		Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		Definition: &meta.ApiDefinition{Params: []meta.InnerParam{
 			{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
 			{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}}}

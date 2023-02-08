@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -64,13 +64,13 @@ func prepareAkSkProfileForTest() (*config.Configuration, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = config.ModifyConfiguration(configuration, "testTime01", inputParams)
+	err = config.ModifyProfile(configuration, "testTime01", inputParams)
 	if err != nil {
 		return nil, err
 	}
 	cmd = []string{util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign + "testTime02", util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTAK", util.ParamPrefix + config.SecretKey + util.EqualSign + "testSK", util.ParamPrefix + config.ReadTimeout + util.EqualSign + "7", util.ParamPrefix + config.ConnectTimeout + util.EqualSign + "8"}
 	inputParams = parseInputParamToMapForTest(cmd)
-	err = config.ModifyConfiguration(configuration, "testTime02", inputParams)
+	err = config.ModifyProfile(configuration, "testTime02", inputParams)
 	if err != nil {
 		return nil, err
 	}

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -26,8 +26,9 @@ func TestMain(m *testing.M) {
 
 func TestCreateConfiguration(t *testing.T) {
 	configuration := &Configuration{
-		Language: util.LangCn,
-		Offline:  util.FalseStr,
+		Language:     util.LangCn,
+		Offline:      util.FalseStr,
+		AgreePrivacy: util.FalseStr,
 	}
 	config, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -130,6 +131,7 @@ func getConfigurationWithProfileForTest(profileName string, p Profile) *Configur
 	return &Configuration{
 		Language:       util.LangCn,
 		Offline:        util.FalseStr,
+		AgreePrivacy:   util.FalseStr,
 		CurrentProfile: profileName,
 		Profiles: []Profile{
 			p,
@@ -175,7 +177,7 @@ func TestNormalInit(t *testing.T) {
 func TestDeleteConfigure(t *testing.T) {
 	_, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	err := SetConfigureContent(conf, paramMap)
+	err := SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	deleteMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true}}
 	DeleteConfigure(conf, deleteMap)
@@ -198,12 +200,14 @@ func TestDeleteConfigure(t *testing.T) {
 
 	delete(deleteMap, CustomKey)
 	DeleteConfigure(conf, deleteMap)
-	assert.False(t, util.IsPathExist(meta.ConfigPath))
+	assert.True(t, util.IsPathExist(meta.ConfigPath))
+	assert.Empty(t, conf.Configuration.CurrentProfile)
+	assert.Len(t, conf.Configuration.Profiles, 0)
 
-	err = SetConfigureContent(conf, paramMap)
+	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	err = SetConfigureContent(conf, paramMap)
+	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	DeleteConfigure(conf, deleteMap)
 	config, err := GetConfiguration()
@@ -250,6 +254,12 @@ func TestNoConfigExistError(t *testing.T) {
 	assert.False(t, NoConfigExistError("test"))
 }
 
+func TestNoProfileExistError(t *testing.T) {
+	message := util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)
+	assert.True(t, NoProfileExistError(message))
+	assert.False(t, NoProfileExistError("test"))
+}
+
 func TestLoadCurrentProfile(t *testing.T) {
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	err := LoadCurrentProfile(conf)
@@ -260,11 +270,15 @@ func TestLoadCurrentProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
+	conf.Configuration = newConfig
+	conf.ConfigureErr = nil
+	err = LoadCurrentProfile(conf)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
+
 	newConfig.CurrentProfile = "test"
 	newProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
 	newConfig.Profiles = append(newConfig.Profiles, newProfile)
-	conf.ConfigureErr = nil
-	conf.Configuration = newConfig
+
 	err = LoadCurrentProfile(conf)
 	assert.Nil(t, err)
 
@@ -282,6 +296,13 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 
 	idx = configuration.getProfileIndex("ztt")
 	assert.Equal(t, -1, idx)
+}
+
+func TestAssignDefaultValue(t *testing.T) {
+	conf := &Configuration{Offline: util.FalseStr}
+	flag := assignDefaultValue(conf)
+	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
+	assert.True(t, flag)
 }
 
 func TestGetInitParam(t *testing.T) {
@@ -346,7 +367,7 @@ func TestListConfigure(t *testing.T) {
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	ListConfigure(conf, listParam, write)
-	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }
@@ -360,7 +381,7 @@ func createConfigForTest(conf *Conf, paramMap meta.InputParams) error {
 	if !ok {
 		profileName, _ = paramMap[ProfileField]
 	}
-	conf.ConfigureErr = ModifyConfiguration(newConfigure, profileName.Value, paramMap)
+	conf.ConfigureErr = ModifyProfile(newConfigure, profileName.Value, paramMap)
 	conf.Configuration = newConfigure
 	return conf.ConfigureErr
 }
@@ -437,7 +458,7 @@ func TestSourceProfileValid(t *testing.T) {
 		AgDomainId: &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:     &meta.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &meta.InputParam{Value: "testC", HasParsed: true},
 		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	err = ModifyConfiguration(conf.Configuration, "testA", sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -447,7 +468,7 @@ func TestSourceProfileValid(t *testing.T) {
 
 	sourceProfileMap[ModeWithCli].Value = string(meta.AkSk)
 	delete(sourceProfileMap, ProfileFieldWithCli)
-	err = ModifyConfiguration(conf.Configuration, util.NullString, sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -457,7 +478,7 @@ func TestSourceProfileValid(t *testing.T) {
 
 	sourceProfileMap = meta.InputParams{ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true},
 		RegionWithCli: &meta.InputParam{Value: "cn-north-1", HasParsed: true}, SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	err = ModifyConfiguration(conf.Configuration, util.NullString, sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -618,7 +639,10 @@ func TestDeleteProfile(t *testing.T) {
 	}
 	assert.Equal(t, "test01", updateConf.CurrentProfile)
 	deleteProfile(updateConf, "test01")
-	assert.False(t, util.IsPathExist(meta.ConfigPath))
+	assert.True(t, util.IsPathExist(meta.ConfigPath))
+	assert.Empty(t, updateConf.CurrentProfile)
+	assert.Len(t, updateConf.Profiles, 0)
+
 }
 
 func TestBase64Encode(t *testing.T) {

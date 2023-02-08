@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -195,28 +195,28 @@ func TestShowCliInfo(t *testing.T) {
 	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-2022 www.g42cloud.com\n\n"
+	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-2023 www.g42cloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nECLI Version 0.1 Copyright(C) 2022-2022 ecloud.10086.cn\n\n"
+	expect = "\nECLI Version 0.1 Copyright(C) 2022-2023 ecloud.10086.cn\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "cae"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-2022 www.tmone.com.my\n\n"
+	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-2023 www.tmone.com.my\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "beta"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
+	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }

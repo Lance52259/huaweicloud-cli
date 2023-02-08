@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -12,7 +12,7 @@ import (
 
 // 校验用户传入的服务名是否正确
 func isServiceValid(command *model.Command) error {
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return isServiceValidForOffline(command)
 	}
 	return isServiceValidForOnline(command)
@@ -60,7 +60,7 @@ func matchService(command *model.Command, serviceDefinitionList []meta.ServiceDe
 
 // 校验用户传入的接口名是否正确
 func isOperationValid(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return isOperationValidForOffline(command)
 	}
 	return isOperationValidForOnline(command)
@@ -142,7 +142,7 @@ func checkServiceAndOperation(context *model.Context) bool {
 	util.SetCliLoggerFormat(context.Command.Service, util.NullString)
 	if context.Command.Operation == util.NullString {
 		if len(context.InputParams) == 0 || context.Command.IsHelp {
-			help(context.Command, context.Write)
+			printHelpInfo(context.Command, context.Write)
 			return false
 		}
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
@@ -171,7 +171,7 @@ func isRegionValid(command *model.Command, currentRegionValue, currentRegionKey 
 		}
 		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	if command.Conf != nil && command.Conf.Offline == util.TrueStr {
+	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
 		return isRegionValidForOffline(command, currentRegionValue, currentRegionKey)
 	}
 	return isRegionValidForOnline(command, currentRegionValue, currentRegionKey)

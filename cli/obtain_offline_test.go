@@ -1,9 +1,10 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -38,7 +39,7 @@ func TestLoadServicesFromOriginOffline(t *testing.T) {
 
 func TestGetOfflineOperations(t *testing.T) {
 	setOfflineModeForTest()
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{}}
 	command.Service = "HWCloudCliTestTriple"
 	util.RemovePath(meta.GetOperationsMetaPath(command.Service, false))
 	operations, err := getOfflineOperations(command)
@@ -113,7 +114,7 @@ func TestLoadNonMultipleOperationsFromOriginOffline(t *testing.T) {
 
 func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{}}
 	command.Service = "HWCloudCliTest"
 	command.IsMultipleVersion = true
 	operations, err := loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})

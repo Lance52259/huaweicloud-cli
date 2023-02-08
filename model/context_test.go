@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -24,7 +24,7 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "GetSystemCommandCustomProfile"},
 		config.ProfileField:        &meta.InputParam{Value: "testGetSystemCommandCustomProfile"},
 	}
-	command := InitCommand()
+	command := &Command{Conf: &config.Conf{}}
 	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	err := command.GetSystemCommandCustomProfile(testParams)
 	assert.NotNil(t, err)
@@ -32,7 +32,7 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 }
 
 func TestGetCliRequestFromCtx(t *testing.T) {
-	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
 		Scheme: TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	cliRequest := GetCliRequestFromCtx(ctx)
@@ -40,7 +40,7 @@ func TestGetCliRequestFromCtx(t *testing.T) {
 }
 
 func TestHaveParsedJsonInput(t *testing.T) {
-	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{Region: "cn-north-7"})
+	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
 	has := ctx.HaveParsedJsonInput()
 	assert.False(t, has)
 	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &JsonInputMap{
@@ -55,7 +55,7 @@ func TestReplaceLastDigits(t *testing.T) {
 }
 
 func TestSetCustomProfile(t *testing.T) {
-	command := InitCommand()
+	command := &Command{Conf: &config.Conf{}}
 	command.Conf.Configuration = &config.Configuration{Profiles: []config.Profile{}}
 	testParams := meta.InputParams{}
 	err := command.SetCustomProfile(testParams)

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -54,7 +54,8 @@ func GetSysParamDescTip() map[string]string {
 		AgDomainName:           util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
 		AgName:                 util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
 		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
-		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(OfflineList)),
+		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
+		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
 	}
 }
 
@@ -258,12 +259,12 @@ func ShowCliInfo(write io.Writer) {
 
 func getCopyright() string {
 	if util.IsG42Environment() {
-		return "Copyright(C) 2022-2022 www.g42cloud.com"
+		return "Copyright(C) 2022-2023 www.g42cloud.com"
 	} else if util.IsECloudEnvironment() {
-		return "Copyright(C) 2022-2022 ecloud.10086.cn"
+		return "Copyright(C) 2022-2023 ecloud.10086.cn"
 	} else if util.IsCaeEnvironment() {
-		return "Copyright(C) 2022-2022 www.tmone.com.my"
+		return "Copyright(C) 2022-2023 www.tmone.com.my"
 	} else {
-		return "Copyright(C) 2020-2022 www.huaweicloud.com"
+		return "Copyright(C) 2020-2023 www.huaweicloud.com"
 	}
 }

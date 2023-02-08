@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -10,25 +10,25 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string         `json:"name"`
-	AuthMode         meta.AuthMode  `json:"mode"`
-	AccessKeyId      string         `json:"accessKeyId"`
-	SecretAccessKey  string         `json:"secretAccessKey"`
-	SecurityToken    string         `json:"securityToken"`
-	XAuthToken       string         `json:"xAuthToken"`
-	ExpiresAt        string         `json:"expiresAt"`
-	Region           string         `json:"region"`
-	ProjectId        string         `json:"projectId"`
-	DomainId         string         `json:"domainId"`
-	SkipSecureVerify string         `json:"skipSecureVerify"`
-	ReadTimeout      int            `json:"readTimeout"`
-	ConnectTimeout   int            `json:"connectTimeout"`
-	RetryCount       int            `json:"retryCount"`
-	AgencyDomainId   string         `json:"agencyDomainId"`
-	AgencyDomainName string         `json:"agencyDomainName"`
-	AgencyName       string         `json:"agencyName"`
-	SourceProfile    string         `json:"sourceProfile"`
-	CustomParam      Customs        `json:"customParam,omitempty"`
+	ProfileName      string        `json:"name"`
+	AuthMode         meta.AuthMode `json:"mode"`
+	AccessKeyId      string        `json:"accessKeyId"`
+	SecretAccessKey  string        `json:"secretAccessKey"`
+	SecurityToken    string        `json:"securityToken"`
+	XAuthToken       string        `json:"xAuthToken"`
+	ExpiresAt        string        `json:"expiresAt"`
+	Region           string        `json:"region"`
+	ProjectId        string        `json:"projectId"`
+	DomainId         string        `json:"domainId"`
+	SkipSecureVerify string        `json:"skipSecureVerify"`
+	ReadTimeout      int           `json:"readTimeout"`
+	ConnectTimeout   int           `json:"connectTimeout"`
+	RetryCount       int           `json:"retryCount"`
+	AgencyDomainId   string        `json:"agencyDomainId"`
+	AgencyDomainName string        `json:"agencyDomainName"`
+	AgencyName       string        `json:"agencyName"`
+	SourceProfile    string        `json:"sourceProfile"`
+	CustomParam      Customs       `json:"customParam,omitempty"`
 	config           *Configuration // all profile set
 }
 
@@ -63,9 +63,9 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 	}
 }
 
-func (p *Profile) setRegion(region string) {
-	if region != util.NullString {
-		p.Region = region
+func (p *Profile) setRegion(regionValue string) {
+	if regionValue != util.NullString {
+		p.Region = regionValue
 	}
 }
 
@@ -90,7 +90,7 @@ func (p *Profile) setSourceProfile(sourceProfileName string) {
 }
 
 // 设置profile的readTimeout值
-func (p *Profile) setReadTimeout(readTimeoutName, readTimeoutValue string) error {
+func (p *Profile) setReadTimeout(readTimeoutKey, readTimeoutValue string) error {
 	if readTimeoutValue == util.NullString {
 		if p.ReadTimeout == 0 {
 			p.ReadTimeout = DefaultReadTimeout
@@ -99,14 +99,14 @@ func (p *Profile) setReadTimeout(readTimeoutName, readTimeoutValue string) error
 	}
 	timeout, err := strconv.Atoi(readTimeoutValue)
 	if err != nil {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutKey))
 	}
 	p.ReadTimeout = timeout
 	return nil
 }
 
 // 设置profile的connectTimeout值
-func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue string) error {
+func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue string) error {
 	if connectTimeoutValue == util.NullString {
 		if p.ConnectTimeout == 0 {
 			p.ConnectTimeout = DefaultConnectTimeout
@@ -115,16 +115,16 @@ func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue stri
 	}
 	timeout, err := strconv.Atoi(connectTimeoutValue)
 	if err != nil {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutKey))
 	}
 	p.ConnectTimeout = timeout
 	return nil
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.InputParam) error {
+func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.InputParam) error {
 	if retryCountParamValue.Value != util.NullString {
-		retryCountInt, err := CheckRetryCount(retryCountParamName, retryCountParamValue)
+		retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
 		if err != nil {
 			return err
 		}
@@ -134,12 +134,12 @@ func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue
 }
 
 // 设置profile的skipSecureVerify值
-func (p *Profile) SetSkpSecureVerify(ssvName string, ssvValue string) error {
+func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string) error {
 	if ssvValue == util.NullString {
 		return nil
 	}
 	if !util.IsElemInSlice(ssvValue, BoolValueList) {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvName, util.BracketSliceToString(BoolValueList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketSliceToString(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
 		skpFlag, err := AskSkpSecureVerify(true)
@@ -166,10 +166,10 @@ func (p *Profile) SetSkpSecureVerify(ssvName string, ssvValue string) error {
 }
 
 // 设置profile的project-id
-func (p *Profile) SetProjectId(projectIdName, projectIdValue string) error {
+func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
 	if projectIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdName, util.GetSupportUrl(util.AuthSupport)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdKey, util.GetSupportUrl(util.AuthSupport)))
 		}
 		p.ProjectId = projectIdValue
 	}
@@ -193,17 +193,17 @@ func (p Profile) GetProjectId() (string, error) {
 }
 
 // 设置profile的名称
-func (p *Profile) setProfileName(profileName string) {
-	if profileName != util.NullString {
-		p.ProfileName = profileName
+func (p *Profile) setProfileName(profileNameValue string) {
+	if profileNameValue != util.NullString {
+		p.ProfileName = profileNameValue
 	}
 }
 
 // 设置profile的模式
-func (p *Profile) SetAuthMode(certModeName, certModeValue string) error {
+func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeName, util.BracketSliceToString(ModeList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(ModeList)))
 		}
 		p.AuthMode = meta.AuthMode(certModeValue)
 	}

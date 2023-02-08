@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -128,7 +128,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	var paramType string
 	var param meta.InnerParam
 	symbol := "。"
-	if command.Conf.Language == util.LangEn {
+	if command.Conf.Configuration.Language == util.LangEn {
 		symbol = util.Separator
 	}
 	for index := 0; index < len(paramsLib); index++ {

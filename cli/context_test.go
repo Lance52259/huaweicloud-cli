@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -151,7 +151,7 @@ func TestGetJsonInputProjectId(t *testing.T) {
 }
 
 func TestBuildAuthMode(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	cliRequest := &meta.CLIRequest{}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
 	ctx.Command.Service = model.IamServer
@@ -172,7 +172,7 @@ func TestBuildAuthMode(t *testing.T) {
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Profile.DomainId = util.NullString
 	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
@@ -283,20 +283,20 @@ func TestGetParamKeyAndValue(t *testing.T) {
 func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	SetSupportAndPrivacyStatement(util.LangCn)
 	util.SupportBaseUrl = "intl/en-us"
-	privacyStatementUrl = "intl/en-us"
+	config.PrivacyStatementUrl = "intl/en-us"
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", privacyStatementUrl)
+	assert.Equal(t, "intl/en-us", config.PrivacyStatementUrl)
 
 	util.Environment = "g42"
 	SetSupportAndPrivacyStatement(util.LangCn)
 	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
-	assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
+	assert.Equal(t, "intl/zh-cn", config.PrivacyStatementUrl)
 
 	util.SupportBaseUrl = "intl/zh-cn"
-	privacyStatementUrl = "intl/zh-cn"
+	config.PrivacyStatementUrl = "intl/zh-cn"
 	SetSupportAndPrivacyStatement(util.LangEn)
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", privacyStatementUrl)
+	assert.Equal(t, "intl/en-us", config.PrivacyStatementUrl)
 	util.Environment = "beta"
 }
 

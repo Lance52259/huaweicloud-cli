@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -58,13 +58,13 @@ func Executor(s string) {
 		return
 	}
 	util.SetCLIWorkMode(args)
-	context := model.InitializeNewCLIContext()
-	model.SetLanguageAndMetaMode(context.Command)
-	meta.SetMetadataPath(context.Command.Conf.Offline)
+	ctx := model.InitializeNewCLIContext()
+	model.SetLanguageAndMetaMode(ctx.Command)
+	meta.SetMetadataPath(ctx.Command.Conf.Configuration.Offline)
 	iamApiHost = util.NullString
 	SetCliIsMutual(args)
-	SetSupportAndPrivacyStatement(context.Command.Conf.Language)
-	util.SetRequestHeaderLang(context.Command.Conf.Language)
+	SetSupportAndPrivacyStatement(ctx.Command.Conf.Configuration.Language)
+	util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)
 	if err = SetCliLogger(); err != nil {
 		util.Errorln(err)
 		return
@@ -75,7 +75,15 @@ func Executor(s string) {
 			util.Errorln(util.CliTagError(r))
 		}
 	}()
-	ProcessCommand(context, args)
+	// 把非参数字段移动到参数前
+	ShuffleInputParams(args)
+	// 首次联网前确认(用户执行configure命令时不确认)
+	if !model.IsConfigureCommand(args) {
+		if !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
+			return
+		}
+	}
+	ProcessCommand(ctx, args)
 }
 
 func printSplitError(err error) {
@@ -134,8 +142,8 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	if complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen)); complete != nil {
 		context := model.InitializeNewCLIContext()
 		model.SetLanguageAndMetaMode(context.Command)
-		meta.SetMetadataPath(context.Command.Conf.Offline)
-		util.SetRequestHeaderLang(context.Command.Conf.Language)
+		meta.SetMetadataPath(context.Command.Conf.Configuration.Offline)
+		util.SetRequestHeaderLang(context.Command.Conf.Configuration.Language)
 		if err := SetCliLogger(); err != nil {
 			return result
 		}

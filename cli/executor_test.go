@@ -1,8 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -10,6 +11,7 @@ import (
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
+	"io/ioutil"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -22,9 +24,9 @@ func TestMain(m *testing.M) {
 	system.DepositoryUrl = os.Getenv("Depository")
 	apiExplorerDomain = os.Getenv("Api_Url")
 	_ = SetDependencyRequestUrl()
-	_ = model.SetDefaultPathLanguageMataMode(model.InitCommand())
+	_ = model.SetDefaultPathLanguageMataMode(&model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}})
 	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
-	saveTimeRecord(networkPromptType)
+	config.SaveTimeRecord()
 	_ = m.Run()
 }
 
@@ -131,7 +133,7 @@ func TestIsServerError(t *testing.T) {
 }
 
 func TestGetRegionForYaml(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
@@ -185,7 +187,7 @@ func TestSetArray(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
@@ -308,6 +310,32 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
+func TestPromptUpdate(t *testing.T) {
+	timeRecordFile := config.TimeRecordFile{}
+	timeBytes, err := json.Marshal(timeRecordFile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+	err = ioutil.WriteFile(path, timeBytes, 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	promptUpdate()
+	b, err := ioutil.ReadFile(path)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = json.Unmarshal(b, &timeRecordFile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.False(t, timeRecordFile.PromptUpdate.IsZero())
+}
 
 func TestHandleObsCommand(t *testing.T) {
 	input := []string{util.CliShortName, model.ObsOperate, config.Help}
@@ -389,7 +417,7 @@ func TestWarnSolFromErrCenter(t *testing.T) {
 }
 
 func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
 	ctx.Write = write

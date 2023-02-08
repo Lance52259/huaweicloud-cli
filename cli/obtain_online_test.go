@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -25,8 +25,7 @@ func setOfflineModeForTest() {
 
 func buildCommandForTest() *model.Command {
 	profile := &config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"}
-	return &model.Command{Profile: profile, Conf: &config.Conf{Offline: util.FalseStr, Language: util.LangCn,
-		Configuration: &config.Configuration{}}}
+	return &model.Command{Profile: profile, Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 }
 
 func TestGetAllService(t *testing.T) {
@@ -89,11 +88,11 @@ func TestGetOnlineServices(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-	testCommand := model.InitCommand()
+	testCommand := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	testCommand.Service = "HWCloudCliTestTriple"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		testCommand.Conf.Offline = offline
+		testCommand.Conf.Configuration.Offline = offline
 		operations, err := getServiceOperations(testCommand)
 		assert.Nil(t, err)
 		if err != nil {
@@ -139,11 +138,11 @@ func TestGetOnlineOperations(t *testing.T) {
 }
 
 func TestGetServiceEndpoints(t *testing.T) {
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	command.Service = "HWCloudCliTest"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Offline = offline
+		command.Conf.Configuration.Offline = offline
 		endpointList, err := getServiceEndpoints(command)
 		assert.Nil(t, err)
 		if err != nil {
@@ -227,13 +226,13 @@ func TestGetOnlineEndpoints(t *testing.T) {
 }
 
 func TestGetApiDetails(t *testing.T) {
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	command.Service = "HWCloudCliTest"
 	command.Operation = "ImportApiIntoApiGroup/v2"
 	command.IsMultipleVersion = true
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Offline = offline
+		command.Conf.Configuration.Offline = offline
 		apiDefinition, err := getApiDetails(command)
 		assert.Nil(t, err)
 		if err != nil {
@@ -260,7 +259,7 @@ func TestGetServicesFromRemote(t *testing.T) {
 }
 
 func TestGetServiceRegions(t *testing.T) {
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	command.Service = "HWCloudCliTest"
 	regions, err := getServiceRegions(command)
 	assert.Nil(t, err)
@@ -290,7 +289,7 @@ func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetEndpointList(t *testing.T) {
-	iamCommand := model.InitCommand()
+	iamCommand := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	iamCommand.Service = model.IamServer
 	endpointList, err := getServiceEndpoints(iamCommand)
 	assert.Nil(t, err)

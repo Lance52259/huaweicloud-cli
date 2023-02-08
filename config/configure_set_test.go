@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -16,6 +16,14 @@ func TestSetOffline(t *testing.T) {
 	conf := Configuration{}
 	conf.setOffline(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.Offline)
+}
+
+func TestSetAgreePrivacy_configure(t *testing.T) {
+	conf := Configuration{AgreePrivacy: util.TrueStr}
+	conf.SetAgreePrivacy(util.FalseStr)
+	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
+	conf.SetAgreePrivacy(util.TrueStr)
+	assert.Equal(t, util.TrueStr, conf.AgreePrivacy)
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -180,13 +188,14 @@ func TestSetConfigureContent(t *testing.T) {
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
 	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	err := SetConfigureContent(conf, paramMap)
+	err := SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	config, err := GetConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
 	configuration.Crypter = config.Crypter
 	configuration.Nonce = config.Nonce
+	configuration.AgreePrivacy = util.FalseStr
 	cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
 	defaultProfile.AccessKeyId = base64Encode(cryptData)
 	cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
@@ -199,7 +208,7 @@ func TestSetConfigureContent(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration.Profiles = append(configuration.Profiles, testProfile)
 	configuration.CurrentProfile = "test"
-	err = SetConfigureContent(conf, paramMap)
+	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
@@ -308,17 +317,29 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	}
 	defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 
-	paramMap[Lang].Value = util.LangCn
+	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
-	err = ModifyConfiguration(conf, DefaultProfile, paramMap)
+	err = ModifyProfile(conf, DefaultProfile, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 	delete(paramMap, Lang)
 	delete(paramMap, AgName)
 	paramMap[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
+}
+
+func TestModifyCommonConfig(t *testing.T) {
+	configuration := &Configuration{}
+	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr}}
+	ModifyCommonConfig(configuration, paramMap)
+	assert.Equal(t, util.FalseStr, configuration.Offline)
+	assert.Len(t, paramMap, 0)
+	paramMap = meta.InputParams{AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr}}
+	ModifyCommonConfig(configuration, paramMap)
+	assert.Equal(t, util.FalseStr, configuration.AgreePrivacy)
+	assert.Len(t, paramMap, 0)
 }
 
 func TestSetProfileValue(t *testing.T) {

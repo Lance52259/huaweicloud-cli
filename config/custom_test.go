@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -62,7 +62,7 @@ func setCustomProfileForTest(conf *Conf) error {
 		AccessKey:    &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		SecretKey:    &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
 	}
-	err = ModifyConfiguration(configuration, "testCustom", paramMap)
+	err = ModifyProfile(configuration, "testCustom", paramMap)
 	conf.Configuration = configuration
 	conf.ConfigureErr = err
 	return err
