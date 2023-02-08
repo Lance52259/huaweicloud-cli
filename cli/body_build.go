@@ -24,13 +24,6 @@ func (mbp *matchBodyParser) getParamName() string {
 	return strings.TrimPrefix(mbp.paramKey, "body.")
 }
 
-func (mbp *matchBodyParser) resetIndex(i int) int {
-	if model.IsPartialMatch(mbp.paramValue.MatchedApiType) {
-		return 0
-	}
-	return i
-}
-
 func (mbp *matchBodyParser) setParamNameSplit() {
 	mbp.apiParamSpt = strings.Split("body."+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
 	mbp.inputSpt = strings.Split(mbp.paramKey, util.Separator)
@@ -54,6 +47,7 @@ func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int)
 func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int) error {
 	currentKey := getTotalMatchKeyFromKeys(mbp.inputSpt, mbp.apiParamSpt)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
+		// xx.yy（其中yy对应的值是map）,给yy赋值
 		if strings.HasPrefix(mbp.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
 			parentMap[currentKey] = valueForDryRun(mbp.paramValue)
@@ -62,12 +56,14 @@ func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interfac
 		if paramFunc, ok := parseParamKeyAndValue[mbp.paramValue.MatchedApiParam.ParamType]; ok {
 			return paramFunc(parentMap, currentKey, mbp.getParamName(), mbp.paramValue, mbp.paramValue.MatchedApiParam)
 		} else if model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
+			// xx.yy.[N]（其中[N]对应的值是map），给[N]赋值（理论上说走不到这个分支上）
 			return parseArrayLike(parentMap, mbp, index, currentKey)
 		} else if strings.EqualFold(mbp.paramValue.MatchedApiParam.ParamType, string(model.ObjectType)) {
 			setObjectParamValue(currentKey, mbp.paramValue, parentMap)
 			return nil
 		}
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
+		// xx.[N]（其中[N]对应的值是array），给[N]赋值
 		return parseSliceArrayLike(&parentArr, mbp, index, currentKey)
 	}
 	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, mbp.getParamName(), mbp.paramValue.MatchedApiParam.ParamType))
@@ -76,19 +72,23 @@ func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interfac
 func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int) error {
 	sliceLen := len(mbp.inputSpt)
 	currentKey := mbp.inputSpt[sliceLen-1]
-	isDigit := mbp.currentIsDigits(sliceLen-1)
+	isDigit := mbp.currentIsDigits(sliceLen - 1)
 	if isDigit {
 		currentKey = mbp.inputSpt[sliceLen-2]
 	}
 	value := buildBlankValue(mbp.paramValue)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 		if isDigit {
+			// xx.yy.[N]（其中[N]对应的是map），给[N]赋值（理论上说走不到这个分支上）
 			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
 				return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
 			}
+		} else {
+			// xx.yy，给yy赋值
+			return checkAndSetMapBlankValue(parentMap, currentKey, value, index, mbp.getParamName())
 		}
-		return checkAndSetMapBlankValue(parentMap, currentKey, value, index, mbp.getParamName())
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
+		// xx.[N]（其中[N]对应的是array），给[N]赋值
 		if index > len(parentArr) {
 			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 		}
@@ -214,7 +214,6 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err
 			return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}
 		if childItem = val[inputSplit[i]]; childItem == nil {
-			index = bp.resetIndex(index)
 			// 如果是自定义名字的对象 先通过空字符串获取到对象
 			childItem = util.DeepCopyObjItems(val[util.NullString])
 			if childItem == nil {
@@ -303,12 +302,7 @@ func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey strin
 		if value.valueType != blackArr {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
 		}
-		realIndex := index - 1
-		if realIndex == -1 {
-			parentMap[currentKey] = value
-		} else {
-			(parentMap[currentKey].([]interface{}))[realIndex] = value
-		}
+		parentMap[currentKey] = value
 	}
 	return nil
 }
