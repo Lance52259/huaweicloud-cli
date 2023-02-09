@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -80,7 +81,7 @@ func Executor(s string) {
 	// 首次联网前确认(用户执行configure命令时不确认)
 	if !model.IsConfigureCommand(args) {
 		if !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
-			return
+			os.Exit(0)
 		}
 	}
 	ProcessCommand(ctx, args)
