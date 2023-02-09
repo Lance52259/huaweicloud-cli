@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package main
 
 import (
@@ -25,14 +25,14 @@ func initCli() (*model.Context, error) {
 	if err = model.SetDefaultPathLanguageMataMode(ctx.Command); err != nil {
 		return ctx, err
 	}
+
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
-	meta.SetMetaExpireTime()
 	cli.SetCliIsMutual(os.Args)
 	if err = cli.SetDependencyRequestUrl(); err != nil {
 		return ctx, err
 	}
-	cli.SetSupportAndPrivacyStatement(ctx.Command.Conf.Language)
-	util.SetRequestHeaderLang(ctx.Command.Conf.Language)
+	cli.SetSupportAndPrivacyStatement(ctx.Command.Conf.Configuration.Language)
+	util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)
 	debug.SetTraceback("crash")
 	return ctx, cli.SetCliLogger()
 }
@@ -57,9 +57,13 @@ func main() {
 		return
 	}
 
-	// 首次联网前确认
-	if !cli.ConfirmAccessToNetwork() {
-		return
+	// 把非参数字段移动到参数前
+	cli.ShuffleInputParams(os.Args)
+	// 首次联网前确认(用户执行configure命令时不确认)
+	if !model.IsConfigureCommand(os.Args) {
+		if !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
+			return
+		}
 	}
 
 	// 如果Cipher文件存在，检查是否需要更新

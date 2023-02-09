@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -35,9 +35,8 @@ func TestParseCompletion(t *testing.T) {
 func TestAutoCompletion(t *testing.T) {
 	SetCliLogger()
 	conf := config.Conf{
-		Offline:      util.FalseStr,
-		Language:     util.LangCn,
-		ConfigureErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)),
+		Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+		ConfigureErr:  errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)),
 	}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -89,7 +88,7 @@ func TestAutoCompletion(t *testing.T) {
 func TestGetPromptSuggest(t *testing.T) {
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	paramList := []string{config.ProfileFieldWithCli, config.Interactive}
 	complete := &Complete{}
 	result := complete.getSysCommandPromptSuggest(ctx, paramList)
@@ -183,7 +182,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.Service = "test"
 	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParam{Value: "br-iaas-odin1", IsCustom: false}}
 	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"}}
@@ -326,7 +325,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 func TestGetSystemCommandParamForException(t *testing.T) {
 	complete := &Complete{}
 	var result []prompt.Suggest
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	result = complete.getSystemCommandParam(ctx)
 	assert.Len(t, result, 0)
 	ctx.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
@@ -342,9 +341,9 @@ func TestGetSystemCommandParamForException(t *testing.T) {
 func TestGetSystemCommandParam(t *testing.T) {
 	complete := &Complete{}
 	var result []prompt.Suggest
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	for _, v := range []string{util.LangCn, util.LangEn} {
-		ctx.Command.Conf.Language = v
+		ctx.Command.Conf.Configuration.Language = v
 		configParamPrompt := forGetConfigParamTest()
 		templateParamPrompt := forGetTemplateParamTest()
 		metaParamPrompt := forGetMetaParamTest()
@@ -386,7 +385,7 @@ func TestGetSystemCommandParam(t *testing.T) {
 
 func TestGetSystemParam(t *testing.T) {
 	complete := Complete{Args: []string{model.ConfigureOperate}, CurrentArgs: util.NullString}
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.Service = model.ConfigureOperate
 	param := complete.getSystemParam(ctx)
 	expectResult := []prompt.Suggest{
@@ -433,7 +432,7 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func buildContextForTest() *model.Context {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
 	ctx.Command.IsMultipleVersion = true
@@ -457,7 +456,7 @@ func buildContextForTest() *model.Context {
 
 func TestCompleteParamValues_empty(t *testing.T) {
 	complete := Complete{}
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	paramValues := complete.completeParamValues(ctx, &meta.InputParam{})
 	assert.Empty(t, paramValues)
 }
@@ -631,7 +630,7 @@ func TestCompleteSysParamValues(t *testing.T) {
 }
 
 func TestServiceAutoComplete(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.IsAutoComplete = true
 	complete := &Complete{Args: []string{model.LogOperate, config.SetOperation}}
 	ctx.Command.Operation = config.SetOperation
@@ -762,7 +761,7 @@ func TestCompleteProjectID(t *testing.T) {
 }
 
 func TestCompleteProjectIDValue(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	regionValue := &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}
 	suggests := completeProjectIDValue(ctx, regionValue)
@@ -778,7 +777,7 @@ func TestCompleteProjectIDValue(t *testing.T) {
 
 func TestBuildPromptProjectIdProfile(t *testing.T) {
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.InputParams = meta.InputParams{
 		config.SecretKeyWithCli: &meta.InputParam{Value: "testSK", HasParsed: true},
 		config.AccessKeyWithCli: &meta.InputParam{Value: "testAK", HasParsed: true},
@@ -927,7 +926,7 @@ func TestNeedSkpCustomFlagParam(t *testing.T) {
 }
 
 func TestCompleteUpdateParam(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	ctx.Command.Service = model.UpdateOperate
 	complete := &Complete{Args: []string{model.UpdateOperate}}
 	suggest := complete.completeUpdateParam(ctx)

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -26,6 +26,7 @@ func checkMultiCmdInput(command *model.Command, allowOperations []string) bool {
 func getParamMapAndCheck(ctx *model.Context) error {
 	validParamMap, ok := model.SystemParamMap[ctx.Command.Service]
 	if !ok {
+		// 表示此系统命令参数无需校验
 		return nil
 	}
 	validParams, ok := validParamMap[ctx.Command.Operation]

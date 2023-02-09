@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -124,7 +124,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	command := InitCommand()
+	command := &Command{Conf: &config.Conf{}}
 	command.Conf.Configuration = configure
 	testParams := meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true},

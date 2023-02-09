@@ -1,10 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package meta
 
 import (
 	"hwcloudcli/util"
 	"io/ioutil"
-	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -93,19 +92,6 @@ func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
 	serviceList.Items = items
 	newCache := NewFileCache(ServiceCacheType, fileName, serviceList, true)
 	newCache.Write()
-}
-
-// 设置元数据过期时间
-func SetMetaExpireTime() {
-	if !util.IsBetaEnvironment() {
-		for cacheType := range cliDataExpireTime {
-			if cacheType == ParamCacheType {
-				cliDataExpireTime[cacheType] = math.MaxInt64 // never
-			} else {
-				cliDataExpireTime[cacheType] = 60 * 60 * 24 // one day
-			}
-		}
-	}
 }
 
 // 获取services文件路径

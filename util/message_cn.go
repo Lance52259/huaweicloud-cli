@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
 var (
@@ -127,6 +127,7 @@ func configDictCN() {
 	dictCN[MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR] = "当前配置项%s不存在"
 	dictCN[MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR] = "默认配置项%s不存在.请使用`%s configure set --cli-profile=profileName`切换默认配置项,或在命令中指定其他配置项"
 	dictCN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "配置文件不存在,请您执行`%s configure init`初始化配置"
+	dictCN[MSG_CONFIG_PROFILES_NOT_EXIST_ERROR] = "配置文件中不存在配置项,请您执行`%s configure set`添加配置项"
 	dictCN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "读取配置文件失败,文件内容无法解析,请您执行`%s configure init`重新初始化配置"
 	dictCN[MSG_CONFIG_AKSK_MUST_ERROR] = "参数%s必须同时输入"
 	dictCN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "使用AK/SK模式访问全局服务,缺少必填参数cli-domain-id.请添加该参数,或使用`%s configure set`配置cli-domain-id"
@@ -134,7 +135,8 @@ func configDictCN() {
 	dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,请输入[agency|AKSK|token]认证模式相关的认证参数,或指定'--cli-mode=ecsAgency'"
 	dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持%s的值,支持的值为:%s"
 	dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,默认配置项为%s"
-	dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置成功"
+	dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功"
+	dictCN[MSG_CONFIGURE_DELETE_SUCCESS] = "已删除所有配置信息"
 	dictCN[MSG_CONFIG_PROFILE_DELETE_ERROR] = "删除配置项%s失败:%s"
 	dictCN[MSG_CONFIG_HELP_TIP] = "配置管理,进行配置项添加、删除和修改等操作"
 	dictCN[MSG_CONFIG_PROFILE_INVALID_ERROR] = "配置项%s的mode为空.您可以运行`%s configure show --cli-profile=%s`进行检查"
@@ -226,7 +228,7 @@ func fileReadAndWriteDictCN() {
 	dictCN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户的读写权限,文件目录:%s"
 	dictCN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户对%s目录下文件及文件夹的读写权限"
 	dictCN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "删除配置项失败:%s"
-	dictCN[MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR] = "压缩包过大."
+	dictCN[MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR] = "压缩包过大"
 	dictCN[MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP] = "您可在网页下载最新版本'%s'"
 	dictCN[MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR] = "压缩包过大.请您执行`%s update`升级至最新版本重试"
 	dictCN[MSG_COMPRESSING_FILE_PATH_INVALID_ERROR] = "解压文件路径非法"
@@ -278,6 +280,7 @@ func usageDictCN() {
 	dictCN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "响应数据的输出格式%s"
 	dictCN[MSG_QUERY_USAGE_TIP] = "筛选响应数据的JMESPath路径"
 	dictCN[MSG_OFFLINE_USAGE_TIP] = "是否使用离线模式%s"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "是否同意隐私声明%s"
 }
 
 func logDictCN() {
@@ -376,6 +379,8 @@ func openApiDictCN() {
 	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名为:%s"
 	dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
 	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_TIP] = "您已同意隐私声明"
+	dictCN[MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP] = "您已取消同意隐私声明"
 	dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
 	dictCN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP] = "下载成功,文件存放位置:%s"
 	dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:无法获取文件名称"

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -117,7 +117,7 @@ func setProfileForCommandByParam() (bool, error) {
 		err := config.LoadCurrentProfile(ClientSkipSecureVerify.command.Conf)
 		if err != nil {
 			// 此处的true标识未设置配置项
-			return config.NoConfigExistError(err.Error()), err
+			return config.NoConfigExistError(err.Error()) || config.NoProfileExistError(err.Error()), err
 		}
 	} else {
 		err := ClientSkipSecureVerify.command.GetApiCommandCustomProfileByParam(profileValue, profileKey)
@@ -159,7 +159,6 @@ func BuildSkpSecureVerify(command *Command, inputCmd meta.InputParams) error {
 			return err
 		}
 	}
-
 	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkpSecureVerify()
 	return err
 }

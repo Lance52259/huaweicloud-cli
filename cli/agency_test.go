@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -80,7 +80,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 }
 
 func TestBuildProfileByAg(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.Command.HasProjectIdParam = true
 	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	ctx.AuthParams = meta.InputParams{
@@ -186,7 +186,7 @@ func TestBuildTempAgProfile(t *testing.T) {
 
 func TestGetAgToken(t *testing.T) {
 	test := meta.InputParam{Value: "test", HasParsed: true}
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	err := getAgToken(ctx, &test)
 	assert.NotNil(t, err)
 
@@ -219,13 +219,12 @@ func createConfigureForTest(paramMap meta.InputParams) (*config.Configuration, e
 	if !ok {
 		profileName, _ = paramMap[config.ProfileField]
 	}
-	err = config.ModifyConfiguration(configuration, profileName.Value, paramMap)
+	err = config.ModifyProfile(configuration, profileName.Value, paramMap)
 	return configuration, err
 }
 
 func TestGetAgTokenBySourceProfile(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
-		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	ctx.AuthParams[config.AccessKey] = &test
 	err := getAgTokenBySourceProfile(ctx, "test01", &test)
@@ -247,7 +246,7 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 		return
 	}
 	paramMap[config.ProfileField].Value = "test01"
-	err = config.ModifyConfiguration(configuration, "test01", paramMap)
+	err = config.ModifyProfile(configuration, "test01", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -271,7 +270,7 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 }
 
 func TestGetAgTokenByAkSk(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByAkSk(ctx, &test)
 	assert.NotNil(t, err)
@@ -283,7 +282,7 @@ func TestGetAgTokenByAkSk(t *testing.T) {
 }
 
 func TestGetAgTokenByAccount(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByAccount(ctx, &test)
 	assert.NotNil(t, err)
@@ -296,7 +295,7 @@ func TestGetAgTokenByAccount(t *testing.T) {
 }
 
 func TestGetAgTokenByToken(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByToken(ctx, &test)
 	assert.NotNil(t, err)
@@ -308,8 +307,7 @@ func TestGetAgTokenByToken(t *testing.T) {
 }
 
 func TestGetAgTokenByProfile(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr,
-		Language: util.LangCn, Configuration: &config.Configuration{}}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByProfile(ctx, &test)
 	assert.NotNil(t, err)
@@ -367,7 +365,7 @@ func TestChangeAgProfileToTokenProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = config.ModifyConfiguration(configuration, "testTK", paramMap)
+	err = config.ModifyProfile(configuration, "testTK", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

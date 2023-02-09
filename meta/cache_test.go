@@ -226,7 +226,8 @@ func TestFileCacheSetCacheData(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "param detail", apiDefInfo.Description)
-	assert.True(t, fCache.IsExpired())
+	// api详情文件永不过期
+	assert.False(t, fCache.IsExpired())
 	fCache.Write()
 
 	fCache = NewFileCache(ParamCacheType, filePath, &ApiDefinition{}, false)

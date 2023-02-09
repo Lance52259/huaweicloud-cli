@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -350,8 +350,8 @@ func TestGetInputJsonFile(t *testing.T) {
 }
 
 func TestTransformInputParams(t *testing.T) {
-	ctx := InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
-		Configuration: &config.Configuration{Profiles: []config.Profile{}}}, &config.Profile{})
+	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn, Profiles: []config.Profile{}}},
+		&config.Profile{})
 	ctx.InputParams = meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true},
 		config.ModeWithCli: &meta.InputParam{Value: aKSKAuthMode, HasParsed: true}}
 	err := ctx.TransformInputParams()

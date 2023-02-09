@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -225,7 +225,7 @@ func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool 
 }
 
 // 把非参数字段移动到参数前
-func shuffleInputParams(commandStr []string) {
+func ShuffleInputParams(commandStr []string) {
 	optionIdx := 0
 	for index := 0; index < len(commandStr); index++ {
 		if !model.IsParam(commandStr[index]) && !model.IsNoValueParam(commandStr[index]) {

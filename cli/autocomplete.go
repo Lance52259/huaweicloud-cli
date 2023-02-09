@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -74,7 +74,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.getSysCommandPromptSuggest(ctx, params)
 	}
 	// 获取所有服务
-	if serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Offline); err == nil {
+	if serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Configuration.Offline); err == nil {
 		resultList = removeDupServiceSuggest(serviceDefinitionList)
 	}
 	resultList = append(resultList, buildSystemCommandSuggest()...)

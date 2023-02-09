@@ -123,7 +123,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 // 修改profile内容并将该profile设为CurrentProfile
 func (conf *Configuration) modifyAndSetCurrentProfile(profile Profile) {
 	conf.modifyProfile(profile)
-	conf.CurrentProfile = profile.ProfileName
+	conf.setCurrentProfile(profile.ProfileName)
 }
 
 // 初始化profile的custom

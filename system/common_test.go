@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -12,7 +12,7 @@ import (
 )
 
 func TestCheckSystemParamValue_set(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
@@ -69,7 +69,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 }
 
 func TestCheckSystemParamValue_ag(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
@@ -84,7 +84,7 @@ func TestCheckSystemParamValue_ag(t *testing.T) {
 }
 
 func TestCheckSystemParamValue_list(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
@@ -123,7 +123,7 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profile
 	if err != nil {
 		return configuration, err
 	}
-	err = config.ModifyConfiguration(configuration, profileName, paramMap)
+	err = config.ModifyProfile(configuration, profileName, paramMap)
 	if err != nil {
 		return configuration, err
 	}
@@ -147,7 +147,7 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profile
 
 func TestCheckParams(t *testing.T) {
 	param := meta.InputParams{config.Mode: &meta.InputParam{Value: "test"}}
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{}}
 	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	err := checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,

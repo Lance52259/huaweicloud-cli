@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
 var (
@@ -127,6 +127,7 @@ func configDictEN() {
 	dictEN[MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR] = "The current profile %s does not exist."
 	dictEN[MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR] = "The default profile %s does not exist. Specify another, or change the default with the `%s configure set --cli-profile=profileName` command."
 	dictEN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "No configuration file exists. Run `%s configure init` to initialize configurations."
+	dictEN[MSG_CONFIG_PROFILES_NOT_EXIST_ERROR] = "The configuration file does not contain profile. Run the `%s configure set` command to add profile."
 	dictEN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "Failed to read configuration file. Cause: Content cannot be parsed. Run `%s configure init` to reinitialize configurations."
 	dictEN[MSG_CONFIG_AKSK_MUST_ERROR] = "Parameters %s must be specified at the same time."
 	dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "cli-domain-id is required for access to global services using AK/SK. Add this parameter or run `%s configure set` to configure it."
@@ -134,7 +135,8 @@ func configDictEN() {
 	dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for any of [agency|AKSK|token] or specify '--cli-mode=ecsAgency'."
 	dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "The value of %s is not supported. Supported: %s"
 	dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile %s deleted. The default profile is %s."
-	dictEN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "Profiles deleted."
+	dictEN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "Profile %s deleted."
+	dictEN[MSG_CONFIGURE_DELETE_SUCCESS] = "All configuration information has been deleted."
 	dictEN[MSG_CONFIG_PROFILE_DELETE_ERROR] = "Failed to delete the profile %s. Cause: %s"
 	dictEN[MSG_CONFIG_HELP_TIP] = "Configuration management (adding, deleting, modifying profiles)."
 	dictEN[MSG_CONFIG_PROFILE_INVALID_ERROR] = "Profile %s has no mode specified. Run `%s configure show --cli-profile=%s` to check the profile."
@@ -278,6 +280,7 @@ func usageDictEN() {
 	dictEN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "Response output format %s."
 	dictEN[MSG_QUERY_USAGE_TIP] = "JMESPath for filtering response data."
 	dictEN[MSG_OFFLINE_USAGE_TIP] = "Use Offline Mode %s."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "Agree to the privacy statement %s."
 }
 
 func logDictEN() {
@@ -376,6 +379,8 @@ func openApiDictEN() {
 	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "HTTPS certificate verification skipped during API calling with this command. Service: %s"
 	dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "HTTPS certificate verification configured in profile %s. Calling APIs with this profile requires certificate verification."
 	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_TIP] = "You have agreed to the privacy statement."
+	dictEN[MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP] = "You have canceled your consent to the privacy statement."
 	dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nYou are advised to use AKSK authentication (%s)."
 	dictEN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP] = "File downloaded. The file is stored in %s."
 	dictEN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "File download failed: Unable to get file name."

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -57,6 +57,7 @@ func TestGetDecryptProfileProjectId(t *testing.T) {
 }
 
 func TestUpgradeOldConf(t *testing.T) {
+	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
 	err := upgradeOldConf(&Configuration{})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)))
 	configuration, err := CreateConfiguration()
@@ -64,7 +65,7 @@ func TestUpgradeOldConf(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyConfiguration(configuration, "test", paramMap)
+	err = ModifyProfile(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

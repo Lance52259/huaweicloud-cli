@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -8,7 +8,9 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
@@ -52,7 +54,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestDisplayAvailableServices(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
@@ -69,7 +71,7 @@ func TestDisplayAvailableServices(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
@@ -321,13 +323,14 @@ func TestIsOpenApiV3(t *testing.T) {
 }
 
 func TestCommandPrintHelpInfo(t *testing.T) {
-	command := model.InitCommand()
+	year := strconv.Itoa(time.Now().Year())
+	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), "Copyright(C) 2020-2022 www.huaweicloud.com")
+	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year+" www.huaweicloud.com")
 	write.Reset()
 
 	command.Service = "test"
 	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 	write.Reset()
 }

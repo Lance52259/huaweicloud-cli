@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -73,6 +73,21 @@ func TestIsNoValueParam(t *testing.T) {
 	assert.False(t, result)
 }
 
+func TestIsConfigureCommand(t *testing.T) {
+	args := []string{util.CliShortName}
+	result := IsConfigureCommand(args)
+	assert.False(t, result)
+	args = append(args, UpdateOperate)
+	result = IsConfigureCommand(args)
+	assert.False(t, result)
+	args[1] = ConfigureOperate
+	result = IsConfigureCommand(args)
+	assert.True(t, result)
+	args[1] = "ConFiguRE"
+	result = IsConfigureCommand(args)
+	assert.True(t, result)
+}
+
 func TestIsContainReservedParam(t *testing.T) {
 	standardParamKey := IsContainReservedParam(config.PasswordWithCli, CertifyReservedParams)
 	assert.Equal(t, config.Password, standardParamKey)
@@ -114,24 +129,20 @@ func TestBuildInvalidParamMess(t *testing.T) {
 
 func TestSetLanguageAndMetaMode(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
-	command := InitCommand()
+	command := &Command{Conf: &config.Conf{
+		Configuration: &config.Configuration{Offline: config.GetOfflineByRegion(), Language: config.GetLangByZone()}}}
 	SetLanguageAndMetaMode(command)
-	assert.Equal(t, util.LangCn, command.Conf.Language)
-	assert.Equal(t, util.FalseStr, command.Conf.Offline)
-	util.RemovePath(meta.ConfigPath)
+	assert.NotNil(t, command.Conf.ConfigureErr)
+
 	util.Environment = "intl"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	SetLanguageAndMetaMode(command)
-	assert.Equal(t, util.LangCn, command.Conf.Language)
-	assert.Equal(t, util.FalseStr, command.Conf.Offline)
-	err = os.Setenv("STACK", "test")
-	assert.Nil(t, err)
-	SetLanguageAndMetaMode(command)
-	assert.Equal(t, util.LangCn, command.Conf.Language)
-	assert.Equal(t, util.TrueStr, command.Conf.Offline)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+	assert.Equal(t, util.LangCn, command.Conf.Configuration.Language)
+	assert.Equal(t, util.FalseStr, command.Conf.Configuration.Offline)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 	if err != nil {
@@ -142,20 +153,20 @@ func TestSetLanguageAndMetaMode(t *testing.T) {
 		config.AccessKey: &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		config.SecretKey: &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
 	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	err = config.SetConfigureContent(conf, paramMap)
+	err = config.SetProfileContent(conf, paramMap)
 	SetLanguageAndMetaMode(command)
-	assert.Equal(t, util.LangCn, command.Conf.Language)
-	assert.Equal(t, util.FalseStr, command.Conf.Offline)
+	assert.Equal(t, util.LangCn, command.Conf.Configuration.Language)
+	assert.Equal(t, util.FalseStr, command.Conf.Configuration.Offline)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)
 }
 
 func TestSetDefaultPathLanguageMataMode(t *testing.T) {
-	command := InitCommand()
+	command := &Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	err := SetDefaultPathLanguageMataMode(command)
 	assert.Nil(t, err)
-	assert.Equal(t, util.LangCn, command.Conf.Language)
-	assert.Equal(t, util.FalseStr, command.Conf.Offline)
+	assert.Equal(t, util.LangCn, command.Conf.Configuration.Language)
+	assert.Equal(t, util.FalseStr, command.Conf.Configuration.Offline)
 	configuration, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
@@ -175,6 +186,6 @@ func TestSetDefaultPathLanguageMataMode(t *testing.T) {
 	err = SetDefaultPathLanguageMataMode(command)
 	util.SetMessageDict(util.LangCn)
 	assert.Nil(t, err)
-	assert.Equal(t, util.LangEn, command.Conf.Language)
-	assert.Equal(t, util.TrueStr, command.Conf.Offline)
+	assert.Equal(t, util.LangEn, command.Conf.Configuration.Language)
+	assert.Equal(t, util.TrueStr, command.Conf.Configuration.Offline)
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -9,8 +9,10 @@ import (
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 var (
@@ -117,7 +119,7 @@ func TestShowLogConfig(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  " +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " +
 		"配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {
 		assert.Equal(t, expect, write.String())

@@ -63,6 +63,6 @@ func TestPrintSplitError(t *testing.T) {
 }
 
 func TestExecutor(t *testing.T) {
-	Executor("configure list --help")
+	Executor("log list --help")
 	assert.True(t, true)
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -57,7 +57,7 @@ func TestUpdateOperationHelp(t *testing.T) {
 	ctx.Write = write
 	updateOperationHelp(ctx)
 	result := ctx.Write.(*bytes.Buffer).String()
-	assert.Contains(t, result, "Copyright(C) 2020-2022")
+	assert.Contains(t, result, "Copyright(C) 2020-2023")
 	assert.Contains(t, result, "将"+util.CliName+"更新到最新版本")
 	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
 	assert.Contains(t, result, util.ParamPrefix+config.SkipSecureVerify)

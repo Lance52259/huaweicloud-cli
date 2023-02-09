@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -16,6 +17,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func constructCommand(command *model.Command, currentRegionValue *meta.InputParam, currentRegionKey string) error {
@@ -458,7 +460,7 @@ func processServiceCommand(ctx *model.Context) {
 	}
 
 	if ctx.Command.IsHelp {
-		help(ctx.Command, ctx.Write)
+		printHelpInfo(ctx.Command, ctx.Write)
 		return
 	}
 	// 校验必填参数
@@ -481,7 +483,7 @@ func processServiceCommand(ctx *model.Context) {
 }
 
 func buildTempProfile(ctx *model.Context, regionValue *meta.InputParam) {
-	if ctx.Command.Conf != nil && ctx.Command.Conf.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+	if ctx.Command.Conf != nil && ctx.Command.Conf.Configuration.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		return
 	}
 	// 备份customProfile值
@@ -527,9 +529,6 @@ func interactiveCommand(write io.Writer) {
 }
 
 func ProcessCommand(ctx *model.Context, inputCmd []string) {
-	// 把非参数字段移动到参数前
-	shuffleInputParams(inputCmd)
-
 	// 处理obs组合命令
 	if len(inputCmd) >= 2 && strings.EqualFold(inputCmd[1], model.ObsOperate) {
 		handleObsCommand(inputCmd)
@@ -583,6 +582,23 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 	processServiceCommand(ctx)
+}
+
+func promptUpdate() {
+	if !util.InteractiveMode && config.IsAlreadyTimeOut() {
+		tempReadTimeout := config.TimeoutMap[config.ReadTimeout]
+		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeout]
+		config.TimeoutMap[config.ReadTimeout] = time.Second
+		config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
+		if latestVersion, err := system.GetLatestVersion(); err == nil {
+			if !strings.EqualFold(util.CliVersion, latestVersion) {
+				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIP, util.CliShortName, util.CliName, latestVersion))
+			}
+			config.SaveTimeRecord()
+		}
+		config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
+		config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
+	}
 }
 
 func handleObsCommand(inputCmd []string) {

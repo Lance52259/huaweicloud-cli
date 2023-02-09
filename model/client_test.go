@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -68,7 +68,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, flag)
 
-	ClientSkipSecureVerify.command = InitCommand()
+	ClientSkipSecureVerify.command = &Command{Conf: &config.Conf{}}
 	ClientSkipSecureVerify.command.IsAutoComplete = true
 	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.isHandled = true
@@ -114,7 +114,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 }
 
 func TestSetProfileForCommandByParam(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{command: InitCommand()}
+	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf: &config.Conf{}}}
 	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 	flag, err := setProfileForCommandByParam()
 	assert.NotNil(t, err)
@@ -134,7 +134,7 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = config.ModifyConfiguration(configuration, "setProfileForCommandByParam", paramMap)
+	err = config.ModifyProfile(configuration, "setProfileForCommandByParam", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

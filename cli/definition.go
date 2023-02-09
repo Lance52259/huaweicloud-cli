@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -42,7 +42,6 @@ const (
 var (
 	ecsAgencyAKSKUrl    string
 	defaultIamHost      string
-	privacyStatementUrl string
 	apiExplorerDomain   string
 	servicesUrl         string
 	versionListUrl      string

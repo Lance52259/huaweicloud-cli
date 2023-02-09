@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -45,8 +45,8 @@ func TestCheckParamFormat(t *testing.T) {
 }
 
 func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.InputParams, error) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn,
-		Configuration: &config.Configuration{}}, nil)
+	ctx := model.InitializeMiddleContext(&config.Conf{
+		Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
 		return ctx.Command, testParams, err
@@ -153,7 +153,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 }
 
 func TestIsJsonInput(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.Command.IsAutoComplete = false
 	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParam{Value: "test.json", HasParsed: true}}
 	result, err := isJsonInput(ctx)
@@ -196,7 +196,7 @@ func TestIsJsonInput(t *testing.T) {
 }
 
 func TestCheckRequiredParam(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Offline: util.FalseStr, Language: util.LangCn}, &config.Profile{})
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	ctx.Command.Service = "IAM"
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
 	ctx.Command.IsMultipleVersion = false

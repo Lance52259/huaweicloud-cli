@@ -1,8 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package meta
 
 import (
 	"github.com/c-bata/go-prompt"
+	"math"
 )
 
 type CLIRequest struct {
@@ -123,18 +124,14 @@ type EndpointList struct {
 }
 
 var (
-	RootPath      string
-	LogPath       string
-	MetadataPath  string
-	TemplatePath  string
-	RootsFilePath string
-	ConfigPath    string
-	RootKeyPath   string
-
-	HelpInfoListExpireTime  int64 = 300
-	TemplateExpireTime      int64 = 300
-	OperationListExpireTime int64 = 300
-	EndpointExpireTime      int64 = 300
+	RootPath           string
+	LogPath            string
+	MetadataPath       string
+	TemplatePath       string
+	RootsFilePath      string
+	ConfigPath         string
+	RootKeyPath        string
+	metaDataExpireTime int64 = 60 * 60 * 24 // 一天
 )
 
 const (
@@ -197,10 +194,10 @@ const (
 
 var (
 	cliDataExpireTime = map[CacheType]int64{
-		ServiceCacheType:   HelpInfoListExpireTime,
-		OperationCacheType: OperationListExpireTime,
-		ParamCacheType:     TemplateExpireTime,
-		EndpointCacheType:  EndpointExpireTime,
+		ServiceCacheType:   metaDataExpireTime,
+		OperationCacheType: metaDataExpireTime,
+		ParamCacheType:     math.MaxInt64, // 长期有效
+		EndpointCacheType:  metaDataExpireTime,
 	}
 )
 

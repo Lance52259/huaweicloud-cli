@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -15,10 +15,13 @@ import (
 )
 
 func TestIsServiceValid(t *testing.T) {
-	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest", Conf: &config.Conf{Language: util.LangCn}}
+	command := &model.Command{
+		IsAutoComplete: false,
+		Service:        "hwcloudclitest",
+		Conf:           &config.Conf{Configuration: &config.Configuration{Language: util.LangCn}}}
 	var err error
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		command.Conf.Offline = offline
+		command.Conf.Configuration.Offline = offline
 		meta.SetMetadataPath(offline)
 		err = isServiceValid(command)
 		assert.Nil(t, err)
@@ -95,11 +98,14 @@ func TestMatchService(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn}}
+	command := &model.Command{
+		Service:   "HWCloudCliTest",
+		Operation: "CreateDCSInstance",
+		Conf:      &config.Conf{Configuration: &config.Configuration{Language: util.LangCn}}}
 	var err error
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Offline = offline
+		command.Conf.Configuration.Offline = offline
 		_, err = isOperationValid(command)
 		assert.Nil(t, err)
 		if err != nil {
@@ -233,7 +239,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 }
 
 func TestIsRegionValid(t *testing.T) {
-	command := model.InitCommand()
+	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	command.Service = "HWCloudCliTest"
 	command.Operation = "CreateDCSInstance"
 	err := isRegionValid(command, "br-iaas-odin1", util.NullString)
@@ -258,7 +264,10 @@ func TestIsRegionValid(t *testing.T) {
 
 func TestIsRegionValidForOnline(t *testing.T) {
 	meta.SetMetadataPath(util.FalseStr)
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn, Offline: util.FalseStr}}
+	command := &model.Command{
+		Service:   "HWCloudCliTest",
+		Operation: "CreateDCSInstance",
+		Conf:      &config.Conf{Configuration: &config.Configuration{Language: util.LangCn, Offline: util.FalseStr}}}
 	err := isRegionValidForOnline(command, "br-iaas-odin1", util.NullString)
 	assert.Nil(t, err)
 	err = isRegionValidForOnline(command, "test", util.NullString)
@@ -272,7 +281,10 @@ func TestIsRegionValidForOnline(t *testing.T) {
 
 func TestIsRegionValidForOffline(t *testing.T) {
 	meta.SetMetadataPath(util.TrueStr)
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance", Conf: &config.Conf{Language: util.LangCn, Offline: util.TrueStr}}
+	command := &model.Command{
+		Service:   "HWCloudCliTest",
+		Operation: "CreateDCSInstance",
+		Conf:      &config.Conf{Configuration: &config.Configuration{Language: util.LangCn, Offline: util.FalseStr}}}
 	err := isRegionValidForOffline(command, "br-iaas-odin1", util.NullString)
 	assert.Nil(t, err)
 	err = isRegionValidForOffline(command, "test", util.NullString)

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -73,6 +73,7 @@ const (
 	OutputWithCli          = "cli-output"
 	QueryWithCli           = "cli-query"
 	Offline                = "cli-offline"
+	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -120,11 +121,10 @@ type Conf struct {
 	Configuration *Configuration
 	CustomProfile *Profile
 	ConfigureErr  error
-	Offline       string
-	Language      string
 }
 
 var (
+	PrivacyStatementUrl      string
 	IsGlobalService          = false
 	NonParam                 []string
 	ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
@@ -141,7 +141,7 @@ var (
 	configureInitParams = []string{AccessKey, SecretKey, Region}
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline}
+		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
@@ -150,9 +150,8 @@ var (
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
 	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-	OfflineList              = []string{util.TrueStr, util.FalseStr}
 	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
-	BoolValueList            = []string{util.FalseStr, util.TrueStr}
+	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
 	TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
 	UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
@@ -288,14 +287,15 @@ var (
 	}
 
 	SystemParamValue = map[string][]string{
-		Level:             LevelList,
-		ModeWithCli:       ModeList,
-		LangWithCli:       util.LangList,
-		CustomFlagWithCli: BoolValueList,
-		SkipSecureVerify:  BoolValueList,
-		OutputWithCli:     OutputFormatList,
-		OutputNumWithCli:  BoolValueList,
-		Offline:           OfflineList,
+		Level:                 LevelList,
+		ModeWithCli:           ModeList,
+		LangWithCli:           util.LangList,
+		CustomFlagWithCli:     BoolValueList,
+		SkipSecureVerify:      BoolValueList,
+		OutputWithCli:         OutputFormatList,
+		OutputNumWithCli:      BoolValueList,
+		Offline:               BoolValueList,
+		AgreePrivacyStatement: BoolValueList,
 	}
 
 	TimeoutMap = map[string]time.Duration{
