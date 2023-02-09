@@ -26,8 +26,6 @@ func initCli() (*model.Context, error) {
 		return ctx, err
 	}
 
-	// 获取config对象失败时，给AgreePrivacy字段赋值
-	config.SetAgreePrivacy(ctx.Command.Conf)
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
 	cli.SetCliIsMutual(os.Args)
 	if err = cli.SetDependencyRequestUrl(); err != nil {

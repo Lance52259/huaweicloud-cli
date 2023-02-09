@@ -310,6 +310,7 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
 }
+
 func TestPromptUpdate(t *testing.T) {
 	timeRecordFile := config.TimeRecordFile{}
 	timeBytes, err := json.Marshal(timeRecordFile)

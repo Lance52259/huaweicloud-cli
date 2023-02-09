@@ -12,10 +12,22 @@ import (
 	"testing"
 )
 
+func TestSetLanguage(t *testing.T) {
+	conf := Configuration{}
+	conf.setLanguage(util.LangEn)
+	assert.Equal(t, util.LangEn, conf.Language)
+}
+
 func TestSetOffline(t *testing.T) {
 	conf := Configuration{}
 	conf.setOffline(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.Offline)
+}
+
+func TestSetCurrentProfile(t *testing.T) {
+	conf := Configuration{}
+	conf.setCurrentProfile(DefaultProfile)
+	assert.Equal(t, DefaultProfile, conf.CurrentProfile)
 }
 
 func TestSetAgreePrivacy_configure(t *testing.T) {

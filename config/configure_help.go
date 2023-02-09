@@ -8,6 +8,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // 返回CLI系统参数的描述信息列表
@@ -259,12 +260,12 @@ func ShowCliInfo(write io.Writer) {
 
 func getCopyright() string {
 	if util.IsG42Environment() {
-		return "Copyright(C) 2022-2023 www.g42cloud.com"
+		return fmt.Sprintf("Copyright(C) 2022-%d www.g42cloud.com", time.Now().Year())
 	} else if util.IsECloudEnvironment() {
-		return "Copyright(C) 2022-2023 ecloud.10086.cn"
+		return fmt.Sprintf("Copyright(C) 2022-%d ecloud.10086.cn", time.Now().Year())
 	} else if util.IsCaeEnvironment() {
-		return "Copyright(C) 2022-2023 www.tmone.com.my"
+		return fmt.Sprintf("Copyright(C) 2022-%d www.tmone.com.my", time.Now().Year())
 	} else {
-		return "Copyright(C) 2020-2023 www.huaweicloud.com"
+		return fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year())
 	}
 }

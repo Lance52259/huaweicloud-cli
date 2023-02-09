@@ -190,7 +190,6 @@ func TestMatchOperation(t *testing.T) {
 
 func TestCheckServiceAndOperation(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
-	ctx.Command.Conf.Configuration = &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}
 	ctx.Write = write
 	flag := checkServiceAndOperation(ctx)
 	assert.False(t, flag)

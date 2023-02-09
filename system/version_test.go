@@ -7,11 +7,13 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestShowVersion(t *testing.T) {
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com" +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com" +
 		"\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []meta.InputParams{{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}},
 		{"XXX": &meta.InputParam{Value: util.NullString, HasParsed: true}}}
@@ -66,7 +68,7 @@ func TestVersionOperationHelp(t *testing.T) {
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	versionOperationHelp(ctx)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " +
 		util.CliShortName + " version\n"
 	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
 	ctx.Write.(*bytes.Buffer).Reset()

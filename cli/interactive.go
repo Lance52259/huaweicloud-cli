@@ -139,15 +139,16 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 		previousBeforeCursor = d.TextBeforeCursor()
 	}
 
-	if complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen)); complete != nil {
-		context := model.InitializeNewCLIContext()
-		model.SetLanguageAndMetaMode(context.Command)
-		meta.SetMetadataPath(context.Command.Conf.Configuration.Offline)
-		util.SetRequestHeaderLang(context.Command.Conf.Configuration.Language)
+	if complete := ParseCompletion(text, strconv.Itoa(len(util.CliShortName)+currentBeforeCursorLen+1)); complete != nil {
+		ctx := model.InitializeNewCLIContext()
+		model.SetLanguageAndMetaMode(ctx.Command)
+		// 自动补全时无法与用户交互，不判断是否同意隐私逻辑，所以不用给AgreePrivacy字段赋值
+		meta.SetMetadataPath(ctx.Command.Conf.Configuration.Offline)
+		util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)
 		if err := SetCliLogger(); err != nil {
 			return result
 		}
-		completionList := complete.AutoCompletion(context)
+		completionList := complete.AutoCompletion(ctx)
 		if len(completionList) > 0 {
 			result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
 		}

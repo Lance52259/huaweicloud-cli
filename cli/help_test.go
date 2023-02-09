@@ -8,7 +8,9 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
@@ -321,13 +323,14 @@ func TestIsOpenApiV3(t *testing.T) {
 }
 
 func TestCommandPrintHelpInfo(t *testing.T) {
+	year := strconv.Itoa(time.Now().Year())
 	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	printHelpInfo(command, write)
-	assert.Contains(t, write.String(), "Copyright(C) 2020-2023 www.huaweicloud.com")
+	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year+" www.huaweicloud.com")
 	write.Reset()
 
 	command.Service = "test"
 	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
 	write.Reset()
 }

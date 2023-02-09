@@ -54,25 +54,27 @@ func SaveTimeRecord() {
 	}
 }
 
+// 获取configure对象失败时给AgreePrivacy字段赋默认值
 func SetAgreePrivacy(conf *Conf) {
-	if conf.ConfigureErr == nil {
-		return
-	}
-	if NoConfigExistError(conf.ConfigureErr.Error()) {
-		// 旧版本升级后，保存用户同意隐私的状态至配置文件
-		if GetAgreePrivacy(true) == util.TrueStr {
-			newConf, err := SaveAgreePrivacyToFile()
+	if conf.ConfigureErr != nil {
+		if NoConfigExistError(conf.ConfigureErr.Error()) {
+			// 旧版本升级后，保存用户同意隐私的状态至配置文件
+			if !hasAgreePrivacy() {
+				conf.Configuration.AgreePrivacy = util.FalseStr
+				return
+			}
+			c, err := SaveAgreePrivacyToFile()
 			if err == nil {
-				conf.Configuration = newConf
+				conf.Configuration = c
 				conf.ConfigureErr = nil
+				// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
+				resetPromptNetwork()
 			} else {
 				conf.Configuration.AgreePrivacy = util.TrueStr
 			}
 		} else {
-			conf.Configuration.AgreePrivacy = util.FalseStr
+			conf.Configuration.AgreePrivacy = GetAgreePrivacy()
 		}
-	} else {
-		conf.Configuration.AgreePrivacy = GetAgreePrivacy(false)
 	}
 }
 
@@ -99,14 +101,20 @@ func askForAgreePrivacy(conf *Conf) bool {
 	if !input {
 		return false
 	}
-	// 若用户本地无配置文件，则创建一个配置文件
-	if conf.ConfigureErr != nil && NoConfigExistError(conf.ConfigureErr.Error()) {
-		newConfig, err := CreateConfiguration()
+	// 用户同意隐私声明后，将同意状态更新至配置文件
+	if conf.ConfigureErr != nil {
+		// 若用户本地无配置文件，则创建一个配置文件
+		if !NoConfigExistError(conf.ConfigureErr.Error()) {
+			util.Errorln(util.CliTagError(err))
+			return false
+		}
+		c, err := SaveAgreePrivacyToFile()
 		if err != nil {
 			util.Errorln(util.CliTagError(err))
 			return false
 		}
-		conf.Configuration = newConfig
+		conf.Configuration = c
+		return true
 	}
 	conf.Configuration.SetAgreePrivacy(util.TrueStr)
 	err = saveConfiguration(conf.Configuration)

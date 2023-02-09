@@ -19,6 +19,11 @@ func (conf *Configuration) setOffline(offline string) {
 	conf.Offline = offline
 }
 
+func (conf *Configuration) setCurrentProfile(CurrentProfile string) {
+	conf.CurrentProfile = CurrentProfile
+}
+
+// 设置AgreePrivacy的值，并在值发生改变时记录日志
 func (conf *Configuration) SetAgreePrivacy(agreePrivacy string) {
 	if agreePrivacy == util.TrueStr && conf.AgreePrivacy != util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
@@ -292,6 +297,7 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 // 修改配置文件并保存
 func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
 	ModifyCommonConfig(configuration, paramMap)
+
 	if len(paramMap) != 0 {
 		if err := ModifyProfile(configuration, profileName, paramMap); err != nil {
 			return err
@@ -322,12 +328,12 @@ func ModifyCommonConfig(configuration *Configuration, paramMap meta.InputParams)
 // 修改配置项
 func ModifyProfile(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
 	if profileName == util.NullString {
-		if configuration.CurrentProfile != util.NullString {
-			profileName = configuration.CurrentProfile
-		} else {
+		profileName = configuration.CurrentProfile
+		if profileName == util.NullString {
 			profileName = DefaultProfile
 		}
 	}
+
 	profile, isExist := configuration.GetProfile(profileName)
 	if !isExist {
 		if err := checkNewSet(paramMap); err != nil {

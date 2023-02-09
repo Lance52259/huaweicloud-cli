@@ -218,7 +218,7 @@ func NormalInit(paramMap meta.InputParams) {
 	}
 
 	configuration.modifyProfile(profile)
-	configuration.CurrentProfile = DefaultProfile
+	configuration.setCurrentProfile(DefaultProfile)
 	if err = saveConfiguration(configuration); err != nil {
 		removeConfigFiles()
 		util.Errorln(err)
@@ -277,12 +277,8 @@ func GetConfiguration() (*Configuration, error) {
 }
 
 // 给AgreePrivacy字段赋初始值
-func GetAgreePrivacy(isResetPromptNetwork bool) string {
+func GetAgreePrivacy() string {
 	if hasAgreePrivacy() {
-		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
-		if isResetPromptNetwork {
-			resetPromptNetwork()
-		}
 		return util.TrueStr
 	}
 	return util.FalseStr
@@ -295,7 +291,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 		saveFlag = true
 	}
 	if configuration.AgreePrivacy == util.NullString {
-		configuration.AgreePrivacy = GetAgreePrivacy(true)
+		configuration.AgreePrivacy = GetAgreePrivacy()
 		saveFlag = true
 	}
 	for i, v := range configuration.Profiles {
@@ -648,10 +644,10 @@ func deleteProfile(config *Configuration, profileName string) {
 	config.deleteProfile(profileName)
 	// 修改CurrentProfile的值
 	if config.isEmpty() {
-		config.CurrentProfile = util.NullString
+		config.setCurrentProfile(util.NullString)
 	} else if profileName == config.CurrentProfile {
 		// 将第一个profile设为当前的
-		config.CurrentProfile = config.Profiles[0].ProfileName
+		config.setCurrentProfile(config.Profiles[0].ProfileName)
 	}
 
 	err := saveConfiguration(config)

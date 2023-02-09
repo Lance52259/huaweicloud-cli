@@ -5,7 +5,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestIsKeyEmpty(t *testing.T) {
@@ -192,31 +194,32 @@ func TestConfigureHelp(t *testing.T) {
 }
 
 func TestShowCliInfo(t *testing.T) {
+	year := strconv.Itoa(time.Now().Year())
 	util.Environment = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-2023 www.g42cloud.com\n\n"
+	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-" + year + " www.g42cloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nECLI Version 0.1 Copyright(C) 2022-2023 ecloud.10086.cn\n\n"
+	expect = "\nECLI Version 0.1 Copyright(C) 2022-" + year + " ecloud.10086.cn\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "cae"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-2023 www.tmone.com.my\n\n"
+	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-" + year + " www.tmone.com.my\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
 	util.Environment = "beta"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com\n\n"
+	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-" + year + " www.huaweicloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
