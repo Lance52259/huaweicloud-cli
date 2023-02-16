@@ -16,14 +16,12 @@ func TestSetLanguage(t *testing.T) {
 	conf := Configuration{}
 	conf.setLanguage(util.LangEn)
 	assert.Equal(t, util.LangEn, conf.Language)
-	util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
 }
 
 func TestSetOffline(t *testing.T) {
 	conf := Configuration{}
 	conf.setOffline(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.Offline)
-	util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
 }
 
 func TestSetCurrentProfile(t *testing.T) {

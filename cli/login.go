@@ -490,25 +490,25 @@ func allParamForAccountExist(certParams meta.InputParams) error {
 }
 
 // 判断不存在任何配置项
-func profileNotExist(c *config.Conf) bool {
-	return (c.ConfigureErr != nil && (config.NoConfigExistError(c.ConfigureErr.Error()) || config.NoProfileExistError(c.ConfigureErr.Error()))) ||
-		len(c.Configuration.Profiles) == 0
+func profileNotExistError(errMess string) bool {
+	return config.NoConfigExistError(errMess) || config.NoProfileExistError(errMess)
 }
 
 // 根据命令行输入的--cli-profile字段的值加载profile信息
 func setProfileFromConfig(ctx *model.Context, regionValue *meta.InputParam) error {
-	// 不存在配置文件，或不存在配置项时，尝试ecsAgency
-	if profileNotExist(ctx.Command.Conf) {
-		agProfile, agErr := buildEcsAgProfile()
-		if agErr != nil {
-			util.CliLogError(agErr)
-		} else {
-			ctx.Command.Conf.CustomProfile = agProfile
-		}
-	}
 	err := ctx.Command.SetCustomProfile(ctx.Options)
 	if err != nil {
-		return err
+		// 不存在配置文件，或不存在配置项时，尝试ecsAgency
+		if profileNotExistError(err.Error()) {
+			agProfile, agErr := buildEcsAgProfile()
+			if agErr != nil {
+				util.CliLogError(agErr)
+				return err
+			}
+			ctx.Command.Conf.CustomProfile = agProfile
+		} else {
+			return err
+		}
 	}
 	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
 	tempProfile := *(ctx.Command.Conf.CustomProfile)

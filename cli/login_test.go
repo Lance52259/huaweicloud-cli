@@ -606,3 +606,22 @@ func TestBuildIamServiceHost(t *testing.T) {
 	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Equal(t, defaultIamHost, host)
 }
+
+func TestIsEcsAgencyMode(t *testing.T) {
+	inputParams := meta.InputParams{
+		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "6", HasParsed: true}}
+	isEAMode := isEcsAgencyMode(inputParams)
+	assert.False(t, isEAMode)
+	inputParams = meta.InputParams{
+		config.ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true}}
+	isEAMode = isEcsAgencyMode(inputParams)
+	assert.True(t, isEAMode)
+}
+
+func TestProfileNotExistError(t *testing.T) {
+	isExistErr := profileNotExistError(util.NullString)
+	assert.False(t, isExistErr)
+	isExistErr = profileNotExistError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName))
+	assert.True(t, isExistErr)
+}
