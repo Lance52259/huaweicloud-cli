@@ -457,10 +457,19 @@ func buildTempProfileByParams(ctx *model.Context, regionValue *meta.InputParam) 
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
 		return buildProfileByToken(ctx, regionValue)
 	} else if isEcsAgencyMode(ctx.Options) {
-		return getEcsAgTempAKSK(ctx.Command.Profile)
+		return buildProfileByEcsAgency(ctx.Command.Profile)
 	} else {
 		return setProfileFromConfig(ctx, regionValue)
 	}
+}
+
+// 传入--cli-mode=ecsAgency时，构建配置项中的临时AK/SK
+func buildProfileByEcsAgency(p *config.Profile) error {
+	err := config.SetConfigKeyAndNonce(p)
+	if err != nil {
+		return util.CliTagError(err)
+	}
+	return getEcsAgTempAKSK(p)
 }
 
 // 指定认证模式为ecsAgency
@@ -494,11 +503,11 @@ func profileNotExistError(errMess string) bool {
 	return config.NoConfigExistError(errMess) || config.NoProfileExistError(errMess)
 }
 
-// 根据命令行输入的--cli-profile字段的值加载profile信息
+// 根据命令行输入的--cli-profile字段的值，或当前默认配置项，加载profile信息
 func setProfileFromConfig(ctx *model.Context, regionValue *meta.InputParam) error {
 	err := ctx.Command.SetCustomProfile(ctx.Options)
 	if err != nil {
-		// 不存在配置文件，或不存在配置项时，尝试ecsAgency
+		// 不存在配置文件，或不存在任何配置项时，尝试ecsAgency
 		if profileNotExistError(err.Error()) {
 			agProfile, agErr := buildEcsAgProfile()
 			if agErr != nil {

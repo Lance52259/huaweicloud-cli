@@ -129,34 +129,34 @@ func matchOperation(command *model.Command, operations *meta.OperationList) erro
 }
 
 // 分别校验服务名和接口名是否正确
-func checkServiceAndOperation(context *model.Context) bool {
-	if context.Command == nil {
+func checkServiceAndOperation(ctx *model.Context) bool {
+	if ctx.Command == nil {
 		return false
 	}
-	if err := isServiceValid(context.Command); err != nil {
+	if err := isServiceValid(ctx.Command); err != nil {
 		util.Errorln(err)
 		fmt.Println()
 		util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 		return false
 	}
-	util.SetCliLoggerFormat(context.Command.Service, util.NullString)
-	if context.Command.Operation == util.NullString {
-		if len(context.InputParams) == 0 || context.Command.IsHelp {
-			printHelpInfo(context.Command, context.Write)
+	util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)
+	if ctx.Command.Operation == util.NullString {
+		if len(ctx.InputParams) == 0 || ctx.Command.IsHelp {
+			printHelpInfo(ctx.Command, ctx.Write)
 			return false
 		}
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
 		fmt.Println()
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, context.Command.Service))
+		util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, ctx.Command.Service))
 		return false
 	}
-	if operations, err := isOperationValid(context.Command); err != nil {
+	if operations, err := isOperationValid(ctx.Command); err != nil {
 		util.Errorln(err)
 		fmt.Println()
-		AssociationService(context.Write, context.Command, operations)
+		AssociationService(ctx.Write, ctx.Command, operations)
 		return false
 	}
-	util.SetCliLoggerFormat(context.Command.Service, context.Command.Operation)
+	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	return true
 }
 

@@ -625,3 +625,52 @@ func TestProfileNotExistError(t *testing.T) {
 	isExistErr = profileNotExistError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName))
 	assert.True(t, isExistErr)
 }
+
+func TestBuildProfileByEcsAgency(t *testing.T) {
+	tempProfile := &config.Profile{Region: "cn-north-7"}
+	err := buildProfileByEcsAgency(tempProfile)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
+	}
+}
+
+func TestBuildTempProfileByParams(t *testing.T) {
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx.Command.Profile = &config.Profile{Region: "cn-north-7"}
+	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.AuthParams = meta.InputParams{config.AgName: &meta.InputParam{Value: "test", HasParsed: true}}
+	err := buildTempProfileByParams(ctx, regionValue)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
+	}
+	ctx.AuthParams = meta.InputParams{config.UserNameWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	err = buildTempProfileByParams(ctx, regionValue)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
+	}
+	ctx.AuthParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	err = buildTempProfileByParams(ctx, regionValue)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
+	}
+	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	err = buildTempProfileByParams(ctx, regionValue)
+	assert.Nil(t, err)
+	ctx.AuthParams = meta.InputParams{}
+	err = buildTempProfileByParams(ctx, regionValue)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+	}
+	ctx.Options = meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true}}
+	err = buildTempProfileByParams(ctx, regionValue)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
+	}
+}
