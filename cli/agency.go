@@ -18,13 +18,8 @@ const (
 
 func buildEcsAgProfile() (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: meta.AkSk}
-	if err := config.SetConfigKeyAndNonce(agProfile); err != nil {
-		return agProfile, util.CliTagError(err)
-	}
-	if err := getEcsAgTempAKSK(agProfile); err != nil {
-		return agProfile, err
-	}
-	return agProfile, nil
+	err := buildProfileByEcsAgency(agProfile)
+	return agProfile, err
 }
 
 // 通过在ECS服务器中发送请求获取临时AK/SK和临时Token

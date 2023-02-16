@@ -511,7 +511,8 @@ func setProfileFromConfig(ctx *model.Context, regionValue *meta.InputParam) erro
 		if profileNotExistError(err.Error()) {
 			agProfile, agErr := buildEcsAgProfile()
 			if agErr != nil {
-				util.CliLogError(agErr)
+				// 此错误不会返回，故在debug中提示错误
+				util.CLIDebug(agErr.Error())
 				return err
 			}
 			ctx.Command.Conf.CustomProfile = agProfile
