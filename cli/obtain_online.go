@@ -311,7 +311,7 @@ func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 	definition := &meta.VersionDefinition{}
 	for {
 		responseBodyBytes, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100",
-			versionListUrl, model.GetServiceName(command.Service), offset))
+			versionListUrl, model.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return nil, err
 		}
@@ -351,7 +351,7 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	for {
 		responseBodyBytes, err = getOperationsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&offset=%v&limit=100",
-			apiListUrl, model.GetServiceName(command.Service), offset))
+			apiListUrl, model.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return operationList, err
 		}
@@ -388,7 +388,7 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 		apiCount = 0
 		for {
 			responseBodyBytes, err = getOperationsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&info_version=%s&offset=%v&limit=100",
-				apiListUrl, model.GetServiceName(command.Service), currentVersion, offset))
+				apiListUrl, model.EscapeQueryParam(command.Service), currentVersion, offset))
 			if err != nil {
 				return operationList, err
 			}
@@ -444,7 +444,7 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
 	for {
 		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?productshort=%s&limit=100&offset=%v",
-			endPointsUrl, model.GetServiceName(command.Service), offset))
+			endPointsUrl, model.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return endpointList, err
 		}
@@ -484,7 +484,7 @@ func getEndpointsFromAPIE(command *model.Command, endpointsUrl string) ([]byte, 
 // 调用APIE接口,远程获取api参数列表
 func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl,
-		model.GetServiceName(command.Service), operationSplits[0])
+		model.EscapeQueryParam(command.Service), operationSplits[0])
 	if len(operationSplits) == 2 {
 		detailUrl = detailUrl + addSign + "info_version=" + operationSplits[1]
 	}

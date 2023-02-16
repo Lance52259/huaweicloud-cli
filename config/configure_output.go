@@ -46,7 +46,7 @@ func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.Ou
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.BracketSliceToString(BoolValueList)))
 		}
 	}
 	return nil

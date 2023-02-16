@@ -663,3 +663,14 @@ func TestSystemCmdOutput_complex(t *testing.T) {
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }
+
+func TestQuoteSpecialKey(t *testing.T) {
+	v := quoteSpecialColKey("test")
+	assert.Equal(t, "test", v)
+	v = quoteSpecialColKey("test case")
+	assert.Equal(t, "\"test case\"", v)
+	v = quoteSpecialColKey("中文")
+	assert.Equal(t, "\"中文\"", v)
+	v = quoteSpecialColKey("\"test中文\"")
+	assert.Equal(t, "\"test中文\"", v)
+}

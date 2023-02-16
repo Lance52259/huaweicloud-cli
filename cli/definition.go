@@ -40,17 +40,17 @@ const (
 )
 
 var (
-	ecsAgencyAKSKUrl    string
-	defaultIamHost      string
-	apiExplorerDomain   string
-	servicesUrl         string
-	versionListUrl      string
-	apiListUrl          string
-	endPointsUrl        string
-	apiUrl              string
-	iamApiHost          string
-	errorCenterNoteUrl  string
-	errCenterSolUrl     string
+	ecsAgencyAKSKUrl   string
+	defaultIamHost     string
+	apiExplorerDomain  string
+	servicesUrl        string
+	versionListUrl     string
+	apiListUrl         string
+	endPointsUrl       string
+	apiUrl             string
+	iamApiHost         string
+	errorCenterNoteUrl string
+	errCenterSolUrl    string
 )
 
 const (
@@ -141,11 +141,10 @@ const (
 )
 
 const (
-	paramRegionWithCli   = "--cli-region"
-	paramRegionEqual     = "--region="
-	promptDefaultInitLen = 7
-	promptDefaultMaxNum  = 10
-	maxParamPrintCount   = 10
+	paramRegionWithCli  = "--cli-region"
+	paramRegionEqual    = "--region="
+	promptDefaultMaxNum = 10
+	maxParamPrintCount  = 10
 )
 
 const (

@@ -97,15 +97,15 @@ func TestIsContainReservedParam(t *testing.T) {
 
 func TestGetServiceName(t *testing.T) {
 	serviceName := "HWCloudCliTest"
-	result := GetServiceName(serviceName)
+	result := EscapeQueryParam(serviceName)
 	assert.Equal(t, serviceName, result)
 
 	serviceName = "X X"
-	result = GetServiceName(serviceName)
+	result = EscapeQueryParam(serviceName)
 	assert.Equal(t, "X"+util.SpaceUrlEncodeStr+"X", result)
 
 	serviceName = "X X "
-	result = GetServiceName(serviceName)
+	result = EscapeQueryParam(serviceName)
 	assert.Equal(t, "X"+util.SpaceUrlEncodeStr+"X"+util.SpaceUrlEncodeStr, result)
 }
 

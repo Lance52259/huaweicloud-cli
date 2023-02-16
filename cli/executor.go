@@ -327,9 +327,9 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) {
 		}
 		return
 	}
-	reqQuery := fmt.Sprintf("?keyword=%s", errCode)
+	reqQuery := fmt.Sprintf("?keyword=%s", model.EscapeQueryParam(errCode))
 	if serviceName != util.NullString && (errCodeBelongsToCurrentService(errCode, serviceName) || errCodeHasNoService(errCode)) {
-		reqQuery += fmt.Sprintf("&product=%s", serviceName)
+		reqQuery += fmt.Sprintf("&product=%s", model.EscapeQueryParam(serviceName))
 	}
 	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
 	if err != nil {
@@ -346,15 +346,29 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) {
 		}
 		return
 	}
-	opi := &util.OutputInfo{OutputFormat: util.TableFormat, FilterExpression: "[:]", Fields: []string{util.TableNum, "product_short_name", "error_code", "error_message", "error_description", "error_solution"}}
+	// 获取error solution相关信息时，不展示期间的debug信息
 	util.DebugMode = false
-	tableLines, err := util.GetTableLines(opi, es.filedSolutions)
+	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(), es.filedSolutions)
 	if err != nil {
 		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
 		return
 	}
 	util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
 	util.Warnln(tableLines)
+}
+
+// 创建用于表格化输出error solution的结构体
+func getOutputInfoForErrorSolution() *util.OutputInfo {
+	productName := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS)
+	code := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS)
+	msg := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS)
+	desc := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_DESCRIPTION_TIPS)
+	action := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_ACTION_TIPS)
+	return &util.OutputInfo{
+		OutputFormat:     util.TableFormat,
+		FilterExpression: "[].{\"" + productName + "\":product_short_name,\"" + code + "\":error_code,\"" + msg + "\":error_message,\"" + desc + "\":error_description,\"" + action + "\":error_solution}",
+		Fields:           []string{util.TableNum, productName, code, msg, desc, action},
+	}
 }
 
 // 调用error center获取解决方案列表

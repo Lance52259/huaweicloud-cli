@@ -72,7 +72,7 @@ func IsContainReservedParam(name string, param []string) string {
 	return util.NullString
 }
 
-func GetServiceName(service string) string {
+func EscapeQueryParam(service string) string {
 	return escape(service)
 }
 
