@@ -299,12 +299,12 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue
 }
 
 // 用原有token换取调用接口的token
-func exchangeCurrentToken(context *model.Context, forAgency bool, profile *config.Profile, regionValue *meta.InputParam) error {
+func exchangeCurrentToken(ctx *model.Context, forAgency bool, profile *config.Profile, regionValue *meta.InputParam) error {
 	if profile.AuthMode != meta.XAuthToken || len(profile.XAuthToken) == 0 {
 		return nil
 	}
-	exchangeTokenCtx := model.InitializeMiddleContext(context.Command.Conf, profile)
-	if err := buildExchangeTokenCtx(exchangeTokenCtx, context.Command.HasProjectIdParam, forAgency); err != nil {
+	exchangeTokenCtx := model.InitializeMiddleContext(ctx.Command.Conf, profile)
+	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam, forAgency); err != nil {
 		return err
 	}
 	token, err := processObtainAccountToken(exchangeTokenCtx, regionValue)
@@ -320,25 +320,25 @@ func exchangeCurrentToken(context *model.Context, forAgency bool, profile *confi
 }
 
 // 当传入AK/SK进行，构建mode为AKSK的profile
-func buildProfileByAKSK(cliContext *model.Context) error {
-	if err := checkModeByAuthParams(cliContext.Options, meta.AkSk); err != nil {
+func buildProfileByAKSK(ctx *model.Context) error {
+	if err := checkModeByAuthParams(ctx.Options, meta.AkSk); err != nil {
 		return err
 	}
-	return buildTempAKSKProfile(cliContext, cliContext.Command.Profile)
+	return buildTempAKSKProfile(ctx, ctx.Command.Profile)
 }
 
 // 根据Auth参数校验cli-mode的取值
 func checkModeByAuthParams(params meta.InputParams, targetMode meta.AuthMode) error {
 	modeKey, modeValue := config.GetReservedParamValue(params, config.Mode)
 	if modeKey != util.NullString && modeValue.Value != string(targetMode) {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(targetMode), modeKey, string(targetMode)))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(targetMode), modeKey, string(targetMode)))
 	}
 	return nil
 }
 
 // 根据命令中的AK/SK构造临时profile
-func buildTempAKSKProfile(cliContext *model.Context, tempProfile *config.Profile) error {
-	err := config.AllParamForAkSkExist(cliContext.AuthParams)
+func buildTempAKSKProfile(ctx *model.Context, tempProfile *config.Profile) error {
+	err := config.AllParamForAkSkExist(ctx.AuthParams)
 	if err != nil {
 		return util.UseTagError(err)
 	}
@@ -347,12 +347,12 @@ func buildTempAKSKProfile(cliContext *model.Context, tempProfile *config.Profile
 	if err != nil {
 		return util.CliTagError(err)
 	}
-	return config.SetAKSKAuthParam(cliContext.AuthParams, tempProfile)
+	return config.SetAKSKAuthParam(ctx.AuthParams, tempProfile)
 }
 
 // 根据命令中的用户名密码预构造临时profile
-func buildTempTokenProfile(cliContext *model.Context, tempProfile *config.Profile) error {
-	err := allParamForAccountExist(cliContext.AuthParams)
+func buildTempTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
+	err := allParamForAccountExist(ctx.AuthParams)
 	if err != nil {
 		return util.UseTagError(err)
 	}
@@ -364,11 +364,15 @@ func buildTempTokenProfile(cliContext *model.Context, tempProfile *config.Profil
 }
 
 // 当传入用户名时,构建mode为Token的profile
-func buildProfileByAccount(cliContext *model.Context, regionValue *meta.InputParam) error {
-	if err := buildTempTokenProfile(cliContext, cliContext.Command.Profile); err != nil {
+func buildProfileByAccount(ctx *model.Context, regionValue *meta.InputParam) error {
+	if err := buildTempTokenProfile(ctx, ctx.Command.Profile); err != nil {
 		return err
 	}
-	if err := obtainAccountToken(cliContext, cliContext.Command.Profile, regionValue); err != nil {
+	modeKey, _ := config.GetReservedParamValue(ctx.Options, config.Mode)
+	if modeKey != util.NullString {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_MODE_CANNOT_EXISTS_WITH_ACCOUNT_ERROR, modeKey))
+	}
+	if err := obtainAccountToken(ctx, ctx.Command.Profile, regionValue); err != nil {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
 		return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), util.GetSupportUrl(util.AuthSupport)))
 	}
@@ -376,8 +380,8 @@ func buildProfileByAccount(cliContext *model.Context, regionValue *meta.InputPar
 }
 
 // 根据命令中的入参token创建临时profile
-func buildTempInputTokenProfile(cliContext *model.Context, tempProfile *config.Profile) error {
-	tokenKey, tokenValue := config.GetReservedParamValue(cliContext.AuthParams, config.XAuthToken)
+func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
+	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthToken)
 	if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
 		return util.CliTagError(err)
 	}
@@ -389,15 +393,15 @@ func buildTempInputTokenProfile(cliContext *model.Context, tempProfile *config.P
 	return nil
 }
 
-// 当传入X-Auth-Token时，构建mode为Token的profile
-func buildProfileByToken(cliContext *model.Context, regionValue *meta.InputParam) error {
-	if err := checkModeByAuthParams(cliContext.Options, meta.XAuthToken); err != nil {
+// 当传入cli-x-auth-token时，构建mode为Token的profile
+func buildProfileByToken(ctx *model.Context, regionValue *meta.InputParam) error {
+	if err := checkModeByAuthParams(ctx.Options, meta.XAuthToken); err != nil {
 		return err
 	}
-	if err := buildTempInputTokenProfile(cliContext, cliContext.Command.Profile); err != nil {
+	if err := buildTempInputTokenProfile(ctx, ctx.Command.Profile); err != nil {
 		return err
 	}
-	if err := exchangeCurrentToken(cliContext, false, cliContext.Command.Profile, regionValue); err != nil {
+	if err := exchangeCurrentToken(ctx, false, ctx.Command.Profile, regionValue); err != nil {
 		logWhenExchangeTokenFailed(err)
 	}
 	return nil
@@ -452,9 +456,17 @@ func buildTempProfileByParams(ctx *model.Context, regionValue *meta.InputParam) 
 		return buildProfileByAccount(ctx, regionValue)
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
 		return buildProfileByToken(ctx, regionValue)
+	} else if isEcsAgencyMode(ctx.Options) {
+		return getEcsAgTempAKSK(ctx.Command.Profile)
 	} else {
 		return setProfileFromConfig(ctx, regionValue)
 	}
+}
+
+// 指定认证模式为ecsAgency
+func isEcsAgencyMode(optionParams meta.InputParams) bool {
+	modeKey, modeValue := config.GetReservedParamValue(optionParams, config.Mode)
+	return modeKey != util.NullString && modeValue.Value == string(meta.EcsAgency)
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
@@ -477,46 +489,50 @@ func allParamForAccountExist(certParams meta.InputParams) error {
 	return nil
 }
 
-func setProfileFromConfig(cliCtx *model.Context, regionValue *meta.InputParam) error {
-	// 根据命令行输入的--profile字段的值加载profile信息
-	err := cliCtx.Command.SetCustomProfile(cliCtx.Options)
-	if err != nil {
+// 判断不存在任何配置项
+func profileNotExist(c *config.Conf) bool {
+	return (c.ConfigureErr != nil && (config.NoConfigExistError(c.ConfigureErr.Error()) || config.NoProfileExistError(c.ConfigureErr.Error()))) ||
+		len(c.Configuration.Profiles) == 0
+}
+
+// 根据命令行输入的--cli-profile字段的值加载profile信息
+func setProfileFromConfig(ctx *model.Context, regionValue *meta.InputParam) error {
+	// 不存在配置文件，或不存在配置项时，尝试ecsAgency
+	if profileNotExist(ctx.Command.Conf) {
 		agProfile, agErr := buildEcsAgProfile()
 		if agErr != nil {
-			return err
+			util.CliLogError(agErr)
+		} else {
+			ctx.Command.Conf.CustomProfile = agProfile
 		}
-		cliCtx.Command.Conf.CustomProfile = agProfile
+	}
+	err := ctx.Command.SetCustomProfile(ctx.Options)
+	if err != nil {
+		return err
 	}
 	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
-	tempProfile := *(cliCtx.Command.Conf.CustomProfile)
-	modeKey, modeValue := config.GetReservedParamValue(cliCtx.Options, config.Mode)
+	tempProfile := *(ctx.Command.Conf.CustomProfile)
+	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.Mode)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
-	if cliCtx.Command.Profile.Region != util.NullString {
-		tempProfile.Region = cliCtx.Command.Profile.Region
+	if ctx.Command.Profile.Region != util.NullString {
+		tempProfile.Region = ctx.Command.Profile.Region
 	}
-	if cliCtx.Command.Profile.ProjectId != util.NullString {
-		tempProfile.ProjectId = cliCtx.Command.Profile.ProjectId
+	if ctx.Command.Profile.ProjectId != util.NullString {
+		tempProfile.ProjectId = ctx.Command.Profile.ProjectId
 	}
-	if cliCtx.Command.Profile.DomainId != util.NullString {
-		tempProfile.DomainId = cliCtx.Command.Profile.DomainId
+	if ctx.Command.Profile.DomainId != util.NullString {
+		tempProfile.DomainId = ctx.Command.Profile.DomainId
 	}
-	cliCtx.Command.Profile = &tempProfile
-	if cliCtx.Command.Profile.AuthMode == meta.EcsAgency {
-		if err = getEcsAgTempAKSK(cliCtx.Command.Profile); err != nil {
-			return err
-		}
-	}
-	if err = exchangeCurrentToken(cliCtx, false, cliCtx.Command.Profile, regionValue); err != nil {
+	ctx.Command.Profile = &tempProfile
+	if err = exchangeCurrentToken(ctx, false, ctx.Command.Profile, regionValue); err != nil {
 		logWhenExchangeTokenFailed(err)
 	}
-	if cliCtx.Command.Profile.AuthMode == meta.Agency {
-		if err = changeAgProfileToTokenProfile(cliCtx, regionValue); err != nil {
-			return err
-		}
+	if err = convertAgProfileToTokenProfile(ctx, regionValue); err != nil {
+		return err
 	}
-	if err = cliCtx.Command.Profile.IsValid(); err != nil {
+	if err = ctx.Command.Profile.IsValid(); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil

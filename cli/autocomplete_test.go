@@ -781,13 +781,13 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
 	ctx.InputParams = meta.InputParams{
 		config.SecretKeyWithCli: &meta.InputParam{Value: "testSK", HasParsed: true},
 		config.AccessKeyWithCli: &meta.InputParam{Value: "testAK", HasParsed: true},
-		config.ModeWithCli:      &meta.InputParam{Value: "testMode", HasParsed: true},
+		config.ModeWithCli:      &meta.InputParam{Value: "token", HasParsed: true},
 		config.UserNameWithCli:  &meta.InputParam{Value: "testUsername", HasParsed: true},
 		config.UserName:         &meta.InputParam{Value: "testName", HasParsed: true},
 		config.PasswordWithCli:  &meta.InputParam{Value: "testPassword", HasParsed: true},
 	}
 	err := buildPromptProjectIdProfile(ctx, regionValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.AkSk), config.ModeWithCli, string(meta.AkSk))))
 
 	delete(ctx.InputParams, config.ModeWithCli)
 	err = buildPromptProjectIdProfile(ctx, regionValue)

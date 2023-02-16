@@ -315,7 +315,7 @@ func TestCreateAndSetProfileByToken(t *testing.T) {
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx.Options = meta.InputParams{config.Mode: &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}}
 	err := buildProfileByToken(ctx, regionValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
 	delete(ctx.Options, config.Mode)
 
 	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParam{Value: "testToken1", HasParsed: true}}

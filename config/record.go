@@ -114,6 +114,7 @@ func askForAgreePrivacy(conf *Conf) bool {
 			return false
 		}
 		conf.Configuration = c
+		conf.ConfigureErr = nil
 		return true
 	}
 	conf.Configuration.SetAgreePrivacy(util.TrueStr)

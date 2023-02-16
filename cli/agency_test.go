@@ -93,7 +93,7 @@ func TestBuildProfileByAg(t *testing.T) {
 	ctx.AuthParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
 	ctx.Options[config.ModeWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = buildProfileByAg(ctx, regionValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.ModeWithCli, string(meta.Agency))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.Agency), config.ModeWithCli, string(meta.Agency))))
 }
 
 func TestBuildProfileByAg_SourceProfile(t *testing.T) {
@@ -177,7 +177,7 @@ func TestBuildTempAgProfile(t *testing.T) {
 	ctx.Options[config.Mode] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = buildTempAgProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.Agency), config.Mode, string(meta.Agency))))
+		util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.Agency), config.Mode, string(meta.Agency))))
 	delete(ctx.AuthParams, config.AgName)
 	err = buildTempAgProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
@@ -344,14 +344,16 @@ func TestGetAgTokenByProfile(t *testing.T) {
 func TestChangeAgProfileToTokenProfile(t *testing.T) {
 	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg", Region: "cn-north-7",
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg" , Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
-	ctx.Command.Profile = ctx.Command.Conf.CustomProfile
-	err := changeAgProfileToTokenProfile(ctx, regionValue)
+	tempProfile := *(ctx.Command.Conf.CustomProfile)
+	ctx.Command.Profile = &tempProfile
+	ctx.Command.Profile.AuthMode = meta.Agency
+	err := convertAgProfileToTokenProfile(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "testAg", util.CliShortName, "testAg")))
 
 	ctx.Command.Conf.CustomProfile.AuthMode = meta.Agency
-	err = changeAgProfileToTokenProfile(ctx, regionValue)
+	err = convertAgProfileToTokenProfile(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testTK")))
 
 	paramMap := meta.InputParams{
@@ -372,7 +374,7 @@ func TestChangeAgProfileToTokenProfile(t *testing.T) {
 	}
 	ctx.Command.Conf.Configuration = configuration
 	ctx.Command.Conf.CustomProfile.AgencyDomainName = "test"
-	err = changeAgProfileToTokenProfile(ctx, regionValue)
+	err = convertAgProfileToTokenProfile(ctx, regionValue)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
 }

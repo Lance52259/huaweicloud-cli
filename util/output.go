@@ -14,6 +14,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 var minColWide = 3
@@ -331,10 +332,11 @@ func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide in
 	if len(colArray)+1+len(colArray)*minColWide > terminalWide {
 		return fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
 	}
-	// 组装表头信息
 	var width int
 	for _, val := range colArray {
-		if width = len(val); width < minColWide {
+		chineseWordCount := (len(val) - len([]rune(val)))/2
+		// 计算表头的文字长度，如果包含中文，打印时一个中文实际等于两个英文的宽度，故长度计算时多加一倍中文长度
+		if width = len([]rune(val))+chineseWordCount; width < minColWide {
 			width = minColWide
 		}
 		column := Column{
@@ -510,6 +512,7 @@ func getTerminalWide() int {
 	return terminalWide
 }
 
+// 若获取的表格总宽超过终端宽度，则重新定义各列的宽度
 func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string]int) {
 	lineLen := wideMap["lineLen"]
 	delete(wideMap, "lineLen")
@@ -549,7 +552,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
 	getWides(wideMap, resultMap, totalWide)
 }
 
-// 获取表格输出的最大列宽
+// 同时根据表头和表体的内容，获取该列的长度，并获取表格总列宽
 func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
 	var resultMap = make(map[string]int)
 	var lineLen int
@@ -569,7 +572,7 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
 			col = col.Next()
 			continue
 		}
-		filedValue, err := getSpecifiedValueForTable(colParam.path+cur.Name, colParam.value, colsParamKey)
+		filedValue, err := getSpecifiedValueForTable(colParam.path+quoteSpecialColKey(cur.Name), colParam.value, colsParamKey)
 		if err != nil {
 			resultMap[cur.Name] = cur.Width
 			lineLen += resultMap[cur.Name]
@@ -753,7 +756,7 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
 			fieldValues = strconv.Itoa(rowParam.num)
 		} else {
 			var err error
-			fieldValues, err = getSpecifiedValueForTable(cur.Name, rowParam.value, colsParamKey)
+			fieldValues, err = getSpecifiedValueForTable(quoteSpecialColKey(cur.Name), rowParam.value, colsParamKey)
 			if err != nil {
 				row[offset] = NullString
 				col = col.Next()
@@ -772,6 +775,23 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
 		offset++
 	}
 	return row
+}
+
+// --cli-output-cols指定表格输出的列时，如果指定的列名是中文，或其中包含空格的英文，需要给其加引号，才能通过JMESPath表达式拿到对应的数据
+func quoteSpecialColKey(colKey string) string {
+	if (containsChinese(colKey) || strings.Contains(colKey, OneSpaceStr)) && !strings.HasPrefix(colKey, "\"") {
+		return strconv.Quote(colKey)
+	}
+	return colKey
+}
+
+func containsChinese(colKey string) bool {
+	for _, v := range colKey {
+		if unicode.Is(unicode.Han, v) {
+			return true
+		}
+	}
+	return false
 }
 
 func completeColumns(outputDef *OutputInfo, specifiedValue interface{}) error {

@@ -414,7 +414,9 @@ func TestBuildCommand(t *testing.T) {
 }
 
 func TestWarnSolFromErrCenter(t *testing.T) {
-	warnSolutionsFromErrCenter("1106", "iam")
+	warnSolutionsFromErrCenter(util.NullString, model.IamServer)
+	warnSolutionsFromErrCenter("1106", model.IamServer)
+	warnSolutionsFromErrCenter("not exist", "test")
 }
 
 func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
