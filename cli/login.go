@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -409,7 +409,7 @@ func buildProfileByToken(ctx *model.Context, regionValue *meta.InputParam) error
 
 // 通过region获取目标host
 func buildIamServiceHost(command *model.Command, regionValue string) string {
-	if util.IsG42Environment() || util.IsECloudEnvironment() || util.IsCaeEnvironment() || util.IsBetaEnvironment() {
+	if util.IsElemInSlice(util.Station, util.NoIamServiceStation) || (util.IsBetaEnvironment() && util.IsCnStation()) {
 		util.CLIDebug("The default endpoint will be used.")
 		return defaultIamHost
 	}

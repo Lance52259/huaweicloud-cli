@@ -1,0 +1,236 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package util
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"time"
+)
+
+const (
+	betaEnv       = "beta"
+	gammaEnv      = "gamma"
+	cnStation     = "cn"
+	g42Station    = "g42"
+	eCloudStation = "ecloud"
+	caeStation    = "cae"
+	intlStation   = "intl"
+	europeStation = "europe"
+)
+
+var (
+	// 未上线IAM服务，需使用IAM默认endpoint的站点
+	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation}
+
+	// 支持双语support文档，需要按用户设置语言切换URL的站点
+	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation}
+
+	// 支持OBS服务的站点
+	SupportObsStation = []string{cnStation, g42Station, intlStation}
+
+	// 默认为离线模式的站点
+	DefaultOfflineStation = []string{intlStation, g42Station, caeStation, europeStation}
+
+	// 支持template命令的站点
+	SupportTemplateStation = []string{cnStation}
+
+	// 支持服务降级的站点
+	SupportDowngradeStation = []string{cnStation, intlStation}
+
+	// 需要校验URL的协议与地址的站点
+	NeedCheckUrlStation = []string{cnStation, intlStation}
+
+	// 需要上报用户信息的站点
+	NeedReportStation = []string{cnStation}
+
+	// 不支持用户名密码方式认证的站点
+	NoSupportAccountStation = []string{eCloudStation}
+
+	// 定义不同站点的Copyright
+	CopyrightMap = map[string]string{
+		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
+		intlStation:   fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
+		g42Station:    fmt.Sprintf("Copyright(C) 2022-%d www.g42cloud.com", time.Now().Year()),
+		eCloudStation: fmt.Sprintf("Copyright(C) 2022-%d ecloud.10086.cn", time.Now().Year()),
+		caeStation:    fmt.Sprintf("Copyright(C) 2022-%d www.tmone.com.my", time.Now().Year()),
+		europeStation: fmt.Sprintf("Copyright(C) 2023-%d www.huaweicloud.com", time.Now().Year()),
+	}
+
+	// 定义不同站点的UserAgent
+	UserAgentMap = map[string]string{
+		cnStation:     fmt.Sprintf("HCloud-CLI/%s", CliVersion),
+		intlStation:   fmt.Sprintf("HCloud-CLI/%s", CliVersion),
+		europeStation: fmt.Sprintf("HCloud-CLI/%s", CliVersion),
+		g42Station:    fmt.Sprintf("G42Cloud-CLI/%s", CliVersion),
+		eCloudStation: fmt.Sprintf("ECloud-CLI/%s", CliVersion),
+		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
+	}
+
+	// 定义不同站点的包名的前缀
+	PackageNamePrefixMap = map[string]string{
+		cnStation:     "huaweicloud",
+		intlStation:   "huaweicloud",
+		europeStation: "huaweicloud",
+		g42Station:    "g42cloud",
+		eCloudStation: "ecloud",
+		caeStation:    "caecloud",
+	}
+
+	// 定义不同站点的cli名称
+	CLiNameMap = map[string]string{
+		cnStation:     "KooCLI",
+		intlStation:   "KooCLI",
+		europeStation: "KooCLI",
+		g42Station:    "G42Cloud CLI",
+		eCloudStation: "ECLI",
+		caeStation:    "CaeCLI",
+	}
+
+	// 定义不同站点的cli短名
+	CLiShortNameMap = map[string]string{
+		cnStation:     "hcloud",
+		intlStation:   "hcloud",
+		europeStation: "hcloud",
+		g42Station:    "g42",
+		eCloudStation: "ecloud",
+		caeStation:    "cae",
+	}
+
+	// 不同站点打印LOGO
+	PrintLogoFuncMap = map[string]func(io.Writer){
+		cnStation:     printCLILogo,
+		intlStation:   printCLILogo,
+		europeStation: printCLILogo,
+		g42Station:    printG42Logo,
+		eCloudStation: printECloudLogo,
+		caeStation:    printCaeLogo,
+	}
+
+	// 定义不同站点的文档地址
+	SupportDocUrlMap = map[supportDocUsage]supportDocument{
+		HomeSupport: {
+			cnStation:     "/productdesc-hcli/hcli_01.html",
+			intlStation:   "/productdesc-hcli/hcli_01.html",
+			europeStation: "/productdesc-hcli/hcli_01.html",
+			g42Station:    "/hcli_01.html",
+			eCloudStation: "/61776",
+			caeStation:    "/hcli_01.html",
+		},
+		DownloadSupport: {
+			cnStation:     "/qs-hcli/hcli_02_003.html",
+			intlStation:   "/qs-hcli/hcli_02_003.html",
+			europeStation: "/qs-hcli/hcli_02_003.html",
+			g42Station:    "/hcli_02_003.html",
+			eCloudStation: "/61781",
+			caeStation:    "/hcli_02_003.html",
+		},
+		JsonInputSupport: {
+			cnStation:     "/usermanual-hcli/hcli_05_12.html",
+			intlStation:   "/usermanual-hcli/hcli_05_12.html",
+			europeStation: "/usermanual-hcli/hcli_05_12.html",
+			g42Station:    "/hcli_05_12.html",
+			eCloudStation: "/61955",
+			caeStation:    "/hcli_05_12.html",
+		},
+		AuthSupport: {
+			cnStation:     "/usermanual-hcli/hcli_09.html",
+			intlStation:   "/usermanual-hcli/hcli_09.html",
+			europeStation: "/usermanual-hcli/hcli_09.html",
+			g42Station:    "/hcli_09.html",
+			eCloudStation: "/61970",
+			caeStation:    "/hcli_09.html",
+		},
+	}
+)
+
+// 返回是否为华为云中国站环境
+func IsCnStation() bool {
+	return Station == cnStation
+}
+
+// 判断是否为beta环境
+func IsBetaEnvironment() bool {
+	return Environment == betaEnv
+}
+
+// 判断是否为gamma环境
+func IsGammaEnvironment() bool {
+	return Environment == gammaEnv
+}
+
+// 检查是否为cloud shell环境
+func CheckCloudShell() bool {
+	return os.Getenv(specialEnvFlag) == cloudShellValue
+}
+
+// 检查是否为hcloud toolkit环境
+func CheckHcloudToolkit() bool {
+	return os.Getenv(specialEnvFlag) == hcloudToolkitValue
+}
+
+// 判断是否是windows系统
+func IsWindows() bool {
+	return runtime.GOOS == "windows"
+}
+
+// 判断是否是mac系统
+func IsMacOS() bool {
+	return runtime.GOOS == "darwin"
+}
+
+// 定义同意隐私声明的文字描述
+func GetPrivacyStatementMessage() string {
+	switch Station {
+	case cnStation:
+		return GetMessageWithTwoParam(MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, CliName, PrivacyStatementUrl)
+	case intlStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_INTL_TIP), PrivacyStatementUrl)
+	case g42Station:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_G42_TIP), PrivacyStatementUrl)
+	case eCloudStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP), PrivacyStatementUrl)
+	case caeStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_CAE_TIP), PrivacyStatementUrl)
+	case europeStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+	default:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+	}
+}
+
+func printCLILogo(write io.Writer) {
+	WritePrint(write, "%s\n", " _   __             ___ _    _____")
+	WritePrint(write, "%s\n", "| | / / ___   ___  / __| |  |_ _ _|")
+	WritePrint(write, "%s\n", "| |/ / / _ \\ / _ \\| /  | |    | |")
+	WritePrint(write, "%s\n", "| |\\ \\( (_) | (_) ) \\__| |__ _|_|_")
+	WritePrint(write, "%s\n\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
+	WritePrint(write, "%s\n\n", "Welcome to KooCLI!")
+}
+
+func printG42Logo(write io.Writer) {
+	WritePrint(write, "%s\n", "  ____ _  _  ____   ____ _                 _    ____ _     ___ ")
+	WritePrint(write, "%s\n", " / ___| || ||___ \\ / ___| | ___  _   _  __| |  / ___| |   |_ _|")
+	WritePrint(write, "%s\n", "| |  _| || |_ __) | |   | |/ _ \\| | | |/ _` | | |   | |    | |")
+	WritePrint(write, "%s\n", "| |_| |__   _/ __/| |___| | (_) | |_| | (_| | | |___| |___ | |")
+	WritePrint(write, "%s\n\n", " \\____|  |_||_____|\\____|_|\\___/ \\__,_|\\__,_|  \\____|_____|___|")
+	WritePrint(write, "%s\n\n", "Welcome to G42Cloud CLI!")
+
+}
+
+func printECloudLogo(write io.Writer) {
+	WritePrint(write, "%s\n", " ___ ___ _    ___ ")
+	WritePrint(write, "%s\n", "| __/ __| |  |_ _|")
+	WritePrint(write, "%s\n", "| _| (__| |__ | | ")
+	WritePrint(write, "%s\n\n", "|___\\___|____|___|")
+	WritePrint(write, "%s\n\n", "Welcome to ECLI!")
+}
+
+func printCaeLogo(write io.Writer) {
+	WritePrint(write, "%s\n", "   ___           ___ _    ___ ")
+	WritePrint(write, "%s\n", "  / __|__ _ ___ / __| |  |_ _|")
+	WritePrint(write, "%s\n", " | (__/ _` / -_) (__| |__ | | ")
+	WritePrint(write, "%s\n\n", "  \\___\\__,_\\___|\\___|____|___|")
+	WritePrint(write, "%s\n\n", "Welcome to CaeCLI!")
+}

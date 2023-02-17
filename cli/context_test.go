@@ -283,21 +283,21 @@ func TestGetParamKeyAndValue(t *testing.T) {
 func TestSetSupportAndPrivacyStatement(t *testing.T) {
 	SetSupportAndPrivacyStatement(util.LangCn)
 	util.SupportBaseUrl = "intl/en-us"
-	config.PrivacyStatementUrl = "intl/en-us"
+	util.PrivacyStatementUrl = "intl/en-us"
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", config.PrivacyStatementUrl)
+	assert.Equal(t, "intl/en-us", util.PrivacyStatementUrl)
 
-	util.Environment = "g42"
+	util.Station = "g42"
 	SetSupportAndPrivacyStatement(util.LangCn)
 	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
-	assert.Equal(t, "intl/zh-cn", config.PrivacyStatementUrl)
+	assert.Equal(t, "intl/zh-cn", util.PrivacyStatementUrl)
 
 	util.SupportBaseUrl = "intl/zh-cn"
-	config.PrivacyStatementUrl = "intl/zh-cn"
+	util.PrivacyStatementUrl = "intl/zh-cn"
 	SetSupportAndPrivacyStatement(util.LangEn)
 	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", config.PrivacyStatementUrl)
-	util.Environment = "beta"
+	assert.Equal(t, "intl/en-us", util.PrivacyStatementUrl)
+	util.Station = "cn"
 }
 
 func TestSetDependencyRequestUrl(t *testing.T) {
@@ -335,10 +335,10 @@ func TestSetDependencyRequestUrl(t *testing.T) {
 }
 
 func TestIsAllowReqUrl(t *testing.T) {
-	util.Environment = "g42"
+	util.Station = "g42"
 	reqUrl := "http://huawei.com"
 	assert.True(t, isAllowReqUrl(reqUrl))
-	util.Environment = "beta"
+	util.Station = "cn"
 	assert.False(t, isAllowReqUrl(reqUrl))
 	reqUrl = "https://test.com"
 	assert.False(t, isAllowReqUrl(reqUrl))

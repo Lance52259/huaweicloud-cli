@@ -55,12 +55,12 @@ func SaveTimeRecord() {
 }
 
 // 获取configure对象失败时给AgreePrivacy字段赋默认值
-func SetAgreePrivacy(conf *Conf) {
+func SetAgreePrivacyByTimeRecord(conf *Conf) {
 	if conf.ConfigureErr != nil {
 		if NoConfigExistError(conf.ConfigureErr.Error()) {
 			// 旧版本升级后，保存用户同意隐私的状态至配置文件
 			if !hasAgreePrivacy() {
-				conf.Configuration.AgreePrivacy = util.FalseStr
+				conf.Configuration.SetAgreePrivacy(GetAgreePrivacyByEnv())
 				return
 			}
 			c, err := SaveAgreePrivacyToFile()
@@ -70,14 +70,15 @@ func SetAgreePrivacy(conf *Conf) {
 				// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
 				resetPromptNetwork()
 			} else {
-				conf.Configuration.AgreePrivacy = util.TrueStr
+				conf.Configuration.SetAgreePrivacy(util.TrueStr)
 			}
 		} else {
-			conf.Configuration.AgreePrivacy = GetAgreePrivacy()
+			conf.Configuration.SetAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		}
 	}
 }
 
+// 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
 func SaveAgreePrivacyToFile() (*Configuration, error) {
 	conf, err := CreateConfiguration()
 	if err != nil {
@@ -126,30 +127,13 @@ func askForAgreePrivacy(conf *Conf) bool {
 	return true
 }
 
-func getPrivacyStatementName() string {
-	if util.IsIntlEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_INTL_TIP)
-	} else if util.IsG42Environment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_G42_TIP)
-	} else if util.IsECloudEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP)
-	} else if util.IsCaeEnvironment() {
-		return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_CAE_TIP)
-	}
-	return util.GetMessage(util.MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP)
-}
-
 // 首次联网前确认
 func ConfirmAccessToNetwork(conf *Conf) bool {
-	if util.CheckCloudShell() || util.CheckHcloudToolkit() || isAgreePrivacy(conf) {
+	if isAgreePrivacy(conf) {
 		return true
 	}
 	// 不同环境提示不同信息
-	if util.IsCnEnvironment() {
-		util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, PrivacyStatementUrl))
-	} else {
-		util.WarnWithOutLineWrap(util.GetMessageWithThreeParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_TIP, util.CliName, getPrivacyStatementName(), PrivacyStatementUrl))
-	}
+	util.WarnWithOutLineWrap(util.GetPrivacyStatementMessage())
 	return askForAgreePrivacy(conf)
 }
 

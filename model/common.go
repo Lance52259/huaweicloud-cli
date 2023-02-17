@@ -109,7 +109,7 @@ func SetLanguageAndMetaMode(command *Command) {
 	if err != nil {
 		command.Conf.ConfigureErr = err
 		// 获取configure对象失败时给AgreePrivacy字段赋默认值
-		config.SetAgreePrivacy(command.Conf)
+		config.SetAgreePrivacyByTimeRecord(command.Conf)
 		return
 	}
 	command.Conf.Configuration = c

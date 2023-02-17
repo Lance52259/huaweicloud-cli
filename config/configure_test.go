@@ -43,9 +43,9 @@ func TestGetLangByZone(t *testing.T) {
 }
 
 func TestGetOfflineByRegion(t *testing.T) {
-	util.Environment = "g42"
+	util.Station = "g42"
 	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
-	util.Environment = "intl"
+	util.Station = "intl"
 	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
@@ -58,9 +58,9 @@ func TestGetOfflineByRegion(t *testing.T) {
 	if err != nil {
 		return
 	}
-	util.Environment = "ecloud"
+	util.Station = "ecloud"
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Environment = "beta"
+	util.Station = "cn"
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 }
 
@@ -86,13 +86,30 @@ func TestGetConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	temp := util.Environment
-	util.Environment = "test"
+	util.Station = "test"
 	config, err = GetConfiguration()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", config.CurrentProfile)
-	util.Environment = temp
+	util.Station = "cn"
 	util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+}
+
+func TestGetAgreePrivacyByEnv(t *testing.T) {
+	err := os.Setenv("STACK", "cloudshell")
+	assert.Nil(t, err)
+	assert.Equal(t, util.TrueStr, GetAgreePrivacyByEnv())
+
+	err = os.Setenv("STACK", "test")
+	assert.Nil(t, err)
+	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
+
+	err = os.Setenv("STACK", "hcloud-toolkit")
+	assert.Nil(t, err)
+	assert.Equal(t, util.TrueStr, GetAgreePrivacyByEnv())
+
+	err = os.Unsetenv("STACK")
+	assert.Nil(t, err)
+	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
 }
 
 func TestConfiguration_getProfile(t *testing.T) {

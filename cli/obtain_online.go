@@ -12,11 +12,6 @@ import (
 	"strings"
 )
 
-// 是否支持服务降级（只有华为云环境支持服务降级）
-func isSupportServiceDowngrade() bool {
-	return util.IsIntlEnvironment() || util.IsCnEnvironment()
-}
-
 // 获取服务列表
 func getAllServices(offlineMode string) ([]meta.ServiceDefinition, error) {
 	if offlineMode == util.TrueStr {
@@ -63,8 +58,8 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	// 先调用APIE接口,失败则从远程仓库获取
 	apiEServiceDefinitions, apieErr := getServicesFromAPIERemote()
-	// G42、移动云环境暂不支持服务降级
-	if apieErr != nil && isSupportServiceDowngrade() {
+	// 仅华为云中国站、国际站环境支持服务降级
+	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain service list from origin metadata…")
 		if originServiceDefinitions, originErr := getServicesFromOriginRemote(); originErr == nil {
 			return originServiceDefinitions, nil
@@ -117,7 +112,7 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 func getVersionsFromRemote(command *model.Command) ([]string, error) {
 	apieVersionList, apieErr := getVersionsFromAPIERemote(command)
 	// G42、移动云环境暂不支持服务降级
-	if apieErr != nil && isSupportServiceDowngrade() {
+	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
 		if originVersionList, originErr := getVersionsFromOriginRemote(command); originErr == nil {
 			return originVersionList, nil
@@ -140,7 +135,7 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 	if command.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
 		// G42、移动云环境暂不支持服务降级
-		if apieErr != nil && isSupportServiceDowngrade() {
+		if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 			util.CLIDebug("Try to obtain operation list from origin metadata…")
 			if originOperations, originErr := getMultipleOperationsFromOriginRemote(command, versions); originErr == nil {
 				return originOperations, nil
@@ -150,7 +145,7 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 	}
 	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(command)
 	// G42、移动云环境暂不支持服务降级
-	if apieErr != nil && isSupportServiceDowngrade() {
+	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain operation list from origin metadata…")
 		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(command); originErr == nil {
 			return originOperations, nil
@@ -254,7 +249,7 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
 	// G42、移动云环境暂不支持服务降级
-	if apieErr != nil && isSupportServiceDowngrade() {
+	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain API details from origin metadata…")
 		if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {
 			return originApiDefinition, nil
@@ -421,12 +416,12 @@ func getOperationsFromAPIE(command *model.Command, operationsUrl string) ([]byte
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getOperationsFromAPIE(command, operationsUrl)
 		}
@@ -467,12 +462,12 @@ func getEndpointsFromAPIE(command *model.Command, endpointsUrl string) ([]byte, 
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getEndpointsFromAPIE(command, endpointsUrl)
 		}
@@ -503,12 +498,12 @@ func getApiDetailFromAPIE(command *model.Command, detailUrl string) ([]byte, err
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode, util.NullString)
 	}
 	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
 	if err != nil {
-		if command != nil && command.Profile != nil && util.IsCnEnvironment() {
+		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getApiDetailFromAPIE(command, detailUrl)
 		}

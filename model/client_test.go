@@ -54,12 +54,11 @@ func TestBuildHttpClient(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, time.Duration(3), result.Timeout)
 
-	temp := util.Environment
 	util.Environment = "test"
 	result, err = BuildHttpClient(3, 4)
 	assert.Nil(t, err)
 	assert.Equal(t, time.Duration(3), result.Timeout)
-	util.Environment = temp
+	util.Environment = "beta"
 }
 
 func TestVerificationSkpSecureVerify(t *testing.T) {

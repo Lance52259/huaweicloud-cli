@@ -205,11 +205,6 @@ func TestHandleParamType(t *testing.T) {
 	err := handleParamType(testValue, "a", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamPosition == meta.SystemPosParam)
-	util.Environment = "ecloud"
-	err = handleParamType(testValue, "b", config.Region)
-	assert.Nil(t, err)
-	assert.True(t, testValue.ParamPosition == meta.ApiPosParam)
-	util.Environment = "beta"
 	err = handleParamType(testValue, "B", config.Region)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamPosition == meta.ApiPosParam)

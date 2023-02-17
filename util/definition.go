@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -48,26 +48,17 @@ type ColDefinition struct {
 	path  string      // 待打印的层级
 }
 
-const (
-	betaEnv   = "beta"
-	cnEnv     = "prod"
-	gammaEnv  = "gamma"
-	g42Env    = "g42"
-	eCloudEnv = "ecloud"
-	caeEnv    = "cae"
-	intlEnv   = "intl"
-)
-
-var SupportBaseUrl string
-
 var (
-	Environment       = betaEnv
-	RequestHeaderLang = RequestHeaderCn
-	CliShortName      = "hcloud"
-	CliName           = "KooCLI"
-	CliVersion        = "0.1"
-	CliLogFileName    = "%s.log"
-	IsMutual          = false // 是否是无交互模式
+	Station             = cnStation
+	Environment         = betaEnv
+	PrivacyStatementUrl string
+	SupportBaseUrl      string
+	RequestHeaderLang   = RequestHeaderCn
+	CliShortName        = "hcloud"
+	CliName             = "KooCLI"
+	CliVersion          = "0.1"
+	CliLogFileName      = "%s.log"
+	IsMutual            = false // 是否是无交互模式
 )
 
 type AlignMode int
@@ -219,45 +210,6 @@ var (
 	StyleMap = map[string]string{
 		SwaggerThreeSimpleStyle: Comma,
 		SwaggerThreeLabelStyle:  Separator,
-	}
-
-	SupportDocUrlMap = map[supportDocUsage]supportDocument{
-		HomeSupport: {
-			betaEnv:   "/productdesc-hcli/hcli_01.html",
-			gammaEnv:  "/productdesc-hcli/hcli_01.html",
-			cnEnv:     "/productdesc-hcli/hcli_01.html",
-			intlEnv:   "/productdesc-hcli/hcli_01.html",
-			g42Env:    "/hcli_01.html",
-			eCloudEnv: "/61776",
-			caeEnv:    "/hcli_01.html",
-		},
-		DownloadSupport: {
-			betaEnv:   "/qs-hcli/hcli_02_003.html",
-			gammaEnv:  "/qs-hcli/hcli_02_003.html",
-			cnEnv:     "/qs-hcli/hcli_02_003.html",
-			intlEnv:   "/qs-hcli/hcli_02_003.html",
-			g42Env:    "/hcli_02_003.html",
-			eCloudEnv: "/61781",
-			caeEnv:    "/hcli_02_003.html",
-		},
-		JsonInputSupport: {
-			betaEnv:   "/usermanual-hcli/hcli_05_12.html",
-			gammaEnv:  "/usermanual-hcli/hcli_05_12.html",
-			cnEnv:     "/usermanual-hcli/hcli_05_12.html",
-			intlEnv:   "/usermanual-hcli/hcli_05_12.html",
-			g42Env:    "/hcli_05_12.html",
-			eCloudEnv: "/61955",
-			caeEnv:    "/hcli_05_12.html",
-		},
-		AuthSupport: {
-			betaEnv:   "/usermanual-hcli/hcli_09.html",
-			gammaEnv:  "/usermanual-hcli/hcli_09.html",
-			cnEnv:     "/usermanual-hcli/hcli_09.html",
-			intlEnv:   "/usermanual-hcli/hcli_09.html",
-			g42Env:    "/hcli_09.html",
-			eCloudEnv: "/61970",
-			caeEnv:    "/hcli_09.html",
-		},
 	}
 )
 

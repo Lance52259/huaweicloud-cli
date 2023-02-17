@@ -14,7 +14,7 @@ import (
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
-	util.Environment = "ecloud"
+	util.Station = "ecloud"
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.NotContains(t, write.String(), config.UserNameWithCli)
@@ -22,7 +22,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
 	write.Reset()
 
-	util.Environment = "g42"
+	util.Station = "g42"
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), config.UserNameWithCli)
@@ -30,6 +30,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	assert.Contains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
 	write.Reset()
 
+	util.Station = "cn"
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), config.Help)
@@ -78,15 +79,15 @@ func TestSystemHelp(t *testing.T) {
 	}
 	ctx.Command.IsHelp = false
 	ctx.Write = write
-	for _, env := range []string{"g42", "ecloud", "beta"} {
-		util.Environment = env
+	for _, env := range []string{"g42", "ecloud", "cn"} {
+		util.Station = env
 		util.SetCliName()
 		SystemHelp(ctx)
 		assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 		assert.Contains(t, write.String(), "IAM")
 		if !util.IsWindows() {
-			if util.IsBetaEnvironment() {
+			if env == "cn" {
 				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template | obs")
 			} else if env == "ecloud" {
 				assert.NotContains(t, write.String(), "template")
@@ -109,63 +110,55 @@ func TestSystemHelp(t *testing.T) {
 }
 
 func TestPrintLogo(t *testing.T) {
-	util.Environment = "g42"
+	util.Station = "g42"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
 	write.Reset()
 
-	util.Environment = "ecloud"
+	util.Station = "ecloud"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to ECLI!")
 	write.Reset()
 
-	util.Environment = "cae"
+	util.Station = "cae"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
 	write.Reset()
 
-	util.Environment = "beta"
+	util.Station = "intl"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	write.Reset()
+
+	util.Station = "europe"
+	printLogo(write)
+	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	write.Reset()
+
+	util.Station = "cn"
 	printLogo(write)
 	assert.Contains(t, write.String(), "Welcome to KooCLI!")
 	write.Reset()
 }
 
 func TestGetSysCommandByEnv(t *testing.T) {
-	util.Environment = "ecloud"
+	util.Station = "ecloud"
 	result := getSysCommandByEnv()
 	assert.Len(t, result, 6)
 	assert.NotContains(t, result, model.ObsOperate)
 	assert.NotContains(t, result, model.TemplateOperate)
 
-	util.Environment = "g42"
+	util.Station = "g42"
 	result = getSysCommandByEnv()
 	assert.Len(t, result, 7)
 	assert.Contains(t, result, model.ObsOperate)
 	assert.NotContains(t, result, model.TemplateOperate)
 
-	util.Environment = "beta"
+	util.Station = "cn"
 	result = getSysCommandByEnv()
 	assert.Len(t, result, 8)
 	assert.Contains(t, result, model.ObsOperate)
 	assert.Contains(t, result, model.TemplateOperate)
-}
-
-func TestPrintCLILogo(t *testing.T) {
-	printCLILogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
-	write.Reset()
-}
-
-func TestPrintG42Logo(t *testing.T) {
-	printG42Logo(write)
-	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
-	write.Reset()
-}
-
-func TestPrintECloudLogo(t *testing.T) {
-	printECloudLogo(write)
-	assert.Contains(t, write.String(), "Welcome to ECLI!")
-	write.Reset()
 }
 
 func TestGetUsage(t *testing.T) {

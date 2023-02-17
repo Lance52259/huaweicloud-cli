@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -99,17 +99,14 @@ func getMaskingIpData(message string) string {
 }
 
 func getUserAgentValue() string {
-	if util.CheckCloudShell() {
-		return fmt.Sprintf("CloudShell-CLI/%s", util.CliVersion)
-	} else if util.IsG42Environment() {
-		return fmt.Sprintf("G42Cloud-CLI/%s", util.CliVersion)
-	} else if util.IsECloudEnvironment() {
-		return fmt.Sprintf("ECloud-CLI/%s", util.CliVersion)
-	} else if util.IsCaeEnvironment() {
-		return fmt.Sprintf("CaeCloud-CLI/%s", util.CliVersion)
-	} else {
-		return fmt.Sprintf("HCloud-CLI/%s", util.CliVersion)
+	userAgent, ok := util.UserAgentMap[util.Station]
+	if !ok {
+		userAgent = fmt.Sprintf("Cloud-CLI/%s", util.CliVersion)
 	}
+	if util.CheckCloudShell() {
+		return strings.ReplaceAll(userAgent, "-CLI", "-CloudShell-CLI")
+	}
+	return userAgent
 }
 
 func GetResponseBodyMap(response *http.Response) (map[string]interface{}, error) {

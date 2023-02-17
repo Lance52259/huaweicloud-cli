@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"unsafe"
@@ -24,16 +23,6 @@ func GetHomePath() (string, error) {
 		return NullString, err
 	}
 	return usr.HomeDir, nil
-}
-
-// 判断是否是windows系统
-func IsWindows() bool {
-	return runtime.GOOS == "windows"
-}
-
-// 判断是否是mac系统
-func IsMacOS() bool {
-	return runtime.GOOS == "darwin"
 }
 
 // 对用户文件扩展名做校验
@@ -551,16 +540,6 @@ func IsElemInSlice(elem string, sliceValue []string) bool {
 	return false
 }
 
-// 检查是否为cloud shell环境
-func CheckCloudShell() bool {
-	return os.Getenv(specialEnvFlag) == cloudShellValue
-}
-
-// 检查是否为hcloud toolkit环境
-func CheckHcloudToolkit() bool {
-	return os.Getenv(specialEnvFlag) == hcloudToolkitValue
-}
-
 func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
@@ -612,43 +591,13 @@ func BracketSliceToString(list []string) string {
 	return buffer.String()
 }
 
-// 返回是否为华为云国际站环境
-func IsIntlEnvironment() bool {
-	return Environment == intlEnv
-}
-
-// 返回是否为华为云中国站环境
-func IsCnEnvironment() bool {
-	return Environment == cnEnv || Environment == gammaEnv || Environment == betaEnv
-}
-
-// 返回是否为伙伴云G42环境
-func IsG42Environment() bool {
-	return Environment == g42Env
-}
-
-// 返回是否为移动云环境
-func IsECloudEnvironment() bool {
-	return Environment == eCloudEnv
-}
-
-// 返回是否为马电云环境
-func IsCaeEnvironment() bool {
-	return Environment == caeEnv
-}
-
-// 判断是否为测试（beta）环境
-func IsBetaEnvironment() bool {
-	return Environment == betaEnv
-}
-
 // 返回support文档链接
 func GetSupportUrl(usage supportDocUsage) string {
 	supportDoc, ok := SupportDocUrlMap[usage]
 	if !ok {
 		return SupportBaseUrl
 	}
-	supportUrl, ok := supportDoc[Environment]
+	supportUrl, ok := supportDoc[Station]
 	if !ok {
 		return SupportBaseUrl
 	}
@@ -657,17 +606,14 @@ func GetSupportUrl(usage supportDocUsage) string {
 
 // 设置cli名称及短名
 func SetCliName() {
-	if IsG42Environment() {
-		CliName = "G42Cloud CLI"
-		CliShortName = "g42"
-	} else if IsECloudEnvironment() {
-		CliName = "ECLI"
-		CliShortName = "ecloud"
-	} else if IsCaeEnvironment() {
-		CliName = "CaeCLI"
-		CliShortName = "cae"
-	} else {
-		CliName = "KooCLI"
+	var ok bool
+	CliShortName, ok = CLiShortNameMap[Station]
+	if !ok {
 		CliShortName = "hcloud"
+	}
+
+	CliName, ok = CLiNameMap[Station]
+	if !ok {
+		CliName = "KooCLI"
 	}
 }

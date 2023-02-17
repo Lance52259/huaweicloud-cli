@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -295,7 +295,7 @@ func DoTemplate(ctx *model.Context) {
 		return
 	}
 	// 非中国站环境，不提示template命令
-	if !util.IsCnEnvironment() {
+	if !util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.Command.Service)))
 		fmt.Println()
 		util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
