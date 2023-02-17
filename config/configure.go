@@ -52,7 +52,7 @@ func CreateConfiguration() (*Configuration, error) {
 		Nonce:        nonceStr,
 		Language:     GetLangByZone(),
 		Offline:      GetOfflineByRegion(),
-		AgreePrivacy: util.FalseStr,
+		AgreePrivacy: GetAgreePrivacyByEnv(),
 	}, nil
 }
 
@@ -73,8 +73,17 @@ func GetOfflineByRegion() string {
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
 		return util.FalseStr
 	}
-	// 国际站、G42（阿联酋）、马电环境设置为离线模式
-	if util.IsIntlEnvironment() || util.IsG42Environment() || util.IsCaeEnvironment() {
+	// 国际站、欧洲站、G42（阿联酋）、马电环境设置为离线模式
+	if util.IsElemInSlice(util.Station, util.DefaultOfflineStation) {
+		return util.TrueStr
+	}
+	return util.FalseStr
+}
+
+// 根据当前环境设置是否需要用户同意隐私声明:非CloudShell && HcloudTookit需要用户同意隐私声明
+func GetAgreePrivacyByEnv() string {
+	// CloudShell && HcloudTookit环境默认同意
+	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
 		return util.TrueStr
 	}
 	return util.FalseStr
@@ -276,12 +285,12 @@ func GetConfiguration() (*Configuration, error) {
 	return configuration, nil
 }
 
-// 给AgreePrivacy字段赋初始值
-func GetAgreePrivacy() string {
+// 用户本地配置文件中没有AgreePrivacy字段时,根据TimeRecord.json文件中的是否同意隐私声明给AgreePrivacy字段赋值
+func GetAgreePrivacyByTimeRecord() string {
 	if hasAgreePrivacy() {
 		return util.TrueStr
 	}
-	return util.FalseStr
+	return GetAgreePrivacyByEnv()
 }
 
 func assignDefaultValue(configuration *Configuration) bool {
@@ -291,7 +300,7 @@ func assignDefaultValue(configuration *Configuration) bool {
 		saveFlag = true
 	}
 	if configuration.AgreePrivacy == util.NullString {
-		configuration.AgreePrivacy = GetAgreePrivacy()
+		configuration.SetAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		saveFlag = true
 	}
 	for i, v := range configuration.Profiles {

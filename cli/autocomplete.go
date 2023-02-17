@@ -60,8 +60,8 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	}
 	// 校验当前已输入系统参数的合法性
 	params := OptionsLibForHelp
-	if util.IsECloudEnvironment() {
-		params = OptionsLibForHelpForECloud
+	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
+		params = OptionsLibNoAccountForHelp
 	}
 	if !complete.checkSysParamLegal(ctx, params) {
 		return resultList

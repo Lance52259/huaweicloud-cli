@@ -1,24 +1,24 @@
-flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository} -X hwcloudcli/cli.apiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment} -X hwcloudcli/system.devStarDomain=${devStarDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/cli.errorCenterNoteUrl=${errorCenterBaseUrl} -X hwcloudcli/config.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
+flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository} -X hwcloudcli/cli.apiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment} -X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.devStarDomain=${devStarDomain} -X hwcloudcli/system.codelabsListCodeSamples=${codelabsListCodeSamples} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/cli.errorCenterNoteUrl=${errorCenterBaseUrl} -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
 
 export GOPROXY=${goProxy}
 export GONOSUMDB=*
 
-if [ ${Environment} == "intl" ]; then
+if [ ${Station} == "intl" ]; then
   mv README-EN.md README.md
-elif [ ${Environment} == "g42" ]; then
+elif [ ${Station} == "g42" ]; then
   mv README-G42.md README.md
-elif [ ${Environment} == "ecloud" ]; then
+elif [ ${Station} == "ecloud" ]; then
   mv README-ECLOUD.md README.md
-elif [ ${Environment} == "cae" ]; then
+elif [ ${Station} == "cae" ]; then
   mv README-CAE.md README.md
 else
   mv README-CN.md README.md
 fi
 
-if [ ${Environment} == "beta" ] || [ ${Environment} == "gamma" ] || [ ${Environment} == "prod" ] || [ ${Environment} == "intl" ]; then
+if [ ${Station} == "cn" ] || [ ${Station} == "intl" ] ||  [ ${Station} == "europe" ] ; then
   cliName="hcloud"
 else
-  cliName=${Environment}
+  cliName=${Station}
 fi
 
 // obsutil 修改了依赖包
@@ -32,6 +32,8 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-mac-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+elif [ ${Environment} == "gamma" ]; then
+  tar zcvf ${Package_NAME}-mac-arm64-gamma.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 else
   tar zcvf ${Package_NAME}-mac-arm64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 fi
@@ -44,6 +46,8 @@ strip ../../${cliName}
 cd ../../
 if [ ${Environment} == "beta" ]; then
   tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
+elif [ ${Environment} == "gamma" ]; then
+   tar zcvf ${Package_NAME}-linux-arm64-gamma.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 else
   tar zcvf ${Package_NAME}-linux-arm64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 fi

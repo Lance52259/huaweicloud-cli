@@ -207,14 +207,14 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParam) (meta
 
 // 赋值support正确的文档链接以及隐私声明的文档链接
 func SetSupportAndPrivacyStatement(lang string) {
-	// 国际站、G42、马电环境支持中英文文档，需要按需切换语言
-	if util.IsIntlEnvironment() || util.IsG42Environment() || util.IsCaeEnvironment() {
+	// 判断站点是否支持双语，需要按需切换语言
+	if util.IsElemInSlice(util.Station, util.ChangeSupportUrlStation) {
 		if lang == util.LangCn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderEn) {
 			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
-			config.PrivacyStatementUrl = strings.ReplaceAll(config.PrivacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
+			util.PrivacyStatementUrl = strings.ReplaceAll(util.PrivacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
 		} else if lang == util.LangEn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderCn) {
 			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
-			config.PrivacyStatementUrl = strings.ReplaceAll(config.PrivacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
+			util.PrivacyStatementUrl = strings.ReplaceAll(util.PrivacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
 		}
 	}
 }
@@ -241,7 +241,7 @@ func SetDependencyRequestUrl() error {
 
 func isAllowReqUrl(reqUrl string) bool {
 	// 伙伴云暂不校验
-	if !util.IsIntlEnvironment() && !util.IsCnEnvironment() {
+	if !util.IsElemInSlice(util.Station, util.NeedCheckUrlStation) {
 		return true
 	}
 	// 校验请求协议与地址

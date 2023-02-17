@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -63,8 +63,8 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 // 检查当前入参是否是CLI系统参数
 func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 	params := config.ConflictReservedParamLib
-	if util.IsECloudEnvironment() {
-		params = config.ConflictReservedParamLibForECloud
+	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
+		params = config.ConflictReservedParamLibNoAccount
 	}
 
 	for _, reservedParam := range params {

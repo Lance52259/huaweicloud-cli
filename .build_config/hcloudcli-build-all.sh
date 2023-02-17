@@ -1,6 +1,4 @@
 Release_Version=${Release_Version} # 自定义构建包版本号
-Depository=${Depository}
-Environment=${Environment}
 CID_BUILD_TIME=${CID_BUILD_TIME}
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 packageNamePrefix=''
@@ -11,17 +9,17 @@ installFileName=''
 echo "Building version.txt..."
 echo "${Release_Version}" >> version.txt
 
-if [ ${Environment} == "g42" ]; then
+if [ ${Station} == "g42" ]; then
   packageNamePrefix="g42cloud"
   cliShortName="G42Cloud CLI"
   cliToolName="g42"
   installFileName="g42_install.sh"
-elif [ ${Environment} == "ecloud" ]; then
+elif [ ${Station} == "ecloud" ]; then
   packageNamePrefix="ecloud"
   cliShortName="ECLI"
   cliToolName="ecloud"
   installFileName="ecloud_install.sh"
-elif [ ${Environment} == "cae" ]; then
+elif [ ${Station} == "cae" ]; then
   packageNamePrefix="caecloud"
   cliShortName="CaeCLI"
   cliToolName="cae"
@@ -38,8 +36,11 @@ sed -i "s/CLI_PACKAGE_NAME_PREFIX/${packageNamePrefix}/g" ./install.sh
 sed -i "s/SHORT_CLI_NAME/${cliShortName}/g" ./install.sh
 sed -i "s/CLI_TOOL_NAME/${cliToolName}/g" ./install.sh
 if [ ${Environment} == "beta" ]; then
-	sed -i "s/64.tar/64-beta.tar/g" ./install.sh
-	sed -i "s/curl/curl --insecure/g" ./install.sh
+  sed -i "s/64.tar/64-beta.tar/g" ./install.sh
+  sed -i "s/curl/curl --insecure/g" ./install.sh
+elif [ ${Environment} == "gamma" ]; then
+  sed -i "s/64.tar/64-gamma.tar/g" ./install.sh
+  sed -i "s/curl/curl --insecure/g" ./install.sh
 fi
 
 mv install.sh ${installFileName}

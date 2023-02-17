@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -234,16 +234,14 @@ func checkUpdateShaValue(body []byte, url string) error {
 
 func getUpdateFileName() (string, string, string) {
 	systemType, fileType, contentType := GetDownloadParam()
-	packageNamePrefix := "huaweicloud"
-	if util.IsECloudEnvironment() {
-		packageNamePrefix = "ecloud"
-	} else if util.IsG42Environment() {
-		packageNamePrefix = "g42cloud"
-	} else if util.IsCaeEnvironment() {
-		packageNamePrefix = "caecloud"
+	packageNamePrefix, ok := util.PackageNamePrefixMap[util.Station]
+	if !ok {
+		packageNamePrefix = "huaweicloud"
 	}
 	if util.IsBetaEnvironment() {
 		return fmt.Sprintf("%s-cli-%s-%s-beta.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
+	} else if util.IsGammaEnvironment() {
+		return fmt.Sprintf("%s-cli-%s-%s-gamma.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
 	}
 	return fmt.Sprintf("%s-cli-%s-%s.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
 }

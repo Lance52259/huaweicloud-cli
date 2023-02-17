@@ -455,7 +455,7 @@ func processServiceCommand(ctx *model.Context) {
 	// 获取region的值
 	regionValue, regionKey, getRegionErr := getRegionForYaml(ctx)
 
-	if getRegionErr == nil && util.IsCnEnvironment() {
+	if getRegionErr == nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		// 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
 		buildTempProfile(ctx, regionValue)
 	}
@@ -617,7 +617,7 @@ func promptUpdate() {
 
 func handleObsCommand(inputCmd []string) {
 	// 校验此环境是否支持OBS命令,目前仅中国站、国际站、G42支持OBS命令,所有环境的交互模式下均不支持OBS命令
-	if util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment() {
+	if util.IsElemInSlice(util.Station, util.SupportObsStation) {
 		if util.InteractiveMode {
 			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
 		} else {

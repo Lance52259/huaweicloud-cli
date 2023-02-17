@@ -19,8 +19,8 @@ func optionHelp(write io.Writer, flag bool) {
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
 		// 移动云不支持根据用户名获取Token
-		if util.IsECloudEnvironment() {
-			params = OptionsLibForHelpForECloud
+		if util.IsElemInSlice(util.Station,util.NoSupportAccountStation) {
+			params = OptionsLibNoAccountForHelp
 		} else {
 			params = OptionsLibForHelp
 		}
@@ -97,65 +97,24 @@ func SystemHelp(context *model.Context) {
 
 // 打印logo
 func printLogo(write io.Writer) {
-	if util.IsG42Environment() {
-		printG42Logo(write)
-	} else if util.IsECloudEnvironment() {
-		printECloudLogo(write)
-	} else if util.IsCaeEnvironment() {
-		printCaeLogo(write)
-	} else {
-		printCLILogo(write)
+	if printLogoFunc, ok := util.PrintLogoFuncMap[util.Station]; ok {
+		printLogoFunc(write)
 	}
 }
 
 func getSysCommandByEnv() []string {
 	newSystemCommand := systemCommand
 	// 只有中国站支持template命令
-	if util.IsCnEnvironment() {
+	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
 		newSystemCommand = append(systemCommand, model.TemplateOperate)
 	}
 
 	// 仅中国站、国际站、G42支持obs命令 所有环境的交互模式下均不支持obs命令
-	if (util.IsCnEnvironment() || util.IsIntlEnvironment() || util.IsG42Environment()) && !util.InteractiveMode {
+	if util.IsElemInSlice(util.Station, util.SupportObsStation) && !util.InteractiveMode {
 		newSystemCommand = append(newSystemCommand, model.ObsOperate)
 	}
 
 	return newSystemCommand
-}
-
-func printCLILogo(write io.Writer) {
-	util.WritePrint(write, "%s\n", " _   __             ___ _    _____")
-	util.WritePrint(write, "%s\n", "| | / / ___   ___  / __| |  |_ _ _|")
-	util.WritePrint(write, "%s\n", "| |/ / / _ \\ / _ \\| /  | |    | |")
-	util.WritePrint(write, "%s\n", "| |\\ \\( (_) | (_) ) \\__| |__ _|_|_")
-	util.WritePrint(write, "%s\n\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
-	util.WritePrint(write, "%s\n\n", "Welcome to KooCLI!")
-}
-
-func printG42Logo(write io.Writer) {
-	util.WritePrint(write, "%s\n", "  ____ _  _  ____   ____ _                 _    ____ _     ___ ")
-	util.WritePrint(write, "%s\n", " / ___| || ||___ \\ / ___| | ___  _   _  __| |  / ___| |   |_ _|")
-	util.WritePrint(write, "%s\n", "| |  _| || |_ __) | |   | |/ _ \\| | | |/ _` | | |   | |    | |")
-	util.WritePrint(write, "%s\n", "| |_| |__   _/ __/| |___| | (_) | |_| | (_| | | |___| |___ | |")
-	util.WritePrint(write, "%s\n\n", " \\____|  |_||_____|\\____|_|\\___/ \\__,_|\\__,_|  \\____|_____|___|")
-	util.WritePrint(write, "%s\n\n", "Welcome to G42Cloud CLI!")
-
-}
-
-func printECloudLogo(write io.Writer) {
-	util.WritePrint(write, "%s\n", " ___ ___ _    ___ ")
-	util.WritePrint(write, "%s\n", "| __/ __| |  |_ _|")
-	util.WritePrint(write, "%s\n", "| _| (__| |__ | | ")
-	util.WritePrint(write, "%s\n\n", "|___\\___|____|___|")
-	util.WritePrint(write, "%s\n\n", "Welcome to ECLI!")
-}
-
-func printCaeLogo(write io.Writer) {
-	util.WritePrint(write, "%s\n", "   ___           ___ _    ___ ")
-	util.WritePrint(write, "%s\n", "  / __|__ _ ___ / __| |  |_ _|")
-	util.WritePrint(write, "%s\n", " | (__/ _` / -_) (__| |__ | | ")
-	util.WritePrint(write, "%s\n\n", "  \\___\\__,_\\___|\\___|____|___|")
-	util.WritePrint(write, "%s\n\n", "Welcome to CaeCLI!")
 }
 
 func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {

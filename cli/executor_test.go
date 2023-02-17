@@ -340,9 +340,9 @@ func TestPromptUpdate(t *testing.T) {
 
 func TestHandleObsCommand(t *testing.T) {
 	input := []string{util.CliShortName, model.ObsOperate, config.Help}
-	util.Environment = "ecloud"
+	util.Station = "ecloud"
 	handleObsCommand(input)
-	util.Environment = "beta"
+	util.Station = "cn"
 	util.InteractiveMode = true
 	handleObsCommand(input)
 	util.InteractiveMode = false

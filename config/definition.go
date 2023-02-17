@@ -124,13 +124,12 @@ type Conf struct {
 }
 
 var (
-	PrivacyStatementUrl      string
 	IsGlobalService          = false
 	NonParam                 []string
 	ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
 		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
 		XAuthToken, SecurityToken, JsonFilter}
-	ConflictReservedParamLibForECloud = []string{Region, AccessKey, SecretKey, DomainId, ProfileField,
+	ConflictReservedParamLibNoAccount= []string{Region, AccessKey, SecretKey, DomainId, ProfileField,
 		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
 		XAuthToken, SecurityToken, JsonFilter}
 	ConfigureCmd        = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}

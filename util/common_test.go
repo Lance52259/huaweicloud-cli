@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -11,10 +11,6 @@ import (
 	"strings"
 	"testing"
 )
-
-func TestIsMacOS(t *testing.T) {
-	assert.False(t, IsMacOS())
-}
 
 var (
 	jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
@@ -368,42 +364,6 @@ func TestUnicodeToChinese(t *testing.T) {
 	assert.Equal(t, input, chinese)
 }
 
-func TestCheckCloudShell(t *testing.T) {
-	err := os.Setenv(specialEnvFlag, cloudShellValue)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	isCloudShell := CheckCloudShell()
-	assert.True(t, isCloudShell)
-
-	err = os.Unsetenv(specialEnvFlag)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	isCloudShell = CheckCloudShell()
-	assert.False(t, isCloudShell)
-}
-
-func TestCheckHcloudToolkit(t *testing.T) {
-	err := os.Setenv(specialEnvFlag, hcloudToolkitValue)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	result := CheckHcloudToolkit()
-	assert.True(t, result)
-
-	err = os.Unsetenv(specialEnvFlag)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	result = CheckHcloudToolkit()
-	assert.False(t, result)
-}
-
 func TestSetFormatLang(t *testing.T) {
 	SetRequestHeaderLang(LangEn)
 	assert.Equal(t, RequestHeaderEn, RequestHeaderLang)
@@ -497,74 +457,42 @@ func TestBracketSliceToString(t *testing.T) {
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 
-func TestIsIntlEnvironment(t *testing.T) {
-	assert.False(t, IsIntlEnvironment())
-	Environment = intlEnv
-	assert.True(t, IsIntlEnvironment())
-	Environment = betaEnv
-}
-
-func TestIsCnEnvironment(t *testing.T) {
-	assert.True(t, IsCnEnvironment())
-	Environment = cnEnv
-	assert.True(t, IsCnEnvironment())
-	Environment = gammaEnv
-	assert.True(t, IsCnEnvironment())
-	Environment = intlEnv
-	assert.False(t, IsCnEnvironment())
-	Environment = betaEnv
-}
-
-func TestIsG42Environment(t *testing.T) {
-	assert.False(t, IsG42Environment())
-	Environment = g42Env
-	assert.True(t, IsG42Environment())
-	Environment = betaEnv
-}
-
-func TestIsCaeEnvironment(t *testing.T) {
-	assert.False(t, IsCaeEnvironment())
-	Environment = caeEnv
-	assert.True(t, IsCaeEnvironment())
-	Environment = betaEnv
-}
-
-func TestIsECloudEnvironment(t *testing.T) {
-	assert.False(t, IsECloudEnvironment())
-	Environment = eCloudEnv
-	assert.True(t, IsECloudEnvironment())
-	Environment = betaEnv
-}
-
-func TestIsBetaEnvironment(t *testing.T) {
-	flag := IsBetaEnvironment()
-	assert.True(t, flag)
-	Environment = intlEnv
-	flag = IsBetaEnvironment()
-	assert.False(t, flag)
-	Environment = betaEnv
-}
-
 func TestGetSupportUrl(t *testing.T) {
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Environment = g42Env
+	Station = g42Station
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/hcli_02_003.html")
-	Environment = intlEnv
+	Station = intlStation
 	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Environment = betaEnv
+	Station = cnStation
 	assert.Equal(t, SupportBaseUrl, GetSupportUrl(supportDocUsage(-1)))
 }
 
 func TestSetCliName(t *testing.T) {
-	Environment = g42Env
+	Station = g42Station
 	SetCliName()
 	assert.Equal(t, "g42", CliShortName)
 	assert.Equal(t, "G42Cloud CLI", CliName)
-	Environment = eCloudEnv
+	Station = eCloudStation
 	SetCliName()
 	assert.Equal(t, "ecloud", CliShortName)
 	assert.Equal(t, "ECLI", CliName)
-	Environment = betaEnv
+	Station = caeStation
+	SetCliName()
+	assert.Equal(t, "cae", CliShortName)
+	assert.Equal(t, "CaeCLI", CliName)
+	Station = europeStation
+	SetCliName()
+	assert.Equal(t, "hcloud", CliShortName)
+	assert.Equal(t, "KooCLI", CliName)
+	Station = intlStation
+	SetCliName()
+	assert.Equal(t, "hcloud", CliShortName)
+	assert.Equal(t, "KooCLI", CliName)
+	Station = "test"
+	SetCliName()
+	assert.Equal(t, "hcloud", CliShortName)
+	assert.Equal(t, "KooCLI", CliName)
+	Station = cnStation
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)
 	assert.Equal(t, "KooCLI", CliName)
