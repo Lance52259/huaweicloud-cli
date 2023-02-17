@@ -38,14 +38,13 @@ echo "Building project for Windows..."
 cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe
 
-cd ../../
-if [ ${Environment} == "beta" ]; then
-  zip ${Package_NAME}-windows-amd64-beta.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-elif [ ${Environment} == "gamma" ]; then
-  zip ${Package_NAME}-windows-amd64-gamma.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-else
-  zip ${Package_NAME}-windows-amd64.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
+cli_env_suffix=""
+if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
+  cli_env_suffix=-${Environment}
 fi
+
+cd ../../
+zip ${Package_NAME}-windows-amd64${cli_env_suffix}.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
 rm -rf ./${cliName}.exe ./cmd/hcloud/hcloud.syso
 
 echo "Building project for macOS AMD..."
@@ -53,13 +52,7 @@ cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ]; then
-  tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-elif [ ${Environment} == "gamma" ]; then
-  tar zcvf ${Package_NAME}-mac-amd64-gamma.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-else
-  tar zcvf ${Package_NAME}-mac-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-fi
+tar zcvf ${Package_NAME}-mac-amd64${cli_env_suffix}.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 rm -f ./${cliName}
 
 echo "Building project for Linux AMD..."
@@ -67,11 +60,5 @@ cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ]; then
-  tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-elif [ ${Environment} == "gamma" ]; then
-  tar zcvf ${Package_NAME}-linux-amd64-gamma.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-else
-  tar zcvf ${Package_NAME}-linux-amd64.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
-fi
+tar zcvf ${Package_NAME}-linux-amd64${cli_env_suffix}.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 rm -f ./${cliName}

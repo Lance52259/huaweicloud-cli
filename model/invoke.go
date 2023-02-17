@@ -104,7 +104,7 @@ func getUserAgentValue() string {
 		userAgent = fmt.Sprintf("Cloud-CLI/%s", util.CliVersion)
 	}
 	if util.CheckCloudShell() {
-		return strings.ReplaceAll(userAgent, "CLI", "CloudShell-CLI")
+		return strings.ReplaceAll(userAgent, "-CLI", "-CloudShell-CLI")
 	}
 	return userAgent
 }
