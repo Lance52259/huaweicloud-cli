@@ -33,16 +33,14 @@ fi
 go mod tidy
 echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}/template.go
 
-
-echo "Building project for Windows..."
-cd ./cmd/hcloud
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe
-
 cli_env_suffix=""
 if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
   cli_env_suffix=-${Environment}
 fi
 
+echo "Building project for Windows..."
+cd ./cmd/hcloud
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe
 cd ../../
 zip ${Package_NAME}-windows-amd64${cli_env_suffix}.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
 rm -rf ./${cliName}.exe ./cmd/hcloud/hcloud.syso
