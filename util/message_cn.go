@@ -159,6 +159,7 @@ func metaDictCN() {
 	dictCN[MSG_READ_FILE_OVERSIZE_ERROR] = "文件大小不能超过5MB"
 	dictCN[MSG_OPEN_METADATA_FILE_ERROR] = "打开元数据缓存文件%s失败:%s"
 	dictCN[MSG_META_BODY_PARSE_FAILED_ERROR] = "构建请求body体失败:元数据中Request.Body内容异常,请清除缓存文件后重试"
+	dictCN[MSG_META_BODY_MAP_IS_EMPTY_ERROR] = "构建请求body体失败:元数据中Request.Body内容为空,请清除缓存文件后重试"
 	dictCN[MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR] = "构建请求body体失败:参数%s中可能存在不用于切分结构层级的\".\",请尝试cli-jsonInput(参见%s);或因元数据缓存文件内容被篡改,请清除缓存文件后重试."
 	dictCN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "写入元数据缓存文件%s失败:%s"
 	dictCN[MSG_FILE_WRITE_TO_LOCAL_ERROR] = "写入文件%s失败:%s"

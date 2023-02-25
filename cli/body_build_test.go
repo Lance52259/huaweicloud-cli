@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -226,4 +227,32 @@ func TestGetArrayParamType(t *testing.T) {
 
 	paramType = getArrayParamType("array<array<string>>")
 	assert.Equal(t, "string", paramType)
+}
+
+func TestSetBodyParamValue_paramNameContainsDot(t *testing.T) {
+	testApiParam := meta.InnerParam{ParamName: "aa.bb.cc.dd/ee", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb.cc.dd/ee"), paramValue: testInputParam}
+	bodyMap := map[string]interface{}{
+		"body": map[string]interface{}{
+			"aa": map[string]interface{}{
+				"bb": map[string]interface{}{
+					"cc.dd/ee": util.NullString}}}}
+	err := setBodyParamValue(bp, bodyMap)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR, bp.getParamName(), util.GetSupportUrl(util.JsonInputSupport))))
+	}
+}
+
+func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
+	testApiParam := meta.InnerParam{ParamName: "aa.bb", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb"), paramValue: testInputParam}
+	var bodyMap map[string]interface{}
+	err := setBodyParamValue(bp, bodyMap)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR)))
+	}
 }

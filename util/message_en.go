@@ -159,6 +159,7 @@ func metaDictEN() {
 	dictEN[MSG_READ_FILE_OVERSIZE_ERROR] = "File size exceeds 5 MB."
 	dictEN[MSG_OPEN_METADATA_FILE_ERROR] = "Failed to open metadata cache file %s. Cause: %s"
 	dictEN[MSG_META_BODY_PARSE_FAILED_ERROR] = "Failed to construct request body. Cause: Request.Body in metadata is abnormal. Clear the cache and try again."
+	dictEN[MSG_META_BODY_MAP_IS_EMPTY_ERROR] = "Failed to construct request body. Cause: Request.Body in metadata is empty. Clear the cache and try again."
 	dictEN[MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR] = "Failed to construct request body. Cause: %s may contain periods (.) that are not used for splitting structure levels. Try cli-jsonInput (see '%s'). Alternatively, the metadata cache file may be tampered. Clear the cache and try again."
 	dictEN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "Failed to write metadata cache file %s. Cause: %s"
 	dictEN[MSG_FILE_WRITE_TO_LOCAL_ERROR] = "Failed to write file %s. Cause: %s"
