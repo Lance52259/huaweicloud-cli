@@ -159,6 +159,8 @@ func metaDictCN() {
 	dictCN[MSG_READ_FILE_OVERSIZE_ERROR] = "文件大小不能超过5MB"
 	dictCN[MSG_OPEN_METADATA_FILE_ERROR] = "打开元数据缓存文件%s失败:%s"
 	dictCN[MSG_META_BODY_PARSE_FAILED_ERROR] = "构建请求body体失败:元数据中Request.Body内容异常,请清除缓存文件后重试"
+	dictCN[MSG_META_BODY_MAP_IS_EMPTY_ERROR] = "构建请求body体失败:元数据中Request.Body内容为空,请清除缓存文件后重试"
+	dictCN[MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR] = "构建请求body体失败:参数%s中可能存在不用于切分结构层级的\".\",请尝试cli-jsonInput(参见%s);或因元数据缓存文件内容被篡改,请清除缓存文件后重试."
 	dictCN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "写入元数据缓存文件%s失败:%s"
 	dictCN[MSG_FILE_WRITE_TO_LOCAL_ERROR] = "写入文件%s失败:%s"
 	dictCN[MSG_FILE_DIR_NOT_EXIST_ERROR] = "请检查文件所在目录是否存在"
@@ -187,7 +189,7 @@ func metaDictCN() {
 	dictCN[MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR] = "离线元数据文件不存在,请您执行`%s meta download`下载离线元数据包"
 	dictCN[MSG_META_ORIGIN_FILE_NOT_EXIST_TIP] = "离线元数据文件不存在,将为您下载最新的离线元数据包"
 	dictCN[MSG_META_ORIGIN_FILE_DESTROYED_ERROR] = "离线元数据文件不存在,原离线元数据包可能已被破坏,请您执行`%s meta download`重新下载"
-	dictCN[MSG_READ_META_ORIGIN_FILE_ERROR] = "读取离线元数据文件失败:%s,文件目录:%s"
+	dictCN[MSG_READ_META_ORIGIN_FILE_ERROR] = "读取离线元数据文件%s失败:%s"
 	dictCN[MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR] = "读取离线元数据文件失败:文件大小不能超过5MB,文件目录:%s"
 	dictCN[MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR] = "读取离线元数据文件失败:请检查当前用户的读写权限,文件目录:%s"
 }
@@ -345,11 +347,10 @@ func apiExplorerDictCN() {
 	dictCN[MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR] = "元数据未通过完整性校验"
 	dictCN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "获取服务version列表失败:%s"
 	dictCN[MSG_SERVICE_HAS_NO_VERSIONS_ERROR] = "获取服务version列表失败:version数为0"
-	dictCN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "远程获取服务version列表失败,将使用已过期的本地缓存数据"
 }
 
 func openApiDictCN() {
-	dictCN[MSG_WAIT_TIMEOUT_ERROR] = "等待命令%s完成超时:%s根据job ID检查命令状态"
+	dictCN[MSG_WAIT_TIMEOUT_ERROR] = "请根据job ID检查命令状态:等待命令%s完成超时:%s"
 	dictCN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "等待命令完成超时"
 	dictCN[MSG_AUTH_FAILED_ERROR] = "认证失败:%s"
 	dictCN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "访问目标API失败:%s"
@@ -389,7 +390,7 @@ func openApiDictCN() {
 	dictCN[MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP] = "您已取消同意隐私声明"
 	dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
 	dictCN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP] = "下载成功,文件存放位置:%s"
-	dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:无法获取文件名称"
+	dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:文件名称不存在"
 }
 
 func otherDictCN() {

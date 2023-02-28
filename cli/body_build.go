@@ -179,15 +179,14 @@ func parseSliceArrayLike(parentArr *[]interface{}, p *matchBodyParser, index int
 	return nil
 }
 
-// 构建“部分匹配”参数的body值
+// 根据bodyMap的框架，填充body体参数的值
 func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err error) {
 	objName := util.NullString
 	var parentItem interface{}
 	var childItem interface{}
 	var index int
 	if bodyMap == nil {
-		util.CLIDebug("BodyMap is null.")
-		return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+		return util.UseTagError(util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR))
 	}
 	bp.setParamNameSplit()
 	childItem = bodyMap
@@ -211,7 +210,7 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err
 		parentItem = childItem
 		val, ok := childItem.(map[string]interface{})
 		if !ok {
-			return util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR, bp.getParamName(), util.GetSupportUrl(util.JsonInputSupport)))
 		}
 		if childItem = val[inputSplit[i]]; childItem == nil {
 			// 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -337,7 +336,7 @@ func handleArrayWhenSetParam(childItem, parentItem *interface{}, splitKeys []str
 			}
 			(parentArr)[paramIndex-1] = childArr
 		} else {
-			return 0, util.CliTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+			return 0, util.UseTagError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
 		}
 	}
 	return currentIdx, nil

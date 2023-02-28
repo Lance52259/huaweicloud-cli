@@ -294,7 +294,7 @@ func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 	for i := 1; ; i++ {
 		select {
 		case <-done:
-			util.AlwaysWarnPrintf("\r%s   \n", massage)
+			util.AlwaysWarnPrintf("\r%s...\n", massage)
 			return
 		case <-ticker.C:
 			if i%4 == 0 {
