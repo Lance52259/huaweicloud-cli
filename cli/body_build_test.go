@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -30,7 +30,7 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 		if !ok {
 			return
 		}
-		err := bp.checkAndSetValue(&(upItem), 0)
+		err := bp.checkAndSetValue(&(upItem), 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -47,12 +47,21 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 	if !ok {
 		return
 	}
-	err := bp.checkAndSetValue(&upItem, 0)
+	err := bp.checkAndSetValue(&upItem, 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
 	assert.Nil(t, err)
 	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
 	upItem = "test"
-	err = bp.checkAndSetValue(&upItem, 0)
+	err = bp.checkAndSetValue(&upItem, 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
 	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.paramValue.MatchedApiParam.ParamType))
+}
+
+func getTotalMatchKeyFromKeysForTest(sliceKeys, paramKey []string) string {
+	sliceLen := len(sliceKeys)
+	tempKey := sliceKeys[sliceLen-1]
+	if util.IsDigits(tempKey) && len(paramKey) >= sliceLen && paramKey[sliceLen-1] == util.ParamArray {
+		tempKey = sliceKeys[sliceLen-2]
+	}
+	return tempKey
 }
 
 func TestCheckAndSetValue_Array(t *testing.T) {
@@ -74,7 +83,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 		bp.paramKey = addBodyPrefix(inputKey)
 		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
 		bp.setParamNameSplit()
-		lastKey = getTotalMatchKeyFromKeys(bp.inputSpt, bp.apiParamSpt)
+		lastKey = getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt)
 		lastIndex, err = strconv.Atoi(lastKey)
 		assert.Nil(t, err)
 		if err != nil {
@@ -88,7 +97,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = bp.checkAndSetValue(&upItem, currentIndex)
+		err = bp.checkAndSetValue(&upItem, currentIndex, lastKey)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -229,20 +238,64 @@ func TestGetArrayParamType(t *testing.T) {
 	assert.Equal(t, "string", paramType)
 }
 
-func TestSetBodyParamValue_paramNameContainsDot(t *testing.T) {
+func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
 	testApiParam := meta.InnerParam{ParamName: "aa.bb.cc.dd/ee", ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
-	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb.cc.dd/ee"), paramValue: testInputParam}
+	bp := &matchBodyParser{paramKey: addBodyPrefix(testApiParam.ParamName), paramValue: testInputParam}
 	bodyMap := map[string]interface{}{
-		"body": map[string]interface{}{
-			"aa": map[string]interface{}{
-				"bb": map[string]interface{}{
-					"cc.dd/ee": util.NullString}}}}
+		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"dd.cc/ee": util.NullString}}}}
 	err := setBodyParamValue(bp, bodyMap)
 	assert.NotNil(t, err)
 	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR, bp.getParamName(), util.GetSupportUrl(util.JsonInputSupport))))
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), "aa.bb.cc")))
 	}
+	bodyMap = map[string]interface{}{
+		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"cc.dd/ee": util.NullString}}}}
+	err = setBodyParamValue(bp, bodyMap)
+	assert.Nil(t, err)
+}
+
+func TestSetBodyParamValue_map_nameContainsCustom(t *testing.T) {
+	testApiParam := meta.InnerParam{ParamName: "aa.{*}", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb/cc"), paramValue: testInputParam}
+	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString}}}
+	err := setBodyParamValue(bp, bodyMap)
+	assert.Nil(t, err)
+	newBodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "bb/cc": "test"}}}
+	assert.EqualValues(t, newBodyMap, bodyMap)
+
+	bp = &matchBodyParser{paramKey: addBodyPrefix("aa.1"), paramValue: testInputParam}
+	bodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString}}}
+	err = setBodyParamValue(bp, bodyMap)
+	assert.Nil(t, err)
+	newBodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "1": "test"}}}
+	assert.EqualValues(t, newBodyMap, bodyMap)
+}
+
+func TestSetBodyParamValue_array(t *testing.T) {
+	testApiParam := meta.InnerParam{ParamName: "aa.[N]", ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody}
+	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.1"), paramValue: testInputParam}
+	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{util.NullString}}}
+	err := setBodyParamValue(bp, bodyMap)
+	assert.Nil(t, err)
+	newBodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{"test", util.NullString}}}
+	assert.EqualValues(t, newBodyMap, bodyMap)
+
+	testApiParam = meta.InnerParam{ParamName: "aa.[N].[N]", ParamType: "array<array<string>>", Position: model.ParamPositionBody}
+	testInputParam.MatchedApiParam = testApiParam
+	bp = &matchBodyParser{paramKey: addBodyPrefix("aa.2.1"), paramValue: testInputParam}
+	bodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
+		[]interface{}{util.NullString},
+		[]interface{}{util.NullString}}}}
+	err = setBodyParamValue(bp, bodyMap)
+	assert.Nil(t, err)
+	newBodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
+		[]interface{}{util.NullString},
+		[]interface{}{"test", util.NullString},
+		[]interface{}{util.NullString}}}}
+	assert.EqualValues(t, newBodyMap, bodyMap)
 }
 
 func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
@@ -255,4 +308,24 @@ func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR)))
 	}
+}
+
+func TestParseBodyMapWhenKeyNotExist(t *testing.T) {
+	inputSplit := []string{"body", "aa", "bb", "cc", "dd/ee"}
+	bodyMap := map[string]interface{}{"cc.dd/ee": util.NullString}
+	childItem, currentKey, i := getBodyValueWhenKeyNotExist(bodyMap, inputSplit, 3)
+	assert.Equal(t, 4, i)
+	assert.Equal(t, "cc.dd/ee", currentKey)
+	assert.Equal(t, util.NullString, childItem)
+	bodyMap = map[string]interface{}{"ff": util.NullString}
+	childItem, currentKey, i = getBodyValueWhenKeyNotExist(bodyMap, inputSplit, 3)
+	assert.Equal(t, 3, i)
+	assert.Equal(t, "cc", currentKey)
+	assert.Nil(t, childItem)
+	inputSplit = []string{"body", "aa"}
+	bodyMap = map[string]interface{}{util.NullString: util.NullString}
+	childItem, currentKey, i = getBodyValueWhenKeyNotExist(bodyMap, inputSplit, 1)
+	assert.Equal(t, 1, i)
+	assert.Equal(t, "aa", currentKey)
+	assert.Equal(t, util.NullString, childItem)
 }
