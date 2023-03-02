@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -182,7 +182,7 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err
 	for idx, level := range inputSplit {
 		// objName用于保存目前处理的参数的层级，主要用于报错时的提示
 		objName += level + util.Separator
-		// needSkipIndex用于处理参数名中包含不用于切分层级结构的“.”的场景
+		// needSkipIdx用于处理参数名中包含不用于切分层级结构的“.”的场景
 		if idx <= needSkipIdx {
 			continue
 		}
@@ -229,21 +229,20 @@ func getBodyValueWhenKeyNotExist(val map[string]interface{}, inputSplit []string
 	if customized, ok := val[util.NullString]; ok {
 		// 如果是自定义名字的对象，先通过空字符串获取到对象
 		return util.DeepCopyObjItems(customized), currentKey, currentIndex
-	} else {
-		// 如果不是自定义名字的对象，对参数名当前层级以“.”叠加，
-		inputSplitLen := len(inputSplit)
-		if currentIndex == len(inputSplit)-1 {
-			return nil, currentKey, currentIndex
-		}
-		tempKey := currentKey
-		for i := currentIndex + 1; i < inputSplitLen; i++ {
-			tempKey += util.Separator + inputSplit[i]
-			if customized, ok := val[tempKey]; ok {
-				return customized, tempKey, i
-			}
-		}
+	}
+	// 如果不是自定义名字的对象，对参数名当前层级以“.”叠加，
+	inputSplitLen := len(inputSplit)
+	if currentIndex == len(inputSplit)-1 {
 		return nil, currentKey, currentIndex
 	}
+	tempKey := currentKey
+	for i := currentIndex + 1; i < inputSplitLen; i++ {
+		tempKey += util.Separator + inputSplit[i]
+		if customized, ok := val[tempKey]; ok {
+			return customized, tempKey, i
+		}
+	}
+	return nil, currentKey, currentIndex
 }
 
 // 构造body时，校验当前body参数是否已成功匹配到api参数

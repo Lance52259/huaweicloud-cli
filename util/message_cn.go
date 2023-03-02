@@ -367,7 +367,7 @@ func openApiDictCN() {
 	dictCN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "解析请求中body体内容失败"
 	dictCN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "%s对应的元数据Request.Body中的部分不是数组,请清除缓存文件后重试"
 	dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,%s"
-	dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
+	dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请检查入参是否正确,或清除缓存文件后重试"
 	dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s有多个版本,默认使用该API版本%s.若需指定其他版本,请将API名修改为\"%s/版本号\""
 	dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
 	dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败,将使用原token访问目标API"
