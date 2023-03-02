@@ -37,15 +37,14 @@ func (mbp *matchBodyParser) currentIsDigits(i int) bool {
 	return util.IsDigits(mbp.inputSpt[i]) && len(mbp.apiParamSpt) > i && mbp.apiParamSpt[i] == util.ParamArray
 }
 
-func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int) error {
+func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int, currentKey string) error {
 	if model.IsPartialMatch(mbp.paramValue.MatchedApiType) {
-		return mbp.checkAndSetValueForPartialMatched(parentItem, index)
+		return mbp.checkAndSetValueForPartialMatched(parentItem, index, currentKey)
 	}
-	return mbp.checkAndSetValueForTotalMatched(parentItem, index)
+	return mbp.checkAndSetValueForTotalMatched(parentItem, index, currentKey)
 }
 
-func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int) error {
-	currentKey := getTotalMatchKeyFromKeys(mbp.inputSpt, mbp.apiParamSpt)
+func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int, currentKey string) error {
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 		// xx.yy（其中yy对应的值是map）,给yy赋值
 		if strings.HasPrefix(mbp.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
@@ -69,13 +68,8 @@ func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interfac
 	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, mbp.getParamName(), mbp.paramValue.MatchedApiParam.ParamType))
 }
 
-func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int) error {
-	sliceLen := len(mbp.inputSpt)
-	currentKey := mbp.inputSpt[sliceLen-1]
-	isDigit := mbp.currentIsDigits(sliceLen - 1)
-	if isDigit {
-		currentKey = mbp.inputSpt[sliceLen-2]
-	}
+func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int, currentKey string) error {
+	isDigit := mbp.currentIsDigits(len(mbp.inputSpt) - 1)
 	value := buildBlankValue(mbp.paramValue)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
 		if isDigit {
@@ -95,15 +89,6 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 		return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
 	}
 	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamName()))
-}
-
-func getTotalMatchKeyFromKeys(sliceKeys, paramKey []string) string {
-	sliceLen := len(sliceKeys)
-	tempKey := sliceKeys[sliceLen-1]
-	if util.IsDigits(tempKey) && len(paramKey) >= sliceLen && paramKey[sliceLen-1] == util.ParamArray {
-		tempKey = sliceKeys[sliceLen-2]
-	}
-	return tempKey
 }
 
 func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem map[string]interface{}) {
@@ -192,40 +177,73 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err
 	childItem = bodyMap
 	parentItem = bodyMap
 	inputSplit := bp.getInputSplit()
-	inputSplitLen := len(inputSplit)
-	for i := 0; i < inputSplitLen; i++ {
-		objName += inputSplit[i] + util.Separator
-		if bp.currentIsDigits(i) {
-			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, inputSplit, i); err != nil {
+	currentMapKey := util.NullString
+	needSkipIdx := -1
+	for idx, level := range inputSplit {
+		// objName用于保存目前处理的参数的层级，主要用于报错时的提示
+		objName += level + util.Separator
+		// needSkipIndex用于处理参数名中包含不用于切分层级结构的“.”的场景
+		if idx <= needSkipIdx {
+			continue
+		}
+		if bp.currentIsDigits(idx) {
+			// 处理数组类型的数据层级
+			if index, err = handleArrayWhenSetParam(&childItem, &parentItem, inputSplit, idx); err != nil {
 				return err
 			}
 			parentItem = childItem
-			ca, ok := childItem.([]interface{})
-			if ok {
+			if ca, ok := childItem.([]interface{}); ok {
 				// 用户参数索引从1开始，故实际数据是当前索引的前一位
 				childItem = ca[index-1]
 			}
-			continue
-		}
-		parentItem = childItem
-		val, ok := childItem.(map[string]interface{})
-		if !ok {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_META_BODY_PARAM_DOTS_PARSE_FAILED_ERROR, bp.getParamName(), util.GetSupportUrl(util.JsonInputSupport)))
-		}
-		if childItem = val[inputSplit[i]]; childItem == nil {
-			// 如果是自定义名字的对象 先通过空字符串获取到对象
-			childItem = util.DeepCopyObjItems(val[util.NullString])
-			if childItem == nil {
-				return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+		} else {
+			// 处理map类型的数据层级
+			// currentMapKey用于保存目前处理的map中的key，便于后续在该map中为其赋值
+			currentMapKey = level
+			parentItem = childItem
+			val, ok := childItem.(map[string]interface{})
+			if !ok {
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
 			}
-			// 然后将对应的自定义名字设置上
-			parentItem.(map[string]interface{})[inputSplit[i]] = childItem
+			if childItem = val[currentMapKey]; childItem != nil {
+				continue
+			}
+			if childItem, currentMapKey, needSkipIdx = getBodyValueWhenKeyNotExist(val, inputSplit, idx); childItem == nil {
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+			}
+			if _, ok := val[util.NullString]; ok {
+				// 如果是自定义名字的对象，将对应的自定义名字设置上
+				parentItem.(map[string]interface{})[currentMapKey] = childItem
+			}
 		}
 	}
-	if err := bp.checkAndSetValue(&parentItem, index); err != nil {
+	if err := bp.checkAndSetValue(&parentItem, index, currentMapKey); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil
+}
+
+// 当currentMap中不存在当前的key时，根据具体情况处理
+func getBodyValueWhenKeyNotExist(val map[string]interface{}, inputSplit []string, currentIndex int) (interface{}, string, int) {
+	currentKey := inputSplit[currentIndex]
+	if customized, ok := val[util.NullString]; ok {
+		// 如果是自定义名字的对象，先通过空字符串获取到对象
+		return util.DeepCopyObjItems(customized), currentKey, currentIndex
+	} else {
+		// 如果不是自定义名字的对象，对参数名当前层级以“.”叠加，
+		inputSplitLen := len(inputSplit)
+		if currentIndex == len(inputSplit)-1 {
+			return nil, currentKey, currentIndex
+		}
+		tempKey := currentKey
+		for i := currentIndex + 1; i < inputSplitLen; i++ {
+			tempKey += util.Separator + inputSplit[i]
+			if customized, ok := val[tempKey]; ok {
+				return customized, tempKey, i
+			}
+		}
+		return nil, currentKey, currentIndex
+	}
 }
 
 // 构造body时，校验当前body参数是否已成功匹配到api参数
