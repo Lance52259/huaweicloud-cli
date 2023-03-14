@@ -1,7 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -57,29 +58,28 @@ func replaceReference(refValue interface{}) {
 		if !ok {
 			return
 		}
-		for index := 0; index < len(allOfArr); index++ {
-			replaceReference(allOfArr[index])
+		for _, ref := range allOfArr {
+			replaceReference(ref)
 		}
 	} else if refValueMap[tagOneOf] != nil {
 		oneOfArr, ok := refValueMap[tagOneOf].([]interface{})
 		if !ok {
 			return
 		}
-		for index := 0; index < len(oneOfArr); index++ {
-			replaceReference(oneOfArr[index])
+		for _, ref := range oneOfArr {
+			replaceReference(ref)
 		}
 	} else if refValueMap[tagAnyOf] != nil {
 		anyOfArr, ok := refValueMap[tagAnyOf].([]interface{})
 		if !ok {
 			return
 		}
-		for index := 0; index < len(anyOfArr); index++ {
-			replaceReference(anyOfArr[index])
+		for _, ref := range anyOfArr {
+			replaceReference(ref)
 		}
 	} else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
 		replaceReference(schemaMap)
 	}
-
 }
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
@@ -103,8 +103,8 @@ func replaceParamReference(paramMap map[string]interface{}) {
 }
 
 func replaceParamArrayReference(paramArr []interface{}) {
-	for i := 0; i < len(paramArr); i++ {
-		paramMap, ok := paramArr[i].(map[string]interface{})
+	for _, param := range paramArr {
+		paramMap, ok := param.(map[string]interface{})
 		if ok {
 			replaceParamReference(paramMap)
 		}
@@ -116,7 +116,6 @@ func parseQueryItem(itemMap map[string]interface{}, inParam meta.InnerParam, out
 	if err != nil {
 		return err
 	}
-
 	return nil
 }
 
@@ -177,7 +176,6 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
 	sort.Sort(ParamSlice(inputParams))
 	params = append(params, inputParams...)
-
 	return params
 }
 
@@ -205,7 +203,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 		case model.ParamPositionCookie:
 			cookieParams = append(cookieParams, inputParam)
 		default:
-			return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, inputParam.ParamName, inputParam.Position))
+			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, inputParam.ParamName, inputParam.Position))
 		}
 	}
 
@@ -217,23 +215,22 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	return outputParams, nil
 }
 
-func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
 	if refStr, ok := paramMap[tagRef].(string); ok {
 		refTmpArr := strings.Split(refStr, util.RefSeparator)
 		if nextTmp, ok := paramMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{}); ok {
 			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	}
-	return
+	return nil, nil
 }
 
 func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
-	for i := 0; i < len(paramRequiredArr); i++ {
-		if str, isExist := paramRequiredArr[i].(string); isExist && paramName == str {
+	for _, paramRequired := range paramRequiredArr {
+		if str, isExist := paramRequired.(string); isExist && paramName == str {
 			return true
 		}
 	}
-
 	return false
 }
 
@@ -270,33 +267,25 @@ func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerPar
 }
 
 func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-	if minLength, ok := nextParam[minLength].(float64); ok {
-		paramTmp.MinLength = minLength
+	if minLengthValue, ok := nextParam[minLength].(float64); ok {
+		paramTmp.MinLength = minLengthValue
 	}
-	if maxLength, ok := nextParam[maxLength].(float64); ok {
-		paramTmp.MaxLength = maxLength
+	if maxLengthValue, ok := nextParam[maxLength].(float64); ok {
+		paramTmp.MaxLength = maxLengthValue
 	}
-	if pattern, ok := nextParam[pattern].(string); ok {
-		paramTmp.Pattern = pattern
+	if patternValue, ok := nextParam[pattern].(string); ok {
+		paramTmp.Pattern = patternValue
 	}
 }
 
 func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-	if originMinNum, ok := nextParam[minimum]; ok {
-		if minNum, ok := originMinNum.(float64); ok {
-			paramTmp.Minimum = minNum
-		} else {
-			paramTmp.Minimum = math.MinInt64
-		}
+	if minNumValue, ok := nextParam[minimum].(float64); ok {
+		paramTmp.Minimum = minNumValue
 	} else {
 		paramTmp.Minimum = math.MinInt64
 	}
-	if originMaxNum, ok := nextParam[maximum]; ok {
-		if maxNum, ok := originMaxNum.(float64); ok {
-			paramTmp.Maximum = maxNum
-		} else {
-			paramTmp.Maximum = math.MaxInt64
-		}
+	if maxNumValue, ok := nextParam[maximum].(float64); ok {
+		paramTmp.Maximum = maxNumValue
 	} else {
 		paramTmp.Maximum = math.MaxInt64
 	}
@@ -759,9 +748,8 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 
 func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerParam, error) {
 	var otherParams []meta.InnerParam
-
-	for i := 0; i < len(paramArr); i++ {
-		paramMapTmp, ok := paramArr[i].(map[string]interface{})
+	for i, param := range paramArr {
+		paramMapTmp, ok := param.(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
@@ -928,8 +916,8 @@ func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.Inne
 }
 
 func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
-	for i := 0; i < len(paramArr); i++ {
-		paramMapTmp, ok := paramArr[i].(map[string]interface{})
+	for i, param := range paramArr {
+		paramMapTmp, ok := param.(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
@@ -1126,17 +1114,17 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
 }
 
 func checkParamExists(propertyName string, value string, paramArr []interface{}) (bool, error) {
-	for _, methodPara := range paramArr {
-		paraMap, ok := methodPara.(map[string]interface{})
+	for _, methodParam := range paramArr {
+		paramMap, ok := methodParam.(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert method parameter to map type.")
 			return false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
 		}
-		v1, ok := paraMap[propertyName].(string)
+		propertyNameStr, ok := paramMap[propertyName].(string)
 		if !ok {
 			continue
 		}
-		if value == v1 {
+		if value == propertyNameStr {
 			return true, nil
 		}
 	}
@@ -1209,7 +1197,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, currentKey, paramKey str
 func parseBoolean(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, apiParam meta.InnerParam) error {
 	boolValue, err := strconv.ParseBool(paramValue.Value)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	if isDryRun() && paramValue.IsEncrypt {
 		upItem[currentKey] = util.AnonymizeAll()

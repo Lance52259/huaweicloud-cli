@@ -98,6 +98,12 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, result)
 
+	Station = feStation
+	SetCliName()
+	result = GetPrivacyStatementMessage()
+	expected = "FE CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
+	assert.Equal(t, expected, result)
+
 	Station = europeStation
 	SetCliName()
 	result = GetPrivacyStatementMessage()
@@ -137,5 +143,11 @@ func TestPrintECloudLogo(t *testing.T) {
 func TestPrintCaeLogo(t *testing.T) {
 	printCaeLogo(write)
 	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
+	write.Reset()
+}
+
+func TestPrintFeLogo(t *testing.T) {
+	printFeLogo(write)
+	assert.Contains(t, write.String(), "Welcome to FE CLI!")
 	write.Reset()
 }

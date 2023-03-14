@@ -19,7 +19,7 @@ func optionHelp(write io.Writer, flag bool) {
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
 		// 移动云不支持根据用户名获取Token
-		if util.IsElemInSlice(util.Station,util.NoSupportAccountStation) {
+		if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 			params = OptionsLibNoAccountForHelp
 		} else {
 			params = OptionsLibForHelp
@@ -54,8 +54,8 @@ func displayAvailableServices(context *model.Context) {
 	services := removeDupService(serviceDefinitionList)
 	sort.Strings(services)
 	if err = sliceColumnPrint(services); err != nil {
-		for index := 0; index < len(services); index++ {
-			util.WritePrint(context.Write, "%s%s\n", util.SpaceStr, services[index])
+		for _, service := range services {
+			util.WritePrint(context.Write, "%s%s\n", util.SpaceStr, service)
 		}
 	}
 }

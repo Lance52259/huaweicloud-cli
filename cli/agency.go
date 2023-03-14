@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -89,16 +89,17 @@ func buildProfileByAg(ctx *model.Context, regionValue *meta.InputParam) error {
 
 // 根据命令中的委托相关入参构造临时profile
 func buildTempAgProfile(ctx *model.Context) error {
+	var err error
 	if config.AnyTargetParamExist(config.DelegatingAuthentication, ctx.AuthParams) {
-		if err := config.AllParamForAgExist(ctx.AuthParams); err != nil {
+		if err = config.AllParamForAgExist(ctx.AuthParams); err != nil {
 			return util.UseTagError(err)
 		}
 	}
-	if err := checkModeByAuthParams(ctx.Options, meta.Agency); err != nil {
+	if err = checkModeByAuthParams(ctx.Options, meta.Agency); err != nil {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	if err := config.SetConfigKeyAndNonce(ctx.Command.Profile); err != nil {
+	if err = config.SetConfigKeyAndNonce(ctx.Command.Profile); err != nil {
 		return util.CliTagError(err)
 	}
 	return nil
@@ -191,8 +192,7 @@ func getAgTokenByAccount(ctx *model.Context, regionValue *meta.InputParam) error
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Token时,根据Token构造sourceProfile,获取委托方的Token
 func getAgTokenByToken(ctx *model.Context, regionValue *meta.InputParam) error {
 	sourceProfile := config.Profile{}
-	err := buildTempInputTokenProfile(ctx, &sourceProfile)
-	if err != nil {
+	if err := buildTempInputTokenProfile(ctx, &sourceProfile); err != nil {
 		return err
 	}
 	return exchangeOriginThenGetAgToken(ctx, regionValue, sourceProfile)
@@ -270,10 +270,10 @@ func obtainAgToken(ctx *model.Context, regionValue *meta.InputParam, sourceProfi
 		return err
 	}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	if err = ctx.Command.Profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
+	if err = ctx.Command.Profile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
 		return util.CliTagError(err)
 	}
-	util.ClearStringMemory(token)
+	util.ClearByteMemory(token)
 	util.CLIDebug("Agency token obtained.")
 	return nil
 }
@@ -319,23 +319,23 @@ func buildGlobalScopeForAgToken(certParam meta.InputParams, targetParams meta.In
 	}
 }
 
-func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) (string, error) {
+func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) ([]byte, error) {
 	request, err := buildObtainTokenReq(getAgTokenCtx, regionValue)
 	if err != nil {
-		return util.NullString, err
+		return nil, err
 	}
 	if sourceProfile.AuthMode == meta.EcsAgency {
 		if err := getEcsAgTempAKSK(&sourceProfile); err != nil {
-			return util.NullString, err
+			return nil, err
 		}
 	}
 	err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode, getAgTokenCtx.DebugRequest.Host)
 	if err != nil {
-		return util.NullString, err
+		return nil, err
 	}
 	response, err := model.SendRequest(request, 1)
 	if err != nil {
-		return util.NullString, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainTokenFromRsp(response)
 }

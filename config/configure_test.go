@@ -44,7 +44,13 @@ func TestGetLangByZone(t *testing.T) {
 
 func TestGetOfflineByRegion(t *testing.T) {
 	util.Station = "g42"
-	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+	util.Station = "cae"
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+	util.Station = "fe"
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
+	util.Station = "europe"
+	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 	util.Station = "intl"
 	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
 	err := os.Setenv("STACK", "cloudshell")

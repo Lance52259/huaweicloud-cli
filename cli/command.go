@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"golang.org/x/term"
@@ -104,11 +105,9 @@ func printOperationDescription(description string, write io.Writer) {
 	description = strings.Trim(description, util.OneSpaceStr)
 	description = strings.Trim(description, util.NewlineSeparator)
 	descriptionArr := strings.Split(description, util.NewlineSeparator)
-	length := len(descriptionArr)
-	for i := 0; i < length; i++ {
-		util.WritePrint(write, "%s%s\n", util.SpaceStr, descriptionArr[i])
+	for _, description := range descriptionArr {
+		util.WritePrint(write, "%s%s\n", util.SpaceStr, description)
 	}
-
 	fmt.Println()
 }
 
@@ -126,13 +125,12 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	paramsLib := command.Definition.Params
 	sort.Sort(ParamSlice(paramsLib))
 	var paramType string
-	var param meta.InnerParam
 	symbol := "。"
 	if command.Conf.Configuration.Language == util.LangEn {
 		symbol = util.Separator
 	}
-	for index := 0; index < len(paramsLib); index++ {
-		param = paramsLib[index]
+
+	for _, param := range paramsLib {
 		// 若为非必须用户输入的参数，则help命令不显示该参数
 		if isHiddenParams(param, command.Service) {
 			continue
@@ -150,9 +148,8 @@ func printOperationParams(command *model.Command, write io.Writer) {
 	if len(params) != 0 {
 		util.WritePrint(write, "%s%s\n", config.Params, util.Colon)
 	}
-
-	for i := 0; i < len(params); i++ {
-		util.WritePrint(write, "%s%s\n", util.SpaceStr, params[i])
+	for _, param := range params {
+		util.WritePrint(write, "%s%s\n", util.SpaceStr, param)
 	}
 }
 
@@ -205,7 +202,7 @@ func sliceColumnPrint(services []string) error {
 	maxElemLen := getSliceElemMaxLen(services) + 2
 	row, cols := getPrintRowAndCol(len(services), maxElemLen)
 	if row == -1 && cols == -1 {
-		return fmt.Errorf("failed to obtain terminal width, or the terminal width is too small")
+		return errors.New("failed to obtain terminal width, or the terminal width is too small")
 	}
 
 	result := make([][]string, row)

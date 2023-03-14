@@ -1,10 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package meta
 
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"hwcloudcli/util"
 	"time"
 )
@@ -36,13 +35,13 @@ func NewFileCache(fcType CacheType, filename string, data CliData, loadFlag bool
 func (fc *FileCache) Load() error {
 	dataByte, err := util.ReadMetadataFileWithLock(fc.filename)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, err.Error()))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 	if fc.Data == nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "The metadata file is invalid."))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "The metadata file is invalid."))
 	}
 	if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
 	}
 	fc.LoadFlag = true
 	return nil

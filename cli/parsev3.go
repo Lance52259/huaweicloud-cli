@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -27,8 +27,8 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 	}
 
 	ResultMap = resultMap
-	for i := 0; i < len(paramArr); i++ {
-		paramMap, ok := paramArr[i].(map[string]interface{})
+	for _, param := range paramArr {
+		paramMap, ok := param.(map[string]interface{})
 		if ok {
 			setReference(paramMap)
 		}

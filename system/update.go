@@ -281,7 +281,7 @@ func unZipCliPkg(fileType, tempPath string) error {
 	} else if fileType == "tar.gz" {
 		return unTarGzPkg(upZip, tempPath)
 	} else {
-		return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
+		return errors.New(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
 	}
 }
 

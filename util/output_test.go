@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -154,8 +154,7 @@ func TestPrintTableBody(t *testing.T) {
 		},
 	}
 	cols := list.New()
-	for index := 0; index < len(columns); index++ {
-		column := columns[index]
+	for _, column := range columns {
 		cols.PushBack(&column)
 	}
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
@@ -166,10 +165,10 @@ func TestPrintTableBody(t *testing.T) {
 	buildStandardTableBody(cols, buf, row, frameLines)
 	writeContentLineToBuf(buf, frameLines[0].String())
 	except := `+---+---------+---------+
-| 1 |3********|   10    |
-|   |*********|         |
-|   |*********|         |
-|   |  ****8  |         |
+|    1    |3********|   10    |
+|         |*********|         |
+|         |*********|         |
+|         |  ****8  |         |
 +---+---------+---------+
 `
 	assert.Equal(t, except, buf.String())

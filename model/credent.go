@@ -2,7 +2,6 @@
 package model
 
 import (
-	"fmt"
 	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -57,7 +56,7 @@ func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	if xDateHeader == util.NullString && certHeader == util.NullString {
 		signer := sign.Signer{Key: string(ak), Secret: string(sk)}
 		if signer.Sign(req) != nil {
-			return util.CliTagError(fmt.Errorf(util.GetMessage(util.MSG_INVALID_AKSK_ERROR)))
+			return util.CliTagError(util.GetMessage(util.MSG_INVALID_AKSK_ERROR))
 		}
 		return nil
 	}

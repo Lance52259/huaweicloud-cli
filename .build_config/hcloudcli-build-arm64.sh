@@ -11,6 +11,8 @@ elif [ ${Station} == "ecloud" ]; then
   mv README-ECLOUD.md README.md
 elif [ ${Station} == "cae" ]; then
   mv README-CAE.md README.md
+elif [ ${Station} == "fe" ]; then
+  mv README-FE.md README.md
 else
   mv README-CN.md README.md
 fi

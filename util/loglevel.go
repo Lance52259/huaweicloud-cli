@@ -199,14 +199,14 @@ func CliLogErrorAndPrintln(write io.Writer, msg interface{}) {
 }
 
 // 设置debug, dry-run模式
-func SetCLIWorkMode(commandStr []string) {
+func SetCLIWorkMode(paramArr []string) {
 	DebugMode = false
 	DryRunMode = false
 	WarnMode = true
-	for i := 0; i < len(commandStr); i++ {
-		if strings.EqualFold(commandStr[i], ParamDebug) {
+	for _, param := range paramArr {
+		if strings.EqualFold(param, ParamDebug) {
 			DebugMode = true
-		} else if strings.EqualFold(commandStr[i], ParamDryRun) {
+		} else if strings.EqualFold(param, ParamDryRun) {
 			DryRunMode = true
 		}
 		if DebugMode && DryRunMode {

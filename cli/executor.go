@@ -4,6 +4,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
 	"hwcloudcli/config"
@@ -162,7 +163,7 @@ func getInnerParam(paramLib []meta.InnerParam, paramKey string) (meta.InnerParam
 			return innerParam, nil
 		}
 	}
-	return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+	return meta.InnerParam{}, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 func restoringEmptyValue(value interface{}) interface{} {

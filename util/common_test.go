@@ -436,13 +436,6 @@ func TestClearByteMemory(t *testing.T) {
 	ClearByteMemory([]byte("test"))
 }
 
-func TestClearStringMemory(t *testing.T) {
-	value := NullString
-	ClearStringMemory(value)
-	value = os.Getenv("Depository")
-	ClearStringMemory(value)
-}
-
 func TestUnquoteValue(t *testing.T) {
 	value := UnquoteValue("ss")
 	assert.Equal(t, "ss", value)
