@@ -154,8 +154,8 @@ func TestPrintTableBody(t *testing.T) {
 		},
 	}
 	cols := list.New()
-	for _, column := range columns {
-		cols.PushBack(&column)
+	for i, _ := range columns {
+		cols.PushBack(&columns[i])
 	}
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
 	frameLines := [2]strings.Builder{}
@@ -165,10 +165,10 @@ func TestPrintTableBody(t *testing.T) {
 	buildStandardTableBody(cols, buf, row, frameLines)
 	writeContentLineToBuf(buf, frameLines[0].String())
 	except := `+---+---------+---------+
-|    1    |3********|   10    |
-|         |*********|         |
-|         |*********|         |
-|         |  ****8  |         |
+| 1 |3********|   10    |
+|   |*********|         |
+|   |*********|         |
+|   |  ****8  |         |
 +---+---------+---------+
 `
 	assert.Equal(t, except, buf.String())

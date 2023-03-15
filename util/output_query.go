@@ -1,9 +1,10 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
 import (
 	"bytes"
 	"container/list"
+	"errors"
 	"fmt"
 	"reflect"
 	"sort"
@@ -382,7 +383,7 @@ func handleRowNumber(op *Output) ([]string, error) {
 	} else {
 		isNeedNum, err := strconv.ParseBool(op.RowNumber)
 		if err != nil {
-			return fields, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), NumberWithCli))
+			return fields, errors.New(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), NumberWithCli))
 		}
 		if isNeedNum {
 			fields = append(fields, TableNum)

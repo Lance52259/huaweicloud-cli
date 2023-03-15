@@ -58,24 +58,24 @@ func replaceReference(refValue interface{}) {
 		if !ok {
 			return
 		}
-		for _, ref := range allOfArr {
-			replaceReference(ref)
+		for i, _ := range allOfArr {
+			replaceReference(allOfArr[i])
 		}
 	} else if refValueMap[tagOneOf] != nil {
 		oneOfArr, ok := refValueMap[tagOneOf].([]interface{})
 		if !ok {
 			return
 		}
-		for _, ref := range oneOfArr {
-			replaceReference(ref)
+		for i, _ := range oneOfArr {
+			replaceReference(oneOfArr[i])
 		}
 	} else if refValueMap[tagAnyOf] != nil {
 		anyOfArr, ok := refValueMap[tagAnyOf].([]interface{})
 		if !ok {
 			return
 		}
-		for _, ref := range anyOfArr {
-			replaceReference(ref)
+		for i, _ := range anyOfArr {
+			replaceReference(anyOfArr[i])
 		}
 	} else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
 		replaceReference(schemaMap)
@@ -103,8 +103,8 @@ func replaceParamReference(paramMap map[string]interface{}) {
 }
 
 func replaceParamArrayReference(paramArr []interface{}) {
-	for _, param := range paramArr {
-		paramMap, ok := param.(map[string]interface{})
+	for i, _ := range paramArr {
+		paramMap, ok := paramArr[i].(map[string]interface{})
 		if ok {
 			replaceParamReference(paramMap)
 		}
@@ -748,25 +748,19 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 
 func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerParam, error) {
 	var otherParams []meta.InnerParam
-	for i, param := range paramArr {
-		paramMapTmp, ok := param.(map[string]interface{})
+	for i, _ := range paramArr {
+		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
 		}
 
-		err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwaggerThree)
-		if err != nil {
+		if err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwaggerThree); err != nil {
 			return nil, err
 		}
 	}
 
-	params, err := sortParams(otherParams)
-	if err != nil {
-		return nil, err
-	}
-
-	return params, nil
+	return sortParams(otherParams)
 }
 
 func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
@@ -916,8 +910,8 @@ func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.Inne
 }
 
 func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
-	for i, param := range paramArr {
-		paramMapTmp, ok := param.(map[string]interface{})
+	for i, _ := range paramArr {
+		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))

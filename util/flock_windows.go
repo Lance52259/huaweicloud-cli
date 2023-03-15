@@ -1,10 +1,11 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 //go:build windows
 // +build windows
 
 package util
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"syscall"
@@ -40,16 +41,16 @@ func GetFileLock(file *os.File) error {
 func ReleaseFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
-		return fmt.Errorf("failed to load kernel32.dll")
+		return errors.New("failed to load kernel32.dll")
 	}
 	defer syscall.FreeLibrary(dll)
 	unlockFileFunc, err := syscall.GetProcAddress(dll, "UnlockFile")
 	if err != nil {
-		return fmt.Errorf("file lock is not supported")
+		return errors.New("file lock is not supported")
 	}
 	result, _, _ := syscall.Syscall6(unlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
 	if int(result) == 0 {
-		return fmt.Errorf("failed to unlock metadata file")
+		return errors.New("failed to unlock metadata file")
 	}
 	return nil
 }

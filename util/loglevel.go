@@ -1,7 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
+	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"io"
@@ -233,12 +234,12 @@ func MakeDirIfNotExist(dirs ...string) error {
 // 根据error的不同提示不同的错误
 func handleError(err error, dir string) error {
 	if os.IsPermission(err) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
+		return errors.New(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
 	}
 	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
+		return errors.New(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
+	return errors.New(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
 }
 
 // 获取cli命令文件的绝对路径

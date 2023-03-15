@@ -4,7 +4,6 @@ package cli
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -84,7 +83,7 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
 		// xx.[N]（其中[N]对应的是array），给[N]赋值
 		if index > len(parentArr) {
-			return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+			return errors.New(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 		}
 		return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
 	}
@@ -139,10 +138,10 @@ func getArrayParamType(paramType string) string {
 // 数组元素个数校验
 func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
 	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
-		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
+		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
 	}
 	if index > len(paramValue) {
-		return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+		return errors.New(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 	}
 	return nil
 }
