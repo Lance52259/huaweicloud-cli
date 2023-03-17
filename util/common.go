@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"unsafe"
 )
 
 // 获取当前用户的家路径
@@ -377,9 +376,9 @@ func getExceptedErrMsg(messages []string) string {
 }
 
 // 判断是否包含--help参数
-func IsHelp(commandStr []string) bool {
-	for index := 0; index < len(commandStr); index++ {
-		if strings.EqualFold(commandStr[index], "--help") {
+func IsHelp(paramArr []string) bool {
+	for _, param := range paramArr {
+		if strings.EqualFold(param, "--help") {
 			return true
 		}
 	}
@@ -401,7 +400,7 @@ func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 		return nil, HandleOsStatError(err)
 	}
 	if info.Size() > MaxMetadataFileSize {
-		return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
+		return nil, errors.New(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
 	}
 	return ReadFileWithLock(filepath)
 }
@@ -548,20 +547,6 @@ func SetRequestHeaderLang(lang string) {
 	RequestHeaderLang = RequestHeaderCn
 	if lang == LangEn {
 		RequestHeaderLang = RequestHeaderEn
-	}
-}
-
-func ClearStringMemory(sensitiveData ...string) {
-	for _, data := range sensitiveData {
-		// 对单个字符表示的字符串，Go的runtime实现的字符串共享字符数据，位于统一的一个staticbytes数组中
-		// 所以禁止清除它，否则程序后面运行时所有从单个字符解析出的字符串为'\0'值；避免设置口令、密码等敏感信息的长度小于等于1
-		if len(data) <= 1 {
-			return
-		}
-		bs := *(*[]byte)(unsafe.Pointer(&data))
-		for i := 0; i < len(bs); i++ {
-			bs[i] = 0
-		}
 	}
 }
 

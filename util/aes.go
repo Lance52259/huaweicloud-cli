@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -6,7 +6,7 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"crypto/sha256"
-	"fmt"
+	"errors"
 	"golang.org/x/crypto/pbkdf2"
 	"math/big"
 )
@@ -22,7 +22,7 @@ const (
 // AES加密
 func AesGcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
 	if len(text) == 0 {
-		return nil, fmt.Errorf("input text is empty")
+		return nil, errors.New("input text is empty")
 	}
 	block, err := aes.NewCipher(cryptKey)
 	if err != nil {
@@ -39,7 +39,7 @@ func AesGcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
 // AES解密
 func AesGcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
 	if len(cryptData) == 0 {
-		return nil, fmt.Errorf("cryptData is empty")
+		return nil, errors.New("cryptData is empty")
 	}
 	block, err := aes.NewCipher(cryptKey)
 	if err != nil {
@@ -75,7 +75,7 @@ func AesDecrypt(cryptData, CryptKey, nonceStr []byte, mode AesMode) ([]byte, err
 	case GCM:
 		bytes, err := AesGcmDecrypt(cryptData, CryptKey, nonceStr)
 		if err != nil {
-			return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, CliShortName))
+			return nil, errors.New(GetMessageWithOneParam(MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, CliShortName))
 		}
 		return bytes, nil
 	default:
@@ -118,7 +118,7 @@ func GenerateRandomData(length int) (string, error) {
 	for i := range b {
 		index, err := rand.Int(rand.Reader, big.NewInt(62))
 		if err != nil {
-			return NullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED))
+			return NullString, errors.New(GetMessage(MSG_CONFIG_SET_FAILED))
 		}
 		b[i] = letters[index.Int64()]
 	}

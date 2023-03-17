@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -334,9 +334,9 @@ func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide in
 	}
 	var width int
 	for _, val := range colArray {
-		chineseWordCount := (len(val) - len([]rune(val)))/2
+		chineseWordCount := (len(val) - len([]rune(val))) / 2
 		// 计算表头的文字长度，如果包含中文，打印时一个中文实际等于两个英文的宽度，故长度计算时多加一倍中文长度
-		if width = len([]rune(val))+chineseWordCount; width < minColWide {
+		if width = len([]rune(val)) + chineseWordCount; width < minColWide {
 			width = minColWide
 		}
 		column := Column{
@@ -898,8 +898,7 @@ func buildStandardTableContent(cols *list.List, values *list.List, isPrintTitle 
 	frameLines, frameLine := getStandardTableFrameLines(cols)
 	if isPrintTitle {
 		writeContentLineToBuf(buf, frameLines[0].String())
-		for i := 0; i < len(frameLine); i++ {
-			value := frameLine[i]
+		for _, value := range frameLine {
 			writeContentLineToBuf(buf, value.String())
 		}
 	}

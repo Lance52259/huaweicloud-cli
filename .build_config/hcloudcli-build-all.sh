@@ -24,6 +24,11 @@ elif [ ${Station} == "cae" ]; then
   cliShortName="CaeCLI"
   cliToolName="cae"
   installFileName="cae_install.sh"
+elif [ ${Station} == "fe" ]; then
+  packageNamePrefix="fecloud"
+  cliShortName="FE CLI"
+  cliToolName="fe"
+  installFileName="fe_install.sh"
 else
   packageNamePrefix="huaweicloud"
   cliShortName="KooCLI"

@@ -1,8 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"golang.org/x/term"
 	"hwcloudcli/meta"
@@ -151,10 +152,10 @@ func readCustomParamName() (string, error) {
 		return util.NullString, err
 	}
 	if paramKey == util.NullString {
-		return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR))
+		return util.NullString, errors.New(util.GetMessage(util.MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR))
 	}
 	if utf8.RuneCountInString(paramKey) > maxCustomParamKeyLen {
-		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_LEN_ERROR, strconv.Itoa(maxCustomParamKeyLen)))
+		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_LEN_ERROR, strconv.Itoa(maxCustomParamKeyLen)))
 	}
 	return paramKey, nil
 }

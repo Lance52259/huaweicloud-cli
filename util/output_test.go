@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -154,9 +154,8 @@ func TestPrintTableBody(t *testing.T) {
 		},
 	}
 	cols := list.New()
-	for index := 0; index < len(columns); index++ {
-		column := columns[index]
-		cols.PushBack(&column)
+	for i, _ := range columns {
+		cols.PushBack(&columns[i])
 	}
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
 	frameLines := [2]strings.Builder{}

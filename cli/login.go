@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -62,7 +63,7 @@ func buildAuthScopeParam(params meta.InputParams, hasProjectIdParam bool, paramM
 		params[paramMap[config.Region]] = &meta.InputParam{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
-	return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
 }
 
 func replaceObtainTokenParam(certParam meta.InputParams, hasProjectIdParam bool, profile *config.Profile) (meta.InputParams, error) {
@@ -89,11 +90,11 @@ func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *confi
 	// 添加token信息
 	tempToken, err := profile.GetEncryptToken()
 	if err != nil {
-		return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 	}
 
 	if tempToken == nil {
-		return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
 	}
 
 	paramMap := make(map[string]string)
@@ -182,27 +183,27 @@ func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 	}
 }
 
-func obtainTokenFromRsp(response *http.Response) (string, error) {
-	if response == nil {
-		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
+func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
+	if rsp == nil {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
 	}
-	util.RecordRequestId(response, true)
-	if util.IsSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
-		if response.Header[xSubjectToken][0] != util.NullString {
-			return response.Header[xSubjectToken][0], nil
+	util.RecordRequestId(rsp, true)
+	if util.IsSuccess(rsp.StatusCode) && len(rsp.Header[xSubjectToken]) > 0 {
+		if rsp.Header[xSubjectToken][0] != util.NullString {
+			return []byte(rsp.Header[xSubjectToken][0]), nil
 		}
-		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
 	}
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-	if response.Body == nil {
-		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(response.StatusCode)))
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
+	if rsp.Body == nil {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(rsp.StatusCode)))
 	}
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := ioutil.ReadAll(rsp.Body)
 	if err != nil {
-		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	defer response.Body.Close()
-	return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
+	defer rsp.Body.Close()
+	return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 
 // 构造获取Token时的request
@@ -237,14 +238,14 @@ func buildObtainTokenReq(ctx *model.Context, regionValue *meta.InputParam) (*htt
 	return request, nil
 }
 
-func processObtainAccountToken(ctx *model.Context, regionValue *meta.InputParam) (string, error) {
+func processObtainAccountToken(ctx *model.Context, regionValue *meta.InputParam) ([]byte, error) {
 	request, err := buildObtainTokenReq(ctx, regionValue)
 	if err != nil {
-		return util.NullString, err
+		return nil, err
 	}
 	response, err := model.SendRequest(request, 1)
 	if err != nil {
-		return util.NullString, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainTokenFromRsp(response)
 }
@@ -290,10 +291,10 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
+	if err = profile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
 		return err
 	}
-	util.ClearStringMemory(token)
+	util.ClearByteMemory(token)
 	util.CLIDebug("Token obtained.")
 	return nil
 }
@@ -311,10 +312,10 @@ func exchangeCurrentToken(ctx *model.Context, forAgency bool, profile *config.Pr
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
+	if err = profile.SetEncryptToken(config.XAuthToken, token); err != nil {
 		return util.CliTagError(err)
 	}
-	util.ClearStringMemory(token)
+	util.ClearByteMemory(token)
 	util.CLIDebug("Token exchanged.")
 	return nil
 }
@@ -343,8 +344,7 @@ func buildTempAKSKProfile(ctx *model.Context, tempProfile *config.Profile) error
 		return util.UseTagError(err)
 	}
 	tempProfile.AuthMode = meta.AkSk
-	err = config.SetConfigKeyAndNonce(tempProfile)
-	if err != nil {
+	if err = config.SetConfigKeyAndNonce(tempProfile); err != nil {
 		return util.CliTagError(err)
 	}
 	return config.SetAKSKAuthParam(ctx.AuthParams, tempProfile)
@@ -357,7 +357,7 @@ func buildTempTokenProfile(ctx *model.Context, tempProfile *config.Profile) erro
 		return util.UseTagError(err)
 	}
 	tempProfile.AuthMode = meta.XAuthToken
-	if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
+	if err = config.SetConfigKeyAndNonce(tempProfile); err != nil {
 		return util.CliTagError(err)
 	}
 	return nil
@@ -395,13 +395,14 @@ func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile)
 
 // 当传入cli-x-auth-token时，构建mode为Token的profile
 func buildProfileByToken(ctx *model.Context, regionValue *meta.InputParam) error {
-	if err := checkModeByAuthParams(ctx.Options, meta.XAuthToken); err != nil {
+	var err error
+	if err = checkModeByAuthParams(ctx.Options, meta.XAuthToken); err != nil {
 		return err
 	}
-	if err := buildTempInputTokenProfile(ctx, ctx.Command.Profile); err != nil {
+	if err = buildTempInputTokenProfile(ctx, ctx.Command.Profile); err != nil {
 		return err
 	}
-	if err := exchangeCurrentToken(ctx, false, ctx.Command.Profile, regionValue); err != nil {
+	if err = exchangeCurrentToken(ctx, false, ctx.Command.Profile, regionValue); err != nil {
 		logWhenExchangeTokenFailed(err)
 	}
 	return nil
@@ -447,26 +448,25 @@ func logWhenExchangeTokenFailed(err error) {
 	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
 }
 
-func buildTempProfileByParams(ctx *model.Context, regionValue *meta.InputParam) error {
+func buildTempProfileByParams(ctx *model.Context, regionParam *meta.InputParam) error {
 	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
-		return buildProfileByAg(ctx, regionValue)
+		return buildProfileByAg(ctx, regionParam)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
 		return buildProfileByAKSK(ctx)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
-		return buildProfileByAccount(ctx, regionValue)
+		return buildProfileByAccount(ctx, regionParam)
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
-		return buildProfileByToken(ctx, regionValue)
+		return buildProfileByToken(ctx, regionParam)
 	} else if isEcsAgencyMode(ctx.Options) {
 		return buildProfileByEcsAgency(ctx.Command.Profile)
 	} else {
-		return setProfileFromConfig(ctx, regionValue)
+		return setProfileFromConfig(ctx, regionParam)
 	}
 }
 
 // 传入--cli-mode=ecsAgency时，构建配置项中的临时AK/SK
 func buildProfileByEcsAgency(p *config.Profile) error {
-	err := config.SetConfigKeyAndNonce(p)
-	if err != nil {
+	if err := config.SetConfigKeyAndNonce(p); err != nil {
 		return util.CliTagError(err)
 	}
 	return getEcsAgTempAKSK(p)
@@ -480,27 +480,27 @@ func isEcsAgencyMode(optionParams meta.InputParams) bool {
 
 // 校验入参是否缺少获取权限信息相关的参数
 func allParamForAccountExist(certParams meta.InputParams) error {
-	uKey, _ := config.GetReservedParamValue(certParams, config.UserName)
-	pKey, _ := config.GetReservedParamValue(certParams, config.Password)
-	dKey, _ := config.GetReservedParamValue(certParams, config.Domain)
-	if uKey == util.NullString || pKey == util.NullString || dKey == util.NullString {
-		if uKey == util.NullString {
-			uKey = config.UserNameWithCli
+	unKey, _ := config.GetReservedParamValue(certParams, config.UserName)
+	pwdKey, _ := config.GetReservedParamValue(certParams, config.Password)
+	dmKey, _ := config.GetReservedParamValue(certParams, config.Domain)
+	if unKey == util.NullString || pwdKey == util.NullString || dmKey == util.NullString {
+		if unKey == util.NullString {
+			unKey = config.UserNameWithCli
 		}
-		if pKey == util.NullString {
-			pKey = config.PasswordWithCli
+		if pwdKey == util.NullString {
+			pwdKey = config.PasswordWithCli
 		}
-		if dKey == util.NullString {
-			dKey = config.DomainWithCli
+		if dmKey == util.NullString {
+			dmKey = config.DomainWithCli
 		}
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, uKey+util.Comma+pKey+util.Comma+dKey))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}
 	return nil
 }
 
 // 判断不存在任何配置项
-func profileNotExistError(errMess string) bool {
-	return config.NoConfigExistError(errMess) || config.NoProfileExistError(errMess)
+func profileNotExistError(errMessage string) bool {
+	return config.NoConfigExistError(errMessage) || config.NoProfileExistError(errMessage)
 }
 
 // 根据命令行输入的--cli-profile字段的值，或当前默认配置项，加载profile信息

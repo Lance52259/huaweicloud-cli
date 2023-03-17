@@ -309,7 +309,7 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
 	assert.NotNil(t, err)
 }
 
-func TestCreateAndSetProfileByToken(t *testing.T) {
+func TestBuildProfileByToken(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	ctx.Command.HasProjectIdParam = true
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}

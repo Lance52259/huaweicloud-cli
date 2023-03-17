@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -142,7 +143,7 @@ func (conf *Configuration) isEmpty() bool {
 func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
 	cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
 	if err != nil {
-		return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
 	}
 	return base64Encode(cryptData), nil
 }

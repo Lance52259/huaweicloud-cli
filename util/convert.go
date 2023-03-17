@@ -1,10 +1,10 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"github.com/clbanning/mxj"
 	"strconv"
 )
@@ -70,14 +70,14 @@ func ConvertXMLtoJson(xmlStr string) (string, error) {
 }
 
 func InterfaceToString(name string, value interface{}) (string, error) {
-	if result, ok := value.(string); ok {
-		return result, nil
-	} else if v, ok := value.(float64); ok {
-		return strconv.FormatFloat(v, 'f', -1, 64), nil
-	} else if v, ok := value.(bool); ok {
-		return strconv.FormatBool(v), nil
-	} else if v, ok := value.(int); ok {
-		return strconv.Itoa(v), nil
+	if s, ok := value.(string); ok {
+		return s, nil
+	} else if f, ok := value.(float64); ok {
+		return strconv.FormatFloat(f, 'f', -1, 64), nil
+	} else if b, ok := value.(bool); ok {
+		return strconv.FormatBool(b), nil
+	} else if i, ok := value.(int); ok {
+		return strconv.Itoa(i), nil
 	}
-	return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
+	return NullString, errors.New(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 }

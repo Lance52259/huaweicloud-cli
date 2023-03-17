@@ -3,7 +3,7 @@ package config
 
 import (
 	"bytes"
-	"fmt"
+	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
@@ -389,12 +389,12 @@ func SetConfigKeyAndNonce(tempProfile *Profile) error {
 	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate key.")
-		return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+		return errors.New(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
 	}
 	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce.")
-		return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+		return errors.New(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
 	}
 	tempProfile.SetConfiguration(&Configuration{Crypter: cryptStr, Nonce: nonceStr})
 	return nil

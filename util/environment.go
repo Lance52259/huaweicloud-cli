@@ -10,28 +10,32 @@ import (
 )
 
 const (
-	betaEnv       = "beta"
-	gammaEnv      = "gamma"
-	cnStation     = "cn"
-	g42Station    = "g42"
-	eCloudStation = "ecloud"
-	caeStation    = "cae"
-	intlStation   = "intl"
-	europeStation = "europe"
+	betaEnv  = "beta"
+	gammaEnv = "gamma"
+)
+
+const (
+	cnStation     = "cn"     // 华为云中国站
+	g42Station    = "g42"    // G42云
+	eCloudStation = "ecloud" // 移动云
+	caeStation    = "cae"    // 马电云
+	intlStation   = "intl"   // 华为云国际站
+	europeStation = "europe" // 华为云欧洲站
+	feStation     = "fe"     // 法电云
 )
 
 var (
 	// 未上线IAM服务，需使用IAM默认endpoint的站点
-	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation}
+	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation}
 
 	// 支持双语support文档，需要按用户设置语言切换URL的站点
-	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation}
+	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
 
 	// 支持OBS服务的站点
 	SupportObsStation = []string{cnStation, g42Station, intlStation}
 
 	// 默认为离线模式的站点
-	DefaultOfflineStation = []string{intlStation, g42Station, caeStation, europeStation}
+	DefaultOfflineStation = []string{intlStation}
 
 	// 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
@@ -56,6 +60,7 @@ var (
 		eCloudStation: fmt.Sprintf("Copyright(C) 2022-%d ecloud.10086.cn", time.Now().Year()),
 		caeStation:    fmt.Sprintf("Copyright(C) 2022-%d www.tmone.com.my", time.Now().Year()),
 		europeStation: fmt.Sprintf("Copyright(C) 2023-%d www.huaweicloud.com", time.Now().Year()),
+		feStation:     fmt.Sprintf("Copyright(C) 2023-%d cloud.orange-business.com", time.Now().Year()),
 	}
 
 	// 定义不同站点的UserAgent
@@ -66,6 +71,7 @@ var (
 		g42Station:    fmt.Sprintf("G42Cloud-CLI/%s", CliVersion),
 		eCloudStation: fmt.Sprintf("ECloud-CLI/%s", CliVersion),
 		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
+		feStation:     fmt.Sprintf("FECloud-CLI/%s", CliVersion),
 	}
 
 	// 定义不同站点的包名的前缀
@@ -76,6 +82,7 @@ var (
 		g42Station:    "g42cloud",
 		eCloudStation: "ecloud",
 		caeStation:    "caecloud",
+		feStation:     "fecloud",
 	}
 
 	// 定义不同站点的cli名称
@@ -86,6 +93,7 @@ var (
 		g42Station:    "G42Cloud CLI",
 		eCloudStation: "ECLI",
 		caeStation:    "CaeCLI",
+		feStation:     "FE CLI",
 	}
 
 	// 定义不同站点的cli短名
@@ -96,6 +104,7 @@ var (
 		g42Station:    "g42",
 		eCloudStation: "ecloud",
 		caeStation:    "cae",
+		feStation:     "fe",
 	}
 
 	// 不同站点打印LOGO
@@ -106,6 +115,7 @@ var (
 		g42Station:    printG42Logo,
 		eCloudStation: printECloudLogo,
 		caeStation:    printCaeLogo,
+		feStation:     printFeLogo,
 	}
 
 	// 定义不同站点的文档地址
@@ -117,6 +127,7 @@ var (
 			g42Station:    "/hcli_01.html",
 			eCloudStation: "/61776",
 			caeStation:    "/hcli_01.html",
+			feStation:     "/hcli_01.html",
 		},
 		DownloadSupport: {
 			cnStation:     "/qs-hcli/hcli_02_003.html",
@@ -125,6 +136,7 @@ var (
 			g42Station:    "/hcli_02_003.html",
 			eCloudStation: "/61781",
 			caeStation:    "/hcli_02_003.html",
+			feStation:     "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
 			cnStation:     "/usermanual-hcli/hcli_05_12.html",
@@ -133,6 +145,7 @@ var (
 			g42Station:    "/hcli_05_12.html",
 			eCloudStation: "/61955",
 			caeStation:    "/hcli_05_12.html",
+			feStation:     "/hcli_05_12.html",
 		},
 		AuthSupport: {
 			cnStation:     "/usermanual-hcli/hcli_09.html",
@@ -141,6 +154,7 @@ var (
 			g42Station:    "/hcli_09.html",
 			eCloudStation: "/61970",
 			caeStation:    "/hcli_09.html",
+			feStation:     "/hcli_09.html",
 		},
 	}
 )
@@ -233,4 +247,12 @@ func printCaeLogo(write io.Writer) {
 	WritePrint(write, "%s\n", " | (__/ _` / -_) (__| |__ | | ")
 	WritePrint(write, "%s\n\n", "  \\___\\__,_\\___|\\___|____|___|")
 	WritePrint(write, "%s\n\n", "Welcome to CaeCLI!")
+}
+
+func printFeLogo(write io.Writer) {
+	WritePrint(write, "%s\n", " ___ ___    ___ _    ___")
+	WritePrint(write, "%s\n", "| __| __|  / __| |  |_ _|")
+	WritePrint(write, "%s\n", "| _|| _|  | (__| |__ | |")
+	WritePrint(write, "%s\n\n", "|_| |___|  \\___|____|___|")
+	WritePrint(write, "%s\n\n", "Welcome to FE CLI!")
 }

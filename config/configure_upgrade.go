@@ -1,8 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
-	"fmt"
+	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"path/filepath"
@@ -13,7 +13,7 @@ func changeNonce(configuration *Configuration) error {
 	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce when changing the nonce.")
-		return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
+		return errors.New(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
 	}
 
 	if configuration.Profiles == nil {

@@ -21,8 +21,8 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	bp := &matchBodyParser{}
 	var ok bool
-	for index := 0; index < len(params); index++ {
-		inputKey, inputValue := model.GetParamDetail(params[index])
+	for _, param := range params {
+		inputKey, inputValue := model.GetParamDetail(param)
 		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
 		bp.paramKey = addBodyPrefix(inputKey)
 		bp.setParamNameSplit()
@@ -77,8 +77,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 	var currentIndex int
 	var lastKey string
 	var err error
-	for index := 0; index < len(params); index++ {
-		input := params[index]
+	for _, input := range params {
 		inputKey, inputValue := model.GetParamDetail(input)
 		bp.paramKey = addBodyPrefix(inputKey)
 		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
@@ -89,9 +88,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 		if err != nil {
 			return
 		}
-		if upItemArray != nil {
-			upItem = upItemArray[lastIndex-1]
-		}
+		upItem = upItemArray[lastIndex-1]
 		currentIndex, err = strconv.Atoi(bp.inputSpt[len(bp.inputSpt)-1])
 		assert.Nil(t, err)
 		if err != nil {

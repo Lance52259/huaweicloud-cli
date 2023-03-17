@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -137,7 +138,7 @@ func unZipMetadataPkg(fileType, tempPath string) error {
 	} else if fileType == "tar.gz" {
 		return unTarGzPkg(mtZip, tempPath)
 	}
-	return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
+	return errors.New(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
 }
 
 func (z *metadataZip) setGReader(gr *gzip.Reader) {
@@ -258,7 +259,7 @@ func copyGzipFile(rsReader io.Reader, tgPath string, copySize int64, perm os.Fil
 func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMode) (int64, error) {
 	targetFile, err := os.OpenFile(tgPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
 	if err != nil {
-		return copySize, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_FILE_WRITE_TO_LOCAL_ERROR, tgPath, util.HandleOsOpenForWriteError(err).Error()))
+		return copySize, errors.New(util.GetMessageWithTwoParam(util.MSG_FILE_WRITE_TO_LOCAL_ERROR, tgPath, util.HandleOsOpenForWriteError(err).Error()))
 	}
 	defer targetFile.Close()
 	// 从压缩流中把内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
