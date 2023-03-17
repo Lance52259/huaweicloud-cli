@@ -216,11 +216,13 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 }
 
 func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-	if refStr, ok := paramMap[tagRef].(string); ok {
-		refTmpArr := strings.Split(refStr, util.RefSeparator)
-		if nextTmp, ok := paramMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{}); ok {
-			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
-		}
+	refStr, ok := paramMap[tagRef].(string)
+	if !ok {
+		return nil, nil
+	}
+	refTmpArr := strings.Split(refStr, util.RefSeparator)
+	if nextTmp, ok := paramMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{}); ok {
+		return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 	}
 	return nil, nil
 }

@@ -250,9 +250,9 @@ func printCaeLogo(write io.Writer) {
 }
 
 func printFeLogo(write io.Writer) {
-	WritePrint(write, "%s\n", "___ ___ ___ _    ___")
-	WritePrint(write, "%s\n", "| __| __/ __| |  |_ _|")
-	WritePrint(write, "%s\n", "| _|| _| (__| |__ | |")
-	WritePrint(write, "%s\n\n", "|_| |___\\___|____|___|")
+	WritePrint(write, "%s\n", " ___ ___    ___ _    ___")
+	WritePrint(write, "%s\n", "| __| __|  / __| |  |_ _|")
+	WritePrint(write, "%s\n", "| _|| _|  | (__| |__ | |")
+	WritePrint(write, "%s\n\n", "|_| |___|  \\___|____|___|")
 	WritePrint(write, "%s\n\n", "Welcome to FE CLI!")
 }

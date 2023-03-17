@@ -480,20 +480,20 @@ func isEcsAgencyMode(optionParams meta.InputParams) bool {
 
 // 校验入参是否缺少获取权限信息相关的参数
 func allParamForAccountExist(certParams meta.InputParams) error {
-	userNameKey, _ := config.GetReservedParamValue(certParams, config.UserName)
+	unKey, _ := config.GetReservedParamValue(certParams, config.UserName)
 	pwdKey, _ := config.GetReservedParamValue(certParams, config.Password)
-	domainKey, _ := config.GetReservedParamValue(certParams, config.Domain)
-	if userNameKey == util.NullString || pwdKey == util.NullString || domainKey == util.NullString {
-		if userNameKey == util.NullString {
-			userNameKey = config.UserNameWithCli
+	dmKey, _ := config.GetReservedParamValue(certParams, config.Domain)
+	if unKey == util.NullString || pwdKey == util.NullString || dmKey == util.NullString {
+		if unKey == util.NullString {
+			unKey = config.UserNameWithCli
 		}
 		if pwdKey == util.NullString {
 			pwdKey = config.PasswordWithCli
 		}
-		if domainKey == util.NullString {
-			domainKey = config.DomainWithCli
+		if dmKey == util.NullString {
+			dmKey = config.DomainWithCli
 		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, userNameKey+util.Comma+pwdKey+util.Comma+domainKey))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}
 	return nil
 }
