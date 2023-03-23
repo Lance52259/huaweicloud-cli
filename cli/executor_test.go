@@ -23,6 +23,7 @@ func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
 	apiExplorerDomain = os.Getenv("Api_Url")
+	apiDiagnosisDomain = os.Getenv("nemoUrl")
 	_ = SetDependencyRequestUrl()
 	_ = model.SetDefaultPathLanguageMataMode(&model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}})
 	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
@@ -411,35 +412,4 @@ func TestBuildCommand(t *testing.T) {
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)
 	assert.Equal(t, "test", command.Operation)
-}
-
-func TestWarnSolFromErrCenter(t *testing.T) {
-	warnSolutionsFromErrCenter(util.NullString, model.IamServer)
-	warnSolutionsFromErrCenter("1106", model.IamServer)
-	warnSolutionsFromErrCenter("not exist", "test")
-}
-
-func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
-	ctx.Write = write
-	processFailedRespBodyAndErrInfo(ctx, "aa")
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "aa")
-
-	inputStr := `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
-	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.0005")
-
-	inputStr = `{"error": {"error_code": "HWCloudCliTest.0005","error_msg": "Requested resources not found."}}`
-	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.0005")
-
-	ctx.Command.Output.FilterExpression = "error.error_code"
-	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Equal(t, "\"HWCloudCliTest.0005\"\n", ctx.Write.(*bytes.Buffer).String())
-	write.Reset()
 }

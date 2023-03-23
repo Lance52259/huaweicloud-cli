@@ -121,17 +121,6 @@ func TestCanonicalURL(t *testing.T) {
 	assert.Equal(t, "/test/url/", canonicalUrl)
 }
 
-func TestEscape(t *testing.T) {
-	result := escape("test")
-	assert.Equal(t, "test", result)
-	result = escape("test url")
-	assert.Equal(t, "test"+util.SpaceUrlEncodeStr+"url", result)
-}
-
-func TestIsCommonChar(t *testing.T) {
-	assert.True(t, isCommonChar('s'))
-	assert.False(t, isCommonChar(' '))
-}
 
 func TestSignStringToSign(t *testing.T) {
 	hm, err := signDerived("test", []byte{'t'})

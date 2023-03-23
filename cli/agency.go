@@ -329,7 +329,7 @@ func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputP
 			return nil, err
 		}
 	}
-	err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode, getAgTokenCtx.DebugRequest.Host)
+	err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode)
 	if err != nil {
 		return nil, err
 	}

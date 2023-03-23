@@ -40,17 +40,20 @@ const (
 )
 
 var (
-	ecsAgencyAKSKUrl   string
-	defaultIamHost     string
-	apiExplorerDomain  string
-	servicesUrl        string
-	versionListUrl     string
-	apiListUrl         string
-	endPointsUrl       string
-	apiUrl             string
-	iamApiHost         string
-	errorCenterNoteUrl string
-	errCenterSolUrl    string
+	ecsAgencyAKSKUrl    string
+	defaultIamHost      string
+	apiExplorerDomain   string
+	apiDiagnosisDomain  string
+	servicesUrl         string
+	versionListUrl      string
+	apiListUrl          string
+	endPointsUrl        string
+	apiUrl              string
+	iamApiHost          string
+	consoleUrl          string
+	// 接口调用失败时，获取解决方案列表
+	errCenterSolUrl     string
+	apiDiagnosisSolUrl  string
 )
 
 const (
@@ -198,6 +201,9 @@ var (
 )
 
 type errorSolutions struct {
-	originSolutionsLen int
-	filedSolutions     []interface{}
+	source           string
+	solName          string
+	productShortName string
+	totalSolLen      int
+	filteredSols     []interface{}
 }

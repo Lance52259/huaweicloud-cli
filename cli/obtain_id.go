@@ -46,7 +46,7 @@ func sendRequestForId(ctx *model.Context) (*http.Response, error) {
 		return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
 	}
 	util.CLIDebug("RequestUrl: " + debugUrl)
-	err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode, ctx.DebugRequest.Host)
+	err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode)
 	if err != nil {
 		return nil, err
 	}

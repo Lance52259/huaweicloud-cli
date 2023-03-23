@@ -239,7 +239,7 @@ func TestParseAPIEOperations(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
 	response, err := prepareResponseForTest(apiListUrl + "?product_short=" +
-		model.EscapeQueryParam("HWCloudCliTest") + "&offset=0&limit=100")
+		util.EscapeQueryParam("HWCloudCliTest") + "&offset=0&limit=100")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -270,7 +270,7 @@ func TestParseOriginOperations(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo,
-		model.EscapeQueryParam(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
+		util.EscapeQueryParam(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)
 	if err != nil {

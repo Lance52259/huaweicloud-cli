@@ -169,7 +169,7 @@ func setBasicDateForHeader(request *http.Request) time.Time {
 func canonicalURL(path string) string {
 	var uri []string
 	for _, v := range strings.Split(path, util.RefSeparator) {
-		uri = append(uri, escape(v))
+		uri = append(uri, util.EscapeQueryParam(v))
 	}
 
 	urlPath := strings.Join(uri, util.RefSeparator)
@@ -177,39 +177,6 @@ func canonicalURL(path string) string {
 		urlPath = urlPath + util.RefSeparator
 	}
 	return urlPath
-}
-
-// 处理url编码
-func escape(str string) string {
-	hexCount := 0
-	for i := range str {
-		if !isCommonChar(str[i]) {
-			hexCount++
-		}
-	}
-
-	if hexCount == 0 {
-		return str
-	}
-
-	newBytes := make([]byte, len(str)+2*hexCount)
-	j := 0
-	for i := range str {
-		if isCommonChar(str[i]) {
-			newBytes[j] = str[i]
-			j++
-		} else {
-			newBytes[j] = '%'
-			newBytes[j+1] = "0123456789ABCDEF"[str[i]>>4]
-			newBytes[j+2] = "0123456789ABCDEF"[str[i]&15]
-			j += 3
-		}
-	}
-	return string(newBytes)
-}
-
-func isCommonChar(c byte) bool {
-	return 'A' <= c && c <= 'Z' || 'a' <= c && c <= 'z' || '0' <= c && c <= '9' || c == '_' || c == '-' || c == '~' || c == '.'
 }
 
 // Create the HWS Signature.

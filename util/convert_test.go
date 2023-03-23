@@ -130,3 +130,30 @@ func TestInterfaceToString(t *testing.T) {
 	EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 	assert.Empty(t, result)
 }
+
+func TestGetServiceName(t *testing.T) {
+	serviceName := "HWCloudCliTest"
+	result := EscapeQueryParam(serviceName)
+	assert.Equal(t, serviceName, result)
+
+	serviceName = "X X"
+	result = EscapeQueryParam(serviceName)
+	assert.Equal(t, "X"+SpaceUrlEncodeStr+"X", result)
+
+	serviceName = "X X "
+	result = EscapeQueryParam(serviceName)
+	assert.Equal(t, "X"+SpaceUrlEncodeStr+"X"+SpaceUrlEncodeStr, result)
+}
+
+
+func TestEscape(t *testing.T) {
+	result := escape("test")
+	assert.Equal(t, "test", result)
+	result = escape("test url")
+	assert.Equal(t, "test"+ SpaceUrlEncodeStr+"url", result)
+}
+
+func TestUnescapeByte(t *testing.T) {
+	assert.True(t, unescapeByte('s'))
+	assert.False(t, unescapeByte(' '))
+}

@@ -25,11 +25,11 @@ func TestGetCred(t *testing.T) {
 	}
 	profile := config.Profile{ProfileName: config.DefaultProfile}
 	profile.SetConfiguration(configure)
-	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 
 	profile.XAuthToken = "tk"
-	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = profile.SetEncryptToken(config.XAuthToken, []byte("tk"))
@@ -37,11 +37,11 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = GetCred(request, &profile, meta.XAuthToken, "debugRequestHost")
+	err = GetCred(request, &profile, meta.XAuthToken)
 	assert.Nil(t, err)
 
 	profile.AccessKeyId = "ak"
-	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.AkSk)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
 
 	err = profile.SetEncryptAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
@@ -50,13 +50,13 @@ func TestGetCred(t *testing.T) {
 		return
 	}
 
-	err = GetCred(request, &profile, meta.AkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.AkSk)
 	assert.Nil(t, err)
 
-	err = GetCred(request, &profile, util.NullString, "debugRequestHost")
+	err = GetCred(request, &profile, util.NullString)
 	assert.Nil(t, err)
 
-	err = GetCred(request, &profile, meta.DerivedAkSk, "debugRequestHost")
+	err = GetCred(request, &profile, meta.DerivedAkSk)
 	assert.Nil(t, err)
 }
 
