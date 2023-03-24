@@ -76,7 +76,7 @@ func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string
 		return fmt.Errorf("no solution available in %s response", es.source)
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), formatErrSolutions(es))
-	if err != nil {
+	if err == nil {
 		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
 		util.WarnWithOutLineWrap(tableLines)
 	}
@@ -250,12 +250,11 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 		}
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSols)
-	if err != nil {
-		return err, reqQuery
+	if err == nil {
+		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
+		util.WarnWithOutLineWrap(tableLines)
 	}
-	util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
-	util.WarnWithOutLineWrap(tableLines)
-	return nil, reqQuery
+	return err, reqQuery
 }
 
 // 创建用于表格化输出error solution的结构体
