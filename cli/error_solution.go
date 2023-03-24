@@ -23,7 +23,7 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestI
 	}
 	util.CliLogErrorAndPrintln(cliCtx.Write, result)
 	errCode, errMsg := util.GetErrInfo(originBody)
-	if !util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
+	if !util.IsElemInSlice(util.Station, util.SupportAPIDiagnosisStation) {
 		if err, query := warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service); err != nil {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_ERROR_CENTER_LINK_TIPS, consoleUrl, query))
 			return
@@ -52,7 +52,9 @@ func getAPIDiagnosisLink(requestId, errCode, errMsg string) string {
 
 // 从API诊断获取解决方案并向用户提示
 func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string) error {
-	bodyMap := map[string]interface{}{"limit": 100, "offset": 0}
+	// 获取和打印error solution相关信息时，不展示期间的debug信息
+	util.DebugMode = false
+	bodyMap := map[string]interface{}{"limit": 10, "offset": 0}
 	if errCode != util.NullString {
 		bodyMap["error_code"] = errCode
 	}
@@ -71,17 +73,14 @@ func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string
 		return err
 	}
 	if len(es.filteredSols) == 0 {
-		return errors.New(fmt.Sprintf("no solution available in %s response", es.source))
+		return fmt.Errorf("no solution available in %s response", es.source)
 	}
-	// 获取error solution相关信息时，不展示期间的debug信息
-	util.DebugMode = false
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), formatErrSolutions(es))
 	if err != nil {
-		return err
+		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
+		util.WarnWithOutLineWrap(tableLines)
 	}
-	util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
-	util.WarnWithOutLineWrap(tableLines)
-	return nil
+	return err
 }
 
 // 删除API诊断返回的解决方案中的格式符号
@@ -96,16 +95,15 @@ func formatErrSolutions(es *errorSolutions) []interface{} {
 			continue
 		}
 		solStr, ok := solField.(string)
-		if !ok {
-			continue
+		if ok {
+			solMap["error_solution"] = simplifySolField(solStr)
 		}
-		solMap["error_solution"] = simplifySolField(solStr)
 	}
 	return es.filteredSols
 }
 
 type htmlSimplifier struct {
-	simplified        bytes.Buffer
+	textBuf           bytes.Buffer
 	htmlBuf           bytes.Buffer
 	htmlSymbolStarted bool
 	aLink             string
@@ -117,15 +115,15 @@ type htmlSimplifier struct {
 	liSymbolCount     int
 }
 
-// 简化API诊断服务返回的error_solution字段的html内容
+// 简化API诊断服务返回的error_solution字段的html内容，提取其中的文字内容
 func simplifySolField(sol string) string {
 	var hs htmlSimplifier
 	for _, v := range []rune(sol) {
 		switch v {
 		case '<':
 			if hs.htmlSymbolStarted {
-				// 如果之前已经有一个"<"了，把这个"<"作为文字内容写入到返回值
-				hs.simplified.WriteString(hs.htmlBuf.String())
+				// 说明之前已经有以"<"开头的内容了，把它们作为文字内容写入到返回值
+				hs.textBuf.WriteString(hs.htmlBuf.String())
 				hs.htmlBuf.Reset()
 			} else {
 				hs.htmlSymbolStarted = true
@@ -137,21 +135,22 @@ func simplifySolField(sol string) string {
 				hs.htmlSymbolStarted = false
 				hs.dealWithHtmlSymbol()
 			} else {
-				// 如果之前已经有一个">"了，把这个">"作为文字内容写入到返回值
-				hs.simplified.WriteRune(v)
+				// 说明之前没有开始标识"<"，不是html标签，把这个">"作为文字内容写入到返回值
+				hs.textBuf.WriteRune(v)
 			}
 		default:
 			if hs.htmlSymbolStarted {
 				hs.htmlBuf.WriteRune(v)
 			} else {
-				hs.simplified.WriteRune(v)
+				hs.textBuf.WriteRune(v)
 			}
 		}
 	}
 	if hs.htmlSymbolStarted {
-		hs.simplified.WriteString(hs.htmlBuf.String())
+		// 最后把有"<"头，无">"尾的内容添加到返回值中
+		hs.textBuf.WriteString(hs.htmlBuf.String())
 	}
-	if hs.simplifyCorrect() {
+	if hs.simplifiedCorrect() {
 		return hs.removeEmptyLine()
 	}
 	return sol
@@ -179,40 +178,42 @@ func (hs *htmlSimplifier) dealWithHtmlSymbol() {
 		hs.ulSymbolCount--
 	} else if s == "<li>" {
 		hs.liSymbolCount++
-		hs.simplified.WriteRune('*')
+		// li的内容前加一个"*"，增加可读性
+		hs.textBuf.WriteRune('*')
 	} else if s == "</li>" {
 		hs.liSymbolCount--
 	} else if strings.HasPrefix(s, "<a href=") && strings.HasSuffix(s, ">") {
 		hs.aSymbolCount++
 		trimmed := strings.TrimPrefix(s, "<a href=")
+		// 把a标签中的链接内容拿出来，用来添加到文字内容的后面
 		hs.aLink = strings.TrimSuffix(trimmed, ">")
 	} else if s == "</a>" {
 		hs.aSymbolCount--
 		if hs.aLink != util.NullString {
 			// 链接标签保留原有的链接内容
-			hs.simplified.WriteString("(" + hs.aLink + ")")
+			hs.textBuf.WriteString("(" + hs.aLink + ")")
 			hs.aLink = util.NullString
 		}
 	} else {
-		hs.simplified.WriteString(s)
+		hs.textBuf.WriteString(s)
 	}
 }
 
-// 判断简化过程是否正确
-func (hs htmlSimplifier) simplifyCorrect() bool {
+// 判断简化过程是否正确的条件：所有的标签都被消除了
+func (hs htmlSimplifier) simplifiedCorrect() bool {
 	return hs.pSymbolCount == 0 && hs.divSymbolCount == 0 && hs.ulSymbolCount == 0 && hs.liSymbolCount == 0 && hs.aSymbolCount == 0
 }
 
 // 移除简化结果中多余的空行；各行之间用空格拼接，避免表格输出结果过长
 func (hs *htmlSimplifier) removeEmptyLine() string {
-	splits := strings.Split(hs.simplified.String(), "\n")
+	splits := strings.Split(hs.textBuf.String(), util.NewlineSeparator)
 	var output []string
 	for _, s := range splits {
 		if s != util.NullString {
 			output = append(output, s)
 		}
 	}
-	return strings.Join(output, " ")
+	return strings.Join(output, util.OneSpaceStr)
 }
 
 // 判断是否需要在请求参数中添加服务名
@@ -226,6 +227,8 @@ func buildErrCenterServiceQuery(service string) string {
 
 // 从Error Center获取解决方案并向用户提示
 func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
+	// 获取error solution相关信息时，不展示期间的debug信息
+	util.DebugMode = false
 	if errCode == util.NullString {
 		return errors.New("error code is empty"), buildErrCenterServiceQuery(serviceName)
 	}
@@ -239,15 +242,13 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 	}
 	if len(es.filteredSols) == 0 {
 		if es.totalSolLen > 0 {
-			// 有解决方案，但与不属于当前服务时，提示当前错误码的错误中心链接
-			return errors.New(fmt.Sprintf("no solution available for current service in %s response", es.source)), reqQuery
+			// 有解决方案，但其不属于当前服务时，提示当前错误码的错误中心链接
+			return fmt.Errorf("no solution available for current service in %s response", es.source), reqQuery
 		} else {
 			// 获取不到解决方案时，只提示当前服务的错误中心链接
-			return errors.New(fmt.Sprintf("no solution available in %s response", es.source)), buildErrCenterServiceQuery(serviceName)
+			return fmt.Errorf("no solution available in %s response", es.source), buildErrCenterServiceQuery(serviceName)
 		}
 	}
-	// 获取error solution相关信息时，不展示期间的debug信息
-	util.DebugMode = false
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSols)
 	if err != nil {
 		return err, reqQuery
@@ -292,7 +293,7 @@ func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
 	if err != nil {
 		return []byte{}, err
 	}
-	response, err := model.SendSimpleRequest(request, 1*time.Second, 1*time.Second)
+	response, err := model.SendSimpleRequest(request, time.Second, time.Second)
 	if err != nil {
 		return []byte{}, err
 	}
@@ -325,7 +326,7 @@ func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) (
 			return []byte{}, err
 		}
 	}
-	response, err := model.SendSimpleRequest(request, 1*time.Second, 1*time.Second)
+	response, err := model.SendSimpleRequest(request, time.Second, time.Second)
 	if err != nil {
 		if curProfile != nil {
 			return getSolsFromAPIDiagnosisRemote(nil, bodyStr)
@@ -348,7 +349,7 @@ func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName 
 	}
 	errListValue, ok := solMap[es.solName]
 	if !ok {
-		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body does not contain 'error_list' field.", es.source))
+		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body does not contain '%s' field.", es.source, es.solName))
 		return
 	}
 	errSolutions, ok := errListValue.([]interface{})
@@ -360,11 +361,6 @@ func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName 
 	var prodName interface{}
 	var prodStr string
 	es.totalSolLen = len(errSolutions)
-	if es.totalSolLen == 1 && es.source == "API Diagnosis" {
-		// 对于API诊断服务，仅返回一条时可以直接使用
-		es.filteredSols = errSolutions
-		return
-	}
 	for _, solution := range errSolutions {
 		solutionMap, ok = solution.(map[string]interface{})
 		if !ok {

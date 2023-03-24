@@ -43,6 +43,9 @@ var (
 	// 支持服务降级的站点
 	SupportDowngradeStation = []string{cnStation, intlStation}
 
+	// 支持API诊断的站点
+	SupportAPIDiagnosisStation = []string{cnStation, intlStation}
+
 	// 需要校验URL的协议与地址的站点
 	NeedCheckUrlStation = []string{cnStation, intlStation}
 

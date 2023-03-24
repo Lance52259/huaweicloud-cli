@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
@@ -131,7 +131,7 @@ func TestInterfaceToString(t *testing.T) {
 	assert.Empty(t, result)
 }
 
-func TestGetServiceName(t *testing.T) {
+func TestEscapeQueryParam(t *testing.T) {
 	serviceName := "HWCloudCliTest"
 	result := EscapeQueryParam(serviceName)
 	assert.Equal(t, serviceName, result)

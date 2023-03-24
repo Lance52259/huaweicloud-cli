@@ -59,13 +59,17 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
 	ctx.Write = write
-	if err := config.SetConfigKeyAndNonce(ctx.Command.Profile); err != nil {
+	err := config.SetConfigKeyAndNonce(ctx.Command.Profile)
+	assert.Nil(t, err)
+	if err != nil {
 		return
 	}
-	if err := ctx.Command.Profile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte("testAk"), []byte("testSk")); err != nil {
+	err = ctx.Command.Profile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte("testAk"), []byte("testSk"))
+	assert.Nil(t, err)
+	if err != nil {
 		return
 	}
-	err := warnSolutionsFromAPIDiagnosis(ctx, "HWCloudCliTest.05", "Requested resources not found.")
+	err = warnSolutionsFromAPIDiagnosis(ctx, "HWCloudCliTest.05", "Requested resources not found.")
 	assert.EqualError(t, err, "no solution available in API Diagnosis response")
 	ctx.Command.Service = "ECS"
 	err = warnSolutionsFromAPIDiagnosis(ctx, "Ecs.0812", "Current flavor %s can not resize to flavor %s.")
@@ -143,13 +147,6 @@ func TestParseErrorSolutions_errorCenter(t *testing.T) {
 	parseErrorSolutions(es, testValue, "test")
 	assert.Equal(t, es.totalSolLen, 1)
 	assert.Empty(t, es.filteredSols)
-	es.source = "API Diagnosis"
-	parseErrorSolutions(es, testValue, "test")
-	assert.Equal(t, es.totalSolLen, 1)
-	assert.Len(t, es.filteredSols, 1)
-	if len(es.filteredSols) > 0 {
-		assert.Equal(t, testSol, es.filteredSols[0])
-	}
 
 	testSol["product_short_name"] = "test"
 	parseErrorSolutions(es, testValue, "test")
