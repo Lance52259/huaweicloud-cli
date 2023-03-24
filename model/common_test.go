@@ -95,19 +95,6 @@ func TestIsContainReservedParam(t *testing.T) {
 	assert.Empty(t, standardParamKey)
 }
 
-func TestGetServiceName(t *testing.T) {
-	serviceName := "HWCloudCliTest"
-	result := EscapeQueryParam(serviceName)
-	assert.Equal(t, serviceName, result)
-
-	serviceName = "X X"
-	result = EscapeQueryParam(serviceName)
-	assert.Equal(t, "X"+util.SpaceUrlEncodeStr+"X", result)
-
-	serviceName = "X X "
-	result = EscapeQueryParam(serviceName)
-	assert.Equal(t, "X"+util.SpaceUrlEncodeStr+"X"+util.SpaceUrlEncodeStr, result)
-}
 
 func TestBuildInvalidParamMess(t *testing.T) {
 	inputParams := meta.InputParams{}

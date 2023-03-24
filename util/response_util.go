@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
@@ -62,10 +62,7 @@ func standardDownloadFileName(fileName string) string {
 
 // 请求失败时打印并日志记录请求头中的X-Request-Id
 func RecordRequestId(response *http.Response, debugFlag bool) {
-	if response == nil || len(response.Header) == 0 {
-		return
-	}
-	if requestId := response.Header.Get("X-Request-Id"); requestId != NullString {
+	if requestId := GetReqId(response); requestId != NullString {
 		logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
 		if debugFlag {
 			CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
@@ -78,6 +75,14 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
 			CliLogError(logStr)
 		}
 	}
+}
+
+// 获取请求ID
+func GetReqId(rsp *http.Response) string {
+	if rsp == nil || len(rsp.Header) == 0 {
+		return NullString
+	}
+	return rsp.Header.Get("X-Request-Id")
 }
 
 // 检查response是否正常返回，并返回其body体

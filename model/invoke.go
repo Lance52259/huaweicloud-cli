@@ -19,6 +19,7 @@ func ConstructUrl(scheme, host, path, query string) string {
 
 func SendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	request.Header.Add(util.HeaderContentType, TagApplicationJson)
 	client, err := BuildHttpClient(readTimeout, connectTimeout)
 	if err != nil {
 		return nil, err

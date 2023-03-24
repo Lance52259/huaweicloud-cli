@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
@@ -129,4 +129,31 @@ func TestInterfaceToString(t *testing.T) {
 	result, err = InterfaceToString(name, param)
 	EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 	assert.Empty(t, result)
+}
+
+func TestEscapeQueryParam(t *testing.T) {
+	serviceName := "HWCloudCliTest"
+	result := EscapeQueryParam(serviceName)
+	assert.Equal(t, serviceName, result)
+
+	serviceName = "X X"
+	result = EscapeQueryParam(serviceName)
+	assert.Equal(t, "X"+SpaceUrlEncodeStr+"X", result)
+
+	serviceName = "X X "
+	result = EscapeQueryParam(serviceName)
+	assert.Equal(t, "X"+SpaceUrlEncodeStr+"X"+SpaceUrlEncodeStr, result)
+}
+
+
+func TestEscape(t *testing.T) {
+	result := escape("test")
+	assert.Equal(t, "test", result)
+	result = escape("test url")
+	assert.Equal(t, "test"+ SpaceUrlEncodeStr+"url", result)
+}
+
+func TestUnescapeByte(t *testing.T) {
+	assert.True(t, unescapeByte('s'))
+	assert.False(t, unescapeByte(' '))
 }

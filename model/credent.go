@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -9,7 +9,7 @@ import (
 	"net/http"
 )
 
-func GetCred(request *http.Request, currentProfile *config.Profile, certMode meta.AuthMode, debugReqHost string) (err error) {
+func GetCred(request *http.Request, currentProfile *config.Profile, certMode meta.AuthMode) (err error) {
 	switch certMode {
 	case meta.XAuthToken:
 		token, err := currentProfile.GetEncryptToken()

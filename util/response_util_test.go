@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
@@ -118,6 +118,15 @@ func TestRecordRequestId(t *testing.T) {
 		return
 	}
 	assert.Contains(t, string(file), "ERROR [][] - URL: requestSchema://test.xx/test/, API response X-Request-Id is 123, status code is 403.")
+}
+
+func TestGetReqId(t *testing.T) {
+	resp := &http.Response{}
+	assert.Equal(t, NullString, GetReqId(resp))
+	resp.Header=http.Header{}
+	assert.Equal(t, NullString, GetReqId(resp))
+	resp.Header.Set("X-Request-Id", "test")
+	assert.Equal(t, "test", GetReqId(resp))
 }
 
 func TestGetResponseBody(t *testing.T) {

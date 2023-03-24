@@ -230,6 +230,7 @@ func SetDependencyRequestUrl() error {
 	endPointsUrl = apiExplorerDomain + "/v1/groups"
 	apiUrl = apiExplorerDomain + "/v4/apis/detail"
 	errCenterSolUrl = apiExplorerDomain + "/v2/errors"
+	apiDiagnosisSolUrl = apiDiagnosisDomain + "/v1/raw-solutions"
 	// beta环境的obs地址特殊，暂不校验
 	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))

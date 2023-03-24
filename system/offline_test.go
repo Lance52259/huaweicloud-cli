@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -248,18 +248,18 @@ func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
 }
 
 func TestGetOriginFileAndCheckSha(t *testing.T) {
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, model.EscapeQueryParam(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
 	operations, err := GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
-	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, model.EscapeQueryParam(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
+	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
 	operations, err = GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
 	assert.NotNil(t, err)
 	assert.Nil(t, operations)
 }
 
 func TestCheckOriginFileShaValue(t *testing.T) {
-	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, model.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
+	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
 	err := checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
 	assert.NotNil(t, err)
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))

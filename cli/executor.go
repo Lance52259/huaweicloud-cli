@@ -3,7 +3,6 @@ package cli
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
@@ -232,7 +231,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
 		request.Header.Add(itemKey, valueForDryRun(itemValue))
 	}
 	if preRequest.XApiExplorerAuth {
-		err = model.GetCred(request, profile, preRequest.AuthMode, debugPreRequest.Host)
+		err = model.GetCred(request, profile, preRequest.AuthMode)
 		if err != nil {
 			return nil, err
 		}
@@ -303,146 +302,8 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	if contentType == util.NullString {
 		util.CliLogErrorAndPrintln(cliCtx.Write, bodyStr)
 	} else {
-		processFailedRespBodyAndErrInfo(cliCtx, bodyStr)
+		processFailedRespBodyAndErrInfo(cliCtx, bodyStr, util.GetReqId(response))
 	}
-}
-
-// 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据返回的errorCode构造提示信息
-func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody string) {
-	result, err := util.GetOutputStr(cliCtx.Command.Output, originBody)
-	if err != nil {
-		util.Warnln(err.Error())
-	}
-	util.CliLogErrorAndPrintln(cliCtx.Write, result)
-	errCode, _ := util.GetErrInfo(originBody)
-	if errCode != util.NullString {
-		warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service)
-	}
-}
-
-// 从error center获取解决方案并向用户提示
-func warnSolutionsFromErrCenter(errCode, serviceName string) {
-	if errCode == util.NullString {
-		if serviceName != util.NullString {
-			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
-		}
-		return
-	}
-	reqQuery := fmt.Sprintf("?keyword=%s", model.EscapeQueryParam(errCode))
-	if serviceName != util.NullString && (errCodeBelongsToCurrentService(errCode, serviceName) || errCodeHasNoService(errCode)) {
-		reqQuery += fmt.Sprintf("&product=%s", model.EscapeQueryParam(serviceName))
-	}
-	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
-	if err != nil {
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
-		return
-	}
-	if len(es.filedSolutions) == 0 {
-		if es.originSolutionsLen > 0 {
-			// 有解决方案,但与不属于当前服务时,提示当前错误码的错误中心链接
-			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
-		} else {
-			// 获取不到解决方案时,只提示当前服务的错误中心链接
-			util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterNoteUrl, serviceName))
-		}
-		return
-	}
-	// 获取error solution相关信息时，不展示期间的debug信息
-	util.DebugMode = false
-	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(), es.filedSolutions)
-	if err != nil {
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterNoteUrl, reqQuery))
-		return
-	}
-	util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
-	util.Warnln(tableLines)
-}
-
-// 创建用于表格化输出error solution的结构体
-func getOutputInfoForErrorSolution() *util.OutputInfo {
-	productName := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS)
-	code := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS)
-	msg := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS)
-	desc := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_DESCRIPTION_TIPS)
-	action := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_ACTION_TIPS)
-	return &util.OutputInfo{
-		OutputFormat:     util.TableFormat,
-		FilterExpression: "[].{\"" + productName + "\":product_short_name,\"" + code + "\":error_code,\"" + msg + "\":error_message,\"" + desc + "\":error_description,\"" + action + "\":error_solution}",
-		Fields:           []string{util.TableNum, productName, code, msg, desc, action},
-	}
-}
-
-// 调用error center获取解决方案列表
-func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, error) {
-	es := &errorSolutions{originSolutionsLen: 0, filedSolutions: make([]interface{}, 0)}
-	request, err := http.NewRequest(util.GetMethod, errCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
-	if err != nil {
-		return es, err
-	}
-	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
-	if err != nil {
-		return es, err
-	}
-	respBodyBytes, err := util.GetResponseBody(response, false)
-	if err != nil {
-		return es, err
-	}
-	var bodyValue interface{}
-	if err := json.Unmarshal(respBodyBytes, &bodyValue); err != nil {
-		return es, err
-	}
-	getErrorListsFromErrCenter(es, bodyValue, serviceName)
-	return es, nil
-}
-
-// 从error center的返回体中获取解决方案列表: 只取与当前服务名一致的解决方案
-func getErrorListsFromErrCenter(es *errorSolutions, bodyValue interface{}, serviceName string) {
-	solMap, ok := bodyValue.(map[string]interface{})
-	if !ok {
-		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body is not a map.")
-		return
-	}
-	errListValue, ok := solMap["error_list"]
-	if !ok {
-		util.CliLogError("Failed to obtain solutions from Error Center. Cause: Response body does not contain 'error_list' field.")
-		return
-	}
-	errSolutions, ok := errListValue.([]interface{})
-	if !ok || len(errSolutions) == 0 {
-		util.CliLogError("Failed to obtain solutions from Error Center. Cause: No solutions in response body.")
-		return
-	}
-	var solutionMap map[string]interface{}
-	var prodName interface{}
-	var prodStr string
-	es.originSolutionsLen = len(errSolutions)
-	for _, solution := range errSolutions {
-		solutionMap, ok = solution.(map[string]interface{})
-		if !ok {
-			continue
-		}
-		prodName, ok = solutionMap["product_short_name"]
-		if !ok {
-			continue
-		}
-		prodStr, ok = prodName.(string)
-		if !ok {
-			continue
-		}
-		if strings.EqualFold(prodStr, serviceName) {
-			es.filedSolutions = append(es.filedSolutions, solution)
-		}
-	}
-}
-
-// 从名称上判断当前error code是否归属于当前服务
-func errCodeBelongsToCurrentService(errCode, serviceName string) bool {
-	return len(serviceName) <= len(errCode) && strings.EqualFold(serviceName, errCode[:len(serviceName)])
-}
-
-// 如果error code不包含“.”,则其未声明自己所属的服务
-func errCodeHasNoService(errCode string) bool {
-	return !strings.Contains(errCode, util.Separator)
 }
 
 func processServiceCommand(ctx *model.Context) {

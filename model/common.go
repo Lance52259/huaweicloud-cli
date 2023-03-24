@@ -72,10 +72,6 @@ func IsContainReservedParam(name string, param []string) string {
 	return util.NullString
 }
 
-func EscapeQueryParam(service string) string {
-	return escape(service)
-}
-
 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
 func BuildInvalidParamMess(params meta.InputParams) string {
 	var param string

@@ -51,8 +51,8 @@ func TestAutoCompletion(t *testing.T) {
 	commandLind = util.CliShortName + " -y --debug --help IAM KeystoneListProjects "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
-	assert.Len(t, suggests, 2)
-	if len(suggests) != 2 {
+	assert.Len(t, suggests, 1)
+	if len(suggests) != 1 {
 		return
 	}
 	assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)

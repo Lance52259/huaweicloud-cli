@@ -81,3 +81,52 @@ func InterfaceToString(name string, value interface{}) (string, error) {
 	}
 	return NullString, errors.New(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 }
+
+// 对query参数url编码
+func EscapeQueryParam(service string) string {
+	return escape(service)
+}
+
+// 处理url编码
+func escape(str string) string {
+	hexCount := 0
+	for i := range str {
+		if !unescapeByte(str[i]) {
+			hexCount++
+		}
+	}
+
+	if hexCount == 0 {
+		return str
+	}
+
+	newBytes := make([]byte, len(str)+2*hexCount)
+	j := 0
+	for i := range str {
+		if unescapeByte(str[i]) {
+			newBytes[j] = str[i]
+			j++
+		} else {
+			newBytes[j] = '%'
+			newBytes[j+1] = "0123456789ABCDEF"[str[i]>>4]
+			newBytes[j+2] = "0123456789ABCDEF"[str[i]&15]
+			j += 3
+		}
+	}
+	return string(newBytes)
+}
+
+func unescapeByte(b byte) bool {
+	return isAlphaNumeric(b) || isCommonSymbol(b)
+}
+
+// 判断当前字符是字母或数字
+func isAlphaNumeric(b byte) bool {
+	// a - z、A - Z、0 - 9不编码
+	return ('a' <= b && b <= 'z') || ('A' <= b && b <= 'Z') || ('0' <= b && b <= '9')
+}
+
+// 判断当前字符是否属于以下不需编码的字符
+func isCommonSymbol(b byte) bool {
+	return b == '_' || b == '-' || b == '~' || b == '.'
+}
