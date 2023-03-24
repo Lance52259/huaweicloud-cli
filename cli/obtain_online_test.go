@@ -191,7 +191,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	endpointList, isLocalCache, err := getOnlineEndpoints(command)
 	assert.Nil(t, err)
 	assert.False(t, isLocalCache)
-	assert.Len(t, endpointList.GroupList, 2)
+	assert.Len(t, endpointList.GroupList, 1)
 
 	endpointList, isLocalCache, err = getOnlineEndpoints(command)
 	assert.Nil(t, err)
@@ -205,7 +205,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	endpointList, isLocalCache, err = getOnlineEndpoints(command)
 	assert.Nil(t, err)
 	assert.False(t, isLocalCache)
-	assert.Len(t, endpointList.GroupList, 2)
+	assert.Len(t, endpointList.GroupList, 1)
 
 	endPointsUrlBak := endPointsUrl
 	endPointsUrl = "test"
@@ -219,7 +219,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	endpointList, isLocalCache, err = getOnlineEndpoints(command)
 	assert.Nil(t, err)
 	assert.True(t, isLocalCache)
-	assert.Len(t, endpointList.GroupList, 2)
+	assert.Len(t, endpointList.GroupList, 1)
 
 	endPointsUrl = endPointsUrlBak
 	system.OriginRepoUrl = originRepoUrlBak
@@ -296,7 +296,7 @@ func TestGetEndpointList(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, endpointList.GroupList, 2)
+	assert.Len(t, endpointList.GroupList, 1)
 
 	iamCommand.Service = "xx"
 	_, err = getServiceEndpoints(iamCommand)
@@ -310,9 +310,7 @@ func TestGetEndpointsFromRemote(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, endpointList.GroupList, 2)
-	assert.Len(t, endpointList.GroupList, 2)
-	assert.Len(t, endpointList.GroupList, 2)
+	assert.Len(t, endpointList.GroupList, 1)
 
 	iamCommand.Service = "xx"
 	_, err = getEndpointsFromRemote(iamCommand)

@@ -330,7 +330,7 @@ func apiExplorerDictEN() {
 	dictEN[MSG_INPUT_VALID_REGION_FAILED] = "The value of %s is not supported. Supported regions: %s"
 	dictEN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "The value of cli-region in the current profile is not supported. Supported regions: %s"
 	dictEN[MSG_API_ERROR_CENTER_LINK_TIPS] = "For error details, go to the API Error Center at '%serrorcenter%s'."
-	dictEN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "For more details, see API Diagnostic at '%sapiadvisor?q=%s'."
+	dictEN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "For more details, view API Diagnosis result at '%sapiadvisor?q=%s'."
 	dictEN[MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS] = "Product Name"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS] = "Error Code"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS] = "Error Message"
