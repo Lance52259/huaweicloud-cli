@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -48,24 +48,9 @@ func buildEndpoint(ctx *model.Context, cliRequest *meta.CLIRequest) {
 }
 
 func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	bucketKey, bucketValue := config.GetReservedParamValue(ctx.HeaderParams, util.HeaderHost)
-	if len(bucketKey) > 0 {
-		strArr := strings.Split(bucketValue.Value, util.Separator)
-		if util.IsSelfDefHost(bucketValue.Value) {
-			cliRequest.Host = strArr[0]
-			if bucketValue.IsEncrypt {
-				ctx.DebugRequest.Host = util.AnonymizeAll()
-			} else {
-				ctx.DebugRequest.Host = strArr[0]
-			}
-			return
-		}
-		cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
-		if bucketValue.IsEncrypt {
-			ctx.DebugRequest.Host = util.AnonymizeAll() + util.Separator + ctx.DebugRequest.Host
-		} else {
-			ctx.DebugRequest.Host = strArr[0] + util.Separator + ctx.DebugRequest.Host
-		}
+	if cliRequest.Endpoint != util.NullString {
+		cliRequest.HostList = []string{cliRequest.Endpoint}
+		ctx.DebugRequest.HostList = []string{ctx.DebugRequest.Endpoint}
 	}
 }
 
@@ -139,7 +124,7 @@ func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[stri
 		if len(ctx.Command.Profile.DomainId) == 0 {
 			setDomainIdByRemote(ctx)
 			if len(ctx.Command.Profile.DomainId) == 0 {
-				return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
+				return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
 			}
 		}
 		pathParams[pathDomainId] = ctx.Command.Profile.DomainId
@@ -237,7 +222,7 @@ func getRequestQuery(ctx *model.Context) (string, string, error) {
 			continue
 		}
 		if len(ctx.QueryParams) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 		if model.ParamTypeIsItem(v.ParamType) {
 			queryStr, debugQueryStr = assembleQueryArrayParam(ctx, v)
@@ -245,7 +230,7 @@ func getRequestQuery(ctx *model.Context) (string, string, error) {
 			queryStr, debugQueryStr = assembleQueryBasicParam(ctx, v)
 		}
 		if len(queryStr) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 		result += queryStr
 		debugResult += debugQueryStr
@@ -478,7 +463,7 @@ func assembleHeader(ctx *model.Context, v meta.InnerParam, cliRequest *meta.CLIR
 		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.InputParam{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if !flag && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 	}
 	return nil
 }
@@ -490,7 +475,7 @@ func assembleHeaderBasicParam(ctx *model.Context, v meta.InnerParam, cliRequest 
 		ctx.DebugRequest.Headers[v.ParamName] = paramValue
 	}
 	if !ok && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 	}
 	return nil
 }
@@ -506,7 +491,7 @@ func buildPathParams(ctx *model.Context, pathParams, debugPathParams map[string]
 			assemblePathBasicParam(ctx, v, pathParams, debugPathParams)
 		}
 		if _, ok := pathParams[strings.TrimSuffix(v.ParamName, util.ArraySuffix)]; !ok && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 	}
 	return nil

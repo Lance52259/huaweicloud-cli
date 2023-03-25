@@ -360,8 +360,8 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if err != nil {
 		return paramSlice
 	}
-	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.Host
-	ctx.Command.Definition.Request.Host = ctx.Command.Host
+	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.HostList
+	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
 	// 输入等号时提示参数值
 	if strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		return complete.completeParamValues(ctx, currentRegionValue)

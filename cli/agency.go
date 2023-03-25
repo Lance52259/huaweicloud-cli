@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"io"
 	"net/http"
 )
 
@@ -29,7 +30,7 @@ func getEcsAgTempAKSK(agProfile *config.Profile) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
 	}
-	response, err := model.SendRequest(request, -1)
+	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
 		return util.OpenApiTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
 	}
@@ -320,22 +321,45 @@ func buildGlobalScopeForAgToken(certParam meta.InputParams, targetParams meta.In
 }
 
 func processObtainAgToken(getAgTokenCtx *model.Context, regionValue *meta.InputParam, sourceProfile config.Profile) ([]byte, error) {
-	request, err := buildObtainTokenReq(getAgTokenCtx, regionValue)
-	if err != nil {
-		return nil, err
-	}
 	if sourceProfile.AuthMode == meta.EcsAgency {
 		if err := getEcsAgTempAKSK(&sourceProfile); err != nil {
 			return nil, err
 		}
 	}
-	err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode)
+	return obtainAgencyTokenFromRemote(getAgTokenCtx, sourceProfile, regionValue)
+}
+
+// 构造获取委托Token时的request并获取token
+func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profile, regionValue *meta.InputParam) ([]byte, error) {
+	var token []byte
+	cliRequest, bodyStr, err := prepareForObtainToken(ctx, regionValue)
 	if err != nil {
-		return nil, err
+		return token, err
 	}
-	response, err := model.SendRequest(request, 1)
-	if err != nil {
-		return nil, util.OpenApiTagError(err)
+	var url string
+	var debugUrl string
+	var body io.Reader
+	var request *http.Request
+	for _, host := range cliRequest.HostList {
+		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
+		if body, err = formatRequestData(bodyStr); err != nil {
+			return token, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		}
+		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			continue
+		}
+		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
+			return nil, err
+		}
+		util.CLIDebug("RequestUrl: " + debugUrl)
+		if token, err = obtainTokenFromReq(request); err != nil {
+			util.CLIDebug(err.Error())
+			err = util.OpenApiTagError(err)
+			continue
+		}
 	}
-	return obtainTokenFromRsp(response)
+	return token, err
 }

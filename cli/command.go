@@ -186,7 +186,7 @@ func execute(cliContext *model.Context, regionValue *meta.InputParam) {
 		}
 
 		waitCtx.WaitOpera = waitOpera
-		waitCtx.WaitRequest.Host = cliRequest.Host
+		waitCtx.WaitRequest.HostList = cliRequest.HostList
 		waitCtx.doWait(cliContext.Write)
 		if waitCtx.Response != nil {
 			_ = response.Body.Close()

@@ -203,33 +203,31 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 }
 
 func TestBuildHost(t *testing.T) {
-	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{Host: "cloud"}}
-	ctx.HeaderParams = meta.InputParams{
-		"test1": &meta.InputParam{Value: "test11", HasParsed: true},
-		"test2": &meta.InputParam{Value: "test22", HasParsed: true},
-		"Host":  &meta.InputParam{Value: "test22.huawei" + util.DotCom, HasParsed: true},
+	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{HostList: []string{util.AnonymousString, "test.cn"}}}
+	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Endpoint: util.NullString, HostList: []string{"test.com", "test.cn"}}
+	buildHost(ctx, cliRequest)
+	assert.Len(t, cliRequest.HostList, 2)
+	if len(cliRequest.HostList) == 2 {
+		assert.Equal(t, "test.com", cliRequest.HostList[0])
+		assert.Equal(t, "test.cn", cliRequest.HostList[1])
 	}
-	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}, Host: "query"}
-	buildHost(ctx, cliRequest)
-	assert.Equal(t, "test22.query", cliRequest.Host)
-	assert.Equal(t, "test22.cloud", ctx.DebugRequest.Host)
+	assert.Len(t, ctx.DebugRequest.HostList, 2)
+	if len(ctx.DebugRequest.HostList) == 2 {
+		assert.Equal(t, util.AnonymousString, ctx.DebugRequest.HostList[0])
+		assert.Equal(t, "test.cn", ctx.DebugRequest.HostList[1])
+	}
 
-	cliRequest.Host = "query"
-	ctx.DebugRequest.Host = "cloud"
-	ctx.HeaderParams[util.HeaderHost].IsEncrypt = true
+	cliRequest.Endpoint = "testEndpoint"
+	ctx.DebugRequest.Endpoint = util.AnonymousString
 	buildHost(ctx, cliRequest)
-	assert.Equal(t, "test22.query", cliRequest.Host)
-	assert.Equal(t, util.AnonymousString+".cloud", ctx.DebugRequest.Host)
-
-	ctx.HeaderParams = meta.InputParams{"Host": &meta.InputParam{Value: "test22.myself" + util.DotCom, HasParsed: true}}
-	buildHost(ctx, cliRequest)
-	assert.Equal(t, "test22", cliRequest.Host)
-	assert.Equal(t, "test22", ctx.DebugRequest.Host)
-
-	ctx.HeaderParams[util.HeaderHost].IsEncrypt = true
-	buildHost(ctx, cliRequest)
-	assert.Equal(t, "test22", cliRequest.Host)
-	assert.Equal(t, util.AnonymousString, ctx.DebugRequest.Host)
+	assert.Len(t, cliRequest.HostList, 1)
+	if len(cliRequest.HostList) == 1 {
+		assert.Equal(t, "testEndpoint", cliRequest.HostList[0])
+	}
+	assert.Len(t, ctx.DebugRequest.HostList, 1)
+	if len(ctx.DebugRequest.HostList) == 1 {
+		assert.Equal(t, util.AnonymousString, ctx.DebugRequest.HostList[0])
+	}
 }
 
 func TestBuildPath(t *testing.T) {
@@ -722,7 +720,7 @@ func TestBuildRequestBody_jsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+		Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{
 		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
@@ -735,7 +733,7 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
 		&config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
+		Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
 		{ParamName: "testParam", ParamType: string(model.StringType)}}}
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{

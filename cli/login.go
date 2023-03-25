@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"io"
 	"io/ioutil"
 	"math"
 	"net/http"
@@ -136,10 +137,9 @@ func completeIamCommand(iamCommand *model.Command, apiName string) {
 // 构建访问iam服务时使用的command对象
 func buildIamCommand(iamCtx *model.Context, apiName string) error {
 	completeIamCommand(iamCtx.Command, apiName)
-	if iamApiHost == util.NullString {
-		iamApiHost = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
+	if len(iamCtx.Command.Definition.Request.HostList) == 0 {
+		iamCtx.Command.Definition.Request.HostList = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
 	}
-	iamCtx.Command.Definition.Request.Host = iamApiHost
 	if err := buildIamApiCommand(iamCtx.Command, apiName); err != nil {
 		return err
 	}
@@ -183,11 +183,72 @@ func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 	}
 }
 
+// 构造获取Token时的request并发送请求获取token
+func obtainTokenFromRemote(ctx *model.Context, regionValue *meta.InputParam) ([]byte, error) {
+	var token []byte
+	cliRequest, bodyStr, err := prepareForObtainToken(ctx, regionValue)
+	if err != nil {
+		return token, err
+	}
+	var url string
+	var debugUrl string
+	var body io.Reader
+	var request *http.Request
+	for _, host := range cliRequest.HostList {
+		if body, err = formatRequestData(bodyStr); err != nil {
+			return token, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		}
+		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
+		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			continue
+		}
+		util.CLIDebug("RequestUrl: " + debugUrl)
+		if token, err = obtainTokenFromReq(request); err != nil {
+			util.CLIDebug(err.Error())
+			err = util.OpenApiTagError(err)
+			continue
+		}
+	}
+	return token, err
+}
+
+// 为获取token构造cliRequest
+func prepareForObtainToken(ctx *model.Context, regionValue *meta.InputParam) (*meta.CLIRequest, string, error) {
+	// 构建api请求
+	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
+		return nil, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
+	}
+	cliRequest := model.GetCliRequestFromCtx(ctx)
+	if len(cliRequest.HostList) == 0 {
+		return nil, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "build request host failed"))
+	}
+	if err := buildPath(ctx, &cliRequest, regionValue); err != nil {
+		return &cliRequest, util.NullString, util.UseTagError(err)
+	}
+	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
+	if err != nil {
+		return &cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+	}
+	return &cliRequest, bodyStr, err
+}
+
+// 发送request请求并从Response中解析token信息
+func obtainTokenFromReq(request *http.Request) ([]byte, error) {
+	rsp, err := model.SendRequest(request, 1, false)
+	if err != nil {
+		return nil, err
+	}
+	return obtainTokenFromRsp(rsp)
+}
+
+// 从Response中解析token信息
 func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 	if rsp == nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
 	}
-	util.RecordRequestId(rsp, true)
 	if util.IsSuccess(rsp.StatusCode) && len(rsp.Header[xSubjectToken]) > 0 {
 		if rsp.Header[xSubjectToken][0] != util.NullString {
 			return []byte(rsp.Header[xSubjectToken][0]), nil
@@ -195,6 +256,7 @@ func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
+	util.RecordRequestId(rsp, true)
 	if rsp.Body == nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(rsp.StatusCode)))
 	}
@@ -204,50 +266,6 @@ func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 	}
 	defer rsp.Body.Close()
 	return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
-}
-
-// 构造获取Token时的request
-func buildObtainTokenReq(ctx *model.Context, regionValue *meta.InputParam) (*http.Request, error) {
-	var request *http.Request
-	// 构建api请求
-	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
-		return request, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
-	}
-	cliRequest := model.GetCliRequestFromCtx(ctx)
-
-	err := buildPath(ctx, &cliRequest, regionValue)
-	if err != nil {
-		return request, util.UseTagError(err)
-	}
-	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
-	if err != nil {
-		return request, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-	}
-	body, err := formatRequestData(bodyStr)
-	if err != nil {
-		return request, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-	}
-
-	url := model.ConstructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
-	debugUrl := model.ConstructUrl(cliRequest.Scheme, ctx.DebugRequest.Host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
-	request, err = http.NewRequest(cliRequest.Method, url, body)
-	if err != nil {
-		return request, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-	}
-	util.CLIDebug("RequestUrl: " + debugUrl)
-	return request, nil
-}
-
-func processObtainAccountToken(ctx *model.Context, regionValue *meta.InputParam) ([]byte, error) {
-	request, err := buildObtainTokenReq(ctx, regionValue)
-	if err != nil {
-		return nil, err
-	}
-	response, err := model.SendRequest(request, 1)
-	if err != nil {
-		return nil, util.OpenApiTagError(err)
-	}
-	return obtainTokenFromRsp(response)
 }
 
 func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
@@ -287,7 +305,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue
 	if err := prepareObtainAccountTokenParam(getTokenCtx, ctx.AuthParams, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}
-	token, err := processObtainAccountToken(getTokenCtx, regionValue)
+	token, err := obtainTokenFromRemote(getTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}
@@ -308,7 +326,7 @@ func exchangeCurrentToken(ctx *model.Context, forAgency bool, profile *config.Pr
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam, forAgency); err != nil {
 		return err
 	}
-	token, err := processObtainAccountToken(exchangeTokenCtx, regionValue)
+	token, err := obtainTokenFromRemote(exchangeTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}
@@ -409,10 +427,10 @@ func buildProfileByToken(ctx *model.Context, regionValue *meta.InputParam) error
 }
 
 // 通过region获取目标host
-func buildIamServiceHost(command *model.Command, regionValue string) string {
-	if util.IsElemInSlice(util.Station, util.NoIamServiceStation) || (util.IsBetaEnvironment() && util.IsCnStation()) {
+func buildIamServiceHost(command *model.Command, regionValue string) []string {
+	if util.IsElemInSlice(util.Station, util.NoIamServiceStation) {
 		util.CLIDebug("The default endpoint will be used.")
-		return defaultIamHost
+		return []string{defaultIamHost}
 	}
 	// 获取endpoints时可能会因上报删除其profile值，故在此之前备份并恢复
 	tempProfile := command.Profile
@@ -421,24 +439,24 @@ func buildIamServiceHost(command *model.Command, regionValue string) string {
 	if err != nil {
 		util.CliLogError(err)
 		util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
-		return defaultIamHost
+		return []string{defaultIamHost}
 	}
 	return getIamHostByRegion(regionValue, endpointList)
 }
 
-// 根据region从endpoint列表中匹配获取服务的host
-func getIamHostByRegion(region string, endpointList *meta.EndpointList) string {
+// 根据region从endpoint列表中匹配获取IAM的host
+func getIamHostByRegion(region string, endpointList *meta.EndpointList) []string {
 	if endpointList == nil || len(endpointList.GroupList) == 0 {
 		util.DebugAndLog("No endpoints available for IAM service, the default endpoint will be used.")
-		return defaultIamHost
+		return []string{defaultIamHost}
 	}
 	for _, endpoint := range endpointList.GroupList {
 		if region == endpoint.Region {
-			return endpoint.Endpoint
+			return endpoint.Endpoints
 		}
 	}
 	util.DebugAndLog("No endpoints available on " + region + ", the default endpoint will be used.")
-	return defaultIamHost
+	return []string{defaultIamHost}
 }
 
 // 切换token失败时,打印warning,debug信息,记录日志

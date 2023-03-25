@@ -139,7 +139,10 @@ func getOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
 	if fileCache.Load() == nil {
 		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
-			return item, nil
+			// 如果解析后的离线数据为旧数据，需要重新解析一下
+			if !isGroupListFromV1(item.GroupList) {
+				return item, nil
+			}
 		}
 	}
 	return loadEndpointsFromOriginOffline(command)

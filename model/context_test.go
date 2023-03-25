@@ -34,7 +34,7 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 func TestGetCliRequestFromCtx(t *testing.T) {
 	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+		Scheme: TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	cliRequest := GetCliRequestFromCtx(ctx)
 	assert.NotNil(t, cliRequest.Cookie)
 }

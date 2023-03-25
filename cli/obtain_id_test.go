@@ -7,9 +7,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
-	"net/http"
-	"strings"
 	"testing"
 )
 
@@ -82,65 +79,51 @@ func TestSendRequestForId(t *testing.T) {
 }
 
 func TestParseDomainId(t *testing.T) {
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["test"] = "ss"
 	domainId, err := parseDomainId(response)
-	assert.Empty(t, domainId)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "invalid character")
-	}
-
-	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"ss\"}"))
-	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "incorrect response body")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[]}"))
+	response["domains"] = []interface{}{}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[\"testDomainId\",\"testDomainId\"]}"))
+	response["domains"] = []interface{}{"testDomainId", "testDomainId"}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body contains multiple domain IDs")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[\"testDomainId\"]}"))
+	response["domains"] = []interface{}{"testDomainId"}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[{\"test\":\"DomainId\"}]}"))
+	response["domains"] = []interface{}{map[string]interface{}{"test": "DomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
 	assert.EqualError(t, err, "the response body does not contain a domain ID")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"domains\":[{\"id\":\"DomainId\"}]}"))
+	response["domains"] = []interface{}{map[string]interface{}{"id": "DomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Equal(t, "DomainId", domainId)
 	assert.Nil(t, err)
 }
 
 func TestParseProjectIdResponse(t *testing.T) {
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["test"] = "ss"
 	projectId, err := parseProjectIdResponse(response)
-	assert.Empty(t, projectId)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "invalid character")
-	}
-
-	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"ss\"}"))
-	projectId, err = parseProjectIdResponse(response)
 	assert.Empty(t, projectId)
 	assert.EqualError(t, err, "incorrect response body")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":\"ss\"}"))
+	response["projects"] = "ss"
 	projectId, err = parseProjectIdResponse(response)
 	assert.Empty(t, projectId)
 	assert.EqualError(t, err, "the response body is not an array")
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"testProjectId\"]}"))
+	response["projects"] = []interface{}{"testProjectId"}
 	projectId, err = parseProjectIdResponse(response)
 	assert.Equal(t, []interface{}{"testProjectId"}, projectId)
 	assert.Nil(t, err)
@@ -148,59 +131,62 @@ func TestParseProjectIdResponse(t *testing.T) {
 
 func TestParseChildProjectIds(t *testing.T) {
 	projectIds := make(map[string]string)
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["projects"] = []interface{}{"testProjectId"}
 	parseChildProjectIds(response, &projectIds)
 	assert.Empty(t, projectIds)
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"testProjectId\"]}"))
+	response["projects"] = []interface{}{map[string]interface{}{"test": "ProjectId"}}
 	parseChildProjectIds(response, &projectIds)
 	assert.Empty(t, projectIds)
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"test\":\"ProjectId\"}]}"))
-	parseChildProjectIds(response, &projectIds)
-	assert.Empty(t, projectIds)
-
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"id\":\"ProjectId\"}]}"))
+	response["projects"] = []interface{}{map[string]interface{}{"id": "ProjectId"}}
 	parseChildProjectIds(response, &projectIds)
 	assert.Equal(t, map[string]string{"ProjectId": util.NullString}, projectIds)
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"id\":\"ProjectId\",\"name\":\"ProjectName\"}]}"))
+	response["projects"] = []interface{}{map[string]interface{}{"id": "ProjectId", "name": "ProjectName"}}
 	parseChildProjectIds(response, &projectIds)
 	assert.Equal(t, map[string]string{"ProjectId": "ProjectName"}, projectIds)
 }
 
 func TestParseParentProjectId(t *testing.T) {
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["projects"] = []interface{}{}
 	projectId, flag, err := parseParentProjectId(response)
 	assert.Empty(t, projectId)
-	assert.False(t, flag)
-	assert.Contains(t, err.Error(), "invalid character")
-
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[]}"))
-	projectId, flag, err = parseParentProjectId(response)
-	assert.Empty(t, projectId)
 	assert.True(t, flag)
-	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
-
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"s\",\"f\"]}"))
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	}
+	response["projects"] = []interface{}{"s", "f"}
 	projectId, flag, err = parseParentProjectId(response)
 	assert.Empty(t, projectId)
 	assert.False(t, flag)
-	assert.Contains(t, err.Error(), "the response body contains multiple project IDs")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body contains multiple project IDs")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[\"s\"]}"))
+	response["projects"] = []interface{}{"s"}
 	projectId, flag, err = parseParentProjectId(response)
 	assert.Empty(t, projectId)
 	assert.False(t, flag)
-	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"s\":\"f\"}]}"))
+	response["projects"] = []interface{}{map[string]interface{}{"s": "f"}}
 	projectId, flag, err = parseParentProjectId(response)
 	assert.Empty(t, projectId)
 	assert.False(t, flag)
-	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"projects\":[{\"id\":\"testProjectId\"}]}"))
+	response["projects"] = []interface{}{map[string]interface{}{"id": "testProjectId"}}
 	projectId, flag, err = parseParentProjectId(response)
 	assert.Equal(t, "testProjectId", projectId)
 	assert.False(t, flag)
@@ -208,59 +194,69 @@ func TestParseParentProjectId(t *testing.T) {
 }
 
 func TestParseNewProjectId(t *testing.T) {
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["test"] = "test"
 	projectId, err := parseNewProjectId(response)
 	assert.Empty(t, projectId)
-	assert.Contains(t, err.Error(), "invalid character")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "incorrect response body")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"test\"}"))
+	response["project"] = "test"
 	projectId, err = parseNewProjectId(response)
 	assert.Empty(t, projectId)
-	assert.Contains(t, err.Error(), "incorrect response body")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"project\":\"test\"}"))
+	response["project"] = map[string]interface{}{"test": "testProjectId"}
 	projectId, err = parseNewProjectId(response)
 	assert.Empty(t, projectId)
-	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"project\":{\"test\":\"testProjectId\"}}"))
-	projectId, err = parseNewProjectId(response)
-	assert.Empty(t, projectId)
-	assert.Contains(t, err.Error(), "the response body does not contain a project ID")
-
-	response.Body = io.NopCloser(strings.NewReader("{\"project\":{\"id\":\"testProjectId\"}}"))
+	response["project"] = map[string]interface{}{"id": "testProjectId"}
 	projectId, err = parseNewProjectId(response)
 	assert.Equal(t, "testProjectId", projectId)
 	assert.Nil(t, err)
 }
 
 func TestParsePublicRegionList(t *testing.T) {
-	response := &http.Response{Body: io.NopCloser(strings.NewReader("test")), StatusCode: 200}
+	response := map[string]interface{}{}
+	response["test"] = "test"
 	regionList, err := parsePublicRegionList(response)
 	assert.Empty(t, regionList)
-	assert.Contains(t, err.Error(), "invalid character")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "incorrect response body")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"test\":\"test\"}"))
+	response["regions"] = "test"
 	regionList, err = parsePublicRegionList(response)
 	assert.Empty(t, regionList)
-	assert.Contains(t, err.Error(), "incorrect response body")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "incorrect response body")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"regions\":\"test\"}"))
+	response["regions"] = []interface{}{"test"}
 	regionList, err = parsePublicRegionList(response)
 	assert.Empty(t, regionList)
-	assert.Contains(t, err.Error(), "incorrect response body")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "incorrect response body")
+	}
 
-	response.Body = io.NopCloser(strings.NewReader("{\"regions\":[\"test\"]}"))
-	regionList, err = parsePublicRegionList(response)
-	assert.Empty(t, regionList)
-	assert.Contains(t, err.Error(), "incorrect response body")
-
-	response.Body = io.NopCloser(strings.NewReader("{\"regions\":[{\"test\":\"testRegionId\"}]}"))
+	response["regions"] = []interface{}{map[string]interface{}{"test": "testRegionId"}}
 	regionList, err = parsePublicRegionList(response)
 	assert.Empty(t, regionList)
 	assert.Nil(t, err)
 
-	response.Body = io.NopCloser(strings.NewReader("{\"regions\":[{\"id\":\"testRegionId\",\"type\":\"public\"}]}"))
+	response["regions"] = []interface{}{map[string]interface{}{"id": "testRegionId", "type": "public"}}
 	regionList, err = parsePublicRegionList(response)
 	assert.Equal(t, []string{"testRegionId"}, regionList)
 	assert.Nil(t, err)

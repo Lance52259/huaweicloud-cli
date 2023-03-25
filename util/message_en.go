@@ -499,4 +499,6 @@ func envDictEN() {
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42_TIP] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIP] = "Privacy Notice"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_FE_TIP] = "Privacy Policy and Cookies"
+
 }

@@ -212,6 +212,8 @@ func GetPrivacyStatementMessage() string {
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_CAE_TIP), PrivacyStatementUrl)
 	case europeStation:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+	case feStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIP), PrivacyStatementUrl)
 	default:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
 	}

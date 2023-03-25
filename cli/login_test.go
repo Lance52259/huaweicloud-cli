@@ -205,6 +205,16 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	config.IsGlobalService = regionParam1
 }
 
+func TestObtainTokenFromReq(t *testing.T) {
+	request, err := http.NewRequest("GET", "requestUrl", nil)
+	assert.Nil(t, err)
+	if err == nil {
+		token, err := obtainTokenFromReq(request)
+		assert.NotNil(t, err)
+		assert.Empty(t, token)
+	}
+}
+
 func TestObtainTokenFromRsp(t *testing.T) {
 	_, err := obtainTokenFromRsp(nil)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null.")))
@@ -230,10 +240,10 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	assert.Empty(t, token)
 }
 
-func TestProcessObtainAccountAuth(t *testing.T) {
+func TestObtainTokenFromRemote(t *testing.T) {
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx := model.InitializeNewCLIContext()
-	_, err := processObtainAccountToken(ctx, regionValue)
+	_, err := obtainTokenFromRemote(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
@@ -243,7 +253,7 @@ func TestProcessObtainAccountAuth(t *testing.T) {
 		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
 	ctx.Command.Definition = &meta.ApiDefinition{}
-	result, err := processObtainAccountToken(ctx, regionValue)
+	result, err := obtainTokenFromRemote(ctx, regionValue)
 	assert.NotNil(t, err)
 	assert.Empty(t, result)
 }
@@ -403,7 +413,7 @@ func TestObtainAccountToken(t *testing.T) {
 func TestBuildIamApiCommand(t *testing.T) {
 	iamCommand := &model.Command{Service: model.IamServer, Operation: getAccountTokenApi, IsAutoComplete: util.InteractiveMode,
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
-			Scheme: model.TagHttps, Host: "host.test.xx", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
+			Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
 	err := buildIamApiCommand(iamCommand, getAccountTokenApi)
 	assert.Nil(t, err)
@@ -437,12 +447,13 @@ func TestBuildIamApiCommand(t *testing.T) {
 func TestBuildIamCommand(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
 	completeIamCommand(ctx.Command, getAccountTokenApi)
-	ctx.Command.Definition.Request.Host = "host.test.xx"
+	ctx.Command.Definition.Request.HostList = []string{"host.test.xx"}
 	err := buildIamCommand(ctx, getAccountTokenApi)
 	assert.Nil(t, err)
 	assert.Contains(t, ctx.Command.Definition.Request.Path, "/tokens")
 	assert.Equal(t, util.PostMethod, ctx.Command.Definition.Request.Method)
-	assert.Equal(t, defaultIamHost, ctx.Command.Definition.Request.Host)
+	assert.Len(t, ctx.Command.Definition.Request.HostList, 1)
+	assert.Equal(t, defaultIamHost, ctx.Command.Definition.Request.HostList[0])
 	ctx.Command.Operation = getDomainIdApi
 	err = buildIamCommand(ctx, getDomainIdApi)
 	assert.Nil(t, err)
@@ -580,12 +591,18 @@ func TestSetProfile(t *testing.T) {
 func TestGetIamHostByRegion(t *testing.T) {
 	endpointList := &meta.EndpointList{Service: "test"}
 	host := getIamHostByRegion("wrong-region", endpointList)
-	assert.Equal(t, defaultIamHost, host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, defaultIamHost, host[0])
+	}
 	endpointList.GroupList = []meta.EndpointDefinition{
-		{Region: "cn-test-1", Endpoint: "cn.test1.xx", GroupId: "testGroupId1"},
-		{Region: "cn-test-2", Endpoint: "cn.test2.xx", GroupId: "testGroupId2"}}
+		{Region: "cn-test-1", Endpoints: []string{"cn.test1.xx"}, GroupId: "testGroupId1"},
+		{Region: "cn-test-2", Endpoints: []string{"cn.test2.xx"}, GroupId: "testGroupId2"}}
 	host = getIamHostByRegion("cn-test-1", endpointList)
-	assert.Equal(t, "cn.test1.xx", host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, "cn.test1.xx", host[0])
+	}
 }
 
 func TestBuildIamServiceHost(t *testing.T) {
@@ -595,16 +612,28 @@ func TestBuildIamServiceHost(t *testing.T) {
 		}}}
 	util.Station = "g42"
 	host := buildIamServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, defaultIamHost, host[0])
+	}
 	util.Station = "intl"
 	host = buildIamServiceHost(iamCommand, "cn-north-7")
-	assert.Equal(t, defaultIamHost, host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, defaultIamHost, host[0])
+	}
 	util.Station = "cn"
 	host = buildIamServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, defaultIamHost, host[0])
+	}
 	iamCommand.Service = "test"
 	host = buildIamServiceHost(iamCommand, "wrong-region")
-	assert.Equal(t, defaultIamHost, host)
+	assert.Len(t, host, 1)
+	if len(host) == 1 {
+		assert.Equal(t, defaultIamHost, host[0])
+	}
 }
 
 func TestIsEcsAgencyMode(t *testing.T) {

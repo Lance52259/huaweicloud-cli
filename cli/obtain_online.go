@@ -170,8 +170,11 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
 		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
-			isLocalCache = true
-			return item, isLocalCache, nil
+			// 如果本地数据为旧数据，更新一下
+			if !isGroupListFromV1(item.GroupList) {
+				isLocalCache = true
+				return item, isLocalCache, nil
+			}
 		}
 	}
 	remoteEndpoints, err := getEndpointsFromRemote(command)
@@ -190,6 +193,18 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 		}
 	}
 	return nil, isLocalCache, err
+}
+
+func isGroupListFromV1(endpointList []meta.EndpointDefinition) bool {
+	if len(endpointList) == 0 {
+		return true
+	}
+	for _, endpoint := range endpointList {
+		if len(endpoint.Endpoints) == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // 远程获取服务的endpoint列表
@@ -438,7 +453,7 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 	util.CLIDebug("EndpointListUrl: " + endPointsUrl)
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
 	for {
-		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?productshort=%s&limit=100&offset=%v",
+		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&limit=100&offset=%v",
 			endPointsUrl, util.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return endpointList, err

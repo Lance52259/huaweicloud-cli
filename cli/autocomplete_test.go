@@ -442,15 +442,15 @@ func buildContextForTest() *model.Context {
 	if err != nil || len(endpoints.GroupList) == 0 {
 		return nil
 	}
-	ctx.Command.Host = getIamHostByRegion(tmpRegion.Value, endpoints)
-	if ctx.Command.Host == util.NullString {
+	ctx.Command.HostList = getIamHostByRegion(tmpRegion.Value, endpoints)
+	if len(ctx.Command.HostList) == 0 {
 		return nil
 	}
 	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	if err != nil {
 		return nil
 	}
-	ctx.Command.Definition.Request.Host = ctx.Command.Host
+	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
 	return ctx
 }
 

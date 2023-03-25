@@ -30,7 +30,7 @@ func constructCommand(command *model.Command, currentRegionValue *meta.InputPara
 		return err
 	}
 	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
-	command.Definition.Request.Host = command.Host
+	command.Definition.Request.HostList = command.HostList
 	command.SetServiceCustomOperation()
 	return nil
 }
@@ -199,53 +199,102 @@ func addBodyPrefix(inParam string) string {
 }
 
 func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
-	host := preRequest.Endpoint
-	debugHost := debugPreRequest.Endpoint
-	if host == util.NullString {
-		host = preRequest.Host
-	}
-	if debugHost == util.NullString {
-		debugHost = debugPreRequest.Host
-	}
-	url := model.ConstructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
-	debugUrl := model.ConstructUrl(preRequest.Scheme, debugHost, debugPreRequest.Path, debugPreRequest.Query)
-	body, err := formatRequestData(preRequest.Body)
-	if err != nil {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
-	}
-
-	request, err := http.NewRequest(strings.ToUpper(preRequest.Method), url, body)
-	if err != nil {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
-	}
-
-	buildCookieParams(preRequest.Cookie, request)
-	if !getContentTypeParam(preRequest.Headers) {
-		if preRequest.ContentType == util.NullString {
-			request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-		} else {
-			request.Header.Add(util.HeaderContentType, preRequest.ContentType)
-		}
-	}
-	for itemKey, itemValue := range preRequest.Headers {
-		request.Header.Add(itemKey, valueForDryRun(itemValue))
-	}
-	if preRequest.XApiExplorerAuth {
-		err = model.GetCred(request, profile, preRequest.AuthMode)
-		if err != nil {
-			return nil, err
-		}
-	}
-	if isDryRun() {
-		buildRequestWhenDryRun(request, preRequest, debugUrl, write)
+	if len(preRequest.HostList) != len(debugPreRequest.HostList) || len(preRequest.HostList) != len(preRequest.AuthMode) {
 		return nil, nil
 	}
-	util.CliLogInfoAndDebug("URL: " + debugUrl)
-	response, err := model.SendRequest(request, profile.RetryCount)
-	if err != nil {
-		return nil, util.OpenApiTagError(err)
+	var err error
+	var body io.Reader
+	var request *http.Request
+	var response *http.Response
+	var urlStr string
+	var debugUrl string
+	for i, host := range preRequest.HostList {
+		body, err = formatRequestData(preRequest.Body)
+		if err != nil {
+			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+		}
+		urlStr = model.ConstructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
+		debugUrl = model.ConstructUrl(preRequest.Scheme, debugPreRequest.HostList[i], debugPreRequest.Path, debugPreRequest.Query)
+		request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body)
+		if err != nil {
+			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+		}
+
+		buildCookieParams(preRequest.Cookie, request)
+		if !getContentTypeParam(preRequest.Headers) {
+			if preRequest.ContentType == util.NullString {
+				request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+			} else {
+				request.Header.Add(util.HeaderContentType, preRequest.ContentType)
+			}
+		}
+		for itemKey, itemValue := range preRequest.Headers {
+			request.Header.Add(itemKey, valueForDryRun(itemValue))
+		}
+		if preRequest.XApiExplorerAuth {
+			if err = model.GetCred(request, profile, preRequest.AuthMode[i]); err != nil {
+				util.DebugAndLog(err.Error())
+				err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+				continue
+			}
+		}
+
+		if isDryRun() {
+			buildRequestWhenDryRun(request, preRequest, debugUrl, write)
+			return nil, nil
+		}
+		util.CliLogInfoAndDebug("URL: " + debugUrl)
+		response, err = model.SendRequest(request, profile.RetryCount, true)
+		if err != nil {
+			util.DebugAndLog(err.Error())
+			err = util.OpenApiTagError(err)
+			continue
+		}
+		if response == nil {
+			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
+			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
+			continue
+		}
+		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList) {
+			printErrorMes(response)
+			continue
+		}
+		return response, nil
 	}
-	return response, nil
+	return response, err
+}
+
+func printErrorMes(response *http.Response) {
+	bodyByte, err := ioutil.ReadAll(response.Body)
+	if err != nil {
+		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
+		return
+	}
+	defer response.Body.Close()
+	// 把response的body内容重新写入，供后续读取
+	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	bodyStr := string(bodyByte)
+	contentType := getContentType(response)
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+	util.RecordRequestId(response, true)
+	if strings.Contains(contentType, xmlContentType) {
+		var bodyJson string
+		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
+			util.DebugAndLog(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
+			util.DebugAndLog(bodyStr)
+			return
+		}
+		bodyStr = bodyJson
+	} else if util.IsFileContentType(contentType) {
+		if err = util.HandleFileResponse(response); err != nil {
+			util.DebugAndLog(err.Error())
+		}
+		return
+	}
+	if strings.Contains(contentType, htmlContentType) || bodyStr == util.NullString {
+		return
+	}
+	util.DebugAndLog(bodyStr)
 }
 
 func isServerError(statusCode int) bool {
@@ -277,13 +326,15 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
 	if strings.Contains(contentType, xmlContentType) {
-		if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
+		var bodyJson string
+		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
 			util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
 			fmt.Println(bodyStr)
 			return
 		}
+		bodyStr = bodyJson
 	} else if util.IsFileContentType(contentType) {
-		if err := util.HandleFileResponse(response); err != nil {
+		if err = util.HandleFileResponse(response); err != nil {
 			util.Errorln(err)
 		}
 		return

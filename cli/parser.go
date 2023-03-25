@@ -58,7 +58,7 @@ func replaceReference(refValue interface{}) {
 		if !ok {
 			return
 		}
-		for i, _ := range allOfArr {
+		for i := range allOfArr {
 			replaceReference(allOfArr[i])
 		}
 	} else if refValueMap[tagOneOf] != nil {
@@ -66,7 +66,7 @@ func replaceReference(refValue interface{}) {
 		if !ok {
 			return
 		}
-		for i, _ := range oneOfArr {
+		for i := range oneOfArr {
 			replaceReference(oneOfArr[i])
 		}
 	} else if refValueMap[tagAnyOf] != nil {
@@ -74,7 +74,7 @@ func replaceReference(refValue interface{}) {
 		if !ok {
 			return
 		}
-		for i, _ := range anyOfArr {
+		for i := range anyOfArr {
 			replaceReference(anyOfArr[i])
 		}
 	} else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
@@ -103,7 +103,7 @@ func replaceParamReference(paramMap map[string]interface{}) {
 }
 
 func replaceParamArrayReference(paramArr []interface{}) {
-	for i, _ := range paramArr {
+	for i := range paramArr {
 		paramMap, ok := paramArr[i].(map[string]interface{})
 		if ok {
 			replaceParamReference(paramMap)
@@ -750,7 +750,7 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 
 func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerParam, error) {
 	var otherParams []meta.InnerParam
-	for i, _ := range paramArr {
+	for i := range paramArr {
 		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))

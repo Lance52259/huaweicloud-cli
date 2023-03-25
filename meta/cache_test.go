@@ -25,7 +25,8 @@ var (
 	endpointsTemp = EndpointList{
 		Service:    "test",
 		UpdateTime: 158,
-		GroupList:  []EndpointDefinition{{Region: "test1", GroupId: "testGroupId", Endpoint: "test1.endpoint.xx"}, {Region: "test2", GroupId: "testGroupId", Endpoint: "test2.endpoint.xx"}},
+		GroupList: []EndpointDefinition{{Region: "test1", GroupId: "testGroupId", Endpoints: []string{"test1.endpoint.xx"}},
+			{Region: "test2", GroupId: "testGroupId", Endpoints: []string{"test2.endpoint.xx"}}},
 	}
 )
 
@@ -151,7 +152,8 @@ func TestFileCacheIsExpired(t *testing.T) {
 	endpointsTemp := EndpointList{
 		Service:    "test",
 		UpdateTime: 158,
-		GroupList:  []EndpointDefinition{{Region: "test1", GroupId: "groupId1", Endpoint: "test1.endpoint.xx"}, {Region: "test2", GroupId: "groupId2", Endpoint: "test2.endpoint.xx"}},
+		GroupList: []EndpointDefinition{{Region: "test1", GroupId: "groupId1", Endpoints: []string{"test1.endpoint.xx"}},
+			{Region: "test2", GroupId: "groupId2", Endpoints: []string{"test2.endpoint.xx"}}},
 	}
 
 	endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)

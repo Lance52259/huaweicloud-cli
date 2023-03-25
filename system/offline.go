@@ -103,7 +103,7 @@ func SendRequestToRemoteRepo(url string, contentType string, action remoteRepoAc
 
 	request.URL.Scheme = model.TagHttps
 	request.Header.Add(util.HeaderContentType, contentType)
-	response, err := model.SendRequest(request, -1)
+	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
 	}
@@ -383,7 +383,7 @@ func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]by
 }
 
 func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
-	response, err := model.SendRequest(request, -1)
+	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
 		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error())))
 	}

@@ -3,7 +3,7 @@ package model
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -193,7 +193,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 	paramKeys := strings.Split(paramKey, util.Separator)
 	num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 	}
 
 	// 数组元素校验
@@ -212,7 +212,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
 	// 数组元素个数校验
 	if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-		return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
 	}
 
 	return nil
@@ -335,7 +335,7 @@ func (ctx *Context) checkSingleAuthParamGroup() error {
 		errMessage += tokenAuthMode + util.VerticalLine
 	}
 	if strings.Count(errMessage, util.VerticalLine) > 1 {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, strings.TrimSuffix(errMessage, util.VerticalLine)))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, strings.TrimSuffix(errMessage, util.VerticalLine)))
 	}
 	return nil
 }

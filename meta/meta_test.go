@@ -38,7 +38,7 @@ func TestRefreshLocalCache(t *testing.T) {
 	if err != nil {
 		return
 	}
-	endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "test"}}}
+	endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoints: []string{"test"}}}}
 	operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
 	dates := []CliData{operations, endpoints}
 	var fileName string

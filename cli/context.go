@@ -91,22 +91,25 @@ func getJsonInputProjectId(ctx *model.Context) (string, string) {
 }
 
 func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
+	cliRequest.AuthMode = make([]meta.AuthMode, len(cliRequest.HostList))
 	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
 	if strings.EqualFold("iotda", ctx.Command.Service) && ctx.Command.Profile.AuthMode == meta.AkSk {
-		host := cliRequest.Endpoint
-		if host == util.NullString {
-			host = cliRequest.Host
+		for i, host := range cliRequest.HostList {
+			if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
+				cliRequest.AuthMode[i] = meta.DerivedAkSk
+			} else {
+				cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
+			}
 		}
-		if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
-			cliRequest.AuthMode = meta.DerivedAkSk
-			return
-		}
+		return
 	}
-	cliRequest.AuthMode = ctx.Command.Profile.AuthMode
+	for i := range cliRequest.AuthMode {
+		cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
+	}
 }
 
 func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) (err error) {
-	// Host,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
+	// HostList,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
 	buildEndpoint(ctx, cliRequest)
 	buildHost(ctx, cliRequest)
 
@@ -123,7 +126,6 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 	if err != nil {
 		return
 	}
-
 	err = buildFormData(ctx, cliRequest)
 	if err != nil {
 		return
@@ -227,7 +229,7 @@ func SetDependencyRequestUrl() error {
 	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 	versionListUrl = apiExplorerDomain + "/v2/versions"
 	apiListUrl = apiExplorerDomain + "/v3/apis"
-	endPointsUrl = apiExplorerDomain + "/v1/groups"
+	endPointsUrl = apiExplorerDomain + "/v2/groups"
 	apiUrl = apiExplorerDomain + "/v4/apis/detail"
 	errCenterSolUrl = apiExplorerDomain + "/v2/errors"
 	apiDiagnosisSolUrl = apiDiagnosisDomain + "/v1/raw-solutions"

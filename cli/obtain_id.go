@@ -3,11 +3,11 @@ package cli
 
 import (
 	"errors"
-	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"io"
 	"net/http"
 	"strings"
 )
@@ -19,42 +19,51 @@ const (
 	listRegionsApi     = "KeystoneListRegions/v3"
 )
 
-func sendRequestForId(ctx *model.Context) (*http.Response, error) {
+func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
 		return nil, errors.New("failed to obtain API details")
 	}
+	var err error
+	var bodyStr string
 	cliRequest := model.GetCliRequestFromCtx(ctx)
-
-	err := buildQuery(ctx, &cliRequest)
-	if err != nil {
+	if err = buildQuery(ctx, &cliRequest); err != nil {
 		return nil, err
 	}
-
-	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
-	if err != nil {
-		return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
-	}
-	body, err := formatRequestData(bodyStr)
-	if err != nil {
-		return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
+	if bodyStr, err = util.ConvertMapToJsonStr(cliRequest.Body); err != nil {
+		return nil, errors.New("failed to build request body. Cause: " + err.Error())
 	}
 
-	url := model.ConstructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
-	debugUrl := model.ConstructUrl(cliRequest.Scheme, ctx.DebugRequest.Host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
-	request, err := http.NewRequest(cliRequest.Method, url, body)
-	if err != nil {
-		return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
+	var url string
+	var debugUrl string
+	var body io.Reader
+	var request *http.Request
+	var response *http.Response
+	var dataMap map[string]interface{}
+	for _, host := range cliRequest.HostList {
+		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
+		if body, err = formatRequestData(bodyStr); err != nil {
+			return nil, errors.New("failed to build request body. Cause: " + err.Error())
+		}
+		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+			util.CLIDebug("failed to build request body. Cause: " + err.Error())
+			continue
+		}
+		util.CLIDebug("RequestUrl: " + debugUrl)
+		if err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
+			return nil, err
+		}
+		if response, err = model.SendRequest(request, 1, false); err != nil {
+			util.CLIDebug("failed to send request. Cause: " + err.Error())
+			continue
+		}
+		if dataMap, err = model.GetResponseBodyMap(response); err != nil {
+			util.CLIDebug(err.Error())
+			continue
+		}
+		return dataMap, nil
 	}
-	util.CLIDebug("RequestUrl: " + debugUrl)
-	err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode)
-	if err != nil {
-		return nil, err
-	}
-	response, err := model.SendRequest(request, 1)
-	if err != nil {
-		return nil, util.OpenApiTagError(err)
-	}
-	return response, nil
+	return nil, util.OpenApiTagError(err)
 }
 
 func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
@@ -63,12 +72,12 @@ func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
 		util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
 		return util.NullString, err
 	}
-	response, err := sendRequestForId(getDomainIdCtx)
+	responseBody, err := sendRequestForId(getDomainIdCtx)
 	if err != nil {
 		util.DebugAndLog("Failed to send request to obtain domain ID. Cause: " + err.Error())
 		return util.NullString, err
 	}
-	domainId, err := parseDomainId(response)
+	domainId, err := parseDomainId(responseBody)
 	if err != nil {
 		util.DebugAndLog("Failed to parse response when obtaining domain ID. Cause: " + err.Error())
 		return util.NullString, err
@@ -157,12 +166,12 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputP
 	if len(parentProjectIdCtx.BodyParams) > 0 {
 		parentProjectIdCtx.Command.Definition.Request.Body = getAuthBody(parentProjectIdCtx.BodyParams)
 	}
-	response, err := sendRequestForId(parentProjectIdCtx)
+	responseBody, err := sendRequestForId(parentProjectIdCtx)
 	if err != nil {
 		util.CLIDebug("Failed to send request to obtain project ID. Cause: " + err.Error())
 		return projectIds
 	}
-	parseChildProjectIds(response, &projectIds)
+	parseChildProjectIds(responseBody, &projectIds)
 	return projectIds
 }
 
@@ -195,7 +204,7 @@ func createProjectId(cliContext *model.Context) (string, error) {
 		return util.NullString, err
 	}
 	if !util.IsElemInSlice(cliContext.Command.Profile.Region, publicRegionList) {
-		return util.NullString, fmt.Errorf("no permission to create project ID in %s", cliContext.Command.Profile.Region)
+		return util.NullString, errors.New("no permission to create project ID in " + cliContext.Command.Profile.Region)
 	}
 
 	if cliContext.Command.Profile.DomainId == util.NullString {
@@ -206,15 +215,15 @@ func createProjectId(cliContext *model.Context) (string, error) {
 	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParam{Value: cliContext.Command.Profile.Region}
 	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParam{Value: cliContext.Command.Profile.DomainId}
 	if err := buildIamCommand(createProjectIdCtx, createProjectIdApi); err != nil {
-		return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
+		return util.NullString, errors.New("failed to create project ID. Cause: " + err.Error())
 	}
-	response, err := sendRequestForId(createProjectIdCtx)
+	responseBody, err := sendRequestForId(createProjectIdCtx)
 	if err != nil {
-		return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
+		return util.NullString, errors.New("failed to create project ID. Cause: " + err.Error())
 	}
-	projectId, err := parseNewProjectId(response)
+	projectId, err := parseNewProjectId(responseBody)
 	if err != nil {
-		return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
+		return util.NullString, errors.New("failed to create project ID. Cause: " + err.Error())
 	}
 	return projectId, err
 }
@@ -222,25 +231,21 @@ func createProjectId(cliContext *model.Context) (string, error) {
 func getPublicRegionList(cliContext *model.Context) ([]string, error) {
 	listRegionCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
-	response, err := sendRequestForId(listRegionCtx)
+	responseBody, err := sendRequestForId(listRegionCtx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
-	publicRegionList, err := parsePublicRegionList(response)
+	publicRegionList, err := parsePublicRegionList(responseBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
 	return publicRegionList, err
 }
 
-func parseDomainId(response *http.Response) (string, error) {
-	dataMap, err := model.GetResponseBodyMap(response)
-	if err != nil {
-		return util.NullString, err
-	}
-	domainIdInterface, ok := dataMap["domains"]
+func parseDomainId(responseBody map[string]interface{}) (string, error) {
+	domainIdInterface, ok := responseBody["domains"]
 	if !ok {
 		return util.NullString, errors.New("incorrect response body")
 	}
@@ -261,12 +266,8 @@ func parseDomainId(response *http.Response) (string, error) {
 	return util.NullString, errors.New("the response body does not contain a domain ID")
 }
 
-func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
-	dataMap, err := model.GetResponseBodyMap(response)
-	if err != nil {
-		return nil, err
-	}
-	projectIdInterface, ok := dataMap["projects"]
+func parseProjectIdResponse(responseBody map[string]interface{}) ([]interface{}, error) {
+	projectIdInterface, ok := responseBody["projects"]
 	if !ok {
 		return nil, errors.New("incorrect response body")
 	}
@@ -278,8 +279,8 @@ func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
 	return projectIdList, nil
 }
 
-func parseChildProjectIds(response *http.Response, projectIds *map[string]string) {
-	projectIdList, err := parseProjectIdResponse(response)
+func parseChildProjectIds(responseBody map[string]interface{}, projectIds *map[string]string) {
+	projectIdList, err := parseProjectIdResponse(responseBody)
 	if err != nil || len(projectIdList) == 0 {
 		return
 	}
@@ -298,8 +299,8 @@ func parseChildProjectIds(response *http.Response, projectIds *map[string]string
 	}
 }
 
-func parseParentProjectId(response *http.Response) (string, bool, error) {
-	projectIdList, err := parseProjectIdResponse(response)
+func parseParentProjectId(responseBody map[string]interface{}, ) (string, bool, error) {
+	projectIdList, err := parseProjectIdResponse(responseBody)
 	if err != nil {
 		return util.NullString, false, err
 	}
@@ -319,12 +320,8 @@ func parseParentProjectId(response *http.Response) (string, bool, error) {
 	return util.NullString, false, errors.New("the response body does not contain a project ID")
 }
 
-func parseNewProjectId(response *http.Response) (string, error) {
-	dataMap, err := model.GetResponseBodyMap(response)
-	if err != nil {
-		return util.NullString, err
-	}
-	idInterface, ok := dataMap["project"]
+func parseNewProjectId(responseBody map[string]interface{}) (string, error) {
+	idInterface, ok := responseBody["project"]
 	if !ok {
 		return util.NullString, errors.New("incorrect response body")
 	}
@@ -337,15 +334,11 @@ func parseNewProjectId(response *http.Response) (string, error) {
 	if !ok || projectId == util.NullString {
 		return util.NullString, errors.New("the response body does not contain a project ID")
 	}
-	return projectId, err
+	return projectId, nil
 }
 
-func parsePublicRegionList(response *http.Response) ([]string, error) {
-	dataMap, err := model.GetResponseBodyMap(response)
-	if err != nil {
-		return nil, err
-	}
-	idInterface, ok := dataMap["regions"]
+func parsePublicRegionList(responseBody map[string]interface{}) ([]string, error) {
+	idInterface, ok := responseBody["regions"]
 	if !ok {
 		return nil, errors.New("incorrect response body")
 	}
@@ -367,5 +360,5 @@ func parsePublicRegionList(response *http.Response) ([]string, error) {
 			publicRegionList = append(publicRegionList, publicRegionStr)
 		}
 	}
-	return publicRegionList, err
+	return publicRegionList, nil
 }

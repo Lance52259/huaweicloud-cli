@@ -108,7 +108,7 @@ func TestWarnSolFromErrCenter(t *testing.T) {
 
 	err, query = warnSolutionsFromErrCenter("1106", model.IamServer)
 	assert.Nil(t, err)
-	assert.Equal(t, "?keyword=1106&product=iam", query)
+	assert.Equal(t, "?keyword=1106&productshort=iam", query)
 
 	err, query = warnSolutionsFromErrCenter("not exist", "test")
 	assert.EqualError(t, err, "no solution available in Error Center response")

@@ -211,7 +211,7 @@ func checkRegionAndAssignHost(command *model.Command, endpoints *meta.EndpointLi
 	}
 	for _, definition := range endpoints.GroupList {
 		if definition.Region == currentRegionValue {
-			command.Host = definition.Endpoint
+			command.HostList = definition.Endpoints
 			return nil
 		}
 	}

@@ -40,7 +40,7 @@ type Command struct {
 	Definition         *meta.ApiDefinition                    // 命令模板
 	IsHelp             bool                                   // 是否是 帮助命令
 	IsAutoComplete     bool                                   // 是否是 自动补全
-	Host               string                                 // 从endpoint列表中根据region获取的host值
+	HostList           []string                               // 从endpoint列表中根据region获取的host值
 	Output             *util.OutputInfo                       // 输出格式相关的信息
 	Conf               *config.Conf                           // 保存配置项相关的信息
 	Profile            *config.Profile                        // 当前配置

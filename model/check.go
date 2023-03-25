@@ -2,6 +2,7 @@
 package model
 
 import (
+	"errors"
 	"fmt"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -46,12 +47,12 @@ func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) 
 	valueLen := len(paramValue)
 	if apiParam.MinLength > 0 && apiParam.MaxLength <= 0 {
 		if float64(valueLen) < apiParam.MinLength {
-			return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinValue(apiParam.MinLength)))
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinValue(apiParam.MinLength)))
 		}
 		return nil
 	}
 	if float64(valueLen) < apiParam.MinLength || float64(valueLen) > apiParam.MaxLength {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
 	}
 	return nil
 }
@@ -69,29 +70,29 @@ func checkEnumValue(paramStruct *meta.InnerParam, paramKey, paramValue string) e
 			return nil
 		}
 	}
-	return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString(enumList)))
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString(enumList)))
 }
 
 // 校验float类型参数的最大和最小值
 func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (float64, error) {
 	value, err := strconv.ParseFloat(paramValue, floatCount)
 	if err != nil {
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	if len(apiParam.EnumValue) > 0 {
 		return value, checkEnumValue(apiParam, paramKey, paramValue)
 	}
 	if apiParam.Minimum != math.MinInt64 && value < apiParam.Minimum {
 		if apiParam.Maximum == math.MaxInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(apiParam.Minimum)))
+			return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(apiParam.Minimum)))
 		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	}
 	if apiParam.Maximum != math.MaxInt64 && value > apiParam.Maximum {
 		if apiParam.Minimum == math.MinInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(apiParam.Maximum)))
+			return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(apiParam.Maximum)))
 		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	}
 	return value, nil
 }
@@ -100,22 +101,22 @@ func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (
 func IsIntegerValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (int, error) {
 	value, err := strconv.Atoi(paramValue)
 	if err != nil {
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	if len(apiParam.EnumValue) > 0 {
 		return value, checkEnumValue(apiParam, paramKey, paramValue)
 	}
 	if apiParam.Minimum != math.MinInt64 && float64(value) < apiParam.Minimum {
 		if apiParam.Maximum == math.MaxInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(apiParam.Minimum)))
+			return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(apiParam.Minimum)))
 		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	}
 	if apiParam.Maximum != math.MaxInt64 && float64(value) > apiParam.Maximum {
 		if apiParam.Minimum == math.MinInt64 {
-			return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(apiParam.Maximum)))
+			return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(apiParam.Maximum)))
 		}
-		return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	}
 	return value, nil
 }
@@ -136,7 +137,7 @@ func convertMinAndMaxValue(min, max float64) string {
 func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) error {
 	_, err := strconv.ParseBool(paramValue)
 	if err != nil {
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
 	return nil
 }
