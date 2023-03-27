@@ -341,10 +341,25 @@ func TestGetAgTokenByProfile(t *testing.T) {
 	assert.NotNil(t, err)
 }
 
+func TestObtainAgencyTokenFromRemote(t *testing.T) {
+	ctx := prepareContextForAgProfileTest()
+	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	profile := config.Profile{ProfileName: "testAg", Region: "cn-north-7",
+		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
+	token, err := obtainAgencyTokenFromRemote(ctx, profile, regionValue)
+	assert.Empty(t, token)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
+
+	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
+	token, err = obtainAgencyTokenFromRemote(ctx, profile, regionValue)
+	assert.Empty(t, token)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme"))
+}
+
 func TestChangeAgProfileToTokenProfile(t *testing.T) {
 	ctx := prepareContextForAgProfileTest()
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg" , Region: "cn-north-7",
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAg", Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	ctx.Command.Profile = &tempProfile

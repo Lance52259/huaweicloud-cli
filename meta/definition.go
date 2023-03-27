@@ -22,6 +22,13 @@ type CLIRequest struct {
 	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
 }
 
+// 避免日志打印中出现敏感信息
+type CLIDebugRequest struct {
+	Path     string   // api 资源路径
+	HostList []string // api 的终端节点 主机
+	Query    string   // 查询参数
+}
+
 type WaitDefinition struct {
 	Scheme string   // 传输协议 HTTP HTTPS
 	Path   string   // api 资源路径

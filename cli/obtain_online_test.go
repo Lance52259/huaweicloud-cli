@@ -225,19 +225,26 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	system.OriginRepoUrl = originRepoUrlBak
 }
 
-func TestIsGroupListFromV1(t *testing.T) {
-	endpointList := []meta.EndpointDefinition{}
-	flag := isGroupListFromV1(endpointList)
-	assert.True(t, flag)
-	endpointList = append(endpointList, meta.EndpointDefinition{Endpoints: []string{}})
-	flag = isGroupListFromV1(endpointList)
-	assert.True(t, flag)
-	endpointList = []meta.EndpointDefinition{{Endpoint: "testEndpoint"}}
-	flag = isGroupListFromV1(endpointList)
-	assert.True(t, flag)
-	endpointList = []meta.EndpointDefinition{{Endpoints: []string{"testEndpoint"}}}
-	flag = isGroupListFromV1(endpointList)
+func TestIsEndpointListCorrect(t *testing.T) {
+	fCache := meta.NewFileCache(meta.EndpointCacheType, "test", &meta.EndpointList{}, false)
+	endpoints, flag := isEndpointListCorrect(fCache)
 	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{}}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoint: "testEndpoint"}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{"testEndpoint"}}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.True(t, flag)
+	assert.Len(t, endpoints.GroupList, 1)
+	if len(endpoints.GroupList) == 1 {
+		assert.Equal(t, meta.EndpointDefinition{Region: "", GroupId: "", Endpoint: "", Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
+	}
 }
 
 func TestGetApiDetails(t *testing.T) {

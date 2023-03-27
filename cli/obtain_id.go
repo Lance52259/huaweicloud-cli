@@ -2,12 +2,13 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
+	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
 	"net/http"
 	"strings"
 )
@@ -20,38 +21,34 @@ const (
 )
 
 func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
+	var dataMap map[string]interface{}
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
-		return nil, errors.New("failed to obtain API details")
+		return dataMap, errors.New("failed to obtain API details")
 	}
 	var err error
 	var bodyStr string
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	if err = buildQuery(ctx, &cliRequest); err != nil {
-		return nil, err
+		return dataMap, err
 	}
 	if bodyStr, err = util.ConvertMapToJsonStr(cliRequest.Body); err != nil {
-		return nil, errors.New("failed to build request body. Cause: " + err.Error())
+		return dataMap, errors.New("failed to build request body. Cause: " + err.Error())
 	}
 
 	var url string
 	var debugUrl string
-	var body io.Reader
 	var request *http.Request
 	var response *http.Response
-	var dataMap map[string]interface{}
 	for _, host := range cliRequest.HostList {
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
 		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
-		if body, err = formatRequestData(bodyStr); err != nil {
-			return nil, errors.New("failed to build request body. Cause: " + err.Error())
-		}
-		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug("failed to build request body. Cause: " + err.Error())
 			continue
 		}
 		util.CLIDebug("RequestUrl: " + debugUrl)
 		if err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
-			return nil, err
+			return dataMap, err
 		}
 		if response, err = model.SendRequest(request, 1, false); err != nil {
 			util.CLIDebug("failed to send request. Cause: " + err.Error())
@@ -63,7 +60,7 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 		}
 		return dataMap, nil
 	}
-	return nil, util.OpenApiTagError(err)
+	return dataMap, util.OpenApiTagError(err)
 }
 
 func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
@@ -231,15 +228,15 @@ func createProjectId(cliContext *model.Context) (string, error) {
 func getPublicRegionList(cliContext *model.Context) ([]string, error) {
 	listRegionCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
-		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
+		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
 	}
 	responseBody, err := sendRequestForId(listRegionCtx)
 	if err != nil {
-		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
+		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
 	}
 	publicRegionList, err := parsePublicRegionList(responseBody)
 	if err != nil {
-		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
+		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
 	}
 	return publicRegionList, err
 }

@@ -15,7 +15,7 @@ import (
 
 type WaitContext struct {
 	WaitRequest  meta.CLIRequest
-	debugRequest meta.CLIRequest
+	debugRequest meta.CLIDebugRequest
 	profile      *config.Profile
 	JobId        string
 	Response     *http.Response
@@ -25,7 +25,6 @@ type WaitContext struct {
 func buildWaitContext(cliContext *model.Context, response *http.Response) (*WaitContext, error) {
 	waitCtx := new(WaitContext)
 	waitCtx.profile = cliContext.Command.Profile
-	waitCtx.debugRequest = cliContext.DebugRequest
 	bodyBytes, err := ioutil.ReadAll(response.Body)
 	if err != nil {
 		return waitCtx, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))

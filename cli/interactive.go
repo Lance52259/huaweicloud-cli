@@ -62,7 +62,7 @@ func Executor(s string) {
 	ctx := model.InitializeNewCLIContext()
 	model.SetLanguageAndMetaMode(ctx.Command)
 	meta.SetMetadataPath(ctx.Command.Conf.Configuration.Offline)
-	iamApiHost = util.NullString
+	iamApiHost = []string{}
 	SetCliIsMutual(args)
 	SetSupportAndPrivacyStatement(ctx.Command.Conf.Configuration.Language)
 	util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)

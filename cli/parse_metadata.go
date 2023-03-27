@@ -197,25 +197,20 @@ func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.Endpoin
 			}
 			endpoints, ok := itemMap["domain_urls"].([]interface{})
 			if !ok {
-				// 此处兼容旧的离线数据包数据
+				// 此处兼容v1版本的接口返回值或旧的离线数据包数据
 				if domainUrl, ok := itemMap["domain_url"]; ok {
 					endpoints = []interface{}{domainUrl}
 				} else {
 					continue
 				}
 			}
-			var endpointStrList []string
+			endpointDefinition.Endpoints = []string{}
 			for _, endpoint := range endpoints {
 				if e, ok := endpoint.(string); ok {
-					endpointStrList = append(endpointStrList, e)
+					endpointDefinition.Endpoints = append(endpointDefinition.Endpoints, e)
 				}
 			}
-			endpointDefinition.Endpoints = endpointStrList
-			endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
-			if !ok {
-				endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-				continue
-			}
+			endpointDefinition.GroupId, _ = itemMap["group_id"].(string)
 			endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
 		}
 	}

@@ -39,19 +39,15 @@ func formatRequestData(data interface{}) (io.Reader, error) {
 	return body, nil
 }
 
-func buildEndpoint(ctx *model.Context, cliRequest *meta.CLIRequest) {
+func buildEndpointAndHostList(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.EndpointWithCli)
 	if len(endpointKey) > 0 {
 		cliRequest.Endpoint = endpointValue.Value
-		ctx.DebugRequest.Endpoint = model.ValueForDebug(endpointValue)
-	}
-}
-
-func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	if cliRequest.Endpoint != util.NullString {
 		cliRequest.HostList = []string{cliRequest.Endpoint}
-		ctx.DebugRequest.HostList = []string{ctx.DebugRequest.Endpoint}
+		ctx.DebugRequest.HostList = []string{model.ValueForDebug(endpointValue)}
+		return
 	}
+	ctx.DebugRequest.HostList = cliRequest.HostList
 }
 
 func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
@@ -320,11 +316,11 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 
 func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	// 解析jsonInput中的formData字段
+	var err error
 	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.FormData != nil {
 		ctx.FormData = make(meta.InputParams, len(ctx.Command.JsonInputInfo.JsonContent.FormData))
 		for formDataKey, formDataValue := range ctx.Command.JsonInputInfo.JsonContent.FormData {
-			err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
-			if err != nil {
+			if err = executionWhenCustomInJsonInput(ctx, formDataValue, false); err != nil {
 				return util.UseTagError(err)
 			}
 			ctx.FormData[formDataKey] = &meta.InputParam{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -337,11 +333,11 @@ func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
 
-	if err := buildFormDataParams(ctx, mpWriter); err != nil {
+	if err = buildFormDataParams(ctx, mpWriter); err != nil {
 		return err
 	}
 
-	if err := mpWriter.Close(); err != nil {
+	if err = mpWriter.Close(); err != nil {
 		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
 	}
 	cliRequest.ContentType = mpWriter.FormDataContentType()
@@ -472,7 +468,6 @@ func assembleHeaderBasicParam(ctx *model.Context, v meta.InnerParam, cliRequest 
 	paramValue, ok := ctx.HeaderParams[v.ParamName]
 	if ok {
 		cliRequest.Headers[v.ParamName] = paramValue
-		ctx.DebugRequest.Headers[v.ParamName] = paramValue
 	}
 	if !ok && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))

@@ -248,6 +248,53 @@ func TestRestoringEmptyValue(t *testing.T) {
 	assert.Equal(t, expect, restoringEmptyValue(expect))
 }
 
+func TestAddBodyPrefix(t *testing.T) {
+	assert.Equal(t, "body.test", addBodyPrefix("test"))
+}
+
+func TestRestInvoke(t *testing.T) {
+	preRequest := &meta.CLIRequest{HostList: []string{"test.com"}}
+	debugPreRequest := &meta.CLIDebugRequest{HostList: []string{"test"}}
+	profile := &config.Profile{RetryCount: 0}
+	rsp, err := restInvoke(preRequest, debugPreRequest, profile, write)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error"))
+	assert.Nil(t, rsp)
+
+	preRequest.AuthMode = []meta.AuthMode{meta.AkSk}
+	preRequest.Body = []string{"test"}
+	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "invalid request data"))
+	assert.Nil(t, rsp)
+
+	preRequest.Body = "test"
+	preRequest.Headers = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
+	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "parse \"://test.com\": missing protocol scheme"))
+	assert.Nil(t, rsp)
+
+	preRequest.Scheme = "ftp"
+	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
+	assert.EqualError(t, err, "不支持的请求协议ftp")
+	assert.Nil(t, rsp)
+
+	util.DryRunMode = true
+	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
+	assert.Nil(t, err)
+	assert.Nil(t, rsp)
+	util.DryRunMode = false
+}
+
+func TestRecordNonEndingError(t *testing.T) {
+	resp := &http.Response{Header: map[string][]string{}, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
+	recordNonEndingError(resp)
+	resp.Header = map[string][]string{"Content-Type": {xmlContentType}}
+	recordNonEndingError(resp)
+	resp.Header = map[string][]string{"Content-Type": {"application/zip"}}
+	recordNonEndingError(resp)
+	resp.Header = map[string][]string{"Content-Type": {htmlContentType}}
+	recordNonEndingError(resp)
+}
+
 func TestTransformMap(t *testing.T) {
 	outputMap := transformMap(nil)
 	assert.Nil(t, outputMap)

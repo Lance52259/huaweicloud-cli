@@ -64,7 +64,7 @@ var headerParamCtx = &model.Context{
 	CookieParams:   make(meta.InputParams),
 	AuthParams:     make(meta.InputParams),
 	BodyParams:     make(meta.InputParams),
-	DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
+	DebugRequest:   meta.CLIDebugRequest{HostList: []string{}},
 	ProjectIdParam: &meta.InputParam{},
 	DomainIdParam:  &meta.InputParam{},
 }
@@ -104,6 +104,51 @@ func TestBuildBody(t *testing.T) {
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
 	assert.Equal(t, buildBodyTargetBody, objBodyStr)
+}
+
+func TestGetRequestQuery(t *testing.T) {
+	ctx := model.InitializeNewCLIContext()
+	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
+		{ParamName: "a." + util.ParamObject + ".b", Required: true, Position: model.ParamPositionBody, ParamType: string(model.StringType)},
+	}}
+	result, debugResult, err := getRequestQuery(ctx)
+	assert.Empty(t, result)
+	assert.Empty(t, debugResult)
+	assert.Nil(t, err)
+
+	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params,
+		meta.InnerParam{ParamName: "test", Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)})
+
+	result, debugResult, err = getRequestQuery(ctx)
+	assert.Empty(t, result)
+	assert.Empty(t, debugResult)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
+
+	ctx.QueryParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
+	result, debugResult, err = getRequestQuery(ctx)
+	assert.Empty(t, result)
+	assert.Empty(t, debugResult)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
+
+	ctx.QueryParams["test"] = &meta.InputParam{Value: "token", HasParsed: true, IsEncrypt: true}
+	result, debugResult, err = getRequestQuery(ctx)
+	assert.Equal(t, "&test=token", result)
+	assert.Equal(t, "&test=****", debugResult)
+	assert.Nil(t, err)
+}
+
+func TestAssembleHeader(t *testing.T) {
+	ctx := model.InitializeNewCLIContext()
+	param := meta.InnerParam{ParamName: config.XAuthToken, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
+	err := assembleHeader(ctx, param, nil, util.Comma)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
+}
+
+func TestAssembleHeaderBasicParam(t *testing.T) {
+	ctx := model.InitializeNewCLIContext()
+	param := meta.InnerParam{ParamName: config.XAuthToken, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
+	err := assembleHeaderBasicParam(ctx, param, nil)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -202,10 +247,11 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 	return nil
 }
 
-func TestBuildHost(t *testing.T) {
-	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{HostList: []string{util.AnonymousString, "test.cn"}}}
+func TestBuildEndpointAndHostList(t *testing.T) {
+	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIDebugRequest{HostList: []string{}}}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Endpoint: util.NullString, HostList: []string{"test.com", "test.cn"}}
-	buildHost(ctx, cliRequest)
+	buildEndpointAndHostList(ctx, cliRequest)
+	assert.Empty(t, cliRequest.Endpoint)
 	assert.Len(t, cliRequest.HostList, 2)
 	if len(cliRequest.HostList) == 2 {
 		assert.Equal(t, "test.com", cliRequest.HostList[0])
@@ -213,13 +259,23 @@ func TestBuildHost(t *testing.T) {
 	}
 	assert.Len(t, ctx.DebugRequest.HostList, 2)
 	if len(ctx.DebugRequest.HostList) == 2 {
-		assert.Equal(t, util.AnonymousString, ctx.DebugRequest.HostList[0])
+		assert.Equal(t, "test.com", ctx.DebugRequest.HostList[0])
 		assert.Equal(t, "test.cn", ctx.DebugRequest.HostList[1])
 	}
 
-	cliRequest.Endpoint = "testEndpoint"
-	ctx.DebugRequest.Endpoint = util.AnonymousString
-	buildHost(ctx, cliRequest)
+	ctx.Options = meta.InputParams{config.EndpointWithCli: &meta.InputParam{Value: "testEndpoint", HasParsed: true}}
+	buildEndpointAndHostList(ctx, cliRequest)
+	assert.Len(t, cliRequest.HostList, 1)
+	if len(cliRequest.HostList) == 1 {
+		assert.Equal(t, "testEndpoint", cliRequest.HostList[0])
+	}
+	assert.Len(t, ctx.DebugRequest.HostList, 1)
+	if len(ctx.DebugRequest.HostList) == 1 {
+		assert.Equal(t, "testEndpoint", ctx.DebugRequest.HostList[0])
+	}
+
+	ctx.Options = meta.InputParams{config.EndpointWithCli: &meta.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
+	buildEndpointAndHostList(ctx, cliRequest)
 	assert.Len(t, cliRequest.HostList, 1)
 	if len(cliRequest.HostList) == 1 {
 		assert.Equal(t, "testEndpoint", cliRequest.HostList[0])
@@ -228,6 +284,7 @@ func TestBuildHost(t *testing.T) {
 	if len(ctx.DebugRequest.HostList) == 1 {
 		assert.Equal(t, util.AnonymousString, ctx.DebugRequest.HostList[0])
 	}
+
 }
 
 func TestBuildPath(t *testing.T) {
@@ -687,22 +744,6 @@ func TestBuildFileFormDataParams(t *testing.T) {
 		return
 	}
 	util.RemovePath(tempFile)
-}
-
-func TestBuildEndpoint(t *testing.T) {
-	ctx := &model.Context{Command: &model.Command{Service: "HWCloudCliTest"}, DebugRequest: meta.CLIRequest{}}
-	ctx.Options = meta.InputParams{
-		config.EndpointWithCli: &meta.InputParam{Value: "test1", HasParsed: true, IsEncrypt: true},
-	}
-	cliRequest := &meta.CLIRequest{Endpoint: "test"}
-	buildEndpoint(ctx, cliRequest)
-	assert.Equal(t, "test1", cliRequest.Endpoint)
-	assert.Equal(t, util.AnonymousString, ctx.DebugRequest.Endpoint)
-	ctx.Options[config.EndpointWithCli].IsEncrypt = false
-	ctx.Options[config.EndpointWithCli].Value = "test2"
-	buildEndpoint(ctx, cliRequest)
-	assert.Equal(t, "test2", cliRequest.Endpoint)
-	assert.Equal(t, "test2", ctx.DebugRequest.Endpoint)
 }
 
 func TestBuildCookieParams(t *testing.T) {

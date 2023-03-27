@@ -169,12 +169,10 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
-		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
-			// 如果本地数据为旧数据，更新一下
-			if !isGroupListFromV1(item.GroupList) {
-				isLocalCache = true
-				return item, isLocalCache, nil
-			}
+		// 判断本地数据内容是否正确，确认正确后返回
+		if item, flag := isEndpointListCorrect(fileCache); flag {
+			isLocalCache = true
+			return item, isLocalCache, nil
 		}
 	}
 	remoteEndpoints, err := getEndpointsFromRemote(command)
@@ -195,16 +193,21 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 	return nil, isLocalCache, err
 }
 
-func isGroupListFromV1(endpointList []meta.EndpointDefinition) bool {
-	if len(endpointList) == 0 {
-		return true
+func isEndpointListCorrect(fileCache *meta.FileCache) (*meta.EndpointList, bool) {
+	endpointList, ok := fileCache.Data.(*meta.EndpointList)
+	if !ok || endpointList.GroupList == nil {
+		return endpointList, false
 	}
-	for _, endpoint := range endpointList {
+
+	if len(endpointList.GroupList) == 0 {
+		return endpointList, false
+	}
+	for _, endpoint := range endpointList.GroupList {
 		if len(endpoint.Endpoints) == 0 {
-			return true
+			return endpointList, false
 		}
 	}
-	return false
+	return endpointList, true
 }
 
 // 远程获取服务的endpoint列表

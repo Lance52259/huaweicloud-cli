@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
 	"net/http"
 )
 
@@ -338,21 +337,17 @@ func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profil
 	}
 	var url string
 	var debugUrl string
-	var body io.Reader
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
 		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
-		if body, err = formatRequestData(bodyStr); err != nil {
-			return token, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-		}
-		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
 		}
 		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
-			return nil, err
+			return token, err
 		}
 		util.CLIDebug("RequestUrl: " + debugUrl)
 		if token, err = obtainTokenFromReq(request); err != nil {

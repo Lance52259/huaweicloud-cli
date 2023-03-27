@@ -243,8 +243,9 @@ func TestObtainTokenFromRsp(t *testing.T) {
 func TestObtainTokenFromRemote(t *testing.T) {
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx := model.InitializeNewCLIContext()
-	_, err := obtainTokenFromRemote(ctx, regionValue)
+	result, err := obtainAccountTokenFromRemote(ctx, regionValue)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
+	assert.Empty(t, result)
 
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
 	ctx.InputParams = meta.InputParams{"offset": &meta.InputParam{Value: "1", HasParsed: true},
@@ -252,10 +253,10 @@ func TestObtainTokenFromRemote(t *testing.T) {
 		config.PasswordWithCli: &meta.InputParam{Value: "testPassword", HasParsed: true},
 		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
-	ctx.Command.Definition = &meta.ApiDefinition{}
-	result, err := obtainTokenFromRemote(ctx, regionValue)
-	assert.NotNil(t, err)
+	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
+	result, err = obtainAccountTokenFromRemote(ctx, regionValue)
 	assert.Empty(t, result)
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme"))
 }
 
 func TestExchangeCurrentToken(t *testing.T) {

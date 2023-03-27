@@ -23,7 +23,7 @@ func InitializeNewCLIContext() *Context {
 		Command: &Command{Conf: &config.Conf{Configuration: &config.Configuration{
 			Offline:  config.GetOfflineByRegion(),
 			Language: config.GetLangByZone()}}},
-		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
+		DebugRequest:   meta.CLIDebugRequest{HostList: []string{}},
 		ProjectIdParam: &meta.InputParam{},
 		DomainIdParam:  &meta.InputParam{},
 	}
@@ -42,7 +42,7 @@ func InitializeMiddleContext(conf *config.Conf, profile *config.Profile) *Contex
 		QueryParams:    make(meta.InputParams),
 		HeaderParams:   make(meta.InputParams),
 		Command:        &Command{Conf: conf, Profile: profile},
-		DebugRequest:   meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}},
+		DebugRequest:   meta.CLIDebugRequest{HostList: []string{}},
 		ProjectIdParam: &meta.InputParam{},
 		DomainIdParam:  &meta.InputParam{}}
 }
@@ -55,7 +55,6 @@ func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
 	if cliRequest.Cookie == nil {
 		cliRequest.Cookie = make(meta.InputParams)
 	}
-	ctx.DebugRequest = cliRequest
 	return cliRequest
 }
 

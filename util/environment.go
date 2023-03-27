@@ -46,6 +46,9 @@ var (
 	// 支持API诊断的站点
 	SupportAPIDiagnosisStation = []string{cnStation, intlStation}
 
+	// 支持V2版本Groups接口的站点
+	SupportV2GroupsStation = []string{cnStation, intlStation}
+
 	// 需要校验URL的协议与地址的站点
 	NeedCheckUrlStation = []string{cnStation, intlStation}
 

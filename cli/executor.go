@@ -198,9 +198,9 @@ func addBodyPrefix(inParam string) string {
 	return "body." + inParam
 }
 
-func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
+func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
 	if len(preRequest.HostList) != len(debugPreRequest.HostList) || len(preRequest.HostList) != len(preRequest.AuthMode) {
-		return nil, nil
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error"))
 	}
 	var err error
 	var body io.Reader
@@ -256,7 +256,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
 			continue
 		}
 		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList) {
-			printErrorMes(response)
+			recordNonEndingError(response)
 			continue
 		}
 		return response, nil
@@ -264,7 +264,10 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
 	return response, err
 }
 
-func printErrorMes(response *http.Response) {
+// 记录非最后一次发送请求获得的response信息
+func recordNonEndingError(response *http.Response) {
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+	util.RecordRequestId(response, true)
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
 		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
@@ -273,10 +276,8 @@ func printErrorMes(response *http.Response) {
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
-	bodyStr := string(bodyByte)
 	contentType := getContentType(response)
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-	util.RecordRequestId(response, true)
+	bodyStr := string(bodyByte)
 	if strings.Contains(contentType, xmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
@@ -313,6 +314,8 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
 		return
 	}
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
+	util.RecordRequestId(response, true)
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
@@ -323,8 +326,6 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
 	bodyStr := string(bodyByte)
 	contentType := getContentType(response)
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-	util.RecordRequestId(response, true)
 	if strings.Contains(contentType, xmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {

@@ -2,13 +2,13 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
 	"io/ioutil"
 	"math"
 	"net/http"
@@ -137,9 +137,11 @@ func completeIamCommand(iamCommand *model.Command, apiName string) {
 // 构建访问iam服务时使用的command对象
 func buildIamCommand(iamCtx *model.Context, apiName string) error {
 	completeIamCommand(iamCtx.Command, apiName)
-	if len(iamCtx.Command.Definition.Request.HostList) == 0 {
-		iamCtx.Command.Definition.Request.HostList = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
+	// iamApiHost:为了避免在同一次调用中多次获取iam的host
+	if len(iamApiHost) == 0 {
+		iamApiHost = buildIamServiceHost(iamCtx.Command, iamCtx.Command.Profile.Region)
 	}
+	iamCtx.Command.Definition.Request.HostList = iamApiHost
 	if err := buildIamApiCommand(iamCtx.Command, apiName); err != nil {
 		return err
 	}
@@ -184,7 +186,7 @@ func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
 }
 
 // 构造获取Token时的request并发送请求获取token
-func obtainTokenFromRemote(ctx *model.Context, regionValue *meta.InputParam) ([]byte, error) {
+func obtainAccountTokenFromRemote(ctx *model.Context, regionValue *meta.InputParam) ([]byte, error) {
 	var token []byte
 	cliRequest, bodyStr, err := prepareForObtainToken(ctx, regionValue)
 	if err != nil {
@@ -192,15 +194,11 @@ func obtainTokenFromRemote(ctx *model.Context, regionValue *meta.InputParam) ([]
 	}
 	var url string
 	var debugUrl string
-	var body io.Reader
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
-		if body, err = formatRequestData(bodyStr); err != nil {
-			return token, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-		}
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
 		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, body); err != nil {
+		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
@@ -224,9 +222,6 @@ func prepareForObtainToken(ctx *model.Context, regionValue *meta.InputParam) (*m
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	if len(cliRequest.HostList) == 0 {
 		return nil, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "build request host failed"))
-	}
-	if err := buildPath(ctx, &cliRequest, regionValue); err != nil {
-		return &cliRequest, util.NullString, util.UseTagError(err)
 	}
 	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
 	if err != nil {
@@ -305,7 +300,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, regionValue
 	if err := prepareObtainAccountTokenParam(getTokenCtx, ctx.AuthParams, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}
-	token, err := obtainTokenFromRemote(getTokenCtx, regionValue)
+	token, err := obtainAccountTokenFromRemote(getTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}
@@ -326,7 +321,7 @@ func exchangeCurrentToken(ctx *model.Context, forAgency bool, profile *config.Pr
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam, forAgency); err != nil {
 		return err
 	}
-	token, err := obtainTokenFromRemote(exchangeTokenCtx, regionValue)
+	token, err := obtainAccountTokenFromRemote(exchangeTokenCtx, regionValue)
 	if err != nil {
 		return err
 	}

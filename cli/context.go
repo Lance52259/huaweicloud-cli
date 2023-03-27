@@ -92,52 +92,41 @@ func getJsonInputProjectId(ctx *model.Context) (string, string) {
 
 func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	cliRequest.AuthMode = make([]meta.AuthMode, len(cliRequest.HostList))
-	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
-	if strings.EqualFold("iotda", ctx.Command.Service) && ctx.Command.Profile.AuthMode == meta.AkSk {
-		for i, host := range cliRequest.HostList {
-			if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
-				cliRequest.AuthMode[i] = meta.DerivedAkSk
-			} else {
-				cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
-			}
+	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != meta.AkSk {
+		for i := range cliRequest.AuthMode {
+			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
 		return
 	}
-	for i := range cliRequest.AuthMode {
-		cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
+	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
+	for i, host := range cliRequest.HostList {
+		if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
+			cliRequest.AuthMode[i] = meta.DerivedAkSk
+		} else {
+			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
+		}
 	}
 }
 
 func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) (err error) {
 	// HostList,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
-	buildEndpoint(ctx, cliRequest)
-	buildHost(ctx, cliRequest)
-
-	err = buildPath(ctx, cliRequest, regionValue)
-	if err != nil {
+	buildEndpointAndHostList(ctx, cliRequest)
+	if err = buildPath(ctx, cliRequest, regionValue); err != nil {
 		return util.UseTagError(err)
 	}
-
-	err = buildQuery(ctx, cliRequest)
-	if err != nil {
+	if err = buildQuery(ctx, cliRequest); err != nil {
 		return util.UseTagError(err)
 	}
-	err = buildRequestBody(ctx, cliRequest)
-	if err != nil {
+	if err = buildRequestBody(ctx, cliRequest); err != nil {
 		return
 	}
-	err = buildFormData(ctx, cliRequest)
-	if err != nil {
+	if err = buildFormData(ctx, cliRequest); err != nil {
 		return
 	}
-
-	err = buildHeader(ctx, cliRequest)
-	if err != nil {
+	if err = buildHeader(ctx, cliRequest); err != nil {
 		return util.UseTagError(err)
 	}
-
-	err = buildCookie(ctx, cliRequest)
-	if err != nil {
+	if err = buildCookie(ctx, cliRequest); err != nil {
 		return util.UseTagError(err)
 	}
 
@@ -229,7 +218,12 @@ func SetDependencyRequestUrl() error {
 	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 	versionListUrl = apiExplorerDomain + "/v2/versions"
 	apiListUrl = apiExplorerDomain + "/v3/apis"
-	endPointsUrl = apiExplorerDomain + "/v2/groups"
+	if util.IsElemInSlice(util.Station,util.SupportV2GroupsStation){
+		endPointsUrl = apiExplorerDomain + "/v2/groups"
+	}else{
+		endPointsUrl = apiExplorerDomain + "/v1/groups"
+	}
+
 	apiUrl = apiExplorerDomain + "/v4/apis/detail"
 	errCenterSolUrl = apiExplorerDomain + "/v2/errors"
 	apiDiagnosisSolUrl = apiDiagnosisDomain + "/v1/raw-solutions"

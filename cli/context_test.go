@@ -158,23 +158,30 @@ func TestBuildAuthMode(t *testing.T) {
 	cliRequest.HostList = []string{"test"}
 	buildAuthMode(ctx, cliRequest)
 	assert.Len(t, cliRequest.AuthMode, 1)
-	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	}
 
 	ctx.Command.Service = "iotda"
 	buildAuthMode(ctx, cliRequest)
 	assert.Len(t, cliRequest.AuthMode, 1)
-	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	}
 
 	ctx.Command.Profile.AuthMode = meta.AkSk
 	buildAuthMode(ctx, cliRequest)
 	assert.Len(t, cliRequest.AuthMode, 1)
-	assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode[0])
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode[0])
+	}
 
 	cliRequest.HostList = []string{"iotda.cn-north-7.myhuaweicloud" + util.DotCom}
 	buildAuthMode(ctx, cliRequest)
 	assert.Len(t, cliRequest.AuthMode, 1)
-	assert.Equal(t, meta.AkSk, cliRequest.AuthMode[0])
-
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.AkSk, cliRequest.AuthMode[0])
+	}
 	cliRequest.HostList = append(cliRequest.HostList, "test")
 	buildAuthMode(ctx, cliRequest)
 	assert.Len(t, cliRequest.AuthMode, 2)
