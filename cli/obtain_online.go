@@ -455,9 +455,13 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 	var offset uint16 // 偏移量
 	util.CLIDebug("EndpointListUrl: " + endPointsUrl)
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
+	psKey := "productshort"
+	if util.IsElemInSlice(util.Station, util.SupportV2GroupsStation) {
+		psKey = "product_short"
+	}
 	for {
-		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?product_short=%s&limit=100&offset=%v",
-			endPointsUrl, util.EscapeQueryParam(command.Service), offset))
+		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?%s=%s&limit=100&offset=%v",
+			endPointsUrl, psKey, util.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return endpointList, err
 		}

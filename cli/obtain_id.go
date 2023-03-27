@@ -4,7 +4,6 @@ package cli
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -41,7 +40,7 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 	var response *http.Response
 	for _, host := range cliRequest.HostList {
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
+		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, ctx.DebugRequest.Query)
 		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug("failed to build request body. Cause: " + err.Error())
 			continue
@@ -228,15 +227,15 @@ func createProjectId(cliContext *model.Context) (string, error) {
 func getPublicRegionList(cliContext *model.Context) ([]string, error) {
 	listRegionCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
 	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
 	responseBody, err := sendRequestForId(listRegionCtx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
 	publicRegionList, err := parsePublicRegionList(responseBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
+		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}
 	return publicRegionList, err
 }

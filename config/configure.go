@@ -478,9 +478,9 @@ func AllParamForAgExist(paramMap meta.InputParams) error {
 	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
 	if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString {
 		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
 	}
 	return nil
 }
@@ -737,24 +737,24 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 	info, err := os.Stat(filePath)
 	if err != nil {
 		if os.IsPermission(err) {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
 		} else if os.IsNotExist(err) {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 		}
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
 	}
 	if info.Size() > util.MaxMetadataFileSize {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, filePath))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, filePath))
 	}
 	configBytes, err := ioutil.ReadFile(filePath)
 	if err != nil {
 		if os.IsPermission(err) {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, filePath))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, filePath))
 		}
-		return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
 	}
 	if err = json.Unmarshal(configBytes, configuration); err != nil {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
 	}
 	return nil
 }
@@ -769,7 +769,7 @@ func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	}
 	skpValue, err := util.ReadUserConfirm()
 	if err != nil {
-		return skpValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
+		return skpValue, errors.New(util.GetMessage(util.MSG_INVALID_PARAMETER))
 	}
 	if !skpValue {
 		util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
@@ -786,7 +786,7 @@ func base64Encode(input []byte) string {
 func base64Decode(input string) ([]byte, error) {
 	output, err := base64.StdEncoding.DecodeString(input)
 	if err != nil {
-		return []byte(util.NullString), fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+		return []byte(util.NullString), errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
 	}
 	return output, nil
 }

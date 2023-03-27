@@ -52,6 +52,7 @@ func buildEndpointAndHostList(ctx *model.Context, cliRequest *meta.CLIRequest) {
 
 func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
 	if !strings.Contains(cliRequest.Path, "{{") {
+		ctx.DebugRequest.Path = cliRequest.Path
 		return nil
 	}
 	pathParams := make(map[string]string, 10)
@@ -82,10 +83,8 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 			return err
 		}
 	}
-
+	ctx.DebugRequest.Path = assignmentToPath(cliRequest.Path, debugPathParams)
 	cliRequest.Path = assignmentToPath(cliRequest.Path, pathParams)
-	ctx.DebugRequest.Path = assignmentToPath(ctx.DebugRequest.Path, debugPathParams)
-
 	return isPathValid(cliRequest.Path)
 }
 

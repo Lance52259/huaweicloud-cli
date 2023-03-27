@@ -141,11 +141,11 @@ func getRealPath(path string, outputDef *OutputInfo) (string, []string, error) {
 		indexStr := path[tempPathBrackets:]
 		indexNumbers := strings.ReplaceAll(strings.ReplaceAll(indexStr, LeftBracket, NullString), RightBracket, NullString)
 		if (len(indexStr)-len(indexNumbers))%2 != 0 {
-			return NullString, indexArray, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, outputDef.TableRowsKey))
+			return NullString, indexArray, errors.New(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, outputDef.TableRowsKey))
 		}
 		indexArray = strings.Split(indexNumbers, Comma)
 		if (len(indexStr)-len(indexNumbers))/2 != len(indexArray) {
-			return NullString, indexArray, fmt.Errorf(GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, outputDef.TableRowsKey))
+			return NullString, indexArray, errors.New(GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, outputDef.TableRowsKey))
 		}
 		outputDef.FilterExpression = outputDef.FilterExpression[:dots+tempPathBrackets]
 	}
@@ -260,7 +260,7 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 				continue
 			}
 			if _, ok := valMap[v]; !ok {
-				return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, v))
+				return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, v))
 			}
 		}
 		return nil
@@ -282,7 +282,7 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 			continue
 		}
 		if !IsElemInSlice(v, mapKeys) {
-			return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, v))
+			return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, outputDef.TableColsKey, v))
 		}
 	}
 	return nil
@@ -327,10 +327,10 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 // 组装表头信息
 func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide int, colsParamKey string) error {
 	if len(colArray) == 1 && colArray[0] == TableNum || len(colArray) == 0 {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, colsParamKey))
+		return errors.New(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, colsParamKey))
 	}
 	if len(colArray)+1+len(colArray)*minColWide > terminalWide {
-		return fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
+		return errors.New(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
 	}
 	var width int
 	for _, val := range colArray {
@@ -356,7 +356,7 @@ func getSpecifiedValueForTable(tablePath string, value interface{}, paramKey str
 		return nil, err
 	}
 	if value == nil {
-		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
+		return nil, errors.New(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
 	}
 	return value, nil
 }
@@ -379,12 +379,12 @@ func getSpecifiedValueForJson(tablePath string, value interface{}, paramKey stri
 				continue
 			}
 			if !strings.Contains(path, RightBracket) && !strings.Contains(path, LeftBracket) {
-				return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+				return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
 			}
 			if err := handleIncorrectFiled(path, value, paramKey); err != nil {
 				return nil, err
 			}
-			return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+			return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
 		}
 		valMap, ok := value.(map[string]interface{})
 		if !ok {
@@ -392,14 +392,14 @@ func getSpecifiedValueForJson(tablePath string, value interface{}, paramKey stri
 				value = fmt.Sprint(value)
 				continue
 			}
-			return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+			return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
 		}
 		if strings.Contains(path, RightBracket) || strings.Contains(path, LeftBracket) {
 			if value, err = getArrayIndexValue(path, valMap, paramKey); err != nil {
 				return nil, err
 			}
 		} else if value, ok = valMap[path]; !ok {
-			return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+			return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
 		}
 
 	}
@@ -418,38 +418,38 @@ func getPathValue(tablePath string, value interface{}, paramKey string) (interfa
 		return nil, nil
 	}
 	if strings.Contains(err.Error(), "Expected tRbracket, received: tComma") {
-		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
+		return nil, errors.New(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
 	}
 	if strings.Contains(err.Error(), "SyntaxError: Unknown char:") {
-		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, paramKey))
+		return nil, errors.New(GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, paramKey))
 	}
 	if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tRbracket") {
-		return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
+		return nil, errors.New(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
 	}
 	if strings.Contains(err.Error(), "Expected tRbracket, received: tEOF") {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
 	}
-	return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
+	return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
 }
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
 	indexOfLeft := strings.Index(path, LeftBracket)
 	if indexOfLeft < 0 {
-		return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
+		return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
 	}
 	indexOfRight := strings.Index(path, RightBracket)
 	if indexOfRight < 0 {
-		return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
+		return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
 	}
 	// 检查数组字段是否正确
 	tempPath := path[:indexOfLeft]
 	if tempPath != NullString {
 		val, err := jmespath.Search(tempPath, value)
 		if err != nil {
-			return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
+			return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
 		}
 		if val == nil {
-			return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
+			return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
 		}
 		value = val
 	}
@@ -462,31 +462,31 @@ func handleArrayIndexError(val interface{}, pathValue, paramKey, tempPath string
 	if valArray, ok := val.([]interface{}); ok {
 		index, err := strconv.Atoi(pathValue)
 		if err != nil {
-			return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
+			return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
 		}
 		if index >= len(valArray) {
-			return fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), pathValue))
+			return errors.New(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), pathValue))
 		}
 		return nil
 	}
-	return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, tempPath))
+	return errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, tempPath))
 }
 
 func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey string) (interface{}, error) {
 	indexOfLeft := strings.Index(path, LeftBracket)
 	if indexOfLeft < 0 {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
 	}
 	// 检查数组字段是否正确
 	tempPath := path[:indexOfLeft]
 	arrayValue, ok := valMap[tempPath]
 	if !ok {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
 	}
 	// 检查数组字段索引是否正确
 	indexOfRight := strings.Index(path, RightBracket)
 	if indexOfRight < 0 || indexOfRight < indexOfLeft {
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
 	}
 	pathValue := path[indexOfLeft : indexOfRight+1]
 	val, err := getPathValue(pathValue, arrayValue, paramKey)
@@ -497,7 +497,7 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
 		if err := handleArrayIndexError(arrayValue, path[indexOfLeft+1:indexOfRight], paramKey, path); err != nil {
 			return nil, err
 		}
-		return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, path))
+		return nil, errors.New(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, path))
 	}
 	return val, nil
 }
@@ -800,7 +800,7 @@ func completeColumns(outputDef *OutputInfo, specifiedValue interface{}) error {
 		// 不是数组需指定要打印的列字段
 		index := strings.LastIndex(outputDef.FilterExpression, Separator)
 		col := outputDef.FilterExpression[index+1:]
-		return fmt.Errorf(GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, outputDef.TableRowsKey, col))
+		return errors.New(GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, outputDef.TableRowsKey, col))
 	}
 	jsonMap, ok := obj[0].(map[string]interface{})
 	if ok {

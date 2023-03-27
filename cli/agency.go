@@ -336,11 +336,9 @@ func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profil
 		return token, err
 	}
 	var url string
-	var debugUrl string
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, ctx.DebugRequest.Path, ctx.DebugRequest.Query)
 		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
@@ -349,7 +347,7 @@ func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profil
 		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
 			return token, err
 		}
-		util.CLIDebug("RequestUrl: " + debugUrl)
+		util.CLIDebug("RequestUrl: " + url)
 		if token, err = obtainTokenFromReq(request); err != nil {
 			util.CLIDebug(err.Error())
 			err = util.OpenApiTagError(err)

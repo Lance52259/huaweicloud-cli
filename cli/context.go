@@ -218,9 +218,9 @@ func SetDependencyRequestUrl() error {
 	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 	versionListUrl = apiExplorerDomain + "/v2/versions"
 	apiListUrl = apiExplorerDomain + "/v3/apis"
-	if util.IsElemInSlice(util.Station,util.SupportV2GroupsStation){
+	if util.IsElemInSlice(util.Station, util.SupportV2GroupsStation) {
 		endPointsUrl = apiExplorerDomain + "/v2/groups"
-	}else{
+	} else {
 		endPointsUrl = apiExplorerDomain + "/v1/groups"
 	}
 
