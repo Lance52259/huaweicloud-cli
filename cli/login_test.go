@@ -72,7 +72,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
 	config.IsGlobalService = true
 	params := parseInputUserParamToMapForTest([]string{util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUserName", util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword", util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomainId"})
-	paramSlice, err := replaceObtainTokenParam(params, false, anonymousProfile)
+	paramSlice, err := replaceObtainTokenParam(params, anonymousProfile, false, false)
 	assert.Nil(t, err)
 	expect := meta.InputParams{identityMethods: &meta.InputParam{Value: passwordMethod, HasParsed: true},
 		identityUserName:   &meta.InputParam{Value: "testUserName", HasParsed: true},
@@ -80,30 +80,30 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 		identityDomainName: &meta.InputParam{Value: "testDomainId", HasParsed: true}}
 	assert.Equal(t, expect, paramSlice)
 
-	paramSlice, err = replaceObtainTokenParam(params, true, anonymousProfile)
+	paramSlice, err = replaceObtainTokenParam(params, anonymousProfile, true, false)
 	assert.Nil(t, err)
 	assert.Equal(t, expect, paramSlice)
 
 	config.IsGlobalService = false
-	paramSlice, err = replaceObtainTokenParam(params, false, anonymousProfile)
+	paramSlice, err = replaceObtainTokenParam(params, anonymousProfile, false, false)
 	assert.NotNil(t, err)
 	delete(expect, domainNameScope)
 	assert.Equal(t, expect, paramSlice)
 
 	anonymousProfile.Region = "testRegion"
-	paramSlice, err = replaceObtainTokenParam(params, false, anonymousProfile)
+	paramSlice, err = replaceObtainTokenParam(params, anonymousProfile, false, false)
 	assert.Nil(t, err)
 	expect[projectNameScope] = &meta.InputParam{Value: "testRegion", HasParsed: true}
 	assert.Equal(t, expect, paramSlice)
 
 	anonymousProfile.Region = util.NullString
-	paramSlice, err = replaceObtainTokenParam(params, true, anonymousProfile)
+	paramSlice, err = replaceObtainTokenParam(params, anonymousProfile, true, false)
 	assert.NotNil(t, err)
 	delete(expect, projectNameScope)
 	assert.Equal(t, expect, paramSlice)
 
 	anonymousProfile.ProjectId = "testProjectId"
-	paramSlice, err = replaceObtainTokenParam(params, true, anonymousProfile)
+	paramSlice, err = replaceObtainTokenParam(params, anonymousProfile, true, false)
 	assert.Nil(t, err)
 	expect[projectIdScope] = &meta.InputParam{Value: "testProjectId", HasParsed: true}
 	assert.Equal(t, expect, paramSlice)
@@ -117,7 +117,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 		return
 	}
 	config.IsGlobalService = true
-	paramSlice, err := replaceExchangeTokenParam(false, false, anonymousProfile)
+	paramSlice, err := replaceExchangeTokenParam(anonymousProfile, false)
 	assert.NotNil(t, err)
 	assert.Len(t, paramSlice, 1)
 	err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
@@ -125,20 +125,20 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, false)
 	assert.Nil(t, err)
 	assert.Len(t, paramSlice, 2)
 
-	paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, true)
 	assert.Nil(t, err)
 	assert.Len(t, paramSlice, 2)
 
 	config.IsGlobalService = false
-	paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, true)
 	assert.NotNil(t, err)
 	assert.Len(t, paramSlice, 2)
 
-	paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, false)
 	assert.NotNil(t, err)
 	assert.Len(t, paramSlice, 2)
 
@@ -147,16 +147,16 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, true)
 	assert.Nil(t, err)
 	assert.Len(t, paramSlice, 3)
 
-	paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, false)
 	assert.NotNil(t, err)
 	assert.Len(t, paramSlice, 2)
 
 	anonymousProfile.Region = "cn-north-7"
-	paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
+	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, true)
 	assert.Nil(t, err)
 	assert.Len(t, paramSlice, 3)
 }
@@ -165,16 +165,16 @@ func TestPrepareObtainAccountTokenParam(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
 	input := []string{"--offset=1", util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUsername", util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword", util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomain", util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"}
 	params := parseInputUserParamToMapForTest(input)
-	err := prepareObtainAccountTokenParam(ctx, params, true)
+	err := prepareObtainAccountTokenParam(ctx, params, true, false)
 	assert.NotNil(t, err)
 	ctx.Command.Profile.ProjectId = "testProjectId"
-	err = prepareObtainAccountTokenParam(ctx, params, true)
+	err = prepareObtainAccountTokenParam(ctx, params, true, false)
 	assert.Nil(t, err)
 	ctx.Command.Profile.ProjectId = util.NullString
-	err = prepareObtainAccountTokenParam(ctx, params, false)
+	err = prepareObtainAccountTokenParam(ctx, params, false, false)
 	assert.NotNil(t, err)
 	ctx.Command.Profile.Region = "test"
-	err = prepareObtainAccountTokenParam(ctx, params, false)
+	err = prepareObtainAccountTokenParam(ctx, params, false, false)
 	assert.Nil(t, err)
 }
 
@@ -200,7 +200,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	}
 	config.IsGlobalService = false
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &anonymousProfile)
-	err = buildExchangeTokenCtx(ctx, true, false)
+	err = buildExchangeTokenCtx(ctx, true)
 	assert.Nil(t, err)
 	config.IsGlobalService = regionParam1
 }
@@ -241,9 +241,8 @@ func TestObtainTokenFromRsp(t *testing.T) {
 }
 
 func TestObtainTokenFromRemote(t *testing.T) {
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx := model.InitializeNewCLIContext()
-	result, err := obtainAccountTokenFromRemote(ctx, regionValue)
+	result, err := obtainAccountTokenFromRemote(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
 	assert.Empty(t, result)
 
@@ -254,13 +253,12 @@ func TestObtainTokenFromRemote(t *testing.T) {
 		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
-	result, err = obtainAccountTokenFromRemote(ctx, regionValue)
+	result, err = obtainAccountTokenFromRemote(ctx)
 	assert.Empty(t, result)
 	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme"))
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	regionParam := config.IsGlobalService
 	anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
 	err := prepareTokenProfileForTest(&anonymousProfile)
@@ -271,7 +269,7 @@ func TestExchangeCurrentToken(t *testing.T) {
 	config.IsGlobalService = false
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &anonymousProfile)
 	ctx.Command.HasProjectIdParam = true
-	err = exchangeCurrentToken(ctx, false, ctx.Command.Profile, regionValue)
+	err = exchangeCurrentToken(ctx, ctx.Command.Profile)
 	assert.NotNil(t, err)
 	tk, err := anonymousProfile.GetEncryptToken()
 	assert.Nil(t, err)
@@ -312,25 +310,23 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
 		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 		model.UserProjectId:    &meta.InputParam{Value: "testProjectId", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	err := buildProfileByAccount(ctx, regionValue)
+	err := buildProfileByAccount(ctx)
 	assert.NotNil(t, err)
 	ctx.InputParams[config.PasswordWithCli] = &meta.InputParam{Value: util.NullString, HasParsed: true}
-	err = buildProfileByAccount(ctx, regionValue)
+	err = buildProfileByAccount(ctx)
 	assert.NotNil(t, err)
 }
 
 func TestBuildProfileByToken(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	ctx.Command.HasProjectIdParam = true
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx.Options = meta.InputParams{config.Mode: &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}}
-	err := buildProfileByToken(ctx, regionValue)
+	err := buildProfileByToken(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
 	delete(ctx.Options, config.Mode)
 
 	ctx.AuthParams = meta.InputParams{config.XAuthToken: &meta.InputParam{Value: "testToken1", HasParsed: true}}
-	assert.Nil(t, buildProfileByToken(ctx, regionValue))
+	assert.Nil(t, buildProfileByToken(ctx))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
 	assert.Equal(t, "cn-north-7", ctx.Command.Profile.Region)
 	assert.Equal(t, "testProjectId", ctx.Command.Profile.ProjectId)
@@ -338,7 +334,7 @@ func TestBuildProfileByToken(t *testing.T) {
 	ctx.Command.Profile = &config.Profile{}
 	ctx.Command.HasProjectIdParam = false
 	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "testToken2", HasParsed: true}}
-	assert.Nil(t, buildProfileByToken(ctx, regionValue))
+	assert.Nil(t, buildProfileByToken(ctx))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 
@@ -346,7 +342,7 @@ func TestBuildProfileByToken(t *testing.T) {
 		config.ProfileFieldWithCli: &meta.InputParam{Value: config.DefaultProfile, HasParsed: true},
 		config.ProfileField:        &meta.InputParam{Value: "aoding", HasParsed: true},
 	}
-	assert.Nil(t, buildProfileByToken(ctx, regionValue))
+	assert.Nil(t, buildProfileByToken(ctx))
 	assert.True(t, len(ctx.Command.Profile.XAuthToken) > 0)
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 }
@@ -406,8 +402,7 @@ func TestObtainAccountToken(t *testing.T) {
 		config.Password: &meta.InputParam{Value: "testPassword", HasParsed: true},
 		config.Domain:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 	}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	err := obtainAccountToken(ctx, ctx.Command.Profile, regionValue)
+	err := obtainAccountToken(ctx, ctx.Command.Profile, false)
 	assert.NotNil(t, err)
 }
 
@@ -518,8 +513,7 @@ func TestSetProfileFromConfig(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: configuration},
 		&config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	ctx.Options[config.ProfileFieldWithCli] = &meta.InputParam{Value: "testTime01", HasParsed: true}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	err = setProfileFromConfig(ctx, regionValue)
+	err = setProfileFromConfig(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -669,36 +663,35 @@ func TestBuildTempProfileByParams(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
 		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Profile = &config.Profile{Region: "cn-north-7"}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx.AuthParams = meta.InputParams{config.AgName: &meta.InputParam{Value: "test", HasParsed: true}}
-	err := buildTempProfileByParams(ctx, regionValue)
+	err := buildTempProfileByParams(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 	}
 	ctx.AuthParams = meta.InputParams{config.UserNameWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = buildTempProfileByParams(ctx, regionValue)
+	err = buildTempProfileByParams(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
 	}
 	ctx.AuthParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = buildTempProfileByParams(ctx, regionValue)
+	err = buildTempProfileByParams(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 	}
 	ctx.AuthParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = buildTempProfileByParams(ctx, regionValue)
+	err = buildTempProfileByParams(ctx)
 	assert.Nil(t, err)
 	ctx.AuthParams = meta.InputParams{}
-	err = buildTempProfileByParams(ctx, regionValue)
+	err = buildTempProfileByParams(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
 	}
 	ctx.Options = meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true}}
-	err = buildTempProfileByParams(ctx, regionValue)
+	err = buildTempProfileByParams(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))

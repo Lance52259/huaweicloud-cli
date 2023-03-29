@@ -255,7 +255,7 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
 			continue
 		}
-		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList) {
+		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1 {
 			recordNonEndingError(response)
 			continue
 		}
@@ -431,7 +431,7 @@ func buildTempProfile(ctx *model.Context, regionValue *meta.InputParam) {
 	}
 	// 使用未经校验的参数构造profile用于apie（全局服务）接口调用，此处赋值为true
 	config.IsGlobalService = true
-	err := buildTempProfileByParams(certCtx, regionValue)
+	err := buildTempProfileByParams(certCtx)
 	if err != nil || certCtx.Command.Profile == nil || certCtx.Command.Profile.IsValid() != nil {
 		return
 	}

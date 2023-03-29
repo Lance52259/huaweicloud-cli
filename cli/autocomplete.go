@@ -492,7 +492,7 @@ func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.Input
 	if err := buildCtxParam(compCtx, getProjectIdCtx); err != nil {
 		return err
 	}
-	if err := buildTempProfileByParams(getProjectIdCtx, regionValue); err != nil {
+	if err := buildTempProfileByParams(getProjectIdCtx); err != nil {
 		return err
 	}
 	compCtx.Command.Profile = getProjectIdCtx.Command.Profile
