@@ -360,8 +360,8 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if err != nil {
 		return paramSlice
 	}
-	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.Host
-	ctx.Command.Definition.Request.Host = ctx.Command.Host
+	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.HostList
+	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
 	// 输入等号时提示参数值
 	if strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		return complete.completeParamValues(ctx, currentRegionValue)
@@ -492,7 +492,7 @@ func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.Input
 	if err := buildCtxParam(compCtx, getProjectIdCtx); err != nil {
 		return err
 	}
-	if err := buildTempProfileByParams(getProjectIdCtx, regionValue); err != nil {
+	if err := buildTempProfileByParams(getProjectIdCtx); err != nil {
 		return err
 	}
 	compCtx.Command.Profile = getProjectIdCtx.Command.Profile

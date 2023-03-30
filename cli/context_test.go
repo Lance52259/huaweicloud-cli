@@ -155,20 +155,38 @@ func TestBuildAuthMode(t *testing.T) {
 	cliRequest := &meta.CLIRequest{}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
 	ctx.Command.Service = model.IamServer
+	cliRequest.HostList = []string{"test"}
 	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
+	assert.Len(t, cliRequest.AuthMode, 1)
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	}
 
 	ctx.Command.Service = "iotda"
 	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode)
+	assert.Len(t, cliRequest.AuthMode, 1)
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.XAuthToken, cliRequest.AuthMode[0])
+	}
 
 	ctx.Command.Profile.AuthMode = meta.AkSk
 	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode)
+	assert.Len(t, cliRequest.AuthMode, 1)
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode[0])
+	}
 
-	cliRequest.Host = "iotda.cn-north-7.myhuaweicloud" + util.DotCom
+	cliRequest.HostList = []string{"iotda.cn-north-7.myhuaweicloud" + util.DotCom}
 	buildAuthMode(ctx, cliRequest)
-	assert.Equal(t, meta.AkSk, cliRequest.AuthMode)
+	assert.Len(t, cliRequest.AuthMode, 1)
+	if len(cliRequest.AuthMode) == 1 {
+		assert.Equal(t, meta.AkSk, cliRequest.AuthMode[0])
+	}
+	cliRequest.HostList = append(cliRequest.HostList, "test")
+	buildAuthMode(ctx, cliRequest)
+	assert.Len(t, cliRequest.AuthMode, 2)
+	assert.Equal(t, meta.AkSk, cliRequest.AuthMode[0])
+	assert.Equal(t, meta.DerivedAkSk, cliRequest.AuthMode[1])
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
@@ -323,7 +341,7 @@ func TestSetDependencyRequestUrl(t *testing.T) {
 	assert.Equal(t, "https://test.huaweicloud.com/v4/products?online_cli=true", servicesUrl)
 	assert.Equal(t, "https://test.huaweicloud.com/v2/versions", versionListUrl)
 	assert.Equal(t, "https://test.huaweicloud.com/v3/apis", apiListUrl)
-	assert.Equal(t, "https://test.huaweicloud.com/v1/groups", endPointsUrl)
+	assert.Equal(t, "https://test.huaweicloud.com/v2/groups", endPointsUrl)
 	assert.Equal(t, "https://test.huaweicloud.com/v4/apis/detail", apiUrl)
 	assert.Equal(t, "https://test.huawei.com/cli/", system.CliToolUrl)
 	assert.Equal(t, "https://test.huawei.com/openapi-metadata/", system.OriginRepoUrl)

@@ -499,4 +499,5 @@ func envDictCN() {
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42_TIP] = "《隐私声明》"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP] = "《移动云隐私权政策》"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIP] = "《隐私声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_FE_TIP] = "隐私声明"
 }

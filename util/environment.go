@@ -46,6 +46,9 @@ var (
 	// 支持API诊断的站点
 	SupportAPIDiagnosisStation = []string{cnStation, intlStation}
 
+	// 支持V2版本Groups接口的站点
+	SupportV2GroupsStation = []string{cnStation, intlStation}
+
 	// 需要校验URL的协议与地址的站点
 	NeedCheckUrlStation = []string{cnStation, intlStation}
 
@@ -212,6 +215,8 @@ func GetPrivacyStatementMessage() string {
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_CAE_TIP), PrivacyStatementUrl)
 	case europeStation:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+	case feStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIP), PrivacyStatementUrl)
 	default:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
 	}

@@ -225,6 +225,10 @@ func buildErrCenterServiceQuery(service string) string {
 	return util.RefSeparator + service
 }
 
+func buildErrCenterKeywordQuery(query string) string {
+	return strings.ReplaceAll(query, "&product=", "&productshort=")
+}
+
 // 从Error Center获取解决方案并向用户提示
 func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 	// 获取error solution相关信息时，不展示期间的debug信息
@@ -238,12 +242,12 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 	}
 	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
 	if err != nil {
-		return err, reqQuery
+		return err, buildErrCenterKeywordQuery(reqQuery)
 	}
 	if len(es.filteredSols) == 0 {
 		if es.totalSolLen > 0 {
 			// 有解决方案，但其不属于当前服务时，提示当前错误码的错误中心链接
-			return fmt.Errorf("no solution available for current service in %s response", es.source), reqQuery
+			return fmt.Errorf("no solution available for current service in %s response", es.source), buildErrCenterKeywordQuery(reqQuery)
 		} else {
 			// 获取不到解决方案时，只提示当前服务的错误中心链接
 			return fmt.Errorf("no solution available in %s response", es.source), buildErrCenterServiceQuery(serviceName)
@@ -254,7 +258,7 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
 		util.WarnWithOutLineWrap(tableLines)
 	}
-	return err, reqQuery
+	return err, buildErrCenterKeywordQuery(reqQuery)
 }
 
 // 创建用于表格化输出error solution的结构体

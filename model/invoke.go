@@ -33,13 +33,7 @@ func isAllowReqScheme(reqUrl string) bool {
 	return strings.EqualFold(reqUrl, TagHttps) || strings.EqualFold(reqUrl, "http")
 }
 
-func SendRequest(request *http.Request, retryCount int) (*http.Response, error) {
-	var isTargetApi bool
-	if retryCount != -1 {
-		isTargetApi = true
-	} else {
-		retryCount = 0
-	}
+func SendRequest(request *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
 	if !isAllowReqScheme(request.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme))
 	}
@@ -52,8 +46,10 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 		response, err := client.Do(request)
 		if err != nil {
 			if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
+				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", request.Method, request.URL.String(), getMaskingIpData(err.Error())))
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
+				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", request.Method, request.URL.String(), getMaskingIpData(err.Error())))
 				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
 			} else {
 				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签

@@ -14,12 +14,19 @@ type CLIRequest struct {
 	Body             interface{}                                        // body 体
 	XApiExplorerAuth bool                                               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
 	ContentType      string                                             // 内容格式 默认application/json
-	Host             string                 `json:"Host,omitempty"`     // api 的终端节点 主机
+	HostList         []string               `json:"HostList,omitempty"` // api 的终端节点 主机
 	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
-	AuthMode         AuthMode               `json:"AuthMode,omitempty"` // 请求时的Auth模式
+	AuthMode         []AuthMode             `json:"AuthMode,omitempty"` // 请求时的Auth模式
 	Headers          InputParams            `json:"Headers,omitempty"`  // 请求头参数
 	Cookie           InputParams            `json:"Cookie,omitempty"`   // 请求的cookie位置参数
 	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
+}
+
+// 避免日志打印中出现敏感信息
+type CLIDebugRequest struct {
+	Path     string   // api 资源路径
+	HostList []string // api 的终端节点 主机
+	Query    string   // 查询参数
 }
 
 type WaitDefinition struct {
@@ -112,9 +119,10 @@ type VersionDefinition struct {
 }
 
 type EndpointDefinition struct {
-	Region   string `json:"region"`
-	GroupId  string `json:"groupId"`
-	Endpoint string `json:"endpoint"`
+	Region    string   `json:"region"`
+	GroupId   string   `json:"groupId"`
+	Endpoint  string   `json:"endpoint,omitempty"`
+	Endpoints []string `json:"endpoints,omitempty"`
 }
 
 type EndpointList struct {

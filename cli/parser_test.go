@@ -200,7 +200,7 @@ func TestReplaceParamReference(t *testing.T) {
 	paramArr[1] = bodyParamMap
 	assembleDefinitions(resultMap)
 	replaceParamReference(bodyParamMap)
-	_, ok  := refMap["CreateServersReq"]
+	_, ok := refMap["CreateServersReq"]
 	assert.True(t, ok)
 }
 
@@ -442,7 +442,7 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	return model.SendRequest(request, -1)
+	return model.SendRequest(request, 0, false)
 }
 
 func TestAddApiVersion(t *testing.T) {
@@ -574,7 +574,7 @@ func TestDoOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	response, err := model.SendRequest(request, -1)
+	response, err := model.SendRequest(request, 0, false)
 	assert.Nil(t, err)
 	if err != nil {
 		return

@@ -159,8 +159,8 @@ func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (u
 	if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
 		return endpointCount, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
-	count, isExist := endpointMap["count"].(float64)
-	if !isExist || count == 0 {
+	count, ok := endpointMap["count"].(float64)
+	if !ok || count == 0 {
 		return endpointCount, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
 	}
 	endpointCount = uint16(count)
@@ -195,15 +195,22 @@ func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.Endpoin
 			if !ok {
 				continue
 			}
-			endpointDefinition.Endpoint, ok = itemMap["domain_url"].(string)
+			endpoints, ok := itemMap["domain_urls"].([]interface{})
 			if !ok {
-				continue
+				// 此处兼容v1版本的接口返回值或旧的离线数据包数据
+				if domainUrl, ok := itemMap["domain_url"]; ok {
+					endpoints = []interface{}{domainUrl}
+				} else {
+					continue
+				}
 			}
-			endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
-			if !ok {
-				endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-				continue
+			endpointDefinition.Endpoints = []string{}
+			for _, endpoint := range endpoints {
+				if e, ok := endpoint.(string); ok {
+					endpointDefinition.Endpoints = append(endpointDefinition.Endpoints, e)
+				}
 			}
+			endpointDefinition.GroupId, _ = itemMap["group_id"].(string)
 			endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
 		}
 	}

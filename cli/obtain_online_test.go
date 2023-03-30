@@ -225,6 +225,28 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	system.OriginRepoUrl = originRepoUrlBak
 }
 
+func TestIsEndpointListCorrect(t *testing.T) {
+	fCache := meta.NewFileCache(meta.EndpointCacheType, "test", &meta.EndpointList{}, false)
+	endpoints, flag := isEndpointListCorrect(fCache)
+	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{}}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoint: "testEndpoint"}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.False(t, flag)
+
+	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{"testEndpoint"}}}}
+	endpoints, flag = isEndpointListCorrect(fCache)
+	assert.True(t, flag)
+	assert.Len(t, endpoints.GroupList, 1)
+	if len(endpoints.GroupList) == 1 {
+		assert.Equal(t, meta.EndpointDefinition{Region: "", GroupId: "", Endpoint: "", Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
+	}
+}
+
 func TestGetApiDetails(t *testing.T) {
 	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
 	command.Service = "HWCloudCliTest"
@@ -249,7 +271,7 @@ func TestGetApiDetailsFromRemote(t *testing.T) {
 	assert.Len(t, result.Params, 11)
 	assert.Equal(t, "测试自定义复杂body体参数组合", result.Description)
 	assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", result.Request.Path)
-	assert.Empty(t, result.Request.Host)
+	assert.Empty(t, result.Request.HostList)
 }
 
 func TestGetServicesFromRemote(t *testing.T) {
@@ -322,9 +344,9 @@ func TestGetRegionsFromEndpoints(t *testing.T) {
 	regions := getRegionsFromEndpoints(endpoints)
 	assert.True(t, len(regions) == 0)
 	endpoints.GroupList = []meta.EndpointDefinition{
-		{Region: "test1", GroupId: "testGroupId1", Endpoint: "test1.endpoint.xx"},
-		{Region: "test1", GroupId: "testGroupId2", Endpoint: "test2.endpoint.xx"},
-		{Region: "test2", GroupId: "testGroupId2", Endpoint: "test3.endpoint.xx"},
+		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
+		{Region: "test1", GroupId: "testGroupId2", Endpoints: []string{"test2.endpoint.xx"}},
+		{Region: "test2", GroupId: "testGroupId2", Endpoints: []string{"test3.endpoint.xx"}},
 	}
 	regions = getRegionsFromEndpoints(endpoints)
 	assert.Len(t, regions, 2)
@@ -395,7 +417,7 @@ func TestGetApiDetailFromAPIERemote(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "StartInstance/v1"}
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
-	assert.Empty(t, apiDetails.Request.Host)
+	assert.Empty(t, apiDetails.Request.HostList)
 	assert.NotEmpty(t, apiDetails.Request.Path)
 }
 

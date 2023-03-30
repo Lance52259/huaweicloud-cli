@@ -138,7 +138,8 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 func getOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
 	if fileCache.Load() == nil {
-		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+		// 判断解析后的离线数据内容是否正确，确认正确后返回
+		if item, flag := isEndpointListCorrect(fileCache); flag {
 			return item, nil
 		}
 	}

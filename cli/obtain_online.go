@@ -169,7 +169,8 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
-		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+		// 判断本地数据内容是否正确，确认正确后返回
+		if item, flag := isEndpointListCorrect(fileCache); flag {
 			isLocalCache = true
 			return item, isLocalCache, nil
 		}
@@ -190,6 +191,23 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 		}
 	}
 	return nil, isLocalCache, err
+}
+
+func isEndpointListCorrect(fileCache *meta.FileCache) (*meta.EndpointList, bool) {
+	endpointList, ok := fileCache.Data.(*meta.EndpointList)
+	if !ok || endpointList.GroupList == nil {
+		return endpointList, false
+	}
+
+	if len(endpointList.GroupList) == 0 {
+		return endpointList, false
+	}
+	for _, endpoint := range endpointList.GroupList {
+		if len(endpoint.Endpoints) == 0 {
+			return endpointList, false
+		}
+	}
+	return endpointList, true
 }
 
 // 远程获取服务的endpoint列表
@@ -437,9 +455,13 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 	var offset uint16 // 偏移量
 	util.CLIDebug("EndpointListUrl: " + endPointsUrl)
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
+	psKey := "productshort"
+	if util.IsElemInSlice(util.Station, util.SupportV2GroupsStation) {
+		psKey = "product_short"
+	}
 	for {
-		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?productshort=%s&limit=100&offset=%v",
-			endPointsUrl, util.EscapeQueryParam(command.Service), offset))
+		responseBodyBytes, err = getEndpointsFromAPIE(command, fmt.Sprintf("%s?%s=%s&limit=100&offset=%v",
+			endPointsUrl, psKey, util.EscapeQueryParam(command.Service), offset))
 		if err != nil {
 			return endpointList, err
 		}

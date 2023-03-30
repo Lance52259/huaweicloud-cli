@@ -9,7 +9,8 @@ import (
 	"net/http"
 )
 
-func GetCred(request *http.Request, currentProfile *config.Profile, certMode meta.AuthMode) (err error) {
+func GetCred(request *http.Request, currentProfile *config.Profile, certMode meta.AuthMode) error {
+	var err error
 	switch certMode {
 	case meta.XAuthToken:
 		token, err := currentProfile.GetEncryptToken()

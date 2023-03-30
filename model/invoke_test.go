@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -111,11 +111,11 @@ func TestIsAllowReqScheme(t *testing.T) {
 func TestSendRequest(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequest(request, 2)
+	_, err = SendRequest(request, 2, true)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
 	servicesUrl := os.Getenv("Api_Url") + "/v4/products?online_cli=true"
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequest(request, -1)
+	_, err = SendRequest(request, 0, false)
 	assert.Nil(t, err)
 }

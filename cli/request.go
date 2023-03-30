@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -39,38 +39,20 @@ func formatRequestData(data interface{}) (io.Reader, error) {
 	return body, nil
 }
 
-func buildEndpoint(ctx *model.Context, cliRequest *meta.CLIRequest) {
+func buildEndpointAndHostList(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.EndpointWithCli)
 	if len(endpointKey) > 0 {
 		cliRequest.Endpoint = endpointValue.Value
-		ctx.DebugRequest.Endpoint = model.ValueForDebug(endpointValue)
+		cliRequest.HostList = []string{cliRequest.Endpoint}
+		ctx.DebugRequest.HostList = []string{model.ValueForDebug(endpointValue)}
+		return
 	}
-}
-
-func buildHost(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	bucketKey, bucketValue := config.GetReservedParamValue(ctx.HeaderParams, util.HeaderHost)
-	if len(bucketKey) > 0 {
-		strArr := strings.Split(bucketValue.Value, util.Separator)
-		if util.IsSelfDefHost(bucketValue.Value) {
-			cliRequest.Host = strArr[0]
-			if bucketValue.IsEncrypt {
-				ctx.DebugRequest.Host = util.AnonymizeAll()
-			} else {
-				ctx.DebugRequest.Host = strArr[0]
-			}
-			return
-		}
-		cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
-		if bucketValue.IsEncrypt {
-			ctx.DebugRequest.Host = util.AnonymizeAll() + util.Separator + ctx.DebugRequest.Host
-		} else {
-			ctx.DebugRequest.Host = strArr[0] + util.Separator + ctx.DebugRequest.Host
-		}
-	}
+	ctx.DebugRequest.HostList = cliRequest.HostList
 }
 
 func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
 	if !strings.Contains(cliRequest.Path, "{{") {
+		ctx.DebugRequest.Path = cliRequest.Path
 		return nil
 	}
 	pathParams := make(map[string]string, 10)
@@ -101,10 +83,8 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 			return err
 		}
 	}
-
+	ctx.DebugRequest.Path = assignmentToPath(cliRequest.Path, debugPathParams)
 	cliRequest.Path = assignmentToPath(cliRequest.Path, pathParams)
-	ctx.DebugRequest.Path = assignmentToPath(ctx.DebugRequest.Path, debugPathParams)
-
 	return isPathValid(cliRequest.Path)
 }
 
@@ -139,7 +119,7 @@ func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[stri
 		if len(ctx.Command.Profile.DomainId) == 0 {
 			setDomainIdByRemote(ctx)
 			if len(ctx.Command.Profile.DomainId) == 0 {
-				return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
+				return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
 			}
 		}
 		pathParams[pathDomainId] = ctx.Command.Profile.DomainId
@@ -237,7 +217,7 @@ func getRequestQuery(ctx *model.Context) (string, string, error) {
 			continue
 		}
 		if len(ctx.QueryParams) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 		if model.ParamTypeIsItem(v.ParamType) {
 			queryStr, debugQueryStr = assembleQueryArrayParam(ctx, v)
@@ -245,7 +225,7 @@ func getRequestQuery(ctx *model.Context) (string, string, error) {
 			queryStr, debugQueryStr = assembleQueryBasicParam(ctx, v)
 		}
 		if len(queryStr) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 		result += queryStr
 		debugResult += debugQueryStr
@@ -335,11 +315,11 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 
 func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	// 解析jsonInput中的formData字段
+	var err error
 	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.FormData != nil {
 		ctx.FormData = make(meta.InputParams, len(ctx.Command.JsonInputInfo.JsonContent.FormData))
 		for formDataKey, formDataValue := range ctx.Command.JsonInputInfo.JsonContent.FormData {
-			err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
-			if err != nil {
+			if err = executionWhenCustomInJsonInput(ctx, formDataValue, false); err != nil {
 				return util.UseTagError(err)
 			}
 			ctx.FormData[formDataKey] = &meta.InputParam{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -352,11 +332,11 @@ func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
 
-	if err := buildFormDataParams(ctx, mpWriter); err != nil {
+	if err = buildFormDataParams(ctx, mpWriter); err != nil {
 		return err
 	}
 
-	if err := mpWriter.Close(); err != nil {
+	if err = mpWriter.Close(); err != nil {
 		return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
 	}
 	cliRequest.ContentType = mpWriter.FormDataContentType()
@@ -478,7 +458,7 @@ func assembleHeader(ctx *model.Context, v meta.InnerParam, cliRequest *meta.CLIR
 		cliRequest.Headers[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = &meta.InputParam{Value: strings.TrimSuffix(headerArrayValue, symbol), IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if !flag && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 	}
 	return nil
 }
@@ -487,10 +467,9 @@ func assembleHeaderBasicParam(ctx *model.Context, v meta.InnerParam, cliRequest 
 	paramValue, ok := ctx.HeaderParams[v.ParamName]
 	if ok {
 		cliRequest.Headers[v.ParamName] = paramValue
-		ctx.DebugRequest.Headers[v.ParamName] = paramValue
 	}
 	if !ok && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-		return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 	}
 	return nil
 }
@@ -506,7 +485,7 @@ func buildPathParams(ctx *model.Context, pathParams, debugPathParams map[string]
 			assemblePathBasicParam(ctx, v, pathParams, debugPathParams)
 		}
 		if _, ok := pathParams[strings.TrimSuffix(v.ParamName, util.ArraySuffix)]; !ok && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 		}
 	}
 	return nil

@@ -6,7 +6,6 @@ package util
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"syscall"
 	"time"
@@ -18,13 +17,13 @@ const retryInterval = 100 * time.Millisecond
 func GetFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
-		return fmt.Errorf("failed to load kernel32.dll")
+		return errors.New("failed to load kernel32.dll")
 	}
 	defer syscall.FreeLibrary(dll)
 
 	lockFileFunc, err := syscall.GetProcAddress(dll, "LockFile")
 	if err != nil {
-		return fmt.Errorf("file lock is not supported")
+		return errors.New("file lock is not supported")
 	}
 	for {
 		result, _, _ := syscall.Syscall6(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)

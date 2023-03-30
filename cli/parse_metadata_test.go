@@ -158,8 +158,8 @@ func TestParseAPIEEndpoints(t *testing.T) {
 	_, err = parseAPIEEndpoints([]byte("{\"count\":120}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
-	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_url": "cli.cn-test-1.test.xx"},
-        {"region_id": "cn-test-2", "group_id": "test", "domain_url": "cli.cn-test-2.test.xx"}],"count": 120}`
+	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_urls": ["cli.cn-test-1.test.xx"]},
+        {"region_id": "cn-test-2", "group_id": "test", "domain_urls": ["cli.cn-test-2.test.xx","cli.cn-test-3.test.xx"]}],"count": 120}`
 	groupLen, err := parseAPIEEndpoints([]byte(groupInfoStr), endpointList)
 	assert.Nil(t, err)
 	if err != nil {
@@ -167,7 +167,17 @@ func TestParseAPIEEndpoints(t *testing.T) {
 	}
 	assert.Equal(t, uint16(0x78), groupLen)
 	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoint)
+	if len(endpointList.GroupList) == 2 {
+		assert.Len(t, endpointList.GroupList[0].Endpoints, 1)
+		if len(endpointList.GroupList[1].Endpoints) == 1 {
+			assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoints[0])
+		}
+		assert.Len(t, endpointList.GroupList[1].Endpoints, 2)
+		if len(endpointList.GroupList[1].Endpoints) == 2 {
+			assert.Equal(t, "cli.cn-test-2.test.xx", endpointList.GroupList[1].Endpoints[0])
+			assert.Equal(t, "cli.cn-test-3.test.xx", endpointList.GroupList[1].Endpoints[1])
+		}
+	}
 }
 
 func TestParseOriginEndpoints(t *testing.T) {
@@ -180,15 +190,24 @@ func TestParseOriginEndpoints(t *testing.T) {
 	_, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
-	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_url": "cli.cn-test-1.test.xx"},
-        {"region_id": "cn-test-2", "group_id": "test", "domain_url": "cli.cn-test-2.test.xx"}],"count": 120}`
+	groupInfoStr := `{"groups": [{"region_id": "cn-test-1", "group_id": "test", "domain_urls": ["cli.cn-test-1.test.xx"]},
+        {"region_id": "cn-test-2", "group_id": "test", "domain_urls": ["cli.cn-test-2.test.xx"]}],"count": 120}`
 	err = parseOriginEndpoints([]byte(groupInfoStr), endpointList)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoint)
+	if len(endpointList.GroupList) == 2 {
+		assert.Len(t, endpointList.GroupList[0].Endpoints, 1)
+		if len(endpointList.GroupList[0].Endpoints) == 1 {
+			assert.Equal(t, "cli.cn-test-1.test.xx", endpointList.GroupList[0].Endpoints[0])
+		}
+		assert.Len(t, endpointList.GroupList[1].Endpoints, 1)
+		if len(endpointList.GroupList[1].Endpoints) == 1 {
+			assert.Equal(t, "cli.cn-test-2.test.xx", endpointList.GroupList[1].Endpoints[0])
+		}
+	}
 }
 
 func TestParseEndpoints(t *testing.T) {
@@ -199,21 +218,22 @@ func TestParseEndpoints(t *testing.T) {
 			"domain_url": "cli.cn-test-1.test.xx",
 		},
 		map[string]interface{}{
-			"region_id":  "cn-test-2",
-			"group_id":   12,
-			"domain_url": "cli.cn-test-2.test.xx",
+			"region_id":   "cn-test-2",
+			"group_id":    12,
+			"domain_urls": []interface{}{"cli.cn-test-2.test.xx"},
 		},
 	}
 	endpointList := &meta.EndpointList{}
 	parseEndpoints(endpointGroupSlice, endpointList)
 	assert.Len(t, endpointList.GroupList, 2)
-	assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
-	assert.Empty(t, endpointList.GroupList[1].GroupId)
-
+	if len(endpointList.GroupList) == 2 {
+		assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
+		assert.Empty(t, endpointList.GroupList[1].GroupId)
+	}
 	endpointGroupSlice = []interface{}{
 		map[string]interface{}{
-			"group_id":   "test",
-			"domain_url": "cli.cn-test-1.test.xx",
+			"group_id":    "test",
+			"domain_urls": []interface{}{"cli.cn-test-1.test.xx"},
 		},
 		map[string]interface{}{
 			"region_id": "cn-test-2",
