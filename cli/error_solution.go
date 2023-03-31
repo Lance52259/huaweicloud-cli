@@ -26,8 +26,8 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestI
 	if !util.IsElemInSlice(util.Station, util.SupportAPIDiagnosisStation) {
 		if err, query := warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service); err != nil {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_ERROR_CENTER_LINK_TIPS, consoleUrl, query))
-			return
 		}
+		return
 	}
 	// 仅华为云中国站、国际站支持通过API诊断服务获取解决方案
 	apiDiagnosisLink := getAPIDiagnosisLink(requestId, errCode, errMsg)
