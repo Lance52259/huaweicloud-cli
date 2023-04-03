@@ -43,8 +43,10 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 
 	util.Station = "test"
 	ctx.Write.(*bytes.Buffer).Reset()
+	ctx.Command.Service = "VPC"
+	inputStr = `{"error": {"error_code": "VPC.2502"}}`
 	processFailedRespBodyAndErrInfo(ctx, inputStr, "requestId")
-	assert.Equal(t, "\"HWCloudCliTest.05\"\n", ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, "\"VPC.2502\"\n", ctx.Write.(*bytes.Buffer).String())
 	write.Reset()
 	util.Station = "cn"
 }

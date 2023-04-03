@@ -135,12 +135,12 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 	if ctx.Command.Profile.AuthMode == meta.XAuthToken {
 		return nil
 	}
-
-	if config.IsGlobalService {
-		return addDomainIdHeader(ctx, cliRequest)
+	if ctx.Command.Profile.AuthMode == meta.AkSk {
+		if config.IsGlobalService {
+			return addDomainIdHeader(ctx, cliRequest)
+		}
+		addProjectIdHeader(ctx, cliRequest, regionValue)
 	}
-
-	addProjectIdHeader(ctx, cliRequest, regionValue)
 	return nil
 }
 

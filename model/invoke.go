@@ -17,15 +17,15 @@ func ConstructUrl(scheme, host, path, query string) string {
 	return scheme + "://" + host + path + query
 }
 
-func SendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
-	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	request.Header.Add(util.HeaderContentType, TagApplicationJson)
+func SendSimpleRequest(req *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
+	req.Header.Add(util.XLanguage, util.RequestHeaderLang)
+	req.Header.Add(util.HeaderContentType, TagApplicationJson)
 	client, err := BuildHttpClient(readTimeout, connectTimeout)
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Add(userAgentReqHeader, getUserAgentValue())
-	return client.Do(request)
+	req.Header.Add(userAgentReqHeader, getUserAgentValue())
+	return client.Do(req)
 }
 
 // 校验请求协议
@@ -33,30 +33,30 @@ func isAllowReqScheme(reqUrl string) bool {
 	return strings.EqualFold(reqUrl, TagHttps) || strings.EqualFold(reqUrl, "http")
 }
 
-func SendRequest(request *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
-	if !isAllowReqScheme(request.URL.Scheme) {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme))
+func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
+	if !isAllowReqScheme(req.URL.Scheme) {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, req.URL.Scheme))
 	}
-	request.Header.Add(userAgentReqHeader, getUserAgentValue())
+	req.Header.Add(userAgentReqHeader, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err
 	}
 	for i := 0; i < retryCount+1; i++ {
-		response, err := client.Do(request)
+		response, err := client.Do(req)
 		if err != nil {
 			if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
-				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", request.Method, request.URL.String(), getMaskingIpData(err.Error())))
+				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
-				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", request.Method, request.URL.String(), getMaskingIpData(err.Error())))
+				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
 				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
 			} else {
 				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
 				return response, errors.New(getMaskingIpData(err.Error()))
 			}
 		} else if response != nil && isConnectError(response.StatusCode) {
-			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", request.Method, request.URL.String(), response.Status))
+			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", req.Method, getMaskingIpData(req.URL.String()), response.Status))
 			if i < retryCount {
 				continue
 			}
@@ -106,8 +106,8 @@ func getUserAgentValue() string {
 	return userAgent
 }
 
-func GetResponseBodyMap(response *http.Response) (map[string]interface{}, error) {
-	bodyByte, err := util.GetResponseBody(response, true)
+func GetResponseBodyMap(rsp *http.Response) (map[string]interface{}, error) {
+	bodyByte, err := util.GetResponseBody(rsp, true)
 	if err != nil {
 		return nil, err
 	}

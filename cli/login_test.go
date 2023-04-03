@@ -527,6 +527,25 @@ func TestSetProfileFromConfig(t *testing.T) {
 	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 }
 
+func TestSetProfileFromConfig_ecsAgency(t *testing.T) {
+	configuration, err := config.CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	inputParams := meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true}}
+	err = config.ModifyAndSaveConfiguration(configuration, "testEcsAgency", inputParams)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: configuration}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
+	err = setProfileFromConfig(ctx)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
+	inputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testEcsAgency", HasParsed: true}}
+	config.DeleteConfigure(ctx.Command.Conf, inputParams)
+}
+
 func prepareContextForAgProfileTest() *model.Context {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{}},
 		&config.Profile{})

@@ -484,6 +484,14 @@ func buildProfileByEcsAgency(p *config.Profile) error {
 	return getEcsAgTempAKSK(p)
 }
 
+// 当配置项的认证模式是ecsAgency时，获取配置项中的临时AK/SK
+func convertEcsAgProfileToAKSKProfile(p *config.Profile) error {
+	if p.AuthMode == meta.EcsAgency {
+		return getEcsAgTempAKSK(p)
+	}
+	return nil
+}
+
 // 指定认证模式为ecsAgency
 func isEcsAgencyMode(optionParams meta.InputParams) bool {
 	modeKey, modeValue := config.GetReservedParamValue(optionParams, config.Mode)
@@ -552,6 +560,9 @@ func setProfileFromConfig(ctx *model.Context) error {
 		logWhenExchangeTokenFailed(err)
 	}
 	if err = convertAgProfileToTokenProfile(ctx); err != nil {
+		return err
+	}
+	if err = convertEcsAgProfileToAKSKProfile(ctx.Command.Profile); err != nil {
 		return err
 	}
 	if err = ctx.Command.Profile.IsValid(); err != nil {
