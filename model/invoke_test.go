@@ -113,9 +113,23 @@ func TestSendRequest(t *testing.T) {
 	assert.Nil(t, err)
 	_, err = SendRequest(request, 2, true)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
+
 	servicesUrl := os.Getenv("Api_Url") + "/v4/products?online_cli=true"
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequest(request, 0, false)
 	assert.Nil(t, err)
+
+	request.URL.Scheme = "test"
+	_, err = SendRequest(request, 2, true)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, request.URL.Scheme)))
+
+	tempUrl := strings.ReplaceAll(servicesUrl, "cn-north-7", "br-iaas-odin1")
+	request, err = http.NewRequest("GET", tempUrl, bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	_, err = SendRequest(request, 0, false)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "no such host")
+	}
 }
