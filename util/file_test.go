@@ -2,7 +2,6 @@
 package util
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"os"
@@ -100,19 +99,6 @@ func TestGetFileDirAndName(t *testing.T) {
 	assert.Equal(t, "test.json", fileName)
 }
 
-func TestHandleDownloadFile(t *testing.T) {
-	err := HandleDownloadFile(nil, "test")
-	assert.Nil(t, err)
-	err = HandleDownloadFile(os.ErrPermission, "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_PERMISSION_ERROR, "test")))
-	err = HandleDownloadFile(os.ErrNotExist, "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, "test")))
-	err = HandleDownloadFile(errors.New(NoSpaceToWritStr), "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, "test")))
-	err = HandleDownloadFile(errors.New("error"), "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_FAILED, "error")))
-}
-
 func TestReadUserConfirm(t *testing.T) {
 	flag, err := ReadUserConfirm()
 	assert.NotNil(t, err)
@@ -125,7 +111,7 @@ func TestReadPlainTextInput(t *testing.T) {
 	assert.Equal(t, NullString, flag)
 }
 
-func TestDownloadFileToLocal(t *testing.T) {
+func TestDownloadRspFileToLocal(t *testing.T) {
 	fileName := "TestDownloadFileToLocal.txt"
 	RemovePath(fileName)
 	err := createFileForTest(fileName, CliShortName)
@@ -145,7 +131,7 @@ func TestDownloadFileToLocal(t *testing.T) {
 		}
 		RemovePath(fileName, copyFileName)
 	}()
-	err = DownloadFileToLocal(copyFileName, fileReader)
+	err = DownloadRspFileToLocal(copyFileName, fileReader)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -156,7 +142,7 @@ func TestDownloadFileToLocal(t *testing.T) {
 		return
 	}
 	assert.NotZero(t, copyFileInfo.Size())
-	err = DownloadFileToLocal(copyFileName, fileReader)
+	err = DownloadRspFileToLocal(copyFileName, fileReader)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_INVALID_PARAMETER)))
 
 }

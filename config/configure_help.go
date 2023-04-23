@@ -56,6 +56,7 @@ func GetSysParamDescTip() map[string]string {
 		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
 		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
 		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
+		WarningMsg:             util.GetMessageWithOneParam(util.MSG_WARNING_MSG_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
 	}
 }
 

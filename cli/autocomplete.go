@@ -141,7 +141,7 @@ func needSkpCustomFlagParam(autoCompleteCommand *model.Command) bool {
 
 // 判断当前参数与待补全的参数是否相等
 func isTheSameParam(inputParam, param string) bool {
-	if strings.EqualFold(param, model.Yes) {
+	if strings.EqualFold(param, util.Yes) {
 		return strings.EqualFold(inputParam, param)
 	}
 	if model.IsNoValueParam(util.ParamPrefix + param) {
@@ -288,7 +288,7 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpC
 	if currentParamKey != config.ProfileFieldWithCli {
 		return paramSlice, false
 	}
-	if conf.ConfigureErr != nil || len(conf.Configuration.Profiles) == 0 {
+	if conf.GetErr != nil || len(conf.Configuration.Profiles) == 0 {
 		return paramSlice, true
 	}
 

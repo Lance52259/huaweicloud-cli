@@ -2,13 +2,10 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -32,10 +29,18 @@ func TestSetCurrentProfile(t *testing.T) {
 
 func TestSetAgreePrivacy_configure(t *testing.T) {
 	conf := Configuration{AgreePrivacy: util.TrueStr}
-	conf.SetAgreePrivacy(util.FalseStr)
+	conf.setAgreePrivacy(util.FalseStr)
 	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
-	conf.SetAgreePrivacy(util.TrueStr)
+	conf.setAgreePrivacy(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.AgreePrivacy)
+}
+
+func TestSetWarning(t *testing.T) {
+	conf := Configuration{Warning: util.TrueStr}
+	conf.setWarning(util.FalseStr)
+	assert.Equal(t, util.FalseStr, conf.Warning)
+	conf.setWarning(util.TrueStr)
+	assert.Equal(t, util.TrueStr, conf.Warning)
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -73,7 +78,7 @@ func TestSetAuthParam(t *testing.T) {
 	testProfile.AccessKeyId = "ak"
 	err = setAuthParam(testParams, testProfile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 }
 
 func TestSetAgAuthParam(t *testing.T) {
@@ -122,46 +127,6 @@ func TestSetAKSKAuthParam(t *testing.T) {
 	assert.Equal(t, "test", string(sT))
 }
 
-func TestWriteConfigureFileToLocal(t *testing.T) {
-	err := writeConfigureFileToLocal(filepath.Join(meta.RootPath, "test.txt"), []byte("testBytes"), 0600)
-	assert.Nil(t, err)
-	util.RemovePath(filepath.Join(meta.RootPath, "test.txt"))
-}
-
-func TestHandleErrorForWriteConfFile(t *testing.T) {
-	err := handleErrorForWriteConfFile(nil)
-	assert.Nil(t, err)
-
-	err = handleErrorForWriteConfFile(os.ErrPermission)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath)))
-
-	err = handleErrorForWriteConfFile(os.ErrNotExist)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath)))
-
-	err = handleErrorForWriteConfFile(errors.New(util.NoSpaceToWritStr))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath)))
-
-	err = handleErrorForWriteConfFile(errors.New("error"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, "error")))
-}
-
-func TestHandleWriteErrorForSaveConf(t *testing.T) {
-	err := handleWriteErrorForSaveConf(nil)
-	assert.Nil(t, err)
-
-	err = handleWriteErrorForSaveConf(os.ErrPermission)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath)))
-
-	err = handleWriteErrorForSaveConf(os.ErrNotExist)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath)))
-
-	err = handleWriteErrorForSaveConf(errors.New(util.NoSpaceToWritStr))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath)))
-
-	err = handleWriteErrorForSaveConf(errors.New("error"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, "error")))
-}
-
 func TestSetConfigure(t *testing.T) {
 	profileName := "testSetConfigure"
 	paramMap := meta.InputParams{
@@ -172,15 +137,15 @@ func TestSetConfigure(t *testing.T) {
 		Region:          &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 		SystemProjectId: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	SetConfigure(conf, paramMap)
 	profile, isProfileExist := conf.Configuration.GetProfile(profileName)
 	assert.Equal(t, profileName, profile.ProfileName)
 	assert.True(t, isProfileExist)
 	conf.Configuration.deleteProfile(profileName)
 
-	conf = &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
-	util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
+	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	util.RemovePath(meta.RootFolderPath, meta.CipherFilePath, meta.ConfigPath)
 	paramMap[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	SetConfigure(conf, paramMap)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
@@ -198,7 +163,7 @@ func TestSetConfigureContent(t *testing.T) {
 	}
 	defaultProfile, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
 	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
 	err := SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
@@ -230,7 +195,7 @@ func TestSetConfigureContent(t *testing.T) {
 	testProfile.SecretAccessKey = base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
-	util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+	util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 }
 
 func TestCheckNewSet(t *testing.T) {
@@ -240,7 +205,7 @@ func TestCheckNewSet(t *testing.T) {
 
 	paramMap[AgDomainId] = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
 	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 
 	paramMap[AgName] = &meta.InputParam{Value: "test", HasParsed: true}
 	paramMap[SourceProfile] = &meta.InputParam{Value: "test", HasParsed: true}
@@ -259,7 +224,7 @@ func TestCheckNewSet(t *testing.T) {
 	delete(paramMap, Mode)
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TestAK", HasParsed: true}
 	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "TestSK", HasParsed: true}
 	err = checkNewSet(paramMap)
@@ -327,7 +292,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 
 	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
@@ -336,7 +301,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
 	err = ModifyProfile(conf, DefaultProfile, paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 	delete(paramMap, Lang)
 	delete(paramMap, AgName)
 	paramMap[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
@@ -344,13 +309,13 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 
 func TestModifyCommonConfig(t *testing.T) {
 	configuration := &Configuration{}
-	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr}}
+	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr},
+		AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr},
+		WarningMsg:            &meta.InputParam{Value: util.FalseStr}}
 	ModifyCommonConfig(configuration, paramMap)
 	assert.Equal(t, util.FalseStr, configuration.Offline)
-	assert.Len(t, paramMap, 0)
-	paramMap = meta.InputParams{AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr}}
-	ModifyCommonConfig(configuration, paramMap)
 	assert.Equal(t, util.FalseStr, configuration.AgreePrivacy)
+	assert.Equal(t, util.FalseStr, configuration.Warning)
 	assert.Len(t, paramMap, 0)
 }
 
@@ -363,7 +328,7 @@ func TestSetProfileValue(t *testing.T) {
 
 	err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
 	err = setProfileValue(meta.InputParams{RetryCount: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))

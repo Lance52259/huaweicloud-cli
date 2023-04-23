@@ -12,7 +12,7 @@ import (
 
 func TestSetCustomParam(t *testing.T) {
 	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom01", HasParsed: true}}
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	setCustomParam(conf, testParams)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 
@@ -20,7 +20,7 @@ func TestSetCustomParam(t *testing.T) {
 	assert.Nil(t, err)
 	err = saveConfiguration(conf.Configuration)
 	assert.Nil(t, err)
-	defer util.RemovePath(meta.RootKeyPath, meta.RootsFilePath, meta.ConfigPath)
+	defer util.RemovePath(meta.RootFolderPath, meta.CipherFilePath, meta.ConfigPath)
 	setCustomParam(conf, testParams)
 	err = GetProfile(conf, testParams[ProfileFieldWithCli].Value)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[ProfileFieldWithCli].Value)))
@@ -46,10 +46,10 @@ func TestSetCustomParam(t *testing.T) {
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
-	util.RemovePath(meta.RootKeyPath)
+	util.RemovePath(meta.RootFolderPath)
 	setCustomParam(conf, testParams)
 	localConf, err = GetConfiguration()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
 }
 
 func setCustomProfileForTest(conf *Conf) error {
@@ -64,7 +64,7 @@ func setCustomProfileForTest(conf *Conf) error {
 	}
 	err = ModifyProfile(configuration, "testCustom", paramMap)
 	conf.Configuration = configuration
-	conf.ConfigureErr = err
+	conf.GetErr = err
 	return err
 }
 
@@ -100,7 +100,7 @@ func setCustomProfileAndAddCustomParamForTest(conf *Conf) (*Configuration, error
 }
 
 func TestDeleteProfileCustomParam(t *testing.T) {
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	configuration, err := setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
 	if err != nil {
@@ -129,11 +129,11 @@ func TestDeleteProfileCustomParam(t *testing.T) {
 
 	deleteProfileCustomParam(configuration, "testCustom", util.NullString)
 	assert.Nil(t, configuration.Profiles[0].CustomParam)
-	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath, meta.ConfigPath)
+	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
 }
 
 func TestGetCustomParamValue(t *testing.T) {
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	_, err := setCustomProfileAndAddCustomParamForTest(conf)
 	assert.Nil(t, err)
 	if err != nil {

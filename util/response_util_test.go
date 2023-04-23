@@ -123,7 +123,7 @@ func TestRecordRequestId(t *testing.T) {
 func TestGetReqId(t *testing.T) {
 	resp := &http.Response{}
 	assert.Equal(t, NullString, GetReqId(resp))
-	resp.Header=http.Header{}
+	resp.Header = http.Header{}
 	assert.Equal(t, NullString, GetReqId(resp))
 	resp.Header.Set("X-Request-Id", "test")
 	assert.Equal(t, "test", GetReqId(resp))

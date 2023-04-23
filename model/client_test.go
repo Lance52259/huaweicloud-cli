@@ -15,7 +15,7 @@ import (
 func TestBuildSkpSecureVerify(t *testing.T) {
 	command := &Command{
 		IsAutoComplete: true,
-		Conf:           &config.Conf{ConfigureErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))},
+		Conf:           &config.Conf{GetErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))},
 	}
 	err := BuildSkpSecureVerify(command, meta.InputParams{})
 	assert.Nil(t, err)
@@ -26,7 +26,7 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 		config.SecretKey:        &meta.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkpSecureVerify(command, inputCmd)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Len(t, inputCmd, 3)
 	assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
@@ -69,7 +69,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 
 	ClientSkipSecureVerify.command = &Command{Conf: &config.Conf{}}
 	ClientSkipSecureVerify.command.IsAutoComplete = true
-	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.isHandled = true
 	flag, err = verificationSkpSecureVerify()
 	assert.Nil(t, err)
@@ -85,7 +85,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
 	flag, err = verificationSkpSecureVerify()
 	assert.True(t, ClientSkipSecureVerify.isHandled)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
@@ -114,7 +114,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 
 func TestSetProfileForCommandByParam(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf: &config.Conf{}}}
-	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	flag, err := setProfileForCommandByParam()
 	assert.NotNil(t, err)
 	assert.True(t, flag)
@@ -139,13 +139,13 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 		return
 	}
 	ClientSkipSecureVerify.command.Conf.Configuration = configuration
-	ClientSkipSecureVerify.command.Conf.ConfigureErr = nil
+	ClientSkipSecureVerify.command.Conf.GetErr = nil
 	flag, err = setProfileForCommandByParam()
 	assert.Nil(t, err)
 	assert.False(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.Configuration = &config.Configuration{}
-	ClientSkipSecureVerify.command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.cliProfileParam = nil
 	flag, err = setProfileForCommandByParam()
 	assert.NotNil(t, err)

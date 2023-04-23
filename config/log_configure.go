@@ -2,7 +2,6 @@
 package config
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"hwcloudcli/meta"
@@ -24,16 +23,10 @@ func ShowLogConfig(write io.Writer) {
 	}
 	jsonStr, err := getJsonByte(cliLogger)
 	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
+		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())))
 		return
 	}
-	var logConfigStr bytes.Buffer
-	err = json.Indent(&logConfigStr, jsonStr, util.NullString, util.SpaceStr)
-	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
-		return
-	}
-	util.WritePrint(write, "%s\n", logConfigStr.String())
+	util.UnicodeAndPrintPrettyJson(write, string(jsonStr))
 }
 
 func checkLevel(paramKey string, paramValue *meta.InputParam) error {
@@ -105,16 +98,16 @@ func SetLogConfig(paramMap meta.InputParams) error {
 
 	logConfigBytes, err := util.ToDefaultStyleByte(logFile)
 	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
-	path := filepath.Join(meta.RootPath, util.CliLogConfigName)
-	err = ioutil.WriteFile(path, logConfigBytes, 0600)
-	if err == nil {
-		util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-		util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-		return nil
+	logConfigFile := filepath.Join(meta.RootPath, util.CliLogConfigName)
+	err = ioutil.WriteFile(logConfigFile, logConfigBytes, 0600)
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, logConfigFile, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	return nil
 }
 
 // 从根路径获取logConfig文件内容
@@ -128,32 +121,31 @@ func GetLogConfig() (*util.CliLogger, error) {
 func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 	info, err := os.Stat(filePath)
 	if err != nil {
-		return handleOsStatErrorForLogConfig(err, filePath)
+		return handleStatLogConfigErr(err, filePath)
 	}
 	if info.Size() > util.MaxMetadataFileSize {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR))))
 	}
 	configBytes, err := ioutil.ReadFile(filePath)
 	if err != nil {
 		if os.IsPermission(err) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
 		}
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error()))
 	}
 	if err = json.Unmarshal(configBytes, cliLogger); err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_FORMAT_ERROR))))
 	}
 	return nil
 }
 
-func handleOsStatErrorForLogConfig(err error, filePath string) error {
+func handleStatLogConfigErr(err error, filePath string) error {
 	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
 	} else if os.IsNotExist(err) {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
 	} else {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error()))
 	}
 }
 

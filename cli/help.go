@@ -88,11 +88,11 @@ func SystemHelp(context *model.Context) {
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
 		displayAvailableServices(context)
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		util.WarnWrite(context.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
+		util.InfoWrite(context.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
 		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		util.WarnWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.InfoWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 	}
-	util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
+	util.InfoWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
 }
 
 // 打印logo
@@ -241,10 +241,10 @@ func AssociationService(write io.Writer, command *model.Command, operations *met
 				util.NoteWrite(write, util.SpaceStr+serviceParam)
 			}
 		}
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service)))
 		return
 	}
-	util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.Service))
+	util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.Service))
 }
 
 type ParamSlice []meta.InnerParam

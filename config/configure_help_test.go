@@ -151,7 +151,7 @@ func TestConfigureTestHelp(t *testing.T) {
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := "  删除所有配置项\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
+	expect := "  删除所有配置信息\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }

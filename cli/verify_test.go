@@ -279,37 +279,53 @@ func TestGetContentTypeParam(t *testing.T) {
 	assert.False(t, ok)
 }
 
-func TestHasDuplicateParam(t *testing.T) {
-	err := hasDuplicateParam([]string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"})
+func TestInputParamsPreValidation(t *testing.T) {
+	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.ParamDebug, util.ParamDebug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	err := InputParamsPreValidation(inputs)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, util.ParamDebug)))
+	inputs = []string{util.CliShortName, util.ParamDebug, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "vpc", util.ParamDryRun, "ListVpcs"}
+	err = InputParamsPreValidation(inputs)
+	assert.Nil(t, err)
+}
+
+func TestShuffleInputParams(t *testing.T) {
+	inputs := []string{util.CliShortName, util.ParamDebug, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "vpc", util.ParamDryRun, "ListVpcs"}
+	shuffleInputParams(inputs)
+	except := []string{util.CliShortName, "vpc", "ListVpcs"}
+	assert.Equal(t, except, inputs[:3])
+}
+
+func TestCheckDuplicateParam(t *testing.T) {
+	err := checkDuplicateParam([]string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"})
 	assert.Nil(t, err)
 
-	params := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "-y", "--debug", util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
-	err = hasDuplicateParam(params)
+	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.Yes, util.ParamDebug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	err = checkDuplicateParam(inputs)
 	assert.Nil(t, err)
 
-	params = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test2", util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test", util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test1"}
-	err = hasDuplicateParam(params)
+	inputs = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test2", util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test", util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test1"}
+	err = checkDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.RegionWithCli, util.GetSupportUrl(util.JsonInputSupport))))
 
-	params = []string{"--server_id=XXX", "--debug", "--server_id=XXX"}
-	err = hasDuplicateParam(params)
+	inputs = []string{"--server_id=XXX", util.ParamDebug, "--server_id=XXX"}
+	err = checkDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id")))
 
-	params = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", "--debug", util.ParamPrefix + config.Region + util.EqualSign + "test2"}
-	err = hasDuplicateParam(params)
+	inputs = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", "--debug", util.ParamPrefix + config.Region + util.EqualSign + "test2"}
+	err = checkDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 
-	params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
-	err = hasDuplicateParam(params)
+	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+	err = checkDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	params = []string{"--download-path=\"C:\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
-	err = hasDuplicateParam(params)
+	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
+	err = checkDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	params = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "--debug", "--debug", util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
-	err = hasDuplicateParam(params)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "--debug")))
+	inputs = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.ParamDebug, util.ParamDebug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	err = checkDuplicateParam(inputs)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, util.ParamDebug)))
 }
 
 func TestHandleDuplicateParamError(t *testing.T) {
@@ -326,39 +342,25 @@ func TestHandleDuplicateParamError(t *testing.T) {
 }
 
 func TestRemoveSystemParam(t *testing.T) {
-	inputParams := meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputParams, util.ParamDebug)
-	assert.Len(t, inputParams, 0)
+	inputs := meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.ParamDebug)
+	assert.Len(t, inputs, 0)
 
-	inputParams = meta.InputParams{model.Yes: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputParams, model.Yes)
-	assert.Len(t, inputParams, 0)
+	inputs = meta.InputParams{util.Yes: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.Yes)
+	assert.Len(t, inputs, 0)
 
-	inputParams = meta.InputParams{util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputParams, util.ParamDryRun)
-	assert.Len(t, inputParams, 0)
+	inputs = meta.InputParams{util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.ParamDryRun)
+	assert.Len(t, inputs, 0)
 
-	inputParams = meta.InputParams{
-		model.Yes:        &meta.InputParam{Value: util.NullString, HasParsed: true},
+	inputs = meta.InputParams{
+		util.Yes:         &meta.InputParam{Value: util.NullString, HasParsed: true},
 		util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true},
 		util.ParamDebug:  &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
-	removeSystemParam(inputParams, model.Yes, util.ParamDryRun, util.ParamDebug)
-	assert.Len(t, inputParams, 0)
-}
-
-func TestSetCliIsMutual(t *testing.T) {
-	cmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser"}
-	SetCliIsMutual(cmd)
-	assert.False(t, util.IsMutual)
-
-	cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-y"}
-	SetCliIsMutual(cmd)
-	assert.True(t, util.IsMutual)
-
-	cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y"}
-	SetCliIsMutual(cmd)
-	assert.True(t, util.IsMutual)
+	removeSystemParam(inputs, util.Yes, util.ParamDryRun, util.ParamDebug)
+	assert.Len(t, inputs, 0)
 }
 
 func TestIsSpecialCategory(t *testing.T) {

@@ -56,15 +56,6 @@ var (
 		config.DownloadOperation: templateDownload,
 	}
 
-	remoteRepoErrorPrefix = map[remoteRepoAction]string{
-		checkVersion:           util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
-		downloadTool:           util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
-		checkUpdateSha:         util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
-		downloadOfflinePackage: util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR,
-		checkOfflinePackageSha: util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR,
-		checkOriginFileSha:     util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
-	}
-
 	cacheErrorPrefix = map[meta.CacheType]string{
 		meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
 		meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,

@@ -13,28 +13,28 @@ func BuildInitOutputInfo() *util.OutputInfo {
 	return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsWithCli, TableRowsKey: OutputRowsWithCli, JsonFilterKey: JsonFilterWithCli}
 }
 
-func setOutputParamKey(outputInfo *util.OutputInfo, paramKey string) {
+func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
 	if paramKey == OutputColsWithCli || paramKey == OutputCols {
-		outputInfo.TableColsKey = paramKey
+		opi.TableColsKey = paramKey
 	} else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
-		outputInfo.TableRowsKey = paramKey
+		opi.TableRowsKey = paramKey
 	} else if paramKey == OutputNumWithCli || paramKey == OutputNum {
-		outputInfo.TableNumKey = paramKey
+		opi.TableNumKey = paramKey
 	} else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
-		outputInfo.JsonFilterKey = paramKey
+		opi.JsonFilterKey = paramKey
 	}
 }
 
-func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.OutputInfo) error {
+func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInfo) error {
 	if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
 		if len(outputValues[JsonFilter]) == 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		} else {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		}
 	} else {
 		if len(outputValues[JsonFilter]) != 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey))
 		}
 	}
 
@@ -46,7 +46,7 @@ func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.Ou
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.BracketSliceToString(BoolValueList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketSliceToString(BoolValueList)))
 		}
 	}
 	return nil

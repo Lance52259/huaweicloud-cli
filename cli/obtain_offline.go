@@ -25,9 +25,9 @@ func getOfflineServices() ([]meta.ServiceDefinition, error) {
 
 // 从离线的Origin元数据文件中获取云服务列表
 func loadServicesFromOriginOffline(fileName string) ([]meta.ServiceDefinition, error) {
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetServicesMetaPath(true), meta.ServiceCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetServicesMetaPath(true), false)
 	if err != nil {
-		return nil, err
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
 	}
 	services, err := parseServicesDate(offlineFileBytes)
 	if err == nil {
@@ -61,9 +61,9 @@ func loadVersionsFromOriginOffline(command *model.Command) ([]string, error) {
 	if util.RequestHeaderLang == util.RequestHeaderEn {
 		originVersionsName = meta.VersionsOriginEnFile
 	}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), meta.VersionCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), false)
 	if err != nil {
-		return nil, err
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseOriginVersions(command, offlineFileBytes)
 }
@@ -97,9 +97,9 @@ func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 // 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
 func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.OperationList, error) {
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), meta.OperationCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), false)
 	if err != nil {
-		return operationList, err
+		return operationList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginOperations(offlineFileBytes, operationList)
 	if err == nil {
@@ -122,9 +122,9 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 		if util.RequestHeaderLang == util.RequestHeaderEn {
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
-		offlineFileBytes, err = system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), meta.OperationCacheType, false)
+		offlineFileBytes, err = system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), false)
 		if err != nil {
-			return operationList, err
+			return operationList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 		}
 		if err = parseOriginOperations(offlineFileBytes, operationList); err != nil {
 			return operationList, err
@@ -149,9 +149,9 @@ func getOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 // 从离线的Origin元数据中获取endpoint列表
 func loadEndpointsFromOriginOffline(command *model.Command) (*meta.EndpointList, error) {
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), meta.EndpointCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), false)
 	if err != nil {
-		return endpointList, err
+		return endpointList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginEndpoints(offlineFileBytes, endpointList)
 	if err == nil {
@@ -167,9 +167,9 @@ func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []s
 		return nil, err
 	}
 	apiDetailPath := meta.GetFullFileName(command.Service, yamlName)
-	offlineFileBytes, err := system.GetOriginOfflineFile(apiDetailPath, meta.ParamCacheType, false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(apiDetailPath, false)
 	if err != nil {
-		return nil, err
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseApiDetailsData(offlineFileBytes)
 }

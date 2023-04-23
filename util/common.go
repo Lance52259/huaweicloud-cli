@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // 获取当前用户的家路径
@@ -53,25 +54,25 @@ func CheckInputFileSize(filePath string, maxFileSize int64) (string, error) {
 func checkFileSize(realPath string, maxFileSize int64) error {
 	info, err := os.Stat(realPath)
 	if err != nil {
-		return UseTagError(handleOsStatParamFileError(err))
+		return UseTagError(handleStatParamFileErr(err))
 	}
 	if info.IsDir() {
 		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 	}
 	if info.Size() > maxFileSize {
 		if maxFileSize == MaxMetadataFileSize {
-			return UseTagError(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
+			return UseTagError(GetMessage(MSG_FILE_OVERSIZE_ERROR))
 		}
-		return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
+		return UseTagError(GetMessageWithOneParam(MSG_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
 	}
 	return nil
 }
 
-func handleOsStatParamFileError(err error) error {
+func handleStatParamFileErr(err error) string {
 	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
 	}
-	return errors.New(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+	return GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -196,7 +197,7 @@ func PrettyJsonStr(jsonStr string) string {
 	var formatJsonStr bytes.Buffer
 	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
 		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-		Errorln(CliTagError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
+		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
@@ -397,10 +398,10 @@ func IsSelfDefHost(hostStr string) bool {
 func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 	info, err := os.Stat(filepath)
 	if err != nil {
-		return nil, HandleOsStatError(err)
+		return nil, errors.New(HandleStatErr(err))
 	}
 	if info.Size() > MaxMetadataFileSize {
-		return nil, errors.New(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
+		return nil, errors.New(GetMessage(MSG_FILE_OVERSIZE_ERROR))
 	}
 	return ReadFileWithLock(filepath)
 }
@@ -409,7 +410,7 @@ func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 func ReadFileWithLock(filepath string) ([]byte, error) {
 	fd, err := os.Open(filepath)
 	if err != nil {
-		return nil, handleOsOpenError(err)
+		return nil, errors.New(HandleOpenOrReadAfterOsStatErr(err))
 	}
 	defer fd.Close()
 
@@ -418,35 +419,97 @@ func ReadFileWithLock(filepath string) ([]byte, error) {
 	}
 	defer func() {
 		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
+			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
 		}
 	}()
 
-	return ioutil.ReadAll(fd)
+	bs, err := ioutil.ReadAll(fd)
+	if err != nil {
+		return nil, errors.New(HandleOpenOrReadAfterOsStatErr(err))
+	}
+	return bs, nil
 }
 
-func HandleOsStatError(err error) error {
+// 处理调用os.Stat的错误
+func HandleStatErr(err error) string {
 	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
 	}
 	if os.IsNotExist(err) {
-		return errors.New(GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
 	}
-	return err
+	return err.Error()
 }
 
-func handleOsOpenError(err error) error {
+// 处理未调用os.Stat,直接为写入而打开文件的错误,如调用:os.OpenFile、ioutil.WriteFile
+func HandleOpenFileOrWriteFileByNoStatError(err error) string {
 	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
 	}
-	return err
+	if os.IsNotExist(err) {
+		// 因所调用方法支持在文件不存在时，自动创建文件，故此错误实际是文件目录不存在
+		return GetMessage(MSG_DIR_NOT_EXIST_ERROR)
+	}
+	if strings.Contains(err.Error(), NoSpaceToWritStr) {
+		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
+	}
+	return err.Error()
+}
+
+// 处理未调用os.Stat,为写入而打开文件后,写入文件内容时的错误,如调用:xx.Write、xx.WriteString、io.Copy、io.CopyN
+func HandleWriteOrCopyToOpenFileByNoStatError(err error) string {
+	if os.IsPermission(err) {
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
+	}
+	if os.IsNotExist(err) {
+		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
+	}
+	if strings.Contains(err.Error(), NoSpaceToWritStr) {
+		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
+	}
+	return err.Error()
+}
+
+// 处理未调用os.Stat确定文件存在,直接读取文件、为读取而打开文件的错误,如调用:os.Open
+func HandleOpenOrReadByNoStatError(err error) string {
+	if os.IsPermission(err) {
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
+	}
+	if os.IsNotExist(err) {
+		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
+	}
+	return err.Error()
+}
+
+// 处理已调用os.Stat确定文件存在后,读取文件、为读取而打开文件的错误,如调用:os.Open、ioutil.ReadAll、ioutil.ReadFile
+func HandleOpenOrReadAfterOsStatErr(err error) string {
+	if os.IsPermission(err) {
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
+	}
+	return err.Error()
+}
+
+// 处理已调用os.Stat确定文件存在后,删除文件的错误,如调用:os.RemoveAll
+func HandleRemoveAfterOsStatErr(err error) string {
+	if os.IsPermission(err) {
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
+	}
+	return err.Error()
+}
+
+// 处理已保存文件到本地后,重命名文件的错误,如调用:os.Rename
+func HandleRenameAfterSaveErr(err error) string {
+	if os.IsPermission(err) {
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
+	}
+	return err.Error()
 }
 
 // 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
 	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
-		return HandleOsOpenForWriteError(err)
+		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
 	}
 	defer fd.Close()
 
@@ -455,36 +518,19 @@ func WriteFileWithLock(filename string, data []byte) error {
 	}
 	defer func() {
 		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
+			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
 		}
 	}()
 
 	n, err := fd.Write(data)
 	if err != nil {
-		return err
+		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
 	}
 
 	if n < len(data) {
 		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
 	}
 	return nil
-}
-
-func HandleOsOpenForWriteError(err error) error {
-	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
-	}
-	if os.IsNotExist(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
-	}
-	return err
-}
-
-func handleFdWriteError(err error) error {
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return errors.New(GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
-	}
-	return err
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)
@@ -501,16 +547,19 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 func CopyFile(srcPath, dstPath string) error {
 	in, err := os.Open(srcPath)
 	if err != nil {
-		return err
+		return errors.New(HandleOpenOrReadByNoStatError(err))
 	}
 	defer in.Close()
 	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
-		return err
+		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
 	}
 	defer out.Close()
 	_, err = io.Copy(out, in)
-	return err
+	if err != nil {
+		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
+	}
+	return nil
 }
 
 // 对私密信息进行部分脱敏处理
@@ -543,7 +592,42 @@ func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
 
-func SetRequestHeaderLang(lang string) {
+// 根据时区设置默认Lang
+func GetLangByZone() string {
+	localTime := time.Now().Local().String()
+	if strings.HasSuffix(localTime, "+0800 CST") {
+		return LangCn
+	}
+	return LangEn
+}
+
+// 设置语言相关的全局变量
+func SetLanguageVars(lang string) {
+	setMessageByLang(lang)
+	setSupportAndPrivacyStatementByLang(lang)
+	setRequestHeaderByLang(lang)
+}
+
+// 设置提示信息的语言类型
+func setMessageByLang(lang string) {
+	MsgLang = lang
+}
+
+// 赋值support正确的文档链接以及隐私声明的文档链接
+func setSupportAndPrivacyStatementByLang(lang string) {
+	// 判断站点是否支持双语，需要按需切换语言
+	if IsElemInSlice(Station, ChangeSupportUrlStation) {
+		if lang == LangCn && strings.Contains(SupportBaseUrl, RequestHeaderEn) {
+			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderEn, RequestHeaderCn)
+			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderEn, RequestHeaderCn)
+		} else if lang == LangEn && strings.Contains(SupportBaseUrl, RequestHeaderCn) {
+			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderCn, RequestHeaderEn)
+			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderCn, RequestHeaderEn)
+		}
+	}
+}
+
+func setRequestHeaderByLang(lang string) {
 	RequestHeaderLang = RequestHeaderCn
 	if lang == LangEn {
 		RequestHeaderLang = RequestHeaderEn

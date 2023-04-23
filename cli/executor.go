@@ -397,7 +397,7 @@ func processServiceCommand(ctx *model.Context) {
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
 		if len(ctx.Command.Operation) >= len(originOperation) {
 			fmt.Println()
-			util.Warnln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, ctx.Command.Service,
+			util.Infoln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, ctx.Command.Service,
 				ctx.Command.Operation[:len(originOperation)]))
 		}
 		return
@@ -463,12 +463,6 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 
-	// 校验参数是否重复
-	if err := hasDuplicateParam(inputCmd); err != nil {
-		util.Errorln(err)
-		return
-	}
-
 	ctx.Write = os.Stdout
 	// 判断是否进入交互式模式
 	if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
@@ -484,7 +478,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	}
 
 	// 移除某些参数(--debug,-y,--help)
-	removeSystemParam(inputParams, util.ParamDebug, model.Yes, model.ParamHelp)
+	removeSystemParam(inputParams, util.ParamDebug, util.Yes, model.ParamHelp)
 	ctx.InputParams = inputParams
 	// 构建ClientSkpSecureVerify便于后续处理
 	if needSkpParam(ctx.Command) {
@@ -533,7 +527,7 @@ func handleObsCommand(inputCmd []string) {
 	// 校验此环境是否支持OBS命令,目前仅中国站、国际站、G42支持OBS命令,所有环境的交互模式下均不支持OBS命令
 	if util.IsElemInSlice(util.Station, util.SupportObsStation) {
 		if util.InteractiveMode {
-			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR)))
 		} else {
 			// 不支持obs update命令
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {

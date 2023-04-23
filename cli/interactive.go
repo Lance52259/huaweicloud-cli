@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -26,7 +25,7 @@ var (
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
-	util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
+	util.InfoWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
 	p := prompt.New(
 		Executor,
 		PromptComplete,
@@ -58,14 +57,18 @@ func Executor(s string) {
 		printSplitError(err)
 		return
 	}
+	// 把非参数字段移动到参数前,并校验参数是否重复
+	if err = InputParamsPreValidation(args); err != nil {
+		util.Errorln(err)
+		return
+	}
 	util.SetCLIWorkMode(args)
 	ctx := model.InitializeNewCLIContext()
-	model.SetLanguageAndMetaMode(ctx.Command)
-	meta.SetMetadataPath(ctx.Command.Conf.Configuration.Offline)
+	if err = model.SetGlobalModeFromConfiguration(ctx.Command, model.IsConfigureCommand(args)); err != nil {
+		util.Errorln(err)
+		return
+	}
 	iamApiHost = []string{}
-	SetCliIsMutual(args)
-	SetSupportAndPrivacyStatement(ctx.Command.Conf.Configuration.Language)
-	util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)
 	if err = SetCliLogger(); err != nil {
 		util.Errorln(err)
 		return
@@ -76,13 +79,9 @@ func Executor(s string) {
 			util.Errorln(util.CliTagError(r))
 		}
 	}()
-	// 把非参数字段移动到参数前
-	ShuffleInputParams(args)
 	// 首次联网前确认(用户执行configure命令时不确认)
-	if !model.IsConfigureCommand(args) {
-		if !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
-			os.Exit(0)
-		}
+	if !model.IsConfigureCommand(args) && !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
+		os.Exit(0)
 	}
 	ProcessCommand(ctx, args)
 }
@@ -101,7 +100,7 @@ func resetTimeoutMap() {
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
 	if prompt.IsNeedPrint {
-		util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
+		util.Infoln(util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
 		prompt.IsNeedPrint = false
 	}
 	if prompt.IsControlC {
@@ -142,10 +141,10 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 
 	if complete := ParseCompletion(text, strconv.Itoa(len(util.CliShortName)+currentBeforeCursorLen+1)); complete != nil {
 		ctx := model.InitializeNewCLIContext()
-		model.SetLanguageAndMetaMode(ctx.Command)
+		if err := model.SetGlobalModeFromConfiguration(ctx.Command, model.IsConfigureCommand(complete.Args)); err != nil {
+			return result
+		}
 		// 自动补全时无法与用户交互，不判断是否同意隐私逻辑，所以不用给AgreePrivacy字段赋值
-		meta.SetMetadataPath(ctx.Command.Conf.Configuration.Offline)
-		util.SetRequestHeaderLang(ctx.Command.Conf.Configuration.Language)
 		if err := SetCliLogger(); err != nil {
 			return result
 		}

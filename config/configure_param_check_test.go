@@ -36,7 +36,7 @@ func TestCheckRetryCount(t *testing.T) {
 }
 
 func TestCheckConfigureFormat(t *testing.T) {
-	conf := &Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	CheckConfigureFormat(conf)
 	assert.True(t, true)
 	configuration, err := CreateConfiguration()
@@ -44,8 +44,8 @@ func TestCheckConfigureFormat(t *testing.T) {
 	if err != nil {
 		return
 	}
-	conf.ConfigureErr = nil
+	conf.GetErr = nil
 	conf.Configuration = configuration
 	CheckConfigureFormat(conf)
-	util.RemovePath(meta.ConfigPath, meta.RootsFilePath, meta.RootKeyPath)
+	util.RemovePath(meta.ConfigPath, meta.CipherFilePath, meta.RootFolderPath)
 }

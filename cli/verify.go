@@ -160,8 +160,30 @@ func getContentTypeParam(headers meta.InputParams) bool {
 	return false
 }
 
+func InputParamsPreValidation(inputParams []string) error {
+	shuffleInputParams(inputParams)
+	return checkDuplicateParam(inputParams)
+}
+
+// 把非参数字段移动到参数前
+func shuffleInputParams(inputParams []string) {
+	optionIdx := 0
+	for index := 0; index < len(inputParams); index++ {
+		if !model.IsParam(inputParams[index]) && !model.IsNoValueParam(inputParams[index]) {
+			continue
+		}
+		optionIdx = index
+		for ii := optionIdx + 1; ii < len(inputParams); ii++ {
+			if !model.IsParam(inputParams[ii]) && !model.IsNoValueParam(inputParams[ii]) {
+				inputParams[ii], inputParams[optionIdx] = inputParams[optionIdx], inputParams[ii]
+				break
+			}
+		}
+	}
+}
+
 // 校验参数是否重复
-func hasDuplicateParam(inputParams []string) error {
+func checkDuplicateParam(inputParams []string) error {
 	if len(inputParams) <= 1 {
 		return nil
 	}
@@ -209,7 +231,7 @@ func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool 
 		tempInputParams = append(tempInputParams, currentParam)
 	}
 	// 校验参数是否重复
-	err := hasDuplicateParam(tempInputParams)
+	err := checkDuplicateParam(tempInputParams)
 	if err != nil {
 		return false
 	}
@@ -222,23 +244,6 @@ func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool 
 		}
 	}
 	return true
-}
-
-// 把非参数字段移动到参数前
-func ShuffleInputParams(commandStr []string) {
-	optionIdx := 0
-	for index := 0; index < len(commandStr); index++ {
-		if !model.IsParam(commandStr[index]) && !model.IsNoValueParam(commandStr[index]) {
-			continue
-		}
-		optionIdx = index
-		for ii := optionIdx + 1; ii < len(commandStr); ii++ {
-			if !model.IsParam(commandStr[ii]) && !model.IsNoValueParam(commandStr[ii]) {
-				commandStr[ii], commandStr[optionIdx] = commandStr[optionIdx], commandStr[ii]
-				break
-			}
-		}
-	}
 }
 
 func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
@@ -254,15 +259,5 @@ func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
 	}
 	for _, paramKey := range targetKeyInMap {
 		delete(inputParams, paramKey)
-	}
-}
-
-// 判断是否为交互模式（默认为非交互模式）
-func SetCliIsMutual(commandStr []string) {
-	for i := 0; i < len(commandStr); i++ {
-		if strings.EqualFold(commandStr[i], model.Yes) {
-			util.IsMutual = true
-			break
-		}
 	}
 }

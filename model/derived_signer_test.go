@@ -121,7 +121,6 @@ func TestCanonicalURL(t *testing.T) {
 	assert.Equal(t, "/test/url/", canonicalUrl)
 }
 
-
 func TestSignStringToSign(t *testing.T) {
 	hm, err := signDerived("test", []byte{'t'})
 	assert.Nil(t, err)

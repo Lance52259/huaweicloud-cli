@@ -32,16 +32,16 @@ func DoDownload() error {
 	fileName := meta.OfflineMetaRepo + util.Separator + fileType
 	url := OriginRepoUrl + model.LatestVersion + fileName
 	util.CLIDebug("Downloading offline metadata package…")
-	body, err := SendRequestToRemoteRepo(url, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
 	if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
 		return err
 	}
 	tempPath, err := WritePackageToTempPath(body, fileName, false)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
 	// 解压前,备份原文件
 	metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
@@ -91,14 +91,10 @@ func GetDownloadParam() (systemType, fileType, contentType string) {
 	return
 }
 
-func SendRequestToRemoteRepo(url string, contentType string, action remoteRepoAction) ([]byte, error) {
-	messageStr, ok := remoteRepoErrorPrefix[action]
-	if !ok {
-		messageStr = util.MSG_UPDATE_FAILED_ERROR
-	}
+func SendRequestToRemoteRepo(url string, contentType string) ([]byte, error) {
 	request, err := http.NewRequest(util.GetMethod, url, nil)
 	if err != nil {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
+		return nil, util.CliTagError(err)
 	}
 
 	request.URL.Scheme = model.TagHttps
@@ -109,7 +105,7 @@ func SendRequestToRemoteRepo(url string, contentType string, action remoteRepoAc
 	}
 	body, err := util.GetResponseBody(response, true)
 	if err != nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(messageStr, err.Error()))
+		return nil, util.OpenApiTagError(err)
 	}
 	return body, nil
 }
@@ -117,9 +113,9 @@ func SendRequestToRemoteRepo(url string, contentType string, action remoteRepoAc
 // 元数据包下载前校验
 func checkOfflinePackageShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking offline metadata package integrity…")
-	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkOfflinePackageSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	calValue, err := CalShaValue(body)
 	if err != nil {
@@ -259,16 +255,20 @@ func copyGzipFile(rsReader io.Reader, tgPath string, copySize int64, perm os.Fil
 func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMode) (int64, error) {
 	targetFile, err := os.OpenFile(tgPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
 	if err != nil {
-		return copySize, errors.New(util.GetMessageWithTwoParam(util.MSG_FILE_WRITE_TO_LOCAL_ERROR, tgPath, util.HandleOsOpenForWriteError(err).Error()))
+		return copySize, errors.New(util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, tgPath, util.HandleOpenFileOrWriteFileByNoStatError(err)))
 	}
 	defer targetFile.Close()
 	// 从压缩流中把内容复制到目的文件中，io.CopyN 拷贝已知大小，防止数据被篡改
-	return io.CopyN(targetFile, rsReader, copySize)
+	written, err := io.CopyN(targetFile, rsReader, copySize)
+	if err != nil {
+		return written, errors.New(util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, tgPath, util.HandleWriteOrCopyToOpenFileByNoStatError(err)))
+	}
+	return written, nil
 }
 
 // 获取对应的sha256文件用于校验包完整性
-func GetShaValue(url, contentType string, action remoteRepoAction) (string, error) {
-	body, err := SendRequestToRemoteRepo(url, contentType, action)
+func GetShaValue(url, contentType string) (string, error) {
+	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -280,7 +280,7 @@ func CalShaValue(body []byte) (string, error) {
 	h := sha256.New()
 	_, err := h.Write(body)
 	if err != nil {
-		return util.NullString, util.CliTagError(err)
+		return util.NullString, err
 	}
 	calValue := hex.EncodeToString(h.Sum(nil))
 
@@ -289,13 +289,13 @@ func CalShaValue(body []byte) (string, error) {
 
 // 解压时输出动画,提醒用户持续响应中
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
-	util.AlwaysWarnWithOutLineWrap(massage)
+	util.WarnWithOutLineWrap(massage)
 	defer wg.Done()
 	ticker := time.NewTicker(1 * time.Second)
 	for i := 1; ; i++ {
 		select {
 		case <-done:
-			util.AlwaysWarnPrintf("\r%s...\n", massage)
+			util.WarnPrintf("\r%s...\n", massage)
 			return
 		case <-ticker.C:
 			if i%4 == 0 {
@@ -325,28 +325,10 @@ func WritePackageToTempPath(body []byte, fileName string, updateFlag bool) (stri
 	tempDir := makeTempPath()
 	tempPath := filepath.Join(tempDir, fileName)
 	err := ioutil.WriteFile(tempPath, body, 0600)
-	return handleIoUtilWriteFileForTempPath(err, tempPath, tempDir, updateFlag)
-}
-
-func handleIoUtilWriteFileForTempPath(err error, tempPath string, tempDir string, updateFlag bool) (string, error) {
 	if err != nil {
+		// 删除创建的临时文件目录
 		removeTempPath(tempDir)
-		if os.IsPermission(err) {
-			if updateFlag {
-				return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
-			}
-			return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, tempDir))
-		}
-		if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-			if updateFlag {
-				return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
-			}
-			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, tempDir))
-		}
-		if updateFlag {
-			return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
-		}
-		return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, err.Error()))
+		return util.NullString, errors.New(util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_IN_TEMP_PATH_ERROR, tempPath, util.HandleOpenFileOrWriteFileByNoStatError(err)))
 	}
 	return tempPath, nil
 }
@@ -400,9 +382,9 @@ func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheT
 // OBS离线元数据文件下载前校验
 func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) error {
 	util.CLIDebug("Checking origin metadata file integrity…")
-	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkOriginFileSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	calValue, err := CalShaValue(body)
 	if err != nil {
@@ -417,59 +399,35 @@ func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) 
 }
 
 // 读取离线元数据origin文件
-func GetOriginOfflineFile(filePath string, cacheType meta.CacheType, downloaded bool) ([]byte, error) {
+func GetOriginOfflineFile(filePath string, downloaded bool) ([]byte, error) {
 	info, err := os.Stat(filePath)
 	if err != nil {
-		return handleOsStatErrForGetOfflineFile(filePath, cacheType, downloaded, err)
+		return handleStatOfflineFileErr(filePath, downloaded, err)
 	}
 	var result []byte
 	if info.Size() > util.MaxMetadataFileSize {
-		prefix, ok := cacheErrorPrefix[cacheType]
-		if !ok {
-			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath))
-		}
-		return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_OVERSIZE_ERROR, filePath)))
+		return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR)))
 	}
 	result, err = util.ReadFileWithLock(filePath)
 	if err == nil {
 		return result, nil
 	}
-	prefix, ok := cacheErrorPrefix[cacheType]
-	if os.IsPermission(err) {
-		if !ok {
-			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath))
-		}
-		return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_FILE_PERMISSION_ERROR, filePath)))
-	}
-	if !ok {
-		return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
-	}
-	return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+	return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, err.Error()))
 }
 
-func handleOsStatErrForGetOfflineFile(filePath string, cacheType meta.CacheType, downloaded bool, err error) ([]byte, error) {
+func handleStatOfflineFileErr(filePath string, downloaded bool, err error) ([]byte, error) {
 	var result []byte
-	prefix, ok := cacheErrorPrefix[cacheType]
 	if os.IsPermission(err) {
-		if !ok {
-			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath))
-		}
-		return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, filePath)))
+		return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else if os.IsNotExist(err) {
-		if !ok {
-			return result, util.UseTagError(util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName))
-		}
 		if downloaded || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-			return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
+			return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
 		}
-		util.Warnln(util.GetMessage(util.MSG_META_ORIGIN_FILE_NOT_EXIST_TIP))
+		util.Warnln(util.GetMessage(util.MSG_OFFLINE_META_ORIGIN_FILE_NOT_EXIST_TIP))
 		if err := DoDownload(); err != nil {
 			return result, err
 		}
-		return GetOriginOfflineFile(filePath, cacheType, true)
+		return GetOriginOfflineFile(filePath, true)
 	}
-	if !ok {
-		return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath))
-	}
-	return result, util.UseTagError(util.GetMessageWithOneParam(prefix, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, err.Error(), filePath)))
+	return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, err.Error()))
 }

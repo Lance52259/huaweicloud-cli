@@ -108,7 +108,14 @@ func TestLoadNonMultipleOperationsFromOriginOffline(t *testing.T) {
 	command := &model.Command{Service: "HWCloudCliTestTriple"}
 	versions, err := loadNonMultiOperationsFromOriginOffline(command)
 	assert.Nil(t, err)
-	assert.NotEmpty(t, versions)
+	assert.NotEmpty(t, versions.ApiList)
+	command.Service = "HWCloudCliTest"
+	versions, err = loadNonMultiOperationsFromOriginOffline(command)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetOperationsMetaPath(command.Service, true), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	}
+	assert.Empty(t, versions.ApiList)
 	setOnlineModeForTest()
 }
 
@@ -121,6 +128,13 @@ func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations.ApiList)
 	assert.True(t, operations.IsMultiple)
+	command.Service = "HWCloudCliTestTriple"
+	operations, err = loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetFullFileName(command.Service, "apis__origin_cn.json"), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	}
+	assert.Empty(t, operations.ApiList)
 	setOnlineModeForTest()
 }
 
@@ -159,6 +173,18 @@ func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 		return
 	}
 	assert.NotEmpty(t, apiDefinition.Params)
+	command.Service = "HWCloudCliTestTriple"
+	yamlName, err := getYamlName(operation, command.IsMultipleVersion, true)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	apiDefinition, err = loadApiDetailsFromOriginOffline(command, operation)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetFullFileName(command.Service, yamlName), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	}
+	assert.Nil(t, apiDefinition)
 	setOnlineModeForTest()
 }
 

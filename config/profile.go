@@ -317,7 +317,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 	}
 	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
-		return nil, errors.New(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
 	}
 	return text, nil
 }

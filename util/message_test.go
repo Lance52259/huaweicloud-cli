@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -8,15 +8,6 @@ import (
 )
 
 var write = new(bytes.Buffer)
-
-func TestGetMessageWithTwoParam(t *testing.T) {
-	SetMessageDict(LangEn)
-	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
-	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
-	SetMessageDict(LangCn)
-	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
-	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
-}
 
 func TestErrorln(t *testing.T) {
 	Errorln(CliErrorType{})
@@ -46,26 +37,11 @@ func TestWarnln(t *testing.T) {
 	Warnln("testWarnLn")
 }
 
-func TestWarnWithOutLineWrap(t *testing.T) {
+func TestInteractWithOutLineWrap(t *testing.T) {
 	WarnMode = false
-	WarnWithOutLineWrap("testWarnWithOutLineWrap")
+	InteractWithOutLineWrap("testWarnWithOutLineWrap")
 	WarnMode = true
-	WarnWithOutLineWrap("testWarnWithOutLineWrap")
-}
-
-func TestWarnPrintf(t *testing.T) {
-	WarnMode = false
-	WarnPrintf("testWarnPrintf")
-	WarnMode = true
-	WarnPrintf("testWarnPrintf")
-}
-
-func TestWarnWrite(t *testing.T) {
-	WarnWrite(write, "testWarnWrite")
-	if !IsWindows() {
-		assert.Equal(t, "testWarnWrite\n", write.String())
-	}
-	write.Reset()
+	InteractWithOutLineWrap("testWarnWithOutLineWrap")
 }
 
 func TestNoteWrite(t *testing.T) {

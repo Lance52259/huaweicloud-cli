@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -55,7 +55,6 @@ func TestInstallCompletion(t *testing.T) {
 
 func TestUninstallCompletion(t *testing.T) {
 	var bashShell bashInstaller
-
 	err := createFileForTest("bashTest.txt", util.CliShortName)
 	assert.Nil(t, err)
 	if err != nil {

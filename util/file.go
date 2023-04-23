@@ -79,49 +79,32 @@ func ReadPlainTextInput() (string, error) {
 }
 
 // 下载response中的文件
-func DownloadFileToLocal(fileName string, reader io.Reader) error {
+func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	dir, objectName, err := GetFileDirAndName(fileName)
 	if err != nil {
-		return UseTagError(err)
+		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, fileName, err.Error()))
 	}
 	targetPath := filepath.Join(dir, objectName)
 	if IsPathExist(targetPath) && !IsMutual {
-		WarnWithOutLineWrap(GetMessageWithOneParam(MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, objectName))
+		InteractWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIP, objectName))
 		inputStr, err := ReadUserConfirm()
 		if err != nil {
 			return UseTagError(GetMessage(MSG_INVALID_PARAMETER))
 		}
 		if !inputStr {
-			Warnln(GetMessage(MSG_FILE_DOWNLOAD_CANCEL_TIP))
+			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCEL_TIP))
 			return nil
 		}
 	}
 	IsMutual = false
 	bodyByte, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return CliTagError(GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error()))
+		return CliTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, fileName, GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error())))
 	}
 	err = ioutil.WriteFile(targetPath, bodyByte, 0600)
-	if err = HandleDownloadFile(err, dir); err == nil {
-		Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP, targetPath))
-		return nil
+	if err != nil {
+		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, objectName, GetMessageWithTwoParam(MSG_WRITE_FILE_ERROR, targetPath, HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	return err
-}
-
-// 处理文件保存到本地时的错误
-func HandleDownloadFile(err error, dir string) error {
-	if err == nil {
-		return nil
-	}
-	if os.IsPermission(err) {
-		return UseTagError(GetMessageWithOneParam(MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
-	}
-	if os.IsNotExist(err) {
-		return UseTagError(GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
-	}
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return UseTagError(GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
-	}
-	return UseTagError(GetMessageWithOneParam(MSG_SAVE_FILE_FAILED, err.Error()))
+	Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP, targetPath))
+	return nil
 }

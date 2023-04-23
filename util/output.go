@@ -608,7 +608,7 @@ func getCurLen(cur *Column, filedValue interface{}) int {
 }
 
 // 组装表格头部信息
-func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap map[int]strings.Builder) {
+func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap []strings.Builder) {
 	var maxCount int
 	for e := cols.Front(); e != nil; {
 		result := alignCellOfTable(e.Value.(*Column).Label, AlignCentre, e.Value.(*Column).Width)
@@ -619,7 +619,7 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
 		e = e.Next()
 	}
 	writeRune(&frameLines[0], '+')
-	frameLineMap = make(map[int]strings.Builder)
+	frameLineMap = make([]strings.Builder, maxCount)
 	for k := 0; k < maxCount; k++ {
 		writeRune(&frameLines[1], '|')
 		for e := cols.Front(); e != nil; {

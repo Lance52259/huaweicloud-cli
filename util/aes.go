@@ -75,7 +75,7 @@ func AesDecrypt(cryptData, CryptKey, nonceStr []byte, mode AesMode) ([]byte, err
 	case GCM:
 		bytes, err := AesGcmDecrypt(cryptData, CryptKey, nonceStr)
 		if err != nil {
-			return nil, errors.New(GetMessageWithOneParam(MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, CliShortName))
+			return nil, errors.New(GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
 		}
 		return bytes, nil
 	default:

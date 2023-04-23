@@ -80,7 +80,7 @@ func TestCheckDownloadPath(t *testing.T) {
 		return
 	}
 	defer func() {
-		if err := zipFile.Close(); err != nil {
+		if err = zipFile.Close(); err != nil {
 			return
 		}
 		util.RemovePath(tempPath)
@@ -186,7 +186,7 @@ func TestDoTemplate(t *testing.T) {
 	context.Command = nil
 	DoTemplate(context)
 	context.Command = &model.Command{Conf: &config.Conf{}}
-	context.Command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	context.Command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	util.Station = "intl"
 	DoTemplate(context)
 	util.Station = "cn"

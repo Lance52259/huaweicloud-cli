@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -135,7 +135,6 @@ const (
 	ShaSuffix                  = ".sha256"
 	Date                       = "date"
 	ParamHelp                  = "--help"
-	Yes                        = "-y"
 	Clear                      = "--clear"
 	UserProjectId              = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
 	LatestVersion              = "latest/"
@@ -173,6 +172,6 @@ var (
 		"Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
 	customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
 		"FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
-	cliNoValueParamList = []string{ParamHelp, util.ParamDebug, Yes, Clear, util.ParamDryRun, util.ParamInteractive}
-	SysParamWhiteList   = []string{util.ParamDebug, Yes, ParamHelp}
+	cliNoValueParamList = []string{ParamHelp, util.ParamDebug, util.Yes, Clear, util.ParamDryRun, util.ParamInteractive}
+	SysParamWhiteList   = []string{util.ParamDebug, util.Yes, ParamHelp}
 )

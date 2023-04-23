@@ -18,7 +18,7 @@ func TestMain(m *testing.M) {
 	CliToolUrl = DepositoryUrl + "/cli/"
 	OriginRepoUrl = DepositoryUrl + "/openapi-metadata/"
 	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
-	_ = meta.SetDefaultPath()
+	_ = meta.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }
 
@@ -66,7 +66,7 @@ func getZipOrTarGzForUpdateTest(fileType string) (string, error) {
 		contentType = "application/zip"
 	}
 	downloadUrl := CliToolUrl + model.LatestVersion + fileName
-	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadTool)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType)
 	if err != nil {
 		return util.NullString, err
 	}

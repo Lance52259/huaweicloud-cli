@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -128,12 +128,12 @@ func TestRemoveTemplate(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = createFileForTest(filepath.Join(serviceDir, "testemoveTemplate.yaml"), "testemoveTemplate.json")
+		err = createFileForTest(filepath.Join(serviceDir, "testRemoveTemplate.yaml"), "testRemoveTemplate.json")
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		err = createFileForTest(filepath.Join(regionDir, "testemoveTemplate_regionlist.json"), "testemoveTemplate.json")
+		err = createFileForTest(filepath.Join(regionDir, "testRemoveTemplate_regionlist.json"), "testRemoveTemplate.json")
 		assert.Nil(t, err)
 		if err != nil {
 			return

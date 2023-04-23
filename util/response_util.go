@@ -25,7 +25,7 @@ func HandleFileResponse(response *http.Response) error {
 	if fileName == NullString {
 		return OpenApiTagError(GetMessage(MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR))
 	}
-	return DownloadFileToLocal(fileName, response.Body)
+	return DownloadRspFileToLocal(fileName, response.Body)
 }
 
 // 从response的"Content-Disposition"返回头中获取要保存的文件的名称

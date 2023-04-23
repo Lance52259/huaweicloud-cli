@@ -136,7 +136,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 	if err := isServiceValid(ctx.Command); err != nil {
 		util.Errorln(err)
 		fmt.Println()
-		util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.Infoln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 		return false
 	}
 	util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)
@@ -147,7 +147,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 		}
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
 		fmt.Println()
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, ctx.Command.Service))
+		util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, ctx.Command.Service))
 		return false
 	}
 	if operations, err := isOperationValid(ctx.Command); err != nil {

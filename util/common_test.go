@@ -79,42 +79,79 @@ func TestReadMetadataFileWithLock(t *testing.T) {
 }
 
 func TestHandleOsStatError(t *testing.T) {
-	newError := HandleOsStatError(os.ErrPermission)
-	EqualError(t, newError, GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
-	newError = HandleOsStatError(os.ErrNotExist)
-	EqualError(t, newError, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
-	newError = HandleOsStatError(errors.New("error"))
-	EqualError(t, newError, "error")
+	errMsg := HandleStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleStatErr(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+	errMsg = HandleStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleOpenFileOrWriteFileByNoStatError(t *testing.T) {
+	errMsg := HandleOpenFileOrWriteFileByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_DIR_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleWriteOrCopyToOpenFileByNoStatError(t *testing.T) {
+	errMsg := HandleWriteOrCopyToOpenFileByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
 }
 
 func TestHandleOsStatParamFileError(t *testing.T) {
-	newError := handleOsStatParamFileError(os.ErrPermission)
-	EqualError(t, newError, GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
-	newError = handleOsStatParamFileError(errors.New("error"))
-	EqualError(t, newError, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+	errMsg := handleStatParamFileErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = handleStatParamFileErr(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR), errMsg)
 }
 
 func TestHandleOsOpenError(t *testing.T) {
-	newError := handleOsOpenError(os.ErrPermission)
-	EqualError(t, newError, GetMessage(MSG_FILE_PERMISSION_ERROR))
-	newError = handleOsOpenError(errors.New("error"))
-	EqualError(t, newError, "error")
+	errMsg := HandleOpenOrReadAfterOsStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleOpenOrReadAfterOsStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
 }
 
-func TestHandleOsOpenForWriteError(t *testing.T) {
-	newError := HandleOsOpenForWriteError(os.ErrPermission)
-	EqualError(t, newError, GetMessage(MSG_FILE_PERMISSION_ERROR))
-	newError = HandleOsOpenForWriteError(os.ErrNotExist)
-	EqualError(t, newError, GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
-	newError = HandleOsOpenForWriteError(errors.New("error"))
-	EqualError(t, newError, "error")
+func TestHandleRemoveAfterOsStatErr(t *testing.T) {
+	errMsg := HandleRemoveAfterOsStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleRemoveAfterOsStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
 }
 
-func TestHandleFdWriteError(t *testing.T) {
-	newError := handleFdWriteError(errors.New(NoSpaceToWritStr))
-	EqualError(t, newError, GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
-	newError = handleFdWriteError(errors.New("error"))
-	EqualError(t, newError, "error")
+func TestHandleOpenOrReadByNoStatError(t *testing.T) {
+	errMsg := HandleOpenOrReadByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleOpenOrReadByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleOpenOrReadByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleRenameAfterSaveErr(t *testing.T) {
+	errMsg := HandleRenameAfterSaveErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleRenameAfterSaveErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
 }
 
 func TestWriteFileWithLock(t *testing.T) {
@@ -138,7 +175,7 @@ func TestWriteFileWithLock(t *testing.T) {
 
 	path = filepath.Join("test", path)
 	err = WriteFileWithLock(path, []byte(text))
-	assert.EqualError(t, err, GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
+	assert.EqualError(t, err, GetMessage(MSG_DIR_NOT_EXIST_ERROR))
 }
 
 func TestIsElemInSliceIgnoreCase(t *testing.T) {
@@ -365,9 +402,9 @@ func TestUnicodeToChinese(t *testing.T) {
 }
 
 func TestSetFormatLang(t *testing.T) {
-	SetRequestHeaderLang(LangEn)
+	setRequestHeaderByLang(LangEn)
 	assert.Equal(t, RequestHeaderEn, RequestHeaderLang)
-	SetRequestHeaderLang(LangCn)
+	setRequestHeaderByLang(LangCn)
 	assert.Equal(t, RequestHeaderCn, RequestHeaderLang)
 }
 
@@ -501,12 +538,12 @@ func TestCheckInputFileExtAndSize(t *testing.T) {
 	err = createFileForTest(testFilepath, strings.Repeat(strings.Repeat(testFilepath, maxInputCommandLen), 6))
 	assert.Nil(t, err)
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_READ_FILE_OVERSIZE_ERROR)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_FILE_OVERSIZE_ERROR)))
 
 	err = createFileForTest(testFilepath, strings.Repeat(strings.Repeat(testFilepath, maxInputCommandLen), 30))
 	assert.Nil(t, err)
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxUploadFileSize)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_UPLOAD_FILE_OVERSIZED_ERROR, CliName)))
 
 	RemovePath(testFilepath)
 
@@ -634,4 +671,54 @@ func TestGetErrCodeAndMsgFromRespBody_CodeNotStandard(t *testing.T) {
 	code, msg := getErrCodeAndMsgFromRespBody(bodyMap)
 	assert.Equal(t, "404", code)
 	assert.Equal(t, "X-Subject-Test is invalid in the request", msg)
+}
+
+func TestGetMessageWithTwoParam(t *testing.T) {
+	setMessageByLang(LangEn)
+	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
+	setMessageByLang(LangCn)
+	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
+}
+
+func TestGetLangByZone(t *testing.T) {
+	assert.Equal(t, LangCn, GetLangByZone())
+}
+
+func TestSetSupportAndPrivacyStatementByLang(t *testing.T) {
+	tempPrivacyStatementUrl := PrivacyStatementUrl
+	tempSupportBaseUrl := SupportBaseUrl
+	setSupportAndPrivacyStatementByLang(LangCn)
+	SupportBaseUrl = "intl/en-us"
+	PrivacyStatementUrl = "intl/en-us"
+	assert.Equal(t, "intl/en-us", SupportBaseUrl)
+	assert.Equal(t, "intl/en-us", PrivacyStatementUrl)
+
+	Station = "g42"
+	setSupportAndPrivacyStatementByLang(LangCn)
+	assert.Equal(t, "intl/zh-cn", SupportBaseUrl)
+	assert.Equal(t, "intl/zh-cn", PrivacyStatementUrl)
+
+	SupportBaseUrl = "intl/zh-cn"
+	PrivacyStatementUrl = "intl/zh-cn"
+	setSupportAndPrivacyStatementByLang(LangEn)
+	assert.Equal(t, "intl/en-us", SupportBaseUrl)
+	assert.Equal(t, "intl/en-us", PrivacyStatementUrl)
+	Station = "cn"
+	PrivacyStatementUrl = tempPrivacyStatementUrl
+	SupportBaseUrl = tempSupportBaseUrl
+}
+
+func TestSetMessageByLang(t *testing.T) {
+	setMessageByLang(LangCn)
+	assert.Equal(t, LangCn, MsgLang)
+}
+
+func TestSetLanguageVars(t *testing.T) {
+	Station = "g42"
+	SetLanguageVars(LangCn)
+	assert.Equal(t, LangCn, MsgLang)
+	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
+	Station = "cn"
 }

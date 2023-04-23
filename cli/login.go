@@ -513,7 +513,7 @@ func allParamForAccountExist(certParams meta.InputParams) error {
 		if dmKey == util.NullString {
 			dmKey = config.DomainWithCli
 		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}
 	return nil
 }

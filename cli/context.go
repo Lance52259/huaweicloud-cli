@@ -196,20 +196,6 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParam) (meta
 	return cliRequest, err
 }
 
-// 赋值support正确的文档链接以及隐私声明的文档链接
-func SetSupportAndPrivacyStatement(lang string) {
-	// 判断站点是否支持双语，需要按需切换语言
-	if util.IsElemInSlice(util.Station, util.ChangeSupportUrlStation) {
-		if lang == util.LangCn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderEn) {
-			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderEn, util.RequestHeaderCn)
-			util.PrivacyStatementUrl = strings.ReplaceAll(util.PrivacyStatementUrl, util.RequestHeaderEn, util.RequestHeaderCn)
-		} else if lang == util.LangEn && strings.Contains(util.SupportBaseUrl, util.RequestHeaderCn) {
-			util.SupportBaseUrl = strings.ReplaceAll(util.SupportBaseUrl, util.RequestHeaderCn, util.RequestHeaderEn)
-			util.PrivacyStatementUrl = strings.ReplaceAll(util.PrivacyStatementUrl, util.RequestHeaderCn, util.RequestHeaderEn)
-		}
-	}
-}
-
 // 赋值APIE以及OBS相关请求地址
 func SetDependencyRequestUrl() error {
 	if !isAllowReqUrl(apiExplorerDomain) {

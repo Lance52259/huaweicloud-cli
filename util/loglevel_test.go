@@ -77,6 +77,7 @@ func TestCliLogInfo(t *testing.T) {
 	CliLog = nil
 	CliLogInfo("----i am an info----")
 	_, err := os.Stat(logFileForTest)
+	assert.NotNil(t, err)
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogInfo("----i am an info----")
@@ -94,6 +95,7 @@ func TestCliLogWarning(t *testing.T) {
 	CliLog = nil
 	CliLogWarning("----i am a warning----")
 	_, err := os.Stat(logFileForTest)
+	assert.NotNil(t, err)
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogWarning("----i am a warning----")
@@ -195,11 +197,17 @@ func TestSetCLIWorkMode(t *testing.T) {
 	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun"})
 	assert.True(t, DryRunMode)
 	DryRunMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun", "--debug", "--project=test"})
+	IsMutual = false
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "-y"})
+	assert.True(t, IsMutual)
+	IsMutual = false
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y", "--DEBUG", "--DRYRUN", "--test=value"})
 	assert.True(t, DryRunMode)
 	assert.True(t, DebugMode)
+	assert.True(t, IsMutual)
 	DebugMode = false
 	DryRunMode = false
+	IsMutual = false
 }
 
 func TestSetLevel(t *testing.T) {
@@ -226,20 +234,19 @@ func TestMakeDirIfNotExist(t *testing.T) {
 }
 
 func TestHandleError(t *testing.T) {
-	errMessage := os.ErrPermission
-	err := handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "test"))
+	errMsg := HandleMakeDirError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
 
-	errMessage = errors.New(NoSpaceToWritStr)
-	err = handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test"))
+	errMsg = HandleMakeDirError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
 
-	errMessage = errors.New("new error")
-	err = handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", "new error"))
+	errMsg = HandleMakeDirError(errors.New("test"))
+	assert.Equal(t, "test", errMsg)
 }
 
 func TestSetCliAbsPath(t *testing.T) {
-	result := SetCliAbsPath()
-	assert.Nil(t, result)
+	err := SetCliAbsPath()
+	assert.Nil(t, err)
+	assert.NotEmpty(t, CliFileAbsPath)
+	assert.NotEmpty(t, CliHome)
 }

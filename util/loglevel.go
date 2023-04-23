@@ -102,14 +102,14 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
 	// 追加日志内容
 	logfile, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
 	if err != nil {
-		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
+		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, HandleOpenFileOrWriteFileByNoStatError(err)))
 		return 0, nil
 	}
 	defer logfile.Close()
 
 	_, err = logfile.Write(bytes)
 	if err != nil {
-		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
+		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, HandleWriteOrCopyToOpenFileByNoStatError(err)))
 		return 0, nil
 	}
 
@@ -199,18 +199,20 @@ func CliLogErrorAndPrintln(write io.Writer, msg interface{}) {
 	CliLogError(msg)
 }
 
-// 设置debug, dry-run模式
+// 设置debug, dry-run, -y模式
 func SetCLIWorkMode(paramArr []string) {
 	DebugMode = false
 	DryRunMode = false
-	WarnMode = true
+	IsMutual = false
 	for _, param := range paramArr {
 		if strings.EqualFold(param, ParamDebug) {
 			DebugMode = true
 		} else if strings.EqualFold(param, ParamDryRun) {
 			DryRunMode = true
+		} else if strings.EqualFold(param, Yes) {
+			IsMutual = true
 		}
-		if DebugMode && DryRunMode {
+		if DebugMode && DryRunMode && IsMutual {
 			break
 		}
 	}
@@ -224,7 +226,7 @@ func MakeDirIfNotExist(dirs ...string) error {
 			// 给当前用户读写执行权限，不给group和other任何权限
 			err = os.MkdirAll(dir, 0700)
 			if err != nil {
-				return handleError(err, dir)
+				return errors.New(GetMessageWithTwoParam(MSG_MAKE_DIR_ERROR, dir, HandleMakeDirError(err)))
 			}
 		}
 	}
@@ -232,49 +234,34 @@ func MakeDirIfNotExist(dirs ...string) error {
 }
 
 // 根据error的不同提示不同的错误
-func handleError(err error, dir string) error {
+func HandleMakeDirError(err error) string {
 	if os.IsPermission(err) {
-		return errors.New(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
 	}
 	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return errors.New(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
+		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
 	}
-	return errors.New(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
+	return err.Error()
 }
 
-// 获取cli命令文件的绝对路径
+// 获取当前执行cli工具的绝对路径
 func SetCliAbsPath() error {
-	cmd := os.Args[0]
-	var err error
-	// 执行命令时的绝对路径
-	CliHome, err = filepath.Abs(filepath.Dir(cmd))
+	bin, err := os.Executable()
 	if err != nil {
-		CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
-		return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	cliName := filepath.Base(cmd)
-	if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
-		cliName = cliName + binarySuffix
+	binPath, err := filepath.Abs(bin)
+	if err != nil {
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	CliFileAbsPath = filepath.Join(CliHome, cliName)
-	// 在cliHome下 查找文件是否存在
+	CliFileAbsPath = binPath
+	CliHome = filepath.Dir(CliFileAbsPath)
+	cliName := filepath.Base(CliFileAbsPath)
 	_, err = os.Stat(CliFileAbsPath)
 	if err == nil || !os.IsNotExist(err) {
-		RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
+		RemovePath(filepath.Join(CliHome, fmt.Sprintf(CliOld, cliName)))
 		return nil
 	}
-	CLIDebug(fmt.Sprintf("%s does not exist in current path.", CliShortName))
-	// 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
-	pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
-	for _, path := range pathArray {
-		CliHome = path
-		CliFileAbsPath = filepath.Join(CliHome, cliName)
-		_, err := os.Stat(CliFileAbsPath)
-
-		if err == nil || !os.IsNotExist(err) {
-			RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
-			return nil
-		}
-	}
-	return CliTagError(GetMessageWithOneParam(MSG_FIND_HCLOUD_ERROR, CliShortName))
+	CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
+	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 }

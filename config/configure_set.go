@@ -7,8 +7,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"os"
-	"strings"
 )
 
 func (conf *Configuration) setLanguage(language string) {
@@ -19,18 +17,23 @@ func (conf *Configuration) setOffline(offline string) {
 	conf.Offline = offline
 }
 
-func (conf *Configuration) setCurrentProfile(CurrentProfile string) {
-	conf.CurrentProfile = CurrentProfile
+func (conf *Configuration) setCurrentProfile(curProfile string) {
+	conf.CurrentProfile = curProfile
 }
 
 // 设置AgreePrivacy的值，并在值发生改变时记录日志
-func (conf *Configuration) SetAgreePrivacy(agreePrivacy string) {
+func (conf *Configuration) setAgreePrivacy(agreePrivacy string) {
 	if agreePrivacy == util.TrueStr && conf.AgreePrivacy != util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
 	} else if agreePrivacy == util.FalseStr && conf.AgreePrivacy == util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP))
 	}
 	conf.AgreePrivacy = agreePrivacy
+}
+
+// 设置WarnMode的值
+func (conf *Configuration) setWarning(warning string) {
+	conf.Warning = warning
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -157,28 +160,6 @@ func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
 	return nil
 }
 
-// 写入配置文件到本地，并根据异常返回相应信息
-func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) error {
-	err := ioutil.WriteFile(filename, data, perm)
-	return handleErrorForWriteConfFile(err)
-}
-
-func handleErrorForWriteConfFile(err error) error {
-	if err == nil {
-		return nil
-	}
-	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
-	}
-	if os.IsNotExist(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
-	}
-	if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
-	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
-}
-
 func saveConfiguration(configuration *Configuration) error {
 	// 修改明文字段为密文
 	ck, err := LoadCipherKey()
@@ -199,40 +180,27 @@ func saveConfiguration(configuration *Configuration) error {
 	cryptKey, err := getEncryptCryptKey([]byte(deCryptKey), []byte(rootCryptKey), []byte(nonceStr))
 	if err != nil {
 		util.CLIDebug("Failed to obtain message when saving configuration file.")
-		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
 	}
 	configuration.Crypter = cryptKey
 	configBytes, err := util.ToDefaultStyleByte(configuration)
 	if err != nil {
-		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
 	// 加密保存后，把其Crypter恢复，避免重复加密
 	configuration.Crypter = deCryptKey
 	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
-	return handleWriteErrorForSaveConf(err)
-}
-
-func handleWriteErrorForSaveConf(err error) error {
-	if err == nil {
-		return nil
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.ConfigPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
-	}
-	if os.IsNotExist(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
-	}
-	if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
-	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+	return nil
 }
 
 // 增加或修改配置信息
 func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
-			util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR)))
 			return
 		}
 		setCustomParam(conf, paramMap)
@@ -247,15 +215,14 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 // 分为新建profile和修改profile
 func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
-	if conf.ConfigureErr != nil {
-		if NoConfigExistError(conf.ConfigureErr.Error()) {
-			conf.Configuration, conf.ConfigureErr = CreateConfiguration()
-			if conf.ConfigureErr != nil {
-				return util.CliTagError(conf.ConfigureErr)
+	if conf.GetErr != nil {
+		if NoConfigExistError(conf.GetErr.Error()) {
+			if conf.Configuration, conf.GetErr = CreateConfiguration(); conf.GetErr != nil {
+				return util.CliTagError(conf.GetErr)
 			}
 		} else {
 			util.CLIDebug("Failed to obtain configuration file to modify.")
-			return conf.ConfigureErr
+			return conf.GetErr
 		}
 	}
 	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
@@ -263,8 +230,8 @@ func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
 		return err
 	}
 	if !confirmContinue {
-		util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+		util.Infoln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+		util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		return nil
 	}
 	if err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
@@ -286,7 +253,7 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 		util.IsMutual = false
 		return true, nil
 	}
-	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
+	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
 	confirmContinue, err := util.ReadUserConfirm()
 	if err != nil {
 		err = util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
@@ -318,10 +285,15 @@ func ModifyCommonConfig(configuration *Configuration, paramMap meta.InputParams)
 		configuration.setOffline(offlineValue.Value)
 		delete(paramMap, offlineKey)
 	}
-	AgreePrivacyKey, AgreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
-	if AgreePrivacyValue.Value != util.NullString {
-		configuration.SetAgreePrivacy(AgreePrivacyValue.Value)
-		delete(paramMap, AgreePrivacyKey)
+	agreePrivacyKey, agreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
+	if agreePrivacyValue.Value != util.NullString {
+		configuration.setAgreePrivacy(agreePrivacyValue.Value)
+		delete(paramMap, agreePrivacyKey)
+	}
+	warningKey, warningValue := GetReservedParamValue(paramMap, WarningMsg)
+	if warningValue.Value != util.NullString {
+		configuration.setWarning(warningValue.Value)
+		delete(paramMap, warningKey)
 	}
 }
 
@@ -360,7 +332,7 @@ func checkNewSet(paramMap meta.InputParams) error {
 		agNameKey, _ := GetReservedParamValue(paramMap, AgName)
 		sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile)
 		if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString || sourceProfileName == util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
 		autoSetMode(paramMap, meta.Agency)
 	} else if modeValue.Value == string(meta.Agency) {

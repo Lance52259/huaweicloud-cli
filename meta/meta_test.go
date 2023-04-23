@@ -13,13 +13,13 @@ import (
 )
 
 func TestSetDefaultPath(t *testing.T) {
-	err := SetDefaultPath()
+	err := SetCliNameAndDefaultPath()
 	assert.Nil(t, err)
 	assert.Contains(t, GetLogPath(), filepath.Join(util.Separator+util.CliShortName, "log"))
 }
 
 func TestSetDefaultNonRootPath(t *testing.T) {
-	err := SetDefaultPath()
+	err := SetCliNameAndDefaultPath()
 	assert.Nil(t, err)
 	for _, value := range []string{util.TrueStr, util.FalseStr} {
 		SetMetadataPath(value)
@@ -33,7 +33,7 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 }
 
 func TestRefreshLocalCache(t *testing.T) {
-	err := SetDefaultPath()
+	err := SetCliNameAndDefaultPath()
 	assert.Nil(t, err)
 	if err != nil {
 		return

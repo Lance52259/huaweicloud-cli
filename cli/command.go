@@ -38,7 +38,7 @@ func printServiceOperations(command *model.Command, write io.Writer) {
 			util.NoteWrite(write, util.SpaceStr+operation)
 		}
 	}
-	util.WarnWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
+	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
 }
 
 func getParamMessage(operations *meta.OperationList) []string {

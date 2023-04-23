@@ -74,6 +74,7 @@ const (
 	QueryWithCli           = "cli-query"
 	Offline                = "cli-offline"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
+	WarningMsg             = "cli-warning"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -95,7 +96,7 @@ const (
 	domainIdRegexp         = "^[a-zA-Z0-9]{16,32}$"
 	Method                 = "Method"
 	trademark              = "%s Version %s %s"
-	cipherRootBak          = "root_bak"
+	rootFolderBak          = "root_bak"
 	cipherFileBak          = "cipher_bak.json"
 	configFileBak          = "config_bak.json"
 	defaultRootKey         = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
@@ -110,7 +111,6 @@ const (
 	minRetryCount          = 0
 	maxRetryCount          = 5
 	maxCustomCountPerTime  = 20
-	configFileOrDirPathNub = 3
 	MinFileSizeValue       = 1
 	MaxFileSizeValue       = 100
 	CustomPrefix           = "custom."
@@ -120,7 +120,7 @@ const (
 type Conf struct {
 	Configuration *Configuration
 	CustomProfile *Profile
-	ConfigureErr  error
+	GetErr        error
 }
 
 var (
@@ -129,7 +129,7 @@ var (
 	ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
 		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
 		XAuthToken, SecurityToken, JsonFilter}
-	ConflictReservedParamLibNoAccount= []string{Region, AccessKey, SecretKey, DomainId, ProfileField,
+	ConflictReservedParamLibNoAccount = []string{Region, AccessKey, SecretKey, DomainId, ProfileField,
 		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
 		XAuthToken, SecurityToken, JsonFilter}
 	ConfigureCmd        = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
@@ -140,7 +140,7 @@ var (
 	configureInitParams = []string{AccessKey, SecretKey, Region}
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement}
+		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, WarningMsg}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
@@ -148,14 +148,14 @@ var (
 	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
-	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
-	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
 	TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
 	UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
 	MetaDownloadParams       = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
 	NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgDomainId, AgDomainName, AgName, SourceProfile, EndpointWithCli}
+	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
+	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
@@ -166,23 +166,6 @@ var (
 )
 
 var (
-	ContentTypeMap = map[string]string{
-		".asp":  "text/asp",
-		".avi":  "video/avi",
-		".css":  "text/css",
-		".csv":  "text/csv",
-		".gif":  "image/gif",
-		".html": "text/html",
-		".jpeg": "image/jpeg",
-		".json": "application/json",
-		".mp3":  "audio/mp3",
-		".png":  "image/png",
-		".xml":  "text/xml",
-		".yaml": "text/yaml",
-		".zip":  "application/zip",
-		".gz":   "application/gzip",
-	}
-
 	ConfigureInitRegExp = map[string]string{
 		SystemProjectId: projectIdRegexp,
 		DomainId:        domainIdRegexp,
@@ -295,6 +278,7 @@ var (
 		OutputNumWithCli:      BoolValueList,
 		Offline:               BoolValueList,
 		AgreePrivacyStatement: BoolValueList,
+		WarningMsg:            BoolValueList,
 	}
 
 	TimeoutMap = map[string]time.Duration{

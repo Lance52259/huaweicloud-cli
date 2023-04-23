@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 	apiExplorerDomain = os.Getenv("Api_Url")
 	apiDiagnosisDomain = os.Getenv("nemoUrl")
 	_ = SetDependencyRequestUrl()
-	_ = model.SetDefaultPathLanguageMataMode(&model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}})
+	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
 	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
 	config.SaveTimeRecord()
 	_ = m.Run()
@@ -135,7 +135,7 @@ func TestIsServerError(t *testing.T) {
 
 func TestGetRegionForYaml(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
 	ctx.InputParams = meta.InputParams{
@@ -189,7 +189,7 @@ func TestSetArray(t *testing.T) {
 
 func TestProcessServiceCommand(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true

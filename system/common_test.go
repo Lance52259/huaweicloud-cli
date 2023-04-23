@@ -13,7 +13,7 @@ import (
 
 func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PARAM_NO_ERROR)))
@@ -26,7 +26,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "AKSK", HasParsed: true}
 	ctx.InputParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 
 	ctx.InputParams[config.SecretKeyWithCli] = &meta.InputParam{Value: "Test", HasParsed: true}
@@ -70,11 +70,16 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 
 func TestCheckSystemParamValue_ag(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
+
+	ctx.InputParams = meta.InputParams{config.AgName: &meta.InputParam{Value: "test", HasParsed: true}}
+	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 
 	ctx.InputParams[config.AgDomainName] = &meta.InputParam{Value: "test", HasParsed: true}
@@ -85,7 +90,7 @@ func TestCheckSystemParamValue_ag(t *testing.T) {
 
 func TestCheckSystemParamValue_list(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
 		config.CustomFlag:          &meta.InputParam{Value: util.TrueStr, HasParsed: true}}
@@ -95,7 +100,7 @@ func TestCheckSystemParamValue_list(t *testing.T) {
 	ctx.InputParams[config.QueryWithCli] = &meta.InputParam{Value: "custom.test", HasParsed: true, IsCustom: true}
 	err = checkSystemParamValue(ctx, config.ConfigureListParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.QueryWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
+		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.QueryWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -148,7 +153,7 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profile
 func TestCheckParams(t *testing.T) {
 	param := meta.InputParams{config.Mode: &meta.InputParam{Value: "test"}}
 	command := &model.Command{Conf: &config.Conf{}}
-	command.Conf.ConfigureErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	err := checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		config.Mode, util.BracketSliceToString(config.ModeList))))
@@ -157,7 +162,7 @@ func TestCheckParams(t *testing.T) {
 	param[config.AccessKey] = &meta.InputParam{Value: "custom.ak", IsCustom: true}
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR,
-		config.AccessKey, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))))
+		config.AccessKey, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
 
 	paramMap := meta.InputParams{
 		config.ProfileField: &meta.InputParam{Value: "testCustom", HasParsed: true},
@@ -168,7 +173,7 @@ func TestCheckParams(t *testing.T) {
 	if err != nil {
 		return
 	}
-	command.Conf.ConfigureErr = nil
+	command.Conf.GetErr = nil
 	command.Conf.Configuration = configuration
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,

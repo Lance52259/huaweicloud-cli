@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -15,6 +15,8 @@ var (
 	Info = &color.Theme{Name: "info", Style: color.Style{color.OpBold, color.FgGreen}}
 	// Warn color style
 	Warn = &color.Theme{Name: "warning", Style: color.Style{color.OpBold, color.FgYellow}}
+	// Interact color style
+	Interact = &color.Theme{Name: "interact", Style: color.Style{color.OpBold, color.FgLightYellow}}
 	// Note color style
 	Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
 	// 是否打印warning信息
@@ -56,21 +58,13 @@ func init() {
 	envDictEN()
 }
 
-var dict = make(map[string]string)
-
-func SetMessageDict(lang string) {
-	if strings.EqualFold(lang, LangCn) {
-		dict = dictCN
-	} else if strings.EqualFold(lang, LangEn) {
-		dict = dictEN
-	}
-}
-
 func GetMessage(msgCode string) (message string) {
-	if len(dict) == 0 {
-		SetMessageDict(LangCn)
+	if strings.EqualFold(MsgLang, LangCn) {
+		message = dictCN[msgCode]
+	} else if strings.EqualFold(MsgLang, LangEn) {
+		message = dictEN[msgCode]
 	}
-	return dict[msgCode]
+	return
 }
 
 func GetMessageWithOneParam(msgCode string, str string) string {
@@ -113,12 +107,12 @@ func Warnln(a ...interface{}) {
 	Warn.Println(a...)
 }
 
-// 以Warn style打印信息,不受WarnMode影响
-func AlwaysWarnWithOutLineWrap(a ...interface{}) {
-	Warn.Print(a...)
+// 以 Interact style 打印信息,不换行
+func InteractWithOutLineWrap(a ...interface{}) {
+	Interact.Print(a...)
 }
 
-// Warn 以 Warn style 打印信息,不换行
+// 以 Warn style 打印信息,不换行
 func WarnWithOutLineWrap(a ...interface{}) {
 	if !IsWarn() {
 		return
@@ -126,16 +120,11 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	Warn.Print(a...)
 }
 
-// Warn 以特定格式输出
+// 以特定格式输出Warn信息
 func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	Warn.Printf(format, a...)
-}
-
-// 以特定格式输出,不受WarnMode影响
-func AlwaysWarnPrintf(format string, a ...interface{}) {
 	Warn.Printf(format, a...)
 }
 
@@ -150,15 +139,6 @@ func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
 		Note.Print(a...)
 	} else {
 		WritePrint(write, "%s", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
-	}
-}
-
-// 以流的形式打印Warn信息
-func WarnWrite(write io.Writer, a ...interface{}) {
-	if IsWindows() {
-		Warnln(a...)
-	} else {
-		WritePrint(write, "%s\n", color.New(color.OpBold, color.FgYellow).Sprint(a...))
 	}
 }
 
