@@ -29,14 +29,14 @@ type metadataZip struct {
 }
 
 // 校验系统命令的入参的value值是否规范
-func checkSystemParamValue(context *model.Context, allowParams []string) error {
+func checkSystemParamValue(ctx *model.Context, allowParams []string) error {
 	var err error
-	inputParams := context.InputParams
-	isSetOperate := context.Command.Operation == config.SetOperation
+	inputParams := ctx.InputParams
+	isSetOperate := ctx.Command.Operation == config.SetOperation
 	if isSetOperate && len(allowParams) > 0 && len(inputParams) == 0 {
 		return util.UseTagError(util.GetMessage(util.MSG_PARAM_NO_ERROR))
 	}
-	if err = checkParams(context.Command, inputParams, allowParams); err != nil {
+	if err = checkParams(ctx.Command, inputParams, allowParams); err != nil {
 		return err
 	}
 	if err = checkConflictCustomFlag(inputParams, isSetOperate); err != nil {
@@ -47,46 +47,46 @@ func checkSystemParamValue(context *model.Context, allowParams []string) error {
 	}
 	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(inputParams, config.SourceProfile)
 	if sourceProfileKey != util.NullString {
-		_, err := config.SourceProfileValid(context.Command.Conf, inputParams, sourceProfileName.Value)
+		_, err = config.SourceProfileValid(ctx.Command.Conf, inputParams, sourceProfileName.Value)
 		return err
 	}
 	return nil
 }
 
 // 校验成组使用的认证参数是否成组传入
-func checkGroupedAuthParams(inputParams meta.InputParams) error {
+func checkGroupedAuthParams(params meta.InputParams) error {
 	// AK/SK必须同时传入
-	if config.AnyTargetParamExist(config.AkSkAuthentication, inputParams) {
-		if err := config.AllParamForAkSkExist(inputParams); err != nil {
+	if config.AnyTargetParamExist(config.AkSkAuthentication, params) {
+		if err := config.AllParamForAkSkExist(params); err != nil {
 			return util.UseTagError(err)
 		}
 	}
-	if config.AnyTargetParamExist(config.DelegatingAuthentication, inputParams) {
-		if err := config.AllParamForAgExist(inputParams); err != nil {
-			return util.UseTagError(err)
+	if config.AnyTargetParamExist(config.DelegatingAuthentication, params) {
+		if err := config.AllParamForAgExist(params); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
 // 校验--cli-custom参数存在的场景，是否有冲突参数
-func checkConflictCustomFlag(inputParams meta.InputParams, isSetOperate bool) error {
-	customFlagKey, flagValue := config.GetReservedParamValue(inputParams, config.CustomFlag)
+func checkConflictCustomFlag(params meta.InputParams, isSetOperate bool) error {
+	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomFlag)
 	if !isSetOperate || customFlagKey == util.NullString {
 		return nil
 	}
 	if flagValue.Value == util.TrueStr {
 		// 当已输入--cli-custom=true时，不能传入除--cli-profile之外的参数
-		if profileFieldKey, _ := config.GetReservedParamValue(inputParams, config.ProfileField); profileFieldKey != util.NullString {
-			if len(inputParams) > 2 {
+		if profileFieldKey, _ := config.GetReservedParamValue(params, config.ProfileField); profileFieldKey != util.NullString {
+			if len(params) > 2 {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
 			}
-		} else if len(inputParams) > 1 {
+		} else if len(params) > 1 {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileField))
 		}
 	} else if flagValue.Value == util.FalseStr {
 		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true
-		customParamKey, _ := config.GetReservedParamValue(inputParams, config.CustomKey)
+		customParamKey, _ := config.GetReservedParamValue(params, config.CustomKey)
 		if customParamKey != util.NullString {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
 		}

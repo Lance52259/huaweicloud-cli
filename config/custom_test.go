@@ -12,7 +12,10 @@ import (
 
 func TestSetCustomParam(t *testing.T) {
 	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom01", HasParsed: true}}
-	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &Conf{GetErr: util.UseTagError("test")}
+	setCustomParam(conf, testParams)
+	assert.False(t, util.IsPathExist(meta.ConfigPath))
+	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	setCustomParam(conf, testParams)
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 

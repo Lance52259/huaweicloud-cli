@@ -28,13 +28,13 @@ func changeNonce(configuration *Configuration) error {
 	configuration.Profiles = []Profile{}
 	for _, profile := range newProfiles {
 		profile.config = configuration
-		if err := profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
+		if err = profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
 			return err
 		}
-		if err := profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
+		if err = profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
 			return err
 		}
-		if err := profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
+		if err = profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
 			return err
 		}
 		configuration.Profiles = append(configuration.Profiles, profile)

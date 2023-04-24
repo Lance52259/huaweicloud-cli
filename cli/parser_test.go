@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -581,8 +581,12 @@ func TestDoOutput(t *testing.T) {
 	}
 	ctx := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
-	command := &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
-	ctx.Command = command
+	ctx.Command = &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
+	ctx.Command.Output.FilterExpression="response_body.token.methods"
+	doOutput(result, response, ctx)
+	assert.True(t, true)
+	ctx.Command.HandleAfterRequest=nil
+	ctx.Command.Output.FilterExpression="token.methods"
 	doOutput(result, response, ctx)
 	assert.True(t, true)
 }

@@ -1,10 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
-	"hwcloudcli/util"
 	"io"
 )
 
@@ -54,14 +53,6 @@ var (
 	templateOperations = map[string]func(paramMap meta.InputParams) error{
 		config.ListOperation:     templateList,
 		config.DownloadOperation: templateDownload,
-	}
-
-	cacheErrorPrefix = map[meta.CacheType]string{
-		meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
-		meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
-		meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
-		meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
-		meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 	}
 )
 

@@ -11,29 +11,29 @@ import (
 )
 
 // 校验用户传入的服务名是否正确
-func isServiceValid(command *model.Command) error {
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
-		return isServiceValidForOffline(command)
+func isServiceValid(cmd *model.Command) error {
+	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+		return isServiceValidForOffline(cmd)
 	}
-	return isServiceValidForOnline(command)
+	return isServiceValidForOnline(cmd)
 }
 
 // 校验离线模式下，用户传入的服务名是否正确
-func isServiceValidForOffline(command *model.Command) error {
+func isServiceValidForOffline(cmd *model.Command) error {
 	serviceDefinitionList, err := getOfflineServices()
 	if err != nil {
 		return err
 	}
-	return matchService(command, serviceDefinitionList)
+	return matchService(cmd, serviceDefinitionList)
 }
 
 // 校验在线模式下，用户传入的服务名是否正确
-func isServiceValidForOnline(command *model.Command) error {
+func isServiceValidForOnline(cmd *model.Command) error {
 	serviceDefinitionList, isLocalCache, err := getOnlineServices()
 	if err != nil {
 		return err
 	}
-	err = matchService(command, serviceDefinitionList)
+	err = matchService(cmd, serviceDefinitionList)
 	if err == nil || !isLocalCache {
 		return err
 	}
@@ -42,90 +42,90 @@ func isServiceValidForOnline(command *model.Command) error {
 		return err
 	}
 	meta.RefreshServiceLocalCache(meta.GetServicesMetaPath(false), serviceDefinitionList)
-	return matchService(command, serviceDefinitionList)
+	return matchService(cmd, serviceDefinitionList)
 }
 
 // 根据用户输入，匹配对应的服务名
-func matchService(command *model.Command, serviceDefinitionList []meta.ServiceDefinition) error {
+func matchService(cmd *model.Command, serviceDefinitionList []meta.ServiceDefinition) error {
 	for _, serviceDefinition := range serviceDefinitionList {
-		if strings.EqualFold(command.Service, serviceDefinition.Service.Text) {
+		if strings.EqualFold(cmd.Service, serviceDefinition.Service.Text) {
 			config.IsGlobalService = serviceDefinition.IsGlobal
-			command.Service = serviceDefinition.Service.Text
-			command.ServiceCategory = serviceDefinition.Category
+			cmd.Service = serviceDefinition.Service.Text
+			cmd.ServiceCategory = serviceDefinition.Category
 			return nil
 		}
 	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service))
+	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, cmd.Service))
 }
 
 // 校验用户传入的接口名是否正确
-func isOperationValid(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
-		return isOperationValidForOffline(command)
+func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
+	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+		return isOperationValidForOffline(cmd)
 	}
-	return isOperationValidForOnline(command)
+	return isOperationValidForOnline(cmd)
 }
 
 // 校验离线模式下，用户传入的接口名是否正确
-func isOperationValidForOffline(command *model.Command) (*meta.OperationList, error) {
-	operations, err := getOfflineOperations(command)
+func isOperationValidForOffline(cmd *model.Command) (*meta.OperationList, error) {
+	operations, err := getOfflineOperations(cmd)
 	if err != nil {
 		return nil, err
 	}
-	return operations, matchOperation(command, operations)
+	return operations, matchOperation(cmd, operations)
 }
 
 // 校验在线模式下，用户传入的接口名是否正确
-func isOperationValidForOnline(command *model.Command) (*meta.OperationList, error) {
-	operations, isLocalCache, err := getOnlineOperations(command)
+func isOperationValidForOnline(cmd *model.Command) (*meta.OperationList, error) {
+	operations, isLocalCache, err := getOnlineOperations(cmd)
 	if err != nil {
 		return nil, err
 	}
-	err = matchOperation(command, operations)
+	err = matchOperation(cmd, operations)
 	if err == nil || !isLocalCache {
 		return operations, err
 	}
-	operations, err = getVersionsAndOperationsFromRemote(command)
+	operations, err = getVersionsAndOperationsFromRemote(cmd)
 	if err != nil {
 		return nil, err
 	}
-	meta.RefreshLocalCache(command.Service, meta.OperationCacheType, operations)
-	return operations, matchOperation(command, operations)
+	meta.RefreshLocalCache(cmd.Service, meta.OperationCacheType, operations)
+	return operations, matchOperation(cmd, operations)
 }
 
 // 判断传入的api名称是否存在,存在时返回标准api名称(包含版本信息,版本号匹配不区分大小写);否则返回空字符串
-func matchOperation(command *model.Command, operations *meta.OperationList) error {
+func matchOperation(cmd *model.Command, operations *meta.OperationList) error {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 	}
-	split := strings.Split(command.Operation, util.RefSeparator)
+	split := strings.Split(cmd.Operation, util.RefSeparator)
 	if len(split) == 0 || len(split) > MultiOpsStandardLen {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation))
 	}
 	opeDef, ok := operations.ApiList[strings.ToLower(split[0])]
 	if !ok {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation))
 	}
 	if len(split) == 1 {
-		if command.IsMultipleVersion {
+		if cmd.IsMultipleVersion {
 			// 多版本服务时,无论用户是否输入版本号,都要在operation上拼接版本号,以便后续为获取接口详情时提供版本信息;此处提示用户默认选最新版本
 			if len(opeDef.Versions) > 1 {
-				util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, command.Operation, opeDef.Versions[0], opeDef.Name))
+				util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, cmd.Operation, opeDef.Versions[0], opeDef.Name))
 			}
-			command.Operation = combApiAndVersion(opeDef.Name, opeDef.Versions[0])
+			cmd.Operation = combApiAndVersion(opeDef.Name, opeDef.Versions[0])
 		} else {
-			command.Operation = opeDef.Name
+			cmd.Operation = opeDef.Name
 		}
 		return nil
 	}
 	// 输入接口名+版本号：接口名&版本号匹配，返回"接口名/版本号"
 	for _, currentVersion := range opeDef.Versions {
 		if strings.EqualFold(currentVersion, split[1]) {
-			command.Operation = combApiAndVersion(opeDef.Name, currentVersion)
+			cmd.Operation = combApiAndVersion(opeDef.Name, currentVersion)
 			return nil
 		}
 	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation))
+	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation))
 }
 
 // 分别校验服务名和接口名是否正确
@@ -161,9 +161,9 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 }
 
 // 校验获取的region是否当前接口可用
-func isRegionValid(command *model.Command, currentRegionValue, currentRegionKey string) error {
+func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
 	if currentRegionValue == util.NullString {
-		if command.IsHelp {
+		if cmd.IsHelp {
 			return nil
 		}
 		if currentRegionKey != util.NullString {
@@ -171,47 +171,47 @@ func isRegionValid(command *model.Command, currentRegionValue, currentRegionKey 
 		}
 		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
-		return isRegionValidForOffline(command, currentRegionValue, currentRegionKey)
+	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+		return isRegionValidForOffline(cmd, currentRegionValue, currentRegionKey)
 	}
-	return isRegionValidForOnline(command, currentRegionValue, currentRegionKey)
+	return isRegionValidForOnline(cmd, currentRegionValue, currentRegionKey)
 }
 
 // 离线模式，校验获取的region值是否当前接口可用
-func isRegionValidForOffline(command *model.Command, currentRegionValue, currentRegionKey string) error {
-	endpointList, err := getOfflineEndpoints(command)
+func isRegionValidForOffline(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
+	endpointList, err := getOfflineEndpoints(cmd)
 	if err != nil {
 		return err
 	}
-	return checkRegionAndAssignHost(command, endpointList, currentRegionValue, currentRegionKey)
+	return checkRegionAndAssignHost(cmd, endpointList, currentRegionValue, currentRegionKey)
 }
 
 // 在线模式，校验获取的region是否当前接口可用
-func isRegionValidForOnline(command *model.Command, currentRegionValue, currentRegionKey string) error {
-	endpointList, isLocal, err := getOnlineEndpoints(command)
+func isRegionValidForOnline(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
+	endpointList, isLocal, err := getOnlineEndpoints(cmd)
 	if err != nil {
 		return err
 	}
-	err = checkRegionAndAssignHost(command, endpointList, currentRegionValue, currentRegionKey)
+	err = checkRegionAndAssignHost(cmd, endpointList, currentRegionValue, currentRegionKey)
 	if err == nil || !isLocal {
 		return err
 	}
-	remoteEndpointList, err := getEndpointsFromRemote(command)
+	remoteEndpointList, err := getEndpointsFromRemote(cmd)
 	if err != nil {
 		return err
 	}
-	meta.RefreshLocalCache(command.Service, meta.EndpointCacheType, remoteEndpointList)
-	return checkRegionAndAssignHost(command, remoteEndpointList, currentRegionValue, currentRegionKey)
+	meta.RefreshLocalCache(cmd.Service, meta.EndpointCacheType, remoteEndpointList)
+	return checkRegionAndAssignHost(cmd, remoteEndpointList, currentRegionValue, currentRegionKey)
 }
 
 // 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
-func checkRegionAndAssignHost(command *model.Command, endpoints *meta.EndpointList, currentRegionValue, currentRegionKey string) error {
+func checkRegionAndAssignHost(cmd *model.Command, endpoints *meta.EndpointList, currentRegionValue, currentRegionKey string) error {
 	if endpoints == nil || len(endpoints.GroupList) == 0 {
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
 	}
 	for _, definition := range endpoints.GroupList {
 		if definition.Region == currentRegionValue {
-			command.HostList = definition.Endpoints
+			cmd.HostList = definition.Endpoints
 			return nil
 		}
 	}

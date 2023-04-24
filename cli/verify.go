@@ -160,22 +160,23 @@ func getContentTypeParam(headers meta.InputParams) bool {
 	return false
 }
 
-func InputParamsPreValidation(inputParams []string) error {
-	shuffleInputParams(inputParams)
-	return checkDuplicateParam(inputParams)
+// 把非参数字段移动到参数前,并校验参数是否重复
+func InputParamsPreValidation(params []string) error {
+	shuffleInputParams(params)
+	return checkDuplicateParam(params)
 }
 
 // 把非参数字段移动到参数前
-func shuffleInputParams(inputParams []string) {
+func shuffleInputParams(params []string) {
 	optionIdx := 0
-	for index := 0; index < len(inputParams); index++ {
-		if !model.IsParam(inputParams[index]) && !model.IsNoValueParam(inputParams[index]) {
+	for index := 0; index < len(params); index++ {
+		if !model.IsParam(params[index]) && !model.IsNoValueParam(params[index]) {
 			continue
 		}
 		optionIdx = index
-		for ii := optionIdx + 1; ii < len(inputParams); ii++ {
-			if !model.IsParam(inputParams[ii]) && !model.IsNoValueParam(inputParams[ii]) {
-				inputParams[ii], inputParams[optionIdx] = inputParams[optionIdx], inputParams[ii]
+		for ii := optionIdx + 1; ii < len(params); ii++ {
+			if !model.IsParam(params[ii]) && !model.IsNoValueParam(params[ii]) {
+				params[ii], params[optionIdx] = params[optionIdx], params[ii]
 				break
 			}
 		}
@@ -183,12 +184,12 @@ func shuffleInputParams(inputParams []string) {
 }
 
 // 校验参数是否重复
-func checkDuplicateParam(inputParams []string) error {
-	if len(inputParams) <= 1 {
+func checkDuplicateParam(params []string) error {
+	if len(params) <= 1 {
 		return nil
 	}
-	tempParams := make([]string, len(inputParams))
-	copy(tempParams, inputParams)
+	tempParams := make([]string, len(params))
+	copy(tempParams, params)
 	sort.Strings(tempParams)
 	for index := 0; index < len(tempParams)-1; index++ {
 		paramKeyCur, paramValueCur := model.GetParamDetail(tempParams[index])
@@ -225,8 +226,8 @@ func handleDuplicateParamError(paramKeyCur string) error {
 }
 
 // 校验补全时的参数格式和是否重复
-func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool {
-	tempInputParams := inputParams
+func checkCompParamFormatAndDup(params []string, currentParam string) bool {
+	tempInputParams := params
 	if model.IsParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
 		tempInputParams = append(tempInputParams, currentParam)
 	}
@@ -246,10 +247,10 @@ func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool 
 	return true
 }
 
-func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
+func removeSystemParam(params meta.InputParams, targetParams ...string) {
 	// 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
 	targetKeyInMap := make([]string, 0)
-	for paramKey, paramValue := range inputParams {
+	for paramKey, paramValue := range params {
 		for _, v := range targetParams {
 			if strings.EqualFold(paramKey, v) && paramValue.Value == util.NullString {
 				targetKeyInMap = append(targetKeyInMap, paramKey)
@@ -258,6 +259,6 @@ func removeSystemParam(inputParams meta.InputParams, targetParams ...string) {
 		}
 	}
 	for _, paramKey := range targetKeyInMap {
-		delete(inputParams, paramKey)
+		delete(params, paramKey)
 	}
 }

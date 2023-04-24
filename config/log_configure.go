@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
@@ -121,17 +121,14 @@ func GetLogConfig() (*util.CliLogger, error) {
 func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 	info, err := os.Stat(filePath)
 	if err != nil {
-		return handleStatLogConfigErr(err, filePath)
+		return util.UseTagError(handleStatLogConfigErr(err, filePath))
 	}
 	if info.Size() > util.MaxMetadataFileSize {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR))))
 	}
 	configBytes, err := ioutil.ReadFile(filePath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
-		}
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error()))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.HandleOpenOrReadAfterOsStatErr(err))))
 	}
 	if err = json.Unmarshal(configBytes, cliLogger); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_FORMAT_ERROR))))
@@ -139,13 +136,13 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 	return nil
 }
 
-func handleStatLogConfigErr(err error, filePath string) error {
+func handleStatLogConfigErr(err error, filePath string) string {
 	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
+		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else if os.IsNotExist(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
+		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName)
 	} else {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error()))
+		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())
 	}
 }
 

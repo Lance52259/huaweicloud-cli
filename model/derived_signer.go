@@ -29,21 +29,21 @@ type derivedAKSKAuth struct {
 }
 
 // 衍生AKSK方式
-func signDerivedAKSK(request *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
+func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 	if len(derivedAKSKAuth.ak) == 0 || len(derivedAKSKAuth.sk) == 0 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
 	}
 	if len(derivedAKSKAuth.st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用
-		request.Header.Add(util.SecurityTokenHeader, string(derivedAKSKAuth.st))
+		req.Header.Add(util.SecurityTokenHeader, string(derivedAKSKAuth.st))
 	}
 
 	// step1: 获取基准时间并添加header
-	t := setBasicDateForHeader(request)
+	t := setBasicDateForHeader(req)
 
 	// step2: 生成衍生AK/SK的Cred信息
-	signedHeaderKeys := signedHeaders(request.Header)
-	canonicalRequest, err := canonicalRequest(request, signedHeaderKeys)
+	signedHeaderKeys := signedHeaders(req.Header)
+	canonicalRequest, err := canonicalRequest(req, signedHeaderKeys)
 	if err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func signDerivedAKSK(request *http.Request, derivedAKSKAuth derivedAKSKAuth) err
 		return err
 	}
 
-	request.Header[util.HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", util.DerivationAlgorithm, derivedAKSKAuth.ak, info, joinSignedHeaders(signedHeaderKeys), cert)}
+	req.Header[util.HeaderAuth] = []string{fmt.Sprintf("%s Credential=%s/%s, SignedHeaders=%s, Signature=%s", util.DerivationAlgorithm, derivedAKSKAuth.ak, info, joinSignedHeaders(signedHeaderKeys), cert)}
 	return nil
 }
 
@@ -86,35 +86,35 @@ func joinSignedHeaders(signedHeaders []string) string {
 }
 
 // 获取request method/url/query/header/body的规范化信息
-func canonicalRequest(r *http.Request, signedHeaders []string) (string, error) {
+func canonicalRequest(req *http.Request, signedHeaders []string) (string, error) {
 	var canonicalBodyStr string
 	var err error
 
-	if contentValue := r.Header.Get(util.HeaderContentSha256); contentValue != util.NullString {
+	if contentValue := req.Header.Get(util.HeaderContentSha256); contentValue != util.NullString {
 		canonicalBodyStr = contentValue
 	} else {
-		canonicalBodyStr, err = canonicalBody(r)
+		canonicalBodyStr, err = canonicalBody(req)
 		if err != nil {
 			return util.NullString, err
 		}
 	}
 
 	return fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s",
-		r.Method,
-		canonicalURL(r.URL.Path),
-		r.URL.RawQuery,
-		canonicalHeaders(r, signedHeaders),
+		req.Method,
+		canonicalURL(req.URL.Path),
+		req.URL.RawQuery,
+		canonicalHeaders(req, signedHeaders),
 		joinSignedHeaders(signedHeaders), canonicalBodyStr), nil
 }
 
 // 获取规范化request header字符串信息
-func canonicalHeaders(r *http.Request, signerHeaders []string) string {
+func canonicalHeaders(req *http.Request, signerHeaders []string) string {
 	var headerList []string
 	for _, signerHeader := range signerHeaders {
 		if strings.EqualFold(signerHeader, util.HeaderHost) {
-			r.Header[signerHeader] = []string{r.URL.Host}
+			req.Header[signerHeader] = []string{req.URL.Host}
 		}
-		value := r.Header[signerHeader]
+		value := req.Header[signerHeader]
 		sort.Strings(value)
 		for _, v := range value {
 			headerList = append(headerList, strings.ToLower(signerHeader)+util.Colon+strings.TrimSpace(v))
@@ -124,15 +124,15 @@ func canonicalHeaders(r *http.Request, signerHeaders []string) string {
 }
 
 // Body体hash转换编码
-func canonicalBody(request *http.Request) (string, error) {
-	bodyBytes, err := ioutil.ReadAll(request.Body)
+func canonicalBody(req *http.Request) (string, error) {
+	bodyBytes, err := ioutil.ReadAll(req.Body)
 	if err != nil {
 		return util.NullString, err
 	}
-	defer request.Body.Close()
+	defer req.Body.Close()
 
 	// 把request的body内容重新写入，供后续读取
-	request.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+	req.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
 	hash := sha256.New()
 	if bodyBytes == nil {
 		bodyBytes = []byte("")
@@ -152,16 +152,16 @@ func stringToSignDerived(canonicalRequest string, info string, t time.Time) (str
 		util.DerivationAlgorithm, t.UTC().Format(util.DerivedBasicDateFormat), info, hash.Sum(nil)), nil
 }
 
-func setBasicDateForHeader(request *http.Request) time.Time {
+func setBasicDateForHeader(req *http.Request) time.Time {
 	// 若已设置时间，直接返回即可
-	if date, ok := request.Header[sign.HeaderXDate]; ok && len(date) > 0 {
+	if date, ok := req.Header[sign.HeaderXDate]; ok && len(date) > 0 {
 		t, err := time.Parse(util.BasicDateFormat, date[0])
 		if err == nil {
 			return t
 		}
 	}
 	t := time.Now()
-	request.Header[sign.HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
+	req.Header[sign.HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
 	return t
 }
 

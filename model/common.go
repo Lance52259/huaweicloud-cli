@@ -94,14 +94,15 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 	return SetGlobalModeFromConfiguration(cmd, IsConfigureCommand(args))
 }
 
-// 设置语言,元数据使用模式,warn模式
+// 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
 func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
 	c, err := config.GetConfiguration()
 	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
 	if cmd.Conf.GetErr != nil {
-		config.SetAgreePrivacyByTimeRecord(cmd.Conf)
 		setDefaultGlobalVars()
-		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
+		config.SetAgreePrivacyByTimeRecord(cmd.Conf)
+		// 设置agree时会将cmd.Conf.GetErr置空
+		if cmd.Conf.GetErr == nil || config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
 			// 读取配置文件失败时，若配置文件不存在，或当前执行configure命令（如：删除原配置文件）时，暂不提示错误
 			return nil
 		}
@@ -130,7 +131,7 @@ func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
 		setWarnMode(cmd.Conf.Configuration.Warning)
 	} else {
 		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.WarningMsg))
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Warning))
 		}
 		setWarnMode(util.TrueStr)
 	}

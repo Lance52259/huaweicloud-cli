@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"strings"
 	"testing"
@@ -66,6 +67,18 @@ func TestLoadVersionsFromOriginOffline(t *testing.T) {
 	versions, err := loadVersionsFromOriginOffline(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, versions)
+	command.Service = "test"
+	originVersionsName := meta.VersionsOriginCnFile
+	if util.RequestHeaderLang == util.RequestHeaderEn {
+		originVersionsName = meta.VersionsOriginEnFile
+	}
+	name := meta.GetFullFileName(command.Service, originVersionsName)
+	versions, err = loadVersionsFromOriginOffline(command)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, name, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	}
+	assert.Empty(t, versions)
 	setOnlineModeForTest()
 }
 
@@ -241,4 +254,12 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
 	assert.Empty(t, apiDetails.Request.HostList)
 	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment"})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
+	tempOriginRepoUrl := system.OriginRepoUrl
+	system.OriginRepoUrl = "test"
+	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "Get"))
+	}
+	system.OriginRepoUrl = tempOriginRepoUrl
 }

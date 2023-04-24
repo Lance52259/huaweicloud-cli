@@ -475,9 +475,9 @@ func AllParamForAgExist(paramMap meta.InputParams) error {
 	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
 	if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString {
 		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
-			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
 	}
 	return nil
 }
@@ -714,6 +714,7 @@ func removeAllConfigFiles() error {
 	return nil
 }
 
+// 处理删除配置文件的错误
 func handleClearConfigureError(err error, path string) string {
 	if os.IsPermission(err) {
 		if path == meta.RootFolderPath {
@@ -731,27 +732,29 @@ func handleClearConfigureError(err error, path string) string {
 func readConfigureFile(filePath string, c *Configuration) error {
 	info, err := os.Stat(filePath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
-		} else if os.IsNotExist(err) {
-			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
-		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
+		return errors.New(handleStatConfigureError(err, filePath))
 	}
 	if info.Size() > util.MaxMetadataFileSize {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR))))
 	}
 	configBytes, err := ioutil.ReadFile(filePath)
 	if err != nil {
-		if os.IsPermission(err) {
-			return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
-		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.HandleOpenOrReadAfterOsStatErr(err))))
 	}
 	if err = json.Unmarshal(configBytes, c); err != nil {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_FORMAT_ERROR))))
 	}
 	return nil
+}
+
+// 处理读取配置文件时调用os.Stat方法的错误
+func handleStatConfigureError(err error, filePath string) string {
+	if os.IsPermission(err) {
+		return util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
+	} else if os.IsNotExist(err) {
+		return util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)
+	}
+	return util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error())
 }
 
 // 跟用户确认是否跳过SSL/TLS校验

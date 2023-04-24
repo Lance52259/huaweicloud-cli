@@ -34,7 +34,7 @@ func DoDownload() error {
 	util.CLIDebug("Downloading offline metadata package…")
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
 	if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
 		return err
@@ -115,7 +115,7 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking offline metadata package integrity…")
 	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	calValue, err := CalShaValue(body)
 	if err != nil {
@@ -347,53 +347,51 @@ func removeTempPath(tempPath string) {
 }
 
 // 从OBS获取离线元数据并校验其完整性
-func GetOriginFileAndCheckSha(requestUrl string, cacheType meta.CacheType) ([]byte, error) {
+func GetOriginFileAndCheckSha(requestUrl string) ([]byte, error) {
 	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
-		return nil, util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error()))
+		return nil, util.CliTagError(err)
 	}
 	request.URL.Scheme = model.TagHttps
 	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-	responseBodyBytes, err := SendRequestAndParseForMetaData(request, cacheType)
+	responseBodyBytes, err := SendRequestAndParseForMetaData(request)
 	if err != nil {
-		return nil, util.UseTagError(err)
+		return nil, util.OpenApiTagError(err)
 	}
-	if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+model.ShaSuffix, cacheType); err != nil {
+	if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+model.ShaSuffix); err != nil {
 		return nil, err
 	}
 	return responseBodyBytes, nil
 }
 
-func SendRequestAndParseForMetaData(request *http.Request, cacheType meta.CacheType) ([]byte, error) {
+func SendRequestAndParseForMetaData(request *http.Request) ([]byte, error) {
 	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error())))
+		return nil, err
 	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
 		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
 			util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
-		return bodyByte, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(cacheErrorPrefix[cacheType], err.Error())))
+		return bodyByte, err
 	}
 	return bodyByte, nil
 }
 
 // OBS离线元数据文件下载前校验
-func checkOriginFileShaValue(body []byte, url string, cacheType meta.CacheType) error {
+func checkOriginFileShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking origin metadata file integrity…")
 	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	calValue, err := CalShaValue(body)
 	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType],
-			util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error())))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 	if calValue != shaValue {
-		return util.CliTagError(util.GetMessageWithOneParam(cacheErrorPrefix[cacheType],
-			util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
+		return util.CliTagError(util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR))
 	}
 	return nil
 }

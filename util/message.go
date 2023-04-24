@@ -58,13 +58,11 @@ func init() {
 	envDictEN()
 }
 
-func GetMessage(msgCode string) (message string) {
+func GetMessage(msgCode string) string {
 	if strings.EqualFold(MsgLang, LangCn) {
-		message = dictCN[msgCode]
-	} else if strings.EqualFold(MsgLang, LangEn) {
-		message = dictEN[msgCode]
+		return dictCN[msgCode]
 	}
-	return
+	return dictEN[msgCode]
 }
 
 func GetMessageWithOneParam(msgCode string, str string) string {

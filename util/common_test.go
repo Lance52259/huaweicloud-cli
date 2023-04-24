@@ -2,7 +2,6 @@
 package util
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"io/ioutil"
@@ -60,122 +59,6 @@ func TestIsSelfDefHost(t *testing.T) {
 	assert.True(t, IsSelfDefHost("iam"+DotCom))
 	assert.True(t, IsSelfDefHost("iam"+dotCn))
 	assert.False(t, IsSelfDefHost("iam.test"))
-}
-
-func TestReadMetadataFileWithLock(t *testing.T) {
-	textByte, err := ReadMetadataFileWithLock(path)
-	EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
-	assert.Nil(t, textByte)
-
-	err = ioutil.WriteFile(path, []byte(text), 0600)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	textByte, err = ReadMetadataFileWithLock(path)
-	assert.Nil(t, err)
-	assert.Equal(t, text, string(textByte))
-	RemovePath(path)
-}
-
-func TestHandleOsStatError(t *testing.T) {
-	errMsg := HandleStatErr(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-	errMsg = HandleStatErr(os.ErrNotExist)
-	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
-	errMsg = HandleStatErr(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleOpenFileOrWriteFileByNoStatError(t *testing.T) {
-	errMsg := HandleOpenFileOrWriteFileByNoStatError(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-
-	errMsg = HandleOpenFileOrWriteFileByNoStatError(os.ErrNotExist)
-	assert.Equal(t, GetMessage(MSG_DIR_NOT_EXIST_ERROR), errMsg)
-
-	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New(NoSpaceToWritStr))
-	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
-
-	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleWriteOrCopyToOpenFileByNoStatError(t *testing.T) {
-	errMsg := HandleWriteOrCopyToOpenFileByNoStatError(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-
-	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(os.ErrNotExist)
-	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
-
-	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New(NoSpaceToWritStr))
-	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
-
-	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleOsStatParamFileError(t *testing.T) {
-	errMsg := handleStatParamFileErr(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-	errMsg = handleStatParamFileErr(os.ErrNotExist)
-	assert.Equal(t, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR), errMsg)
-}
-
-func TestHandleOsOpenError(t *testing.T) {
-	errMsg := HandleOpenOrReadAfterOsStatErr(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-	errMsg = HandleOpenOrReadAfterOsStatErr(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleRemoveAfterOsStatErr(t *testing.T) {
-	errMsg := HandleRemoveAfterOsStatErr(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-	errMsg = HandleRemoveAfterOsStatErr(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleOpenOrReadByNoStatError(t *testing.T) {
-	errMsg := HandleOpenOrReadByNoStatError(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-
-	errMsg = HandleOpenOrReadByNoStatError(os.ErrNotExist)
-	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
-
-	errMsg = HandleOpenOrReadByNoStatError(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestHandleRenameAfterSaveErr(t *testing.T) {
-	errMsg := HandleRenameAfterSaveErr(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-	errMsg = HandleRenameAfterSaveErr(errors.New("error"))
-	assert.Equal(t, "error", errMsg)
-}
-
-func TestWriteFileWithLock(t *testing.T) {
-	if _, err := os.Stat(path); !os.IsNotExist(err) {
-		err := os.RemoveAll(path)
-		assert.Nil(t, err)
-	}
-	err := WriteFileWithLock(path, []byte(text))
-	assert.Nil(t, err)
-	defer RemovePath(path)
-	textByte, err := ioutil.ReadFile(path)
-	assert.Nil(t, err)
-	assert.Equal(t, text, string(textByte))
-
-	text = "hello cli"
-	err = WriteFileWithLock(path, []byte(text))
-	assert.Nil(t, err)
-	textByte, err = ioutil.ReadFile(path)
-	assert.Nil(t, err)
-	assert.Equal(t, text, string(textByte))
-
-	path = filepath.Join("test", path)
-	err = WriteFileWithLock(path, []byte(text))
-	assert.EqualError(t, err, GetMessage(MSG_DIR_NOT_EXIST_ERROR))
 }
 
 func TestIsElemInSliceIgnoreCase(t *testing.T) {
@@ -284,38 +167,6 @@ func createFileForTest(path, documentContent string) error {
 	}
 	_, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
 	return err
-}
-
-func TestCopyFile(t *testing.T) {
-	homePath, err := GetHomePath()
-	assert.Nil(t, err)
-	pathSrc := filepath.Join(homePath, "test3.txt")
-	err = createFileForTest(pathSrc, "test3")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	pathDst := filepath.Join(homePath, "test4.txt")
-	err = createFileForTest(pathDst, "test4")
-	assert.Nil(t, err)
-	if err != nil {
-		RemovePath(pathSrc)
-		return
-	}
-	err = CopyFile(pathSrc, pathDst)
-	assert.Nil(t, err)
-	if err != nil {
-		RemovePath(pathSrc)
-		return
-	}
-	result, err := ioutil.ReadFile(pathDst)
-	assert.Nil(t, err)
-	if err != nil {
-		RemovePath(pathDst, pathSrc)
-		return
-	}
-	assert.Equal(t, "test3\n", string(result))
-	RemovePath(pathDst, pathSrc)
 }
 
 func TestAnonymizePartial(t *testing.T) {
@@ -721,4 +572,11 @@ func TestSetLanguageVars(t *testing.T) {
 	assert.Equal(t, LangCn, MsgLang)
 	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
 	Station = "cn"
+}
+
+func TestSetCliAbsPath(t *testing.T) {
+	err := SetCliAbsPath()
+	assert.Nil(t, err)
+	assert.NotEmpty(t, CliFileAbsPath)
+	assert.NotEmpty(t, CliHome)
 }

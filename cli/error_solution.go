@@ -158,36 +158,36 @@ func simplifySolField(sol string) string {
 
 // 当前html标签结束时，根据实际情况处理内容
 func (hs *htmlSimplifier) dealWithHtmlSymbol() {
-	s := hs.htmlBuf.String()
+	symbol := hs.htmlBuf.String()
 	hs.htmlBuf.Reset()
-	if s == "<p>" {
+	if symbol == "<p>" {
 		hs.pSymbolCount++
-	} else if s == "</p>" {
+	} else if symbol == "</p>" {
 		hs.pSymbolCount--
-	} else if s == "<div>" {
+	} else if symbol == "<div>" {
 		hs.divSymbolCount++
-	} else if s == "</div>" {
+	} else if symbol == "</div>" {
 		hs.divSymbolCount--
-	} else if s == "<strong>" {
+	} else if symbol == "<strong>" {
 		hs.strongSymbolCount++
-	} else if s == "</strong>" {
+	} else if symbol == "</strong>" {
 		hs.strongSymbolCount--
-	} else if s == "<ul>" {
+	} else if symbol == "<ul>" {
 		hs.ulSymbolCount++
-	} else if s == "</ul>" {
+	} else if symbol == "</ul>" {
 		hs.ulSymbolCount--
-	} else if s == "<li>" {
+	} else if symbol == "<li>" {
 		hs.liSymbolCount++
 		// li的内容前加一个"*"，增加可读性
 		hs.textBuf.WriteRune('*')
-	} else if s == "</li>" {
+	} else if symbol == "</li>" {
 		hs.liSymbolCount--
-	} else if strings.HasPrefix(s, "<a href=") && strings.HasSuffix(s, ">") {
+	} else if strings.HasPrefix(symbol, "<a href=") && strings.HasSuffix(symbol, ">") {
 		hs.aSymbolCount++
-		trimmed := strings.TrimPrefix(s, "<a href=")
+		trimmed := strings.TrimPrefix(symbol, "<a href=")
 		// 把a标签中的链接内容拿出来，用来添加到文字内容的后面
 		hs.aLink = strings.TrimSuffix(trimmed, ">")
-	} else if s == "</a>" {
+	} else if symbol == "</a>" {
 		hs.aSymbolCount--
 		if hs.aLink != util.NullString {
 			// 链接标签保留原有的链接内容
@@ -195,7 +195,7 @@ func (hs *htmlSimplifier) dealWithHtmlSymbol() {
 			hs.aLink = util.NullString
 		}
 	} else {
-		hs.textBuf.WriteString(s)
+		hs.textBuf.WriteString(symbol)
 	}
 }
 
@@ -296,7 +296,7 @@ func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
 	if err != nil {
 		return []byte{}, err
 	}
-	response, err := model.SendSimpleRequest(request, time.Second, time.Second)
+	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		return []byte{}, err
 	}
@@ -329,7 +329,7 @@ func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) (
 			return []byte{}, err
 		}
 	}
-	response, err := model.SendSimpleRequest(request, time.Second, time.Second)
+	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		if curProfile != nil {
 			return getSolsFromAPIDiagnosisRemote(nil, bodyStr)

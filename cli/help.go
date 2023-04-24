@@ -39,14 +39,14 @@ func optionHelp(write io.Writer, flag bool) {
 }
 
 // 提示可用服务列表
-func displayAvailableServices(context *model.Context) {
-	util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
+func displayAvailableServices(ctx *model.Context) {
+	util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
 	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := model.CheckTimeoutParams(context); err != nil {
+	if err := model.CheckTimeoutParams(ctx); err != nil {
 		util.Errorln(err)
 		return
 	}
-	serviceDefinitionList, err := getAllServices(context.Command.Conf.Configuration.Offline)
+	serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Configuration.Offline)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -55,44 +55,44 @@ func displayAvailableServices(context *model.Context) {
 	sort.Strings(services)
 	if err = sliceColumnPrint(services); err != nil {
 		for _, service := range services {
-			util.WritePrint(context.Write, "%s%s\n", util.SpaceStr, service)
+			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, service)
 		}
 	}
 }
 
 // 系统级帮助信息
-func SystemHelp(context *model.Context) {
-	config.ShowCliInfo(context.Write)
-	if !context.Command.IsHelp {
-		printLogo(context.Write)
+func SystemHelp(ctx *model.Context) {
+	config.ShowCliInfo(ctx.Write)
+	if !ctx.Command.IsHelp {
+		printLogo(ctx.Write)
 	}
 	tip := util.GetMessage(util.MSG_USAGE_TIP)
 	command := util.SpaceStr + util.CliShortName + " [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
 	simple := util.GetMessage(util.MSG_SIMPLE_TIP)
 	simpleDetail := util.SpaceStr + util.CliShortName + " ECS NovaListServers --cli-region=xxx"
-	util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
+	util.WritePrint(ctx.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
 
-	if context.Command.IsHelp {
-		optionHelp(context.Write, context.Command.IsHelp)
-		util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+	if ctx.Command.IsHelp {
+		optionHelp(ctx.Write, ctx.Command.IsHelp)
+		util.WritePrint(ctx.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
 		for _, systemCommandSuggest := range buildSystemCommandSuggest() {
-			util.NoteWithOutLineWrap(context.Write, fmt.Sprintf("  %-20s", systemCommandSuggest.Text))
-			util.WritePrint(context.Write, fmt.Sprintf("%s\n", systemCommandSuggest.Description))
+			util.NoteWithOutLineWrap(ctx.Write, fmt.Sprintf("  %-20s", systemCommandSuggest.Text))
+			util.WritePrint(ctx.Write, fmt.Sprintf("%s\n", systemCommandSuggest.Description))
 		}
-		util.WritePrint(context.Write, util.NewlineSeparator)
-		displayAvailableServices(context)
+		util.WritePrint(ctx.Write, util.NewlineSeparator)
+		displayAvailableServices(ctx)
 	} else {
-		util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-		util.NoteWrite(context.Write, util.SpaceStr+strings.Join(getSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
-		optionHelp(context.Write, context.Command.IsHelp)
-		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		displayAvailableServices(context)
-		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		util.InfoWrite(context.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
-		util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-		util.InfoWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+		util.NoteWrite(ctx.Write, util.SpaceStr+strings.Join(getSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+		optionHelp(ctx.Write, ctx.Command.IsHelp)
+		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
+		displayAvailableServices(ctx)
+		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
+		util.InfoWrite(ctx.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
+		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
+		util.InfoWrite(ctx.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 	}
-	util.InfoWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
+	util.InfoWrite(ctx.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport))))
 }
 
 // 打印logo
@@ -209,17 +209,17 @@ func getRegionOrProjectUsage(name string) string {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, command *model.Command, operations *meta.OperationList) {
+func AssociationService(write io.Writer, cmd *model.Command, operations *meta.OperationList) {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return
 	}
-	split := strings.Split(command.Operation, util.RefSeparator)
+	split := strings.Split(cmd.Operation, util.RefSeparator)
 	var serviceParamSlice []string
 	for apiName, opeDef := range operations.ApiList {
 		if !strings.Contains(apiName, strings.ToLower(split[0])) {
 			continue
 		}
-		if !command.IsMultipleVersion {
+		if !cmd.IsMultipleVersion {
 			serviceParamSlice = append(serviceParamSlice, opeDef.Name)
 			continue
 		}
@@ -241,10 +241,10 @@ func AssociationService(write io.Writer, command *model.Command, operations *met
 				util.NoteWrite(write, util.SpaceStr+serviceParam)
 			}
 		}
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, cmd.Service)))
 		return
 	}
-	util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.Service))
+	util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, cmd.Service))
 }
 
 type ParamSlice []meta.InnerParam
@@ -328,21 +328,21 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 	return strings.Split(versionStr, util.Separator)[0] == openApiV3
 }
 
-func printHelpInfo(command *model.Command, write io.Writer) {
+func printHelpInfo(cmd *model.Command, write io.Writer) {
 	config.ShowCliInfo(write)
-	if command.Service == util.NullString {
+	if cmd.Service == util.NullString {
 		return
 	}
-	if command.Operation == util.NullString {
+	if cmd.Operation == util.NullString {
 		// service帮助信息
-		printServiceUsage(command.Service, write)
-		printServiceInfo(command.Service, write)
-		printServiceOperations(command, write)
+		printServiceUsage(cmd.Service, write)
+		printServiceInfo(cmd.Service, write)
+		printServiceOperations(cmd, write)
 	} else {
 		// operation帮助信息
-		printServiceInfo(command.Service, write)
-		printOperationDescription(command.Definition.Description, write)
-		printOperationMethod(command.Definition.Request.Method, write)
-		printOperationParams(command, write)
+		printServiceInfo(cmd.Service, write)
+		printOperationDescription(cmd.Definition.Description, write)
+		printOperationMethod(cmd.Definition.Request.Method, write)
+		printOperationParams(cmd, write)
 	}
 }

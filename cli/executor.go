@@ -20,18 +20,18 @@ import (
 	"time"
 )
 
-func constructCommand(command *model.Command, currentRegionValue *meta.InputParam, currentRegionKey string) error {
-	command.CommandType = service
+func constructCommand(cmd *model.Command, currentRegionValue *meta.InputParam, currentRegionKey string) error {
+	cmd.CommandType = service
 	var err error
-	if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
+	if err = isRegionValid(cmd, currentRegionValue.Value, currentRegionKey); err != nil {
 		return err
 	}
-	if command.Definition, err = getApiDetails(command); err != nil {
+	if cmd.Definition, err = getApiDetails(cmd); err != nil {
 		return err
 	}
 	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
-	command.Definition.Request.HostList = command.HostList
-	command.SetServiceCustomOperation()
+	cmd.Definition.Request.HostList = cmd.HostList
+	cmd.SetServiceCustomOperation()
 	return nil
 }
 
@@ -541,29 +541,29 @@ func handleObsCommand(inputCmd []string) {
 	}
 }
 
-func needSkpParam(command *model.Command) bool {
+func needSkpParam(cmd *model.Command) bool {
 	notNeedSkpParamOperateList := []string{model.ConfigureOperate, model.VersionOperate, model.AutoCompleteOperate, model.LogOperate}
-	if util.IsElemInSliceIgnoreCase(command.Service, notNeedSkpParamOperateList) {
+	if util.IsElemInSliceIgnoreCase(cmd.Service, notNeedSkpParamOperateList) {
 		return false
 	}
 	// meta download且非help命令的时候，需要处理跳过SSL/TLS校验逻辑
-	return !strings.EqualFold(command.Service, model.MetaOperate) || (!command.IsHelp && strings.EqualFold(command.Operation, config.DownloadOperation))
+	return !strings.EqualFold(cmd.Service, model.MetaOperate) || (!cmd.IsHelp && strings.EqualFold(cmd.Operation, config.DownloadOperation))
 }
 
 // 根据入参构造command
-func buildCommand(command *model.Command, inputCmd []string) []string {
+func buildCommand(cmd *model.Command, inputCmd []string) []string {
 	if len(inputCmd) <= 1 {
 		return []string{}
 	}
 	if model.IsParam(inputCmd[1]) || model.IsNoValueParam(inputCmd[1]) {
 		return inputCmd[1:]
 	}
-	command.Service = inputCmd[1]
+	cmd.Service = inputCmd[1]
 	if len(inputCmd) > 2 {
 		if model.IsParam(inputCmd[2]) || model.IsNoValueParam(inputCmd[2]) {
 			return inputCmd[2:]
 		}
-		command.Operation = inputCmd[2]
+		cmd.Operation = inputCmd[2]
 		if len(inputCmd) > 3 {
 			return inputCmd[3:]
 		}
@@ -572,9 +572,9 @@ func buildCommand(command *model.Command, inputCmd []string) []string {
 }
 
 // 根据入参构建command对象，并将入参转为map类型
-func buildInputParamMapAndCommand(command *model.Command, inputCmd []string) (meta.InputParams, error) {
-	params := buildCommand(command, inputCmd)
-	inputParams, err := buildInputParams(command, params)
+func buildInputParamMapAndCommand(cmd *model.Command, inputCmd []string) (meta.InputParams, error) {
+	params := buildCommand(cmd, inputCmd)
+	inputParams, err := buildInputParams(cmd, params)
 	return inputParams, err
 }
 

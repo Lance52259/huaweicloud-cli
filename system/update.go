@@ -224,7 +224,7 @@ func checkUpdateShaValue(body []byte, url string) error {
 	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
 	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 
 	calValue, err := CalShaValue(body)
@@ -260,7 +260,7 @@ func upgrade() error {
 	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR, err.Error()))
 	}
 
 	if err = checkUpdateShaValue(body, url+model.ShaSuffix); err != nil {
@@ -381,7 +381,7 @@ func GetLatestVersion() (string, error) {
 	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if nil != err {
-		return version, util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_NEW_VERSION_ERROR, err.Error()))
+		return version, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_NEW_VERSION_ERROR, err.Error()))
 	}
 	version = strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
 	version = strings.ReplaceAll(version, "\r", util.NullString)

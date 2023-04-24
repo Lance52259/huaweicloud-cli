@@ -311,7 +311,7 @@ func TestModifyCommonConfig(t *testing.T) {
 	configuration := &Configuration{}
 	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr},
 		AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr},
-		WarningMsg:            &meta.InputParam{Value: util.FalseStr}}
+		Warning:               &meta.InputParam{Value: util.FalseStr}}
 	ModifyCommonConfig(configuration, paramMap)
 	assert.Equal(t, util.FalseStr, configuration.Offline)
 	assert.Equal(t, util.FalseStr, configuration.AgreePrivacy)
@@ -353,5 +353,20 @@ func TestSetProfileValue(t *testing.T) {
 
 	profile.AccessKeyId = util.NullString
 	err = setProfileValue(paramMap, &profile)
+	assert.Nil(t, err)
+}
+
+func TestSetProfileContent(t *testing.T) {
+	conf := &Conf{GetErr: util.UseTagError("test err")}
+	paramMap := meta.InputParams{
+		ModeWithCli:   &meta.InputParam{Value: string(meta.Agency), HasParsed: true},
+		RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		AgDomainId:    &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		AgName:        &meta.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &meta.InputParam{Value: "testC", HasParsed: true},
+		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	err := SetProfileContent(conf, paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, "test err"))
+	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 }

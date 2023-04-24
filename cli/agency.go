@@ -92,7 +92,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 	var err error
 	if config.AnyTargetParamExist(config.DelegatingAuthentication, ctx.AuthParams) {
 		if err = config.AllParamForAgExist(ctx.AuthParams); err != nil {
-			return util.UseTagError(err)
+			return err
 		}
 	}
 	if err = checkModeByAuthParams(ctx.Options, meta.Agency); err != nil {

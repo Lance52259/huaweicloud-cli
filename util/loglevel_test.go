@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
-	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -216,37 +215,4 @@ func TestSetLevel(t *testing.T) {
 	assert.Equal(t, logrus.InfoLevel, defaultLogger.LogLevel)
 }
 
-func TestMakeDirIfNotExist(t *testing.T) {
-	curDir := "TestMKDir"
-	_, err := os.Stat(curDir)
-	assert.True(t, os.IsNotExist(err))
 
-	err = MakeDirIfNotExist(curDir)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	_, err = os.Stat(curDir)
-	assert.False(t, os.IsNotExist(err))
-	if err == nil || !os.IsNotExist(err) {
-		RemovePath(curDir)
-	}
-}
-
-func TestHandleError(t *testing.T) {
-	errMsg := HandleMakeDirError(os.ErrPermission)
-	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
-
-	errMsg = HandleMakeDirError(errors.New(NoSpaceToWritStr))
-	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
-
-	errMsg = HandleMakeDirError(errors.New("test"))
-	assert.Equal(t, "test", errMsg)
-}
-
-func TestSetCliAbsPath(t *testing.T) {
-	err := SetCliAbsPath()
-	assert.Nil(t, err)
-	assert.NotEmpty(t, CliFileAbsPath)
-	assert.NotEmpty(t, CliHome)
-}

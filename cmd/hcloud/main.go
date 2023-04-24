@@ -16,7 +16,6 @@ import (
 func initCli() (*model.Context, error) {
 	var err error
 	ctx := model.InitializeNewCLIContext()
-	// 把非参数字段移动到参数前,并校验参数是否重复
 	if err = cli.InputParamsPreValidation(os.Args); err != nil {
 		return ctx, err
 	}
@@ -59,7 +58,6 @@ func main() {
 		}
 		return
 	}
-
 	// 首次联网前确认(用户执行configure命令时不确认)
 	if !model.IsConfigureCommand(os.Args) && !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
 		return

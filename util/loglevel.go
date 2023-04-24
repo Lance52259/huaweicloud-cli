@@ -2,7 +2,6 @@
 package util
 
 import (
-	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"io"
@@ -219,49 +218,4 @@ func SetCLIWorkMode(paramArr []string) {
 	debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
 
-// 当不存在dir时创建一个名为dir的目录
-func MakeDirIfNotExist(dirs ...string) error {
-	for _, dir := range dirs {
-		if _, err := os.Stat(dir); os.IsNotExist(err) {
-			// 给当前用户读写执行权限，不给group和other任何权限
-			err = os.MkdirAll(dir, 0700)
-			if err != nil {
-				return errors.New(GetMessageWithTwoParam(MSG_MAKE_DIR_ERROR, dir, HandleMakeDirError(err)))
-			}
-		}
-	}
-	return nil
-}
 
-// 根据error的不同提示不同的错误
-func HandleMakeDirError(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
-	}
-	return err.Error()
-}
-
-// 获取当前执行cli工具的绝对路径
-func SetCliAbsPath() error {
-	bin, err := os.Executable()
-	if err != nil {
-		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-	}
-	binPath, err := filepath.Abs(bin)
-	if err != nil {
-		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-	}
-	CliFileAbsPath = binPath
-	CliHome = filepath.Dir(CliFileAbsPath)
-	cliName := filepath.Base(CliFileAbsPath)
-	_, err = os.Stat(CliFileAbsPath)
-	if err == nil || !os.IsNotExist(err) {
-		RemovePath(filepath.Join(CliHome, fmt.Sprintf(CliOld, cliName)))
-		return nil
-	}
-	CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
-	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-}

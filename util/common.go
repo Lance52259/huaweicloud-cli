@@ -4,10 +4,8 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -394,143 +392,25 @@ func IsSelfDefHost(hostStr string) bool {
 	return strings.HasSuffix(hostStr, DotCom) || strings.HasSuffix(hostStr, dotCn)
 }
 
-// 加锁读取本地metadata文件
-func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
-	info, err := os.Stat(filepath)
+// 获取当前执行cli工具的绝对路径
+func SetCliAbsPath() error {
+	bin, err := os.Executable()
 	if err != nil {
-		return nil, errors.New(HandleStatErr(err))
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	if info.Size() > MaxMetadataFileSize {
-		return nil, errors.New(GetMessage(MSG_FILE_OVERSIZE_ERROR))
-	}
-	return ReadFileWithLock(filepath)
-}
-
-// 加锁读取文件
-func ReadFileWithLock(filepath string) ([]byte, error) {
-	fd, err := os.Open(filepath)
+	binPath, err := filepath.Abs(bin)
 	if err != nil {
-		return nil, errors.New(HandleOpenOrReadAfterOsStatErr(err))
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	defer fd.Close()
-
-	if err = GetFileLock(fd); err != nil {
-		return nil, err
+	CliFileAbsPath = binPath
+	CliHome = filepath.Dir(CliFileAbsPath)
+	cliName := filepath.Base(CliFileAbsPath)
+	_, err = os.Stat(CliFileAbsPath)
+	if err == nil || !os.IsNotExist(err) {
+		RemovePath(filepath.Join(CliHome, fmt.Sprintf(CliOld, cliName)))
+		return nil
 	}
-	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
-		}
-	}()
-
-	bs, err := ioutil.ReadAll(fd)
-	if err != nil {
-		return nil, errors.New(HandleOpenOrReadAfterOsStatErr(err))
-	}
-	return bs, nil
-}
-
-// 处理调用os.Stat的错误
-func HandleStatErr(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	if os.IsNotExist(err) {
-		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理未调用os.Stat,直接为写入而打开文件的错误,如调用:os.OpenFile、ioutil.WriteFile
-func HandleOpenFileOrWriteFileByNoStatError(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	if os.IsNotExist(err) {
-		// 因所调用方法支持在文件不存在时，自动创建文件，故此错误实际是文件目录不存在
-		return GetMessage(MSG_DIR_NOT_EXIST_ERROR)
-	}
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理未调用os.Stat,为写入而打开文件后,写入文件内容时的错误,如调用:xx.Write、xx.WriteString、io.Copy、io.CopyN
-func HandleWriteOrCopyToOpenFileByNoStatError(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	if os.IsNotExist(err) {
-		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
-	}
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return GetMessage(MSG_DIR_NO_SPACE_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理未调用os.Stat确定文件存在,直接读取文件、为读取而打开文件的错误,如调用:os.Open
-func HandleOpenOrReadByNoStatError(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	if os.IsNotExist(err) {
-		return GetMessage(MSG_FILE_NOT_EXIST_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理已调用os.Stat确定文件存在后,读取文件、为读取而打开文件的错误,如调用:os.Open、ioutil.ReadAll、ioutil.ReadFile
-func HandleOpenOrReadAfterOsStatErr(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理已调用os.Stat确定文件存在后,删除文件的错误,如调用:os.RemoveAll
-func HandleRemoveAfterOsStatErr(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	return err.Error()
-}
-
-// 处理已保存文件到本地后,重命名文件的错误,如调用:os.Rename
-func HandleRenameAfterSaveErr(err error) string {
-	if os.IsPermission(err) {
-		return GetMessage(MSG_FILE_PERMISSION_ERROR)
-	}
-	return err.Error()
-}
-
-// 加锁写入文件
-func WriteFileWithLock(filename string, data []byte) error {
-	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
-	if err != nil {
-		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
-	}
-	defer fd.Close()
-
-	if err = GetFileLock(fd); err != nil {
-		return err
-	}
-	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
-		}
-	}()
-
-	n, err := fd.Write(data)
-	if err != nil {
-		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
-	}
-
-	if n < len(data) {
-		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
-	}
-	return nil
+	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)
@@ -543,24 +423,6 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	return false
 }
 
-// 拷贝文件
-func CopyFile(srcPath, dstPath string) error {
-	in, err := os.Open(srcPath)
-	if err != nil {
-		return errors.New(HandleOpenOrReadByNoStatError(err))
-	}
-	defer in.Close()
-	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
-	if err != nil {
-		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
-	}
-	defer out.Close()
-	_, err = io.Copy(out, in)
-	if err != nil {
-		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
-	}
-	return nil
-}
 
 // 对私密信息进行部分脱敏处理
 func AnonymizePartial(b []byte) string {

@@ -290,7 +290,7 @@ func ModifyCommonConfig(configuration *Configuration, paramMap meta.InputParams)
 		configuration.setAgreePrivacy(agreePrivacyValue.Value)
 		delete(paramMap, agreePrivacyKey)
 	}
-	warningKey, warningValue := GetReservedParamValue(paramMap, WarningMsg)
+	warningKey, warningValue := GetReservedParamValue(paramMap, Warning)
 	if warningValue.Value != util.NullString {
 		configuration.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)

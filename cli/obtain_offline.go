@@ -27,7 +27,7 @@ func getOfflineServices() ([]meta.ServiceDefinition, error) {
 func loadServicesFromOriginOffline(fileName string) ([]meta.ServiceDefinition, error) {
 	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetServicesMetaPath(true), false)
 	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
 	}
 	services, err := parseServicesDate(offlineFileBytes)
 	if err == nil {
@@ -63,7 +63,7 @@ func loadVersionsFromOriginOffline(command *model.Command) ([]string, error) {
 	}
 	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), false)
 	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseOriginVersions(command, offlineFileBytes)
 }
@@ -99,7 +99,7 @@ func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.Oper
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), false)
 	if err != nil {
-		return operationList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+		return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginOperations(offlineFileBytes, operationList)
 	if err == nil {
@@ -124,7 +124,7 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 		}
 		offlineFileBytes, err = system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), false)
 		if err != nil {
-			return operationList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+			return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 		}
 		if err = parseOriginOperations(offlineFileBytes, operationList); err != nil {
 			return operationList, err
@@ -151,7 +151,7 @@ func loadEndpointsFromOriginOffline(command *model.Command) (*meta.EndpointList,
 	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
 	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), false)
 	if err != nil {
-		return endpointList, util.UseTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+		return endpointList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginEndpoints(offlineFileBytes, endpointList)
 	if err == nil {
@@ -169,7 +169,7 @@ func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []s
 	apiDetailPath := meta.GetFullFileName(command.Service, yamlName)
 	offlineFileBytes, err := system.GetOriginOfflineFile(apiDetailPath, false)
 	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseApiDetailsData(offlineFileBytes)
 }
@@ -181,9 +181,9 @@ func getServicesFromOriginRemote() ([]meta.ServiceDefinition, error) {
 		servicesName = meta.ServiceListOriginEnFile
 	}
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, servicesName)
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(servicesUrl, meta.ServiceCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(servicesUrl)
 	if err != nil {
-		return nil, err
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseServicesDate(responseBodyBytes)
 }
@@ -195,9 +195,9 @@ func getVersionsFromOriginRemote(command *model.Command) ([]string, error) {
 		versionListName = meta.VersionsOriginEnFile
 	}
 	versionsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), versionListName)
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(versionsUrl, meta.VersionCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(versionsUrl)
 	if err != nil {
-		return nil, err
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseOriginVersions(command, responseBodyBytes)
 }
@@ -210,9 +210,9 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.Ope
 	}
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl)
 	if err != nil {
-		return operationList, err
+		return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginOperations(responseBodyBytes, operationList)
 	return operationList, err
@@ -234,9 +234,9 @@ func getMultipleOperationsFromOriginRemote(command *model.Command, versions []st
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
 		operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
-		responseBodyBytes, err = system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+		responseBodyBytes, err = system.GetOriginFileAndCheckSha(operationsUrl)
 		if err != nil {
-			return operationList, err
+			return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 		}
 		if err = parseOriginOperations(responseBodyBytes, operationList); err != nil {
 			return operationList, err
@@ -254,9 +254,9 @@ func getEndpointsFromOriginRemote(command *model.Command) (*meta.EndpointList, e
 		endpointListName = meta.EndpointsOriginEnFile
 	}
 	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), endpointListName)
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(endpointsUrl, meta.EndpointCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(endpointsUrl)
 	if err != nil {
-		return endpointList, err
+		return endpointList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	if err = parseOriginEndpoints(responseBodyBytes, endpointList); err != nil {
 		return endpointList, err
@@ -271,9 +271,9 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 		return nil, err
 	}
 	apiDetailUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), apiDetailName)
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(apiDetailUrl, meta.ParamCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(apiDetailUrl)
 	if err != nil {
-		return nil, err
+		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}
 	return parseApiDetailsData(responseBodyBytes)
 }

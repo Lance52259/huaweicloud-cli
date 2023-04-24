@@ -19,7 +19,6 @@ func TestOperatorMetaHelp(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate}
-	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	ctx.Command.IsHelp = true
 	ctx.Command.Operation = config.ClearOperation
 	OperatorMeta(ctx)
@@ -32,6 +31,12 @@ func TestOperatorMetaHelp(t *testing.T) {
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
 	ctx.Write.(*bytes.Buffer).Reset()
+
+	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	ctx.Command.IsHelp = false
+	ctx.Command.Operation = config.ClearOperation
+	OperatorMeta(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestOperatorMetaNoOperation(t *testing.T) {

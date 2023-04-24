@@ -17,6 +17,11 @@ func TestAesEncrypt(t *testing.T) {
 	deData, err := AesDecrypt(enData, []byte(cryptKey), []byte(nonceStr), GCM)
 	assert.Nil(t, err)
 	assert.Equal(t, text, string(deData))
+	_, err = AesDecrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), GCM)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	}
 	enData, err = AesEncrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), "test")
 	assert.Nil(t, err)
 	assert.Equal(t, text, string(deData))
@@ -24,12 +29,18 @@ func TestAesEncrypt(t *testing.T) {
 
 func TestAesGcmEncrypt(t *testing.T) {
 	_, err := AesGcmEncrypt([]byte(NullString), []byte(NullString), []byte(NullString))
-	assert.Equal(t, "input text is empty", err.Error())
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.EqualError(t, err, "input text is empty")
+	}
 }
 
 func TestAesGcmDecrypt(t *testing.T) {
 	_, err := AesGcmDecrypt([]byte(NullString), []byte(NullString), []byte(NullString))
-	assert.Equal(t, "cryptData is empty", err.Error())
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.EqualError(t, err, "cryptData is empty")
+	}
 }
 
 func TestCreateCryptKey(t *testing.T) {

@@ -126,11 +126,11 @@ func buildExchangeTokenCtx(changeTokenCtx *model.Context, hasProjectIdParam bool
 	return buildIamCommand(changeTokenCtx, exchangeTokenApi)
 }
 
-func completeIamCommand(iamCommand *model.Command, apiName string) {
-	iamCommand.Service = model.IamServer
-	iamCommand.Operation = apiName
-	iamCommand.IsAutoComplete = util.InteractiveMode
-	iamCommand.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
+func completeIamCommand(iamCmd *model.Command, apiName string) {
+	iamCmd.Service = model.IamServer
+	iamCmd.Operation = apiName
+	iamCmd.IsAutoComplete = util.InteractiveMode
+	iamCmd.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
 		Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 }
 
@@ -152,28 +152,28 @@ func buildIamCommand(iamCtx *model.Context, apiName string) error {
 }
 
 // 构建调用IAM服务的API所需的请求模板
-func buildIamApiCommand(iamCommand *model.Command, apiName string) error {
+func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 	switch apiName {
 	case getAccountTokenApi, exchangeTokenApi, getAgTokenApi:
-		iamCommand.Definition.Request.Path = "/v3/auth/tokens"
-		iamCommand.Definition.Request.Method = util.PostMethod
+		iamCmd.Definition.Request.Path = "/v3/auth/tokens"
+		iamCmd.Definition.Request.Method = util.PostMethod
 		return nil
 	case getDomainIdApi:
-		iamCommand.Definition.Request.Path = "/v3/auth/domains"
-		iamCommand.Definition.Request.Method = util.GetMethod
+		iamCmd.Definition.Request.Path = "/v3/auth/domains"
+		iamCmd.Definition.Request.Method = util.GetMethod
 		return nil
 	case createProjectIdApi:
-		iamCommand.Definition.Request.Path = "/v3/projects"
-		iamCommand.Definition.Request.Method = util.PostMethod
+		iamCmd.Definition.Request.Path = "/v3/projects"
+		iamCmd.Definition.Request.Method = util.PostMethod
 		return nil
 	case listRegionsApi:
-		iamCommand.Definition.Request.Path = "/v3/regions"
-		iamCommand.Definition.Request.Method = util.GetMethod
+		iamCmd.Definition.Request.Path = "/v3/regions"
+		iamCmd.Definition.Request.Method = util.GetMethod
 		return nil
 	case getProjectIdApi:
-		iamCommand.Definition.Request.Path = "/v3/projects"
-		iamCommand.Definition.Request.Method = util.GetMethod
-		iamCommand.Definition.Params = []meta.InnerParam{
+		iamCmd.Definition.Request.Path = "/v3/projects"
+		iamCmd.Definition.Request.Method = util.GetMethod
+		iamCmd.Definition.Params = []meta.InnerParam{
 			{ParamName: "name", ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: meta.CommonFormat, Explode: false},
 			{ParamName: "parent_id", ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: meta.CommonFormat, Explode: false},
 			{ParamName: "per_page", ParamType: string(model.IntegerType), Position: string(model.Query), Required: false, Minimum: 1, Maximum: 5000, SpecType: meta.CommonFormat, Explode: false},
@@ -366,7 +366,7 @@ func buildTempAKSKProfile(ctx *model.Context, tempProfile *config.Profile) error
 func buildTempTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
 	err := allParamForAccountExist(ctx.AuthParams)
 	if err != nil {
-		return util.UseTagError(err)
+		return err
 	}
 	tempProfile.AuthMode = meta.XAuthToken
 	if err = config.SetConfigKeyAndNonce(tempProfile); err != nil {
@@ -421,15 +421,15 @@ func buildProfileByToken(ctx *model.Context) error {
 }
 
 // 通过region获取目标host
-func buildIamServiceHost(command *model.Command, regionValue string) []string {
+func buildIamServiceHost(cmd *model.Command, regionValue string) []string {
 	if util.IsElemInSlice(util.Station, util.NoIamServiceStation) {
 		util.CLIDebug("The default endpoint will be used.")
 		return []string{defaultIamHost}
 	}
 	// 获取endpoints时可能会因上报删除其profile值，故在此之前备份并恢复
-	tempProfile := command.Profile
-	endpointList, err := getServiceEndpoints(command)
-	command.Profile = tempProfile
+	tempProfile := cmd.Profile
+	endpointList, err := getServiceEndpoints(cmd)
+	cmd.Profile = tempProfile
 	if err != nil {
 		util.CliLogError(err)
 		util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
@@ -513,7 +513,7 @@ func allParamForAccountExist(certParams meta.InputParams) error {
 		if dmKey == util.NullString {
 			dmKey = config.DomainWithCli
 		}
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}
 	return nil
 }

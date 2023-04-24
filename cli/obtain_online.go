@@ -69,30 +69,30 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 }
 
 // 获取服务的operation列表
-func getServiceOperations(command *model.Command) (*meta.OperationList, error) {
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
-		return getOfflineOperations(command)
+func getServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
+	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+		return getOfflineOperations(cmd)
 	}
-	operationList, _, err := getOnlineOperations(command)
+	operationList, _, err := getOnlineOperations(cmd)
 	return operationList, err
 }
 
 // 在线模式下，获取服务的operation列表
-func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, error) {
+func getOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) {
 	isLocalCache := false
-	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.Service, false), &meta.OperationList{}, false)
+	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(cmd.Service, false), &meta.OperationList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
 		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
-			command.IsMultipleVersion = item.IsMultiple
+			cmd.IsMultipleVersion = item.IsMultiple
 			return item, isLocalCache, nil
 		}
 	}
 
-	remoteOperations, err := getVersionsAndOperationsFromRemote(command)
+	remoteOperations, err := getVersionsAndOperationsFromRemote(cmd)
 	if err == nil {
-		meta.RefreshLocalCache(command.Service, meta.OperationCacheType, remoteOperations)
+		meta.RefreshLocalCache(cmd.Service, meta.OperationCacheType, remoteOperations)
 		return remoteOperations, isLocalCache, nil
 	}
 
@@ -109,12 +109,12 @@ func getOnlineOperations(command *model.Command) (*meta.OperationList, bool, err
 }
 
 // 在线模式下，远程获取服务版本号
-func getVersionsFromRemote(command *model.Command) ([]string, error) {
-	apieVersionList, apieErr := getVersionsFromAPIERemote(command)
+func getVersionsFromRemote(cmd *model.Command) ([]string, error) {
+	apieVersionList, apieErr := getVersionsFromAPIERemote(cmd)
 	// G42、移动云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
-		if originVersionList, originErr := getVersionsFromOriginRemote(command); originErr == nil {
+		if originVersionList, originErr := getVersionsFromOriginRemote(cmd); originErr == nil {
 			return originVersionList, nil
 		}
 	}
@@ -122,32 +122,32 @@ func getVersionsFromRemote(command *model.Command) ([]string, error) {
 }
 
 // 远程获取operation列表
-func getVersionsAndOperationsFromRemote(command *model.Command) (*meta.OperationList, error) {
-	versionList, err := getVersionsFromRemote(command)
+func getVersionsAndOperationsFromRemote(cmd *model.Command) (*meta.OperationList, error) {
+	versionList, err := getVersionsFromRemote(cmd)
 	if err != nil {
 		return nil, err
 	}
-	return getOperationsFromRemote(command, versionList)
+	return getOperationsFromRemote(cmd, versionList)
 }
 
 // 远程获取服务operation列表
-func getOperationsFromRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	if command.IsMultipleVersion {
-		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(command, versions)
+func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.OperationList, error) {
+	if cmd.IsMultipleVersion {
+		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(cmd, versions)
 		// G42、移动云环境暂不支持服务降级
 		if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 			util.CLIDebug("Try to obtain operation list from origin metadata…")
-			if originOperations, originErr := getMultipleOperationsFromOriginRemote(command, versions); originErr == nil {
+			if originOperations, originErr := getMultipleOperationsFromOriginRemote(cmd, versions); originErr == nil {
 				return originOperations, nil
 			}
 		}
 		return apieOperations, apieErr
 	}
-	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(command)
+	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(cmd)
 	// G42、移动云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain operation list from origin metadata…")
-		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(command); originErr == nil {
+		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(cmd); originErr == nil {
 			return originOperations, nil
 		}
 	}
@@ -155,18 +155,18 @@ func getOperationsFromRemote(command *model.Command, versions []string) (*meta.O
 }
 
 // 获取服务的endpoint列表信息
-func getServiceEndpoints(command *model.Command) (*meta.EndpointList, error) {
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
-		return getOfflineEndpoints(command)
+func getServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
+	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+		return getOfflineEndpoints(cmd)
 	}
-	endpoints, _, err := getOnlineEndpoints(command)
+	endpoints, _, err := getOnlineEndpoints(cmd)
 	return endpoints, err
 }
 
 // 在线模式，获取服务的endpoint列表信息
-func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error) {
+func getOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 	isLocalCache := false
-	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
+	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(cmd.Service, false), &meta.EndpointList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
 		// 判断本地数据内容是否正确，确认正确后返回
@@ -175,9 +175,9 @@ func getOnlineEndpoints(command *model.Command) (*meta.EndpointList, bool, error
 			return item, isLocalCache, nil
 		}
 	}
-	remoteEndpoints, err := getEndpointsFromRemote(command)
+	remoteEndpoints, err := getEndpointsFromRemote(cmd)
 	if err == nil {
-		meta.RefreshLocalCache(command.Service, meta.EndpointCacheType, remoteEndpoints)
+		meta.RefreshLocalCache(cmd.Service, meta.EndpointCacheType, remoteEndpoints)
 		return remoteEndpoints, isLocalCache, nil
 	}
 
@@ -308,9 +308,9 @@ func getServicesFromAPIERemote() ([]meta.ServiceDefinition, error) {
 	}
 
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.ServiceCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error())))
 	}
 	return parseServicesDate(bodyByte)
 }
@@ -347,9 +347,9 @@ func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.VersionCacheType)
+	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error())))
 	}
 	return responseBodyBytes, nil
 }
@@ -437,13 +437,13 @@ func getOperationsFromAPIE(command *model.Command, operationsUrl string) ([]byte
 	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode)
 	}
-	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.OperationCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request)
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getOperationsFromAPIE(command, operationsUrl)
 		}
-		return nil, util.OpenApiTagError(err)
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error())))
 	}
 	return bodyByte, nil
 }
@@ -487,13 +487,13 @@ func getEndpointsFromAPIE(command *model.Command, endpointsUrl string) ([]byte, 
 	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode)
 	}
-	bodyByte, err := system.SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	bodyByte, err := system.SendRequestAndParseForMetaData(request)
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getEndpointsFromAPIE(command, endpointsUrl)
 		}
-		return nil, util.OpenApiTagError(err)
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error())))
 	}
 	return bodyByte, nil
 }
@@ -523,13 +523,13 @@ func getApiDetailFromAPIE(command *model.Command, detailUrl string) ([]byte, err
 	if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 		_ = model.GetCred(request, command.Profile, command.Profile.AuthMode)
 	}
-	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request, meta.ParamCacheType)
+	responseBodyBytes, err := system.SendRequestAndParseForMetaData(request)
 	if err != nil {
 		if command != nil && command.Profile != nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
 			command.Profile = nil
 			return getApiDetailFromAPIE(command, detailUrl)
 		}
-		return nil, util.ApiExplorerTagError(err)
+		return nil, util.ApiExplorerTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error())))
 	}
 	return responseBodyBytes, nil
 }

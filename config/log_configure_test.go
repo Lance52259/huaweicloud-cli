@@ -2,6 +2,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -151,4 +152,13 @@ Params:
 	assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
 	write.Reset()
+}
+
+func TestHandleStatLogConfigErr(t *testing.T) {
+	errMsg := handleStatLogConfigErr(os.ErrPermission, meta.ConfigPath)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))), errMsg)
+	errMsg = handleStatLogConfigErr(os.ErrNotExist, meta.ConfigPath)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName), errMsg)
+	errMsg = handleStatLogConfigErr(errors.New("test"), meta.ConfigPath)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, "test"), errMsg)
 }
