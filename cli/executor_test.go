@@ -215,8 +215,9 @@ func TestProcessServiceCommand(t *testing.T) {
 	processServiceCommand(ctx)
 	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeout].Value)
 
-	ctx.Command.Operation = util.NullString
-	ctx.InputParams = meta.InputParams{}
+	ctx.Command.Service = "projectman"
+	ctx.Command.Operation = "listprojectsV4/V4"
+	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 	ctx.Write.(*bytes.Buffer).Reset()

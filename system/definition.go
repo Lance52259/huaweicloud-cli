@@ -13,17 +13,6 @@ const (
 	tooManyFiles     = int(1 << 10)   // 1024个
 )
 
-type remoteRepoAction int
-
-const (
-	checkVersion remoteRepoAction = iota
-	downloadTool
-	checkUpdateSha
-	downloadOfflinePackage
-	checkOfflinePackageSha
-	checkOriginFileSha
-)
-
 var (
 	codelabsDomain              string
 	codelabsTemplateDetailUrl   string // 单个模板页面链接

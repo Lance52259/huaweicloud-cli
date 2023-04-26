@@ -295,6 +295,13 @@ func TestGetVersionsFromRemote(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
 	assert.True(t, testCommand.IsMultipleVersion)
+	testCommand.Service = "HWCloudCliTestTest"
+	versions, err = getVersionsFromRemote(testCommand)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "API response body:"))
+	}
+	assert.Empty(t, versions)
 }
 
 func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
