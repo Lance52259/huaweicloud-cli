@@ -133,7 +133,8 @@ func (conf *Configuration) isEmpty() bool {
 func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
 	cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
 	if err != nil {
-		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
+		util.CliLogError("Failed to get encrypt config crypter. Cause: " + err.Error())
+		return util.NullString, errors.New(util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR))
 	}
 	return base64Encode(cryptData), nil
 }
@@ -393,7 +394,7 @@ func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error 
 // 交互式初始化配置
 func InitConfigure() {
 	if util.InteractiveMode {
-		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR)))
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 		return
 	}
 	var err error
@@ -721,9 +722,8 @@ func handleClearConfigureError(err error, path string) string {
 			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		} else if path == meta.ConfigPath {
 			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
-		} else {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		}
+		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return err.Error()
 }

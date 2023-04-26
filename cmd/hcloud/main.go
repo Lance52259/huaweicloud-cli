@@ -16,11 +16,13 @@ import (
 func initCli() (*model.Context, error) {
 	var err error
 	ctx := model.InitializeNewCLIContext()
-	if err = cli.InputParamsPreValidation(os.Args); err != nil {
+	util.SetCLIWorkMode(os.Args)
+	// 先对入参排序，以便判断是否是configure命令
+	cli.ShuffleInputParams(os.Args)
+	if err = model.SetDefaultPathAndGlobalMode(ctx.Command, os.Args); err != nil {
 		return ctx, err
 	}
-	util.SetCLIWorkMode(os.Args)
-	if err = model.SetDefaultPathAndGlobalMode(ctx.Command, os.Args); err != nil {
+	if err = cli.CheckDuplicateParam(os.Args); err != nil {
 		return ctx, err
 	}
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))

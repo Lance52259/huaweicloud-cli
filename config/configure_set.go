@@ -26,7 +26,7 @@ func (conf *Configuration) setAgreePrivacy(agreePrivacy string) {
 	if agreePrivacy == util.TrueStr && conf.AgreePrivacy != util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
 	} else if agreePrivacy == util.FalseStr && conf.AgreePrivacy == util.TrueStr {
-		util.CliLogError(util.GetMessage(util.MSG_NOT_AGREE_PRIVACY_STATEMENT_TIP))
+		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIP))
 	}
 	conf.AgreePrivacy = agreePrivacy
 }
@@ -180,7 +180,7 @@ func saveConfiguration(configuration *Configuration) error {
 	cryptKey, err := getEncryptCryptKey([]byte(deCryptKey), []byte(rootCryptKey), []byte(nonceStr))
 	if err != nil {
 		util.CLIDebug("Failed to obtain message when saving configuration file.")
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 	configuration.Crypter = cryptKey
 	configBytes, err := util.ToDefaultStyleByte(configuration)
@@ -200,7 +200,7 @@ func saveConfiguration(configuration *Configuration) error {
 func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR)))
+			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 			return
 		}
 		setCustomParam(conf, paramMap)

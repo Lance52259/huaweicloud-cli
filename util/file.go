@@ -93,7 +93,7 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 			return UseTagError(GetMessage(MSG_INVALID_PARAMETER))
 		}
 		if !inputStr {
-			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCEL_TIP))
+			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCELED_TIP))
 			return nil
 		}
 	}

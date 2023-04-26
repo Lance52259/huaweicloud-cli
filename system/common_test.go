@@ -54,7 +54,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlag, config.ProfileField)))
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlag, config.ProfileFieldWithCli)))
 
 	ctx.InputParams[config.ProfileField] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)

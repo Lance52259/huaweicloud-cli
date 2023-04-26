@@ -141,9 +141,8 @@ func handleStatLogConfigErr(err error, filePath string) string {
 		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else if os.IsNotExist(err) {
 		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName)
-	} else {
-		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())
 	}
+	return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())
 }
 
 // 日志帮助信息

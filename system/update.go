@@ -320,7 +320,7 @@ func isNeedUpdate() bool {
 		return true
 	}
 
-	util.Infoln(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE))
+	util.Infoln(util.GetMessage(util.MSG_UPDATE_CANCELED_TIP))
 	return false
 }
 

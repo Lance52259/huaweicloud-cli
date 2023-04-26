@@ -59,7 +59,7 @@ func LoadCipherKey() (CipherKey, error) {
 func getCipherKeyRoots(path string, ck *CipherKey) error {
 	cprBytes, err := ioutil.ReadFile(path)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.HandleOpenOrReadAfterOsStatErr(err)))
+		return util.UseTagError(handleCipherFileErr(err))
 	}
 
 	err = json.Unmarshal(cprBytes, &ck)
@@ -73,6 +73,14 @@ func getCipherKeyRoots(path string, ck *CipherKey) error {
 	}
 	ck.roots = roots
 	return nil
+}
+
+// 处理读取cipher文件的错误
+func handleCipherFileErr(err error) string {
+	if os.IsPermission(err) {
+		return util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+	}
+	return util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)
 }
 
 // 读取root文件夹下的密钥对roots字段进行赋值
@@ -224,12 +232,12 @@ func UpdateCipher(conf *Conf) {
 
 func rollback() {
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
-	rootKeyPathBak := filepath.Join(meta.RootPath, rootFolderBak)
+	rootFolderPathBak := filepath.Join(meta.RootPath, rootFolderBak)
 	cprFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
 	removeConfigFiles()
 	util.RenamePath(configPathBak, meta.ConfigPath)
-	util.RenamePath(rootKeyPathBak, meta.RootFolderPath)
+	util.RenamePath(rootFolderPathBak, meta.RootFolderPath)
 	util.RenamePath(cprFilePathBak, meta.CipherFilePath)
 }
 

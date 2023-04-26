@@ -57,7 +57,7 @@ func TestGetCipherKeyRoots(t *testing.T) {
 	err = getCipherKeyRoots("test", &ck)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, "open test"))
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
 	}
 
 	err = createFileForTest("test", "test content")
@@ -233,5 +233,12 @@ func TestHandleReadRootFilesErr(t *testing.T) {
 	errMsg := handleReadRootFilesErr(os.ErrPermission)
 	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleReadRootFilesErr(os.ErrNotExist)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName), errMsg)
+}
+
+func TestHandleCipherFileErr(t *testing.T) {
+	errMsg := handleCipherFileErr(os.ErrPermission)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	errMsg = handleCipherFileErr(os.ErrNotExist)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName), errMsg)
 }

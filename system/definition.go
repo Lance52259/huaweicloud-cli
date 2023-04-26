@@ -25,13 +25,13 @@ const (
 )
 
 var (
-	codelabsListCodeSamples     string // 查询模板列表
+	codelabsDomain              string
 	codelabsTemplateDetailUrl   string // 单个模板页面链接
-	devStarDomain               string
 	OriginRepoUrl               string
 	CliToolUrl                  string
 	DepositoryUrl               string
-	codelabsDownloadTemplateUrl = devStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download" // 下载模板
+	codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI" // 查询模板列表
+	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"           // 下载模板
 )
 
 var (

@@ -96,7 +96,7 @@ func askIfDownloadOfflinePackage() bool {
 	if inputStr {
 		return true
 	}
-	util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
+	util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
 	return false
 }
 
@@ -107,7 +107,7 @@ func ClearMeta() {
 	if cleanTemplateResult && cleanSystemCacheResult {
 		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS))
 	} else {
-		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS))
+		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_FINISH_TIP))
 	}
 }
 
@@ -127,9 +127,9 @@ func removeTemplate() bool {
 			if os.IsNotExist(err) {
 				continue
 			} else if os.IsPermission(err) {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, tempFilePath))
+				util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, tempFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 			} else {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+				util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, tempFilePath, err.Error()))
 			}
 			cleanResult = false
 			continue
@@ -163,9 +163,9 @@ func checkIfRemoveFileSuccessfully(err error, regionFilePath string) bool {
 	if os.IsNotExist(err) {
 		return true
 	} else if os.IsPermission(err) {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
+		util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, regionFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+		util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, regionFilePath, err.Error()))
 	}
 	return false
 }

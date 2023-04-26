@@ -160,14 +160,8 @@ func getContentTypeParam(headers meta.InputParams) bool {
 	return false
 }
 
-// 把非参数字段移动到参数前,并校验参数是否重复
-func InputParamsPreValidation(params []string) error {
-	shuffleInputParams(params)
-	return checkDuplicateParam(params)
-}
-
 // 把非参数字段移动到参数前
-func shuffleInputParams(params []string) {
+func ShuffleInputParams(params []string) {
 	optionIdx := 0
 	for index := 0; index < len(params); index++ {
 		if !model.IsParam(params[index]) && !model.IsNoValueParam(params[index]) {
@@ -184,7 +178,7 @@ func shuffleInputParams(params []string) {
 }
 
 // 校验参数是否重复
-func checkDuplicateParam(params []string) error {
+func CheckDuplicateParam(params []string) error {
 	if len(params) <= 1 {
 		return nil
 	}
@@ -232,7 +226,7 @@ func checkCompParamFormatAndDup(params []string, currentParam string) bool {
 		tempInputParams = append(tempInputParams, currentParam)
 	}
 	// 校验参数是否重复
-	err := checkDuplicateParam(tempInputParams)
+	err := CheckDuplicateParam(tempInputParams)
 	if err != nil {
 		return false
 	}

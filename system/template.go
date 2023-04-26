@@ -152,7 +152,7 @@ func templateDownload(paramMap meta.InputParams) error {
 		return err
 	}
 	if dirPath == util.NullString {
-		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
+		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
 		return nil
 	}
 	if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
@@ -203,7 +203,7 @@ func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, 
 	if downloadPathKey != util.NullString {
 		path, err := checkInputPath(downloadPathValue.Value)
 		if err != nil {
-			return util.NullString, err
+			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 		}
 		dirPath = path
 	} else {
@@ -250,7 +250,7 @@ func checkInputPath(templatePath string) (string, error) {
 		}
 		return absPath, nil
 	}
-	return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+	return util.NullString, util.UseTagError(err.Error())
 }
 
 func joinDirAndFileName(dirPath string, templateName string) string {

@@ -57,14 +57,14 @@ func Executor(s string) {
 		printSplitError(err)
 		return
 	}
-	// 把非参数字段移动到参数前,并校验参数是否重复
-	if err = InputParamsPreValidation(args); err != nil {
-		util.Errorln(err)
-		return
-	}
+	ShuffleInputParams(args)
 	util.SetCLIWorkMode(args)
 	ctx := model.InitializeNewCLIContext()
 	if err = model.SetGlobalModeFromConfiguration(ctx.Command, model.IsConfigureCommand(args)); err != nil {
+		util.Errorln(err)
+		return
+	}
+	if err = CheckDuplicateParam(args); err != nil {
 		util.Errorln(err)
 		return
 	}

@@ -61,7 +61,7 @@ func (fc *FileCache) Write() {
 	}
 
 	if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-		util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_SAVE_CACHE_FILE_TO_LOCAL_ERROR, fc.filename, err.Error()))
+		util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_SAVE_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 }
 

@@ -16,7 +16,7 @@ var (
 	// Warn color style
 	Warn = &color.Theme{Name: "warning", Style: color.Style{color.OpBold, color.FgYellow}}
 	// Interact color style
-	Interact = &color.Theme{Name: "interact", Style: color.Style{color.OpBold, color.FgLightYellow}}
+	Interact = &color.Theme{Name: "interact", Style: color.Style{color.OpBold, color.FgYellow}}
 	// Note color style
 	Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
 	// 是否打印warning信息

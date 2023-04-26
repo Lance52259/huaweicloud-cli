@@ -72,17 +72,14 @@ func checkGroupedAuthParams(params meta.InputParams) error {
 // 校验--cli-custom参数存在的场景，是否有冲突参数
 func checkConflictCustomFlag(params meta.InputParams, isSetOperate bool) error {
 	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomFlag)
-	if !isSetOperate || customFlagKey == util.NullString {
-		return nil
-	}
-	if flagValue.Value == util.TrueStr {
+	if isSetOperate && flagValue.Value == util.TrueStr {
 		// 当已输入--cli-custom=true时，不能传入除--cli-profile之外的参数
 		if profileFieldKey, _ := config.GetReservedParamValue(params, config.ProfileField); profileFieldKey != util.NullString {
 			if len(params) > 2 {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
 			}
 		} else if len(params) > 1 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileField))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileFieldWithCli))
 		}
 	} else if flagValue.Value == util.FalseStr {
 		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true

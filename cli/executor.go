@@ -329,7 +329,7 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	if strings.Contains(contentType, xmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-			util.Errorln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
+			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
 			fmt.Println(bodyStr)
 			return
 		}
@@ -527,7 +527,7 @@ func handleObsCommand(inputCmd []string) {
 	// 校验此环境是否支持OBS命令,目前仅中国站、国际站、G42支持OBS命令,所有环境的交互模式下均不支持OBS命令
 	if util.IsElemInSlice(util.Station, util.SupportObsStation) {
 		if util.InteractiveMode {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR)))
+			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 		} else {
 			// 不支持obs update命令
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {

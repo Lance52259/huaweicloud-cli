@@ -50,6 +50,7 @@ func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
 		cryptData, err := util.AesEncrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt token.")
+			util.CliLogError("Failed to encrypt token. Cause: " + err.Error())
 			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
 		}
 		p.XAuthToken = base64Encode(cryptData)
@@ -229,6 +230,7 @@ func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
 		cryptData, err := util.AesEncrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt security token.")
+			util.CliLogError("Failed to encrypt security token. Cause: " + err.Error())
 			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 		}
 		p.SecurityToken = base64Encode(cryptData)
@@ -256,6 +258,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 	cryptData, err := util.AesEncrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 	if err != nil {
 		util.CLIDebug("Failed to encrypt the custom parameter.")
+		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
 		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
 	return base64Encode(cryptData), nil
@@ -291,6 +294,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 		cryptAk, err := util.AesEncrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt AK.")
+			util.CliLogError("Failed to encrypt AK. Cause: " + err.Error())
 			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 		}
 		p.AccessKeyId = base64Encode(cryptAk)
@@ -299,6 +303,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 		cryptSk, err := util.AesEncrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 		if err != nil {
 			util.CLIDebug("Failed to encrypt SK.")
+			util.CliLogError("Failed to encrypt SK. Cause: " + err.Error())
 			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
 		}
 		p.SecretAccessKey = base64Encode(cryptSk)

@@ -122,7 +122,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	assert.Len(t, paramSlice, 1)
 	err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
 	assert.Nil(t, err)
-	if !assert.Nil(t, err) {
+	if err != nil {
 		return
 	}
 	paramSlice, err = replaceExchangeTokenParam(anonymousProfile, false)
