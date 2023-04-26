@@ -30,7 +30,7 @@ func TestGetCred(t *testing.T) {
 
 	profile.XAuthToken = "tk"
 	err = GetCred(request, &profile, meta.XAuthToken)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
 	err = profile.SetEncryptToken(config.XAuthToken, []byte("tk"))
 	assert.Nil(t, err)
@@ -42,7 +42,7 @@ func TestGetCred(t *testing.T) {
 
 	profile.AccessKeyId = "ak"
 	err = GetCred(request, &profile, meta.AkSk)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
 	err = profile.SetEncryptAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
 	assert.Nil(t, err)

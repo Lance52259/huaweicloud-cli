@@ -49,6 +49,7 @@ type ColDefinition struct {
 }
 
 var (
+	MsgLang             = GetLangByZone()
 	Station             = cnStation
 	Environment         = betaEnv
 	PrivacyStatementUrl string
@@ -93,8 +94,7 @@ const (
 	OneSpaceStr         = " "
 	SpaceStr            = "  "
 	FourSpaceStr        = "    "
-	binarySuffix        = ".exe"
-	pathEnvironmentVar  = "PATH"
+	Yes                 = "-y"
 	ParamDebug          = "--debug"
 	ParamDryRun         = "--dryrun"
 	ParamInteractive    = "--interactive"
@@ -110,7 +110,7 @@ const (
 	NoSpaceToWritStr    = "no space left on device"
 	LangCn              = "cn"
 	LangEn              = "en"
-	cliOld              = ".%s.exe.old"
+	CliOld              = ".%s.old"
 	ParamWithEmptyValue = "$"
 	SecurityTokenHeader = "X-Security-Token"
 	RawFormat           = "raw"

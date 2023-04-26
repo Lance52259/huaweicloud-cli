@@ -4,15 +4,14 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"os"
 	"os/user"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // 获取当前用户的家路径
@@ -53,25 +52,25 @@ func CheckInputFileSize(filePath string, maxFileSize int64) (string, error) {
 func checkFileSize(realPath string, maxFileSize int64) error {
 	info, err := os.Stat(realPath)
 	if err != nil {
-		return UseTagError(handleOsStatParamFileError(err))
+		return UseTagError(handleStatParamFileErr(err))
 	}
 	if info.IsDir() {
 		return UseTagError(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
 	}
 	if info.Size() > maxFileSize {
 		if maxFileSize == MaxMetadataFileSize {
-			return UseTagError(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
+			return UseTagError(GetMessage(MSG_FILE_OVERSIZE_ERROR))
 		}
-		return UseTagError(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
+		return UseTagError(GetMessageWithOneParam(MSG_UPLOAD_FILE_OVERSIZED_ERROR, CliName))
 	}
 	return nil
 }
 
-func handleOsStatParamFileError(err error) error {
+func handleStatParamFileErr(err error) string {
 	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
+		return GetMessage(MSG_FILE_PERMISSION_ERROR)
 	}
-	return errors.New(GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+	return GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -196,7 +195,7 @@ func PrettyJsonStr(jsonStr string) string {
 	var formatJsonStr bytes.Buffer
 	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
 		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-		Errorln(CliTagError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error())))
+		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
@@ -393,98 +392,25 @@ func IsSelfDefHost(hostStr string) bool {
 	return strings.HasSuffix(hostStr, DotCom) || strings.HasSuffix(hostStr, dotCn)
 }
 
-// 加锁读取本地metadata文件
-func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
-	info, err := os.Stat(filepath)
+// 获取当前执行cli工具的绝对路径
+func SetCliAbsPath() error {
+	bin, err := os.Executable()
 	if err != nil {
-		return nil, HandleOsStatError(err)
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	if info.Size() > MaxMetadataFileSize {
-		return nil, errors.New(GetMessage(MSG_READ_FILE_OVERSIZE_ERROR))
-	}
-	return ReadFileWithLock(filepath)
-}
-
-// 加锁读取文件
-func ReadFileWithLock(filepath string) ([]byte, error) {
-	fd, err := os.Open(filepath)
+	binPath, err := filepath.Abs(bin)
 	if err != nil {
-		return nil, handleOsOpenError(err)
+		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 	}
-	defer fd.Close()
-
-	if err = GetFileLock(fd); err != nil {
-		return nil, err
+	CliFileAbsPath = binPath
+	CliHome = filepath.Dir(CliFileAbsPath)
+	cliName := filepath.Base(CliFileAbsPath)
+	_, err = os.Stat(CliFileAbsPath)
+	if err == nil || !os.IsNotExist(err) {
+		RemovePath(filepath.Join(CliHome, fmt.Sprintf(CliOld, cliName)))
+		return nil
 	}
-	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
-		}
-	}()
-
-	return ioutil.ReadAll(fd)
-}
-
-func HandleOsStatError(err error) error {
-	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_PERMISSION_ERROR))
-	}
-	if os.IsNotExist(err) {
-		return errors.New(GetMessage(MSG_FILE_NOT_EXIST_ERROR))
-	}
-	return err
-}
-
-func handleOsOpenError(err error) error {
-	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
-	}
-	return err
-}
-
-// 加锁写入文件
-func WriteFileWithLock(filename string, data []byte) error {
-	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
-	if err != nil {
-		return HandleOsOpenForWriteError(err)
-	}
-	defer fd.Close()
-
-	if err = GetFileLock(fd); err != nil {
-		return err
-	}
-	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
-			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, err.Error()))
-		}
-	}()
-
-	n, err := fd.Write(data)
-	if err != nil {
-		return err
-	}
-
-	if n < len(data) {
-		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
-	}
-	return nil
-}
-
-func HandleOsOpenForWriteError(err error) error {
-	if os.IsPermission(err) {
-		return errors.New(GetMessage(MSG_FILE_PERMISSION_ERROR))
-	}
-	if os.IsNotExist(err) {
-		return errors.New(GetMessage(MSG_FILE_DIR_NOT_EXIST_ERROR))
-	}
-	return err
-}
-
-func handleFdWriteError(err error) error {
-	if strings.Contains(err.Error(), NoSpaceToWritStr) {
-		return errors.New(GetMessage(MSG_FILE_WRITE_TO_LOCAL_NO_SPACE_ERROR))
-	}
-	return err
+	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
 }
 
 // 判断切片中是否包含某一元素(判断时忽略大小写)
@@ -497,21 +423,6 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	return false
 }
 
-// 拷贝文件
-func CopyFile(srcPath, dstPath string) error {
-	in, err := os.Open(srcPath)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-	_, err = io.Copy(out, in)
-	return err
-}
 
 // 对私密信息进行部分脱敏处理
 func AnonymizePartial(b []byte) string {
@@ -543,7 +454,42 @@ func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
 
-func SetRequestHeaderLang(lang string) {
+// 根据时区设置默认Lang
+func GetLangByZone() string {
+	localTime := time.Now().Local().String()
+	if strings.HasSuffix(localTime, "+0800 CST") {
+		return LangCn
+	}
+	return LangEn
+}
+
+// 设置语言相关的全局变量
+func SetLanguageVars(lang string) {
+	setMessageByLang(lang)
+	setSupportAndPrivacyStatementByLang(lang)
+	setRequestHeaderByLang(lang)
+}
+
+// 设置提示信息的语言类型
+func setMessageByLang(lang string) {
+	MsgLang = lang
+}
+
+// 赋值support正确的文档链接以及隐私声明的文档链接
+func setSupportAndPrivacyStatementByLang(lang string) {
+	// 判断站点是否支持双语，需要按需切换语言
+	if IsElemInSlice(Station, ChangeSupportUrlStation) {
+		if lang == LangCn && strings.Contains(SupportBaseUrl, RequestHeaderEn) {
+			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderEn, RequestHeaderCn)
+			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderEn, RequestHeaderCn)
+		} else if lang == LangEn && strings.Contains(SupportBaseUrl, RequestHeaderCn) {
+			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderCn, RequestHeaderEn)
+			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderCn, RequestHeaderEn)
+		}
+	}
+}
+
+func setRequestHeaderByLang(lang string) {
 	RequestHeaderLang = RequestHeaderCn
 	if lang == LangEn {
 		RequestHeaderLang = RequestHeaderEn

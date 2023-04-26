@@ -38,10 +38,10 @@ func (fc *FileCache) Load() error {
 		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 	if fc.Data == nil {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "The metadata file is invalid."))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, "The metadata file is invalid."))
 	}
 	if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, util.GetMessage(util.MSG_FILE_FORMAT_ERROR)))
 	}
 	fc.LoadFlag = true
 	return nil
@@ -61,7 +61,7 @@ func (fc *FileCache) Write() {
 	}
 
 	if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-		util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_CACHE_WRITE_TO_LOCAL_ERROR, fc.filename, err.Error()))
+		util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_SAVE_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 }
 

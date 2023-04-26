@@ -179,7 +179,7 @@ func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []m
 	return params
 }
 
-func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
+func sortParams(innerParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	outputParams := make([]meta.InnerParam, 0)
 	headerParams := make([]meta.InnerParam, 0)
 	pathParams := make([]meta.InnerParam, 0)
@@ -188,22 +188,22 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	formParams := make([]meta.InnerParam, 0)
 	cookieParams := make([]meta.InnerParam, 0)
 
-	for _, inputParam := range inputParams {
-		switch inputParam.Position {
+	for _, innerParam := range innerParams {
+		switch innerParam.Position {
 		case model.ParamPositionBody:
-			bodyParams = append(bodyParams, inputParam)
+			bodyParams = append(bodyParams, innerParam)
 		case model.ParamPositionPath:
-			pathParams = append(pathParams, inputParam)
+			pathParams = append(pathParams, innerParam)
 		case model.ParamPositionQuery:
-			queryParams = append(queryParams, inputParam)
+			queryParams = append(queryParams, innerParam)
 		case model.ParamPositionHeader:
-			headerParams = append(headerParams, inputParam)
+			headerParams = append(headerParams, innerParam)
 		case model.ParamPositionFormData:
-			formParams = append(formParams, inputParam)
+			formParams = append(formParams, innerParam)
 		case model.ParamPositionCookie:
-			cookieParams = append(cookieParams, inputParam)
+			cookieParams = append(cookieParams, innerParam)
 		default:
-			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, inputParam.ParamName, inputParam.Position))
+			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, innerParam.ParamName, innerParam.Position))
 		}
 	}
 
@@ -1208,10 +1208,10 @@ func isDryRun() bool {
 	return util.DryRunMode
 }
 
-func doOutput(result string, response *http.Response, cliCtx *model.Context) {
-	if cliCtx.Command.HandleAfterRequest != nil {
-		cliCtx.Command.HandleAfterRequest(result, response, cliCtx)
+func doOutput(result string, response *http.Response, ctx *model.Context) {
+	if ctx.Command.HandleAfterRequest != nil {
+		ctx.Command.HandleAfterRequest(result, response, ctx)
 	} else {
-		util.ProcessOutput(result, cliCtx.Command.Output, cliCtx.Write)
+		util.ProcessOutput(result, ctx.Command.Output, ctx.Write)
 	}
 }

@@ -56,40 +56,40 @@ func SaveTimeRecord() {
 
 // 获取configure对象失败时给AgreePrivacy字段赋默认值
 func SetAgreePrivacyByTimeRecord(conf *Conf) {
-	if conf.ConfigureErr != nil {
-		if NoConfigExistError(conf.ConfigureErr.Error()) {
+	if conf.GetErr != nil {
+		if NoConfigExistError(conf.GetErr.Error()) {
 			// 旧版本升级后，保存用户同意隐私的状态至配置文件
 			if !hasAgreePrivacy() {
-				conf.Configuration.SetAgreePrivacy(GetAgreePrivacyByEnv())
+				conf.Configuration.setAgreePrivacy(GetAgreePrivacyByEnv())
 				return
 			}
 			c, err := SaveAgreePrivacyToFile()
 			if err == nil {
 				conf.Configuration = c
-				conf.ConfigureErr = nil
+				conf.GetErr = nil
 				// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
 				resetPromptNetwork()
 			} else {
-				conf.Configuration.SetAgreePrivacy(util.TrueStr)
+				conf.Configuration.setAgreePrivacy(util.TrueStr)
 			}
 		} else {
-			conf.Configuration.SetAgreePrivacy(GetAgreePrivacyByTimeRecord())
+			conf.Configuration.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		}
 	}
 }
 
 // 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
 func SaveAgreePrivacyToFile() (*Configuration, error) {
-	conf, err := CreateConfiguration()
+	c, err := CreateConfiguration()
 	if err != nil {
 		return nil, err
 	}
-	conf.SetAgreePrivacy(util.TrueStr)
-	err = saveConfiguration(conf)
+	c.setAgreePrivacy(util.TrueStr)
+	err = saveConfiguration(c)
 	if err != nil {
 		return nil, err
 	}
-	return conf, nil
+	return c, nil
 }
 
 // 与用户交互确认同意隐私声明，并将同意信息写入配置文件
@@ -103,22 +103,22 @@ func askForAgreePrivacy(conf *Conf) bool {
 		return false
 	}
 	// 用户同意隐私声明后，将同意状态更新至配置文件
-	if conf.ConfigureErr != nil {
+	if conf.GetErr != nil {
 		// 若用户本地无配置文件，则创建一个配置文件
-		if !NoConfigExistError(conf.ConfigureErr.Error()) {
-			util.Errorln(util.CliTagError(err))
+		if !NoConfigExistError(conf.GetErr.Error()) {
+			util.Errorln(util.UseTagError(conf.GetErr))
 			return false
 		}
 		c, err := SaveAgreePrivacyToFile()
 		if err != nil {
-			util.Errorln(util.CliTagError(err))
+			util.Errorln(util.UseTagError(err))
 			return false
 		}
 		conf.Configuration = c
-		conf.ConfigureErr = nil
+		conf.GetErr = nil
 		return true
 	}
-	conf.Configuration.SetAgreePrivacy(util.TrueStr)
+	conf.Configuration.setAgreePrivacy(util.TrueStr)
 	err = saveConfiguration(conf.Configuration)
 	if err != nil {
 		util.Errorln(err)
@@ -133,7 +133,7 @@ func ConfirmAccessToNetwork(conf *Conf) bool {
 		return true
 	}
 	// 不同环境提示不同信息
-	util.WarnWithOutLineWrap(util.GetPrivacyStatementMessage())
+	util.InteractWithOutLineWrap(util.GetPrivacyStatementMessage())
 	return askForAgreePrivacy(conf)
 }
 

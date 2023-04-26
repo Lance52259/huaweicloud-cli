@@ -20,11 +20,11 @@ func CheckParamLen(name, actualName string, paramValue []byte) error {
 // 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
 func SourceProfileValid(conf *Conf, paramMap meta.InputParams, sourceProfileName string) (Profile, error) {
 	var sourceProfile Profile
-	if conf.ConfigureErr != nil {
-		if NoConfigExistError(conf.ConfigureErr.Error()) {
+	if conf.GetErr != nil {
+		if NoConfigExistError(conf.GetErr.Error()) {
 			return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
 		}
-		return sourceProfile, conf.ConfigureErr
+		return sourceProfile, conf.GetErr
 	}
 	profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
 	if profileFieldKey == util.NullString {
@@ -58,8 +58,8 @@ func CheckRetryCount(paramKey string, paramValue *meta.InputParam) (int, error) 
 
 // 检查配置文件格式是否正确
 func CheckConfigureFormat(conf *Conf) {
-	if conf.ConfigureErr != nil {
-		util.Errorln(conf.ConfigureErr)
+	if conf.GetErr != nil {
+		util.Errorln(conf.GetErr)
 		return
 	}
 	util.Infoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))

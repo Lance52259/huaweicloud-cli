@@ -33,29 +33,29 @@ type CustomList struct {
 
 // 向指定profile中设置用户自定义参数列表
 func setCustomParam(conf *Conf, inputParams meta.InputParams) {
-	if conf.ConfigureErr != nil {
-		if NoConfigExistError(conf.ConfigureErr.Error()) {
-			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+	if conf.GetErr != nil {
+		if NoConfigExistError(conf.GetErr.Error()) {
+			util.Errorln(conf.GetErr)
 			ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 			return
 		}
 		util.CLIDebug("Failed to obtain configuration file to modify.")
-		util.Errorln(conf.ConfigureErr)
+		util.Errorln(conf.GetErr)
 		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 		return
 	}
 	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
 		profileName.Value = conf.Configuration.CurrentProfile
-		util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
+		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
 			return
 		}
 		if !flag {
-			util.Warnln(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
-			util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
+			util.Infoln(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
+			util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
 			return
 		}
 	}
@@ -85,7 +85,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 		}
 		if _, ok := profile.CustomParam[paramKey]; ok {
 			// 同名文件询问是否覆盖
-			util.WarnWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
+			util.InteractWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
 			if override, err = util.ReadUserConfirm(); err != nil {
 				HandleEOFErr(err)
 				return
@@ -172,8 +172,8 @@ func readAnonymousInputValue() ([]byte, error) {
 }
 
 // 删除profile中的custom参数
-func deleteProfileCustomParam(configuration *Configuration, profileName, customParam string) {
-	profile, ok := configuration.GetProfile(profileName)
+func deleteProfileCustomParam(c *Configuration, profileName, customParam string) {
+	profile, ok := c.GetProfile(profileName)
 	if !ok {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))
 		return
@@ -187,8 +187,8 @@ func deleteProfileCustomParam(configuration *Configuration, profileName, customP
 	} else {
 		profile.CustomParam = nil
 	}
-	configuration.modifyProfile(profile)
-	err := saveConfiguration(configuration)
+	c.modifyProfile(profile)
+	err := saveConfiguration(c)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -203,18 +203,18 @@ func deleteProfileCustomParam(configuration *Configuration, profileName, customP
 }
 
 // 根据profile名称和用户自定义参数名获取参数值
-func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.InputParam) error {
-	customs := profile.CustomParam
+func GetCustomParamValue(p Profile, paramKey string, customParam *meta.InputParam) error {
+	customs := p.CustomParam
 	if customs == nil {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, p.ProfileName, paramKey, util.CliShortName, p.ProfileName))
 	}
 	custom, ok := customs[strings.TrimPrefix(customParam.Value, CustomPrefix)]
 	if !ok {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, p.ProfileName, paramKey, util.CliShortName, p.ProfileName))
 	}
 	if custom.IsEncrypted {
 		customParam.IsEncrypt = true
-		value, err := profile.GetEncryptCustomValue(custom.Value)
+		value, err := p.GetEncryptCustomValue(custom.Value)
 		if err != nil {
 			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}
@@ -227,12 +227,12 @@ func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.Inp
 }
 
 // configure show和list时，对加密的custom数据匿名化展示
-func processSensitiveCustomValue(profile *Profile) error {
-	for _, customValue := range profile.CustomParam {
+func processSensitiveCustomValue(p *Profile) error {
+	for _, customValue := range p.CustomParam {
 		if !customValue.IsEncrypted {
 			continue
 		}
-		_, err := profile.GetEncryptCustomValue(customValue.Value)
+		_, err := p.GetEncryptCustomValue(customValue.Value)
 		if err != nil {
 			return err
 		}

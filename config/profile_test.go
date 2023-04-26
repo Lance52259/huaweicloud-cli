@@ -97,7 +97,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 		return
 	}
 	err = ModifyProfile(configuration, "test", paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
@@ -142,7 +142,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 
 	customProfile.SecretAccessKey = "TestTheText"
 	_, err = customProfile.GetEncryptSecretAccessKey()
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
@@ -359,7 +359,7 @@ func TestGetProfileEncryptAKSKSecToken(t *testing.T) {
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
 	assert.Equal(t, "testtesttesttesttest", string(stk))
 
-	tempErr := util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName)
+	tempErr := util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
 	customProfile.SecurityToken = "test"
 	_, _, _, err = customProfile.GetProfileEncryptAKSKSecToken()
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, tempErr))
@@ -432,7 +432,7 @@ func TestGetProjectId(t *testing.T) {
 	profile.ProjectId = "test"
 	res, err = profile.GetProjectId()
 	assert.Empty(t, res)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
 }
 
 func TestSetAndGetEncryptCustomValue(t *testing.T) {
@@ -456,5 +456,5 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 	assert.Equal(t, "test", string(res))
 
 	res, err = profile.GetEncryptCustomValue("TestTheText")
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 }

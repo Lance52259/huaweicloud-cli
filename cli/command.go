@@ -24,8 +24,8 @@ func printServiceInfo(service string, write io.Writer) {
 	util.WritePrint(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(command *model.Command, write io.Writer) {
-	operations, err := getServiceOperations(command)
+func printServiceOperations(cmd *model.Command, write io.Writer) {
+	operations, err := getServiceOperations(cmd)
 	if err != nil {
 		fmt.Println()
 		util.Errorln(err)
@@ -38,7 +38,7 @@ func printServiceOperations(command *model.Command, write io.Writer) {
 			util.NoteWrite(write, util.SpaceStr+operation)
 		}
 	}
-	util.WarnWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.Service))
+	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, cmd.Service))
 }
 
 func getParamMessage(operations *meta.OperationList) []string {
@@ -118,21 +118,21 @@ func printOperationMethod(method string, write io.Writer) {
 	util.WritePrint(write, "%s%s\n\n", util.SpaceStr, method)
 }
 
-func printOperationParams(command *model.Command, write io.Writer) {
+func printOperationParams(cmd *model.Command, write io.Writer) {
 	var params []string
 	paramInfo := regionHelpStr + getRegionOrProjectUsage(config.RegionWithCli)
 	params = append(params, paramInfo)
-	paramsLib := command.Definition.Params
+	paramsLib := cmd.Definition.Params
 	sort.Sort(ParamSlice(paramsLib))
 	var paramType string
 	symbol := "。"
-	if command.Conf.Configuration.Language == util.LangEn {
+	if cmd.Conf.Configuration.Language == util.LangEn {
 		symbol = util.Separator
 	}
 
 	for _, param := range paramsLib {
 		// 若为非必须用户输入的参数，则help命令不显示该参数
-		if isHiddenParams(param, command.Service) {
+		if isHiddenParams(param, cmd.Service) {
 			continue
 		}
 		if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
@@ -141,7 +141,7 @@ func printOperationParams(command *model.Command, write io.Writer) {
 			paramType = param.ParamType
 		}
 		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName,
-			getRequired(&param), paramType, param.Position, getUsage(param, command.ServiceCategory, symbol))
+			getRequired(&param), paramType, param.Position, getUsage(param, cmd.ServiceCategory, symbol))
 		params = append(params, paramInfo)
 	}
 
@@ -162,13 +162,13 @@ func isHiddenParams(param meta.InnerParam, service string) bool {
 	return util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header)
 }
 
-func execute(cliContext *model.Context, regionValue *meta.InputParam) {
-	cliRequest, err := constructCLIRequest(cliContext, regionValue)
+func execute(ctx *model.Context, regionValue *meta.InputParam) {
+	cliRequest, err := constructCLIRequest(ctx, regionValue)
 	if err != nil {
 		util.Errorln(err)
 		return
 	}
-	response, err := restInvoke(&cliRequest, &(cliContext.DebugRequest), cliContext.Command.Profile, cliContext.Write)
+	response, err := restInvoke(&cliRequest, &(ctx.DebugRequest), ctx.Command.Profile, ctx.Write)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -176,26 +176,26 @@ func execute(cliContext *model.Context, regionValue *meta.InputParam) {
 	if response == nil {
 		return
 	}
-	waitOpera := cliContext.Command.Definition.Wait
+	waitOpera := ctx.Command.Definition.Wait
 	if waitOpera != nil && util.IsSuccess(response.StatusCode) {
-		waitCtx, err := buildWaitContext(cliContext, response)
+		waitCtx, err := buildWaitContext(ctx, response)
 		if err != nil {
 			util.Errorln(err)
-			processResponse(response, cliContext)
+			processResponse(response, ctx)
 			return
 		}
 
 		waitCtx.WaitOpera = waitOpera
 		waitCtx.WaitRequest.HostList = cliRequest.HostList
-		waitCtx.doWait(cliContext.Write)
+		waitCtx.doWait(ctx.Write)
 		if waitCtx.Response != nil {
 			_ = response.Body.Close()
-			processResponse(waitCtx.Response, cliContext)
+			processResponse(waitCtx.Response, ctx)
 			return
 		}
 	}
 
-	processResponse(response, cliContext)
+	processResponse(response, ctx)
 }
 
 func sliceColumnPrint(services []string) error {

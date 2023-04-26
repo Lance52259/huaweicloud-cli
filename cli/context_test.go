@@ -39,7 +39,7 @@ func TestNewCLIContext(t *testing.T) {
 
 	serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--project-id=testProjectIdValueOfNormalLength", "--cli-region=br-iaas-odin1"}
 	ctx, _, err = getContextForTest(serviceCmd)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 
 	serviceCmd = append(commonServiceCmd, "--cli-retry-count=4")
 	ctx, _, err = getContextForTest(serviceCmd)
@@ -191,7 +191,7 @@ func TestBuildAuthMode(t *testing.T) {
 
 func TestAddDomainIdHeader(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Profile.DomainId = util.NullString
 	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
@@ -296,26 +296,6 @@ func TestGetParamKeyAndValue(t *testing.T) {
 	paramKey, paramValue = getParamKeyAndValue("--aa=aa")
 	assert.Equal(t, "aa", paramKey)
 	assert.Equal(t, "aa", paramValue)
-}
-
-func TestSetSupportAndPrivacyStatement(t *testing.T) {
-	SetSupportAndPrivacyStatement(util.LangCn)
-	util.SupportBaseUrl = "intl/en-us"
-	util.PrivacyStatementUrl = "intl/en-us"
-	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", util.PrivacyStatementUrl)
-
-	util.Station = "g42"
-	SetSupportAndPrivacyStatement(util.LangCn)
-	assert.Equal(t, "intl/zh-cn", util.SupportBaseUrl)
-	assert.Equal(t, "intl/zh-cn", util.PrivacyStatementUrl)
-
-	util.SupportBaseUrl = "intl/zh-cn"
-	util.PrivacyStatementUrl = "intl/zh-cn"
-	SetSupportAndPrivacyStatement(util.LangEn)
-	assert.Equal(t, "intl/en-us", util.SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", util.PrivacyStatementUrl)
-	util.Station = "cn"
 }
 
 func TestSetDependencyRequestUrl(t *testing.T) {

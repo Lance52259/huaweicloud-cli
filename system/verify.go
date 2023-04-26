@@ -9,15 +9,15 @@ import (
 )
 
 // 校验系统命令的operation是否合法
-func checkMultiCmdInput(command *model.Command, allowOperations []string) bool {
-	if command.Operation == util.NullString {
-		if !command.IsHelp {
+func checkMultiCmdInput(cmd *model.Command, allowOperations []string) bool {
+	if cmd.Operation == util.NullString {
+		if !cmd.IsHelp {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NO_ERROR)))
 		}
 		return false
 	}
-	if !util.IsElemInSliceIgnoreCase(command.Operation, allowOperations) {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.Operation)))
+	if !util.IsElemInSliceIgnoreCase(cmd.Operation, allowOperations) {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, cmd.Operation)))
 		return false
 	}
 	return true

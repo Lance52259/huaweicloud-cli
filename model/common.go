@@ -52,10 +52,7 @@ func IsNoValueParam(input string) bool {
 
 // 是否为configure命令
 func IsConfigureCommand(args []string) bool {
-	if len(args) <= 1 {
-		return false
-	}
-	return strings.EqualFold(args[1], ConfigureOperate)
+	return len(args) > 1 && strings.EqualFold(args[1], ConfigureOperate)
 }
 
 // 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
@@ -89,32 +86,70 @@ func BuildInvalidParamMess(params meta.InputParams) string {
 	return strings.TrimSuffix(param, util.Comma)
 }
 
-// 设置本地数据目录,语言,元数据使用模式
-func SetDefaultPathLanguageMataMode(command *Command) error {
-	if err := meta.SetDefaultPath(); err != nil {
+// 设置本地数据路径,语言,元数据使用模式,warn模式
+func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
+	if err := meta.SetCliNameAndDefaultPath(); err != nil {
 		return err
 	}
-	SetLanguageAndMetaMode(command)
-	meta.SetMetadataPath(command.Conf.Configuration.Offline)
+	return SetGlobalModeFromConfiguration(cmd, IsConfigureCommand(args))
+}
+
+// 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
+func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
+	c, err := config.GetConfiguration()
+	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
+	if cmd.Conf.GetErr != nil {
+		setDefaultGlobalVars()
+		config.SetAgreePrivacyByTimeRecord(cmd.Conf)
+		// 设置agree时会将cmd.Conf.GetErr置空
+		if cmd.Conf.GetErr == nil || config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
+			// 读取配置文件失败时，若配置文件不存在，或当前执行configure命令（如：删除原配置文件）时，暂不提示错误
+			return nil
+		}
+		return cmd.Conf.GetErr
+	}
+	// 若configure的属性值取值错误，但当前执行configure命令（如：修改或删除原配置文件）时，暂不报错
+	if util.IsElemInSlice(cmd.Conf.Configuration.Language, util.LangList) {
+		util.SetLanguageVars(cmd.Conf.Configuration.Language)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli))
+		}
+		util.SetLanguageVars(util.GetLangByZone())
+	}
+
+	if util.IsElemInSlice(cmd.Conf.Configuration.Offline, config.BoolValueList) {
+		meta.SetMetadataPath(cmd.Conf.Configuration.Offline)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline))
+		}
+		meta.SetMetadataPath(config.GetOfflineByRegion())
+	}
+
+	if util.IsElemInSlice(cmd.Conf.Configuration.Warning, config.BoolValueList) {
+		setWarnMode(cmd.Conf.Configuration.Warning)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Warning))
+		}
+		setWarnMode(util.TrueStr)
+	}
+
+	if !util.IsElemInSlice(cmd.Conf.Configuration.AgreePrivacy, config.BoolValueList) && !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement))
+	}
 	return nil
 }
 
-// 设置语言,元数据使用模式
-func SetLanguageAndMetaMode(command *Command) {
-	c, err := config.GetConfiguration()
-	if err != nil {
-		command.Conf.ConfigureErr = err
-		// 获取configure对象失败时给AgreePrivacy字段赋默认值
-		config.SetAgreePrivacyByTimeRecord(command.Conf)
-		return
-	}
-	command.Conf.Configuration = c
-	if util.IsElemInSlice(c.Language, util.LangList) {
-		util.SetMessageDict(command.Conf.Configuration.Language)
-	} else {
-		command.Conf.Configuration.Language = config.GetLangByZone()
-	}
-	if !util.IsElemInSlice(c.Offline, config.BoolValueList) {
-		command.Conf.Configuration.Offline = config.GetOfflineByRegion()
-	}
+// 设置warn模式
+func setWarnMode(configWarnMode string) {
+	util.WarnMode = strings.EqualFold(configWarnMode, util.TrueStr)
+}
+
+// 配置文件读取失败时，使用默认值赋值全局环境变量
+func setDefaultGlobalVars() {
+	util.SetLanguageVars(util.GetLangByZone())
+	meta.SetMetadataPath(config.GetOfflineByRegion())
+	setWarnMode(util.TrueStr)
 }

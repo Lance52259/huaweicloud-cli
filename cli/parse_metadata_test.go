@@ -291,7 +291,7 @@ func TestParseOriginOperations(t *testing.T) {
 
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo,
 		util.EscapeQueryParam(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
-	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl)
 	assert.Nil(t, err)
 	if err != nil {
 		return

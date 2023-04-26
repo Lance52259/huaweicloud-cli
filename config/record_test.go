@@ -50,7 +50,7 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	conf := &Conf{
 		Configuration: &Configuration{},
-		ConfigureErr:  errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)),
+		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
 	}
 	err := createTimeRecordForTest("network")
 	assert.Nil(t, err)
@@ -62,7 +62,7 @@ func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.False(t, hasAgreePrivacy())
 
-	conf.ConfigureErr = errors.New("test")
+	conf.GetErr = errors.New("test")
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
 
@@ -75,7 +75,7 @@ func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.True(t, hasAgreePrivacy())
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile), meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
+	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile), meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
 }
 
 func createTimeRecordForTest(flag string) error {

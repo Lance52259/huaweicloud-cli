@@ -137,20 +137,20 @@ func promptProfilePriority() {
 	}
 }
 
-func BuildSkpSecureVerify(command *Command, inputCmd meta.InputParams) error {
+func BuildSkpSecureVerify(cmd *Command, params meta.InputParams) error {
 	var err error
-	ClientSkipSecureVerify = &SkipSecureVerify{command: command}
-	if !command.IsAutoComplete {
-		if skpSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
+	ClientSkipSecureVerify = &SkipSecureVerify{command: cmd}
+	if !cmd.IsAutoComplete {
+		if skpSecureVerifyValue, ok := params[config.SkipSecureVerify]; ok {
 			ClientSkipSecureVerify.skipSecureVerifyParam = skpSecureVerifyValue
-			delete(inputCmd, config.SkipSecureVerify)
+			delete(params, config.SkipSecureVerify)
 		}
 	}
 
-	if profileValue, ok := inputCmd[config.ProfileField]; ok {
+	if profileValue, ok := params[config.ProfileField]; ok {
 		ClientSkipSecureVerify.profileParam = profileValue
 	}
-	if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
+	if cliProfileValue, ok := params[config.ProfileFieldWithCli]; ok {
 		ClientSkipSecureVerify.cliProfileParam = cliProfileValue
 	}
 

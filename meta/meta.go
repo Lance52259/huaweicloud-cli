@@ -26,7 +26,12 @@ func GetTemplateMetaPath() string {
 }
 
 // 初始化用户非缓存元数据文件目录
-func SetDefaultPath() error {
+func SetCliNameAndDefaultPath() error {
+	util.SetCliName()
+	return setDefaultPath()
+}
+
+func setDefaultPath() error {
 	homePath, err := util.GetHomePath()
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
@@ -34,9 +39,9 @@ func SetDefaultPath() error {
 	RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
 	LogPath = filepath.Join(RootPath, logPathName)
 	_ = util.MakeDirIfNotExist(RootPath, LogPath)
-	RootsFilePath = filepath.Join(RootPath, cipherFile)
+	CipherFilePath = filepath.Join(RootPath, cipherFile)
 	ConfigPath = filepath.Join(RootPath, configFile)
-	RootKeyPath = filepath.Join(RootPath, cipherRoot)
+	RootFolderPath = filepath.Join(RootPath, cipherRoot)
 	return nil
 }
 
@@ -146,21 +151,21 @@ func GetOperationsMetaPath(service string, offlineFlag bool) string {
 }
 
 // 判断当前目录及任意子目录下存在任意一个文件
-func IsAnyFileExistInDir(dirPath, currentPath string) bool {
-	fileInfo, err := os.Stat(filepath.Join(dirPath, currentPath))
+func IsAnyFileExistInDir(parentPath, currentPath string) bool {
+	fileInfo, err := os.Stat(filepath.Join(parentPath, currentPath))
 	if err != nil {
 		return !os.IsNotExist(err)
 	}
 	if !fileInfo.IsDir() {
 		return true
 	}
-	dirPath = filepath.Join(dirPath, currentPath)
-	originPath, err := ioutil.ReadDir(dirPath)
+	parentPath = filepath.Join(parentPath, currentPath)
+	originPath, err := ioutil.ReadDir(parentPath)
 	if err != nil {
 		return true
 	}
 	for _, path := range originPath {
-		if IsAnyFileExistInDir(dirPath, path.Name()) {
+		if IsAnyFileExistInDir(parentPath, path.Name()) {
 			return true
 		}
 	}

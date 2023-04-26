@@ -3,6 +3,7 @@ package system
 
 import (
 	"bytes"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -18,7 +19,7 @@ func TestMain(m *testing.M) {
 	CliToolUrl = DepositoryUrl + "/cli/"
 	OriginRepoUrl = DepositoryUrl + "/openapi-metadata/"
 	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
-	_ = meta.SetDefaultPath()
+	_ = meta.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }
 
@@ -66,7 +67,7 @@ func getZipOrTarGzForUpdateTest(fileType string) (string, error) {
 		contentType = "application/zip"
 	}
 	downloadUrl := CliToolUrl + model.LatestVersion + fileName
-	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadTool)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -229,4 +230,28 @@ func TestUpgrade(t *testing.T) {
 func TestIsNeedUpdate(t *testing.T) {
 	result := isNeedUpdate()
 	assert.False(t, result)
+}
+
+func TestRenameCli(t *testing.T) {
+	err := renameCli("testTag", "testOld", "testNew")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, "testTag", "testOld", "rename testTag testOld"))
+	}
+	err = createFileForTest("testTag", "test1")
+	assert.Nil(t, err)
+	err = renameCli("testTag", "testOld", "testNew")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, "testNew", "testTag", "rename testNew testTag"))
+	}
+	util.RemovePath("testTag", "testOld", "testNew")
+}
+
+func TestCheckUpdateShaValue(t *testing.T) {
+	err := checkUpdateShaValue([]byte("test"), "test")
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+	}
 }

@@ -11,19 +11,17 @@ import (
 // 初始化空context和其各参数集合
 func InitializeNewCLIContext() *Context {
 	return &Context{
-		InputParams:  make(meta.InputParams),
-		Options:      make(meta.InputParams),
-		PathParams:   make(meta.InputParams),
-		QueryParams:  make(meta.InputParams),
-		HeaderParams: make(meta.InputParams),
-		FormData:     make(meta.InputParams),
-		CookieParams: make(meta.InputParams),
-		AuthParams:   make(meta.InputParams),
-		BodyParams:   make(meta.InputParams),
-		Command: &Command{Conf: &config.Conf{Configuration: &config.Configuration{
-			Offline:  config.GetOfflineByRegion(),
-			Language: config.GetLangByZone()}}},
-		DebugRequest:   meta.CLIDebugRequest{HostList: []string{}},
+		InputParams:    make(meta.InputParams),
+		Options:        make(meta.InputParams),
+		PathParams:     make(meta.InputParams),
+		QueryParams:    make(meta.InputParams),
+		HeaderParams:   make(meta.InputParams),
+		FormData:       make(meta.InputParams),
+		CookieParams:   make(meta.InputParams),
+		AuthParams:     make(meta.InputParams),
+		BodyParams:     make(meta.InputParams),
+		Command:        &Command{},
+		DebugRequest:   meta.CLIDebugRequest{HostList: make([]string, 0)},
 		ProjectIdParam: &meta.InputParam{},
 		DomainIdParam:  &meta.InputParam{},
 	}
@@ -136,6 +134,9 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam
 
 // 执行系统命令时，获取用于解析用户custom参数的配置项
 func (c *Command) GetSystemCommandCustomProfile(inputParams meta.InputParams) error {
+	if c.Conf != nil && c.Conf.CustomProfile != nil {
+		return nil
+	}
 	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(inputParams, config.ProfileField)
 	if profileKey != util.NullString {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)

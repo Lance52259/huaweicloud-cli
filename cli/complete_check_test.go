@@ -205,7 +205,7 @@ func TestCheckSysParamLegal(t *testing.T) {
 	assert.False(t, legal)
 
 	complete.Parameter = []string{"-Y", util.ParamDebug}
-	ctx.InputParams = meta.InputParams{model.Yes: &meta.InputParam{Value: util.NullString, IsCustom: false},
+	ctx.InputParams = meta.InputParams{util.Yes: &meta.InputParam{Value: util.NullString, IsCustom: false},
 		util.ParamDebug: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	complete.CurrentArgs = "--c"
 	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRows, model.Clear})

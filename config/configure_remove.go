@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package config
 
 import (
@@ -26,7 +26,7 @@ func writeContentToFile(cw contentWriter, filepath string) {
 		return
 	}
 	fileSize := info.Size()
-	targetFile, err := os.OpenFile(filepath, os.O_WRONLY|os.O_CREATE, info.Mode())
+	targetFile, err := os.OpenFile(filepath, os.O_WRONLY|os.O_TRUNC, info.Mode())
 	if err != nil {
 		return
 	}
@@ -73,5 +73,5 @@ func safeDeleteFile(filepath string) {
 
 func removeConfigFiles() {
 	safeDeleteFile(meta.ConfigPath)
-	util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
+	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
 }

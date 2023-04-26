@@ -62,8 +62,8 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 	return dataMap, util.OpenApiTagError(err)
 }
 
-func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
-	getDomainIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
+func getDomainIdFromRemote(ctx *model.Context) (string, error) {
+	getDomainIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	if err := buildIamCommand(getDomainIdCtx, getDomainIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
 		return util.NullString, err
@@ -81,23 +81,23 @@ func getDomainIdFromRemote(cliContext *model.Context) (string, error) {
 	return domainId, nil
 }
 
-func setDomainIdByRemote(cliContext *model.Context) {
-	domainId, err := getDomainIdFromRemote(cliContext)
+func setDomainIdByRemote(ctx *model.Context) {
+	domainId, err := getDomainIdFromRemote(ctx)
 	if err != nil {
-		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
+		setErr := ctx.Command.SetCustomProfile(ctx.Options)
 		if setErr != nil {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, setErr.Error()))
 			return
 		}
-		if cliContext.Command.Conf.CustomProfile.DomainId != util.NullString {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.Command.Conf.CustomProfile.ProfileName))
-			domainId = cliContext.Command.Conf.CustomProfile.DomainId
+		if ctx.Command.Conf.CustomProfile.DomainId != util.NullString {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE, ctx.Command.Conf.CustomProfile.ProfileName))
+			domainId = ctx.Command.Conf.CustomProfile.DomainId
 		} else {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, err.Error()))
 			return
 		}
 	}
-	if err = cliContext.Command.Profile.SetDomainId(config.DomainIdWithCli, domainId); err != nil {
+	if err = ctx.Command.Profile.SetDomainId(config.DomainIdWithCli, domainId); err != nil {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, err.Error()))
 		util.DebugAndLog("Incorrect domain ID.")
 		return
@@ -106,12 +106,12 @@ func setDomainIdByRemote(cliContext *model.Context) {
 }
 
 // 根据profile中的Auth信息获取父级project
-func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
+func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
 		return util.NullString, nil, errors.New("Region parameter is empty.")
 	}
-	getProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
+	getProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
 	if err := buildIamCommand(getProjectIdCtx, getProjectIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain project ID. Cause: " + err.Error())
@@ -124,9 +124,9 @@ func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.I
 	}
 	projectId, isNeedCreateProject, err := parseParentProjectId(response)
 	if err != nil {
-		if isNeedCreateProject && cliContext.Command.Profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
+		if isNeedCreateProject && ctx.Command.Profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
 			util.DebugAndLog("No project ID is available. Create one.")
-			projectId, err = createProjectId(cliContext)
+			projectId, err = createProjectId(ctx)
 			if err != nil {
 				util.DebugAndLog("Failed to create project ID. Cause: " + err.Error())
 				return util.NullString, nil, err
@@ -143,9 +143,9 @@ func getParentProjectIdFromRemote(cliContext *model.Context, regionValue *meta.I
 }
 
 // 获取父级project_id,再根据父级project_id获取子project_id
-func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputParam) map[string]string {
+func GetProjectIdsFromRemote(ctx *model.Context, regionValue *meta.InputParam) map[string]string {
 	projectIds := make(map[string]string)
-	parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(cliContext, regionValue)
+	parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(ctx, regionValue)
 	if err != nil {
 		return projectIds
 	}
@@ -171,45 +171,45 @@ func GetProjectIdsFromRemote(cliContext *model.Context, regionValue *meta.InputP
 	return projectIds
 }
 
-func setProjectIdByRemote(cliContext *model.Context, regionValue *meta.InputParam) {
-	projectId, _, err := getParentProjectIdFromRemote(cliContext, regionValue)
+func setProjectIdByRemote(ctx *model.Context, regionValue *meta.InputParam) {
+	projectId, _, err := getParentProjectIdFromRemote(ctx, regionValue)
 	if err != nil {
-		setErr := cliContext.Command.SetCustomProfile(cliContext.Options)
+		setErr := ctx.Command.SetCustomProfile(ctx.Options)
 		if setErr != nil {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, setErr.Error()))
 			return
 		}
-		if cliContext.Command.Conf.CustomProfile.ProjectId != util.NullString {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.Command.Conf.CustomProfile.ProfileName))
-			projectId = cliContext.Command.Conf.CustomProfile.ProjectId
+		if ctx.Command.Conf.CustomProfile.ProjectId != util.NullString {
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE, ctx.Command.Conf.CustomProfile.ProfileName))
+			projectId = ctx.Command.Conf.CustomProfile.ProjectId
 		} else {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, err.Error()))
 			return
 		}
 	}
-	if err := cliContext.Command.Profile.SetProjectId(model.UserProjectId, projectId); err != nil {
+	if err := ctx.Command.Profile.SetProjectId(model.UserProjectId, projectId); err != nil {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, err.Error()))
 		util.CLIDebug("Incorrect project ID.")
 		return
 	}
 }
 
-func createProjectId(cliContext *model.Context) (string, error) {
-	publicRegionList, err := getPublicRegionList(cliContext)
+func createProjectId(ctx *model.Context) (string, error) {
+	publicRegionList, err := getPublicRegionList(ctx)
 	if err != nil {
 		return util.NullString, err
 	}
-	if !util.IsElemInSlice(cliContext.Command.Profile.Region, publicRegionList) {
-		return util.NullString, errors.New("no permission to create project ID in " + cliContext.Command.Profile.Region)
+	if !util.IsElemInSlice(ctx.Command.Profile.Region, publicRegionList) {
+		return util.NullString, errors.New("no permission to create project ID in " + ctx.Command.Profile.Region)
 	}
 
-	if cliContext.Command.Profile.DomainId == util.NullString {
-		setDomainIdByRemote(cliContext)
+	if ctx.Command.Profile.DomainId == util.NullString {
+		setDomainIdByRemote(ctx)
 	}
 
-	createProjectIdCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
-	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParam{Value: cliContext.Command.Profile.Region}
-	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParam{Value: cliContext.Command.Profile.DomainId}
+	createProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParam{Value: ctx.Command.Profile.Region}
+	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParam{Value: ctx.Command.Profile.DomainId}
 	if err := buildIamCommand(createProjectIdCtx, createProjectIdApi); err != nil {
 		return util.NullString, errors.New("failed to create project ID. Cause: " + err.Error())
 	}
@@ -224,8 +224,8 @@ func createProjectId(cliContext *model.Context) (string, error) {
 	return projectId, err
 }
 
-func getPublicRegionList(cliContext *model.Context) ([]string, error) {
-	listRegionCtx := model.InitializeMiddleContext(cliContext.Command.Conf, cliContext.Command.Profile)
+func getPublicRegionList(ctx *model.Context) ([]string, error) {
+	listRegionCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
 		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}

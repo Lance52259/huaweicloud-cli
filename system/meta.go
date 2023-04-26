@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -39,7 +39,7 @@ func OperatorMeta(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	if ctx.Command.Operation == config.ClearOperation {
@@ -87,7 +87,7 @@ func askIfDownloadOfflinePackage() bool {
 		util.IsMutual = false
 		return true
 	}
-	util.WarnWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
+	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
 	inputStr, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error())))
@@ -96,7 +96,7 @@ func askIfDownloadOfflinePackage() bool {
 	if inputStr {
 		return true
 	}
-	util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
+	util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
 	return false
 }
 
@@ -107,7 +107,7 @@ func ClearMeta() {
 	if cleanTemplateResult && cleanSystemCacheResult {
 		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS))
 	} else {
-		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS))
+		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_FINISH_TIP))
 	}
 }
 
@@ -127,9 +127,9 @@ func removeTemplate() bool {
 			if os.IsNotExist(err) {
 				continue
 			} else if os.IsPermission(err) {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, tempFilePath))
+				util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, tempFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 			} else {
-				util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+				util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, tempFilePath, err.Error()))
 			}
 			cleanResult = false
 			continue
@@ -163,9 +163,9 @@ func checkIfRemoveFileSuccessfully(err error, regionFilePath string) bool {
 	if os.IsNotExist(err) {
 		return true
 	} else if os.IsPermission(err) {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
+		util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, regionFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+		util.Errorln(util.GetMessageWithTwoParam(util.MSG_CACHE_FILE_CLEAR_ERROR, regionFilePath, err.Error()))
 	}
 	return false
 }

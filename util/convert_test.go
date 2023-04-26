@@ -145,12 +145,11 @@ func TestEscapeQueryParam(t *testing.T) {
 	assert.Equal(t, "X"+SpaceUrlEncodeStr+"X"+SpaceUrlEncodeStr, result)
 }
 
-
 func TestEscape(t *testing.T) {
 	result := escape("test")
 	assert.Equal(t, "test", result)
 	result = escape("test url")
-	assert.Equal(t, "test"+ SpaceUrlEncodeStr+"url", result)
+	assert.Equal(t, "test"+SpaceUrlEncodeStr+"url", result)
 }
 
 func TestUnescapeByte(t *testing.T) {

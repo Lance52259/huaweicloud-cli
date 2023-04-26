@@ -1,8 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -181,12 +182,12 @@ func checkFilePath(destPath, fileName string) (string, error) {
 	destPath = filepath.Clean(destPath)
 	filePath := filepath.Join(destPath, fileName)
 	if !strings.HasPrefix(filePath, destPath) {
-		return filePath, util.UseTagError(util.GetMessage(util.MSG_FILE_PATH_INVALID_ERROR))
+		return filePath, util.UseTagError(util.GetMessageWithOneParam(util.MSG_FILE_PATH_INVALID_ERROR, filePath))
 	}
 	// 将文件路径规范化处理
 	realPath, err := filepath.Abs(filePath)
 	if err != nil {
-		return realPath, util.UseTagError(util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))
+		return realPath, util.UseTagError(util.GetMessageWithOneParam(util.MSG_FILE_PATH_INVALID_ERROR, filePath))
 	}
 	return realPath, nil
 }
@@ -235,11 +236,14 @@ func lineInFile(name string, lookFor string) bool {
 func appendContentToFile(name string, content string) error {
 	file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
 	if err != nil {
-		return err
+		return errors.New(util.HandleWriteOrCopyToOpenFileByNoStatError(err))
 	}
 	defer file.Close()
 	_, err = file.WriteString(fmt.Sprintf("\n%s\n", content))
-	return err
+	if err != nil {
+		return errors.New(util.HandleWriteOrCopyToOpenFileByNoStatError(err))
+	}
+	return nil
 }
 
 // 将 complete -C </path/to/completion/system> <system> 从文件里删除

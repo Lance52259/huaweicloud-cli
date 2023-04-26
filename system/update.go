@@ -45,7 +45,7 @@ func prepareUpdateCliPath(tgPath string) (string, string, error) {
 	cliDir := filepath.Dir(tgPath)
 	cliName := filepath.Base(tgPath)
 	newCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.new", cliName))
-	oldCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.old", cliName))
+	oldCliPath := filepath.Join(cliDir, fmt.Sprintf(util.CliOld, cliName))
 	// 检查输出到目标路径
 	if !strings.HasPrefix(newCliPath, cliDir) {
 		return newCliPath, oldCliPath, errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
@@ -72,22 +72,22 @@ func renameCli(tgPath, oldCliPath, newCliPath string) error {
 	// 备份文件
 	err := os.Rename(tgPath, oldCliPath)
 	if err != nil {
-		return err
+		return errors.New(util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, tgPath, oldCliPath, util.HandleRenameAfterSaveErr(err)))
 	}
 	if err = os.Rename(newCliPath, tgPath); err != nil {
 		if rollbackErr := os.Rename(oldCliPath, tgPath); rollbackErr != nil {
-			return rollbackErr
+			return errors.New(util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, oldCliPath, tgPath, util.HandleRenameAfterSaveErr(err)))
 		}
-		return err
+		return errors.New(util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, newCliPath, tgPath, util.HandleRenameAfterSaveErr(err)))
 	}
 	if os.Remove(oldCliPath) != nil {
 		if util.IsWindows() {
 			command := exec.Command(util.CliFileAbsPath)
 			if command.Start() != nil {
-				util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, util.CliShortName))
+				util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, oldCliPath))
 			}
 		} else {
-			util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, util.CliShortName))
+			util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, oldCliPath))
 		}
 	}
 	return nil
@@ -96,7 +96,7 @@ func renameCli(tgPath, oldCliPath, newCliPath string) error {
 func unTarGzPkg(z zipData, fileName string) error {
 	srcFile, err := os.Open(fileName)
 	if err != nil {
-		return err
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, fileName, util.HandleOpenOrReadAfterOsStatErr(err)))
 	}
 	defer func() {
 		if err := srcFile.Close(); err != nil {
@@ -149,11 +149,15 @@ func (z *updateZip) unGzip() error {
 				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			err = copyGzipFile(tr, tgPath, readerHeader.Size, 0600)
+			if err != nil {
+				util.Warnln(err.Error())
+				continue
+			}
 		} else {
 			err = copyGZipCli(tr, z.cliPath, readerHeader.Size, z.fileMode)
-		}
-		if err != nil {
-			return err
+			if err != nil {
+				return err
+			}
 		}
 		z.totalSize += readerHeader.Size
 	}
@@ -163,7 +167,7 @@ func (z *updateZip) unGzip() error {
 func unZipPkg(z zipData, zipFileName string) error {
 	reader, err := zip.OpenReader(zipFileName)
 	if err != nil {
-		return err
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, zipFileName, util.HandleOpenOrReadAfterOsStatErr(err)))
 	}
 	defer func() {
 		err := reader.Close()
@@ -194,18 +198,21 @@ func (z *updateZip) unZip() error {
 		}
 		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
 		if strings.HasSuffix(readerFile.Name, ".doc") || strings.HasSuffix(readerFile.Name, ".md") {
-			// 保存在本地
-			tgPath = filepath.Join(z.mdPath, readerFile.Name)
 			// 检查输出到目标路径
+			tgPath = filepath.Join(z.mdPath, readerFile.Name)
 			if !strings.HasPrefix(tgPath, z.mdPath) {
 				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			writtenSize, err = copyZipFile(readerFile, tgPath, 0600)
+			if err != nil {
+				util.Warnln(err.Error())
+				continue
+			}
 		} else {
 			writtenSize, err = copyZipCli(readerFile, z.cliPath, z.fileMode)
-		}
-		if err != nil {
-			return err
+			if err != nil {
+				return err
+			}
 		}
 		z.totalSize += writtenSize
 	}
@@ -215,14 +222,14 @@ func (z *updateZip) unZip() error {
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
 	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
-	shaValue, err := GetShaValue(url, model.TagApplicationJson, checkUpdateSha)
+	shaValue, err := GetShaValue(url, model.TagApplicationJson)
 	if err != nil {
-		return err
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 
 	calValue, err := CalShaValue(body)
 	if err != nil {
-		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
 
 	if calValue != shaValue {
@@ -251,9 +258,9 @@ func upgrade() error {
 	fileName, fileType, contentType := getUpdateFileName()
 	url := CliToolUrl + model.LatestVersion + fileName
 	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
-	body, err := SendRequestToRemoteRepo(url, contentType, downloadTool)
+	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
-		return err
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR, err.Error()))
 	}
 
 	if err = checkUpdateShaValue(body, url+model.ShaSuffix); err != nil {
@@ -262,7 +269,7 @@ func upgrade() error {
 
 	tempPath, err := WritePackageToTempPath(body, fileName, true)
 	if err != nil {
-		return err
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
 	if err = unZipCliPkg(fileType, tempPath); err != nil {
 		err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
@@ -302,7 +309,7 @@ func moveFileToUserPath() {
 
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
-	util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
+	util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
 	inputStr, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
@@ -313,7 +320,7 @@ func isNeedUpdate() bool {
 		return true
 	}
 
-	util.Warnln(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE))
+	util.Infoln(util.GetMessage(util.MSG_UPDATE_CANCELED_TIP))
 	return false
 }
 
@@ -340,8 +347,8 @@ func UpdateCli(ctx *model.Context) {
 		return
 	}
 	if isLatest {
-		util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
-		util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
+		util.Infoln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
+		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
 		return
 	}
 
@@ -352,14 +359,14 @@ func UpdateCli(ctx *model.Context) {
 
 	if err = upgrade(); err != nil {
 		util.Errorln(err)
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
 		return
 	}
 	util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
 	util.CliLogInfo(util.GetMessage(util.MSG_UPDATE_SUCCESS))
 	if util.InteractiveMode {
-		util.Warnln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
-		util.CliLogWarning(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+		util.Infoln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+		util.CliLogInfo(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
 	}
 }
 
@@ -372,9 +379,9 @@ func GetLatestVersion() (string, error) {
 	}
 
 	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
-	body, err := SendRequestToRemoteRepo(url, contentType, checkVersion)
+	body, err := SendRequestToRemoteRepo(url, contentType)
 	if nil != err {
-		return version, err
+		return version, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_NEW_VERSION_ERROR, err.Error()))
 	}
 	version = strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
 	version = strings.ReplaceAll(version, "\r", util.NullString)
@@ -385,7 +392,7 @@ func GetLatestVersion() (string, error) {
 func isLatestVersion() (bool, error) {
 	version, err := GetLatestVersion()
 	if err != nil {
-		return false, err
+		return false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
 	util.CLIDebug(fmt.Sprintf("Current version: %v, Latest version: %v", util.CliVersion, version))
 	return strings.EqualFold(util.CliVersion, version), nil

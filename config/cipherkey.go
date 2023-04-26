@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
 import (
@@ -34,7 +34,7 @@ func createCipherKey() (CipherKey, error) {
 // 获取根密匙
 func LoadCipherKey() (CipherKey, error) {
 	var ck CipherKey
-	if _, err := os.Stat(meta.RootsFilePath); os.IsNotExist(err) {
+	if _, err := os.Stat(meta.CipherFilePath); os.IsNotExist(err) {
 		ck, err = createCipherKey()
 		if err != nil {
 			util.CLIDebug("Failed to create configuration file.")
@@ -49,50 +49,38 @@ func LoadCipherKey() (CipherKey, error) {
 		return ck, nil
 	}
 
-	err := setCipherKeyRoots(meta.RootsFilePath, &ck)
-	return ck, err
+	err := getCipherKeyRoots(meta.CipherFilePath, &ck)
+	if err != nil {
+		return ck, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
+	}
+	return ck, nil
 }
 
-func setCipherKeyRoots(path string, ck *CipherKey) error {
+func getCipherKeyRoots(path string, ck *CipherKey) error {
 	cprBytes, err := ioutil.ReadFile(path)
 	if err != nil {
-		return checkGetCipherBytesError(err)
+		return util.UseTagError(handleCipherFileErr(err))
 	}
 
 	err = json.Unmarshal(cprBytes, &ck)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_FORMAT_DESTROYED_ERROR, util.CliShortName))
 	}
 	roots, err := readRootKeys(*ck)
 	if err != nil {
 		util.CLIDebug("Failed to read configuration path.")
-		return err
+		return util.UseTagError(err)
 	}
 	ck.roots = roots
 	return nil
 }
 
-func checkGetCipherBytesError(err error) error {
+// 处理读取cipher文件的错误
+func handleCipherFileErr(err error) string {
 	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.RootPath))
+		return util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
-}
-
-func getCipherKey() (CipherKey, error) {
-	var ck CipherKey
-	if _, err := os.Stat(meta.RootsFilePath); err != nil {
-		return ck, checkGetCipherKeyError(err)
-	}
-	err := setCipherKeyRoots(meta.RootsFilePath, &ck)
-	return ck, err
-}
-
-func checkGetCipherKeyError(err error) error {
-	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
-	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+	return util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)
 }
 
 // 读取root文件夹下的密钥对roots字段进行赋值
@@ -103,62 +91,70 @@ func readRootKeys(ck CipherKey) ([4]string, error) {
 	rootPaths := strings.Split(ck.CryptComponent, util.Semicolon)
 	for index := 0; index < len(rootPaths); index++ {
 		path := rootPaths[index]
-		rootFile := filepath.Join(meta.RootKeyPath, path)
+		rootFile := filepath.Join(meta.RootFolderPath, path)
 		rootKey, err := ioutil.ReadFile(rootFile)
 		if err != nil {
-			if os.IsPermission(err) {
-				return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.RootPath))
-			}
-			return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
+			return roots, util.UseTagError(handleReadRootFilesErr(err))
 		}
 		if len(rootKey) != rootLen {
-			return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, util.CliShortName))
+			return roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))
 		}
 		roots[index+1] = string(rootKey)
 	}
 	return roots, nil
 }
 
+// 处理读取root目录下文件的错误
+func handleReadRootFilesErr(err error) string {
+	if os.IsPermission(err) {
+		return util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+	}
+	return util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)
+}
+
 func saveCipherKey(ck CipherKey) error {
 	cprBytes, err := util.ToDefaultStyleByte(ck)
 	if err != nil {
-		return util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
-	return writeConfigureFileToLocal(meta.RootsFilePath, cprBytes, 0400)
+	if err := ioutil.WriteFile(meta.CipherFilePath, cprBytes, 0400); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
+	}
+	return nil
 }
 
 func createRootCipher() (bytes.Buffer, [4]string, error) {
 	var roots [4]string
 	var rootCipherPath bytes.Buffer
-	_, err := os.Stat(meta.RootKeyPath)
+	_, err := os.Stat(meta.RootFolderPath)
 	if err == nil {
-		err = os.RemoveAll(meta.RootKeyPath)
+		err = os.RemoveAll(meta.RootFolderPath)
 		if err != nil {
-			return rootCipherPath, roots, checkRemoveRootKeyPathError(err)
+			return rootCipherPath, roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_CONFIG_DELETE_OLD_COMPONENT_FILE_ERROR, meta.RootPath, util.HandleRemoveAfterOsStatErr(err))))
 		}
 	}
-	if err = util.MakeDirIfNotExist(meta.RootKeyPath); err != nil {
-		return rootCipherPath, roots, util.UseTagError(err)
+	if err = util.MakeDirIfNotExist(meta.RootFolderPath); err != nil {
+		return rootCipherPath, roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 
 	roots[0] = defaultRootKey
 	for i := 1; i < len(roots); i++ {
 		path, err := util.GenerateRandomData(cipherPathLen)
 		if err != nil {
-			return rootCipherPath, roots, util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+			return rootCipherPath, roots, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_CREATE_COMPONENT_FILE_RETRY_ERROR)))
 		}
 		rootCipherPath.WriteString(path + util.RefSeparator)
 		file, err := util.GenerateRandomData(cipherPathLen)
 		if err != nil {
-			return rootCipherPath, roots, util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+			return rootCipherPath, roots, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_CREATE_COMPONENT_FILE_RETRY_ERROR)))
 		}
 		rootCipherPath.WriteString(file + util.Semicolon)
 		data, err := util.GenerateRandomData(rootLen)
 		if err != nil {
-			return rootCipherPath, roots, util.CliTagError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+			return rootCipherPath, roots, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_CREATE_COMPONENT_FILE_RETRY_ERROR)))
 		}
 		roots[i] = data
-		err = createRootFile(meta.RootKeyPath, path, file, data)
+		err = createRootFile(meta.RootFolderPath, path, file, data)
 		if err != nil {
 			return rootCipherPath, roots, err
 		}
@@ -167,34 +163,28 @@ func createRootCipher() (bytes.Buffer, [4]string, error) {
 	return rootCipherPath, roots, nil
 }
 
-func checkRemoveRootKeyPathError(err error) error {
-	if os.IsPermission(err) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.RootPath))
-	}
-	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
-}
-
 func createRootFile(parentPath string, dir string, filename string, data string) error {
 	path := filepath.Join(parentPath, dir)
 	if err := util.MakeDirIfNotExist(path); err != nil {
-		return util.UseTagError(err)
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
-	fileName := filepath.Join(path, filename)
-	return writeConfigureFileToLocal(fileName, []byte(data), 0400)
+	if err := ioutil.WriteFile(filepath.Join(path, filename), []byte(data), 0400); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
+	}
+	return nil
 }
 
 // 密匙组件超时时更新密匙
 func UpdateCipher(conf *Conf) {
-	if _, err := os.Stat(meta.RootsFilePath); os.IsNotExist(err) {
+	if _, err := os.Stat(meta.CipherFilePath); os.IsNotExist(err) {
 		return
 	}
-
-	// 判断密钥组件是否超时
-	ck, err := getCipherKey()
+	var ck CipherKey
+	err := getCipherKeyRoots(meta.CipherFilePath, &ck)
 	if err != nil {
 		return
 	}
-
+	// 判断密钥组件是否超时
 	createTime := ck.CreateTime
 	nowTime := time.Now().Unix()
 	if nowTime-createTime < updaterDiff {
@@ -202,7 +192,7 @@ func UpdateCipher(conf *Conf) {
 	}
 	util.CLIDebug("Starting to update configuration file…")
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
-	rootPathBak := filepath.Join(meta.RootPath, cipherRootBak)
+	rootPathBak := filepath.Join(meta.RootPath, rootFolderBak)
 	cprFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
 	// 如果不存在文件config.json，直接更新密钥文件即可
@@ -224,7 +214,7 @@ func UpdateCipher(conf *Conf) {
 	defer safeDeleteFile(configPathBak)
 
 	// 如果存在文件config.json，先进行解密再重新生成密钥文件
-	if conf.ConfigureErr == nil {
+	if conf.GetErr == nil {
 		// 更新根密钥
 		_, err = resetRootKey()
 		if err != nil {
@@ -242,38 +232,38 @@ func UpdateCipher(conf *Conf) {
 
 func rollback() {
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
-	rootKeyPathBak := filepath.Join(meta.RootPath, cipherRootBak)
+	rootFolderPathBak := filepath.Join(meta.RootPath, rootFolderBak)
 	cprFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
 	removeConfigFiles()
 	util.RenamePath(configPathBak, meta.ConfigPath)
-	util.RenamePath(rootKeyPathBak, meta.RootKeyPath)
-	util.RenamePath(cprFilePathBak, meta.RootsFilePath)
+	util.RenamePath(rootFolderPathBak, meta.RootFolderPath)
+	util.RenamePath(cprFilePathBak, meta.CipherFilePath)
 }
 
 func resetRootKey() (CipherKey, error) {
 	var ck CipherKey
-	rootPathBak := filepath.Join(meta.RootPath, cipherRootBak)
-	err := os.Rename(meta.RootKeyPath, rootPathBak)
+	rfBak := filepath.Join(meta.RootPath, rootFolderBak)
+	err := os.Rename(meta.RootFolderPath, rfBak)
 	if err != nil {
 		util.CLIDebug("Failed to rename file path. Current name: root")
 		return ck, err
 	}
 
-	cprFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
-	err = os.Rename(meta.RootsFilePath, cprFilePathBak)
+	cfBak := filepath.Join(meta.RootPath, cipherFileBak)
+	err = os.Rename(meta.CipherFilePath, cfBak)
 	if err != nil {
 		util.CLIDebug("Failed to rename file. Current name: cipher.json")
-		util.RemovePath(meta.RootKeyPath)
-		util.RenamePath(rootPathBak, meta.RootKeyPath)
+		util.RemovePath(meta.RootFolderPath)
+		util.RenamePath(rfBak, meta.RootFolderPath)
 		return ck, err
 	}
 
 	ck, err = LoadCipherKey()
 	if err != nil {
-		util.RemovePath(meta.RootKeyPath, meta.RootsFilePath)
-		util.RenamePath(rootPathBak, meta.RootKeyPath)
-		util.RenamePath(cprFilePathBak, meta.RootsFilePath)
+		util.RemovePath(meta.RootFolderPath, meta.CipherFilePath)
+		util.RenamePath(rfBak, meta.RootFolderPath)
+		util.RenamePath(cfBak, meta.CipherFilePath)
 	}
 	return ck, err
 }

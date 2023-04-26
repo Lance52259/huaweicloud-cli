@@ -87,7 +87,7 @@ func TestBuildProfileByAg(t *testing.T) {
 		config.AgDomainName: &meta.InputParam{Value: "test", HasParsed: true},
 	}
 	err := buildProfileByAg(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 
 	ctx.AuthParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
 	ctx.Options[config.ModeWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
@@ -112,7 +112,7 @@ func TestBuildProfileByAg_AKSK(t *testing.T) {
 	ctx := prepareContextForAgProfileTest()
 	ctx.AuthParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err := buildProfileByAg(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 
 	ctx.AuthParams[config.SecretKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = buildProfileByAg(ctx)
@@ -130,7 +130,7 @@ func TestBuildProfileByAg_Account(t *testing.T) {
 	ctx := prepareContextForAgProfileTest()
 	ctx.AuthParams[config.UserNameWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err := buildProfileByAg(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
 
 	ctx.AuthParams[config.PasswordWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	ctx.AuthParams[config.DomainWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
@@ -175,7 +175,7 @@ func TestBuildTempAgProfile(t *testing.T) {
 	delete(ctx.AuthParams, config.AgName)
 	err = buildTempAgProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
 }
 
 func TestGetAgToken(t *testing.T) {

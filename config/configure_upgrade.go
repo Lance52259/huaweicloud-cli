@@ -13,7 +13,7 @@ func changeNonce(configuration *Configuration) error {
 	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce when changing the nonce.")
-		return errors.New(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
 	}
 
 	if configuration.Profiles == nil {
@@ -28,13 +28,13 @@ func changeNonce(configuration *Configuration) error {
 	configuration.Profiles = []Profile{}
 	for _, profile := range newProfiles {
 		profile.config = configuration
-		if err := profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
+		if err = profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
 			return err
 		}
-		if err := profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
+		if err = profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
 			return err
 		}
-		if err := profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
+		if err = profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
 			return err
 		}
 		configuration.Profiles = append(configuration.Profiles, profile)
@@ -95,7 +95,7 @@ func upgradeOldConf(configuration *Configuration) error {
 	err := util.CopyFile(meta.ConfigPath, configPathBak)
 	if err != nil {
 		util.CLIDebug("Failed to copy file. Cause: " + err.Error())
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, meta.ConfigPath, configPathBak, err.Error())))
 	}
 	defer util.RemovePath(configPathBak)
 
@@ -108,7 +108,7 @@ func upgradeOldConf(configuration *Configuration) error {
 		return util.CliTagError(err)
 	}
 	if err = saveConfiguration(configuration); err != nil {
-		util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
+		util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
 		util.RenamePath(configPathBak, meta.ConfigPath)
 	}
 	return err

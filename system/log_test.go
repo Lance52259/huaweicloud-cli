@@ -52,6 +52,10 @@ func TestDoLogCmd(t *testing.T) {
 	assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
 	ctx.Write.(*bytes.Buffer).Reset()
 
+	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "info", HasParsed: true}}
+	DoLogCmd(ctx)
+	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+
 	ctx.InputParams = meta.InputParams{}
 	ctx.Command.Operation = config.ShowOperation
 	DoLogCmd(ctx)

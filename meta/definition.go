@@ -136,9 +136,9 @@ var (
 	LogPath            string
 	MetadataPath       string
 	TemplatePath       string
-	RootsFilePath      string
+	CipherFilePath     string
 	ConfigPath         string
-	RootKeyPath        string
+	RootFolderPath     string
 	metaDataExpireTime int64 = 60 * 60 * 24 // 一天
 )
 

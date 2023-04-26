@@ -81,10 +81,10 @@ func CheckTimeoutParams(ctx *Context) error {
 	return getTimeoutFromConfigure(ctx, readTimeoutInCommand, connectTimeoutInCommand)
 }
 
-func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParam) error {
-	err := context.Command.SetApiCustomProfile(context.InputParams, config.ReadTimeout)
+func getTimeoutFromConfigure(ctx *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParam) error {
+	err := ctx.Command.SetApiCustomProfile(ctx.InputParams, config.ReadTimeout)
 	if err != nil {
-		profileKey, _ := config.GetReservedParamValue(context.InputParams, config.ProfileField)
+		profileKey, _ := config.GetReservedParamValue(ctx.InputParams, config.ProfileField)
 		if profileKey == util.NullString && (config.NoConfigExistError(err.Error()) || config.NoProfileExistError(err.Error())) {
 			util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
 			return nil
@@ -92,13 +92,13 @@ func getTimeoutFromConfigure(context *Context, readTimeoutInCommand, connectTime
 		return err
 	}
 	// 从配置文件中取值
-	if readTimeoutInCommand.Value == util.NullString && context.Command.Conf.CustomProfile.ReadTimeout > 0 {
-		config.TimeoutMap[config.ReadTimeout] = time.Duration(context.Command.Conf.CustomProfile.ReadTimeout) * time.Second
-		readTimeoutInCommand.Value = strconv.Itoa(context.Command.Conf.CustomProfile.ReadTimeout)
+	if readTimeoutInCommand.Value == util.NullString && ctx.Command.Conf.CustomProfile.ReadTimeout > 0 {
+		config.TimeoutMap[config.ReadTimeout] = time.Duration(ctx.Command.Conf.CustomProfile.ReadTimeout) * time.Second
+		readTimeoutInCommand.Value = strconv.Itoa(ctx.Command.Conf.CustomProfile.ReadTimeout)
 	}
-	if connectTimeoutInCommand.Value == util.NullString && context.Command.Conf.CustomProfile.ConnectTimeout > 0 {
-		config.TimeoutMap[config.ConnectTimeout] = time.Duration(context.Command.Conf.CustomProfile.ConnectTimeout) * time.Second
-		connectTimeoutInCommand.Value = strconv.Itoa(context.Command.Conf.CustomProfile.ConnectTimeout)
+	if connectTimeoutInCommand.Value == util.NullString && ctx.Command.Conf.CustomProfile.ConnectTimeout > 0 {
+		config.TimeoutMap[config.ConnectTimeout] = time.Duration(ctx.Command.Conf.CustomProfile.ConnectTimeout) * time.Second
+		connectTimeoutInCommand.Value = strconv.Itoa(ctx.Command.Conf.CustomProfile.ConnectTimeout)
 	}
 	util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", ValueForDebug(readTimeoutInCommand), ValueForDebug(connectTimeoutInCommand)))
 	return nil

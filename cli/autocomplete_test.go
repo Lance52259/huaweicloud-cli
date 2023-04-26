@@ -36,7 +36,7 @@ func TestAutoCompletion(t *testing.T) {
 	SetCliLogger()
 	conf := config.Conf{
 		Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		ConfigureErr:  errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName)),
+		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
 	}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -658,7 +658,7 @@ func TestServiceAutoComplete(t *testing.T) {
 
 	complete.CurrentArgs = "d"
 	ctx.InputParams = meta.InputParams{
-		model.Yes:       &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.Yes:        &meta.InputParam{Value: util.NullString, HasParsed: true},
 		util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	ctx.Command.Service = model.MetaOperate
 	ctx.Command.Operation = util.NullString
@@ -667,7 +667,7 @@ func TestServiceAutoComplete(t *testing.T) {
 
 	complete.CurrentArgs = "--c"
 	ctx.InputParams = meta.InputParams{
-		model.Yes:    &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.Yes:     &meta.InputParam{Value: util.NullString, HasParsed: true},
 		config.Debug: &meta.InputParam{Value: util.NullString, HasParsed: true},
 		model.Clear:  &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	suggest = complete.serviceAutoComplete(ctx)
@@ -687,7 +687,7 @@ func TestIsTheSameParam(t *testing.T) {
 
 	inputParam = "-Y"
 	paramKey, _ = model.GetParamDetail(inputParam)
-	equal = isTheSameParam(paramKey, model.Yes)
+	equal = isTheSameParam(paramKey, util.Yes)
 	assert.True(t, equal)
 
 	inputParam = "--cli-region=rr"
@@ -703,7 +703,7 @@ func TestIsTheSameParam(t *testing.T) {
 
 func TestBuildSysParamValueSuggest(t *testing.T) {
 	testUserParam := meta.InputParams{}
-	conf := &config.Conf{ConfigureErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))}
+	conf := &config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	suggests, matched := buildSysParamValueSuggest(conf, config.ProfileFieldWithCli, true, testUserParam)
 	assert.Len(t, suggests, 0)
 	assert.True(t, matched)
@@ -945,8 +945,8 @@ func TestCompleteUpdateParam(t *testing.T) {
 func TestWithCliFirst(t *testing.T) {
 	target := withCliFirst(config.Lang)
 	assert.Equal(t, config.LangWithCli, target)
-	target = withCliFirst(model.Yes)
-	assert.Equal(t, model.Yes, target)
+	target = withCliFirst(util.Yes)
+	assert.Equal(t, util.Yes, target)
 	target = withCliFirst(config.AgName)
 	assert.Equal(t, config.AgName, target)
 }

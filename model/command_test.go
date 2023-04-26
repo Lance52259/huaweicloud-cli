@@ -86,7 +86,7 @@ func TestCheckTimeoutParams(t *testing.T) {
 	assert.Equal(t, 2*time.Second, config.TimeoutMap[config.ConnectTimeout])
 
 	ctx.InputParams = parseInputParamToMapForTest([]string{"--cli-read-timeout=3", "--cli-connect-timeout=4"})
-	ctx.Command.Conf.CustomProfile = nil
+	ctx.Command.Conf = &config.Conf{}
 	err = CheckTimeoutParams(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])

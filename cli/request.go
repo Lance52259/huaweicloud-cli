@@ -386,7 +386,7 @@ func buildFileFormDataParams(mpWriter *multipart.Writer, fileParamKey string, pa
 
 // 以dry-run模式调用接口时打印当前request的信息
 func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string, write io.Writer) {
-	util.WarnWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
+	util.InfoWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
 	util.WritePrint(write, "%s %s\n", request.Method, url)
 	for k, v := range request.Header {
 		if util.IsElemInSliceIgnoreCase(k, reqAuthHeader) {

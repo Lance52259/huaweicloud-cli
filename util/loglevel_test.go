@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
-	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -77,6 +76,7 @@ func TestCliLogInfo(t *testing.T) {
 	CliLog = nil
 	CliLogInfo("----i am an info----")
 	_, err := os.Stat(logFileForTest)
+	assert.NotNil(t, err)
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogInfo("----i am an info----")
@@ -94,6 +94,7 @@ func TestCliLogWarning(t *testing.T) {
 	CliLog = nil
 	CliLogWarning("----i am a warning----")
 	_, err := os.Stat(logFileForTest)
+	assert.NotNil(t, err)
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogWarning("----i am a warning----")
@@ -195,11 +196,17 @@ func TestSetCLIWorkMode(t *testing.T) {
 	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun"})
 	assert.True(t, DryRunMode)
 	DryRunMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun", "--debug", "--project=test"})
+	IsMutual = false
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "-y"})
+	assert.True(t, IsMutual)
+	IsMutual = false
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y", "--DEBUG", "--DRYRUN", "--test=value"})
 	assert.True(t, DryRunMode)
 	assert.True(t, DebugMode)
+	assert.True(t, IsMutual)
 	DebugMode = false
 	DryRunMode = false
+	IsMutual = false
 }
 
 func TestSetLevel(t *testing.T) {
@@ -208,38 +215,4 @@ func TestSetLevel(t *testing.T) {
 	assert.Equal(t, logrus.InfoLevel, defaultLogger.LogLevel)
 }
 
-func TestMakeDirIfNotExist(t *testing.T) {
-	curDir := "TestMKDir"
-	_, err := os.Stat(curDir)
-	assert.True(t, os.IsNotExist(err))
 
-	err = MakeDirIfNotExist(curDir)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	_, err = os.Stat(curDir)
-	assert.False(t, os.IsNotExist(err))
-	if err == nil || !os.IsNotExist(err) {
-		RemovePath(curDir)
-	}
-}
-
-func TestHandleError(t *testing.T) {
-	errMessage := os.ErrPermission
-	err := handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "test"))
-
-	errMessage = errors.New(NoSpaceToWritStr)
-	err = handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test"))
-
-	errMessage = errors.New("new error")
-	err = handleError(errMessage, "test")
-	assert.EqualError(t, err, GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", "new error"))
-}
-
-func TestSetCliAbsPath(t *testing.T) {
-	result := SetCliAbsPath()
-	assert.Nil(t, result)
-}

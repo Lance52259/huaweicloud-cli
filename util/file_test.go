@@ -1,11 +1,13 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"io/ioutil"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -100,19 +102,6 @@ func TestGetFileDirAndName(t *testing.T) {
 	assert.Equal(t, "test.json", fileName)
 }
 
-func TestHandleDownloadFile(t *testing.T) {
-	err := HandleDownloadFile(nil, "test")
-	assert.Nil(t, err)
-	err = HandleDownloadFile(os.ErrPermission, "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_PERMISSION_ERROR, "test")))
-	err = HandleDownloadFile(os.ErrNotExist, "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, "test")))
-	err = HandleDownloadFile(errors.New(NoSpaceToWritStr), "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, "test")))
-	err = HandleDownloadFile(errors.New("error"), "test")
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_SAVE_FILE_FAILED, "error")))
-}
-
 func TestReadUserConfirm(t *testing.T) {
 	flag, err := ReadUserConfirm()
 	assert.NotNil(t, err)
@@ -125,7 +114,7 @@ func TestReadPlainTextInput(t *testing.T) {
 	assert.Equal(t, NullString, flag)
 }
 
-func TestDownloadFileToLocal(t *testing.T) {
+func TestDownloadRspFileToLocal(t *testing.T) {
 	fileName := "TestDownloadFileToLocal.txt"
 	RemovePath(fileName)
 	err := createFileForTest(fileName, CliShortName)
@@ -145,7 +134,7 @@ func TestDownloadFileToLocal(t *testing.T) {
 		}
 		RemovePath(fileName, copyFileName)
 	}()
-	err = DownloadFileToLocal(copyFileName, fileReader)
+	err = DownloadRspFileToLocal(copyFileName, fileReader)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -156,7 +145,181 @@ func TestDownloadFileToLocal(t *testing.T) {
 		return
 	}
 	assert.NotZero(t, copyFileInfo.Size())
-	err = DownloadFileToLocal(copyFileName, fileReader)
+	err = DownloadRspFileToLocal(copyFileName, fileReader)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_INVALID_PARAMETER)))
+}
 
+func TestMakeDirIfNotExist(t *testing.T) {
+	curDir := "TestMKDir"
+	_, err := os.Stat(curDir)
+	assert.True(t, os.IsNotExist(err))
+
+	err = MakeDirIfNotExist(curDir)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	_, err = os.Stat(curDir)
+	assert.False(t, os.IsNotExist(err))
+	if err == nil || !os.IsNotExist(err) {
+		RemovePath(curDir)
+	}
+}
+
+func TestHandleError(t *testing.T) {
+	errMsg := HandleMakeDirError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleMakeDirError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
+
+	errMsg = HandleMakeDirError(errors.New("test"))
+	assert.Equal(t, "test", errMsg)
+}
+
+func TestReadMetadataFileWithLock(t *testing.T) {
+	textByte, err := ReadMetadataFileWithLock(path)
+	EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+	assert.Nil(t, textByte)
+
+	err = ioutil.WriteFile(path, []byte(text), 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	textByte, err = ReadMetadataFileWithLock(path)
+	assert.Nil(t, err)
+	assert.Equal(t, text, string(textByte))
+	RemovePath(path)
+}
+
+func TestHandleOsStatError(t *testing.T) {
+	errMsg := HandleStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleStatErr(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+	errMsg = HandleStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleOpenFileOrWriteFileByNoStatError(t *testing.T) {
+	errMsg := HandleOpenFileOrWriteFileByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_DIR_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
+
+	errMsg = HandleOpenFileOrWriteFileByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleWriteOrCopyToOpenFileByNoStatError(t *testing.T) {
+	errMsg := HandleWriteOrCopyToOpenFileByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New(NoSpaceToWritStr))
+	assert.Equal(t, GetMessage(MSG_DIR_NO_SPACE_ERROR), errMsg)
+
+	errMsg = HandleWriteOrCopyToOpenFileByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleOsStatParamFileError(t *testing.T) {
+	errMsg := handleStatParamFileErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = handleStatParamFileErr(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR), errMsg)
+}
+
+func TestHandleOsOpenError(t *testing.T) {
+	errMsg := HandleOpenOrReadAfterOsStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleOpenOrReadAfterOsStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleRemoveAfterOsStatErr(t *testing.T) {
+	errMsg := HandleRemoveAfterOsStatErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleRemoveAfterOsStatErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleOpenOrReadByNoStatError(t *testing.T) {
+	errMsg := HandleOpenOrReadByNoStatError(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+
+	errMsg = HandleOpenOrReadByNoStatError(os.ErrNotExist)
+	assert.Equal(t, GetMessage(MSG_FILE_NOT_EXIST_ERROR), errMsg)
+
+	errMsg = HandleOpenOrReadByNoStatError(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestHandleRenameAfterSaveErr(t *testing.T) {
+	errMsg := HandleRenameAfterSaveErr(os.ErrPermission)
+	assert.Equal(t, GetMessage(MSG_FILE_PERMISSION_ERROR), errMsg)
+	errMsg = HandleRenameAfterSaveErr(errors.New("error"))
+	assert.Equal(t, "error", errMsg)
+}
+
+func TestWriteFileWithLock(t *testing.T) {
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		err := os.RemoveAll(path)
+		assert.Nil(t, err)
+	}
+	err := WriteFileWithLock(path, []byte(text))
+	assert.Nil(t, err)
+	defer RemovePath(path)
+	textByte, err := ioutil.ReadFile(path)
+	assert.Nil(t, err)
+	assert.Equal(t, text, string(textByte))
+
+	text = "hello cli"
+	err = WriteFileWithLock(path, []byte(text))
+	assert.Nil(t, err)
+	textByte, err = ioutil.ReadFile(path)
+	assert.Nil(t, err)
+	assert.Equal(t, text, string(textByte))
+
+	path = filepath.Join("test", path)
+	err = WriteFileWithLock(path, []byte(text))
+	assert.EqualError(t, err, GetMessage(MSG_DIR_NOT_EXIST_ERROR))
+}
+
+func TestCopyFile(t *testing.T) {
+	homePath, err := GetHomePath()
+	assert.Nil(t, err)
+	pathSrc := filepath.Join(homePath, "test3.txt")
+	pathDst := filepath.Join(homePath, "test4.txt")
+	err = CopyFile(pathSrc, pathDst)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+	}
+	err = createFileForTest(pathSrc, "test3")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = CopyFile(pathSrc, pathDst)
+	assert.Nil(t, err)
+	if err != nil {
+		RemovePath(pathSrc)
+		return
+	}
+	result, err := ioutil.ReadFile(pathDst)
+	assert.Nil(t, err)
+	if err != nil {
+		RemovePath(pathDst, pathSrc)
+		return
+	}
+	assert.Equal(t, "test3\n", string(result))
+	RemovePath(pathDst, pathSrc)
 }

@@ -152,7 +152,7 @@ func templateDownload(paramMap meta.InputParams) error {
 		return err
 	}
 	if dirPath == util.NullString {
-		util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
+		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
 		return nil
 	}
 	if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
@@ -203,7 +203,7 @@ func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, 
 	if downloadPathKey != util.NullString {
 		path, err := checkInputPath(downloadPathValue.Value)
 		if err != nil {
-			return util.NullString, err
+			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 		}
 		dirPath = path
 	} else {
@@ -215,7 +215,7 @@ func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, 
 	}
 	dirPath = joinDirAndFileName(dirPath, templateName)
 	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-		util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
+		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
 		inputStr, err := util.ReadUserConfirm()
 		if err != nil {
 			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
@@ -244,18 +244,13 @@ func checkInputPath(templatePath string) (string, error) {
 	}
 	if os.IsNotExist(err) {
 		// 给当前用户读写执行权限，不给group和other任何权限
-		if err = os.MkdirAll(absPath, 0700); err != nil {
-			if os.IsPermission(err) {
-				return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, absPath))
-			}
-			if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-				return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, absPath))
-			}
-			return util.NullString, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, absPath, err.Error()))
+		err = os.MkdirAll(absPath, 0700)
+		if err != nil {
+			return util.NullString, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_MAKE_DIR_ERROR, absPath, util.HandleMakeDirError(err)))
 		}
 		return absPath, nil
 	}
-	return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+	return util.NullString, util.UseTagError(err.Error())
 }
 
 func joinDirAndFileName(dirPath string, templateName string) string {
@@ -298,7 +293,7 @@ func DoTemplate(ctx *model.Context) {
 	if !util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.Command.Service)))
 		fmt.Println()
-		util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.Infoln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
 		return
 	}
 	if !checkMultiCmdInput(ctx.Command, config.TemplateCmd) {
@@ -315,7 +310,7 @@ func DoTemplate(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值

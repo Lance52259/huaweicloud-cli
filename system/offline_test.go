@@ -24,9 +24,6 @@ import (
 func TestDoDownload(t *testing.T) {
 	err := DoDownload()
 	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 }
 
 func TestGetDownloadParam(t *testing.T) {
@@ -47,17 +44,31 @@ func TestGetDownloadParam(t *testing.T) {
 }
 
 func TestCheckOfflinePackageShaValue(t *testing.T) {
+	err := checkOfflinePackageShaValue([]byte("test"), "test")
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+	}
 	_, fileType, contentType := GetDownloadParam()
 	downloadUrl := OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
 	checkUrl := downloadUrl + ".sha256"
-	err := checkOfflinePackageShaValue([]byte("test"), checkUrl)
+	err = checkOfflinePackageShaValue([]byte("test"), checkUrl)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR)))
-	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType)
 	if err != nil {
 		return
 	}
 	err = checkOfflinePackageShaValue(body, checkUrl)
 	assert.Nil(t, err)
+}
+
+func TestSendRequestToRemoteRepo(t *testing.T) {
+	repo, err := SendRequestToRemoteRepo("test", "application/gzip")
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, "Get \"https://test\": http: no Host in request URL"))
+	}
+	assert.Nil(t, repo)
 }
 
 func TestUnGzip(t *testing.T) {
@@ -107,7 +118,7 @@ func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
 	} else if fileType == "tar.gz" {
 		contentType = "application/gzip"
 	}
-	body, err := SendRequestToRemoteRepo(downloadUrl, contentType, downloadOfflinePackage)
+	body, err := SendRequestToRemoteRepo(downloadUrl, contentType)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -142,8 +153,7 @@ func TestUnZip(t *testing.T) {
 		return
 	}
 	defer func() {
-		err := reader.Close()
-		if err != nil {
+		if err = reader.Close(); err != nil {
 			return
 		}
 		RemoveTempCompressedPackage(tempPath)
@@ -217,63 +227,41 @@ func TestMakeTempPath(t *testing.T) {
 	removeTempPath(tempPath)
 }
 
-func TestHandleIoUtilWriteFileForTempPath(t *testing.T) {
-	tempPath, err := handleIoUtilWriteFileForTempPath(nil, "tempPath", "tempDir", true)
-	assert.Nil(t, err)
-	assert.Equal(t, "tempPath", tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", true)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, "tempDir")))
-	assert.Empty(t, tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(os.ErrPermission, "tempPath", "tempDir", false)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_PERMISSION_ERROR, "tempDir")))
-	assert.Empty(t, tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", true)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, "tempDir")))
-	assert.Empty(t, tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New(util.NoSpaceToWritStr), "tempPath", "tempDir", false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_NO_SPACE_ERROR, "tempDir")))
-	assert.Empty(t, tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", true)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, "error")))
-	assert.Empty(t, tempPath)
-
-	tempPath, err = handleIoUtilWriteFileForTempPath(errors.New("error"), "tempPath", "tempDir", false)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_WRITE_ERROR, "error")))
-	assert.Empty(t, tempPath)
-}
-
 func TestGetOriginFileAndCheckSha(t *testing.T) {
 	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
-	operations, err := GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	operations, err := GetOriginFileAndCheckSha(operationsUrl)
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
 	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
-	operations, err = GetOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+	operations, err = GetOriginFileAndCheckSha(operationsUrl)
 	assert.NotNil(t, err)
 	assert.Nil(t, operations)
 }
 
 func TestCheckOriginFileShaValue(t *testing.T) {
-	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
-	err := checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
+	err := checkOriginFileShaValue([]byte("123"), "test")
 	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+	}
+	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
+	err = checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix)
+	assert.NotNil(t, err)
+	if err != nil {
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
+	}
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	request.Header.Add(util.XLanguage, util.RequestHeaderCn)
-	responseBodyBytes, err := SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	responseBodyBytes, err := SendRequestAndParseForMetaData(request)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+model.ShaSuffix, meta.EndpointCacheType)
+	err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+model.ShaSuffix)
 	assert.Nil(t, err)
 }
 
@@ -289,34 +277,30 @@ func TestGetOriginOfflineFile(t *testing.T) {
 	offlineModeForTest()
 	util.RemovePath(meta.GetMetadataPath())
 	servicesMetaPath := meta.GetServicesMetaPath(true)
-	offlineFile, err := GetOriginOfflineFile(servicesMetaPath, meta.ServiceCacheType, true)
+	offlineFile, err := GetOriginOfflineFile(servicesMetaPath, true)
 	assert.NotNil(t, err)
 	assert.Nil(t, offlineFile)
-	offlineFile, err = GetOriginOfflineFile(servicesMetaPath, meta.ServiceCacheType, false)
+	offlineFile, err = GetOriginOfflineFile(servicesMetaPath, false)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.NotNil(t, offlineFile)
-	offlineFile, err = GetOriginOfflineFile(servicesMetaPath, meta.ServiceCacheType, true)
+	offlineFile, err = GetOriginOfflineFile(servicesMetaPath, true)
 	assert.Nil(t, err)
 	assert.NotNil(t, offlineFile)
 	onlineModeForTest()
 }
 
 func TestHandleOsStatErrForGetOfflineFile(t *testing.T) {
-	_, err := handleOsStatErrForGetOfflineFile("test", "test", true, os.ErrPermission)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, "test")))
-	_, err = handleOsStatErrForGetOfflineFile("test", meta.ServiceCacheType, true, os.ErrPermission)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_READ_META_ORIGIN_DIR_PERMISSION_ERROR, "test"))))
-	_, err = handleOsStatErrForGetOfflineFile("test", "test", true, os.ErrNotExist)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_NOT_EXIST_ERROR, util.CliShortName)))
-	_, err = handleOsStatErrForGetOfflineFile("test", meta.ServiceCacheType, false, os.ErrNotExist)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithOneParam(util.MSG_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName))))
-	_, err = handleOsStatErrForGetOfflineFile("test", "test", true, errors.New("error"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, "error", "test")))
-	_, err = handleOsStatErrForGetOfflineFile("test", meta.ServiceCacheType, true, errors.New("error"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_META_ORIGIN_FILE_ERROR, "error", "test"))))
+	_, err := handleStatOfflineFileErr("test", true, os.ErrPermission)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, "test", util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))))
+	_, err = handleStatOfflineFileErr("test", false, os.ErrNotExist)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, "test", util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName))))
+	_, err = handleStatOfflineFileErr("test", true, errors.New("test error"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, "test", "test error")))
+	_, err = handleStatOfflineFileErr("test", false, errors.New("test error"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, "test", "test error")))
 }
 
 func TestCheckZipSizeAndPath(t *testing.T) {
@@ -353,18 +337,18 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 
 	request, err = http.NewRequest("GET", OriginRepoUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	_, err = SendRequestAndParseForMetaData(request)
 	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(cacheErrorPrefix[meta.EndpointCacheType], "API response body"))
+	assert.Contains(t, err.Error(), "API response body")
 
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
+	_, err = SendRequestAndParseForMetaData(request)
 	assert.Nil(t, err)
 
 	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request, meta.EndpointCacheType)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(cacheErrorPrefix[meta.EndpointCacheType], util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test"))))
+	_, err = SendRequestAndParseForMetaData(request)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test")))
 }
