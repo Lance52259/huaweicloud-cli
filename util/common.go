@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // 获取当前用户的家路径
@@ -423,7 +422,6 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	return false
 }
 
-
 // 对私密信息进行部分脱敏处理
 func AnonymizePartial(b []byte) string {
 	if len(b) > 6 {
@@ -454,24 +452,14 @@ func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
 
-// 根据时区设置默认Lang
-func GetLangByZone() string {
-	localTime := time.Now().Local().String()
-	if strings.HasSuffix(localTime, "+0800 CST") {
-		return LangCn
-	}
-	return LangEn
-}
-
 // 设置语言相关的全局变量
 func SetLanguageVars(lang string) {
-	setMessageByLang(lang)
 	setSupportAndPrivacyStatementByLang(lang)
 	setRequestHeaderByLang(lang)
 }
 
 // 设置提示信息的语言类型
-func setMessageByLang(lang string) {
+func SetMessageByLang(lang string) {
 	MsgLang = lang
 }
 

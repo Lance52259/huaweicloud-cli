@@ -99,24 +99,24 @@ func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
 	c, err := config.GetConfiguration()
 	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
 	if cmd.Conf.GetErr != nil {
-		setDefaultGlobalVars()
 		config.SetAgreePrivacyByTimeRecord(cmd.Conf)
 		// 设置agree时会将cmd.Conf.GetErr置空
 		if cmd.Conf.GetErr == nil || config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
 			// 读取配置文件失败时，若配置文件不存在，或当前执行configure命令（如：删除原配置文件）时，暂不提示错误
+			setDefaultGlobalVars()
 			return nil
 		}
 		return cmd.Conf.GetErr
 	}
 	// 若configure的属性值取值错误，但当前执行configure命令（如：修改或删除原配置文件）时，暂不报错
 	if util.IsElemInSlice(cmd.Conf.Configuration.Language, util.LangList) {
-		util.SetLanguageVars(cmd.Conf.Configuration.Language)
+		util.SetMessageByLang(cmd.Conf.Configuration.Language)
 	} else {
 		if !configureFlag {
 			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli))
 		}
-		util.SetLanguageVars(util.GetLangByZone())
 	}
+	util.SetLanguageVars(util.MsgLang)
 
 	if util.IsElemInSlice(cmd.Conf.Configuration.Offline, config.BoolValueList) {
 		meta.SetMetadataPath(cmd.Conf.Configuration.Offline)
@@ -149,7 +149,7 @@ func setWarnMode(configWarnMode string) {
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量
 func setDefaultGlobalVars() {
-	util.SetLanguageVars(util.GetLangByZone())
+	util.SetLanguageVars(util.MsgLang)
 	meta.SetMetadataPath(config.GetOfflineByRegion())
 	setWarnMode(util.TrueStr)
 }

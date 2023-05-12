@@ -151,7 +151,10 @@ func TestTemplateList(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	err = templateList(testParams)
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+	}
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -165,7 +168,10 @@ func TestTemplateDownload(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	err = templateDownload(testParams)
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+	}
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -175,7 +181,10 @@ func TestGetTemplateName(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	_, err = getTemplateName("test")
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]查询模板列表失败")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+	}
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -246,7 +255,10 @@ func TestAssembleTemplateAttribute(t *testing.T) {
 
 func TestGetTemplateZipFromRemote(t *testing.T) {
 	err := getTemplateZipFromRemote("test", "test")
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]下载模板失败")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "Get"))
+	}
 }
 
 func TestHandleWriteTemplateFile(t *testing.T) {

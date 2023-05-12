@@ -2,7 +2,6 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
@@ -34,10 +33,7 @@ func TestParseCompletion(t *testing.T) {
 
 func TestAutoCompletion(t *testing.T) {
 	SetCliLogger()
-	conf := config.Conf{
-		Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
-	}
+	conf := config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests := complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
@@ -335,7 +331,7 @@ func TestGetSystemCommandParamForException(t *testing.T) {
 	ctx.InputParams = make(meta.InputParams, 0)
 	complete.CurrentArgs = "--cli-lang="
 	result = complete.getSystemCommandParam(ctx)
-	assert.Equal(t, []prompt.Suggest([]prompt.Suggest{{Text: "--cli-lang=\"cn\"", Description: ""}, {Text: "--cli-lang=\"en\"", Description: ""}}), result)
+	assert.Equal(t, []prompt.Suggest{{Text: "--cli-lang=\"cn\"", Description: util.NullString}, {Text: "--cli-lang=\"en\"", Description: util.NullString}}, result)
 }
 
 func TestGetSystemCommandParam(t *testing.T) {
@@ -470,8 +466,7 @@ func TestCompleteParamValues(t *testing.T) {
 	complete.CurrentArgs = "--flavor_id="
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	except := []prompt.Suggest{{Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
-		{Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
-		{Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""}, {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""}}
+		{Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""}, {Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""}, {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""}}
 	assert.Equal(t, except, paramValues)
 	var err error
 	complete.CurrentArgs = "--region="

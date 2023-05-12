@@ -6,6 +6,7 @@ package util
 
 import (
 	"os"
+	"strings"
 	"syscall"
 )
 
@@ -17,4 +18,21 @@ func GetFileLock(file *os.File) error {
 // 释放文件锁
 func ReleaseFileLock(file *os.File) error {
 	return syscall.Flock(int(file.Fd()), syscall.LOCK_UN)
+}
+
+// 获取系统语言
+func GetOsLang() string {
+	for _, env := range []string{"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"} {
+		langEnv := os.Getenv(env)
+		if langEnv == NullString {
+			continue
+		}
+		// "LANGUAGE"取值格式为："en_AU.UTF-8:en_GB.UTF-8:en.UTF-8","sv:de"
+		// "LANG", "LC_ALL", "LC_MESSAGES"取值格式为："en_US.UTF-8","zh_CN"
+		if strings.HasPrefix(langEnv, "zh") {
+			return LangCn
+		}
+		return LangEn
+	}
+	return LangEn
 }

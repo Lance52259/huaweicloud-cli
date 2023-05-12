@@ -40,8 +40,7 @@ func constructCommand(cmd *model.Command, currentRegionValue *meta.InputParam, c
 func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 	params := ctx.InputParams
 	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region)
-	if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
-		(regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !ctx.Command.IsAutoComplete) {
+	if regionKey == config.RegionWithCli && (regionValue.Value != util.NullString || !ctx.Command.IsAutoComplete) {
 		// 命令中有cli-region时,直接返回cli-region的值,并返回region的paramKey(cli-region),方便校验region时的错误提示
 		err := ctx.ParseCustomParamValue(regionValue, regionKey)
 		return regionValue, regionKey, err
@@ -68,15 +67,15 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 			return regionValue, regionKey, err
 		}
 	}
-	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回region的paramKey(空字符串）,方便校验region时的错误提示
+	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回空字符串,方便校验region时的错误提示
 	err := ctx.Command.SetApiCustomProfile(params, config.Region)
 	if err != nil {
 		if ctx.Command.IsHelp {
-			return &meta.InputParam{}, regionKey, nil
+			return &meta.InputParam{}, util.NullString, nil
 		}
-		return &meta.InputParam{}, regionKey, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		return &meta.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	return &meta.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
+	return &meta.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, util.NullString, nil
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {

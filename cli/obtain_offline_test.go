@@ -137,12 +137,12 @@ func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	command := &model.Command{Conf: &config.Conf{}}
 	command.Service = "HWCloudCliTest"
 	command.IsMultipleVersion = true
-	operations, err := loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
+	operations, err := loadMultiOperationsFromOriginOffline(command, []string{util.NullString, "v1", "v2"})
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations.ApiList)
 	assert.True(t, operations.IsMultiple)
 	command.Service = "HWCloudCliTestTriple"
-	operations, err = loadMultiOperationsFromOriginOffline(command, []string{"", "v1", "v2"})
+	operations, err = loadMultiOperationsFromOriginOffline(command, []string{util.NullString, "v1", "v2"})
 	assert.NotNil(t, err)
 	if err != nil {
 		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetFullFileName(command.Service, "apis__origin_cn.json"), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))

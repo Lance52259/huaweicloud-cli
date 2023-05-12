@@ -231,14 +231,14 @@ func TestRollback(t *testing.T) {
 
 func TestHandleReadRootFilesErr(t *testing.T) {
 	errMsg := handleReadRootFilesErr(os.ErrPermission)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleReadRootFilesErr(os.ErrNotExist)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName), errMsg)
 }
 
 func TestHandleCipherFileErr(t *testing.T) {
 	errMsg := handleCipherFileErr(os.ErrPermission)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleCipherFileErr(os.ErrNotExist)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName), errMsg)
 }

@@ -187,7 +187,7 @@ func saveConfiguration(configuration *Configuration) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
-	// 加密保存后，把其Crypter恢复，避免重复加密
+	// 加密保存后，把其Crypter恢复为明文，避免解密失败
 	configuration.Crypter = deCryptKey
 	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
 	if err != nil {

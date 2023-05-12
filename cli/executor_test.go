@@ -26,6 +26,8 @@ func TestMain(m *testing.M) {
 	apiDiagnosisDomain = os.Getenv("nemoUrl")
 	_ = SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
+	util.SetMessageByLang(util.LangCn)
+	util.SetLanguageVars(util.MsgLang)
 	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
 	config.SaveTimeRecord()
 	_ = m.Run()
@@ -138,9 +140,7 @@ func TestGetRegionForYaml(t *testing.T) {
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
-	ctx.InputParams = meta.InputParams{
-		"project_id": &meta.InputParam{Value: "123", HasParsed: true},
-		"region":     &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{"project_id": &meta.InputParam{Value: "123", HasParsed: true}, "region": &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -149,6 +149,16 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
+	ctx.Command.IsHelp = true
+	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
+	assert.Equal(t, config.Region, currentRegionKey)
+
+	ctx.Command.IsHelp = false
 	ctx.InputParams[config.RegionWithCli] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
@@ -275,7 +285,7 @@ func TestRestInvoke(t *testing.T) {
 
 	preRequest.Scheme = "ftp"
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	assert.EqualError(t, err, "不支持的请求协议ftp")
+	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, preRequest.Scheme))
 	assert.Nil(t, rsp)
 
 	util.DryRunMode = true

@@ -32,7 +32,7 @@ func TestCreateConfiguration(t *testing.T) {
 		return
 	}
 	exceptConfiguration := &Configuration{
-		Language:     util.LangCn,
+		Language:     util.GetOsLang(),
 		Offline:      util.FalseStr,
 		AgreePrivacy: util.FalseStr,
 		Warning:      util.TrueStr,
@@ -162,7 +162,7 @@ func getProfileAndParamMapForTest(profileName string, ak, sk []byte) (Profile, m
 
 func getConfigurationWithProfileForTest(profileName string, p Profile) *Configuration {
 	return &Configuration{
-		Language:       util.LangCn,
+		Language:       util.GetOsLang(),
 		Offline:        util.FalseStr,
 		AgreePrivacy:   util.FalseStr,
 		Warning:        util.TrueStr,
@@ -418,7 +418,7 @@ func TestListConfigure(t *testing.T) {
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	ListConfigure(conf, listParam, write)
-	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }
@@ -575,9 +575,9 @@ func TestClearAllConfigure(t *testing.T) {
 
 func TestHandleClearConfigureError(t *testing.T) {
 	errMsg := handleClearConfigureError(os.ErrPermission, meta.RootFolderPath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleClearConfigureError(os.ErrPermission, meta.CipherFilePath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleClearConfigureError(os.ErrPermission, meta.ConfigPath)
 	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleClearConfigureError(errors.New("test"), meta.ConfigPath)

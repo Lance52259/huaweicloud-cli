@@ -59,7 +59,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
-	expect := "  初始化并添加配置项'default'\n\nUsage:\n  " + util.CliShortName + " configure init\n"
+	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
@@ -69,35 +69,33 @@ func TestConfigureSetHelp(t *testing.T) {
 	expect := `
 Params:
   ` + util.ParamPrefix + ProfileFieldWithCli + `
-    optional    string    指定配置项,缺省时使用默认配置项
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
   ` + util.ParamPrefix + ModeWithCli + `
-    optional    string    认证模式[AKSK|token|agency|ecsAgency]
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(ModeList)) + `
   ` + util.ParamPrefix + RegionWithCli + `
-    optional    string    区域
+    optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIP) + `
   ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName +
-		" configure set`" + `命令配置在文件中
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName +
-		" configure set`" + `命令配置在文件中
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + XAuthTokenWithCli + `
-    optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
+    optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP) + `
   ` + util.ParamPrefix + SecurityTokenWithCli + `
-    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
+    optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP) + `
   ` + util.ParamPrefix + LangWithCli + `
-    optional    string    语言[cn|en]
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)) + `
   ` + util.ParamPrefix + SystemProjectIdWithCli + `
-    optional    string    项目ID
+    optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP) + `
   ` + util.ParamPrefix + DomainIdWithCli + `
-    optional    string    账号ID
+    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP) + `
   ` + util.ParamPrefix + CustomFlagWithCli + `
-    optional    bool      是否操作custom参数
+    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
   ` + util.ParamPrefix + ReadTimeoutWithCli + `
-    optional    int       I/O超时时间(秒),min=1,默认值10
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
   ` + util.ParamPrefix + ConnectTimeoutWithCli + `
-    optional    int       请求连接超时时间(秒),min=1,默认值5
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
   ` + util.ParamPrefix + RetryCountWithCli + `
-    optional    int       请求连接重试次数,min=0,max=5,默认值0
+    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)) + `
   ` + util.ParamPrefix + SkipSecureVerify + `
     optional    bool      ` + util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP) + `
 `
@@ -111,13 +109,13 @@ func TestConfigureListHelp(t *testing.T) {
 	expect := `
 Params:
   --cli-custom
-    optional    bool      是否操作custom参数
+    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
   --cli-output
-    optional    string    响应数据的输出格式[json|table|tsv]
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)) + `
   --cli-query
-    optional    string    筛选响应数据的JMESPath路径
+    optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIP) + `
   --cli-output-num
-    optional    string    table输出时,是否打印行号
+    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
 	assert.Contains(t, write.String(), expect)
@@ -138,54 +136,54 @@ func TestConfigureShowHelp(t *testing.T) {
 func TestConfigureDeleteHelp(t *testing.T) {
 	configureDeleteHelp(write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
-	assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
+	assert.Contains(t, write.String(), "--cli-profile\n    required    string    "+util.GetMessage(util.MSG_PROFILE_USAGE_TIP))
 	write.Reset()
 }
 
 func TestConfigureTestHelp(t *testing.T) {
 	configureTestHelp(write)
-	expect := "  检查配置文件格式\n\nUsage:\n  " + util.CliShortName + " configure test\n"
+	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := "  删除所有配置信息\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
+	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
 
 func TestConfigureOperationHelp(t *testing.T) {
 	ConfigureOperationHelp(InitOperation, write)
-	assert.Contains(t, write.String(), "初始化并添加配置项'default'")
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP))
 	assert.Contains(t, write.String(), util.CliShortName+" configure init")
 	write.Reset()
 
 	ConfigureOperationHelp(SetOperation, write)
-	assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       请求连接重试次数")
-	assert.Contains(t, write.String(), "--cli-lang\n    optional    string    语言[cn|en]")
+	assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       "+util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)))
+	assert.Contains(t, write.String(), "--cli-lang\n    optional    string    "+util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)))
 	write.Reset()
 
 	ConfigureOperationHelp(ShowOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
-	assert.Contains(t, write.String(), "--cli-output\n    optional    string    响应数据的输出格式[json|table|tsv]")
+	assert.Contains(t, write.String(), "--cli-output\n    optional    string    "+util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)))
 	write.Reset()
 
 	ConfigureOperationHelp(ListOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
-	assert.Contains(t, write.String(), "--cli-query\n    optional    string    筛选响应数据的JMESPath路径")
+	assert.Contains(t, write.String(), "--cli-query\n    optional    string    "+util.GetMessage(util.MSG_QUERY_USAGE_TIP))
 	write.Reset()
 
 	ConfigureOperationHelp(DeleteOperation, write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
-	assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
+	assert.Contains(t, write.String(), "--cli-profile\n    required    string    "+util.GetMessage(util.MSG_PROFILE_USAGE_TIP))
 	write.Reset()
 }
 
 func TestConfigureHelp(t *testing.T) {
 	ConfigureHelp(write)
-	assert.Contains(t, write.String(), "Description:\n  配置管理,进行配置项添加、删除和修改等操作")
+	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_CONFIG_HELP_TIP))
 	assert.Contains(t, write.String(), "Usage:\n  "+util.CliShortName+" configure <operation> --param1=value1 ...")
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")

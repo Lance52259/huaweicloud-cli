@@ -748,7 +748,7 @@ func TestBuildFileFormDataParams(t *testing.T) {
 
 func TestBuildCookieParams(t *testing.T) {
 	params := meta.InputParams{"test": &meta.InputParam{Value: "testValue", HasParsed: true}}
-	request, err := http.NewRequest(util.GetMethod, "", bytes.NewBuffer([]byte(util.NullString)))
+	request, err := http.NewRequest(util.GetMethod, util.NullString, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {
 		return

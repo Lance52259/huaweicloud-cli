@@ -68,7 +68,7 @@ func TestParseServicesDate(t *testing.T) {
 	_, err := parseServicesDate([]byte("\"id\":\"123\""))
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取服务列表失败")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 	}
 
 	_, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
@@ -89,7 +89,7 @@ func TestParseServicesDate(t *testing.T) {
 func TestParseAPIEVersions(t *testing.T) {
 	versions := &meta.VersionDefinition{}
 	_, err := parseAPIEVersions([]byte("test"), versions)
-	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[APIE_ERROR]获取服务version列表")
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "invalid character 'e' in literal true (expecting 'r')")))
 
 	data := `{"testKey":"testValue"}`
 	_, err = parseAPIEVersions([]byte(data), versions)
@@ -150,7 +150,7 @@ func TestParseAPIEEndpoints(t *testing.T) {
 	_, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 	}
 	_, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
@@ -184,7 +184,7 @@ func TestParseOriginEndpoints(t *testing.T) {
 	endpointList := &meta.EndpointList{}
 	err := parseOriginEndpoints([]byte("\"id\":\"123\""), endpointList)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取服务endpoint列表失败")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 	}
 
 	_, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
@@ -250,7 +250,7 @@ func TestParseAPIEOperations(t *testing.T) {
 	_, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取API列表失败")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 	}
 	_, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
@@ -283,7 +283,7 @@ func TestParseOriginOperations(t *testing.T) {
 	err := parseOriginOperations([]byte("\"id\":12"), operationList)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取API列表失败")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 	}
 
 	err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
@@ -339,6 +339,6 @@ func TestParseApiDetailsData(t *testing.T) {
 	assert.Nil(t, definition)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "获取API详情信息失败:invalid character")
+		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "invalid character 'r' looking for beginning of value")))
 	}
 }
