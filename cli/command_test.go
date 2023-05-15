@@ -196,13 +196,15 @@ func TestPrintOperationParams(t *testing.T) {
 			{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
 			{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}}}
 	printOperationParams(command, write)
-	except := `  --cli-region
+	except := `Params:
+  --cli-region
     required	string	`+util.GetMessage(util.MSG_REGION_ID_TIP)+`
   --availability_zone
     optional	string	query	这是availability_zone参数。
   --limit
-    optional	boolean	body	这是limit参数。`
-	assert.Contains(t, write.String(), except)
+    optional	boolean	body	这是limit参数。
+`
+	assert.Equal(t, except, write.String())
 	write.Reset()
 }
 

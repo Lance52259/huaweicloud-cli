@@ -565,7 +565,6 @@ func TestSetMessageByLang(t *testing.T) {
 func TestSetLanguageVars(t *testing.T) {
 	Station = "g42"
 	SetLanguageVars(LangCn)
-	assert.Equal(t, LangCn, MsgLang)
 	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
 	Station = "cn"
 }

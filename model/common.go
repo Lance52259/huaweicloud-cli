@@ -99,10 +99,9 @@ func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
 	c, err := config.GetConfiguration()
 	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
 	if cmd.Conf.GetErr != nil {
-		config.SetAgreePrivacyByTimeRecord(cmd.Conf)
-		// 设置agree时会将cmd.Conf.GetErr置空
-		if cmd.Conf.GetErr == nil || config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
+		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
 			// 读取配置文件失败时，若配置文件不存在，或当前执行configure命令（如：删除原配置文件）时，暂不提示错误
+			config.SetAgreePrivacyByTimeRecord(cmd.Conf)
 			setDefaultGlobalVars()
 			return nil
 		}

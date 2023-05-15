@@ -73,6 +73,7 @@ func SetAgreePrivacyByTimeRecord(conf *Conf) {
 				conf.Configuration.setAgreePrivacy(util.TrueStr)
 			}
 		} else {
+			// 当配置文件读取错误，执行configure命令时，给agree赋初始值
 			conf.Configuration.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		}
 	}

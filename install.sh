@@ -100,10 +100,10 @@ setup() {
 
     cli_link_path="/usr/local/bin/CLI_TOOL_NAME"
     if [ -e ${cli_link_path} ] || [ -L ${cli_link_path} ]; then
-        assert_flag "Delete existing '/usr/local/bin/CLI_TOOL_NAME' and move SHORT_CLI_NAME to directory '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`${cli_path}SHORT_CLI_NAME\` command in any directory."
+        assert_flag "Delete existing '/usr/local/bin/CLI_TOOL_NAME' and move SHORT_CLI_NAME to directory '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`${cli_path}CLI_TOOL_NAME\` command in any directory."
         rm -rf ${cli_link_path}
     else
-        assert_flag "Move SHORT_CLI_NAME to directory '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`${cli_path}SHORT_CLI_NAME\` command in any directory."
+        assert_flag "Move SHORT_CLI_NAME to directory '/usr/local/bin/'?" ${global_flag} "SHORT_CLI_NAME installed. Run \`${cli_path}CLI_TOOL_NAME\` command in any directory."
         if [ ! -d /usr/local/bin/ ]; then
             mkdir -p /usr/local/bin/
         fi

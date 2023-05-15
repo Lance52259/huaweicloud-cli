@@ -409,7 +409,7 @@ func InitConfigure() {
 			return
 		}
 		if !allCleared {
-			util.Infoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIP))
+			util.Infoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_RETRY_TIP))
 			return
 		}
 		if util.IsMutual {
@@ -712,7 +712,7 @@ func ClearAllConfigure() {
 // 删除已有配置信息，失败时报错
 func removeAllConfigFiles() (bool, error) {
 	var err error
-	var allCleared bool
+	allCleared := true
 	for _, path := range []string{meta.ConfigPath, meta.CipherFilePath, meta.RootFolderPath} {
 		if path == meta.ConfigPath {
 			writeContentToFile(fixedContentWriter{content: "0"}, path)
