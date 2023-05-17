@@ -110,6 +110,7 @@ type htmlSimplifier struct {
 	pSymbolCount      int
 	aSymbolCount      int
 	divSymbolCount    int
+	spanSymbolCount   int
 	strongSymbolCount int
 	ulSymbolCount     int
 	liSymbolCount     int
@@ -168,6 +169,10 @@ func (hs *htmlSimplifier) dealWithHtmlSymbol() {
 		hs.divSymbolCount++
 	} else if symbol == "</div>" {
 		hs.divSymbolCount--
+	} else if symbol == "<span>" {
+		hs.spanSymbolCount++
+	} else if symbol == "</span>" {
+		hs.spanSymbolCount--
 	} else if symbol == "<strong>" {
 		hs.strongSymbolCount++
 	} else if symbol == "</strong>" {

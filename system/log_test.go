@@ -23,17 +23,17 @@ func TestDoLogCmd(t *testing.T) {
 
 	ctx.Command = &model.Command{Operation: util.NullString}
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.IsHelp = true
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  配置或查看日志相关参数")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.Service = model.LogOperate

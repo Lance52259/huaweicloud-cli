@@ -281,7 +281,11 @@ func CopyFile(srcPath, dstPath string) error {
 		return errors.New(HandleOpenOrReadByNoStatError(err))
 	}
 	defer in.Close()
-	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
+	info, err := in.Stat()
+	if err != nil {
+		return errors.New(HandleStatErr(err))
+	}
+	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, info.Mode())
 	if err != nil {
 		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
 	}

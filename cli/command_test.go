@@ -37,15 +37,11 @@ func TestCommand(t *testing.T) {
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 	write.Reset()
 
-	serviceCmd = []string{
-		util.CliShortName,
-		"HWCloudCliTest",
-		"ImportApiIntoApiGroup",
+	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup",
 		util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTACCESSKEYIDVALUE",
 		util.ParamPrefix + config.SecretKey + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
 		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "br-iaas-odin1",
-		util.ParamPrefix + model.UserProjectId + util.EqualSign + "test",
-	}
+		util.ParamPrefix + model.UserProjectId + util.EqualSign + "test"}
 	context, region, err := getContextForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -56,18 +52,18 @@ func TestCommand(t *testing.T) {
 }
 
 func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, error) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr},
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
 		return &model.Context{}, &meta.InputParam{}, err
 	}
 	ctx.InputParams = testParams
-	region, regionIndex, err := getRegionForYaml(ctx)
+	region, regionKey, err := getRegionForYaml(ctx)
 	if err != nil {
 		return &model.Context{}, &meta.InputParam{}, err
 	}
-	err = constructCommand(ctx.Command, region, regionIndex)
+	err = constructCommand(ctx.Command, region, regionKey)
 	if err != nil {
 		return &model.Context{}, region, err
 	}
@@ -200,13 +196,15 @@ func TestPrintOperationParams(t *testing.T) {
 			{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
 			{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}}}
 	printOperationParams(command, write)
-	except := `  --cli-region
-    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
+	except := `Params:
+  --cli-region
+    required	string	`+util.GetMessage(util.MSG_REGION_ID_TIP)+`
   --availability_zone
     optional	string	query	这是availability_zone参数。
   --limit
-    optional	boolean	body	这是limit参数。`
-	assert.Contains(t, write.String(), except)
+    optional	boolean	body	这是limit参数。
+`
+	assert.Equal(t, except, write.String())
 	write.Reset()
 }
 

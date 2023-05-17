@@ -153,7 +153,7 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
 	mapData := map[string]interface{}{
 		"id":                    "testIdParam",
 		"name":                  "testNameParam",
-		"description":           "",
+		"description":           NullString,
 		"status":                "OK",
 		"enterprise_project_id": 0,
 	}
@@ -173,7 +173,7 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
 	assert.Len(t, maxLengthMap, 6)
 	assert.Equal(t, []string{"description", "enterprise_project_id", "id", "name", "status"}, fields)
 
-	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: NullString}
 	maxLengthMap, fields, err = getMapElementValueMaxLength(mapData, outputInfo)
 	assert.Nil(t, err)
 	assert.Equal(t, 21, maxLengthMap["enterprise_project_id"])
@@ -182,7 +182,7 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
 }
 
 func TestHandleRowNumber(t *testing.T) {
-	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: NullString}
 	fields, err := handleRowNumber(outputInfo)
 	assert.Nil(t, err)
 	assert.Equal(t, []string{TableNum}, fields)
@@ -267,7 +267,7 @@ func TestGetRowValueOfMapData(t *testing.T) {
 	rowParam := RowDefinition{
 		cols: lineCols,
 		value: map[string]interface{}{
-			"description": "",
+			"description": NullString,
 			"detail_url":  "codelabs/samples/0e9fe2442bd84a7a9738becff7b0070a",
 			"id":          "0e9fe2442bd84a7a9738becff7b0070a",
 			"title":       "使用CLI查询华为云用户名下虚拟私有云VPC列表",
@@ -439,7 +439,7 @@ func TestArrayOrSliceTableOutput(t *testing.T) {
 func TestMapOrBasicTableOutput(t *testing.T) {
 	testParam := map[string]interface{}{
 		"testA": []interface{}{"routes", "success"}, "testB": []interface{}{"resource", 123}}
-	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
+	outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: NullString}
 	output, err := mapOrBasicTableOutput(outputInfo, testParam, 120)
 	assert.Nil(t, err)
 	if err != nil {

@@ -53,3 +53,16 @@ func ReleaseFileLock(file *os.File) error {
 	}
 	return nil
 }
+
+// 获取系统语言
+func GetOsLang() string {
+	dllKernel := syscall.NewLazyDLL("Kernel32.dll")
+	proc := dllKernel.NewProc("GetUserDefaultUILanguage")
+	langId, _, _ := proc.Call()
+	// 此处忽略返回的error，因为可能会返回windows.ERROR_SUCCESS (0)错误，实际成功
+	// 2052：此LangId在Windows系统中标识简体中文
+	if langId == 2052 {
+		return LangCn
+	}
+	return LangEn
+}

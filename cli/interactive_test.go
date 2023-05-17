@@ -15,9 +15,6 @@ import (
 
 func TestPromptComplete(t *testing.T) {
 	fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-	if util.RequestHeaderLang == util.RequestHeaderEn {
-		fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
-	}
 	util.RemovePath(fileName)
 	document := prompt.Document{Text: util.NullString}
 	isNeedPrint := prompt.IsNeedPrint
@@ -43,6 +40,7 @@ func TestPromptComplete(t *testing.T) {
 	previousBeforeCursor = "c"
 	complete = PromptComplete(document)
 	assert.Nil(t, complete)
+	util.SetLanguageVars(util.LangCn)
 }
 
 func TestResetTimeoutMap(t *testing.T) {
@@ -67,4 +65,6 @@ func TestExecutor(t *testing.T) {
 	assert.True(t, true)
 	Executor("log list --help --help")
 	assert.True(t, true)
+	// 执行中调用model.SetGlobalModeFromConfiguration方法会根据系统语言修改全局变量的语言设置，执行完成后修改回中文，避免不支持英文的服务，APIE接口调用失败
+	util.SetLanguageVars(util.LangCn)
 }

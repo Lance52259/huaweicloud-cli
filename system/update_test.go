@@ -18,7 +18,8 @@ func TestMain(m *testing.M) {
 	DepositoryUrl = os.Getenv("Depository")
 	CliToolUrl = DepositoryUrl + "/cli/"
 	OriginRepoUrl = DepositoryUrl + "/openapi-metadata/"
-	codelabsListCodeSamples = os.Getenv("codelabsListCodeSamples")
+	codelabsDomain = os.Getenv("codelabsDomain")
+	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI"
 	_ = meta.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }

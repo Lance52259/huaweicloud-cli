@@ -78,7 +78,7 @@ func getCipherKeyRoots(path string, ck *CipherKey) error {
 // 处理读取cipher文件的错误
 func handleCipherFileErr(err error) string {
 	if os.IsPermission(err) {
-		return util.GetMessageWithTwoParam(util.MSG_READ_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		return util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)
 }
@@ -107,7 +107,7 @@ func readRootKeys(ck CipherKey) ([4]string, error) {
 // 处理读取root目录下文件的错误
 func handleReadRootFilesErr(err error) string {
 	if os.IsPermission(err) {
-		return util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		return util.GetMessageWithTwoParam(util.MSG_READ_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)
 }
@@ -130,7 +130,7 @@ func createRootCipher() (bytes.Buffer, [4]string, error) {
 	if err == nil {
 		err = os.RemoveAll(meta.RootFolderPath)
 		if err != nil {
-			return rootCipherPath, roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_CONFIG_DELETE_OLD_COMPONENT_FILE_ERROR, meta.RootPath, util.HandleRemoveAfterOsStatErr(err))))
+			return rootCipherPath, roots, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_CONFIG_DELETE_OLD_COMPONENT_FILE_ERROR, meta.RootFolderPath, util.HandleRemoveAfterOsStatErr(err))))
 		}
 	}
 	if err = util.MakeDirIfNotExist(meta.RootFolderPath); err != nil {

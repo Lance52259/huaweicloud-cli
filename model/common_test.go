@@ -134,7 +134,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, util.LangCn, util.MsgLang)
+	assert.Equal(t, util.GetOsLang(), util.MsgLang)
 	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
@@ -163,6 +163,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	assert.Equal(t, util.FalseStr, cmd.Conf.Configuration.AgreePrivacy)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)
+	util.SetLanguageVars(util.LangCn)
 }
 
 func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
@@ -214,10 +215,11 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	err = SetGlobalModeFromConfiguration(cmd, true)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)
+	util.SetLanguageVars(util.LangCn)
 }
 
 func TestSetDefaultPathAndGlobalMode(t *testing.T) {
-	command := &Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
+	command := &Command{}
 	inputs := []string{util.CliShortName, VersionOperate}
 	err := SetDefaultPathAndGlobalMode(command, inputs)
 	assert.Nil(t, err)
@@ -228,6 +230,7 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	if err != nil {
 		return
 	}
+	configuration.Language = util.LangCn
 	paramMap := meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
 		config.LangWithCli:         &meta.InputParam{Value: util.LangEn, HasParsed: true},
@@ -247,6 +250,7 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	}
 	assert.Equal(t, util.LangEn, command.Conf.Configuration.Language)
 	assert.Equal(t, util.TrueStr, command.Conf.Configuration.Offline)
+	util.SetLanguageVars(util.LangCn)
 }
 
 func TestSetWarnMode(t *testing.T) {
@@ -260,8 +264,11 @@ func TestSetWarnMode(t *testing.T) {
 
 func TestSetDefaultGlobalVars(t *testing.T) {
 	setDefaultGlobalVars()
-	assert.Equal(t, util.LangCn, util.MsgLang)
-	assert.Contains(t, util.RequestHeaderLang, util.RequestHeaderCn)
-	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
+	if util.MsgLang == util.LangCn {
+		assert.Contains(t, util.RequestHeaderLang, util.RequestHeaderCn)
+	} else {
+		assert.Contains(t, util.RequestHeaderLang, util.RequestHeaderEn)
+	}
 	assert.True(t, util.WarnMode)
+	util.SetLanguageVars(util.LangCn)
 }

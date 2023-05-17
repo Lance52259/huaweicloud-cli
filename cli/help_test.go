@@ -95,15 +95,15 @@ func TestSystemHelp(t *testing.T) {
 			} else {
 				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | obs")
 			}
-			assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
-			assert.Contains(t, write.String(), `访问'`+util.GetSupportUrl(util.HomeSupport)+`'获取更多信息`)
+			assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+			assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, util.GetSupportUrl(util.HomeSupport)))
 		}
 		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
 	ctx.Command.IsHelp = true
 	SystemHelp(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIExplorer")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "IAM")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIG")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "ProjectMan")
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -204,11 +204,11 @@ func TestAdditionalInfoForUsage(t *testing.T) {
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
 	result := additionalInfoForUsage(param)
-	assert.Equal(t, "[prePaid|postPaid] 格式为:--charge_info.charge_mode.1=value1 ...", result)
+	assert.Equal(t, "[prePaid|postPaid] "+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, "charge_info.charge_mode.1"), result)
 
 	param.EnumValue = []interface{}{'t'}
 	result = additionalInfoForUsage(param)
-	assert.Equal(t, "[] 格式为:--charge_info.charge_mode.1=value1 ...", result)
+	assert.Equal(t, "[] "+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, "charge_info.charge_mode.1"), result)
 }
 
 func TestGetRequired(t *testing.T) {
@@ -269,25 +269,26 @@ func TestApiDefinitionValid(t *testing.T) {
 }
 
 func TestGetYamlName(t *testing.T) {
+	suffixLang := getLangFormHeaderLang()
 	operationSlice := []string{"test", "v1"}
 	name, err := getYamlName(operationSlice, true, false)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_v1_cn.yaml", name)
+	assert.Equal(t, "test_v1_"+suffixLang+".yaml", name)
 	name, err = getYamlName(operationSlice, true, true)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_v1_origin_cn.yaml", name)
+	assert.Equal(t, "test_v1_origin_"+suffixLang+".yaml", name)
 	name, err = getYamlName(operationSlice, false, false)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_cn.yaml", name)
+	assert.Equal(t, "test_"+suffixLang+".yaml", name)
 	name, err = getYamlName(operationSlice, false, true)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_origin_cn.yaml", name)
+	assert.Equal(t, "test_origin_"+suffixLang+".yaml", name)
 	name, err = getYamlName(operationSlice, false, false)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_cn.yaml", name)
+	assert.Equal(t, "test_"+suffixLang+".yaml", name)
 	name, err = getYamlName(operationSlice, false, true)
 	assert.Nil(t, err)
-	assert.Equal(t, "test_origin_cn.yaml", name)
+	assert.Equal(t, "test_origin_"+suffixLang+".yaml", name)
 	_, err = getYamlName([]string{"test"}, true, false)
 	assert.NotNil(t, err)
 	_, err = getYamlName([]string{"test"}, true, true)

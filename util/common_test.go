@@ -525,16 +525,12 @@ func TestGetErrCodeAndMsgFromRespBody_CodeNotStandard(t *testing.T) {
 }
 
 func TestGetMessageWithTwoParam(t *testing.T) {
-	setMessageByLang(LangEn)
+	SetMessageByLang(LangEn)
 	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
 	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
-	setMessageByLang(LangCn)
+	SetMessageByLang(LangCn)
 	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
 	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
-}
-
-func TestGetLangByZone(t *testing.T) {
-	assert.Equal(t, LangCn, GetLangByZone())
 }
 
 func TestSetSupportAndPrivacyStatementByLang(t *testing.T) {
@@ -562,14 +558,13 @@ func TestSetSupportAndPrivacyStatementByLang(t *testing.T) {
 }
 
 func TestSetMessageByLang(t *testing.T) {
-	setMessageByLang(LangCn)
+	SetMessageByLang(LangCn)
 	assert.Equal(t, LangCn, MsgLang)
 }
 
 func TestSetLanguageVars(t *testing.T) {
 	Station = "g42"
 	SetLanguageVars(LangCn)
-	assert.Equal(t, LangCn, MsgLang)
 	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
 	Station = "cn"
 }

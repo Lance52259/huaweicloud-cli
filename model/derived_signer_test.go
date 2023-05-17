@@ -111,7 +111,7 @@ func TestSetBasicDateForHeader(t *testing.T) {
 }
 
 func TestCanonicalURL(t *testing.T) {
-	canonicalUrl := canonicalURL("")
+	canonicalUrl := canonicalURL(util.NullString)
 	assert.Equal(t, "/", canonicalUrl)
 
 	canonicalUrl = canonicalURL("/test/url")

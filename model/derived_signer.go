@@ -135,7 +135,7 @@ func canonicalBody(req *http.Request) (string, error) {
 	req.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
 	hash := sha256.New()
 	if bodyBytes == nil {
-		bodyBytes = []byte("")
+		bodyBytes = []byte(util.NullString)
 	}
 
 	_, err = hash.Write(bodyBytes)

@@ -215,8 +215,8 @@ func TestCheckRequiredParam(t *testing.T) {
 	}
 	err = checkRequiredParam(ctx)
 	if err != nil {
-		assert.Contains(t, err.Error(), "缺少必填参数:\n"+identityMethods+util.Separator+util.ParamArray+
-			util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "\n"+identityMethods+util.Separator+util.ParamArray+
+			util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
 	}
 
 	ctx.InputParams[identityMethods+".1"] = &meta.InputParam{Value: passwordMethod, HasParsed: true}

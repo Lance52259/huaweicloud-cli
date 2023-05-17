@@ -595,7 +595,7 @@ func TestCheckMapAllKeyIsEmpty(t *testing.T) {
 	newMap := map[string]interface{}{"test1": "aaa", "": 12, "test3": false}
 	isNotEmpty := mapAllKeyIsNullString(newMap)
 	assert.False(t, isNotEmpty)
-	newMap = map[string]interface{}{"": "aaa"}
+	newMap = map[string]interface{}{util.NullString: "aaa"}
 	isNotEmpty = mapAllKeyIsNullString(newMap)
 	assert.True(t, isNotEmpty)
 }

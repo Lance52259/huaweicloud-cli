@@ -120,8 +120,8 @@ func TestShowLogConfig(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " +
-		"配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIP) +
+		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {
 		assert.Equal(t, expect, write.String())
 	} else {
@@ -135,21 +135,21 @@ func TestLogDetailOperationHelp(t *testing.T) {
 	expect := `
 Params:
   --level
-    optional    string    日志记录级别[info|warning|error]
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)) + `
   --max-file-size
-    optional    int       单个日志文件大小(MB),min=1,max=100,默认值20
+    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
   --max-file-num
-    optional    int       日志文件保留个数(0表示保留所有日志文件)
+    optional    int       ` + util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP) + `
   --retention-period
-    optional    int       日志文件保留时间(天)(0表示永久保留)
+    optional    int       ` + util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP) + `
 `
-	assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
+	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SET_USAGE_TIP))
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
 
 	LogDetailOperationHelp(ShowOperation, write)
-	assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
+	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP))
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
 	write.Reset()
 }

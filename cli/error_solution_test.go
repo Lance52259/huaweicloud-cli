@@ -94,12 +94,12 @@ func TestSimplifySolField(t *testing.T) {
 <div>
         详细操作，请参见：
         <ul>
-<li><a href="https://support.xxx.com/usermanual-xxx/xxx_03_0179.html">XXX>实例变更为擎天实例（Linux）</a></li>
+<li><a href="https://support.xxx.com/usermanual-xxx/xxx_03_0179.html">XXX><span>云服务器</span>实例变更为擎天实例（Linux）</a></li>
 <li><<strong></>/</strong><a href="https://support.xxx.com/usermanual-xxx/xxx_03_0178.html"><XXX实例<变更为擎天>实例（Windows）</a></li>
 </ul>
 </div>><`
 	simplified = simplifySolField(testSol)
-	except = `请执行驱动检查脚本         详细操作，请参见：          *XXX>实例变更为擎天实例（Linux）("https://support.xxx.com/usermanual-xxx/xxx_03_0179.html") *<</>/<XXX实例<变更为擎天>实例（Windows）("https://support.xxx.com/usermanual-xxx/xxx_03_0178.html") ><`
+	except = `请执行驱动检查脚本         详细操作，请参见：          *XXX>云服务器实例变更为擎天实例（Linux）("https://support.xxx.com/usermanual-xxx/xxx_03_0179.html") *<</>/<XXX实例<变更为擎天>实例（Windows）("https://support.xxx.com/usermanual-xxx/xxx_03_0178.html") ><`
 	assert.Equal(t, except, simplified)
 }
 

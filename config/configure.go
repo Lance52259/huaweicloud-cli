@@ -51,7 +51,7 @@ func CreateConfiguration() (*Configuration, error) {
 	return &Configuration{
 		Crypter:      cryptStr,
 		Nonce:        nonceStr,
-		Language:     util.GetLangByZone(),
+		Language:     util.GetOsLang(),
 		Offline:      GetOfflineByRegion(),
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
@@ -266,7 +266,7 @@ func GetConfiguration() (*Configuration, error) {
 	if err != nil {
 		return c, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
 	}
-	// 给configuration的CryptKey字段赋值明文
+	// 给configuration的Crypter字段赋值明文
 	c.Crypter = string(cryptKey)
 	if saveFlag {
 		if err = saveConfiguration(c); err != nil {
@@ -398,12 +398,18 @@ func InitConfigure() {
 		return
 	}
 	var err error
+	var allCleared bool
 	if util.IsPathExist(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath) {
 		if !util.IsMutual && !isNeedInit() {
 			return
 		}
-		if err = removeAllConfigFiles(); err != nil {
+		allCleared, err = removeAllConfigFiles()
+		if err != nil {
 			util.Errorln(err)
+			return
+		}
+		if !allCleared {
+			util.Infoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_RETRY_TIP))
 			return
 		}
 		if util.IsMutual {
@@ -689,41 +695,50 @@ func ClearAllConfigure() {
 		util.Infoln(util.GetMessage(util.MSG_CANCELED_CLEAR_CONFIGURE))
 		return
 	}
-	err = removeAllConfigFiles()
+	allCleared, err := removeAllConfigFiles()
 	if err != nil {
 		util.Errorln(err)
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
+	if allCleared {
+		util.Infoln(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
+		util.CliLogInfo(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
+		return
+	}
+	util.Infoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIP))
+	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIP))
 }
 
 // 删除已有配置信息，失败时报错
-func removeAllConfigFiles() error {
+func removeAllConfigFiles() (bool, error) {
 	var err error
-	for _, path := range []string{meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath} {
+	allCleared := true
+	for _, path := range []string{meta.ConfigPath, meta.CipherFilePath, meta.RootFolderPath} {
 		if path == meta.ConfigPath {
 			writeContentToFile(fixedContentWriter{content: "0"}, path)
 			writeContentToFile(fixedContentWriter{content: "1"}, path)
 			writeContentToFile(randomContentWriter{}, path)
 		}
-		err = os.RemoveAll(path)
-		if err != nil {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CLEAR_ERROR, handleClearConfigureError(err, path)))
+		if err = os.RemoveAll(path); err != nil {
+			allCleared = false
+			if path == meta.ConfigPath {
+				return allCleared, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CLEAR_ERROR, handleClearConfigureError(err, path)))
+			}
+			util.Errorln(handleClearConfigureError(err, path))
 		}
 	}
-	return nil
+	return allCleared, nil
 }
 
 // 处理删除配置文件的错误
 func handleClearConfigureError(err error, path string) string {
 	if os.IsPermission(err) {
 		if path == meta.RootFolderPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		} else if path == meta.ConfigPath {
 			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		}
-		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return err.Error()
 }

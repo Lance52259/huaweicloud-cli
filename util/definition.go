@@ -49,7 +49,7 @@ type ColDefinition struct {
 }
 
 var (
-	MsgLang             = GetLangByZone()
+	MsgLang             = GetOsLang()
 	Station             = cnStation
 	Environment         = betaEnv
 	PrivacyStatementUrl string

@@ -70,22 +70,22 @@ var DoConfigureCmdExpect = `
 KooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com
 
 Description:
-  查询指定配置项
+  ` + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP) + `
 
 Usage:
   ` + util.CliShortName + ` configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
 
 Params:
   --cli-profile
-    optional    string    指定配置项,缺省时使用默认配置项
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
   --cli-custom
-    optional    bool      是否操作custom参数
+    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
   --cli-output
-    optional    string    响应数据的输出格式[json|table|tsv]
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList)) + `
   --cli-query
-    optional    string    筛选响应数据的JMESPath路径
+    optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIP) + `
   --cli-output-num
-    optional    string    table输出时,是否打印行号
+    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP) + `
 `
 
 func TestDoConfigureCmdHelp(t *testing.T) {
@@ -93,7 +93,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.ConfigureOperate}
 	DoConfigureCmd(ctx)
-	expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
+	expect := util.GetMessage(util.MSG_CONFIG_HELP_TIP) + "\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
 	ctx.Write.(*bytes.Buffer).Reset()
 
@@ -116,7 +116,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 }
 
 func prepareConfigForTest() *model.Context {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
@@ -160,7 +160,7 @@ func TestDoConfigureCmd_list_show(t *testing.T) {
 	ctx.Command.Operation = config.ListOperation
 	ctx.InputParams = meta.InputParams{}
 	DoConfigureCmd(ctx)
-	except := "{\n  \"language\": \"cn\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Write.(*bytes.Buffer).Reset()
