@@ -13,11 +13,20 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestConstructUrl(t *testing.T) {
 	result := ConstructUrl(TagHttps, "test.host", "/v1/test/path", "?test=query")
 	assert.Equal(t, TagHttps+"://test.host/v1/test/path?test=query", result)
+}
+
+func TestSleepRandomTime(t *testing.T) {
+	timeBefore := time.Now().UnixMilli()
+	sleepRandomTime()
+	timeAfter := time.Now().UnixMilli()
+	timeGap := timeAfter - timeBefore
+	assert.True(t, timeGap > 200 && timeGap < 2000)
 }
 
 func TestGetMaskingIpData(t *testing.T) {

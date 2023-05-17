@@ -16,7 +16,7 @@ import (
 func TestSignDerivedAKSK(t *testing.T) {
 	request := &http.Request{
 		Header: make(http.Header),
-		URL:    &url.URL{Path: "/"},
+		URL:    &url.URL{Path: util.RefSeparator},
 		Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test"))),
 	}
 	request.Header.Add(util.HeaderContentSha256, "test")
@@ -45,7 +45,7 @@ func TestJoinSignedHeaders(t *testing.T) {
 func TestCanonicalRequest(t *testing.T) {
 	request := &http.Request{
 		Header: make(http.Header),
-		URL:    &url.URL{Path: "/"},
+		URL:    &url.URL{Path: util.RefSeparator},
 		Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test")))}
 	var signerHeaders []string
 	canonicalReq, err := canonicalRequest(request, signerHeaders)
@@ -112,7 +112,7 @@ func TestSetBasicDateForHeader(t *testing.T) {
 
 func TestCanonicalURL(t *testing.T) {
 	canonicalUrl := canonicalURL(util.NullString)
-	assert.Equal(t, "/", canonicalUrl)
+	assert.Equal(t, util.RefSeparator, canonicalUrl)
 
 	canonicalUrl = canonicalURL("/test/url")
 	assert.Equal(t, "/test/url/", canonicalUrl)

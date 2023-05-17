@@ -4,7 +4,6 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"github.com/clbanning/mxj"
 	"strconv"
 )
@@ -79,7 +78,7 @@ func InterfaceToString(name string, value interface{}) (string, error) {
 	} else if i, ok := value.(int); ok {
 		return strconv.Itoa(i), nil
 	}
-	return NullString, errors.New(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
+	return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 }
 
 // 对query参数url编码

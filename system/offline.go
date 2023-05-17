@@ -369,6 +369,14 @@ func SendRequestAndParseForMetaData(request *http.Request) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if response.StatusCode == 429 {
+		util.CLIDebug(fmt.Sprintf("API response status code is %v.Please wait a few seconds…", response.StatusCode))
+		time.Sleep(5 * time.Second)
+		response, err = model.SendRequest(request, 0, false)
+		if err != nil {
+			return nil, err
+		}
+	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
 		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {

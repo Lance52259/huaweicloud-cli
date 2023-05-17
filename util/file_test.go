@@ -290,7 +290,7 @@ func TestWriteFileWithLock(t *testing.T) {
 
 	path = filepath.Join("test", path)
 	err = WriteFileWithLock(path, []byte(text))
-	assert.EqualError(t, err, GetMessage(MSG_DIR_NOT_EXIST_ERROR))
+	EqualError(t, err, GetMessage(MSG_DIR_NOT_EXIST_ERROR))
 }
 
 func TestCopyFile(t *testing.T) {
@@ -301,7 +301,7 @@ func TestCopyFile(t *testing.T) {
 	err = CopyFile(pathSrc, pathDst)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
+		EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
 	}
 	err = createFileForTest(pathSrc, "test3")
 	assert.Nil(t, err)

@@ -52,8 +52,8 @@ var (
 	MsgLang             = GetOsLang()
 	Station             = cnStation
 	Environment         = betaEnv
-	PrivacyStatementUrl string
-	SupportBaseUrl      string
+	PrivacyStatementUrl = NullString
+	SupportBaseUrl      = NullString
 	RequestHeaderLang   = RequestHeaderCn
 	CliShortName        = "hcloud"
 	CliName             = "KooCLI"
@@ -86,6 +86,7 @@ const (
 	Comma               = ","
 	Colon               = ":"
 	AtSign              = "@"
+	ParamWithEmptyValue = "$"
 	Semicolon           = ";"
 	RefSeparator        = "/"
 	ParamOnePrefix      = "-"
@@ -94,6 +95,10 @@ const (
 	OneSpaceStr         = " "
 	SpaceStr            = "  "
 	FourSpaceStr        = "    "
+	Tabs                = "\t"
+	VerticalLine        = "|"
+	LeftBracket         = "["
+	RightBracket        = "]"
 	Yes                 = "-y"
 	ParamDebug          = "--debug"
 	ParamDryRun         = "--dryrun"
@@ -101,18 +106,9 @@ const (
 	MaxUploadFileSize   = int64(5 << 22) // 20MB
 	MaxMetadataFileSize = int64(5 << 20) // 5MB
 	maxInputCommandLen  = int(1 << 14)   // 16KB
-	CompLine            = "COMP_LINE"
-	CompPoint           = "COMP_POINT"
-	Tabs                = "\t"
-	VerticalLine        = "|"
-	LeftBracket         = "["
-	RightBracket        = "]"
-	NoSpaceToWritStr    = "no space left on device"
 	LangCn              = "cn"
 	LangEn              = "en"
 	CliOld              = ".%s.old"
-	ParamWithEmptyValue = "$"
-	SecurityTokenHeader = "X-Security-Token"
 	RawFormat           = "raw"
 	TableFormat         = "table"
 	TsvFormat           = "tsv"
@@ -122,15 +118,30 @@ const (
 	NumberWithCli       = "cli-output-num"
 )
 
+// 定义进行特殊处理的error信息
+const (
+	NoSpaceToWritStr = "no space left on device" // 写文件时，空间不足
+	NoConnection     = "No connection" // 发送请求时，未建立连接
+	IoTimeout        = "i/o timeout"
+)
+
+// 进行处理的环境变量
+const (
+	specialEnvFlag = "STACK"
+	CompLine       = "COMP_LINE"
+	CompPoint      = "COMP_POINT"
+)
+
 const (
 	HeaderContentType       = "content-type"
 	HeaderHost              = "Host"
+	HeaderAuth              = "Authorization"
+	HeaderSecurityToken     = "X-Security-Token"
+	HeaderContentSha256     = "X-Sdk-Content-Sha256"
 	DerivedBasicDateFormat  = "20060102T150405Z"
 	BasicDateFormat         = "20060102150405"
-	HeaderContentSha256     = "X-Sdk-Content-Sha256"
 	DerivationAlgorithm     = "V11-HMAC-SHA256"
 	DerivedDateFormat       = "20060102"
-	HeaderAuth              = "Authorization"
 	InfoLevel               = "info"
 	WarningLevel            = "warning"
 	ErrorLevel              = "error"
@@ -140,7 +151,6 @@ const (
 	SwaggerThreeLabelStyle  = "label"
 	SwaggerThreeMatrixStyle = "matrix"
 	SwaggerThreeFormStyle   = "form"
-	specialEnvFlag          = "STACK"
 	cloudShellValue         = "cloudshell"
 	hcloudToolkitValue      = "hcloud-toolkit"
 	DefaultFileSizeValue    = 20

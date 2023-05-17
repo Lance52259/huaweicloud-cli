@@ -174,7 +174,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 	command.IsMultipleVersion = true
 	versions = []string{"v3"}
 	operations, err = getOperationsFromRemote(command, versions)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 	assert.Empty(t, operations.ApiList)
 
 	command.Service = "HWCloudCliTest"
@@ -297,10 +297,8 @@ func TestGetVersionsFromRemote(t *testing.T) {
 	assert.True(t, testCommand.IsMultipleVersion)
 	testCommand.Service = "HWCloudCliTestTest"
 	versions, err = getVersionsFromRemote(testCommand)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "API response body:"))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"API response body: {\"error_code\":\"APIEXPLORER.1020\",\"error_msg\":\"产品不存在\"}")))
 	assert.Empty(t, versions)
 }
 
@@ -329,7 +327,7 @@ func TestGetEndpointList(t *testing.T) {
 
 	iamCommand.Service = "xx"
 	_, err = getServiceEndpoints(iamCommand)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
 func TestGetEndpointsFromRemote(t *testing.T) {
@@ -343,7 +341,7 @@ func TestGetEndpointsFromRemote(t *testing.T) {
 
 	iamCommand.Service = "xx"
 	_, err = getEndpointsFromRemote(iamCommand)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
 func TestGetRegionsFromEndpoints(t *testing.T) {
@@ -365,7 +363,8 @@ func TestGetServicesFromAPIERemote(t *testing.T) {
 	assert.True(t, len(serviceDefinitions) > 0)
 	servicesUrl = "testUrl"
 	_, err = getServicesFromAPIERemote()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR,
+		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
 }
 
@@ -377,7 +376,8 @@ func TestGetVersionsFromAPIERemote(t *testing.T) {
 	assert.True(t, command.IsMultipleVersion)
 	versionListUrl = "testUrl"
 	_, err = getVersionsFromAPIERemote(command)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	versionListUrl = apiExplorerDomain + "/v2/versions"
 }
 

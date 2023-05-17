@@ -373,8 +373,8 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 			return operationList, err
 		}
 		if apiCount == 0 {
-			// 非版本服务，遇到operation列表为空时，报错
-			return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+			// 非多版本服务，遇到operation列表为空时，报错
+			return operationList, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 		}
 		offset = offset + 100
 		if apiCount <= offset {
@@ -388,7 +388,7 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*meta.OperationList, error) {
 	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
 	if len(versions) == 0 {
-		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
+		return operationList, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
 	var responseBodyBytes []byte
 	var err error
@@ -422,7 +422,7 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 	}
 	if !hasOperations {
 		// 多版本服务，若所有版本都为空，提示错误
-		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+		return operationList, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 	}
 	return operationList, nil
 }

@@ -163,7 +163,7 @@ var (
 		model.AutoCompleteOperate, model.LogOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	reqAuthHeader     = []string{config.XAuthToken, util.HeaderAuth, util.SecurityTokenHeader}
+	reqAuthHeader     = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
 	OptionsLibForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,

@@ -50,7 +50,7 @@ func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	}
 	if len(st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用
-		req.Header.Add(util.SecurityTokenHeader, string(st))
+		req.Header.Add(util.HeaderSecurityToken, string(st))
 	}
 	xDateHeader := req.Header.Get(sign.HeaderXDate)
 	certHeader := req.Header.Get(sign.HeaderAuthorization)

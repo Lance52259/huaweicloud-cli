@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
+	"math/rand"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -45,8 +46,12 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 	for i := 0; i < retryCount+1; i++ {
 		response, err := client.Do(req)
 		if err != nil {
-			if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
+			if strings.Contains(err.Error(), util.NoConnection) || strings.Contains(err.Error(), util.IoTimeout) {
 				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
+				if i < retryCount {
+					// 因为网络问题导致接口调用失败时，进行随机间隔重试
+					sleepRandomTime()
+				}
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
 				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
@@ -56,8 +61,10 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 				return response, errors.New(getMaskingIpData(err.Error()))
 			}
 		} else if response != nil && isConnectError(response.StatusCode) {
-			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", req.Method, getMaskingIpData(req.URL.String()), response.Status))
+			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", req.Method, getMaskingIpData(req.URL.String()), response.StatusCode))
 			if i < retryCount {
+				// 因为网络问题导致接口调用失败时，进行随机间隔重试
+				sleepRandomTime()
 				continue
 			}
 			if isTargetApi {
@@ -73,6 +80,15 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 			strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
 	}
 	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+}
+
+func sleepRandomTime() {
+	// 设置随机数种子
+	rand.Seed(time.Now().UnixNano())
+	// 生成一个随机数，范围在[200, 2000]之间
+	n := rand.Intn(1800) + 200
+	// 休眠n毫秒
+	time.Sleep(time.Duration(n) * time.Millisecond)
 }
 
 // 对调用API返回的错误信息中的IP脱敏

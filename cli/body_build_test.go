@@ -52,7 +52,7 @@ func TestCheckAndSetValue_Map(t *testing.T) {
 	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
 	upItem = "test"
 	err = bp.checkAndSetValue(&upItem, 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.paramValue.MatchedApiParam.ParamType))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.paramValue.MatchedApiParam.ParamType))
 }
 
 func getTotalMatchKeyFromKeysForTest(sliceKeys, paramKey []string) string {
@@ -192,7 +192,7 @@ func TestParseArrayLike(t *testing.T) {
 	upItem["testKey"] = []interface{}{"test1", "test2", util.NullString}
 	p.paramValue.Value = "test3"
 	err = parseArrayLike(upItem, p, 3, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.paramValue.MatchedApiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.paramValue.MatchedApiParam.MaxItems, 'f', -1, 64)))
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.paramValue.MatchedApiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.paramValue.MatchedApiParam.MaxItems, 'f', -1, 64)))
 
 	p.paramValue.MatchedApiParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
 	upItem["testKey"] = []interface{}{1, 2}
@@ -203,7 +203,7 @@ func TestParseArrayLike(t *testing.T) {
 
 	p.paramValue.Value = "4.2"
 	err = parseArrayLike(upItem, p, 2, "testKey")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.paramValue.MatchedApiParam.ParamType, p.paramKey))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.paramValue.MatchedApiParam.ParamType, p.paramKey))
 }
 
 func TestIsArrayValueValid(t *testing.T) {

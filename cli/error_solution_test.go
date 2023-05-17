@@ -72,7 +72,7 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 		return
 	}
 	err = warnSolutionsFromAPIDiagnosis(ctx, "HWCloudCliTest.05", "Requested resources not found.")
-	assert.EqualError(t, err, "no solution available in API Diagnosis response")
+	util.EqualError(t, err, "no solution available in API Diagnosis response")
 	ctx.Command.Service = "ECS"
 	err = warnSolutionsFromAPIDiagnosis(ctx, "Ecs.0812", "Current flavor %s can not resize to flavor %s.")
 	assert.Nil(t, err)
@@ -105,7 +105,7 @@ func TestSimplifySolField(t *testing.T) {
 
 func TestWarnSolFromErrCenter(t *testing.T) {
 	err, query := warnSolutionsFromErrCenter(util.NullString, model.IamServer)
-	assert.EqualError(t, err, "error code is empty")
+	util.EqualError(t, err, "error code is empty")
 	assert.Equal(t, util.RefSeparator+model.IamServer, query)
 
 	err, query = warnSolutionsFromErrCenter("1106", model.IamServer)
@@ -113,11 +113,11 @@ func TestWarnSolFromErrCenter(t *testing.T) {
 	assert.Equal(t, "?keyword=1106&productshort=iam", query)
 
 	err, query = warnSolutionsFromErrCenter("not exist", "test")
-	assert.EqualError(t, err, "no solution available in Error Center response")
+	util.EqualError(t, err, "no solution available in Error Center response")
 	assert.Equal(t, "/test", query)
 
 	err, query = warnSolutionsFromErrCenter("VPC.0003", "test")
-	assert.EqualError(t, err, "no solution available for current service in Error Center response")
+	util.EqualError(t, err, "no solution available for current service in Error Center response")
 	assert.Equal(t, "?keyword=VPC.0003", query)
 }
 

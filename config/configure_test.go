@@ -366,8 +366,12 @@ func TestGetInitParam(t *testing.T) {
 	assert.Nil(t, err)
 	paramMap := meta.InputParams{}
 	assert.Nil(t, getInitParam(paramMap, XAuthToken))
-	assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
-	assert.Error(t, io.EOF, getInitParam(paramMap, SecretKey))
+	util.EqualError(t, getInitParam(paramMap, AccessKey), fmt.Sprint(util.UseError, io.EOF.Error()))
+	if util.IsWindows() {
+		util.EqualError(t, getInitParam(paramMap, SecretKey), fmt.Sprint(util.UseError, "The handle is invalid."))
+	} else {
+		util.EqualError(t, getInitParam(paramMap, SecretKey), fmt.Sprint(util.UseError, "inappropriate ioctl for device"))
+	}
 }
 
 func TestCheckInitParamValid(t *testing.T) {

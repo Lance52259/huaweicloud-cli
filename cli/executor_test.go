@@ -4,6 +4,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -268,24 +269,24 @@ func TestRestInvoke(t *testing.T) {
 	debugPreRequest := &meta.CLIDebugRequest{HostList: []string{"test"}}
 	profile := &config.Profile{RetryCount: 0}
 	rsp, err := restInvoke(preRequest, debugPreRequest, profile, write)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error"))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error")))
 	assert.Nil(t, rsp)
 
 	preRequest.AuthMode = []meta.AuthMode{meta.AkSk}
 	preRequest.Body = []string{"test"}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "invalid request data"))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "invalid request data")))
 	assert.Nil(t, rsp)
 
 	preRequest.Body = "test"
 	preRequest.Headers = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "parse \"://test.com\": missing protocol scheme"))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "parse \"://test.com\": missing protocol scheme")))
 	assert.Nil(t, rsp)
 
 	preRequest.Scheme = "ftp"
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, preRequest.Scheme))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, preRequest.Scheme)))
 	assert.Nil(t, rsp)
 
 	util.DryRunMode = true

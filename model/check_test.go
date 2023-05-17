@@ -19,7 +19,7 @@ func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
 	}
 	paramKey := "test"
 	err := checkNotBodyParam(apiParam, paramKey, "1")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	err = checkNotBodyParam(apiParam, paramKey, "5")
 	assert.Nil(t, err)
 	apiParam = meta.InnerParam{
@@ -30,7 +30,7 @@ func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
 		Minimum:   3.3,
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "1.1")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	err = checkNotBodyParam(apiParam, paramKey, "5.5")
 	assert.Nil(t, err)
 }
@@ -52,7 +52,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 		MaxLength: 8,
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "12")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
 	err = checkNotBodyParam(apiParam, paramKey, "NVTMTXKI")
 	assert.Nil(t, err)
 
@@ -64,7 +64,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 		EnumValue: enum,
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "123")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"aaa", "bbb", "ccc"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"aaa", "bbb", "ccc"})))
 	err = checkNotBodyParam(apiParam, paramKey, "aaa")
 	assert.Nil(t, err)
 
@@ -74,11 +74,11 @@ func TestCheckNotBodyParam(t *testing.T) {
 		ParamType: "boolean",
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "abc")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	err = checkNotBodyParam(apiParam, paramKey, "false")
 	assert.Nil(t, err)
 	err = checkNotBodyParam(apiParam, paramKey, "1.1")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	err = checkNotBodyParam(apiParam, paramKey, "1")
 	assert.Nil(t, err)
 
@@ -97,10 +97,10 @@ func TestIsStringValueValid(t *testing.T) {
 	err := IsStringValueValid(&apiParam, paramKey, "testKey")
 	assert.Nil(t, err)
 	err = IsStringValueValid(&apiParam, paramKey, "testKey1")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
 	apiParam.EnumValue = nil
 	err = IsStringValueValid(&apiParam, paramKey, "testValueOne")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
 	apiParam.MaxLength = 0
 	err = IsStringValueValid(&apiParam, paramKey, "testValueOne")
 	assert.Nil(t, err)
@@ -110,14 +110,14 @@ func TestIsIntegerValueValid(t *testing.T) {
 	tmpParam := meta.InnerParam{ParamName: util.ParamObject, ParamType: string(IntegerType)}
 	paramKey := "test"
 	_, err := IsIntegerValueValid(&tmpParam, paramKey, "22")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 
 	tmpParam.EnumValue = []interface{}{1, 2, 3}
 	value, err := IsIntegerValueValid(&tmpParam, paramKey, "2")
 	assert.Nil(t, err)
 	assert.Equal(t, 2, value)
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "21")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1", "2", "3"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1", "2", "3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64
@@ -129,38 +129,38 @@ func TestIsIntegerValueValid(t *testing.T) {
 	tmpParam.Minimum = 10
 	tmpParam.Maximum = math.MaxInt64
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "-2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(tmpParam.Minimum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(tmpParam.Minimum)))
 
 	tmpParam.Minimum = math.MinInt64
 	tmpParam.Maximum = 30
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "32")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(tmpParam.Maximum)))
 
 	tmpParam.Minimum = 10
 	value, err = IsIntegerValueValid(&tmpParam, paramKey, "22")
 	assert.Nil(t, err)
 	assert.Equal(t, 22, value)
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "33")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "-2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 }
 
 func TestIsFloatValueValid(t *testing.T) {
 	tmpParam := meta.InnerParam{ParamName: util.ParamObject, ParamType: string(FloatType)}
 	paramKey := "test"
 	_, err := IsFloatValueValid(&tmpParam, paramKey, "aa")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
 
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "22.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 
 	tmpParam.EnumValue = []interface{}{1.1, 2.2, 3.3}
 	value, err := IsFloatValueValid(&tmpParam, paramKey, "2.2")
 	assert.Nil(t, err)
 	assert.Equal(t, 2.2, value)
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "21.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64
@@ -171,19 +171,19 @@ func TestIsFloatValueValid(t *testing.T) {
 
 	tmpParam.Minimum = 10.0
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "2.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(tmpParam.Minimum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinValue(tmpParam.Minimum)))
 
 	tmpParam.Minimum = math.MinInt64
 	tmpParam.Maximum = 30.0
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "32")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMaxValue(tmpParam.Maximum)))
 
 	tmpParam.Minimum = 10.0
 	value, err = IsFloatValueValid(&tmpParam, paramKey, "22.2")
 	assert.Nil(t, err)
 	assert.Equal(t, 22.2, value)
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "33.3")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "-2.2")
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 }
