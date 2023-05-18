@@ -159,40 +159,40 @@ func simplifySolField(sol string) string {
 
 // 当前html标签结束时，根据实际情况处理内容
 func (hs *htmlSimplifier) dealWithHtmlSymbol() {
-	symbol := hs.htmlBuf.String()
+	s := hs.htmlBuf.String()
 	hs.htmlBuf.Reset()
-	if symbol == "<p>" {
+	if s == "<p>" {
 		hs.pSymbolCount++
-	} else if symbol == "</p>" {
+	} else if s == "</p>" {
 		hs.pSymbolCount--
-	} else if symbol == "<div>" {
+	} else if s == "<div>" {
 		hs.divSymbolCount++
-	} else if symbol == "</div>" {
+	} else if s == "</div>" {
 		hs.divSymbolCount--
-	} else if symbol == "<span>" {
+	} else if s == "<span>" {
 		hs.spanSymbolCount++
-	} else if symbol == "</span>" {
+	} else if s == "</span>" {
 		hs.spanSymbolCount--
-	} else if symbol == "<strong>" {
+	} else if s == "<strong>" {
 		hs.strongSymbolCount++
-	} else if symbol == "</strong>" {
+	} else if s == "</strong>" {
 		hs.strongSymbolCount--
-	} else if symbol == "<ul>" {
+	} else if s == "<ul>" {
 		hs.ulSymbolCount++
-	} else if symbol == "</ul>" {
+	} else if s == "</ul>" {
 		hs.ulSymbolCount--
-	} else if symbol == "<li>" {
+	} else if s == "<li>" {
 		hs.liSymbolCount++
 		// li的内容前加一个"*"，增加可读性
 		hs.textBuf.WriteRune('*')
-	} else if symbol == "</li>" {
+	} else if s == "</li>" {
 		hs.liSymbolCount--
-	} else if strings.HasPrefix(symbol, "<a href=") && strings.HasSuffix(symbol, ">") {
+	} else if strings.HasPrefix(s, "<a href=") && strings.HasSuffix(s, ">") {
 		hs.aSymbolCount++
-		trimmed := strings.TrimPrefix(symbol, "<a href=")
+		trimmed := strings.TrimPrefix(s, "<a href=")
 		// 把a标签中的链接内容拿出来，用来添加到文字内容的后面
 		hs.aLink = strings.TrimSuffix(trimmed, ">")
-	} else if symbol == "</a>" {
+	} else if s == "</a>" {
 		hs.aSymbolCount--
 		if hs.aLink != util.NullString {
 			// 链接标签保留原有的链接内容
@@ -200,7 +200,7 @@ func (hs *htmlSimplifier) dealWithHtmlSymbol() {
 			hs.aLink = util.NullString
 		}
 	} else {
-		hs.textBuf.WriteString(symbol)
+		hs.textBuf.WriteString(s)
 	}
 }
 

@@ -26,7 +26,7 @@ func TestSleepRandomTime(t *testing.T) {
 	sleepRandomTime()
 	timeAfter := time.Now().UnixMilli()
 	timeGap := timeAfter - timeBefore
-	assert.True(t, timeGap > 200 && timeGap < 2000)
+	assert.True(t, timeGap > 500 && timeGap < 5000)
 }
 
 func TestGetMaskingIpData(t *testing.T) {

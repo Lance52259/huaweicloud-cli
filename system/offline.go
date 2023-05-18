@@ -370,7 +370,7 @@ func SendRequestAndParseForMetaData(request *http.Request) ([]byte, error) {
 		return nil, err
 	}
 	if response.StatusCode == 429 {
-		util.CLIDebug(fmt.Sprintf("API response status code is %v.Please wait a few seconds…", response.StatusCode))
+		util.CLIDebug(fmt.Sprintf("API response status code is %v. Please wait a few seconds…", response.StatusCode))
 		time.Sleep(5 * time.Second)
 		response, err = model.SendRequest(request, 0, false)
 		if err != nil {

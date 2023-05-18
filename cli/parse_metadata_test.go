@@ -66,10 +66,7 @@ func TestParseServices(t *testing.T) {
 
 func TestParseServicesDate(t *testing.T) {
 	_, err := parseServicesDate([]byte("\"id\":\"123\""))
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
 	_, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)))
@@ -148,10 +145,8 @@ func TestParseOriginVersions(t *testing.T) {
 func TestParseAPIEEndpoints(t *testing.T) {
 	endpointList := &meta.EndpointList{}
 	_, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
+
 	_, err = parseAPIEEndpoints([]byte("{\"id\":\"123\"}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 
@@ -183,9 +178,7 @@ func TestParseAPIEEndpoints(t *testing.T) {
 func TestParseOriginEndpoints(t *testing.T) {
 	endpointList := &meta.EndpointList{}
 	err := parseOriginEndpoints([]byte("\"id\":\"123\""), endpointList)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
 	_, err = parseAPIEEndpoints([]byte("{\"groups\":120}"), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
@@ -248,10 +241,8 @@ func TestParseEndpoints(t *testing.T) {
 func TestParseAPIEOperations(t *testing.T) {
 	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
 	_, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
+
 	_, err = parseAPIEOperations([]byte("{\"id\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 

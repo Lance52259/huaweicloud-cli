@@ -119,10 +119,7 @@ func TestAppendContentToFile(t *testing.T) {
 	assert.Nil(t, err)
 	path := filepath.Join(homePath, "test1.txt")
 	err = appendContentToFile(path, "test1")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.EqualError(t, err, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR))
-	}
+	util.EqualError(t, err, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR))
 	err = createFileForTest(path, "test1")
 	assert.Nil(t, err)
 	err = appendContentToFile(path, "test1")
