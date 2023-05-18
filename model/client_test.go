@@ -26,7 +26,7 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 		config.SecretKey:        &meta.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkpSecureVerify(command, inputCmd)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Len(t, inputCmd, 3)
 	assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
@@ -34,7 +34,8 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	command.IsAutoComplete = false
 	ClientSkipSecureVerify.profileParam = nil
 	err = BuildSkpSecureVerify(command, inputCmd)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.BracketSliceToString(config.BoolValueList))))
 	assert.Len(t, inputCmd, 2)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
 	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
@@ -116,12 +117,12 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf: &config.Conf{}}}
 	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	flag, err := setProfileForCommandByParam()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "setProfileForCommandByParam", HasParsed: true}
 	flag, err = setProfileForCommandByParam()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.False(t, flag)
 
 	paramMap := meta.InputParams{
@@ -148,7 +149,7 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.cliProfileParam = nil
 	flag, err = setProfileForCommandByParam()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 }
 

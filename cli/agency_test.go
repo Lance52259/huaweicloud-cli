@@ -13,7 +13,8 @@ import (
 
 func TestBuildEcsAgProfile(t *testing.T) {
 	profile, err := buildEcsAgProfile()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	assert.Empty(t, profile.AccessKeyId)
 	assert.Empty(t, profile.SecretAccessKey)
 }
@@ -21,7 +22,8 @@ func TestBuildEcsAgProfile(t *testing.T) {
 func TestGetEcsAgTempAKSK(t *testing.T) {
 	profile := &config.Profile{}
 	err := getEcsAgTempAKSK(profile)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	assert.Empty(t, profile.AccessKeyId)
 	assert.Empty(t, profile.SecretAccessKey)
 }
@@ -30,19 +32,19 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	agProfile := &config.Profile{}
 	responseBodyMap := map[string]interface{}{}
 	err := getAgCredFromResponse(responseBodyMap, agProfile)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
 	responseBodyMap = map[string]interface{}{"credential": "2021-10-08T10:48:22.542000Z"}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
 	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{"expires_at": "2021-10-08T10:48:22.542000Z"}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
 	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{ecsAgRspAKName: 123}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
 	err = config.SetConfigKeyAndNonce(agProfile)
 	assert.Nil(t, err)
@@ -122,7 +124,7 @@ func TestBuildProfileByAg_AKSK(t *testing.T) {
 	err = buildProfileByAg(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "error")
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
 	}
 }
 
@@ -148,7 +150,7 @@ func TestCreateAndSetProfileByAg_Token(t *testing.T) {
 	err := buildProfileByAg(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "error")
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
 	}
 }
 
@@ -182,26 +184,35 @@ func TestGetAgToken(t *testing.T) {
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "test"})
 	err := getAgToken(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 
 	ctx.AuthParams[config.XAuthToken] = &test
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
+	}
 
 	ctx.AuthParams[config.UserName] = &test
 	ctx.AuthParams[config.Password] = &test
 	ctx.AuthParams[config.Domain] = &test
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Unauthorized")
+	}
 
 	ctx.AuthParams[config.AccessKey] = &test
 	ctx.AuthParams[config.SecretKey] = &test
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
+	}
 
 	ctx.AuthParams[config.SourceProfile] = &test
 	err = getAgToken(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
 }
 
 func createConfigureForTest(paramMap meta.InputParams) (*config.Configuration, error) {
@@ -225,7 +236,7 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
 	delete(ctx.AuthParams, config.AccessKey)
 	err = getAgTokenBySourceProfile(ctx, "test")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 
 	paramMap := meta.InputParams{config.ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		config.Mode:            &meta.InputParam{Value: string(meta.AkSk), HasParsed: true},
@@ -247,64 +258,84 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	}
 	ctx.Command.Conf.Configuration = configuration
 	err = getAgTokenBySourceProfile(ctx, "test")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), "test01", "cli-agency-domain-id/cli-agency-domain-name")))
 
-	ctx.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test"}
+	ctx.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test", ProfileName: "test01"}
 	err = getAgTokenBySourceProfile(ctx, "test")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), "test01", config.AgName)))
 
 	ctx.Command.Conf.CustomProfile.AgencyName = "test"
 	ctx.Command.Conf.CustomProfile.AgencyDomainId = "test"
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
+	}
 
 	ctx.AuthParams[config.AgDomainName] = &test
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
+	}
 }
 
 func TestGetAgTokenByAkSk(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "test"})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByAkSk(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, "cli-access-key,cli-secret-key")))
 
 	ctx.AuthParams[config.AccessKey] = &test
 	ctx.AuthParams[config.SecretKey] = &test
 	err = getAgTokenByAkSk(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
+	}
 }
 
 func TestGetAgTokenByAccount(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "test"})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByAccount(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, "cli-username,cli-password,cli-domain")))
 
 	ctx.AuthParams[config.UserName] = &test
 	ctx.AuthParams[config.Password] = &test
 	ctx.AuthParams[config.Domain] = &test
 	err = getAgTokenByAccount(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+	}
 }
 
 func TestGetAgTokenByToken(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "test"})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByToken(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 
 	ctx.AuthParams[config.XAuthToken] = &test
 	ctx.Command.Profile.Region = "cn-north-7"
 	err = getAgTokenByToken(ctx)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+	}
 }
 
 func TestGetAgTokenByProfile(t *testing.T) {
 	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "test"})
 	test := meta.InputParam{Value: "test", HasParsed: true}
 	err := getAgTokenByProfile(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 
 	paramMap := meta.InputParams{
 		config.ProfileField:  &test,
@@ -320,19 +351,20 @@ func TestGetAgTokenByProfile(t *testing.T) {
 	}
 	ctx.Command.Conf.Configuration = configuration
 	err = getAgTokenByProfile(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test01")))
 
 	ctx.Options[config.ProfileField] = &test
 	err = getAgTokenByProfile(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test01")))
 
-	ctx.Command.Conf.CustomProfile = &config.Profile{}
+	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "test01"}
 	err = getAgTokenByProfile(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), "test01", config.SourceProfile)))
 
-	ctx.Command.Conf.CustomProfile.SourceProfile = "test01"
 	err = getAgTokenByProfile(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), "test01", config.SourceProfile)))
 }
 
 func TestObtainAgencyTokenFromRemote(t *testing.T) {
@@ -341,12 +373,12 @@ func TestObtainAgencyTokenFromRemote(t *testing.T) {
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
 	token, err := obtainAgencyTokenFromRemote(ctx, profile)
 	assert.Empty(t, token)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details")))
 
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	token, err = obtainAgencyTokenFromRemote(ctx, profile)
 	assert.Empty(t, token)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme"))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
 }
 
 func TestConvertAgProfileToTokenProfile(t *testing.T) {
@@ -384,7 +416,9 @@ func TestConvertAgProfileToTokenProfile(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.AgencyDomainName = "test"
 	err = convertAgProfileToTokenProfile(ctx)
 	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+	}
 }
 
 func TestBuildGlobalScopeForAgToken(t *testing.T) {

@@ -246,10 +246,7 @@ func TestCheckOriginFileShaValue(t *testing.T) {
 	}
 	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
 	err = checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {

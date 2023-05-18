@@ -19,7 +19,7 @@ func TestParseCompletion(t *testing.T) {
 	assert.Nil(t, complete)
 	complete = ParseCompletion("test", "aa")
 	assert.Nil(t, complete)
-	complete = ParseCompletion(" ", "0")
+	complete = ParseCompletion(util.OneSpaceStr, "0")
 	assert.Equal(t, &Complete{}, complete)
 	line := util.CliShortName + " --help css ShowPolicy "
 	complete = ParseCompletion(line, strconv.Itoa(len(line)))
@@ -32,7 +32,6 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-	SetCliLogger()
 	conf := config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}
 	commandLind := util.CliShortName + " --help "
 	complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -31,26 +31,14 @@ func TestSplitInteractiveInput(t *testing.T) {
 	assert.Equal(t, []string{"testA # this is a test case \n testB"}, result)
 
 	_, err = splitInteractiveInput("\"")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.EqualError(t, err, "EOF found when expecting closing quote")
-	}
+	util.EqualError(t, err, "EOF found when expecting closing quote")
 
 	_, err = splitInteractiveInput("\\")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.EqualError(t, err, "EOF found after escape character")
-	}
+	util.EqualError(t, err, "EOF found after escape character")
 
 	_, err = splitInteractiveInput("'t")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.EqualError(t, err, "EOF found when expecting closing quote")
-	}
+	util.EqualError(t, err, "EOF found when expecting closing quote")
 
 	_, err = splitInteractiveInput("\"\\")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.EqualError(t, err, "EOF found after escape character")
-	}
+	util.EqualError(t, err, "EOF found after escape character")
 }

@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/util"
 	"strconv"
 	"testing"
+	"time"
 )
 
 func TestMetaCmdHelp(t *testing.T) {
@@ -58,7 +59,7 @@ func TestUpdateOperationHelp(t *testing.T) {
 	ctx.Write = write
 	updateOperationHelp(ctx)
 	result := ctx.Write.(*bytes.Buffer).String()
-	assert.Contains(t, result, "Copyright(C) 2020-2023")
+	assert.Contains(t, result, "Copyright(C) 2020-"+strconv.Itoa(time.Now().Year()))
 	assert.Contains(t, result, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName))
 	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
 	assert.Contains(t, result, util.ParamPrefix+config.SkipSecureVerify)

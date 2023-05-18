@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
 import (
@@ -20,7 +20,7 @@ func TestAesEncrypt(t *testing.T) {
 	_, err = AesDecrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), GCM)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+		EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
 	}
 	enData, err = AesEncrypt([]byte(text), []byte(cryptKey), []byte(nonceStr), "test")
 	assert.Nil(t, err)
@@ -31,7 +31,7 @@ func TestAesGcmEncrypt(t *testing.T) {
 	_, err := AesGcmEncrypt([]byte(NullString), []byte(NullString), []byte(NullString))
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.EqualError(t, err, "input text is empty")
+		EqualError(t, err, "input text is empty")
 	}
 }
 
@@ -39,7 +39,7 @@ func TestAesGcmDecrypt(t *testing.T) {
 	_, err := AesGcmDecrypt([]byte(NullString), []byte(NullString), []byte(NullString))
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.EqualError(t, err, "cryptData is empty")
+		EqualError(t, err, "cryptData is empty")
 	}
 }
 

@@ -34,7 +34,7 @@ func TestFormatRequestData(t *testing.T) {
 
 	body, err = formatRequestData(1)
 	assert.Nil(t, body)
-	assert.EqualError(t, err, "invalid request data")
+	util.EqualError(t, err, "invalid request data")
 }
 
 var headerParamCtx = &model.Context{
@@ -122,13 +122,13 @@ func TestGetRequestQuery(t *testing.T) {
 	result, debugResult, err = getRequestQuery(ctx)
 	assert.Empty(t, result)
 	assert.Empty(t, debugResult)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
 
 	ctx.QueryParams = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
 	result, debugResult, err = getRequestQuery(ctx)
 	assert.Empty(t, result)
 	assert.Empty(t, debugResult)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "test"))
 
 	ctx.QueryParams["test"] = &meta.InputParam{Value: "token", HasParsed: true, IsEncrypt: true}
 	result, debugResult, err = getRequestQuery(ctx)
@@ -141,14 +141,14 @@ func TestAssembleHeader(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	param := meta.InnerParam{ParamName: config.XAuthToken, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
 	err := assembleHeader(ctx, param, nil, util.Comma)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
 }
 
 func TestAssembleHeaderBasicParam(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	param := meta.InnerParam{ParamName: config.XAuthToken, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
 	err := assembleHeaderBasicParam(ctx, param, nil)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.XAuthToken))
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -199,7 +199,7 @@ func TestBuildQuery(t *testing.T) {
 		}}}
 	cliRequest = &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err = buildQuery(ctx, cliRequest)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, "test2")))
 }
 
 func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
@@ -320,7 +320,7 @@ func TestBuildPath(t *testing.T) {
 	cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest("is_multi"))
 	err = buildPath(ctx, cliRequest, regionValue)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "is_multi"))
 }
 
 func buildNewParamForTest(name string) meta.InnerParam {
@@ -500,7 +500,7 @@ func TestBuildCookieNoSupport(t *testing.T) {
 	}}
 	cliRequest := &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err := buildCookie(ctx, cliRequest)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, "sidString")))
 
 	ctx = model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
@@ -517,7 +517,7 @@ func TestBuildCookieNoSupport(t *testing.T) {
 	})
 	cliRequest = &meta.CLIRequest{Headers: meta.InputParams{}, Cookie: meta.InputParams{}}
 	err = buildCookie(ctx, cliRequest)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, "sidInt")))
 }
 
 func TestBuildCookieOrdinary(t *testing.T) {
@@ -565,22 +565,13 @@ func TestAssignmentToPath(t *testing.T) {
 func TestIsPathValid(t *testing.T) {
 	path := "/v3/projects/{{project_id}}/{{domain_id}}"
 	err := isPathValid(path)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"), err.Error())
-	}
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"))
 	path = "/v3/projects/{{project_id"
 	err = isPathValid(path)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
-	}
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 	path = "/v3/projects/{project_id}"
 	err = isPathValid(path)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
-	}
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 	path = "/v3/projects/project/domain"
 	err = isPathValid(path)
 	assert.Nil(t, err)
@@ -623,7 +614,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	assert.Equal(t, "testProjectId", paramMap[model.UserProjectId])
 	ctx.Command.ServiceCategory = "CodeArts"
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 	ctx.Command.ServiceCategory = util.NullString
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
 	ctx.Command.Profile.ProjectId = "testProjectIdValue"
@@ -648,7 +639,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.ProjectId = util.NullString
 	ctx.Command.Profile.ProjectId = util.NullString
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
 }
 
 func TestGetDomainIdFromCtx(t *testing.T) {
@@ -689,7 +680,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.DomainId = util.NullString
 	ctx.Command.Profile.DomainId = util.NullString
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
 }
 
 func TestBuildFormDataParams(t *testing.T) {
@@ -701,7 +692,7 @@ func TestBuildFormDataParams(t *testing.T) {
 	mpWriter := multipart.NewWriter(formDataBuff)
 	ctx.FormData = meta.InputParams{"test3": &meta.InputParam{Value: "testValue1", HasParsed: true}}
 	err := buildFormDataParams(ctx, mpWriter)
-	assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test3"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test3")))
 
 	ctx.FormData = meta.InputParams{"test2": &meta.InputParam{Value: "testValue2", HasParsed: true}}
 	err = buildFormDataParams(ctx, mpWriter)
@@ -718,9 +709,6 @@ func TestBuildFormDataParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, "test1", util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	err = mpWriter.Close()
 	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 }
 
 func TestBuildFileFormDataParams(t *testing.T) {
@@ -740,21 +728,19 @@ func TestBuildFileFormDataParams(t *testing.T) {
 	assert.Nil(t, err)
 	err = mpWriter.Close()
 	assert.Nil(t, err)
-	if err != nil {
-		return
+	if err == nil {
+		util.RemovePath(tempFile)
 	}
-	util.RemovePath(tempFile)
 }
 
 func TestBuildCookieParams(t *testing.T) {
 	params := meta.InputParams{"test": &meta.InputParam{Value: "testValue", HasParsed: true}}
 	request, err := http.NewRequest(util.GetMethod, util.NullString, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
-	if err != nil {
-		return
+	if err == nil {
+		buildCookieParams(params, request)
+		assert.Contains(t, request.Header.Get("Cookie"), "testValue")
 	}
-	buildCookieParams(params, request)
-	assert.Contains(t, request.Header.Get("Cookie"), "testValue")
 }
 
 func TestBuildRequestBody_jsonInput(t *testing.T) {

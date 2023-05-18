@@ -280,7 +280,7 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 	}
 	err := ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
-	if assert.Error(t, err) {
+	if err != nil {
 		assert.Contains(t, err.Error(), "Token")
 		assert.Contains(t, err.Error(), "Account")
 		assert.Contains(t, err.Error(), "AKSK")
@@ -293,7 +293,7 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 	}
 	err = ctx.checkSingleAuthParamGroup()
 	assert.NotNil(t, err)
-	if assert.Error(t, err) {
+	if err != nil {
 		assert.Contains(t, err.Error(), "Token")
 		assert.Contains(t, err.Error(), "AKSK")
 	}

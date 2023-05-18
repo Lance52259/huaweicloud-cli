@@ -175,37 +175,25 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	assert.Nil(t, err)
 	cmd := &Command{}
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
 	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline)))
 	c.Offline = util.TrueStr
 	paramMap = meta.InputParams{config.Warning: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Warning)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Warning)))
 	c.Warning = util.TrueStr
 	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
 	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}, config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true},
 		config.Warning: &meta.InputParam{Value: "test", HasParsed: true}, config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)

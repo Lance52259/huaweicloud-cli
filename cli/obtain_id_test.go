@@ -36,7 +36,8 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
-	assert.Error(t, err, "Region parameter is empty.")
+	util.EqualError(t, err, "Region parameter is empty.")
+
 	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 
@@ -75,34 +76,34 @@ func TestGetPublicRegionList(t *testing.T) {
 func TestSendRequestForId(t *testing.T) {
 	response, err := sendRequestForId(&model.Context{})
 	assert.Nil(t, response)
-	assert.EqualError(t, err, "failed to obtain API details")
+	util.EqualError(t, err, "failed to obtain API details")
 }
 
 func TestParseDomainId(t *testing.T) {
 	response := map[string]interface{}{"test": "ss"}
 	domainId, err := parseDomainId(response)
 	assert.Empty(t, domainId)
-	assert.EqualError(t, err, "incorrect response body")
+	util.EqualError(t, err, "incorrect response body")
 
 	response = map[string]interface{}{"domains": []interface{}{}}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
-	assert.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId", "testDomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
-	assert.EqualError(t, err, "the response body contains multiple domain IDs")
+	util.EqualError(t, err, "the response body contains multiple domain IDs")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
-	assert.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"test": "DomainId"}}}
 	domainId, err = parseDomainId(response)
 	assert.Empty(t, domainId)
-	assert.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "the response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"id": "DomainId"}}}
 	domainId, err = parseDomainId(response)
@@ -114,12 +115,12 @@ func TestParseProjectIdResponse(t *testing.T) {
 	response := map[string]interface{}{"test": "ss"}
 	projectId, err := parseProjectIdResponse(response)
 	assert.Empty(t, projectId)
-	assert.EqualError(t, err, "incorrect response body")
+	util.EqualError(t, err, "incorrect response body")
 
 	response = map[string]interface{}{"projects": "ss"}
 	projectId, err = parseProjectIdResponse(response)
 	assert.Empty(t, projectId)
-	assert.EqualError(t, err, "the response body is not an array")
+	util.EqualError(t, err, "the response body is not an array")
 
 	response = map[string]interface{}{"projects": []interface{}{"testProjectId"}}
 	projectId, err = parseProjectIdResponse(response)

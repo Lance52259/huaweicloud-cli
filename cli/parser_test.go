@@ -474,7 +474,7 @@ func TestParseStringAndFile(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "testValue", upItem[currentKey].(string))
 	err = parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "0.125", HasParsed: true}, tmpParam)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
 }
 
 func TestParseInteger(t *testing.T) {
@@ -495,7 +495,7 @@ func TestParseInteger(t *testing.T) {
 	paramValue.IsEncrypt = false
 	paramValue.Value = "0.25"
 	err = parseInteger(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.integerParam"))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.integerParam"))
 }
 
 func TestParseNumberAndFloat(t *testing.T) {
@@ -519,7 +519,7 @@ func TestParseNumberAndFloat(t *testing.T) {
 	assert.Equal(t, float64(1), upItem[currentParam])
 	paramValue.Value = "test"
 	err = parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
 	assert.Equal(t, float64(1), upItem[currentParam])
 }
 
@@ -540,7 +540,7 @@ func TestParseBoolean(t *testing.T) {
 	util.DryRunMode = false
 	paramValue.Value = "test"
 	err = parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.booleanParam"))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.booleanParam"))
 }
 
 func TestIsDryRun(t *testing.T) {
@@ -582,11 +582,11 @@ func TestDoOutput(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	outputInfo := config.BuildInitOutputInfo()
 	ctx.Command = &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
-	ctx.Command.Output.FilterExpression="response_body.token.methods"
+	ctx.Command.Output.FilterExpression = "response_body.token.methods"
 	doOutput(result, response, ctx)
 	assert.True(t, true)
-	ctx.Command.HandleAfterRequest=nil
-	ctx.Command.Output.FilterExpression="token.methods"
+	ctx.Command.HandleAfterRequest = nil
+	ctx.Command.Output.FilterExpression = "token.methods"
 	doOutput(result, response, ctx)
 	assert.True(t, true)
 }

@@ -251,8 +251,5 @@ func TestRenameCli(t *testing.T) {
 
 func TestCheckUpdateShaValue(t *testing.T) {
 	err := checkUpdateShaValue([]byte("test"), "test")
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
 }

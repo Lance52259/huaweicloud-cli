@@ -9,7 +9,9 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestDoConfigureCmd(t *testing.T) {
@@ -67,7 +69,7 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 var DoConfigureCmdExpect = `
-KooCLI Version 0.1 Copyright(C) 2020-2023 www.huaweicloud.com
+KooCLI Version 0.1 Copyright(C) 2020-` + strconv.Itoa(time.Now().Year()) + ` www.huaweicloud.com
 
 Description:
   ` + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP) + `

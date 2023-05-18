@@ -320,10 +320,8 @@ func TestRegionErrorMessage(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)))
 
 	err = regionErrorMessage(endpoints, config.RegionWithCli)
-	assert.NotNil(t, err)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)))
 
 	err = regionErrorMessage(endpoints, util.NullString)
-	assert.NotNil(t, err)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))
 }

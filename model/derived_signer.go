@@ -35,7 +35,7 @@ func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 	}
 	if len(derivedAKSKAuth.st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用
-		req.Header.Add(util.SecurityTokenHeader, string(derivedAKSKAuth.st))
+		req.Header.Add(util.HeaderSecurityToken, string(derivedAKSKAuth.st))
 	}
 
 	// step1: 获取基准时间并添加header
