@@ -87,7 +87,8 @@ func TestCheckDownloadPath(t *testing.T) {
 	}()
 	paramMap[config.DownloadPath] = &meta.InputParam{Value: tempPath, HasParsed: true}
 	_, err = checkDownloadPath(paramMap, "template")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
+		util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))))
 }
 
 func TestParseSamples(t *testing.T) {
@@ -141,7 +142,7 @@ func TestParseSamples(t *testing.T) {
 
 func TestTemplateList(t *testing.T) {
 	testParams := meta.InputParams{config.OutputRows: &meta.InputParam{Value: "templates", HasParsed: true},
-		config.OutputNumWithCli: &meta.InputParam{Value: "false", HasParsed: true},
+		config.OutputNumWithCli: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		config.QueryWithCli:     &meta.InputParam{Value: "templates[].id", HasParsed: true}}
 	err := templateList(testParams)
 	assert.Nil(t, err)
@@ -151,10 +152,8 @@ func TestTemplateList(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	err = templateList(testParams)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
+		"Get \"test\": unsupported protocol scheme \"\"")))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -168,10 +167,8 @@ func TestTemplateDownload(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	err = templateDownload(testParams)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
+		"Get \"test\": unsupported protocol scheme \"\"")))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -181,10 +178,8 @@ func TestGetTemplateName(t *testing.T) {
 	tempCodelabsListUrl := codelabsListCodeSamples
 	codelabsListCodeSamples = "test"
 	_, err = getTemplateName("test")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
+		"Get \"test\": unsupported protocol scheme \"\"")))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -216,19 +211,19 @@ func TestDoTemplate(t *testing.T) {
 func TestAssembleTemplateAttribute(t *testing.T) {
 	templates := []interface{}{"test"}
 	_, err := assembleTemplateAttribute(templates)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
 	templates = []interface{}{map[string]interface{}{
 		"id": "TemplateUrl",
 	}}
 	_, err = assembleTemplateAttribute(templates)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
 	templates = []interface{}{map[string]interface{}{
 		"codesamples_id": "testTemplateId",
 	}}
 	_, err = assembleTemplateAttribute(templates)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 
 	templates = []interface{}{
 		map[string]interface{}{
@@ -255,10 +250,8 @@ func TestAssembleTemplateAttribute(t *testing.T) {
 
 func TestGetTemplateZipFromRemote(t *testing.T) {
 	err := getTemplateZipFromRemote("test", "test")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "[OPENAPI_ERROR]"+util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "Get"))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
+		"Get \"/v1/templates/test/zip/download\": unsupported protocol scheme \"\"")))
 }
 
 func TestHandleWriteTemplateFile(t *testing.T) {

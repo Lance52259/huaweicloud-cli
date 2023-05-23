@@ -132,7 +132,7 @@ func TestGetReqId(t *testing.T) {
 func TestGetResponseBody(t *testing.T) {
 	resp := &http.Response{}
 	responseBody, err := GetResponseBody(resp, false)
-	assert.NotNil(t, err)
+	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, responseBody)
 	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
 	resp.StatusCode = 200

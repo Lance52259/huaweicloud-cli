@@ -2,6 +2,7 @@
 package config
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -64,7 +65,54 @@ func TestConfigureInitHelp(t *testing.T) {
 	write.Reset()
 }
 
+var sameParams = util.ParamPrefix + SecurityTokenWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP) + `
+  ` + util.ParamPrefix + LangWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)) + `
+  ` + util.ParamPrefix + SystemProjectIdWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP) + `
+  ` + util.ParamPrefix + DomainIdWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_DOMAINID_USAGE_TIP) + `
+  ` + util.ParamPrefix + CustomFlagWithCli + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+  ` + util.ParamPrefix + ReadTimeoutWithCli + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
+  ` + util.ParamPrefix + ConnectTimeoutWithCli + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
+  ` + util.ParamPrefix + RetryCountWithCli + `
+    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)) + `
+  ` + util.ParamPrefix + SkipSecureVerify + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketSliceToString(BoolValueList))
+
 func TestConfigureSetHelp(t *testing.T) {
+	configureSetHelp(write)
+	expect := `
+Params:
+  ` + util.ParamPrefix + ProfileFieldWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
+  ` + util.ParamPrefix + ModeWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(ModeListNoPkiToken)) + `
+  ` + util.ParamPrefix + RegionWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIP) + `
+  ` + util.ParamPrefix + AccessKeyWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
+  ` + util.ParamPrefix + SecretKeyWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName) + `
+  ` + sameParams + `
+  ` + util.ParamPrefix + Offline + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+  ` + util.ParamPrefix + Warning + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+`
+	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
+	assert.Contains(t, write.String(), expect)
+	write.Reset()
+}
+
+func TestConfigureSetHelpForALLParam(t *testing.T) {
+	util.Station = "cae"
 	configureSetHelp(write)
 	expect := `
 Params:
@@ -80,27 +128,29 @@ Params:
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + XAuthTokenWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP) + `
-  ` + util.ParamPrefix + SecurityTokenWithCli + `
-    optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP) + `
-  ` + util.ParamPrefix + LangWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)) + `
-  ` + util.ParamPrefix + SystemProjectIdWithCli + `
-    optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP) + `
-  ` + util.ParamPrefix + DomainIdWithCli + `
-    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP) + `
-  ` + util.ParamPrefix + CustomFlagWithCli + `
-    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
-  ` + util.ParamPrefix + ReadTimeoutWithCli + `
-    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
-  ` + util.ParamPrefix + ConnectTimeoutWithCli + `
-    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
-  ` + util.ParamPrefix + RetryCountWithCli + `
-    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)) + `
-  ` + util.ParamPrefix + SkipSecureVerify + `
-    optional    bool      ` + util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP) + `
+  ` + sameParams + `
+  ` + util.ParamPrefix + AgDomainName + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP) + `
+  ` + util.ParamPrefix + AgDomainId + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP) + `
+  ` + util.ParamPrefix + AgName + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP) + `
+  ` + util.ParamPrefix + SourceProfile + `
+    optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP) + `
+  ` + util.ParamPrefix + Offline + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
+  ` + util.ParamPrefix + Warning + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), expect)
+	fmt.Println("-----------------------")
+	fmt.Println(write.String())
+	fmt.Println("-----------------------")
+	fmt.Println(expect)
+	util.Station = "cn"
 	write.Reset()
 }
 
@@ -109,7 +159,7 @@ func TestConfigureListHelp(t *testing.T) {
 	expect := `
 Params:
   --cli-custom
-    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
   --cli-output
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)) + `
   --cli-query

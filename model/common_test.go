@@ -29,8 +29,8 @@ func TestGetParamDetail(t *testing.T) {
 	paramKey, paramValue := GetParamDetail("--HELP")
 	assert.Equal(t, "--HELP", paramKey)
 	assert.Empty(t, paramValue)
-	paramKey, paramValue = GetParamDetail("-y")
-	assert.Equal(t, "-y", paramKey)
+	paramKey, paramValue = GetParamDetail(util.Yes)
+	assert.Equal(t, util.Yes, paramKey)
 	assert.Empty(t, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=")
 	assert.Equal(t, paramValue, util.NullString)
@@ -53,7 +53,7 @@ func TestGetParamDetail(t *testing.T) {
 }
 
 func TestIsParam(t *testing.T) {
-	result := IsParam("--debug")
+	result := IsParam(util.ParamDebug)
 	assert.True(t, result)
 	result = IsParam("---debug")
 	assert.True(t, result)
@@ -64,11 +64,11 @@ func TestIsParam(t *testing.T) {
 func TestIsNoValueParam(t *testing.T) {
 	result := IsNoValueParam("--HELP")
 	assert.True(t, result)
-	result = IsNoValueParam("-y")
+	result = IsNoValueParam(util.Yes)
 	assert.True(t, result)
 	result = IsNoValueParam("--Clear")
 	assert.True(t, result)
-	result = IsNoValueParam("--debug")
+	result = IsNoValueParam(util.ParamDebug)
 	assert.True(t, result)
 	result = IsNoValueParam("--test")
 	assert.False(t, result)
@@ -175,13 +175,15 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	assert.Nil(t, err)
 	cmd := &Command{}
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
 	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline)))
 	c.Offline = util.TrueStr
 	paramMap = meta.InputParams{config.Warning: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
@@ -199,7 +201,9 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeFromConfiguration(cmd, false)
-	assert.NotNil(t, err)
+
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli)))
 	err = SetGlobalModeFromConfiguration(cmd, true)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)

@@ -217,7 +217,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 		cols:  lineCols,
 		value: values,
 		count: count,
-		path:  CliShortName + "[" + Asterisk + "].",
+		path:  CliShortName + LeftBracket + Asterisk + "].",
 	}
 	maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
 	if maxLengthMap == nil {
@@ -888,7 +888,7 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
 
 // 向buffer中写入一行内容
 func writeContentLineToBuf(buf *bytes.Buffer, content string) {
-	buf.WriteString(content + "\n")
+	buf.WriteString(content + NewlineSeparator)
 }
 
 // 构建表格化输出的各行内容

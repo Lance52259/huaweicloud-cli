@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -18,25 +19,38 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.NotContains(t, write.String(), config.UserNameWithCli)
+		assert.Contains(t, write.String(), config.XAuthTokenWithCli)
+		assert.Contains(t, write.String(), config.AgName)
 	}
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIP))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP))
 	write.Reset()
 
 	util.Station = "g42"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), config.UserNameWithCli)
+		assert.NotContains(t, write.String(), config.UserNameWithCli)
+		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
+		assert.NotContains(t, write.String(), config.AgName)
 	}
-	assert.Contains(t, write.String(), util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP))
 	write.Reset()
 
 	util.Station = "cn"
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), config.Help)
-		assert.Contains(t, write.String(), config.UserNameWithCli)
+		assert.NotContains(t, write.String(), config.UserNameWithCli)
+		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
+		assert.NotContains(t, write.String(), config.AgName)
 	}
-	assert.Contains(t, write.String(), util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP))
+	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketSliceToString(config.BoolValueList)))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP))
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP))
 	write.Reset()
 }
 
@@ -290,9 +304,9 @@ func TestGetYamlName(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "test_origin_"+suffixLang+".yaml", name)
 	_, err = getYamlName([]string{"test"}, true, false)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 	_, err = getYamlName([]string{"test"}, true, true)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }
 
 func TestGetLangFormHeaderLang(t *testing.T) {

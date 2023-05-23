@@ -67,9 +67,11 @@ func TestGetCredAKSK(t *testing.T) {
 		return
 	}
 	err = credAKSK(request, []byte("test"), []byte(util.NullString), []byte(util.NullString))
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		aKSKAuthMode, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 	err = credAKSK(request, []byte(util.NullString), []byte("test"), []byte(util.NullString))
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		aKSKAuthMode, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli)))
 	err = credAKSK(request, []byte("test"), []byte("test"), []byte(util.NullString))
 	assert.Nil(t, err)
 	assert.Len(t, request.Header, 2)

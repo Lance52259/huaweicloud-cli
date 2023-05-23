@@ -61,9 +61,9 @@ func TestProfile_IsValid(t *testing.T) {
 	err = p.IsValid()
 	assert.Nil(t, err)
 
-	p = &Profile{AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
+	p = &Profile{ProfileName: "test", AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
 	err = p.IsValid()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "test", util.CliShortName, "test"))
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {

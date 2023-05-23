@@ -26,7 +26,7 @@ func TestMarshalXML(t *testing.T) {
 			"2.2", "3.9",
 		},
 		"calm": []interface{}{
-			"false", "true", "true",
+			util.FalseStr, util.TrueStr, util.TrueStr,
 		},
 		"checkpoint_type": "LAST_READ",
 		"indifferent_style": []interface{}{
@@ -63,7 +63,7 @@ func TestMarshalIndentComplex(t *testing.T) {
 			"2.2", "3.9",
 		},
 		"zest_style": []interface{}{
-			"false", "true", "false",
+			util.FalseStr, util.TrueStr, util.FalseStr,
 		},
 		"checkpoint_type": "LAST_READ",
 		"indifferent_style": []interface{}{
@@ -187,17 +187,18 @@ func TestParseCustomParamValue(t *testing.T) {
 
 	paramValue = &meta.InputParam{Value: "custom.aa", IsCustom: true}
 	err = ctx.ParseCustomParamValue(paramValue, "test")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR,
+		"testTime01", "test", util.CliShortName, "testTime01")))
 	assert.Equal(t, "testTime01", ctx.Command.Conf.CustomProfile.ProfileName)
 }
 
 func TestIsInCustomizeBody(t *testing.T) {
 	testValue := &meta.InputParam{Value: "testValue"}
 	err := IsInCustomizeBody(testValue, "testKey", false)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, "EOF"))
 
 	err = IsInCustomizeBody(testValue, "testKey", true)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, "EOF"))
 }
 
 func TestHandleParamType(t *testing.T) {

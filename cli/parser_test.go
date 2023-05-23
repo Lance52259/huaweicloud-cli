@@ -74,18 +74,18 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
 	resultMap := make(map[string]interface{})
 
 	_, err := parseAndReturnApiDefinitionV2(resultMap)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, "paths")))
 
 	pathMap := make(map[string]interface{})
 	resultMap[tagPaths] = pathMap
 	_, err = parseAndReturnApiDefinitionV2(resultMap)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, "paths")))
 
 	pathValue := make(map[string]interface{})
 	pathKey := "/v1.1/{project_id}/cloudservers"
 	pathMap[pathKey] = pathValue
 	_, err = parseAndReturnApiDefinitionV2(resultMap)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, "method")))
 
 	methodMap := make(map[string]interface{})
 	pathValue[util.PostMethod] = methodMap
@@ -103,7 +103,7 @@ func TestGetParamArrayValue(t *testing.T) {
 	dataMap := make(map[string]interface{})
 
 	_, err := getParamObject(dataMap, &apiDef)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, "paths")))
 
 	pathsMap := make(map[string]interface{})
 	dataMap[tagPaths] = pathsMap
@@ -112,13 +112,13 @@ func TestGetParamArrayValue(t *testing.T) {
 	pathKey := "/v1.1/{project_id}/cloudservers"
 	pathsMap[pathKey] = pathValue
 	_, err = getParamObject(dataMap, &apiDef)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, "method")))
 
 	pathValue[util.PostMethod] = nil
 	dataMap[tagBasePath] = "/test"
 	apiDef.Request.Path = util.NullString
 	_, err = getParamObject(dataMap, &apiDef)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, "method")))
 	assert.Equal(t, "/test"+pathKey, apiDef.Request.Path)
 
 	// no param array
@@ -254,7 +254,7 @@ func TestGetKeyFromMap(t *testing.T) {
 	tmpMap := make(map[string]interface{})
 
 	_, err := getKeyFromMap(tmpMap)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, "paths")))
 
 	tmpMap["paramKey1"] = "value1"
 	result, err := getKeyFromMap(tmpMap)
@@ -263,7 +263,7 @@ func TestGetKeyFromMap(t *testing.T) {
 
 	tmpMap["paramKey2"] = "value2"
 	_, err = getKeyFromMap(tmpMap)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, "paths")))
 }
 
 func TestGetOperationObject(t *testing.T) {
@@ -438,7 +438,7 @@ func TestParseAndReturnApiDefinitionV2_DuplicateParameters(t *testing.T) {
 }
 
 func prepareResponseForTest(url string) (*http.Response, error) {
-	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return nil, err
 	}
@@ -526,7 +526,7 @@ func TestParseNumberAndFloat(t *testing.T) {
 func TestParseBoolean(t *testing.T) {
 	upItem := make(map[string]interface{}, 1)
 	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "booleanParam", ParamType: string(model.BooleanType)}
-	paramValue := &meta.InputParam{Value: "false", HasParsed: true}
+	paramValue := &meta.InputParam{Value: util.FalseStr, HasParsed: true}
 	currentParam := "booleanParam"
 	paramKey := "test.booleanParam"
 	err := parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)

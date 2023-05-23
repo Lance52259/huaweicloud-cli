@@ -243,7 +243,7 @@ func TestIsEndpointListCorrect(t *testing.T) {
 	assert.True(t, flag)
 	assert.Len(t, endpoints.GroupList, 1)
 	if len(endpoints.GroupList) == 1 {
-		assert.Equal(t, meta.EndpointDefinition{Region: "", GroupId: "", Endpoint: "", Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
+		assert.Equal(t, meta.EndpointDefinition{Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
 	}
 }
 

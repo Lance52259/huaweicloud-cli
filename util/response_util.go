@@ -48,7 +48,7 @@ func getResponseFileName(header http.Header) string {
 
 // 对要下载的文件的名称格式化处理
 func standardDownloadFileName(fileName string) string {
-	for _, char := range []string{"\\", "/", "<", Colon, Asterisk, "?", ">", "|"} {
+	for _, char := range []string{"\\", RefSeparator, "<", Colon, Asterisk, "?", ">", VerticalLine} {
 		fileName = strings.ReplaceAll(fileName, char, "_")
 	}
 	fileName = UnquoteValue(fileName)

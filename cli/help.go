@@ -18,12 +18,7 @@ func optionHelp(write io.Writer, flag bool) {
 	params := commonOptionsForHelp
 	if flag {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-		// 移动云不支持根据用户名获取Token
-		if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-			params = OptionsLibNoAccountForHelp
-		} else {
-			params = OptionsLibForHelp
-		}
+		params = buildSysParams()
 	} else {
 		util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
 	}

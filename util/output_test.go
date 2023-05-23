@@ -50,8 +50,8 @@ func TestAlignCellOfTable(t *testing.T) {
 	result := alignCellOfTable("id", AlignCentre, 2)
 	assert.Equal(t, "id ", result)
 
-	result = alignCellOfTable("NO.", AlignCentre, 3)
-	assert.Equal(t, "NO.", result)
+	result = alignCellOfTable(TableNum, AlignCentre, 3)
+	assert.Equal(t, TableNum, result)
 
 	result = alignCellOfTable("CreationDate", AlignCentre, 24)
 	assert.Equal(t, "      CreationDate      ", result)
@@ -132,7 +132,7 @@ func TestSubstrByByte(t *testing.T) {
 func TestPrintTableBody(t *testing.T) {
 	columns := []Column{
 		{
-			Name:    "NO.",
+			Name:    TableNum,
 			ColPath: AtSign + "index",
 			Align:   AlignCentre,
 			Width:   3,
@@ -204,7 +204,7 @@ func TestTableHeaderAssemble(t *testing.T) {
 	err = tableHeaderAssemble(nil, nil, 12, "output-cols")
 	EqualError(t, err, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols"))
 
-	err = tableHeaderAssemble(nil, []string{"No."}, 12, "output-cols")
+	err = tableHeaderAssemble(nil, []string{TableNum}, 12, "output-cols")
 	EqualError(t, err, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols"))
 }
 
@@ -213,7 +213,7 @@ func TestGetMaxLength(t *testing.T) {
 		CliShortName: []interface{}{paramMap1, paramMap2},
 	}
 	lineCols := list.New()
-	for _, val := range []string{"No.", "id", "name", "enterprise_project_id", "status", "test[,]"} {
+	for _, val := range []string{TableNum, "id", "name", "enterprise_project_id", "status", "test[,]"} {
 		column := Column{
 			Name:  val,
 			Label: strings.Title(val),
@@ -227,11 +227,11 @@ func TestGetMaxLength(t *testing.T) {
 		cols:  lineCols,
 		value: param,
 		count: 2,
-		path:  CliShortName + "[" + Asterisk + "].",
+		path:  CliShortName + LeftBracket + Asterisk + "].",
 	}
 	resultMap := getMaxLength(colParam, "output-cols")
 	expectMap := map[string]int{
-		"No.":                   3,
+		TableNum:                3,
 		"id":                    7,
 		"name":                  7,
 		"enterprise_project_id": 21,
@@ -245,7 +245,7 @@ func TestGetMaxLength(t *testing.T) {
 func TestGetColsRowValue(t *testing.T) {
 	lineCols := list.New()
 	column0 := Column{
-		Name:  "No.",
+		Name:  TableNum,
 		Width: 3,
 	}
 	lineCols.PushBack(&column0)
@@ -265,7 +265,7 @@ func TestGetColsRowValue(t *testing.T) {
 		"Location": "cn-north-7",
 	}
 	colLengthMap := map[string]int{
-		"No.":      3,
+		TableNum:   3,
 		"Name":     15,
 		"Location": 8,
 	}
@@ -309,7 +309,7 @@ func TestGetSpecifiedValueForJson(t *testing.T) {
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "json-filter", "test"))
 
 	_, err = getSpecifiedValueForJson("response_header.Cache-Control[", inputStruct, "json-filter")
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "json-filter", "]"))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "json-filter", RightBracket))
 
 	res, err := getSpecifiedValueForJson("response_body.token.expires_at", inputStruct, "json-filter")
 	assert.Nil(t, err)
@@ -323,7 +323,7 @@ func TestGetSpecifiedValueForJson(t *testing.T) {
 }
 
 func TestGetValue(t *testing.T) {
-	outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{"NO."}, FilterExpression: "vpc[2],[5]", TableRowsKey: "output-rows"}
+	outputDef := &OutputInfo{OutputFormat: "table", Fields: []string{TableNum}, FilterExpression: "vpc[2],[5]", TableRowsKey: "output-rows"}
 	_, err := getValue(outputDef, paramMap4)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpc"))
 
@@ -353,7 +353,7 @@ func TestRootElementHandle(t *testing.T) {
 	_, err := rootElementHandle(outputDef, paramMap1)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-cols", "test"))
 
-	outputDef.Fields = []string{"No.", "id"}
+	outputDef.Fields = []string{TableNum, "id"}
 	res, err := rootElementHandle(outputDef, paramMap1)
 	assert.Nil(t, err)
 	if err != nil {
@@ -375,24 +375,24 @@ func TestRootElementHandle(t *testing.T) {
 }
 
 func TestCompatibleInput(t *testing.T) {
-	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "vpcs[[1],[2]]"}
+	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: TableNum, FilterExpression: "vpcs[[1],[2]]"}
 	_, err := compatibleInput(outputDef, paramMap4)
-	EqualError(t, err, GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, "No."))
+	EqualError(t, err, GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, TableNum))
 	outputDef.FilterExpression = "vpcs1],[2]"
 	_, err = compatibleInput(outputDef, paramMap4)
-	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, "No."))
+	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, TableNum))
 	outputDef.FilterExpression = "vpcs[1],[2]"
 	temp := map[string]interface{}{
 		"vpcs": "test01",
 	}
 	_, err = compatibleInput(outputDef, temp)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, "No.", "vpcs[1],[2]"))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, TableNum, "vpcs[1],[2]"))
 	outputDef.FilterExpression = "vpcs[a],[2]"
 	_, err = compatibleInput(outputDef, paramMap4)
-	EqualError(t, err, GetMessageWithThreeParam(MSG_ROWS_PARAM_INDEX_ERROR, "No.", "vpcs", "a"))
+	EqualError(t, err, GetMessageWithThreeParam(MSG_ROWS_PARAM_INDEX_ERROR, TableNum, "vpcs", "a"))
 	outputDef.FilterExpression = "vpcs[5],[2]"
 	_, err = compatibleInput(outputDef, paramMap4)
-	EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "No.", "vpcs", "3", "5"))
+	EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, TableNum, "vpcs", "3", "5"))
 	outputDef.FilterExpression = "vpcs[1],[2]"
 	res, err := compatibleInput(outputDef, paramMap4)
 	assert.Nil(t, err)
@@ -402,11 +402,11 @@ func TestCompatibleInput(t *testing.T) {
 }
 
 func TestGetRealPath(t *testing.T) {
-	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: "No.", FilterExpression: "a[1],[3]"}
+	outputDef := &OutputInfo{OutputFormat: "table", TableRowsKey: TableNum, FilterExpression: "a[1],[3]"}
 	_, _, err := getRealPath("a.b[[1],[]", outputDef)
-	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, "No."))
+	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, TableNum))
 	_, _, err = getRealPath("a[1],[3,]", outputDef)
-	EqualError(t, err, GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, "No."))
+	EqualError(t, err, GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, TableNum))
 	res1, res2, err := getRealPath("a[1],[3]", outputDef)
 	assert.Nil(t, err)
 	if err == nil {
@@ -420,12 +420,12 @@ func TestCheckFields(t *testing.T) {
 	err := checkFields(outputDef, paramMap4)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, NullString, NullString))
 
-	outputDef.Fields = []string{"No."}
+	outputDef.Fields = []string{TableNum}
 	err = checkFields(outputDef, paramMap4["vpcs"])
 	assert.Nil(t, err)
 	assert.Contains(t, outputDef.Fields, "name")
 
-	outputDef.Fields = []string{"No.", "id", "name"}
+	outputDef.Fields = []string{TableNum, "id", "name"}
 	err = checkFields(outputDef, paramMap4["vpcs"])
 	assert.Nil(t, err)
 }
@@ -435,7 +435,7 @@ func TestCheckCols(t *testing.T) {
 	err := checkCols(paramMap4, outputDef)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, NullString, "id"))
 
-	outputDef.Fields = []string{"No.", "vpcs"}
+	outputDef.Fields = []string{TableNum, "vpcs"}
 	err = checkCols(paramMap4, outputDef)
 	assert.Nil(t, err)
 
@@ -472,7 +472,7 @@ func TestGetPathValue(t *testing.T) {
 	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
 
 	_, err = getPathValue("vpcs[1", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", "]"))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
 	_, err = getPathValue("vpcs[1:2", paramMap4, paramKey)
 	assert.Nil(t, err)
@@ -480,10 +480,10 @@ func TestGetPathValue(t *testing.T) {
 
 func TestHandleIncorrectFiled(t *testing.T) {
 	err := handleIncorrectFiled("vpcs", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", "["))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", LeftBracket))
 
 	err = handleIncorrectFiled("vpcs[", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", "]"))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
 	err = handleIncorrectFiled("id[2]", paramMap4, paramKey)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "id"))
@@ -511,13 +511,13 @@ func TestHandleArrayIndexError(t *testing.T) {
 
 func TestGetArrayIndexValue(t *testing.T) {
 	_, err := getArrayIndexValue("vpcs", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", "["))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", LeftBracket))
 
 	_, err = getArrayIndexValue("test[1]", paramMap4, paramKey)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "test"))
 
 	_, err = getArrayIndexValue("vpcs[1", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", "]"))
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
 	_, err = getArrayIndexValue("vpcs[?]", paramMap4, paramKey)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "SyntaxError: Invalid token: tRbracket"))
@@ -539,9 +539,9 @@ func TestGetCurLen(t *testing.T) {
 }
 
 func TestGetBasicKindMaxLen(t *testing.T) {
-	outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
+	outputDef := &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "enterprise_project_id"}
 	res := getBasicKindMaxLen(outputDef, paramMap1["enterprise_project_id"])
-	assert.Equal(t, map[string]int{"No.": 3, "enterprise_project_id": 21, "lineLen": 24}, res)
+	assert.Equal(t, map[string]int{TableNum: 3, "enterprise_project_id": 21, "lineLen": 24}, res)
 }
 
 func TestGetBasicKind(t *testing.T) {
@@ -560,12 +560,12 @@ func TestGetBasicKind(t *testing.T) {
 	assert.Contains(t, str, "|Enterprise_project_id|")
 	assert.Nil(t, err)
 
-	outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "test", TableColsKey: "output-cols"}
+	outputDef = &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)
 	assert.Empty(t, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-cols", "enterprise_project_id")))
 
-	outputDef = &OutputInfo{Fields: []string{"No.", "enterprise_project_id", "aa"}, FilterExpression: "test", TableColsKey: "output-cols"}
+	outputDef = &OutputInfo{Fields: []string{TableNum, "enterprise_project_id", "aa"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)
 	assert.Empty(t, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, "output-cols")))
@@ -594,7 +594,7 @@ func TestGetTempLen(t *testing.T) {
 }
 
 func TestCompleteColumns(t *testing.T) {
-	outputDef := &OutputInfo{Fields: []string{"No.", "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
+	outputDef := &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
 	err := completeColumns(outputDef, paramMap1)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, "output-rows", "enterprise_project_id"))
 
@@ -621,7 +621,7 @@ func TestTableOutput(t *testing.T) {
     "previous_marker": "testPreviousMarker",
     "current_count": 18
   }}`
-	opi := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{"No.", "id"}, FilterExpression: "vpcs[]"}
+	opi := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{TableNum, "id"}, FilterExpression: "vpcs[]"}
 	tableRes, err := TableOutput(opi, outputTest)
 	assert.Nil(t, err)
 	if err != nil {
@@ -656,7 +656,7 @@ func TestSystemCmdOutput_complex(t *testing.T) {
 	except = "[\n  \"public\",\n  \"br-iaas-odin1\",\n  \"br-iaas-odin1\",\n  \"requestSchema://test.endpoint/v1/testId\"\n]\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
-	opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{"No.", "interface", "region", "region_id", "url"},
+	opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{TableNum, "interface", "region", "region_id", "url"},
 		FilterExpression: "response_body.token.catalog[0].endpoints[0]"}
 	ProcessOutput(bodyStr, opi, write)
 	except = `+---+---------+-------------+-------------+---------------------------------------+

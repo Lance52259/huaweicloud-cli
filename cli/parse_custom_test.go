@@ -1,7 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -48,5 +49,5 @@ func TestExecutionWhenCustomInJsonInput(t *testing.T) {
 	context.ConfirmCustomJsonInput = false
 	context.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: "test"}
 	err = executionWhenCustomInJsonInput(context, "custom.xx", true)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 }

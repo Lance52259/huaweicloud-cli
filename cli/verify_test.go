@@ -186,7 +186,7 @@ func TestIsJsonInput(t *testing.T) {
 
 	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	result, err = isJsonInput(ctx)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInputWithCli)))
 	assert.True(t, result)
 
 	ctx.InputParams = meta.InputParams{"paramKey": &meta.InputParam{Value: "paramValue", HasParsed: true}}
@@ -214,7 +214,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		return
 	}
 	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "\n"+identityMethods+util.Separator+util.ParamArray+
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, util.NewlineSeparator+identityMethods+util.Separator+util.ParamArray+
 		util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
 
 	ctx.InputParams[identityMethods+".1"] = &meta.InputParam{Value: passwordMethod, HasParsed: true}
@@ -251,16 +251,16 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, 1, result)
 	result, err = getAndCheckArrayIdx("pathParams", "-1")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, -1, result)
 	result, err = getAndCheckArrayIdx("pathParams", "0")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, "pathParams")))
 	assert.Equal(t, 0, result)
 	result, err = getAndCheckArrayIdx("pathParams", "010")
 	assert.Nil(t, err)
 	assert.Equal(t, 10, result)
 	result, err = getAndCheckArrayIdx("pathParams", "test")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, 0, result)
 }
 
@@ -300,7 +300,7 @@ func TestCheckDuplicateParam(t *testing.T) {
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id")))
 
-	inputs = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", "--debug", util.ParamPrefix + config.Region + util.EqualSign + "test2"}
+	inputs = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", util.ParamDebug, util.ParamPrefix + config.Region + util.EqualSign + "test2"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 

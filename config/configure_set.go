@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"strings"
 )
 
 func (conf *Configuration) setLanguage(language string) {
@@ -352,7 +353,12 @@ func checkNewSet(paramMap meta.InputParams) error {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
 	}
 	if !agExist && !akSkExist && !tkExist && modeValue.Value != string(meta.EcsAgency) {
-		return util.UseTagError(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
+		if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
+			// 华为云、G42云不展示token、委托认证模式
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk)))
+		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
+			util.LeftBracket+strings.Join(ModeList[0:2], util.VerticalLine)+util.RightBracket))
 	}
 	return nil
 }

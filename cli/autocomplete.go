@@ -58,11 +58,9 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	if len(args) >= 1 {
 		return complete.serviceAutoComplete(ctx)
 	}
+
+	params := buildSysParams()
 	// 校验当前已输入系统参数的合法性
-	params := OptionsLibForHelp
-	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		params = OptionsLibNoAccountForHelp
-	}
 	if !complete.checkSysParamLegal(ctx, params) {
 		return resultList
 	}
@@ -88,6 +86,18 @@ func withCliFirst(param string) string {
 		return paramWithCli
 	}
 	return param
+}
+
+// 构建不同站点对应的系统参数
+func buildSysParams() []string {
+	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
+		// 移动云不支持account认证相关参数
+		return OptionsLibNoAccountForHelp
+	} else if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
+		// 华为云、G42云不展示account、token、委托认证相关参数
+		return OptionsLibNoPkiTokenForHelp
+	}
+	return OptionsLibForHelp
 }
 
 // 补全系统命令参数时不重复提示已输入参数
@@ -242,6 +252,11 @@ func (complete *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Sug
 		if !ok || sysParameter == nil {
 			return []prompt.Suggest{}
 		}
+		// 如果是华为云、G42云configure set 不展示account、token、委托认证相关参数
+		if ctx.Command.Service == model.ConfigureOperate && ctx.Command.Operation == config.SetOperation && util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
+			sysParameter = config.ConfigureSetParamsNoPkiToken
+		}
+
 		// 校验当前已输入的configure/log/template/meta命令参数的合法性
 		if !complete.checkSysParamLegal(ctx, sysParameter) {
 			return []prompt.Suggest{}

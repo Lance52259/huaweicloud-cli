@@ -189,15 +189,15 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
 
 func TestSetCLIWorkMode(t *testing.T) {
 	DebugMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--debug"})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamDebug})
 	assert.True(t, DebugMode)
 	DebugMode = false
 	DryRunMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--dryrun"})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamDryRun})
 	assert.True(t, DryRunMode)
 	DryRunMode = false
 	IsMutual = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "-y"})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", Yes})
 	assert.True(t, IsMutual)
 	IsMutual = false
 	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y", "--DEBUG", "--DRYRUN", "--test=value"})
@@ -214,5 +214,3 @@ func TestSetLevel(t *testing.T) {
 	defaultLogger.SetLevel(4)
 	assert.Equal(t, logrus.InfoLevel, defaultLogger.LogLevel)
 }
-
-

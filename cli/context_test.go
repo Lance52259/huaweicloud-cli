@@ -49,7 +49,7 @@ func TestNewCLIContext(t *testing.T) {
 	}
 	assert.Len(t, ctx.BodyParams, 32)
 	assert.Equal(t, "rrr", ctx.BodyParams["paths.aaaPaths1.bbbPaths2.security.2.fffSecurity11.2"].Value)
-	assert.Equal(t, "true", ctx.BodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
+	assert.Equal(t, util.TrueStr, ctx.BodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
 	assert.Equal(t, meta.InputParams{}, ctx.PathParams)
 	assert.Equal(t, meta.InputParams{}, ctx.QueryParams)
 	assert.Equal(t, meta.InputParams{}, ctx.HeaderParams)
@@ -213,7 +213,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 	delete(cliRequest.Headers, xDomainId)
 	ctx.DomainIdParam = &meta.InputParam{Value: util.NullString, HasParsed: true}
 	err = addDomainIdHeader(ctx, cliRequest)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName)))
 	assert.Len(t, cliRequest.Headers, 0)
 
 	ctx.Command.Profile.DomainId = "testDomainIdValueForNormalLength"

@@ -75,7 +75,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "abc")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
-	err = checkNotBodyParam(apiParam, paramKey, "false")
+	err = checkNotBodyParam(apiParam, paramKey, util.FalseStr)
 	assert.Nil(t, err)
 	err = checkNotBodyParam(apiParam, paramKey, "1.1")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))

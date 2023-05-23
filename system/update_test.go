@@ -234,22 +234,23 @@ func TestIsNeedUpdate(t *testing.T) {
 }
 
 func TestRenameCli(t *testing.T) {
-	err := renameCli("testTag", "testOld", "testNew")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, "testTag", "testOld", "rename testTag testOld"))
+	errMsg := "no such file or directory"
+	if util.IsWindows() {
+		errMsg = "The system cannot find the file specified."
 	}
+	err := renameCli("testTag", "testOld", "testNew")
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR,
+		"testTag", "testOld", "rename testTag testOld: "+errMsg))
 	err = createFileForTest("testTag", "test1")
 	assert.Nil(t, err)
 	err = renameCli("testTag", "testOld", "testNew")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, "testNew", "testTag", "rename testNew testTag"))
-	}
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR,
+		"testNew", "testTag", "rename testNew testTag: "+errMsg))
 	util.RemovePath("testTag", "testOld", "testNew")
 }
 
 func TestCheckUpdateShaValue(t *testing.T) {
 	err := checkUpdateShaValue([]byte("test"), "test")
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+		"Get \"https://test\": http: no Host in request URL")))
 }

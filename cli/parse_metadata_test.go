@@ -34,8 +34,8 @@ func TestParseServices(t *testing.T) {
 		},
 	}
 	expect := []meta.ServiceDefinition{
-		{Service: prompt.Suggest{Text: "service01", Description: "test01"}, Category: "", IsGlobal: false},
-		{Service: prompt.Suggest{Text: "service02", Description: "test02"}, Category: "", IsGlobal: true},
+		{Service: prompt.Suggest{Text: "service01", Description: "test01"}, Category: util.NullString, IsGlobal: false},
+		{Service: prompt.Suggest{Text: "service02", Description: "test02"}, Category: util.NullString, IsGlobal: true},
 	}
 	result = parseServices(resultMap)
 	assert.ElementsMatch(t, expect, result)
@@ -272,10 +272,7 @@ func TestParseAPIEOperations(t *testing.T) {
 func TestParseOriginOperations(t *testing.T) {
 	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
 	err := parseOriginOperations([]byte("\"id\":12"), operationList)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
 	err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
@@ -328,8 +325,6 @@ func TestParseOperations(t *testing.T) {
 func TestParseApiDetailsData(t *testing.T) {
 	definition, err := parseApiDetailsData([]byte{'r'})
 	assert.Nil(t, definition)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "invalid character 'r' looking for beginning of value")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError,
+		util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "invalid character 'r' looking for beginning of value")))
 }

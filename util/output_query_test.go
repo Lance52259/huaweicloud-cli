@@ -57,7 +57,7 @@ func TestGetBasicValueMaxLength(t *testing.T) {
 	assert.Len(t, fields, 0)
 
 	data = "tee"
-	outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: "false"}
+	outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: FalseStr}
 	lenMap, fields, err = getBasicValueMaxLength(outputInfo, data)
 	assert.Nil(t, err)
 	if err != nil {
@@ -163,7 +163,7 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
 	assert.Len(t, maxLengthMap, 0)
 	assert.Len(t, fields, 0)
 
-	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: "false"}
+	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: FalseStr}
 	maxLengthMap, fields, err = getMapElementValueMaxLength(mapData, outputInfo)
 	assert.Nil(t, err)
 	if err != nil {
@@ -192,12 +192,12 @@ func TestHandleRowNumber(t *testing.T) {
 	assert.NotNil(t, err)
 	assert.Len(t, fields, 0)
 
-	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: "true"}
+	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: TrueStr}
 	fields, err = handleRowNumber(outputInfo)
 	assert.Nil(t, err)
 	assert.Len(t, fields, 1)
 
-	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: "false"}
+	outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: FalseStr}
 	fields, err = handleRowNumber(outputInfo)
 	assert.Nil(t, err)
 	assert.Len(t, fields, 0)
@@ -392,7 +392,7 @@ func TestFormatTableResult(t *testing.T) {
 	testMap := map[string]interface{}{
 		"vpcs": map[string]interface{}{
 			"id": "testVpcId1", "name": "vpc_1", "description": "", "status": "OK"}}
-	op = &Output{Format: TableFormat, Query: "vpcs.id", RowNumber: "false"}
+	op = &Output{Format: TableFormat, Query: "vpcs.id", RowNumber: FalseStr}
 	filterValue, err = getSpecifiedValue(op.Query, testMap, QueryWithCli)
 	assert.Nil(t, err)
 	assert.NotNil(t, filterValue)

@@ -2,6 +2,7 @@
 package config
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
@@ -15,9 +16,9 @@ func TestCheckAKSKLen(t *testing.T) {
 	assert.Nil(t, err)
 
 	err = CheckParamLen(AccessKey, AccessKey, []byte("TESTACCESSKEYIDVALUE1"))
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKey, "20")))
 	err = CheckParamLen(SecretKey, SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength1"))
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, SecretKey, "40")))
 }
 
 func TestCheckRetryCount(t *testing.T) {

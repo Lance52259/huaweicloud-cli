@@ -58,6 +58,9 @@ var (
 	// 不支持用户名密码方式认证的站点
 	NoSupportAccountStation = []string{eCloudStation}
 
+	// 不展示用户名密码、token、委托方式认证的站点
+	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
+
 	// 定义不同站点的Copyright
 	CopyrightMap = map[string]string{
 		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),

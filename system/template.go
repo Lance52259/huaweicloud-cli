@@ -255,7 +255,7 @@ func checkInputPath(templatePath string) (string, error) {
 
 func joinDirAndFileName(dirPath string, templateName string) string {
 	now := time.Now().Format(util.BasicDateFormat)
-	return filepath.Join(dirPath, templateName+"-"+now+".zip")
+	return filepath.Join(dirPath, templateName+util.ParamOnePrefix+now+".zip")
 }
 
 func getTemplateZipFromRemote(templateId, dirPath string) error {
