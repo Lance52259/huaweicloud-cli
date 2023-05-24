@@ -291,6 +291,10 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.InputParams) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
+		// 华为云、G42云不展示token、委托认证模式
+		if currentParamKey == config.ModeWithCli {
+			sysParamValue = config.GetCliModeList()
+		}
 		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
 			return paramSlice, true

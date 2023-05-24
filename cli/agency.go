@@ -228,21 +228,20 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 	if ctx.Command.Profile.AuthMode != meta.Agency {
 		return nil
 	}
-	customProfile := ctx.Command.Conf.CustomProfile
-	if err := customProfile.IsValid(); err != nil {
+	if err := ctx.Command.Profile.IsValid(); err != nil {
 		return util.UseTagError(err)
 	}
-	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, customProfile.SourceProfile)
+	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.SourceProfile)
 	if err != nil {
 		return err
 	}
-	if customProfile.AgencyDomainId != util.NullString {
-		ctx.AuthParams[config.AgDomainId] = &meta.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	if ctx.Command.Profile.AgencyDomainId != util.NullString {
+		ctx.AuthParams[config.AgDomainId] = &meta.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
-	if customProfile.AgencyDomainName != util.NullString {
-		ctx.AuthParams[config.AgDomainName] = &meta.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	if ctx.Command.Profile.AgencyDomainName != util.NullString {
+		ctx.AuthParams[config.AgDomainName] = &meta.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
-	ctx.AuthParams[config.AgName] = &meta.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.AuthParams[config.AgName] = &meta.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 		return err

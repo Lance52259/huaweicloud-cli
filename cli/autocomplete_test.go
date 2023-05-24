@@ -75,7 +75,7 @@ func TestAutoCompletion(t *testing.T) {
 	commandLind = util.CliShortName + " --cli-mode="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(&conf, nil))
-	assert.Len(t, suggests, len(config.ModeList))
+	assert.Len(t, suggests, len(config.ModeListNoPkiToken))
 	config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
 	config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
@@ -709,7 +709,11 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 			config.OutputWithCli, config.OutputNumWithCli, config.ModeWithCli, config.Level, config.Offline} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, testUserParam)
 			assert.True(t, matched)
-			assert.Len(t, suggests, len(config.SystemParamValue[param]))
+			sysParamValue := config.SystemParamValue[param]
+			if param == config.ModeWithCli {
+				sysParamValue = config.GetCliModeList()
+			}
+			assert.Len(t, suggests, len(sysParamValue))
 		}
 		for _, param := range []string{"hElp", config.Lang, "Lang"} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, testUserParam)

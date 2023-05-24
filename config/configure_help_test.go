@@ -11,6 +11,20 @@ import (
 	"time"
 )
 
+func TestGetCliModeList(t *testing.T) {
+	util.Station = "g42"
+	result := GetCliModeList()
+	assert.Equal(t, ModeListNoPkiToken, result)
+
+	util.Station = "cae"
+	result = GetCliModeList()
+	assert.Equal(t, ModeList, result)
+
+	util.Station = "cn"
+	result = GetCliModeList()
+	assert.Equal(t, ModeListNoPkiToken, result)
+}
+
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap[ProfileField] = "test"
@@ -95,9 +109,9 @@ Params:
   ` + util.ParamPrefix + RegionWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIP) + `
   ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIP, util.CliShortName) + `
   ` + sameParams + `
   ` + util.ParamPrefix + Offline + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)) + `
@@ -123,9 +137,9 @@ Params:
   ` + util.ParamPrefix + RegionWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIP) + `
   ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIP, util.CliShortName) + `
   ` + util.ParamPrefix + XAuthTokenWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP) + `
   ` + sameParams + `

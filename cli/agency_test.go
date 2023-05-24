@@ -388,12 +388,9 @@ func TestConvertAgProfileToTokenProfile(t *testing.T) {
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	ctx.Command.Profile = &tempProfile
+
 	ctx.Command.Profile.AuthMode = meta.Agency
 	err := convertAgProfileToTokenProfile(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "testAg", util.CliShortName, "testAg")))
-
-	ctx.Command.Conf.CustomProfile.AuthMode = meta.Agency
-	err = convertAgProfileToTokenProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testTK")))
 
 	paramMap := meta.InputParams{

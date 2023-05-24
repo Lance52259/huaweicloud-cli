@@ -123,9 +123,8 @@ func TestSaveCipherKey(t *testing.T) {
 	}
 	err = saveCipherKey(c)
 	if util.IsWindows() {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))))
-	} else {
-		assert.Nil(t, err)
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR,
+			util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))))
 	}
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
 }

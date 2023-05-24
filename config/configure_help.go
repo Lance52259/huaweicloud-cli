@@ -10,9 +10,20 @@ import (
 	"strings"
 )
 
+// 返回站点支持的cli-mode列表
+func GetCliModeList() []string {
+	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
+		// 华为云、G42云不展示token、委托认证模式
+		return ModeListNoPkiToken
+	}
+	return ModeList
+}
+
 // 返回CLI系统参数的描述信息列表
 func GetSysParamDescTip() map[string]string {
-	sysParamDescMap := map[string]string{ProfileFieldWithCli: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP),
+	return map[string]string{
+		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP),
+		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(GetCliModeList())),
 		Debug:                  util.GetMessage(util.MSG_DEBUG_USAGE_TIP),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP),
 		RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIP),
@@ -23,8 +34,8 @@ func GetSysParamDescTip() map[string]string {
 		OutputColsWithCli:      util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP),
 		OutputRowsWithCli:      util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP),
 		OutputNumWithCli:       util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP),
-		AccessKeyWithCli:       util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName),
-		SecretKeyWithCli:       util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName),
+		AccessKeyWithCli:       util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIP, util.CliShortName),
+		SecretKeyWithCli:       util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIP, util.CliShortName),
 		UserNameWithCli:        util.GetMessage(util.MSG_USERNAME_USAGE_TIP),
 		PasswordWithCli:        util.GetMessage(util.MSG_PASSWORD_USAGE_TIP),
 		DomainWithCli:          util.GetMessage(util.MSG_DOMAIN_USAGE_TIP),
@@ -54,14 +65,8 @@ func GetSysParamDescTip() map[string]string {
 		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
 		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
 		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
-		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketSliceToString(BoolValueList))}
-	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		// 华为云、G42云不展示token、委托认证模式
-		sysParamDescMap[ModeWithCli] = util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(ModeListNoPkiToken))
-	} else {
-		sysParamDescMap[ModeWithCli] = util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(ModeList))
+		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
 	}
-	return sysParamDescMap
 }
 
 // 判断map中某个键是否存在及它的值是否为空

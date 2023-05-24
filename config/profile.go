@@ -204,7 +204,7 @@ func (p *Profile) setProfileName(profileNameValue string) {
 func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(ModeList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(GetCliModeList())))
 		}
 		p.AuthMode = meta.AuthMode(certModeValue)
 	}
@@ -363,7 +363,7 @@ func (p Profile) IsValid() error {
 	case meta.EcsAgency:
 		return nil
 	default:
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(GetCliModeList())))
 	}
 	return nil
 }

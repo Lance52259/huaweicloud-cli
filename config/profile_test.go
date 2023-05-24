@@ -47,7 +47,13 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeListNoPkiToken)))
+
+	util.Station = "cae"
+	p = &Profile{AuthMode: "test"}
+	err = p.IsValid()
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
+	util.Station = "cn"
 
 	p = &Profile{AuthMode: meta.Agency}
 	err = p.IsValid()
@@ -284,9 +290,17 @@ func TestSetAuthMode(t *testing.T) {
 	err := profile.SetAuthMode(ModeWithCli, util.NullString)
 	assert.Nil(t, err)
 	assert.Empty(t, profile.AuthMode)
+
+	err = profile.SetAuthMode(ModeWithCli, "test")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeListNoPkiToken))))
+	assert.Empty(t, profile.AuthMode)
+
+	util.Station = "fe"
 	err = profile.SetAuthMode(ModeWithCli, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList))))
 	assert.Empty(t, profile.AuthMode)
+	util.Station = "cn"
+
 	err = profile.SetAuthMode(ModeWithCli, string(meta.AkSk))
 	assert.Nil(t, err)
 	assert.Equal(t, meta.AkSk, profile.AuthMode)

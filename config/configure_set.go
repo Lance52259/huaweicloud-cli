@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"strings"
 )
 
 func (conf *Configuration) setLanguage(language string) {
@@ -358,7 +357,7 @@ func checkNewSet(paramMap meta.InputParams) error {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-			util.LeftBracket+strings.Join(ModeList[0:2], util.VerticalLine)+util.RightBracket))
+			util.BracketSliceToString([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
 	}
 	return nil
 }
