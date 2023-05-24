@@ -201,7 +201,7 @@ func TestSetConfigureContent(t *testing.T) {
 func TestCheckNewSet(t *testing.T) {
 	paramMap := meta.InputParams{}
 	err := checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk))))
 
 	paramMap[AgDomainId] = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
 	err = checkNewSet(paramMap)
@@ -297,7 +297,12 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeListNoPkiToken))))
+
+	util.Station = "europe"
+	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
+	util.Station = "cn"
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
 	err = ModifyProfile(conf, DefaultProfile, paramMap)
@@ -324,7 +329,12 @@ func TestSetProfileValue(t *testing.T) {
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeListNoPkiToken))))
+
+	util.Station = "ecloud"
+	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
+	util.Station = "cn"
 
 	err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,

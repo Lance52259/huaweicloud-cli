@@ -223,7 +223,7 @@ func TestCheckSysParamLegal(t *testing.T) {
 	legal = complete.checkSysParamLegal(ctx, confParameter)
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagWithCli + util.EqualSign + "true", model.ParamHelp, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
+	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagWithCli + util.EqualSign + util.TrueStr, model.ParamHelp, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
 	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParam{Value: util.TrueStr, IsCustom: false},
 		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	legal = complete.checkSysParamLegal(ctx, confParameter)

@@ -82,10 +82,7 @@ func createAndSaveConfigureForTest(paramMap meta.InputParams) error {
 func TestGetConfiguration(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
 	c, err := GetConfiguration()
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.Equal(t, &Configuration{}, c)
 	newC, err := CreateConfiguration()
 	if err != nil {
@@ -422,7 +419,7 @@ func TestListConfigure(t *testing.T) {
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	ListConfigure(conf, listParam, write)
-	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"\",\n      \"expiresAt\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }
@@ -455,7 +452,7 @@ func TestShowConfigure(t *testing.T) {
 	err := createConfigForTest(conf, paramMap)
 	assert.Nil(t, err)
 	ShowConfigure(conf, params, write)
-	except := "{\n  \"name\": \"test\",\n  \"mode\": \"AKSK\",\n  \"accessKeyId\": \"T****K\",\n  \"secretAccessKey\": \"****\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"\",\n  \"expiresAt\": \"\",\n  \"region\": \"cn-north-7\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0,\n  \"agencyDomainId\": \"\",\n  \"agencyDomainName\": \"\",\n  \"agencyName\": \"\",\n  \"sourceProfile\": \"\"\n}\n"
+	except := "{\n  \"name\": \"test\",\n  \"mode\": \"AKSK\",\n  \"accessKeyId\": \"T****K\",\n  \"secretAccessKey\": \"****\",\n  \"securityToken\": \"\",\n  \"region\": \"cn-north-7\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }

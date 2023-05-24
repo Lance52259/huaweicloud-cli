@@ -13,7 +13,7 @@ func TestConfigCmdOutput(t *testing.T) {
 	inputMap := meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey1", HasParsed: true},
 		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true},
 		OutputCols: &meta.InputParam{Value: "testKey2", HasParsed: true},
-		OutputNum:  &meta.InputParam{Value: "false", HasParsed: true}}
+		OutputNum:  &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
 	testMap := map[string]string{"testKey1": "testValue1", "testKey2": "testValue2", "testKey3": "testValue3", "testKey4": "testValue4"}
 	jsonStr, err := getJsonByte(testMap)
 	assert.Nil(t, err)
@@ -119,7 +119,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 	assert.Equal(t, util.TableFormat, opi.OutputFormat)
 	assert.Equal(t, params[OutputRowsWithCli].Value, opi.FilterExpression)
-	assert.Equal(t, []string{"No.", "Name", "CreationDate"}, opi.Fields)
+	assert.Equal(t, []string{util.TableNum, "Name", "CreationDate"}, opi.Fields)
 
 	params[JsonFilter] = &meta.InputParam{Value: "vpcs[0].id", HasParsed: true}
 	opi = BuildInitOutputInfo()

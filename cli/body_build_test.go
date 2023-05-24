@@ -166,7 +166,7 @@ func TestParseSliceArrayLike(t *testing.T) {
 	assert.Equal(t, "test1", (*item)[0])
 	bp.paramValue.Value = "test1"
 	err = parseSliceArrayLike(item, bp, 2, "1")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 	*item = append(*item, util.NullString)
 	bp.paramValue.Value = "test2"
 	err = parseSliceArrayLike(item, bp, 2, "1")
@@ -218,7 +218,7 @@ func TestIsArrayValueValid(t *testing.T) {
 	assert.Nil(t, err)
 	upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
 	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "testKey", "1", "2"))
 }
 
 func TestGetArrayParamType(t *testing.T) {
@@ -242,10 +242,9 @@ func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
 	bodyMap := map[string]interface{}{
 		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"dd.cc/ee": util.NullString}}}}
 	err := setBodyParamValue(bp, bodyMap)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), "aa.bb.cc")))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), "aa.bb.cc")))
+
 	bodyMap = map[string]interface{}{
 		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"cc.dd/ee": util.NullString}}}}
 	err = setBodyParamValue(bp, bodyMap)
@@ -301,10 +300,7 @@ func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
 	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb"), paramValue: testInputParam}
 	var bodyMap map[string]interface{}
 	err := setBodyParamValue(bp, bodyMap)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR)))
 }
 
 func TestParseBodyMapWhenKeyNotExist(t *testing.T) {

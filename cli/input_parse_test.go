@@ -20,7 +20,7 @@ func TestSplitInteractiveInput(t *testing.T) {
 
 	result, err = splitInteractiveInput(`'test'` + "  \"\\\n\"")
 	assert.Nil(t, err)
-	assert.Equal(t, []string{"test", "\n"}, result)
+	assert.Equal(t, []string{"test", util.NewlineSeparator}, result)
 
 	result, err = splitInteractiveInput("te\"\"''\\stA # this is a test case \n testB")
 	assert.Nil(t, err)

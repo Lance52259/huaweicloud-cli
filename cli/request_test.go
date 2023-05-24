@@ -377,7 +377,7 @@ func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Contex
 	}
 	assert.Contains(t, cliRequest.Path, "v1/path/testProjectId/")
 	assert.Contains(t, cliRequest.Path, "black")
-	assert.Contains(t, cliRequest.Path, "|")
+	assert.Contains(t, cliRequest.Path, util.VerticalLine)
 	assert.Contains(t, cliRequest.Path, "brown")
 	return nil
 }
@@ -467,7 +467,7 @@ func TestBuildHeader(t *testing.T) {
 	}
 	assert.Equal(t, "zh-cn", cliRequest.Headers["X-Language"].Value)
 	assert.Contains(t, cliRequest.Headers["tsvMod"].Value, "333")
-	assert.Contains(t, cliRequest.Headers["tsvMod"].Value, "|")
+	assert.Contains(t, cliRequest.Headers["tsvMod"].Value, util.VerticalLine)
 	assert.Contains(t, cliRequest.Headers["tsvMod"].Value, "444")
 }
 
@@ -505,7 +505,7 @@ func TestBuildCookieNoSupport(t *testing.T) {
 	ctx = model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
 	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParam{Value: "blue", HasParsed: true},
-		"sidBoolean": &meta.InputParam{Value: "false", HasParsed: true},
+		"sidBoolean": &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		"sidInt":     &meta.InputParam{Value: "11", HasParsed: true},
 		"sidNumber":  &meta.InputParam{Value: "22.55", HasParsed: true}}
 
@@ -524,7 +524,7 @@ func TestBuildCookieOrdinary(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: "HWCloudCliTestTriple", Definition: &meta.ApiDefinition{}}
 	ctx.CookieParams = meta.InputParams{"sidString": &meta.InputParam{Value: "blue", HasParsed: true},
-		"sidBoolean": &meta.InputParam{Value: "false", HasParsed: true},
+		"sidBoolean": &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		"sidInt":     &meta.InputParam{Value: "11", HasParsed: true},
 		"sidNumber":  &meta.InputParam{Value: "22.55", HasParsed: true}}
 	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, meta.InnerParam{

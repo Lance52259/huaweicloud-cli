@@ -85,7 +85,7 @@ func TestMatchService(t *testing.T) {
 	err = matchService(command, serviceDefinition)
 	assert.Equal(t, "hwcloud", command.Service)
 	assert.Empty(t, command.ServiceCategory)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 	assert.False(t, config.IsGlobalService)
 	command = &model.Command{Service: "IAM"}
 	err = matchService(command, serviceDefinition)
@@ -122,7 +122,7 @@ func TestIsOperationValidForOffline(t *testing.T) {
 	assert.Nil(t, err)
 	command.Operation = "CreatedCS"
 	_, err = isOperationValidForOffline(command)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
 	setOnlineModeForTest()
 }
 
@@ -254,10 +254,10 @@ func TestIsRegionValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
 	command.Service = "HWCloudCliTest123"
 	err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOfflineModeForTest()
 	err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOnlineModeForTest()
 }
 
@@ -274,7 +274,7 @@ func TestIsRegionValidForOnline(t *testing.T) {
 		util.NewlineSeparator+"br-iaas-odin1")))
 	command.Service = "HWCloudCliTest123"
 	err = isRegionValidForOnline(command, "br-iaas-odin1", config.RegionWithCli)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
 func TestIsRegionValidForOffline(t *testing.T) {
@@ -291,6 +291,9 @@ func TestIsRegionValidForOffline(t *testing.T) {
 	command.Service = "HWCloudCliTest123"
 	err = isRegionValidForOffline(command, "br-iaas-odin1", config.RegionWithCli)
 	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, util.NullString))
+	}
 }
 
 func TestCheckRegionAndAssignHost(t *testing.T) {
@@ -301,13 +304,13 @@ func TestCheckRegionAndAssignHost(t *testing.T) {
 	err := checkRegionAndAssignHost(command, endpoints, "test1", config.RegionWithCli)
 	assert.Nil(t, err)
 	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, "\ntest1\ntest2")))
 	command.Service = model.IamServer
 	err = checkRegionAndAssignHost(command, endpoints, "test2", config.RegionWithCli)
 	assert.Nil(t, err)
 	assert.Equal(t, []string{"test2.endpoint.xx"}, command.HostList)
 	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, "\ntest1\ntest2")))
 }
 
 func TestRegionErrorMessage(t *testing.T) {
@@ -315,7 +318,6 @@ func TestRegionErrorMessage(t *testing.T) {
 		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
 		{Region: "test2", GroupId: "testGroupId1", Endpoints: []string{"test2.endpoint.xx"}}}}
 	err := regionErrorMessage(endpoints, config.Region)
-	assert.NotNil(t, err)
 	regionStr := "\ntest1\ntest2"
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)))
 

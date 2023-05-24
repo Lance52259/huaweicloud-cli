@@ -81,7 +81,7 @@ Params:
   --cli-profile
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
   --cli-custom
-    optional    bool      ` + util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP) + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketSliceToString(config.BoolValueList)) + `
   --cli-output
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList)) + `
   --cli-query
@@ -162,14 +162,14 @@ func TestDoConfigureCmd_list_show(t *testing.T) {
 	ctx.Command.Operation = config.ListOperation
 	ctx.InputParams = meta.InputParams{}
 	DoConfigureCmd(ctx)
-	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"expiresAt\": \"\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0,\n      \"agencyDomainId\": \"\",\n      \"agencyDomainName\": \"\",\n      \"agencyName\": \"\",\n      \"sourceProfile\": \"\"\n    }\n  ]\n}\n"
+	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Write.(*bytes.Buffer).Reset()
 	ctx.Command.Operation = config.ShowOperation
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
-	except = "{\n  \"name\": \"test\",\n  \"mode\": \"token\",\n  \"accessKeyId\": \"\",\n  \"secretAccessKey\": \"\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"****\",\n  \"expiresAt\": \"\",\n  \"region\": \"\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0,\n  \"agencyDomainId\": \"\",\n  \"agencyDomainName\": \"\",\n  \"agencyName\": \"\",\n  \"sourceProfile\": \"\"\n}\n"
+	except = "{\n  \"name\": \"test\",\n  \"mode\": \"token\",\n  \"accessKeyId\": \"\",\n  \"secretAccessKey\": \"\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"****\",\n  \"region\": \"\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 	write.Reset()
 	util.RemovePath(meta.ConfigPath)

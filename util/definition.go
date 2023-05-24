@@ -121,7 +121,7 @@ const (
 // 定义进行特殊处理的error信息
 const (
 	NoSpaceToWritStr = "no space left on device" // 写文件时，空间不足
-	NoConnection     = "No connection" // 发送请求时，未建立连接
+	NoConnection     = "No connection"           // 发送请求时，未建立连接
 	IoTimeout        = "i/o timeout"
 )
 

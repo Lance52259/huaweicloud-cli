@@ -48,7 +48,15 @@ func TestMetaClearHelp(t *testing.T) {
 
 func TestMetaDownloadHelp(t *testing.T) {
 	metaDownloadHelp(write)
-	expect := util.SpaceStr + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP) + "\n\nUsage:\n  " + util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" + config.SkipSecureVerify + "\n    optional    bool      " + util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP) + "\n  --" + config.ProfileFieldWithCli + "\n    optional    string    " + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + "\n  --cli-read-timeout\n    optional    int       " + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout)) + "\n  --cli-connect-timeout\n    optional    int       " + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout)) + "\n"
+	expect := util.SpaceStr + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP) + "\n\nUsage:\n  " + util.CliShortName +
+		" meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" +
+		config.SkipSecureVerify + "\n    optional    bool      " +
+		util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketSliceToString(config.BoolValueList)) + "\n  --" +
+		config.ProfileFieldWithCli + "\n    optional    string    " + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) +
+		"\n  --cli-read-timeout\n    optional    int       " +
+		util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout)) +
+		"\n  --cli-connect-timeout\n    optional    int       " +
+		util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout)) + util.NewlineSeparator
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
 }

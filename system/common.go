@@ -127,6 +127,10 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	}
 	allowValues, ok := config.SystemParamValue[param]
 	if ok && !util.IsElemInSlice(paramValue.Value, allowValues) {
+		// 华为云、G42云不展示token、委托认证模式
+		if param == config.ModeWithCli {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketSliceToString(config.GetCliModeList())))
+		}
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketSliceToString(allowValues)))
 	}
 

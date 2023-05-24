@@ -119,7 +119,7 @@ func TestInterfaceToString(t *testing.T) {
 	param = false
 	result, err = InterfaceToString(name, param)
 	assert.Nil(t, err)
-	assert.Equal(t, "false", result)
+	assert.Equal(t, FalseStr, result)
 
 	param = 3
 	result, err = InterfaceToString(name, param)

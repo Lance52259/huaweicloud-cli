@@ -26,10 +26,9 @@ func TestRemovePath(t *testing.T) {
 	RemovePath(testPath)
 	_, err = os.Stat(testPath)
 	assert.NotNil(t, err)
-	if err == nil {
-		return
+	if err != nil {
+		assert.True(t, os.IsNotExist(err))
 	}
-	assert.True(t, os.IsNotExist(err))
 }
 
 func TestRenamePath(t *testing.T) {

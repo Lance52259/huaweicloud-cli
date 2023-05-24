@@ -293,7 +293,7 @@ func TestGetFilteredJsonResult(t *testing.T) {
 	filtered, err := GetFilteredJsonResult(opi, originStr)
 	assert.Equal(t, originStr, filtered)
 
-	opi.FilterExpression = "["
+	opi.FilterExpression = LeftBracket
 	filtered, err = GetFilteredJsonResult(opi, originStr)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, opi.JsonFilterKey, "SyntaxError: Incomplete expression"))))
 	assert.Equal(t, originStr, filtered)

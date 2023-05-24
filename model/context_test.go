@@ -30,7 +30,7 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 	cmd.Conf = &config.Conf{}
 	cmd.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	err = cmd.GetSystemCommandCustomProfile(testParams)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.Len(t, testParams, 1)
 }
 
@@ -62,7 +62,7 @@ func TestSetCustomProfile(t *testing.T) {
 	command.Conf.Configuration = &config.Configuration{Profiles: []config.Profile{}}
 	testParams := meta.InputParams{}
 	err := command.SetCustomProfile(testParams)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 	command.Conf.CustomProfile = &config.Profile{}
 	err = command.SetCustomProfile(testParams)
 	assert.Nil(t, err)

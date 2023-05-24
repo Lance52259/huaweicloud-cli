@@ -15,8 +15,8 @@ type Profile struct {
 	AccessKeyId      string        `json:"accessKeyId"`
 	SecretAccessKey  string        `json:"secretAccessKey"`
 	SecurityToken    string        `json:"securityToken"`
-	XAuthToken       string        `json:"xAuthToken"`
-	ExpiresAt        string        `json:"expiresAt"`
+	XAuthToken       string        `json:"xAuthToken,omitempty"`
+	ExpiresAt        string        `json:"expiresAt,omitempty"`
 	Region           string        `json:"region"`
 	ProjectId        string        `json:"projectId"`
 	DomainId         string        `json:"domainId"`
@@ -24,10 +24,10 @@ type Profile struct {
 	ReadTimeout      int           `json:"readTimeout"`
 	ConnectTimeout   int           `json:"connectTimeout"`
 	RetryCount       int           `json:"retryCount"`
-	AgencyDomainId   string        `json:"agencyDomainId"`
-	AgencyDomainName string        `json:"agencyDomainName"`
-	AgencyName       string        `json:"agencyName"`
-	SourceProfile    string        `json:"sourceProfile"`
+	AgencyDomainId   string        `json:"agencyDomainId,omitempty"`
+	AgencyDomainName string        `json:"agencyDomainName,omitempty"`
+	AgencyName       string        `json:"agencyName,omitempty"`
+	SourceProfile    string        `json:"sourceProfile,omitempty"`
 	CustomParam      Customs       `json:"customParam,omitempty"`
 	config           *Configuration // all profile set
 }
@@ -204,7 +204,7 @@ func (p *Profile) setProfileName(profileNameValue string) {
 func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(ModeList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(GetCliModeList())))
 		}
 		p.AuthMode = meta.AuthMode(certModeValue)
 	}
@@ -363,7 +363,7 @@ func (p Profile) IsValid() error {
 	case meta.EcsAgency:
 		return nil
 	default:
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(GetCliModeList())))
 	}
 	return nil
 }

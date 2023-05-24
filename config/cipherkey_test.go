@@ -67,10 +67,7 @@ func TestGetCipherKeyRoots(t *testing.T) {
 	}
 
 	err = getCipherKeyRoots("test", &ck)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_FORMAT_DESTROYED_ERROR, util.CliShortName)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_FORMAT_DESTROYED_ERROR, util.CliShortName)))
 
 	err = getCipherKeyRoots(meta.CipherFilePath, &ck)
 	assert.Nil(t, err)
@@ -108,10 +105,7 @@ func TestReadRootKeys(t *testing.T) {
 		return
 	}
 	_, err = readRootKeys(c)
-	assert.NotNil(t, err)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
-	}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
 }
 
@@ -128,8 +122,9 @@ func TestSaveCipherKey(t *testing.T) {
 		assert.False(t, os.IsNotExist(err))
 	}
 	err = saveCipherKey(c)
-	if err != nil {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))))
+	if util.IsWindows() {
+		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR,
+			util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))))
 	}
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
 }

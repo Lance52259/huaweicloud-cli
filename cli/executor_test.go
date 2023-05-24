@@ -250,7 +250,7 @@ func TestRestoringEmptyValue(t *testing.T) {
 			"port": map[string]interface{}{
 				"network_id": "testNetworkId",
 				"binding:profile": map[string]interface{}{
-					"paramKey": "",
+					"paramKey": util.NullString,
 				},
 			},
 		},
@@ -316,11 +316,11 @@ func TestTransformMap(t *testing.T) {
 	assert.Len(t, outputMap, 0)
 	inputMap["test"] = map[interface{}]interface{}{true: "test"}
 	outputMap = transformMap(inputMap)
-	assert.Equal(t, map[string]interface{}{"test": map[string]interface{}{"true": "test"}}, outputMap)
+	assert.Equal(t, map[string]interface{}{"test": map[string]interface{}{util.TrueStr: "test"}}, outputMap)
 
 	inputMap["test"] = []interface{}{map[interface{}]interface{}{true: "test"}}
 	outputMap = transformMap(inputMap)
-	assert.Equal(t, map[string]interface{}{"test": []interface{}{map[string]interface{}{"true": "test"}}}, outputMap)
+	assert.Equal(t, map[string]interface{}{"test": []interface{}{map[string]interface{}{util.TrueStr: "test"}}}, outputMap)
 	delete(inputMap, "test")
 
 	inputMap[1] = map[bool]interface{}{
@@ -331,8 +331,8 @@ func TestTransformMap(t *testing.T) {
 	}
 	outputMap = transformMap(inputMap)
 	except := map[string]interface{}{
-		"1":    map[bool]interface{}{true: "ff", false: 3.3},
-		"true": map[float64]interface{}{2.1: "ff"},
+		"1":          map[bool]interface{}{true: "ff", false: 3.3},
+		util.TrueStr: map[float64]interface{}{2.1: "ff"},
 	}
 	assert.Equal(t, except, outputMap)
 }

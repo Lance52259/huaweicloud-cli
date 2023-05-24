@@ -141,13 +141,15 @@ var (
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
 		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
+	ConfigureSetParamsNoPkiToken = []string{ProfileField, Mode, Region, AccessKey, SecretKey, SecurityToken, Lang,
+		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
 	LogSetParams             = []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
 	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
+	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
 	TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
 	TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
 	UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
@@ -155,6 +157,7 @@ var (
 	NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgDomainId, AgDomainName, AgName, SourceProfile, EndpointWithCli}
 	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
 	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
+	ModeListNoPkiToken       = []string{string(meta.AkSk), string(meta.EcsAgency)}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}

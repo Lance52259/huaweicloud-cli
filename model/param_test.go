@@ -147,21 +147,21 @@ func TestTransArrayQueryParam(t *testing.T) {
 	err := transArrayQueryParam("a.b.2", "Java", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.b.4", "Java", &innerParam)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
 	innerParam.ParamName = "a.b." + util.ParamArray
 	innerParam.ParamType = string(arrayNumberType)
 	err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
 	innerParam.ParamName = "a." + util.ParamArray
 	innerParam.ParamType = string(arrayIntegerType)
 	err = transArrayQueryParam("a.2", "100", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.4", "100", &innerParam)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.4", "0", "3"))
 }
 
 func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
@@ -180,7 +180,7 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	param = meta.InnerParam{ParamName: "param." + util.ParamObject + ".bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
 	paramValue = &meta.InputParam{Value: "test", HasParsed: true}
 	err = ctx.checkAndAddSysPlusApiParamToCtx("param.test1.test2", paramValue, param)
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, "param.test1.test2", "[ww|yy]")))
 
 	param.ParamName = "ww"
 	paramValue = &meta.InputParam{Value: "ww", HasParsed: true}
@@ -279,12 +279,9 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 		config.AccessKey:  &meta.InputParam{Value: "testAK", HasParsed: true},
 	}
 	err := ctx.checkSingleAuthParamGroup()
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "Token")
-		assert.Contains(t, err.Error(), "Account")
-		assert.Contains(t, err.Error(), "AKSK")
-	}
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR,
+		aKSKAuthMode+util.VerticalLine+accountAuthMode+util.VerticalLine+tokenAuthMode))
+
 	ctx.AuthParams = meta.InputParams{
 		config.XAuthToken:        &meta.InputParam{Value: "testToken", HasParsed: true},
 		config.XAuthTokenWithCli: &meta.InputParam{Value: "testTokenWithCli", HasParsed: true},
@@ -292,11 +289,7 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 		config.SecretKeyWithCli:  &meta.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = ctx.checkSingleAuthParamGroup()
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "Token")
-		assert.Contains(t, err.Error(), "AKSK")
-	}
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, aKSKAuthMode+util.VerticalLine+tokenAuthMode))
 }
 
 func TestGetInputJsonFile(t *testing.T) {
@@ -361,7 +354,7 @@ func TestTransformInputParams(t *testing.T) {
 	assert.Nil(t, err)
 	ctx.InputParams["test"] = &meta.InputParam{Value: aKSKAuthMode, HasParsed: true}
 	err = ctx.TransformInputParams()
-	assert.NotNil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test")))
 }
 
 func TestIsParamMatch_Partial(t *testing.T) {

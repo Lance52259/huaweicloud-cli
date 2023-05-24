@@ -118,7 +118,7 @@ func saveCipherKey(ck CipherKey) error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
 	if err := ioutil.WriteFile(meta.CipherFilePath, cprBytes, 0400); err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_IN_ROOT_PATH_ERROR, meta.RootPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.CipherFilePath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	return nil
 }
