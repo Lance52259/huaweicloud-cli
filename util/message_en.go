@@ -128,7 +128,7 @@ func configDictEN() {
 	dictEN[MSG_CONFIG_PARAM_MUST_COMBINE_ERROR] = "Parameters %s must be specified at the same time."
 	dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "cli-domain-id is required for access to global services using AK/SK. Add this parameter or run `%s configure set` to configure it."
 	dictEN[MSG_CONFIG_INIT_SUCCESS] = "*****          Initialization successful           *****"
-	dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for any of [agency|AKSK|token] or specify '--cli-mode=ecsAgency'."
+	dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for %s or specify '--cli-mode=ecsAgency'."
 	dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "The value of %s is not supported. Supported: %s"
 	dictEN[MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR] = "The value of %s in the configuration file is not supported. Supported: %s. Run `%s configure set --%s=value` to modify the value."
 	dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile %s deleted. The default profile is %s."
