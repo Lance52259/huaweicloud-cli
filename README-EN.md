@@ -33,10 +33,9 @@ For more information, see KooCLI [User Guide](https://support.huaweicloud.com/in
 
 According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of KooCLI:
  * cli-profile: name of a profile. KooCLI supports multiple profiles, which are distinguished by the profile name.
- * cli-mode: supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
+ * cli-mode: supports AKSK|ecsAgency authentication. AKSK authentication is recommended.
  * [cli-project-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): project ID.
  * [cli-region](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_003.html): region.
- * [cli-x-auth-token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
  * [cli-domain-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): ID of the account to which the IAM user belongs.
  * [cli-access-key](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_001.html):
  An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You can use an AK to sign requests for calling HUAWEI CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
@@ -54,13 +53,13 @@ The configuration information is stored in the following path:
 
 ## Logs
 
-Error information generated when KooCLI is used is logged. The default log level is error, the maximum log file size is 20 MB, and the log retention period is 90 days.
+Error information generated when KooCLI is used is logged. If none of the parameters are specified, the default log level is error, a single log file is 20 MB, and 3 files are retained.
 
 You can modify log configurations by setting the following parameters:
- * level: log level. The value can be info, warning, or error.
- * max-file-num: maximum number of log files that can be retained.
- * max-file-size: maximum size of a log file, in MB. Min.: 1; max.: 100; default: 20.
- * retention-period: retention period of log files, in days.
+ * level: log level, which can be info, warning, or error.
+ * max-file-size: maximum size (MB) of a single log file. Range: 1 to 100. Default value: 20.
+ * max-file-num: the number of retained log files. The value 0 indicates that all log files are retained. Default value: 3.
+ * retention-period: the number of days for retaining log files. The value 0 indicates that log files are retained permanently.
 
 Logs are stored in the following directory:
  * Linux OS: /home/{Current username}/.hcloud/log

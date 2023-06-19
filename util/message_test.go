@@ -44,6 +44,13 @@ func TestInteractWithOutLineWrap(t *testing.T) {
 	InteractWithOutLineWrap("testWarnWithOutLineWrap")
 }
 
+func TestWritePrint(t *testing.T) {
+	WritePrint(nil, NullString, "testNoteWrite")
+	WritePrint(write, "%sNoteWrite", "test")
+	assert.Equal(t, "testNoteWrite", write.String())
+	write.Reset()
+}
+
 func TestNoteWrite(t *testing.T) {
 	NoteWrite(write, "testNoteWrite")
 	if !IsWindows() {

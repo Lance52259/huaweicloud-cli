@@ -140,6 +140,15 @@ func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
 	}
 }
 
+// 根据write对象是否为空，输出参数内容
+func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
+	if write == nil {
+		fmt.Println(outputStr...)
+	} else {
+		fmt.Fprintf(write, format, outputStr...)
+	}
+}
+
 // 以流的形式打印Note信息
 func NoteWrite(write io.Writer, a ...interface{}) {
 	if IsWindows() {

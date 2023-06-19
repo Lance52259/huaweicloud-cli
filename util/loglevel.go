@@ -35,8 +35,8 @@ func NewDefaultLogger(logPath string) *CliLogger {
 	return &CliLogger{
 		Path:               logPath,
 		MaxFileSize:        DefaultFileSizeValue,
-		LogRetentionPeriod: 90,
-		MaxFileNum:         saveAllFiles,
+		LogRetentionPeriod: 0,
+		MaxFileNum:         DefaultFileNumValue,
 		LogLevel:           logrus.ErrorLevel,
 	}
 }
@@ -85,13 +85,13 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
 		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
 		return len(bytes), nil
 	}
-	filename := filepath.Join(cl.Path, fmt.Sprintf(CliLogFileName, CliShortName))
+	filename := filepath.Join(cl.Path, CliShortName+CliLogFileSuffix)
 
 	// 检查 log.file的大小是否超过限制
 	if info, err := os.Stat(filename); err == nil {
 		if cl.MaxFileSize != 0 && info.Size() > cl.MaxFileSize*1024*1024 {
 			t := time.Now().Format(BasicDateFormat)
-			RenamePath(filename, filename+Separator+t)
+			RenamePath(filename, filepath.Join(cl.Path, CliShortName+Separator+t+CliLogFileSuffix))
 		}
 	}
 
@@ -120,6 +120,7 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 	if cl.MaxFileNum <= 0 && cl.LogRetentionPeriod <= 0 {
 		return
 	}
+	// 读取的目录按递增顺序返回
 	logFile, err := ioutil.ReadDir(cl.Path)
 	if err != nil {
 		if !os.IsNotExist(err) {
@@ -130,22 +131,21 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 
 	var fileList []string
 	for _, fi := range logFile {
-		if fi.IsDir() || !strings.HasPrefix(fi.Name(), fmt.Sprintf(CliLogFileName, CliShortName)) {
+		if fi.IsDir() || !strings.HasPrefix(fi.Name(), CliShortName+Separator) || !strings.HasSuffix(fi.Name(), CliLogFileSuffix) {
 			continue
 		}
 		nameList := strings.Split(fi.Name(), Separator)
 		if len(nameList) == 3 {
 			oldTime := time.Now().AddDate(0, 0, -cl.LogRetentionPeriod)
-			if fi.ModTime().Before(oldTime) {
+			if cl.LogRetentionPeriod > 0 && fi.ModTime().Before(oldTime) {
 				RemovePath(filepath.Join(cl.Path, fi.Name()))
 			} else {
 				fileList = append(fileList, filepath.Join(cl.Path, fi.Name()))
 			}
 		}
 	}
-
-	if cl.MaxFileNum > 0 && len(fileList) > cl.MaxFileNum-1 {
-		RemovePath(fileList[:len(fileList)-cl.MaxFileNum+1]...)
+	if cl.MaxFileNum > 0 && len(fileList) > cl.MaxFileNum {
+		RemovePath(fileList[:len(fileList)-cl.MaxFileNum]...)
 	}
 }
 
@@ -217,5 +217,3 @@ func SetCLIWorkMode(paramArr []string) {
 	}
 	debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
-
-

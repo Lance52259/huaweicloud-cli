@@ -33,10 +33,9 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
 
 按照华为云API使用规范，为保证本工具的正常使用需要配置以下个人数据：
  * cli-profile：配置项的名称，工具支持配置多配置项，按配置项的名称进行区分
- * cli-mode：支持AKSK|token|agency|ecsAgency认证模式，推荐使用AKSK
+ * cli-mode：支持AKSK|ecsAgency认证模式，推荐使用AKSK
  * [cli-project-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：项目ID
  * [cli-region](https://support.huaweicloud.com/usermanual-hcli/hcli_09_003.html)：所属区域
- * [cli-x-auth-token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_004.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
  * [cli-domain-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：IAM用户所属账号ID
  * [cli-access-key](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)：
 访问密钥ID（AK），是您在华为云的长期身份凭证，您可以通过访问密钥对华为云API的请求进行签名。华为云通过AK识别访问用户的身份，通过SK对请求数据进行签名验证，用于确保请求的机密性、完整性和请求者身份的正确性
@@ -53,13 +52,13 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
 
 ## 日志
 
-在使用本工具过程中产生的某些错误日志，会记录在日志文件中，默认日志级别为error，日志文件大小为20MB，日志保留时间为90天。
+在使用本工具过程中产生的某些错误日志，会记录在日志文件中，默认日志级别为error，单个日志文件大小为20MB，日志保留个数为3。
 
 您可通过以下参数来修改日志相关配置：
  * level：日志记录级别[info|warning|error]
- * max-file-num：日志文件保留个数
  * max-file-size：单个日志文件大小(MB),min=1,max=100,默认值20
- * retention-period：日志文件保留时间(天)
+ * max-file-num：日志文件保留个数(0表示保留所有日志文件),默认值3
+ * retention-period：日志文件保留时间(天)(0表示永久保留)
 
 日志存放位置：
  * Linux系统：/home/{当前用户名}/.hcloud/log

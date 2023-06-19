@@ -79,19 +79,14 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
 		for k, v := range objMap {
 			newMap[k] = DeepCopyObjItems(v)
 		}
-
-		// maybe nil
 		return newMap
 	} else if objSlice, ok := srcObj.([]interface{}); ok {
 		newSlice := make([]interface{}, len(objSlice))
 		for index, value := range objSlice {
 			newSlice[index] = DeepCopyObjItems(value)
 		}
-
-		// maybe nil
 		return newSlice
 	}
-
 	// 普通类型
 	return NullString
 }
@@ -106,7 +101,6 @@ func isEmpty(obj interface{}) bool {
 				return false
 			}
 		}
-
 		return true
 	} else if objSlice, ok := obj.([]interface{}); ok {
 		if len(objSlice) == 0 {
@@ -117,10 +111,8 @@ func isEmpty(obj interface{}) bool {
 				return false
 			}
 		}
-
 		return true
 	}
-
 	return obj == nil || obj == NullString
 }
 
@@ -138,7 +130,6 @@ func CopyValidObjItem(value interface{}) interface{} {
 				newMap[k] = tmpVar
 			}
 		}
-
 		return newMap
 	} else if valueSlice, ok := value.([]interface{}); ok {
 		newSlice := make([]interface{}, 0)
@@ -148,10 +139,8 @@ func CopyValidObjItem(value interface{}) interface{} {
 				newSlice = append(newSlice, tmpVar)
 			}
 		}
-
 		return newSlice
 	}
-
 	// 普通类型
 	return value
 }
@@ -167,7 +156,6 @@ func IsDigits(input string) bool {
 			return false
 		}
 	}
-
 	return true
 }
 
@@ -201,15 +189,6 @@ func PrettyJsonStr(jsonStr string) string {
 	return jsonStr
 }
 
-// 根据write对象是否为空，输出参数内容
-func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
-	if write == nil {
-		fmt.Println(outputStr...)
-	} else {
-		fmt.Fprintf(write, format, outputStr...)
-	}
-}
-
 // 将response.Body中的unicode编码转成中文显示
 func unicodeToChinese(raw string) string {
 	unquoted, err := strconv.Unquote(strings.ReplaceAll(strconv.Quote(raw), `\\u`, `\u`))
@@ -221,16 +200,15 @@ func unicodeToChinese(raw string) string {
 }
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
-func GetErrInfo(originStr string) (errorCode string, errorMsg string) {
+func GetErrInfo(originStr string) (string, string) {
 	processedBody := unicodeToChinese(originStr)
 	var dateMap interface{}
 	err := ConvertStrToMap(processedBody, &dateMap)
 	if err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
-		return errorCode, errorMsg
+		return NullString, NullString
 	}
-	errorCode, errorMsg = getErrCodeAndMsgFromRespBody(dateMap)
-	return errorCode, errorMsg
+	return getErrCodeAndMsgFromRespBody(dateMap)
 }
 
 // 根据“cli-json-filter”的值对json结果进行过滤

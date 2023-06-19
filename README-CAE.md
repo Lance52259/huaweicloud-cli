@@ -52,13 +52,13 @@ The configuration information is stored in the following path:
 
 ## Logs
 
-Error information generated when CaeCLI is used is logged. The default log level is error, the maximum log file size is 20 MB, and the log retention period is 90 days.
+Error information generated when CaeCLI is used is logged. If none of the parameters are specified, the default log level is error, a single log file is 20 MB, and 3 files are retained.
 
 You can modify log configurations by setting the following parameters:
- * level: log level. The value can be info, warning, or error.
- * max-file-num: maximum number of log files that can be retained.
- * max-file-size: maximum size of a log file, in MB. Min.: 1; max.: 100; default: 20.
- * retention-period: retention period of log files, in days.
+ * level: log level, which can be info, warning, or error.
+ * max-file-size: maximum size (MB) of a single log file. Range: 1 to 100. Default value: 20.
+ * max-file-num: the number of retained log files. The value 0 indicates that all log files are retained. Default value: 3.
+ * retention-period: the number of days for retaining log files. The value 0 indicates that log files are retained permanently.
 
 Logs are stored in the following directory:
  * Linux OS: /home/{Current username}/.cae/log

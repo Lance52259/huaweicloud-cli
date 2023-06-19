@@ -277,7 +277,7 @@ func buildLogParamPromptsForTest() {
 	logSetResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(config.LevelList))},
 		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, "1", "100", strconv.Itoa(util.DefaultFileSizeValue))},
-		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue))},
 		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
 	}
 }
@@ -477,7 +477,7 @@ func TestCompleteParamValues(t *testing.T) {
 	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	assert.Nil(t, err)
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	except = []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\""}, {Text: "--region=\"cn-north-7\""}}
+	except = []prompt.Suggest{{Text: "--region=\"cn-north-7\""}, {Text: "--region=\"br-iaas-odin1\""}}
 	assert.Equal(t, except, paramValues)
 
 	complete.CurrentArgs = "--subnet.enable_dhcp="
@@ -499,7 +499,7 @@ func TestCompleteParamValues(t *testing.T) {
 
 	ctx.Command.IsHelp = true
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}, {Text: "--region=\"cn-north-7\"", Description: ""}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"cn-north-7\"", Description: util.NullString}, {Text: "--region=\"br-iaas-odin1\"", Description: ""}}, paramValues)
 
 	complete.CurrentArgs = "--cli-lang="
 	ctx.Command.IsHelp = false

@@ -2,7 +2,6 @@
 package util
 
 import (
-	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"io/ioutil"
@@ -21,7 +20,7 @@ func TestMain(m *testing.M) {
 		return
 	}
 	logPath = filepath.Join(homePath, Separator+CliShortName, "log")
-	logFileName = fmt.Sprintf(CliLogFileName, CliShortName)
+	logFileName = CliShortName + CliLogFileSuffix
 	logFileForTest = filepath.Join(logPath, logFileName)
 	setInfoLevelLogForTest()
 	_ = m.Run()
@@ -31,9 +30,9 @@ func TestNewDefaultLogger(t *testing.T) {
 	result := NewDefaultLogger(logPath)
 	assert.Equal(t, logPath, result.Path)
 	assert.Equal(t, int64(20), result.MaxFileSize)
-	assert.Equal(t, saveAllFiles, result.MaxFileNum)
+	assert.Equal(t, DefaultFileNumValue, result.MaxFileNum)
 	assert.Equal(t, logrus.ErrorLevel, result.LogLevel)
-	assert.Equal(t, 90, result.LogRetentionPeriod)
+	assert.Equal(t, 0, result.LogRetentionPeriod)
 }
 
 func TestNewCliLogger(t *testing.T) {
@@ -152,7 +151,8 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	fileNames := []string{filepath.Join(logPath, logFileName), filepath.Join(logPath, logFileName+".1"), filepath.Join(logPath, logFileName+".2"), filepath.Join(logPath, logFileName+".3")}
+	fileNames := []string{filepath.Join(logPath, logFileName), filepath.Join(logPath, CliShortName+".1"+CliLogFileSuffix),
+		filepath.Join(logPath, CliShortName+".2"+CliLogFileSuffix), filepath.Join(logPath, CliShortName+".3"+CliLogFileSuffix)}
 	for _, file := range fileNames {
 		logfile, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
 		assert.Nil(t, err)
@@ -166,25 +166,35 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
 		}
 	}
 	defaultLogger := NewDefaultLogger(logPath)
-	defaultLogger.LogRetentionPeriod = 0
+	defaultLogger.MaxFileNum = 0
 	defaultLogger.removeUnnecessaryFile()
-	defaultLogger.LogRetentionPeriod = 90
+	expected := []string{CliShortName + ".1" + CliLogFileSuffix, CliShortName + ".2" + CliLogFileSuffix, CliShortName + ".3" + CliLogFileSuffix, logFileName}
+	assert.Equal(t, expected, readFileNamesForTest())
+
+	defaultLogger.MaxFileNum = 5
+	defaultLogger.LogRetentionPeriod = 1
+	defaultLogger.removeUnnecessaryFile()
+	assert.Equal(t, expected, readFileNamesForTest())
+
 	defaultLogger.MaxFileNum = 2
 	defaultLogger.MaxFileSize = 20
 	NewCliLogger(defaultLogger)
-	logFile, err := ioutil.ReadDir(logPath)
-	if err != nil {
-		return
-	}
-	assert.Nil(t, err)
-	assert.Len(t, logFile, 4)
 	defaultLogger.removeUnnecessaryFile()
-	logFile, err = ioutil.ReadDir(logPath)
-	assert.Nil(t, err)
-	if err == nil {
-		assert.Len(t, logFile, 2)
-		RemovePath(logPath)
+	expected = []string{CliShortName + ".2" + CliLogFileSuffix, CliShortName + ".3" + CliLogFileSuffix, logFileName}
+	assert.Equal(t, expected, readFileNamesForTest())
+	RemovePath(logPath)
+}
+
+func readFileNamesForTest() []string {
+	var logFileName []string
+	logFiles, err := ioutil.ReadDir(logPath)
+	if err != nil {
+		return logFileName
 	}
+	for _, logFile := range logFiles {
+		logFileName = append(logFileName, logFile.Name())
+	}
+	return logFileName
 }
 
 func TestSetCLIWorkMode(t *testing.T) {

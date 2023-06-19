@@ -49,7 +49,7 @@ func GetSysParamDescTip() map[string]string {
 		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
 		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)),
 		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
-		MaxFileNum:             util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP),
+		MaxFileNum:             util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue)),
 		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
 		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
 		TemplateId:             util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP),
