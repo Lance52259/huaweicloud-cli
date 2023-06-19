@@ -207,17 +207,16 @@ func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{})
 	return nil, util.CliTagError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
-func getRequestQuery(ctx *model.Context) (string, string, error) {
-	var result string
+func getRequestQuery(ctx *model.Context) (result string, debugResult string, err error) {
 	var queryStr string
-	var debugResult string
 	var debugQueryStr string
 	for _, v := range ctx.Command.Definition.Params {
 		if v.Position != model.ParamPositionQuery {
 			continue
 		}
 		if len(ctx.QueryParams) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			err = errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return
 		}
 		if model.ParamTypeIsItem(v.ParamType) {
 			queryStr, debugQueryStr = assembleQueryArrayParam(ctx, v)
@@ -225,28 +224,25 @@ func getRequestQuery(ctx *model.Context) (string, string, error) {
 			queryStr, debugQueryStr = assembleQueryBasicParam(ctx, v)
 		}
 		if len(queryStr) <= 0 && v.Required && !isInParamWhitelist(v, ctx.Command.ServiceCategory) {
-			return util.NullString, util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			err = errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+			return
 		}
 		result += queryStr
 		debugResult += debugQueryStr
 	}
-	return result, debugResult, nil
+	return
 }
 
-func assembleQueryBasicParam(ctx *model.Context, v meta.InnerParam) (string, string) {
-	var queryStr string
-	var debugQueryStr string
+func assembleQueryBasicParam(ctx *model.Context, v meta.InnerParam) (queryStr string, debugQueryStr string) {
 	paramValue, ok := ctx.QueryParams[v.ParamName]
 	if ok {
 		queryStr += addSign + v.ParamName + util.EqualSign + paramValue.Value
 		debugQueryStr += addSign + v.ParamName + util.EqualSign + model.ValueForDebug(paramValue)
 	}
-	return queryStr, debugQueryStr
+	return
 }
 
-func assembleQueryArrayParam(ctx *model.Context, v meta.InnerParam) (string, string) {
-	var queryStr string
-	var debugQueryStr string
+func assembleQueryArrayParam(ctx *model.Context, v meta.InnerParam) (queryStr string, debugQueryStr string) {
 	isSpecialArray := (v.Style == util.SwaggerThreeFormStyle && !v.Explode) || v.CollectionFormat == util.CollectionFormatCSV
 	for paramKey, paramValue := range ctx.QueryParams {
 		tempKey := model.ReplaceLastDigits(paramKey)
@@ -264,10 +260,10 @@ func assembleQueryArrayParam(ctx *model.Context, v meta.InnerParam) (string, str
 		queryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
 		debugQueryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(debugQueryStr, util.Comma)
 	}
-	return queryStr, debugQueryStr
+	return
 }
 
-func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err error) {
+func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.JsonContent.Body != nil {
 		bodyStr, err := util.ConvertMapToJsonStr(ctx.Command.JsonInputInfo.JsonContent.Body)
 		if err != nil {
@@ -288,7 +284,7 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 	}
 
 	if requestBody == nil {
-		return
+		return err
 	}
 
 	cliRequest.BodyMap, err = buildBody(ctx.BodyParams, requestBody)
@@ -309,8 +305,7 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) (err erro
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
 	}
-
-	return
+	return nil
 }
 
 func buildFormData(ctx *model.Context, cliRequest *meta.CLIRequest) error {

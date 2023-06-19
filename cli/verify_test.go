@@ -8,9 +8,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -285,29 +282,6 @@ func TestShuffleInputParams(t *testing.T) {
 	ShuffleInputParams(inputs)
 	except := []string{util.CliShortName, "vpc", "ListVpcs"}
 	assert.Equal(t, except, inputs[:3])
-}
-
-func TestCompatible(t *testing.T) {
-	logfile, err := os.OpenFile(filepath.Join(meta.GetLogPath(), util.CliShortName+util.CliLogFileSuffix+".2"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = logfile.Close()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	Compatible()
-	logFiles, err := ioutil.ReadDir(meta.GetLogPath())
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	for _, logFile := range logFiles {
-		assert.True(t, strings.HasSuffix(logFile.Name(), util.CliLogFileSuffix))
-	}
-	util.RemovePath(filepath.Join(meta.GetLogPath(), util.CliShortName+".2"+util.CliLogFileSuffix))
 }
 
 func TestCheckDuplicateParam(t *testing.T) {

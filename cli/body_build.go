@@ -164,11 +164,12 @@ func parseSliceArrayLike(parentArr *[]interface{}, p *matchBodyParser, index int
 }
 
 // 根据bodyMap的框架，填充body体参数的值
-func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) (err error) {
+func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) error {
 	objName := util.NullString
 	var parentItem interface{}
 	var childItem interface{}
 	var index int
+	var err error
 	if bodyMap == nil {
 		return util.UseTagError(util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR))
 	}

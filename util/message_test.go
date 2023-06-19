@@ -66,3 +66,12 @@ func TestInfoWrite(t *testing.T) {
 	}
 	write.Reset()
 }
+
+func TestGetMessageWithTwoParam(t *testing.T) {
+	SetMessageByLang(LangEn)
+	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
+	SetMessageByLang(LangCn)
+	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
+}
