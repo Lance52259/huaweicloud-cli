@@ -44,6 +44,13 @@ func TestInteractWithOutLineWrap(t *testing.T) {
 	InteractWithOutLineWrap("testWarnWithOutLineWrap")
 }
 
+func TestWritePrint(t *testing.T) {
+	WritePrint(nil, NullString, "testNoteWrite")
+	WritePrint(write, "%sNoteWrite", "test")
+	assert.Equal(t, "testNoteWrite", write.String())
+	write.Reset()
+}
+
 func TestNoteWrite(t *testing.T) {
 	NoteWrite(write, "testNoteWrite")
 	if !IsWindows() {
@@ -58,4 +65,13 @@ func TestInfoWrite(t *testing.T) {
 		assert.Equal(t, "testInfoWrite\n", write.String())
 	}
 	write.Reset()
+}
+
+func TestGetMessageWithTwoParam(t *testing.T) {
+	SetMessageByLang(LangEn)
+	msg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "Profile default deleted. The default profile is test.", msg)
+	SetMessageByLang(LangCn)
+	msg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, "default", "test")
+	assert.Equal(t, "删除配置项default成功,默认配置项为test", msg)
 }

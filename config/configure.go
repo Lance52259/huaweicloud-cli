@@ -301,6 +301,10 @@ func assignDefaultValue(c *Configuration) bool {
 		c.setWarning(util.TrueStr)
 		saveFlag = true
 	}
+	if c.Language == util.NullString {
+		c.setLanguage(util.GetOsLang())
+		saveFlag = true
+	}
 	for i, v := range c.Profiles {
 		if v.ConnectTimeout == 0 {
 			c.Profiles[i].ConnectTimeout = DefaultConnectTimeout

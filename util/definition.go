@@ -58,7 +58,7 @@ var (
 	CliShortName        = "hcloud"
 	CliName             = "KooCLI"
 	CliVersion          = "0.1"
-	CliLogFileName      = "%s.log"
+	CliLogFileSuffix    = ".log"
 	IsMutual            = false // 是否是无交互模式
 )
 
@@ -154,6 +154,7 @@ const (
 	cloudShellValue         = "cloudshell"
 	hcloudToolkitValue      = "hcloud-toolkit"
 	DefaultFileSizeValue    = 20
+	DefaultFileNumValue     = 3
 	DotCom                  = ".com"
 	dotCn                   = ".cn"
 	SpaceUrlEncodeStr       = "%20"

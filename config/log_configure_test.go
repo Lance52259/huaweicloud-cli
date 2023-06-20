@@ -139,7 +139,7 @@ Params:
   --max-file-size
     optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
   --max-file-num
-    optional    int       ` + util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP) + `
+    optional    int       ` + util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue)) + `
   --retention-period
     optional    int       ` + util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP) + `
 `

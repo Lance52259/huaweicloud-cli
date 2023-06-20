@@ -4,12 +4,10 @@ package main
 import (
 	"hwcloudcli/cli"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
 	"os"
-	"path/filepath"
 	"runtime/debug"
 )
 
@@ -25,8 +23,10 @@ func initCli() (*model.Context, error) {
 	if err = cli.CheckDuplicateParam(os.Args); err != nil {
 		return ctx, err
 	}
-	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
-	// 设置可执行文件全路径,记录日志用全路径
+
+	// 兼容旧版本，相关适配
+	cli.Compatible()
+
 	if err = util.SetCliAbsPath(); err != nil {
 		return ctx, err
 	}

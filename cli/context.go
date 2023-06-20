@@ -38,39 +38,43 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	return nil
 }
 
-func getInputProjectId(ctx *model.Context) (string, string, error) {
+func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemProjectIdValue string, err error) {
 	// 从jsonInput获取project_id,project-id
-	systemProjectIdKey, systemProjectIdValue := getJsonInputProjectId(ctx)
+	systemProjectIdKey, systemProjectIdValue = getJsonInputProjectId(ctx)
 	if systemProjectIdKey != util.NullString {
 		if systemProjectIdValue == util.NullString {
-			return systemProjectIdKey, systemProjectIdValue, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, systemProjectIdKey))
+			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, systemProjectIdKey))
+			return
 		}
-		err := executionWhenCustomInJsonInput(ctx, systemProjectIdValue, false)
-		if err != nil {
-			return systemProjectIdKey, systemProjectIdValue, util.UseTagError(err)
+		if err = executionWhenCustomInJsonInput(ctx, systemProjectIdValue, false); err != nil {
+			err = util.UseTagError(err)
+			return
 		}
 		ctx.PathParams[model.UserProjectId] = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		ctx.ProjectIdParam = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		return systemProjectIdKey, systemProjectIdValue, nil
+		return
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
 	inputProjectId, ok := ctx.AuthParams[model.UserProjectId]
 	if ctx.Command.HasProjectIdParam && ok {
 		ctx.ProjectIdParam = inputProjectId
-		return model.UserProjectId, inputProjectId.Value, nil
+		systemProjectIdKey = model.UserProjectId
+		systemProjectIdValue = inputProjectId.Value
+		return
 	}
 	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.SystemProjectId)
 	if projectIdKey != util.NullString {
 		ctx.ProjectIdParam = projectIdValue
-		return projectIdKey, projectIdValue.Value, nil
+		systemProjectIdKey = projectIdKey
+		systemProjectIdValue = projectIdValue.Value
+		return
 	}
-	return systemProjectIdKey, systemProjectIdValue, nil
+	return
 }
 
-func getJsonInputProjectId(ctx *model.Context) (string, string) {
-	var projectIdKey, projectIdValue string
+func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdValue string) {
 	if !ctx.HaveParsedJsonInput() || ctx.Command.JsonInputInfo.JsonContent.Path == nil {
-		return projectIdKey, projectIdValue
+		return
 	}
 	for paramKey, paramValue := range ctx.Command.JsonInputInfo.JsonContent.Path {
 		if _, ok := paramValue.([]interface{}); ok {
@@ -81,13 +85,15 @@ func getJsonInputProjectId(ctx *model.Context) (string, string) {
 			continue
 		}
 		if paramKey == model.UserProjectId {
-			return paramKey, val
+			projectIdKey = paramKey
+			projectIdValue = val
+			return
 		} else if paramKey == config.SystemProjectId {
 			projectIdKey = paramKey
 			projectIdValue = val
 		}
 	}
-	return projectIdKey, projectIdValue
+	return
 }
 
 func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
@@ -108,9 +114,10 @@ func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	}
 }
 
-func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) (err error) {
+func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
 	// HostList,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
 	buildEndpointAndHostList(ctx, cliRequest)
+	var err error
 	if err = buildPath(ctx, cliRequest, regionValue); err != nil {
 		return util.UseTagError(err)
 	}
@@ -118,10 +125,10 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 		return util.UseTagError(err)
 	}
 	if err = buildRequestBody(ctx, cliRequest); err != nil {
-		return
+		return err
 	}
 	if err = buildFormData(ctx, cliRequest); err != nil {
-		return
+		return err
 	}
 	if err = buildHeader(ctx, cliRequest); err != nil {
 		return util.UseTagError(err)

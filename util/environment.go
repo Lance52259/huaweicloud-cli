@@ -22,11 +22,12 @@ const (
 	intlStation   = "intl"   // 华为云国际站
 	europeStation = "europe" // 华为云欧洲站
 	feStation     = "fe"     // 法电云
+	cloudStation  = "cloud"  // 俄电云
 )
 
 var (
 	// 未上线IAM服务，需使用IAM默认endpoint的站点
-	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation}
+	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation}
 
 	// 支持双语support文档，需要按用户设置语言切换URL的站点
 	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
@@ -70,6 +71,7 @@ var (
 		caeStation:    fmt.Sprintf("Copyright(C) 2022-%d www.tmone.com.my", time.Now().Year()),
 		europeStation: fmt.Sprintf("Copyright(C) 2023-%d www.huaweicloud.com", time.Now().Year()),
 		feStation:     fmt.Sprintf("Copyright(C) 2023-%d cloud.orange-business.com", time.Now().Year()),
+		cloudStation:  NullString,
 	}
 
 	// 定义不同站点的UserAgent
@@ -81,6 +83,7 @@ var (
 		eCloudStation: fmt.Sprintf("ECloud-CLI/%s", CliVersion),
 		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
 		feStation:     fmt.Sprintf("FECloud-CLI/%s", CliVersion),
+		cloudStation:  fmt.Sprintf("Cloud-CLI/%s", CliVersion),
 	}
 
 	// 定义不同站点的包名的前缀
@@ -92,6 +95,7 @@ var (
 		eCloudStation: "ecloud",
 		caeStation:    "caecloud",
 		feStation:     "fecloud",
+		cloudStation:  "cloud",
 	}
 
 	// 定义不同站点的cli名称
@@ -103,6 +107,7 @@ var (
 		eCloudStation: "ECLI",
 		caeStation:    "CaeCLI",
 		feStation:     "FE CLI",
+		cloudStation:  "Cloud CLI",
 	}
 
 	// 定义不同站点的cli短名
@@ -114,6 +119,7 @@ var (
 		eCloudStation: "ecloud",
 		caeStation:    "cae",
 		feStation:     "fe",
+		cloudStation:  "cloud",
 	}
 
 	// 不同站点打印LOGO
@@ -125,6 +131,7 @@ var (
 		eCloudStation: printECloudLogo,
 		caeStation:    printCaeLogo,
 		feStation:     printFeLogo,
+		cloudStation:  printCloudLogo,
 	}
 
 	// 定义不同站点的文档地址
@@ -137,6 +144,7 @@ var (
 			eCloudStation: "/61776",
 			caeStation:    "/hcli_01.html",
 			feStation:     "/hcli_01.html",
+			cloudStation:  "/hcli_01.html",
 		},
 		DownloadSupport: {
 			cnStation:     "/qs-hcli/hcli_02_003.html",
@@ -146,6 +154,7 @@ var (
 			eCloudStation: "/61781",
 			caeStation:    "/hcli_02_003.html",
 			feStation:     "/hcli_02_003.html",
+			cloudStation:  "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
 			cnStation:     "/usermanual-hcli/hcli_05_12.html",
@@ -155,6 +164,7 @@ var (
 			eCloudStation: "/61955",
 			caeStation:    "/hcli_05_12.html",
 			feStation:     "/hcli_05_12.html",
+			cloudStation:  "/hcli_05_12.html",
 		},
 		AuthSupport: {
 			cnStation:     "/usermanual-hcli/hcli_09.html",
@@ -164,6 +174,7 @@ var (
 			eCloudStation: "/61970",
 			caeStation:    "/hcli_09.html",
 			feStation:     "/hcli_09.html",
+			cloudStation:  "/hcli_09.html",
 		},
 	}
 )
@@ -266,4 +277,12 @@ func printFeLogo(write io.Writer) {
 	WritePrint(write, "%s\n", "| _|| _|  | (__| |__ | |")
 	WritePrint(write, "%s\n\n", "|_| |___|  \\___|____|___|")
 	WritePrint(write, "%s\n\n", "Welcome to FE CLI!")
+}
+
+func printCloudLogo(write io.Writer) {
+	WritePrint(write, "%s\n", "   ___ _             _    ___ _    ___ ")
+	WritePrint(write, "%s\n", "  / __| |___ _  _ __| |  / __| |  |_ _|")
+	WritePrint(write, "%s\n", " | (__| / _ \\ || / _` | | (__| |__ | | ")
+	WritePrint(write, "%s\n", "  \\___|_\\___/\\_,_\\__,_|  \\___|____|___|\n")
+	WritePrint(write, "%s\n\n", "Welcome to Cloud CLI!")
 }
