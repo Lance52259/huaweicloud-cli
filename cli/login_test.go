@@ -211,6 +211,7 @@ func TestObtainTokenFromReq(t *testing.T) {
 		return
 	}
 	token, err := obtainTokenFromReq(request)
+	assert.Equal(t, model.TagApplicationJson, request.Header.Get(util.HeaderContentType))
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
 	assert.Empty(t, token)
 }
