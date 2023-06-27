@@ -230,6 +230,7 @@ func prepareForObtainToken(ctx *model.Context) (*meta.CLIRequest, string, error)
 
 // 发送request请求并从Response中解析token信息
 func obtainTokenFromReq(request *http.Request) ([]byte, error) {
+	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 	rsp, err := model.SendRequest(request, 1, false)
 	if err != nil {
 		return nil, err
