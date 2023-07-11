@@ -57,24 +57,30 @@ func parseInputParamToMapForTest(input []string) meta.InputParams {
 	return params
 }
 
-func prepareAkSkProfileForTest() (*config.Configuration, error) {
-	cmd := []string{util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign + "testTime01", util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTAK", util.ParamPrefix + config.SecretKey + util.EqualSign + "testSK", util.ParamPrefix + config.ReadTimeout + util.EqualSign + "5", util.ParamPrefix + config.ConnectTimeout + util.EqualSign + "6"}
-	inputParams := parseInputParamToMapForTest(cmd)
-	configuration, err := config.CreateConfiguration()
+func prepareAkSkProfilesForTest() (*Context, error) {
+	var ctx *Context
+	c, err := config.CreateConfiguration()
 	if err != nil {
-		return nil, err
+		return ctx, err
 	}
-	err = config.ModifyProfile(configuration, "testTime01", inputParams)
+	profileParam := meta.InputParams{
+		config.AccessKey:      &meta.InputParam{Value: "TESTAK", HasParsed: true},
+		config.SecretKey:      &meta.InputParam{Value: "testSK", HasParsed: true},
+		config.ReadTimeout:    &meta.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeout: &meta.InputParam{Value: "6", HasParsed: true},
+	}
+	err = config.ModifyProfile(c, "testTime01", profileParam)
 	if err != nil {
-		return nil, err
+		return ctx, err
 	}
-	cmd = []string{util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign + "testTime02", util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTAK", util.ParamPrefix + config.SecretKey + util.EqualSign + "testSK", util.ParamPrefix + config.ReadTimeout + util.EqualSign + "7", util.ParamPrefix + config.ConnectTimeout + util.EqualSign + "8"}
-	inputParams = parseInputParamToMapForTest(cmd)
-	err = config.ModifyProfile(configuration, "testTime02", inputParams)
+	profileParam[config.ReadTimeout].Value = "7"
+	profileParam[config.ConnectTimeout].Value = "8"
+	err = config.ModifyProfile(c, "testTime02", profileParam)
 	if err != nil {
-		return nil, err
+		return ctx, err
 	}
-	return configuration, err
+	ctx = InitializeMiddleContext(&config.Conf{Configuration: c}, nil)
+	return ctx, nil
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
@@ -100,9 +106,8 @@ func TestCheckTimeoutParams(t *testing.T) {
 	assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
 	assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
 
-	configuration, err := prepareAkSkProfileForTest()
+	ctx, err = prepareAkSkProfilesForTest()
 	assert.Nil(t, err)
-	ctx.Command.Conf.Configuration = configuration
 	ctx.InputParams = parseInputParamToMapForTest([]string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"})
 	ctx.Command.Conf.CustomProfile = nil
 	err = CheckTimeoutParams(ctx)

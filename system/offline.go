@@ -291,7 +291,7 @@ func CalShaValue(body []byte) (string, error) {
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 	util.WarnWithOutLineWrap(massage)
 	defer wg.Done()
-	ticker := time.NewTicker(1 * time.Second)
+	ticker := time.NewTicker(time.Second)
 	for i := 1; ; i++ {
 		select {
 		case <-done:
@@ -309,11 +309,11 @@ func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 
 // 升级/下载元数据包时，创建临时目录保存response的body
 func makeTempPath() string {
-	randomString, err := util.GenerateRandomData(12)
+	randomPath, err := util.GenerateRandomData(randomCliPathLen)
 	if err != nil {
-		randomString = util.CliShortName
+		randomPath = util.CliShortName
 	}
-	tempDir := filepath.Join(os.TempDir(), randomString)
+	tempDir := filepath.Join(os.TempDir(), randomPath)
 	if err = util.MakeDirIfNotExist(tempDir); err != nil {
 		tempDir = os.TempDir()
 	}

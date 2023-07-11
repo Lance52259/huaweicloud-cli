@@ -15,21 +15,22 @@ import (
 )
 
 func TestIsServiceValid(t *testing.T) {
-	command := &model.Command{
-		IsAutoComplete: false,
-		Service:        "hwcloudclitest",
-		Conf:           &config.Conf{Configuration: &config.Configuration{}}}
-	var err error
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "hwcloudclitest"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		command.Conf.Configuration.Offline = offline
+		ctx.Command.Conf.Configuration.Offline = offline
 		meta.SetMetadataPath(offline)
-		err = isServiceValid(command)
+		err = isServiceValid(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "HWCloudCliTest", command.Service)
-		assert.Contains(t, command.ServiceCategory, "测试")
+		assert.Equal(t, "HWCloudCliTest", ctx.Command.Service)
+		assert.Contains(t, ctx.Command.ServiceCategory, "测试")
 	}
 }
 
@@ -97,21 +98,23 @@ func TestMatchService(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-	command := &model.Command{
-		Service:   "HWCloudCliTest",
-		Operation: "CreateDCSInstance",
-		Conf:      &config.Conf{Configuration: &config.Configuration{}}}
-	var err error
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateDCSInstance"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Configuration.Offline = offline
-		_, err = isOperationValid(command)
+		ctx.Command.Conf.Configuration.Offline = offline
+		_, err = isOperationValid(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "CreateDCSInstance", strings.Split(command.Operation, util.RefSeparator)[0])
-		assert.True(t, command.IsMultipleVersion)
+		assert.Equal(t, "CreateDCSInstance", strings.Split(ctx.Command.Operation, util.RefSeparator)[0])
+		assert.True(t, ctx.Command.IsMultipleVersion)
 	}
 }
 
@@ -153,7 +156,11 @@ func TestIsOperationValidForOnline(t *testing.T) {
 }
 
 func TestMatchOperation(t *testing.T) {
-	testCommand := buildCommandForTest()
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	for _, service := range []string{"HWCloudCliTest", "HWCloudCliTestTriple"} {
 		testCommand.Service = service
 		operations, err := getServiceOperations(testCommand)
@@ -238,58 +245,68 @@ func TestCheckServiceAndOperation(t *testing.T) {
 }
 
 func TestIsRegionValid(t *testing.T) {
-	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	command.Service = "HWCloudCliTest"
-	command.Operation = "CreateDCSInstance"
-	err := isRegionValid(command, "br-iaas-odin1", util.NullString)
+	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
-	err = isRegionValid(command, "test", util.NullString)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateDCSInstance"
+	err = isRegionValid(ctx.Command, "br-iaas-odin1", util.NullString)
+	assert.Nil(t, err)
+	err = isRegionValid(ctx.Command, "test", util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
-	command.IsHelp = true
-	err = isRegionValid(command, util.NullString, util.NullString)
+	ctx.Command.IsHelp = true
+	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	assert.Nil(t, err)
-	command.IsHelp = false
-	err = isRegionValid(command, util.NullString, util.NullString)
+	ctx.Command.IsHelp = false
+	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
-	command.Service = "HWCloudCliTest123"
-	err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
+	ctx.Command.Service = "HWCloudCliTest123"
+	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOfflineModeForTest()
-	err = isRegionValid(command, "br-iaas-odin1", config.RegionWithCli)
+	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOnlineModeForTest()
 }
 
 func TestIsRegionValidForOnline(t *testing.T) {
 	meta.SetMetadataPath(util.FalseStr)
-	command := &model.Command{
-		Service:   "HWCloudCliTest",
-		Operation: "CreateDCSInstance",
-		Conf:      &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	err := isRegionValidForOnline(command, "br-iaas-odin1", util.NullString)
+	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
-	err = isRegionValidForOnline(command, "test", util.NullString)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateDCSInstance"
+	err = isRegionValidForOnline(ctx.Command, "br-iaas-odin1", util.NullString)
+	assert.Nil(t, err)
+	err = isRegionValidForOnline(ctx.Command, "test", util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
-	command.Service = "HWCloudCliTest123"
-	err = isRegionValidForOnline(command, "br-iaas-odin1", config.RegionWithCli)
+	ctx.Command.Service = "HWCloudCliTest123"
+	err = isRegionValidForOnline(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
 func TestIsRegionValidForOffline(t *testing.T) {
 	meta.SetMetadataPath(util.TrueStr)
-	command := &model.Command{
-		Service:   "HWCloudCliTest",
-		Operation: "CreateDCSInstance",
-		Conf:      &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	err := isRegionValidForOffline(command, "br-iaas-odin1", util.NullString)
+	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
-	err = isRegionValidForOffline(command, "test", util.NullString)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateDCSInstance"
+	err = isRegionValidForOffline(ctx.Command, "br-iaas-odin1", util.NullString)
+	assert.Nil(t, err)
+	err = isRegionValidForOffline(ctx.Command, "test", util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
-	command.Service = "HWCloudCliTest123"
-	err = isRegionValidForOffline(command, "br-iaas-odin1", config.RegionWithCli)
+	ctx.Command.Service = "HWCloudCliTest123"
+	err = isRegionValidForOffline(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, util.NullString))

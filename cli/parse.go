@@ -43,8 +43,10 @@ func replaceReference(refValue interface{}) {
 	}
 
 	if paramPropertiesMap, ok := refValueMap[tagProperties].(map[string]interface{}); ok {
+		preLen := len(previousObject)
 		for propertiesKey := range paramPropertiesMap {
 			replaceReference(paramPropertiesMap[propertiesKey])
+			previousObject = previousObject[:preLen]
 		}
 
 	} else if paramPropertiesMap, ok := refValueMap[tagAdditionalProperties].(map[string]interface{}); ok {
@@ -82,7 +84,17 @@ func replaceReference(refValue interface{}) {
 	}
 }
 
+var previousObject []string
+
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
+	if util.IsElemInSlice(refStr, previousObject) {
+		// 当前参数引用链中已包含此参数，说明循环引用，不再处理参数详情，将其解析为string类型的参数即可
+		util.CliLogError("Cyclic reference of API parameters: " + strings.Join(append(previousObject, refStr), "->"))
+		refTmpArr := strings.Split(refStr, util.RefSeparator)
+		paramMap[refTmpArr[len(refTmpArr)-1]] = map[string]interface{}{"type": "string"}
+		return
+	}
+	previousObject = append(previousObject, refStr)
 	path := strings.ReplaceAll(refStr, refPrefix, util.NullString)
 	refTmpArr := strings.Split(path, util.RefSeparator)
 	refValue := util.GetObject(ResultMap, path, util.RefSeparator)
@@ -104,6 +116,7 @@ func replaceParamReference(paramMap map[string]interface{}) {
 
 func replaceParamArrayReference(paramArr []interface{}) {
 	for i := range paramArr {
+		previousObject = []string{}
 		paramMap, ok := paramArr[i].(map[string]interface{})
 		if ok {
 			replaceParamReference(paramMap)

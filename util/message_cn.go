@@ -264,6 +264,7 @@ func usageDictCN() {
 	dictCN[MSG_QUERY_USAGE_TIP] = "筛选响应数据的JMESPath路径"
 	dictCN[MSG_OFFLINE_USAGE_TIP] = "是否使用离线模式%s"
 	dictCN[MSG_WARNING_USAGE_TIP] = "是否提示Warning信息%s"
+	dictCN[MSG_LOCAL_DEA_USAGE_TIP] = "本地数据的加密算法%s"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "是否同意隐私声明%s"
 }
 

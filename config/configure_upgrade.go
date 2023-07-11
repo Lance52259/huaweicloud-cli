@@ -9,87 +9,89 @@ import (
 )
 
 // 切换nonce
-func changeNonce(configuration *Configuration) error {
-	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+func changeNonce(c *configuration) error {
+	nonceStr, err := util.GenerateRandomData(util.GetDeaEncryptor(c.LocalDea).GetNonceLen())
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce when changing the nonce.")
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
 	}
-
-	if configuration.Profiles == nil {
-		configuration.Nonce = nonceStr
-		return nil
-	}
-	newProfiles, err := changeProfiles(configuration)
+	newProfiles, err := decryptProfiles(c)
 	if err != nil {
 		return err
 	}
-	configuration.Nonce = nonceStr
-	configuration.Profiles = []Profile{}
-	for _, profile := range newProfiles {
-		profile.config = configuration
-		if err = profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
-			return err
-		}
-		if err = profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
-			return err
-		}
-		if err = profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
-			return err
-		}
-		configuration.Profiles = append(configuration.Profiles, profile)
+	c.Nonce = nonceStr
+	return reEncryptProfiles(c, newProfiles)
+}
+
+// 重新加密profile中的敏感信息
+func setProfileEncryptContent(p *Profile) error {
+	var err error
+	if err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
+		return err
 	}
+	if err = p.SetEncryptToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
+		return err
+	}
+	return p.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(p.SecurityToken))
+}
+
+// 重新加密profile中的敏感信息
+func reEncryptProfiles(c *configuration, originProfiles []Profile) error {
+	if len(originProfiles) == 0 {
+		return nil
+	}
+	c.Profiles = []Profile{}
+	var err error
+	for _, profile := range originProfiles {
+		profile.config = c
+		if err = setProfileEncryptContent(&profile); err != nil {
+			return err
+		}
+		c.Profiles = append(c.Profiles, profile)
+	}
+	originProfiles = nil
 	return nil
 }
 
-func changeProfiles(configuration *Configuration) (newProfiles []Profile, err error) {
-	for _, profile := range configuration.Profiles {
-		profile.config = configuration
-		newProfile := Profile{
-			config:         configuration,
-			AuthMode:       profile.AuthMode,
-			ProfileName:    profile.ProfileName,
-			ExpiresAt:      profile.ExpiresAt,
-			Region:         profile.Region,
-			ProjectId:      profile.ProjectId,
-			DomainId:       profile.DomainId,
-			ReadTimeout:    profile.ReadTimeout,
-			ConnectTimeout: profile.ConnectTimeout,
-			RetryCount:     profile.RetryCount}
+// 将profile中的敏感信息解密，以便重新加密
+func decryptProfiles(c *configuration) ([]Profile, error) {
+	var newProfiles []Profile
+	for _, profile := range c.Profiles {
+		profile.config = c
 		ak, err := profile.GetEncryptAccessKeyId()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt AK when changing nonce.")
-			return nil, err
+			return newProfiles, err
 		}
-		newProfile.AccessKeyId = string(ak)
+		profile.AccessKeyId = string(ak)
 		util.ClearByteMemory(ak)
 		sk, err := profile.GetEncryptSecretAccessKey()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt SK when changing nonce.")
-			return nil, err
+			return newProfiles, err
 		}
-		newProfile.SecretAccessKey = string(sk)
+		profile.SecretAccessKey = string(sk)
 		util.ClearByteMemory(sk)
 		xAuthToken, err := profile.GetEncryptToken()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt token when changing nonce.")
-			return nil, err
+			return newProfiles, err
 		}
-		newProfile.XAuthToken = string(xAuthToken)
+		profile.XAuthToken = string(xAuthToken)
 		util.ClearByteMemory(xAuthToken)
 		st, err := profile.GetEncryptSecurityToken()
 		if err != nil {
 			util.CLIDebug("Failed to decrypt security token when changing nonce.")
-			return nil, err
+			return newProfiles, err
 		}
-		newProfile.SecurityToken = string(st)
+		profile.SecurityToken = string(st)
 		util.ClearByteMemory(st)
-		newProfiles = append(newProfiles, newProfile)
+		newProfiles = append(newProfiles, profile)
 	}
 	return newProfiles, nil
 }
 
-func upgradeOldConf(configuration *Configuration) error {
+func upgradeOldConf(configuration *configuration) error {
 	// 将旧的config.json备份
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
 	err := util.CopyFile(meta.ConfigPath, configPathBak)
@@ -114,7 +116,7 @@ func upgradeOldConf(configuration *Configuration) error {
 	return err
 }
 
-func getDecryptProfileProjectId(conf *Configuration) error {
+func getDecryptProfileProjectId(conf *configuration) error {
 	if len(conf.Profiles) > 0 {
 		var profilesNew []Profile
 		for _, profile := range conf.Profiles {

@@ -16,7 +16,7 @@ import (
 
 func TestDoConfigureCmd(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
 	DoConfigureCmd(ctx)
@@ -81,9 +81,9 @@ Params:
   --cli-profile
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
   --cli-custom
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketSliceToString(config.BoolValueList)) + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.Bracket(config.BoolValueList)) + `
   --cli-output
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(config.OutputFormatList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.Bracket(config.OutputFormatList)) + `
   --cli-query
     optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIP) + `
   --cli-output-num
@@ -130,7 +130,7 @@ func prepareConfigForTest() *model.Context {
 }
 
 func TestDoConfigureCmd_set(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
@@ -162,7 +162,7 @@ func TestDoConfigureCmd_list_show(t *testing.T) {
 	ctx.Command.Operation = config.ListOperation
 	ctx.InputParams = meta.InputParams{}
 	DoConfigureCmd(ctx)
-	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
+	except := "{\n  \"localDea\": \"intl\",\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"token\",\n      \"accessKeyId\": \"\",\n      \"secretAccessKey\": \"\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Write.(*bytes.Buffer).Reset()

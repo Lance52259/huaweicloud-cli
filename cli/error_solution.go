@@ -301,6 +301,7 @@ func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
 	if err != nil {
 		return []byte{}, err
 	}
+	util.CliLogError(request.URL.String())
 	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		return []byte{}, err
@@ -334,6 +335,7 @@ func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) (
 			return []byte{}, err
 		}
 	}
+	util.CliLogError(request.URL.String())
 	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		if curProfile != nil {

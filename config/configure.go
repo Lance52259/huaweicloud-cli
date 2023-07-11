@@ -16,10 +16,11 @@ import (
 	"strings"
 )
 
-type Configuration struct {
+type configuration struct {
 	CryptKey       string    `json:"cryptKey,omitempty"` // 新版本已废弃，为了向下兼容保留
 	Crypter        string    `json:"crypter,omitempty"`
 	Nonce          string    `json:"nonce,omitempty"`
+	LocalDea       util.Dea  `json:"localDea,omitempty"` // 本地存储数据的加解密算法，仅中国站支持配置国际算法or国密算法
 	Language       string    `json:"language"`
 	Offline        string    `json:"offline"`
 	AgreePrivacy   string    `json:"agreePrivacy"`
@@ -34,26 +35,25 @@ var (
 	FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
+// 创建国际算法的Configuration对象
+func CreateConfiguration() (*configuration, error) {
+	return CreateConfigurationByDea(util.IntlDea)
+}
+
 // 创建Configuration对象
-func CreateConfiguration() (*Configuration, error) {
-	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+func CreateConfigurationByDea(localDea util.Dea) (*configuration, error) {
+	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
 	if err != nil {
-		util.CLIDebug("Failed to generate key when creating configuration file.")
-		return &Configuration{}, err
+		util.CLIDebug("Failed to generate key and nonce when creating configuration file.")
+		return &configuration{}, err
 	}
-
-	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-	if err != nil {
-		util.CLIDebug("Failed to generate nonce when creating configuration file.")
-		return &Configuration{}, err
-	}
-
-	return &Configuration{
+	return &configuration{
+		LocalDea:     localDea,
 		Crypter:      cryptStr,
 		Nonce:        nonceStr,
 		Language:     util.GetOsLang(),
 		Offline:      GetOfflineByRegion(),
-		AgreePrivacy: GetAgreePrivacyByEnv(),
+		AgreePrivacy: GetAgreePrivacyByTimeRecord(),
 		Warning:      util.TrueStr,
 	}, nil
 }
@@ -81,10 +81,10 @@ func GetAgreePrivacyByEnv() string {
 }
 
 // 获取指定的Profile
-func (conf *Configuration) GetProfile(name string) (Profile, bool) {
-	for _, pf := range conf.Profiles {
+func (c *configuration) GetProfile(name string) (Profile, bool) {
+	for _, pf := range c.Profiles {
 		if pf.ProfileName == name {
-			pf.config = conf
+			pf.config = c
 			return pf, true
 		}
 	}
@@ -92,11 +92,11 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
 	if util.IsBetaEnvironment() {
 		skpValue = util.TrueStr
 	}
-	return Profile{ProfileName: name, SkipSecureVerify: skpValue, config: conf}, false
+	return Profile{ProfileName: name, SkipSecureVerify: skpValue, config: c}, false
 }
 
-func (conf *Configuration) getProfileIndex(name string) (idx int) {
-	for index, pf := range conf.Profiles {
+func (c *configuration) getProfileIndex(name string) (idx int) {
+	for index, pf := range c.Profiles {
 		if pf.ProfileName == name {
 			idx = index
 			return
@@ -106,32 +106,32 @@ func (conf *Configuration) getProfileIndex(name string) (idx int) {
 	return IndexInitValue
 }
 
-func (conf *Configuration) modifyProfile(profile Profile) {
-	profileIdx := conf.getProfileIndex(profile.ProfileName)
+func (c *configuration) modifyProfile(profile Profile) {
+	profileIdx := c.getProfileIndex(profile.ProfileName)
 	if profileIdx < 0 {
-		conf.Profiles = append(conf.Profiles, profile)
+		c.Profiles = append(c.Profiles, profile)
 		return
 	}
 
-	conf.Profiles[profileIdx] = profile
+	c.Profiles[profileIdx] = profile
 }
 
-func (conf *Configuration) deleteProfile(profileName string) {
-	profileIdx := conf.getProfileIndex(profileName)
+func (c *configuration) deleteProfile(profileName string) {
+	profileIdx := c.getProfileIndex(profileName)
 	if profileIdx < 0 {
 		return
 	}
 
-	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
+	c.Profiles = append(c.Profiles[:profileIdx], c.Profiles[profileIdx+1:]...)
 }
 
-func (conf *Configuration) isEmpty() bool {
-	return len(conf.Profiles) == 0
+func (c *configuration) isEmpty() bool {
+	return len(c.Profiles) == 0
 }
 
 // 获取Crypter字段的密文信息
-func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
-	cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
+func getEncryptCryptKey(c *configuration, rootCryptKey []byte) (string, error) {
+	cryptData, err := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(c.Crypter), rootCryptKey, []byte(c.Nonce))
 	if err != nil {
 		util.CliLogError("Failed to get encrypt config crypter. Cause: " + err.Error())
 		return util.NullString, errors.New(util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR))
@@ -140,12 +140,12 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, er
 }
 
 // 获取Crypter字段的明文信息
-func getDecryptCryptKey(c *Configuration, rootCryptKey []byte) ([]byte, error) {
+func getDecryptCryptKey(c *configuration, rootCryptKey []byte) ([]byte, error) {
 	data, err := base64Decode(c.Crypter)
 	if err != nil {
 		return nil, err
 	}
-	text, err := util.AesDecrypt(data, rootCryptKey, []byte(c.Nonce), util.GCM)
+	text, err := util.GetDeaEncryptor(c.LocalDea).Decrypt(data, rootCryptKey, []byte(c.Nonce))
 	if err != nil {
 		return nil, err
 	}
@@ -234,8 +234,8 @@ func NormalInit(paramMap meta.InputParams) {
 }
 
 // 从根路径获取config文件内容
-func GetConfiguration() (*Configuration, error) {
-	c := &Configuration{}
+func GetConfiguration() (*configuration, error) {
+	c := &configuration{}
 	err := readConfigureFile(meta.ConfigPath, c)
 	if err != nil {
 		return c, util.UseTagError(err)
@@ -250,8 +250,8 @@ func GetConfiguration() (*Configuration, error) {
 		saveFlag = true
 	}
 
-	// 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-	if len(c.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
+	// 如果字段CryptKey长度为GcmNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
+	if len(c.CryptKey) == util.GCMNonceLen && os.IsNotExist(err) {
 		err = upgradeOldConf(c)
 		return c, err
 	}
@@ -261,7 +261,7 @@ func GetConfiguration() (*Configuration, error) {
 		return c, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
 	}
 
-	rootCryptKey := util.CreateCryptKey(ck.roots, c.Nonce)
+	rootCryptKey := util.CreateCryptKey(c.LocalDea, ck.roots, c.Nonce)
 	cryptKey, err := getDecryptCryptKey(c, []byte(rootCryptKey))
 	if err != nil {
 		return c, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
@@ -287,8 +287,12 @@ func GetAgreePrivacyByTimeRecord() string {
 	return GetAgreePrivacyByEnv()
 }
 
-func assignDefaultValue(c *Configuration) bool {
+func assignDefaultValue(c *configuration) bool {
 	var saveFlag bool
+	if util.IsElemInSlice(util.Station, util.SupportGMStation) && c.LocalDea == util.UnknownDea {
+		c.setDea(util.IntlDea)
+		saveFlag = true
+	}
 	if c.Offline == util.NullString {
 		c.setOffline(GetOfflineByRegion())
 		saveFlag = true
@@ -658,7 +662,7 @@ func DeleteConfigure(conf *Conf, paramMap meta.InputParams) {
 	deleteProfile(conf.Configuration, profileName.Value)
 }
 
-func deleteProfile(c *Configuration, profileName string) {
+func deleteProfile(c *configuration, profileName string) {
 	c.deleteProfile(profileName)
 	// 修改CurrentProfile的值
 	if c.isEmpty() {
@@ -748,7 +752,7 @@ func handleClearConfigureError(err error, path string) string {
 }
 
 // 读取文件，根据文件类型封装
-func readConfigureFile(filePath string, c *Configuration) error {
+func readConfigureFile(filePath string, c *configuration) error {
 	info, err := os.Stat(filePath)
 	if err != nil {
 		return errors.New(handleStatConfigureError(err, filePath))
@@ -806,4 +810,43 @@ func base64Decode(input string) ([]byte, error) {
 		return []byte(util.NullString), errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 	}
 	return output, nil
+}
+
+// 配置文件读取失败时，使用默认值赋值全局环境变量
+func SetGlobalVarsByConfigure(c *configuration, configureFlag bool) error {
+	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
+	if util.IsElemInSlice(c.Language, util.LangList) {
+		util.SetMessageByLang(c.Language)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.Bracket(util.LangList), util.CliShortName, LangWithCli))
+		}
+	}
+	util.SetLanguageVars(util.MsgLang)
+
+	if util.IsElemInSlice(c.Offline, BoolValueList) {
+		meta.SetMetadataPath(c.Offline)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.Bracket(BoolValueList), util.CliShortName, Offline))
+		}
+		meta.SetMetadataPath(GetOfflineByRegion())
+	}
+
+	if util.IsElemInSlice(c.Warning, BoolValueList) {
+		util.SetWarnMode(c.Warning)
+	} else {
+		if !configureFlag {
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.Bracket(BoolValueList), util.CliShortName, Warning))
+		}
+		util.SetWarnMode(util.TrueStr)
+	}
+
+	if _, err := c.LocalDea.MarshalText(); err != nil && !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.Bracket(util.GetDeaList()), util.CliShortName, LocalDea))
+	}
+	if !util.IsElemInSlice(c.AgreePrivacy, BoolValueList) && !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.Bracket(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+	}
+	return nil
 }

@@ -31,7 +31,8 @@ func TestCreateConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	exceptConfiguration := &Configuration{
+	exceptConfiguration := &configuration{
+		LocalDea:     util.IntlDea,
 		Language:     util.GetOsLang(),
 		Offline:      util.FalseStr,
 		AgreePrivacy: util.FalseStr,
@@ -83,7 +84,7 @@ func TestGetConfiguration(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
 	c, err := GetConfiguration()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
-	assert.Equal(t, &Configuration{}, c)
+	assert.Equal(t, &configuration{}, c)
 	newC, err := CreateConfiguration()
 	if err != nil {
 		return
@@ -91,7 +92,7 @@ func TestGetConfiguration(t *testing.T) {
 	newC.Warning = util.NullString
 	paramMap := meta.InputParams{Region: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true}, SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	err = ModifyAndSaveConfiguration(newC, "testGetConfiguration", paramMap)
+	err = ModifyAndSaveConfiguration(newC, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -102,7 +103,7 @@ func TestGetConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testGetConfiguration", c.CurrentProfile)
+	assert.Equal(t, "test", c.CurrentProfile)
 	util.Station = "cn"
 	util.RemovePath(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
 }
@@ -127,7 +128,7 @@ func TestGetAgreePrivacyByEnv(t *testing.T) {
 
 func TestConfiguration_getProfile(t *testing.T) {
 	defaultProfile := Profile{ProfileName: DefaultProfile}
-	configuration := &Configuration{CurrentProfile: DefaultProfile, Profiles: []Profile{defaultProfile}}
+	configuration := &configuration{CurrentProfile: DefaultProfile, Profiles: []Profile{defaultProfile}}
 	defaultProfile.config = configuration
 	p, isExist := configuration.GetProfile(DefaultProfile)
 	assert.True(t, isExist)
@@ -157,8 +158,9 @@ func getProfileAndParamMapForTest(profileName string, ak, sk []byte) (Profile, m
 	return p, paramMap
 }
 
-func getConfigurationWithProfileForTest(profileName string, p Profile) *Configuration {
-	return &Configuration{
+func getConfigurationWithProfileForTest(profileName string, p Profile) *configuration {
+	return &configuration{
+		LocalDea:       util.IntlDea,
 		Language:       util.GetOsLang(),
 		Offline:        util.FalseStr,
 		AgreePrivacy:   util.FalseStr,
@@ -183,23 +185,23 @@ func TestNormalInit(t *testing.T) {
 	NormalInit(paramMap)
 	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 
-	config, err := GetConfiguration()
+	c, err := GetConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	configuration.CryptKey = config.CryptKey
-	configuration.Crypter = config.Crypter
-	configuration.Nonce = config.Nonce
-	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
+	configuration.CryptKey = c.CryptKey
+	configuration.Crypter = c.Crypter
+	configuration.Nonce = c.Nonce
+	cryptData, _ := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.AccessKeyId), []byte(c.Crypter), []byte(c.Nonce))
 	p.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
+	cryptData, _ = util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.SecretAccessKey), []byte(c.Crypter), []byte(c.Nonce))
 	p.SecretAccessKey = base64Encode(cryptData)
 	p.SkipSecureVerify = util.TrueStr
 	configuration.modifyProfile(p)
-	assert.Equal(t, configuration, config)
+	assert.Equal(t, configuration, c)
 
-	pf, isExist := config.GetProfile(DefaultProfile)
+	pf, isExist := c.GetProfile(DefaultProfile)
 	assert.True(t, isExist)
 	pf.SetConfiguration(nil)
 	assert.Equal(t, p, pf)
@@ -247,17 +249,17 @@ func TestDeleteConfigure(t *testing.T) {
 	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
 	DeleteConfigure(conf, deleteMap)
-	config, err := GetConfiguration()
+	c, err := GetConfiguration()
 	assert.Nil(t, err)
-	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
+	cryptData, _ := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(testProfile.AccessKeyId), []byte(c.Crypter), []byte(c.Nonce))
 	testProfile.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
+	cryptData, _ = util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(testProfile.SecretAccessKey), []byte(c.Crypter), []byte(c.Nonce))
 	testProfile.SecretAccessKey = base64Encode(cryptData)
 	testProfile.ConnectTimeout = 5
 	testProfile.ReadTimeout = 10
 	testProfile.SkipSecureVerify = util.TrueStr
-	assert.Len(t, config.Profiles, 1)
-	assert.Equal(t, config.Profiles[0], testProfile)
+	assert.Len(t, c.Profiles, 1)
+	assert.Equal(t, c.Profiles[0], testProfile)
 	util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 }
 
@@ -332,7 +334,7 @@ func TestLoadCurrentProfile(t *testing.T) {
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
 	defaultProfile := Profile{ProfileName: DefaultProfile}
-	configuration := &Configuration{CurrentProfile: DefaultProfile, Profiles: []Profile{defaultProfile}}
+	configuration := &configuration{CurrentProfile: DefaultProfile, Profiles: []Profile{defaultProfile}}
 	defaultProfile.config = configuration
 	idx := configuration.getProfileIndex(DefaultProfile)
 	assert.Equal(t, 0, idx)
@@ -342,7 +344,7 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 }
 
 func TestAssignDefaultValue(t *testing.T) {
-	conf := &Configuration{Profiles: []Profile{{}, {}}}
+	conf := &configuration{Profiles: []Profile{{}, {}}}
 	flag := assignDefaultValue(conf)
 	assert.True(t, flag)
 	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
@@ -353,12 +355,9 @@ func TestAssignDefaultValue(t *testing.T) {
 
 func TestGetInitParam(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
-	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+	c, err := CreateConfiguration()
 	assert.Nil(t, err)
-	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-	assert.Nil(t, err)
-	configuration := Configuration{Crypter: cryptStr, Nonce: nonceStr}
-	profile.SetConfiguration(&configuration)
+	profile.SetConfiguration(c)
 	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	paramMap := meta.InputParams{}
@@ -419,7 +418,7 @@ func TestListConfigure(t *testing.T) {
 	assert.Nil(t, err)
 	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
 	ListConfigure(conf, listParam, write)
-	except := "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	except := "{\n  \"localDea\": \"intl\",\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"test\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
 }
@@ -458,7 +457,7 @@ func TestShowConfigure(t *testing.T) {
 }
 
 func TestGetJsonByte(t *testing.T) {
-	configuration := Configuration{
+	configuration := configuration{
 		CurrentProfile: DefaultProfile,
 		Language:       util.LangCn,
 		Profiles: []Profile{
@@ -471,7 +470,7 @@ func TestGetJsonByte(t *testing.T) {
 }
 
 func TestReadConfigureFile(t *testing.T) {
-	var configuration Configuration
+	var configuration configuration
 	err := readConfigureFile(meta.ConfigPath, &configuration)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	assert.Empty(t, configuration.Crypter)
@@ -702,7 +701,7 @@ func TestDeleteProfile(t *testing.T) {
 	}
 	deleteProfile(conf, "test02")
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
-	updateConf := &Configuration{}
+	updateConf := &configuration{}
 	err = readConfigureFile(meta.ConfigPath, updateConf)
 	assert.Nil(t, err)
 	if err != nil {
@@ -728,4 +727,45 @@ func TestBase64Decode(t *testing.T) {
 	result, err := base64Decode("test")
 	assert.Nil(t, err)
 	assert.Equal(t, expected, result)
+}
+
+func TestSetGlobalVarsByConfigure(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = SetGlobalVarsByConfigure(c, false)
+	assert.Nil(t, err)
+	c.Language = "test"
+	err = SetGlobalVarsByConfigure(c, false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.Bracket(util.LangList), util.CliShortName, LangWithCli)))
+	c.Language = util.LangCn
+	c.Offline = "test"
+	err = SetGlobalVarsByConfigure(c, false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.Bracket(BoolValueList), util.CliShortName, Offline)))
+	err = SetGlobalVarsByConfigure(c, true)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
+	c.Offline = util.FalseStr
+	c.Warning = "test"
+	err = SetGlobalVarsByConfigure(c, false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.Bracket(BoolValueList), util.CliShortName, Warning)))
+	err = SetGlobalVarsByConfigure(c, true)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.True(t, util.WarnMode)
+	c.Warning = util.TrueStr
+	c.LocalDea = util.UnknownDea
+	err = SetGlobalVarsByConfigure(c, false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.Bracket(util.GetDeaList()), util.CliShortName, LocalDea)))
+	c.LocalDea = util.IntlDea
+	c.AgreePrivacy = "test"
+	err = SetGlobalVarsByConfigure(c, false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.Bracket(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 }

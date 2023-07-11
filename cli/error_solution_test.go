@@ -11,7 +11,11 @@ import (
 )
 
 func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
 	ctx.Write = write
@@ -57,11 +61,15 @@ func TestGetAPIDiagnosisLink(t *testing.T) {
 }
 
 func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
 	ctx.Write = write
-	err := config.SetConfigKeyAndNonce(ctx.Command.Profile)
+	err = config.SetConfigKeyAndNonce(ctx.Command.Profile, util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

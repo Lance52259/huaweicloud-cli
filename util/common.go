@@ -308,6 +308,11 @@ func SetLanguageVars(lang string) {
 	setRequestHeaderByLang(lang)
 }
 
+// 设置warn模式
+func SetWarnMode(configWarnMode string) {
+	WarnMode = strings.EqualFold(configWarnMode, TrueStr)
+}
+
 // 设置提示信息的语言类型
 func SetMessageByLang(lang string) {
 	MsgLang = lang
@@ -352,12 +357,8 @@ func UnquoteValue(value string) string {
 }
 
 // 将字符串数组转为[aa|bb|cc]格式的字符串
-func BracketSliceToString(list []string) string {
-	var buffer bytes.Buffer
-	buffer.WriteString(LeftBracket)
-	buffer.WriteString(strings.Join(list, VerticalLine))
-	buffer.WriteString(RightBracket)
-	return buffer.String()
+func Bracket(list []string) string {
+	return LeftBracket + strings.Join(list, VerticalLine) + RightBracket
 }
 
 // 返回support文档链接

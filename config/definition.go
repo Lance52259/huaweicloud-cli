@@ -75,6 +75,7 @@ const (
 	Offline                = "cli-offline"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	Warning                = "cli-warning"
+	LocalDea               = "cli-local-dea"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -118,7 +119,7 @@ const (
 )
 
 type Conf struct {
-	Configuration *Configuration
+	Configuration *configuration
 	CustomProfile *Profile
 	GetErr        error
 }
@@ -140,9 +141,9 @@ var (
 	configureInitParams = []string{AccessKey, SecretKey, Region}
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
+		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning, LocalDea}
 	ConfigureSetParamsNoPkiToken = []string{ProfileField, Mode, Region, AccessKey, SecretKey, SecurityToken, Lang,
-		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
+		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning, LocalDea}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
@@ -282,6 +283,7 @@ var (
 		Offline:               BoolValueList,
 		AgreePrivacyStatement: BoolValueList,
 		Warning:               BoolValueList,
+		LocalDea:              util.GetDeaList(),
 	}
 
 	TimeoutMap = map[string]time.Duration{

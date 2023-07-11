@@ -12,7 +12,7 @@ import (
 
 // 校验用户传入的服务名是否正确
 func isServiceValid(cmd *model.Command) error {
-	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(cmd) {
 		return isServiceValidForOffline(cmd)
 	}
 	return isServiceValidForOnline(cmd)
@@ -60,7 +60,7 @@ func matchService(cmd *model.Command, serviceDefinitionList []meta.ServiceDefini
 
 // 校验用户传入的接口名是否正确
 func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
-	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(cmd) {
 		return isOperationValidForOffline(cmd)
 	}
 	return isOperationValidForOnline(cmd)
@@ -171,7 +171,7 @@ func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey stri
 		}
 		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
 	}
-	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(cmd) {
 		return isRegionValidForOffline(cmd, currentRegionValue, currentRegionKey)
 	}
 	return isRegionValidForOnline(cmd, currentRegionValue, currentRegionKey)

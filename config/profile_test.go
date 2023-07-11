@@ -47,12 +47,12 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeListNoPkiToken)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.Bracket(ModeListNoPkiToken)))
 
 	util.Station = "cae"
 	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.Bracket(ModeList)))
 	util.Station = "cn"
 
 	p = &Profile{AuthMode: meta.Agency}
@@ -292,12 +292,12 @@ func TestSetAuthMode(t *testing.T) {
 	assert.Empty(t, profile.AuthMode)
 
 	err = profile.SetAuthMode(ModeWithCli, "test")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeListNoPkiToken))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.Bracket(ModeListNoPkiToken))))
 	assert.Empty(t, profile.AuthMode)
 
 	util.Station = "fe"
 	err = profile.SetAuthMode(ModeWithCli, "test")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(ModeList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.Bracket(ModeList))))
 	assert.Empty(t, profile.AuthMode)
 	util.Station = "cn"
 
@@ -349,7 +349,7 @@ func TestSetSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.BracketSliceToString(BoolValueList)))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.Bracket(BoolValueList)))
 
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr)
 	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
@@ -433,10 +433,10 @@ func TestGetProjectId(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Empty(t, res)
 
-	configuration, err := CreateConfiguration()
+	c, err := CreateConfiguration()
 	assert.Nil(t, err)
-	profile.config = configuration
-	cryptData, err := util.AesEncrypt([]byte(paramMap[SystemProjectId].Value), []byte(configuration.Crypter), []byte(configuration.Nonce), util.GCM)
+	profile.config = c
+	cryptData, err := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(paramMap[SystemProjectId].Value), []byte(c.Crypter), []byte(c.Nonce))
 	assert.Nil(t, err)
 	profile.ProjectId = base64Encode(cryptData)
 	res, err = profile.GetProjectId()

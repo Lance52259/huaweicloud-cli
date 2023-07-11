@@ -16,9 +16,9 @@ const (
 	ecsAgRspSTName = "securitytoken"
 )
 
-func buildEcsAgProfile() (*config.Profile, error) {
+func buildEcsAgProfile(localDea util.Dea) (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: meta.AkSk}
-	err := buildProfileByEcsAgency(agProfile)
+	err := buildProfileByEcsAgency(agProfile, localDea)
 	return agProfile, err
 }
 
@@ -87,6 +87,14 @@ func buildProfileByAg(ctx *model.Context) error {
 	return getAgToken(ctx)
 }
 
+// 获取当前配置信息中的LocalDea属性值
+func getCtxLocalDea(ctx *model.Context) util.Dea {
+	if ctx.Command.Conf == nil || ctx.Command.Conf.Configuration == nil || ctx.Command.Conf.Configuration.LocalDea == util.UnknownDea {
+		return util.IntlDea
+	}
+	return ctx.Command.Conf.Configuration.LocalDea
+}
+
 // 根据命令中的委托相关入参构造临时profile
 func buildTempAgProfile(ctx *model.Context) error {
 	var err error
@@ -99,8 +107,8 @@ func buildTempAgProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	if err = config.SetConfigKeyAndNonce(ctx.Command.Profile); err != nil {
-		return util.CliTagError(err)
+	if err = config.SetConfigKeyAndNonce(ctx.Command.Profile, getCtxLocalDea(ctx)); err != nil {
+		return err
 	}
 	return nil
 }

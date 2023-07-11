@@ -137,7 +137,7 @@ func TestIsServerError(t *testing.T) {
 }
 
 func TestGetRegionForYaml(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
@@ -199,13 +199,15 @@ func TestSetArray(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true
 	ctx.Write = write
-	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotNil(t, ctx.Command.Definition)
 

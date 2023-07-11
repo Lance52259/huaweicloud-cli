@@ -69,7 +69,7 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 }
 
 // 交互获取用户自定义参数并保存
-func (conf *Configuration) saveCustomParam(profile Profile) {
+func (c *configuration) saveCustomParam(profile Profile) {
 	initProfileCustomParam(&profile)
 	var paramKey string
 	var override bool
@@ -112,8 +112,8 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 			return
 		}
 		profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
-		conf.modifyAndSetCurrentProfile(profile)
-		if err = saveConfiguration(conf); err != nil {
+		c.modifyAndSetCurrentProfile(profile)
+		if err = saveConfiguration(c); err != nil {
 			util.Errorln(err)
 			return
 		}
@@ -122,9 +122,9 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
 }
 
 // 修改profile内容并将该profile设为CurrentProfile
-func (conf *Configuration) modifyAndSetCurrentProfile(profile Profile) {
-	conf.modifyProfile(profile)
-	conf.setCurrentProfile(profile.ProfileName)
+func (c *configuration) modifyAndSetCurrentProfile(profile Profile) {
+	c.modifyProfile(profile)
+	c.setCurrentProfile(profile.ProfileName)
 }
 
 // 初始化profile的custom
@@ -172,7 +172,7 @@ func readAnonymousInputValue() ([]byte, error) {
 }
 
 // 删除profile中的custom参数
-func deleteProfileCustomParam(c *Configuration, profileName, customParam string) {
+func deleteProfileCustomParam(c *configuration, profileName, customParam string) {
 	profile, ok := c.GetProfile(profileName)
 	if !ok {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))

@@ -70,7 +70,7 @@ func getServicesFromRemote() ([]meta.ServiceDefinition, error) {
 
 // 获取服务的operation列表
 func getServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
-	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(cmd) {
 		return getOfflineOperations(cmd)
 	}
 	operationList, _, err := getOnlineOperations(cmd)
@@ -154,9 +154,13 @@ func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.Opera
 	return apieOperations, apieErr
 }
 
+func isOffline(cmd *model.Command) bool {
+	return cmd.Conf != nil && cmd.Conf.Configuration != nil && cmd.Conf.Configuration.Offline == util.TrueStr
+}
+
 // 获取服务的endpoint列表信息
 func getServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
-	if cmd.Conf != nil && cmd.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(cmd) {
 		return getOfflineEndpoints(cmd)
 	}
 	endpoints, _, err := getOnlineEndpoints(cmd)
@@ -223,7 +227,7 @@ func getEndpointsFromRemote(command *model.Command) (endpointList *meta.Endpoint
 }
 
 func getApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
-	if command.Conf != nil && command.Conf.Configuration.Offline == util.TrueStr {
+	if isOffline(command) {
 		return getOfflineApiDetails(command)
 	}
 	return getOnlineApiDetails(command)

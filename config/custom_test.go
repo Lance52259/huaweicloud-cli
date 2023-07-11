@@ -76,7 +76,7 @@ func deleteCustomProfileForTest(conf *Conf) {
 	DeleteConfigure(conf, testParams)
 }
 
-func addCustomParamForTest(conf *Conf) (*Configuration, error) {
+func addCustomParamForTest(conf *Conf) (*configuration, error) {
 	err := GetProfile(conf, "testCustom")
 	if err != nil {
 		return conf.Configuration, err
@@ -94,10 +94,10 @@ func addCustomParamForTest(conf *Conf) (*Configuration, error) {
 	return conf.Configuration, nil
 }
 
-func setCustomProfileAndAddCustomParamForTest(conf *Conf) (*Configuration, error) {
+func setCustomProfileAndAddCustomParamForTest(conf *Conf) (*configuration, error) {
 	err := setCustomProfileForTest(conf)
 	if err != nil {
-		return &Configuration{}, err
+		return &configuration{}, err
 	}
 	return addCustomParamForTest(conf)
 }

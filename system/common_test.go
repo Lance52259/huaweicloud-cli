@@ -12,7 +12,7 @@ import (
 )
 
 func TestCheckSystemParamValue_set(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
 	err := checkSystemParamValue(ctx, config.ConfigureSetParams)
@@ -21,7 +21,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.ModeWithCli, util.BracketSliceToString(config.ModeListNoPkiToken))))
+		config.ModeWithCli, util.Bracket(config.ModeListNoPkiToken))))
 
 	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "AKSK", HasParsed: true}
 	ctx.InputParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
@@ -48,7 +48,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.LangWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.LangWithCli, util.BracketSliceToString(util.LangList))))
+		config.LangWithCli, util.Bracket(util.LangList))))
 
 	ctx.InputParams[config.LangWithCli].Value = util.LangCn
 	ctx.InputParams[config.CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
@@ -69,7 +69,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 }
 
 func TestCheckSystemParamValue_ag(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
@@ -89,7 +89,7 @@ func TestCheckSystemParamValue_ag(t *testing.T) {
 }
 
 func TestCheckSystemParamValue_list(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.InputParams = meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true},
@@ -122,19 +122,18 @@ func TestCheckTimeout(t *testing.T) {
 	assert.NotNil(t, result)
 }
 
-func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profileName string) (*config.Configuration, error) {
-	configuration, err := config.CreateConfiguration()
-
+func setCustomCustomProfileTest(paramMap meta.InputParams, profileName string) (*model.Command, error) {
+	c, err := config.CreateConfiguration()
 	if err != nil {
-		return configuration, err
+		return nil, err
 	}
-	err = config.ModifyProfile(configuration, profileName, paramMap)
+	err = config.ModifyProfile(c, profileName, paramMap)
 	if err != nil {
-		return configuration, err
+		return nil, err
 	}
-	profile, exist := configuration.GetProfile(profileName)
+	profile, exist := c.GetProfile(profileName)
 	if !exist {
-		return configuration, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
 
 	}
 	if profile.CustomParam == nil {
@@ -142,12 +141,12 @@ func setCustomProfileAndAddCustomParamForTest(paramMap meta.InputParams, profile
 	}
 	paramValue, err := profile.SetEncryptCustomValue("aa", []byte("test"))
 	if err != nil {
-		return configuration, err
+		return nil, err
 	}
 	profile.CustomParam["aa"] = &config.CustomValue{Value: paramValue, IsEncrypted: true}
 	profile.CustomParam["bb"] = &config.CustomValue{Value: "test", IsEncrypted: false}
-	configuration.Profiles[0] = profile
-	return configuration, nil
+	c.Profiles[0] = profile
+	return &model.Command{Conf: &config.Conf{Configuration: c}}, nil
 }
 
 func TestCheckParams(t *testing.T) {
@@ -156,12 +155,12 @@ func TestCheckParams(t *testing.T) {
 	command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	err := checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.Mode, util.BracketSliceToString(config.ModeListNoPkiToken))))
+		config.Mode, util.Bracket(config.ModeListNoPkiToken))))
 
 	util.Station = "fe"
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.Mode, util.BracketSliceToString(config.ModeList))))
+		config.Mode, util.Bracket(config.ModeList))))
 	util.Station = "cn"
 
 	param[config.Mode].Value = string(meta.AkSk)
@@ -174,13 +173,11 @@ func TestCheckParams(t *testing.T) {
 		config.ProfileField: &meta.InputParam{Value: "testCustom", HasParsed: true},
 		config.AccessKey:    &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		config.SecretKey:    &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
-	configuration, err := setCustomProfileAndAddCustomParamForTest(paramMap, "testCustom")
+	command, err = setCustomCustomProfileTest(paramMap, "testCustom")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	command.Conf.GetErr = nil
-	command.Conf.Configuration = configuration
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom",
@@ -201,7 +198,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	param := &meta.InputParam{Value: "test"}
 	err := checkSysParamValueValid(config.Lang, config.LangWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.LangWithCli, util.BracketSliceToString(util.LangList))))
+		config.LangWithCli, util.Bracket(util.LangList))))
 
 	err = checkSysParamValueValid(config.ConnectTimeout, config.ConnectTimeoutWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,

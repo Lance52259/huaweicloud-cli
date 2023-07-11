@@ -119,33 +119,28 @@ func TestMarshalIndentArray(t *testing.T) {
 }
 
 func TestSetApiCustomProfile(t *testing.T) {
-	configure, err := prepareAkSkProfileForTest()
+	ctx, err := prepareAkSkProfilesForTest()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	command := &Command{Conf: &config.Conf{}}
-	command.Conf.Configuration = configure
-	testParams := meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true},
-	}
-	err = command.SetApiCustomProfile(testParams, "test")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "testTime01", command.Conf.CustomProfile.ProfileName)
 
-	testParams = meta.InputParams{
-		config.ProfileField: &meta.InputParam{Value: "testTime02", HasParsed: true},
-	}
-	command.Conf.CustomProfile = nil
-	err = command.SetApiCustomProfile(testParams, "test")
+	testParams := meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true}}
+	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testTime02", command.Conf.CustomProfile.ProfileName)
+	assert.Equal(t, "testTime01", ctx.Command.Conf.CustomProfile.ProfileName)
+
+	testParams = meta.InputParams{config.ProfileField: &meta.InputParam{Value: "testTime02", HasParsed: true}}
+	ctx.Command.Conf.CustomProfile = nil
+	err = ctx.Command.SetApiCustomProfile(testParams, "test")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testTime02", ctx.Command.Conf.CustomProfile.ProfileName)
 }
 
 func TestIsSpecialServiceApi(t *testing.T) {
@@ -171,14 +166,11 @@ func TestIsSpecialServiceApi(t *testing.T) {
 }
 
 func TestParseCustomParamValue(t *testing.T) {
-	configure, err := prepareAkSkProfileForTest()
+	ctx, err := prepareAkSkProfilesForTest()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	conf := &config.Conf{Configuration: configure}
-	ctx := InitializeMiddleContext(conf, nil)
-	ctx.Command.Conf.Configuration = configure
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true}}
 	paramValue := &meta.InputParam{Value: "aa"}
 	err = ctx.ParseCustomParamValue(paramValue, "test")

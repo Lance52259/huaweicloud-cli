@@ -91,64 +91,28 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 	if err := meta.SetCliNameAndDefaultPath(); err != nil {
 		return err
 	}
-	return SetGlobalModeFromConfiguration(cmd, IsConfigureCommand(args))
+	return SetGlobalModeByConfiguration(cmd, IsConfigureCommand(args))
 }
 
 // 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
-func SetGlobalModeFromConfiguration(cmd *Command, configureFlag bool) error {
+func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 	c, err := config.GetConfiguration()
 	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
-	if cmd.Conf.GetErr != nil {
+	if err != nil {
 		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
-			// 读取配置文件失败时，若配置文件不存在，或当前执行configure命令（如：删除原配置文件）时，暂不提示错误
+			// 若读取配置文件失败且当前执行configure命令（如：删除原配置文件）时，暂不报错，在实际执行configure命令时处理
 			config.SetAgreePrivacyByTimeRecord(cmd.Conf)
 			setDefaultGlobalVars()
 			return nil
 		}
 		return cmd.Conf.GetErr
 	}
-	// 若configure的属性值取值错误，但当前执行configure命令（如：修改或删除原配置文件）时，暂不报错
-	if util.IsElemInSlice(cmd.Conf.Configuration.Language, util.LangList) {
-		util.SetMessageByLang(cmd.Conf.Configuration.Language)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketSliceToString(util.LangList), util.CliShortName, config.LangWithCli))
-		}
-	}
-	util.SetLanguageVars(util.MsgLang)
-
-	if util.IsElemInSlice(cmd.Conf.Configuration.Offline, config.BoolValueList) {
-		meta.SetMetadataPath(cmd.Conf.Configuration.Offline)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Offline))
-		}
-		meta.SetMetadataPath(config.GetOfflineByRegion())
-	}
-
-	if util.IsElemInSlice(cmd.Conf.Configuration.Warning, config.BoolValueList) {
-		setWarnMode(cmd.Conf.Configuration.Warning)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.Warning))
-		}
-		setWarnMode(util.TrueStr)
-	}
-
-	if !util.IsElemInSlice(cmd.Conf.Configuration.AgreePrivacy, config.BoolValueList) && !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketSliceToString(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement))
-	}
-	return nil
-}
-
-// 设置warn模式
-func setWarnMode(configWarnMode string) {
-	util.WarnMode = strings.EqualFold(configWarnMode, util.TrueStr)
+	return config.SetGlobalVarsByConfigure(c, configureFlag)
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量
 func setDefaultGlobalVars() {
 	util.SetLanguageVars(util.MsgLang)
 	meta.SetMetadataPath(config.GetOfflineByRegion())
-	setWarnMode(util.TrueStr)
+	util.SetWarnMode(util.TrueStr)
 }

@@ -28,6 +28,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 
 	ResultMap = resultMap
 	for i := range paramArr {
+		previousObject = []string{}
 		paramMap, ok := paramArr[i].(map[string]interface{})
 		if ok {
 			setReference(paramMap)

@@ -10,55 +10,58 @@ import (
 )
 
 func TestChangeNonce(t *testing.T) {
-	newConfigure := &Configuration{}
-	err := changeNonce(newConfigure)
-	assert.Nil(t, err)
-	assert.Len(t, newConfigure.Nonce, util.WorkCrypterLen)
+	for _, dea := range util.SupportedDea {
+		c, err := CreateConfigurationByDea(dea)
+		assert.Nil(t, err)
+		err = changeNonce(c)
+		assert.Nil(t, err)
+		assert.Len(t, c.Nonce, util.GCMNonceLen)
 
-	newConfigure, err = CreateConfiguration()
-	assert.Nil(t, err)
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-		Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	profile := Profile{config: newConfigure, AuthMode: meta.AkSk}
-	err = setProfileValue(paramMap, &profile)
-	assert.Nil(t, err)
-	newConfigure.modifyProfile(profile)
-	err = changeNonce(newConfigure)
-	assert.Nil(t, err)
-	resultProfile, flag := newConfigure.GetProfile("test")
-	assert.True(t, flag)
-	akTemp, err := resultProfile.GetEncryptAccessKeyId()
-	assert.Nil(t, err)
-	assert.Equal(t, "TestAK", string(akTemp))
-	skTemp, err := resultProfile.GetEncryptSecretAccessKey()
-	assert.Nil(t, err)
-	assert.Equal(t, "TestSK", string(skTemp))
+		c, err = CreateConfigurationByDea(dea)
+		assert.Nil(t, err)
+		paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+			Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+			AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
+			SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
+		profile := Profile{config: c, AuthMode: meta.AkSk}
+		err = setProfileValue(paramMap, &profile)
+		assert.Nil(t, err)
+		c.modifyProfile(profile)
+		err = changeNonce(c)
+		assert.Nil(t, err)
+		resultProfile, flag := c.GetProfile("test")
+		assert.True(t, flag)
+		akTemp, err := resultProfile.GetEncryptAccessKeyId()
+		assert.Nil(t, err)
+		assert.Equal(t, "TestAK", string(akTemp))
+		skTemp, err := resultProfile.GetEncryptSecretAccessKey()
+		assert.Nil(t, err)
+		assert.Equal(t, "TestSK", string(skTemp))
+	}
 }
 
 func TestGetDecryptProfileProjectId(t *testing.T) {
-	configuration, err := CreateConfiguration()
+	c, err := CreateConfiguration()
 	assert.Nil(t, err)
-	err = getDecryptProfileProjectId(configuration)
+	err = getDecryptProfileProjectId(c)
 	assert.Nil(t, err)
 
-	profile := Profile{ProfileName: "test1", config: configuration}
-	cryptData, _ := util.AesEncrypt([]byte("testProjectIdValueOfNormalLength"), []byte(profile.config.Crypter), []byte(profile.config.Nonce), util.GCM)
+	profile := Profile{ProfileName: "test1", config: c}
+	cryptData, _ := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte("testProjectIdValueOfNormalLength"), []byte(profile.config.Crypter), []byte(profile.config.Nonce))
 	profile.ProjectId = base64Encode(cryptData)
-	configuration.Profiles = append(configuration.Profiles, profile)
-	err = getDecryptProfileProjectId(configuration)
+	c.Profiles = append(c.Profiles, profile)
+	err = getDecryptProfileProjectId(c)
 	assert.Nil(t, err)
-	assert.Equal(t, "testProjectIdValueOfNormalLength", configuration.Profiles[0].ProjectId)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", c.Profiles[0].ProjectId)
 
-	configuration.Profiles[0].ProjectId = "test"
-	err = getDecryptProfileProjectId(configuration)
+	c.Profiles[0].ProjectId = "test"
+	err = getDecryptProfileProjectId(c)
 	assert.NotNil(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
 }
 
 func TestUpgradeOldConf(t *testing.T) {
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
-	err := upgradeOldConf(&Configuration{})
+	err := upgradeOldConf(&configuration{})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, meta.ConfigPath, configFileBak, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR)))))
 	configuration, err := CreateConfiguration()
 	assert.Nil(t, err)

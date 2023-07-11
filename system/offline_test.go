@@ -164,8 +164,8 @@ func TestUnZip(t *testing.T) {
 }
 
 func TestCopyGzipFile(t *testing.T) {
-	dstPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.txt")
-	srcPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.json")
+	dstPath := filepath.Join(meta.RootPath, "writeFile.txt")
+	srcPath := filepath.Join(meta.RootPath, "writeFile.json")
 	content := []byte("test")
 	err := os.WriteFile(srcPath, content, 0600)
 	assert.Nil(t, err)

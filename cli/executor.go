@@ -410,7 +410,7 @@ func processServiceCommand(ctx *model.Context) {
 }
 
 func buildTempProfile(ctx *model.Context, regionValue *meta.InputParam) {
-	if ctx.Command.Conf != nil && ctx.Command.Conf.Configuration.Offline == util.TrueStr && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+	if isOffline(ctx.Command) && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 		return
 	}
 	// 备份customProfile值

@@ -80,7 +80,7 @@ func SetAgreePrivacyByTimeRecord(conf *Conf) {
 }
 
 // 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
-func SaveAgreePrivacyToFile() (*Configuration, error) {
+func SaveAgreePrivacyToFile() (*configuration, error) {
 	c, err := CreateConfiguration()
 	if err != nil {
 		return nil, err

@@ -1,0 +1,84 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package util
+
+import (
+	"fmt"
+	"strings"
+)
+
+type Dea uint32
+
+// 支持的数据加密算法
+const (
+	// 未知算法
+	UnknownDea Dea = iota
+	// 国际算法
+	IntlDea
+	// 国密算法
+	GMDea
+)
+
+// 支持的算法集合
+var SupportedDea = []Dea{IntlDea, GMDea}
+
+// 将加密算法转为一个string. E.g. 国密GMAlg转为string类型的gm
+func (dea Dea) String() string {
+	b, err := dea.MarshalText()
+	if err != nil {
+		return "unknown"
+	}
+	return string(b)
+}
+
+// 实现encoding包的TextUnmarshaler接口的方法
+func (dea *Dea) UnmarshalText(text []byte) error {
+	l, err := ParseDea(string(text))
+	if err != nil {
+		return err
+	}
+	*dea = l
+	return nil
+}
+
+// 实现encoding包的TextMarshaler接口的方法
+func (dea Dea) MarshalText() ([]byte, error) {
+	switch dea {
+	case IntlDea:
+		return []byte("intl"), nil
+	case GMDea:
+		return []byte("gm"), nil
+	}
+	return nil, fmt.Errorf("not a valid data encryption algorithm %d", dea)
+}
+
+// 将一个string类型的加密方式转为DataCryptAlg方式
+func ParseDea(alg string) (Dea, error) {
+	switch strings.ToLower(alg) {
+	case "intl":
+		return IntlDea, nil
+	case "gm":
+		return GMDea, nil
+	}
+	return UnknownDea, fmt.Errorf("not a valid data encryption algorithm: %s", alg)
+}
+
+func GetDeaList() []string {
+	deaList := make([]string, len(SupportedDea))
+	for index, dea := range SupportedDea {
+		deaList[index] = dea.String()
+	}
+	return deaList
+}
+
+func CreateKeyAndNonceByDea(dea Dea) (key, nonce string, err error) {
+	key, err = GenerateRandomData(GetDeaEncryptor(dea).GetKeyLen())
+	if err != nil {
+		CLIDebug("Failed to generate key.")
+		return
+	}
+	nonce, err = GenerateRandomData(GetDeaEncryptor(dea).GetNonceLen())
+	if err != nil {
+		CLIDebug("Failed to generate nonce.")
+	}
+	return
+}

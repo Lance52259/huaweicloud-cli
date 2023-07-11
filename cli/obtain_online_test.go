@@ -23,9 +23,12 @@ func setOfflineModeForTest() {
 	meta.SetMetadataPath(util.TrueStr)
 }
 
-func buildCommandForTest() *model.Command {
-	profile := &config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"}
-	return &model.Command{Profile: profile, Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
+func buildCommandForTest() (*model.Command, error) {
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
+	if err != nil {
+		return nil, err
+	}
+	return ctx.Command, nil
 }
 
 func TestGetAllService(t *testing.T) {
@@ -88,12 +91,16 @@ func TestGetOnlineServices(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-	testCommand := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	testCommand.Service = "HWCloudCliTestTriple"
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTestTriple"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		testCommand.Conf.Configuration.Offline = offline
-		operations, err := getServiceOperations(testCommand)
+		ctx.Command.Conf.Configuration.Offline = offline
+		operations, err := getServiceOperations(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -138,12 +145,16 @@ func TestGetOnlineOperations(t *testing.T) {
 }
 
 func TestGetServiceEndpoints(t *testing.T) {
-	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	command.Service = "HWCloudCliTest"
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Configuration.Offline = offline
-		endpointList, err := getServiceEndpoints(command)
+		ctx.Command.Conf.Configuration.Offline = offline
+		endpointList, err := getServiceEndpoints(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -248,14 +259,18 @@ func TestIsEndpointListCorrect(t *testing.T) {
 }
 
 func TestGetApiDetails(t *testing.T) {
-	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	command.Service = "HWCloudCliTest"
-	command.Operation = "ImportApiIntoApiGroup/v2"
-	command.IsMultipleVersion = true
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
+	ctx.Command.IsMultipleVersion = true
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(offline)
-		command.Conf.Configuration.Offline = offline
-		apiDefinition, err := getApiDetails(command)
+		ctx.Command.Conf.Configuration.Offline = offline
+		apiDefinition, err := getApiDetails(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -281,15 +296,23 @@ func TestGetServicesFromRemote(t *testing.T) {
 }
 
 func TestGetServiceRegions(t *testing.T) {
-	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	command.Service = "HWCloudCliTest"
-	regions, err := getServiceRegions(command)
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	regions, err := getServiceRegions(ctx.Command)
 	assert.Nil(t, err)
 	assert.NotNil(t, regions)
 }
 
 func TestGetVersionsFromRemote(t *testing.T) {
-	testCommand := buildCommandForTest()
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	testCommand.Service = "HWCloudCliTest"
 	versions, err := getVersionsFromRemote(testCommand)
 	assert.Nil(t, err)
@@ -316,17 +339,21 @@ func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetEndpointList(t *testing.T) {
-	iamCommand := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr}}}
-	iamCommand.Service = model.IamServer
-	endpointList, err := getServiceEndpoints(iamCommand)
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = model.IamServer
+	endpointList, err := getServiceEndpoints(ctx.Command)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, endpointList.GroupList, 1)
 
-	iamCommand.Service = "xx"
-	_, err = getServiceEndpoints(iamCommand)
+	ctx.Command.Service = "xx"
+	_, err = getServiceEndpoints(ctx.Command)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
@@ -382,7 +409,11 @@ func TestGetVersionsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
-	testCommand := buildCommandForTest()
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	testCommand.Service = "HWCloudCliTestTriple"
 	operations, err := getNonMultipleOperationsFromAPIERemote(testCommand)
 	assert.Nil(t, err)
@@ -390,9 +421,13 @@ func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
 }
 
 func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
-	command := buildCommandForTest()
-	command.Service = "HWCloudCliTest"
-	operations, err := getMultipleOperationsFromAPIERemote(command, []string{"v1", "v2"})
+	cmd, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cmd.Service = "HWCloudCliTest"
+	operations, err := getMultipleOperationsFromAPIERemote(cmd, []string{"v1", "v2"})
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
 }

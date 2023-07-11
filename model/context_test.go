@@ -21,8 +21,8 @@ func TestParamTypeIsItem(t *testing.T) {
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
 	testParams := meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: "GetSystemCommandCustomProfile"},
-		config.ProfileField:        &meta.InputParam{Value: "testGetSystemCommandCustomProfile"},
+		config.ProfileFieldWithCli: &meta.InputParam{Value: "notExistWithCli"},
+		config.ProfileField:        &meta.InputParam{Value: "notExist"},
 	}
 	cmd := &Command{Conf: &config.Conf{CustomProfile: &config.Profile{}}}
 	err := cmd.GetSystemCommandCustomProfile(testParams)
@@ -35,15 +35,31 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 }
 
 func TestGetCliRequestFromCtx(t *testing.T) {
-	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
+	ctx, err := prepareContextTest(&config.Profile{Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
 		Scheme: TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	cliRequest := GetCliRequestFromCtx(ctx)
 	assert.NotNil(t, cliRequest.Cookie)
 }
 
+func prepareContextTest(profile *config.Profile) (*Context, error) {
+	cmd, err := prepareCommandTest(nil, profile)
+	if err != nil {
+		return nil, err
+	}
+	return InitializeMiddleContext(cmd.Conf, cmd.Profile), nil
+}
+
 func TestHaveParsedJsonInput(t *testing.T) {
-	ctx := InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
+	ctx, err := prepareContextTest(&config.Profile{Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	has := ctx.HaveParsedJsonInput()
 	assert.False(t, has)
 	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &JsonInputMap{
@@ -58,12 +74,15 @@ func TestReplaceLastDigits(t *testing.T) {
 }
 
 func TestSetCustomProfile(t *testing.T) {
-	command := &Command{Conf: &config.Conf{}}
-	command.Conf.Configuration = &config.Configuration{Profiles: []config.Profile{}}
+	ctx, err := prepareContextTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	testParams := meta.InputParams{}
-	err := command.SetCustomProfile(testParams)
+	err = ctx.Command.SetCustomProfile(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
-	command.Conf.CustomProfile = &config.Profile{}
-	err = command.SetCustomProfile(testParams)
+	ctx.Command.Conf.CustomProfile = &config.Profile{}
+	err = ctx.Command.SetCustomProfile(testParams)
 	assert.Nil(t, err)
 }

@@ -11,8 +11,11 @@ import (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	setDomainIdByRemote(ctx)
 	assert.Empty(t, ctx.Command.Profile.DomainId)
 	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
@@ -21,8 +24,11 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(ctx, regionValue)
 	assert.Empty(t, ctx.Command.Profile.ProjectId)
@@ -32,8 +38,11 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
 	util.EqualError(t, err, "Region parameter is empty.")
@@ -50,24 +59,33 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	projectIdsFromRemote := GetProjectIdsFromRemote(ctx, regionValue)
 	assert.Len(t, projectIdsFromRemote, 0)
 }
 
 func TestCreateProjectId(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	projectId, err := createProjectId(ctx)
 	assert.NotNil(t, err)
 	assert.Empty(t, projectId)
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	publicRegionList, err := getPublicRegionList(ctx)
 	assert.NotNil(t, err)
 	assert.Nil(t, publicRegionList)

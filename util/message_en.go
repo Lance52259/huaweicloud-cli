@@ -264,6 +264,7 @@ func usageDictEN() {
 	dictEN[MSG_QUERY_USAGE_TIP] = "JMESPath for filtering response data."
 	dictEN[MSG_OFFLINE_USAGE_TIP] = "Whether to use offline mode %s."
 	dictEN[MSG_WARNING_USAGE_TIP] = "Whether to display warning messages %s."
+	dictEN[MSG_LOCAL_DEA_USAGE_TIP] = "Local data encryption algorithm %s."
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "Agree to the privacy statement %s."
 }
 
