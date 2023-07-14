@@ -72,8 +72,5 @@ func TestGetDeaList(t *testing.T) {
 func TestCreateKeyAndNonceByDea(t *testing.T) {
 	key, nonce, err := CreateKeyAndNonceByDea(IntlDea)
 	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	assert.Equal(t, len(key), len(nonce))
 }

@@ -11,9 +11,9 @@ import (
 
 const (
 	Nonce        string = "8u2w2v1l2g2n"
-	aesGCMKeyLen        = 32
-	sm4GCMKeyLen        = 16
-	GCMNonceLen         = 32
+	aesGCMKeyLen int    = 32
+	sm4GCMKeyLen int    = 16
+	GCMNonceLen  int    = 32
 )
 
 var (

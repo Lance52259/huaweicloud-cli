@@ -216,7 +216,7 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 		debugUrl = model.ConstructUrl(preRequest.Scheme, debugPreRequest.HostList[i], debugPreRequest.Path, debugPreRequest.Query)
 		request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body)
 		if err != nil {
-			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
+			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, model.CutErrorUrl(err)))
 		}
 
 		buildCookieParams(preRequest.Cookie, request)
@@ -275,7 +275,7 @@ func recordNonEndingError(response *http.Response) {
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
-	contentType := getContentType(response)
+	contentType := util.GetContentType(response)
 	bodyStr := string(bodyByte)
 	if strings.Contains(contentType, xmlContentType) {
 		var bodyJson string
@@ -291,7 +291,7 @@ func recordNonEndingError(response *http.Response) {
 		}
 		return
 	}
-	if strings.Contains(contentType, htmlContentType) || bodyStr == util.NullString {
+	if strings.Contains(contentType, util.HtmlContentType) || bodyStr == util.NullString {
 		return
 	}
 	util.DebugAndLog(bodyStr)
@@ -299,13 +299,6 @@ func recordNonEndingError(response *http.Response) {
 
 func isServerError(statusCode int) bool {
 	return statusCode >= 500 && statusCode < 600
-}
-
-func getContentType(response *http.Response) string {
-	if len(response.Header["Content-Type"]) > 0 {
-		return response.Header["Content-Type"][0]
-	}
-	return util.NullString
 }
 
 func processResponse(response *http.Response, cliCtx *model.Context) {
@@ -324,7 +317,7 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	// 把response的body内容重新写入，供后续读取
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
 	bodyStr := string(bodyByte)
-	contentType := getContentType(response)
+	contentType := util.GetContentType(response)
 	if strings.Contains(contentType, xmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
@@ -343,7 +336,7 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 		doOutput(bodyStr, response, cliCtx)
 		return
 	}
-	if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
+	if isServerError(response.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
 		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
 		return
 	}

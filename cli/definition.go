@@ -151,7 +151,6 @@ const (
 )
 
 const (
-	htmlContentType = "text/html"
 	xmlContentType  = "application/xml"
 )
 

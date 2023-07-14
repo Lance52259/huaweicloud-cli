@@ -247,7 +247,7 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
 	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "Get"))
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "http: no Host in request URL")))
 	}
 	system.OriginRepoUrl = tempOriginRepoUrl
 }

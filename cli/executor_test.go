@@ -283,7 +283,7 @@ func TestRestInvoke(t *testing.T) {
 	preRequest.Body = "test"
 	preRequest.Headers = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "parse \"://test.com\": missing protocol scheme")))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "missing protocol scheme")))
 	assert.Nil(t, rsp)
 
 	preRequest.Scheme = "ftp"
@@ -305,7 +305,7 @@ func TestRecordNonEndingError(t *testing.T) {
 	recordNonEndingError(resp)
 	resp.Header = map[string][]string{"Content-Type": {"application/zip"}}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {htmlContentType}}
+	resp.Header = map[string][]string{"Content-Type": {util.HtmlContentType}}
 	recordNonEndingError(resp)
 }
 
@@ -429,15 +429,6 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.True(t, needSkpParam(command))
 	command.IsHelp = true
 	assert.False(t, needSkpParam(command))
-}
-
-func TestGetContentType(t *testing.T) {
-	response := &http.Response{Header: http.Header{}}
-	contentType := getContentType(response)
-	assert.Empty(t, contentType)
-	response.Header["Content-Type"] = []string{"test"}
-	contentType = getContentType(response)
-	assert.Equal(t, "test", contentType)
 }
 
 func TestProcessResponse(t *testing.T) {

@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/util"
 	"math/rand"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -52,17 +53,17 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 		response, err := client.Do(req)
 		if err != nil {
 			if strings.Contains(err.Error(), util.NoConnection) || strings.Contains(err.Error(), util.IoTimeout) {
-				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
+				util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
-				util.DebugAndLog(fmt.Sprintf("%s %s: API response error is %s.", req.Method, getMaskingIpData(req.URL.String()), getMaskingIpData(err.Error())))
+				util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
 				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
 			} else {
 				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
-				return response, errors.New(getMaskingIpData(err.Error()))
+				return response, errors.New(getMaskingIpData(CutErrorUrl(err)))
 			}
 		} else if response != nil && isConnectError(response.StatusCode) {
-			util.DebugAndLog(fmt.Sprintf("%s %s: API response status code is %v.", req.Method, getMaskingIpData(req.URL.String()), response.StatusCode))
+			util.DebugAndLog(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 			if i < retryCount {
 				continue
 			}
@@ -79,6 +80,15 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 			strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
 	}
 	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+}
+
+// 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
+func CutErrorUrl(err error) string {
+	urlErr, ok := err.(*url.Error)
+	if ok {
+		return urlErr.Err.Error()
+	}
+	return err.Error()
 }
 
 func sleepRandomTime() {

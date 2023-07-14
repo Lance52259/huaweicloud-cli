@@ -260,11 +260,13 @@ func GetCustomProfileByProfileName(conf *Conf, profileName *meta.InputParam, pro
 
 // 解密profile中的custom参数
 func (p *Profile) decryptCustoms() error {
+	var value []byte
+	var err error
 	for paramKey, custom := range p.CustomParam {
 		if !custom.IsEncrypted {
 			continue
 		}
-		value, err := p.GetEncryptCustomValue(custom.Value)
+		value, err = p.GetEncryptCustomValue(custom.Value)
 		if err != nil {
 			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}

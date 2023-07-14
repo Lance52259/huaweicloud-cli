@@ -53,7 +53,7 @@ func CreateConfigurationByDea(localDea util.Dea) (*configuration, error) {
 		Nonce:        nonceStr,
 		Language:     util.GetOsLang(),
 		Offline:      GetOfflineByRegion(),
-		AgreePrivacy: GetAgreePrivacyByTimeRecord(),
+		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
 	}, nil
 }

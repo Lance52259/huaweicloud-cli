@@ -116,6 +116,8 @@ const (
 	OutputWithCli       = "cli-output"
 	QueryWithCli        = "cli-query"
 	NumberWithCli       = "cli-output-num"
+	HtmlContentType     = "text/html"
+	xHtmlContentType    = "application/xhtml+xml"
 )
 
 // 定义进行特殊处理的error信息
@@ -133,7 +135,7 @@ const (
 )
 
 const (
-	HeaderContentType       = "content-type"
+	HeaderContentType       = "Content-Type"
 	HeaderHost              = "Host"
 	HeaderAuth              = "Authorization"
 	HeaderSecurityToken     = "X-Security-Token"
@@ -146,7 +148,6 @@ const (
 	WarningLevel            = "warning"
 	ErrorLevel              = "error"
 	CliLogConfigName        = "logConfig.json"
-	saveAllFiles            = 0
 	SwaggerThreeSimpleStyle = "simple"
 	SwaggerThreeLabelStyle  = "label"
 	SwaggerThreeMatrixStyle = "matrix"

@@ -3,6 +3,7 @@ package model
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
@@ -10,6 +11,7 @@ import (
 	"hwcloudcli/util"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -141,4 +143,11 @@ func TestSendRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "no such host")
 	}
+}
+
+func TestCutErrorUrl(t *testing.T) {
+	testErr := errors.New("test url")
+	err := &url.Error{Op: http.MethodGet, URL: TagHttps + "://test", Err: testErr}
+	assert.Equal(t, "test url", CutErrorUrl(err))
+	assert.Equal(t, "test url", CutErrorUrl(testErr))
 }

@@ -58,7 +58,7 @@ func TestCheckResponseBody(t *testing.T) {
 	_, err := checkResponseBody(nil, true)
 	EqualError(t, err, "response is null")
 
-	resp := http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(NullString))}
+	resp := http.Response{StatusCode: 403, Header: http.Header{HeaderContentType: []string{"application/json"}}, Body: ioutil.NopCloser(bytes.NewBufferString(NullString))}
 	body, err := checkResponseBody(&resp, true)
 	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, body)
@@ -84,7 +84,7 @@ func TestCheckResponseBody(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, []byte(bodyStr), body)
 
-	bodyStr = "<!DOCTYPE html error"
+	resp.Header = http.Header{HeaderContentType: []string{HtmlContentType}}
 	resp.StatusCode = 500
 	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
 	body, err = checkResponseBody(&resp, true)
@@ -149,4 +149,13 @@ func TestStandardDownloadFileName(t *testing.T) {
 	assert.Equal(t, "_1959714607_aa.zip", name)
 	name = standardDownloadFileName("\"test\"The" + Asterisk + "new<file|name.txt\"")
 	assert.Equal(t, "testThe_new_file_name.txt", name)
+}
+
+func TestGetContentType(t *testing.T) {
+	response := &http.Response{Header: http.Header{}}
+	contentType := GetContentType(response)
+	assert.Empty(t, contentType)
+	response.Header["Content-Type"] = []string{"test1", "test2"}
+	contentType = GetContentType(response)
+	assert.Equal(t, "test1", contentType)
 }
