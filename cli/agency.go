@@ -107,10 +107,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	if err = config.SetConfigKeyAndNonce(ctx.Command.Profile, getCtxLocalDea(ctx)); err != nil {
-		return err
-	}
-	return nil
+	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx))
 }
 
 // 根据具体入参，获取委托方的token

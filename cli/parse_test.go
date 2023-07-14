@@ -474,7 +474,7 @@ func TestParseStringAndFile(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "testValue", upItem[currentKey].(string))
 	err = parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "0.125", HasParsed: true}, tmpParam)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.Bracket([]string{"testKey", "testValue", "test"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"testKey", "testValue", "test"})))
 }
 
 func TestParseInteger(t *testing.T) {
@@ -1113,7 +1113,7 @@ func TestSortParams(t *testing.T) {
 }
 
 func TestGetAndReplaceReference(t *testing.T) {
-	previousObject = []string{
+	apiParamRefChain = []string{
 		"#/definitions/aa", "#/definitions/bb", "#/definitions/cc",
 	}
 	paramMap := map[string]interface{}{
@@ -1122,7 +1122,7 @@ func TestGetAndReplaceReference(t *testing.T) {
 	getAndReplaceReference("#/definitions/bb", paramMap)
 	assert.Len(t, paramMap, 2)
 	assert.Equal(t, map[string]interface{}{"type": "string"}, paramMap["bb"])
-	previousObject = []string{}
+	apiParamRefChain = []string{}
 	param := map[string]interface{}{
 		"test": map[string]interface{}{
 			"name": "test", "in": "body", "required": "false", "description": "for test", "schema": map[string]interface{}{

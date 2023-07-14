@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
 import (
@@ -25,7 +26,7 @@ func TestGetInputLocalDea(t *testing.T) {
 	assert.Equal(t, util.IntlDea, d)
 	m = meta.InputParams{LocalDea: &meta.InputParam{Value: "test", HasParsed: true}}
 	_, err = getInputLocalDea(m)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.Bracket(GetCliModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
 	m = meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
 	d, err = getInputLocalDea(m)
 	assert.Nil(t, err)
@@ -49,34 +50,36 @@ func TestChangeDea_IntlToGm(t *testing.T) {
 	}
 	assert.Equal(t, util.IntlDea, c.LocalDea)
 	assert.Equal(t, len(c.Crypter), len(c.Nonce))
-	assert.Len(t, c.Profiles, 1)
-	p := c.Profiles[0]
-	bytes, err := base64Decode(p.AccessKeyId)
+	if !assert.Len(t, c.Profiles, 1) {
+		return
+	}
+	bytes, err := base64Decode(c.Profiles[0].AccessKeyId)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	test, err := util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	test, err := util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(c.Profiles[0].config.Crypter), []byte(c.Profiles[0].config.Nonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, profileParam[AccessKeyWithCli].Value, string(test))
-	err = changeDea(c, util.GMDea.String())
+	err = c.changeDea(util.GMDea.String())
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, util.GMDea, c.LocalDea)
 	assert.Equal(t, len(c.Nonce), len(c.Crypter)*2)
-	assert.Len(t, c.Profiles, 1)
-	p = c.Profiles[0]
-	bytes, err = base64Decode(p.AccessKeyId)
+	if !assert.Len(t, c.Profiles, 1) {
+		return
+	}
+	bytes, err = base64Decode(c.Profiles[0].AccessKeyId)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	test, err = util.GetDeaEncryptor(util.GMDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	test, err = util.GetDeaEncryptor(util.GMDea).Decrypt(bytes, []byte(c.Profiles[0].config.Crypter), []byte(c.Profiles[0].config.Nonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -97,34 +100,36 @@ func TestChangeDea_GmToIntl(t *testing.T) {
 	}
 	assert.Equal(t, util.GMDea, c.LocalDea)
 	assert.Equal(t, len(c.Nonce), len(c.Crypter)*2)
-	assert.Len(t, c.Profiles, 1)
-	p := c.Profiles[0]
-	bytes, err := base64Decode(p.SecretAccessKey)
+	if !assert.Len(t, c.Profiles, 1) {
+		return
+	}
+	bytes, err := base64Decode(c.Profiles[0].SecretAccessKey)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	test, err := util.GetDeaEncryptor(util.GMDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	test, err := util.GetDeaEncryptor(util.GMDea).Decrypt(bytes, []byte(c.Profiles[0].config.Crypter), []byte(c.Profiles[0].config.Nonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, profileParam[SecretKeyWithCli].Value, string(test))
-	err = changeDea(c, util.IntlDea.String())
+	err = c.changeDea(util.IntlDea.String())
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, util.IntlDea, c.LocalDea)
 	assert.Equal(t, len(c.Crypter), len(c.Nonce))
-	assert.Len(t, c.Profiles, 1)
-	p = c.Profiles[0]
-	bytes, err = base64Decode(p.SecretAccessKey)
+	if !assert.Len(t, c.Profiles, 1) {
+		return
+	}
+	bytes, err = base64Decode(c.Profiles[0].SecretAccessKey)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	test, err = util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	test, err = util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(c.Profiles[0].config.Crypter), []byte(c.Profiles[0].config.Nonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -147,22 +152,23 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 	originC = c
 	assert.Equal(t, util.IntlDea, c.LocalDea)
 	assert.Equal(t, len(c.Crypter), len(c.Nonce))
-	assert.Len(t, c.Profiles, 1)
-	p := c.Profiles[0]
-	bytes, err := base64Decode(p.XAuthToken)
+	if !assert.Len(t, c.Profiles, 1) {
+		return
+	}
+	bytes, err := base64Decode(c.Profiles[0].XAuthToken)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	test, err := util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	test, err := util.GetDeaEncryptor(util.IntlDea).Decrypt(bytes, []byte(c.Profiles[0].config.Crypter), []byte(c.Profiles[0].config.Nonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, profileParam[XAuthTokenWithCli].Value, string(test))
-	err = changeDea(c, util.UnknownDea.String())
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.Bracket(GetCliModeList()))))
-	err = changeDea(c, util.IntlDea.String())
+	err = c.changeDea(util.UnknownDea.String())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+	err = c.changeDea(util.IntlDea.String())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -171,14 +177,14 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 	assert.Equal(t, originC, c)
 }
 
-func TestChangeConfigureDea(t *testing.T) {
+func TestRebuildByDea(t *testing.T) {
 	c, err := CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, len(c.Crypter), len(c.Nonce))
-	err = changeConfigureDea(c, util.GMDea)
+	err = c.rebuildByDea(util.GMDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -188,7 +194,7 @@ func TestChangeConfigureDea(t *testing.T) {
 
 func TestSetConfigKeyAndNonce_Intl(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := SetConfigKeyAndNonce(p, util.IntlDea)
+	err := p.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -201,7 +207,7 @@ func TestSetConfigKeyAndNonce_Intl(t *testing.T) {
 
 func TestSetConfigKeyAndNonce_Gm(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := SetConfigKeyAndNonce(p, util.GMDea)
+	err := p.SetKeyAndNonceByDea(util.GMDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

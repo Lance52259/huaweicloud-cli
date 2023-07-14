@@ -69,7 +69,7 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: util.NullString}
 	ctx.Write = write
-	err = config.SetConfigKeyAndNonce(ctx.Command.Profile, util.IntlDea)
+	err = ctx.Command.Profile.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

@@ -81,9 +81,9 @@ Params:
   --cli-profile
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
   --cli-custom
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.Bracket(config.BoolValueList)) + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList)) + `
   --cli-output
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.Bracket(config.OutputFormatList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(config.OutputFormatList)) + `
   --cli-query
     optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIP) + `
   --cli-output-num

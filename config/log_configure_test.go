@@ -135,7 +135,7 @@ func TestLogDetailOperationHelp(t *testing.T) {
 	expect := `
 Params:
   --level
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.Bracket(LevelList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketJoined(LevelList)) + `
   --max-file-size
     optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
   --max-file-num

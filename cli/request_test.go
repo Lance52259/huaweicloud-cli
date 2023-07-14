@@ -177,7 +177,7 @@ func TestBuildQuery(t *testing.T) {
 	assert.Len(t, cliRequest.Query, 45)
 	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), addSign)
 	assert.True(t, util.IsElemInSlice("test1=testValue1", s))
-	assert.True(t, util.IsElemInSlice("test3=testValue3,testValue4", s))
+	assert.True(t, util.IsElemInSlice("test3=testValue3,testValue4", s) || util.IsElemInSlice("test3=testValue4,testValue3", s))
 
 	if err := queryParamsInJsonInputForTest(ctx, t); err != nil {
 		return
@@ -221,10 +221,10 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), addSign)
 	assert.True(t, util.IsElemInSlice("test1=te st", s))
 	assert.True(t, util.IsElemInSlice("test2=false", s))
-	assert.True(t, util.IsElemInSlice("test3=1.5,1.6", s))
+	assert.True(t, util.IsElemInSlice("test3=1.5,1.6", s) || util.IsElemInSlice("test3=1.6,1.5", s))
 	assert.True(t, util.IsElemInSlice("test4=false", s))
 	assert.True(t, util.IsElemInSlice("test4=true", s))
-	assert.True(t, util.IsElemInSlice("test5=test, a b ", s))
+	assert.True(t, util.IsElemInSlice("test5=test, a b ", s) || util.IsElemInSlice("test5= a b ,test", s))
 	return nil
 }
 

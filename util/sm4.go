@@ -19,7 +19,7 @@ func NewSM4Encryptor() Sm4Encryptor {
 }
 
 // SM4-GCM加密
-func (sgc Sm4Encryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
+func (se Sm4Encryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
 	if len(text) == 0 {
 		return nil, errors.New("input text is empty")
 	}
@@ -31,12 +31,11 @@ func (sgc Sm4Encryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error)
 	if err != nil {
 		return nil, err
 	}
-	cryptData := sm4Gcm.Seal(nil, nonce, text, nil)
-	return cryptData, nil
+	return sm4Gcm.Seal(nil, nonce, text, nil), nil
 }
 
 // SM4-GCM解密
-func (sgc Sm4Encryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
+func (se Sm4Encryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
 	if len(cryptData) == 0 {
 		return nil, errors.New("cryptData is empty")
 	}
@@ -48,31 +47,27 @@ func (sgc Sm4Encryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, e
 	if err != nil {
 		return nil, err
 	}
-	text, err := sm4Gcm.Open(nil, nonce, cryptData, nil)
-	if err != nil {
-		return nil, err
-	}
-	return text, nil
+	return sm4Gcm.Open(nil, nonce, cryptData, nil)
 }
 
 // SM4加密使用GCM模式处理
-func (sgc Sm4Encryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) {
-	return sgc.gcmEncrypt(text, cryptKey, nonceStr)
+func (se Sm4Encryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) {
+	return se.gcmEncrypt(text, cryptKey, nonceStr)
 }
 
 // SM4解密使用GCM模式处理
-func (sgc Sm4Encryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
-	text, err := sgc.gcmDecrypt(cryptData, CryptKey, nonceStr)
+func (se Sm4Encryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
+	text, err := se.gcmDecrypt(cryptData, CryptKey, nonceStr)
 	if err != nil {
 		return nil, errors.New(GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
 	}
 	return text, nil
 }
 
-func (sgc Sm4Encryptor) GetKeyLen() int {
-	return sgc.keyLen
+func (se Sm4Encryptor) GetKeyLen() int {
+	return se.keyLen
 }
 
-func (sgc Sm4Encryptor) GetNonceLen() int {
-	return sgc.nonceLen
+func (se Sm4Encryptor) GetNonceLen() int {
+	return se.nonceLen
 }

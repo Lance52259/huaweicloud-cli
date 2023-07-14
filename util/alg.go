@@ -31,11 +31,11 @@ type DeaEncryptor interface {
 }
 
 // 获取用于加密的根密钥
-func CreateCryptKey(d Dea, roots [4]string, nonce string) string {
+func CreateCryptKey(localDea Dea, roots [4]string, nonce string) string {
 	cryptKey := xorEncodeStr(roots[0], roots[1])
 	cryptKey = xorEncodeStr(cryptKey, roots[2])
 	cryptKey = xorEncodeStr(cryptKey, roots[3])
-	return string(pbkdf2.Key([]byte(cryptKey), []byte(nonce), 10000, GetDeaEncryptor(d).GetKeyLen(), sha256.New))
+	return string(pbkdf2.Key([]byte(cryptKey), []byte(nonce), 10000, GetDeaEncryptor(localDea).GetKeyLen(), sha256.New))
 }
 
 func xorEncodeStr(msg, target string) string {

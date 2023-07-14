@@ -39,14 +39,14 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 	}
 
 	if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.Bracket(OutputFormatList)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList)))
 	}
 	if len(outputValues[OutputNum]) != 0 {
 		if outputValues[util.OutputWithCli] != util.TableFormat {
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.Bracket(BoolValueList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList)))
 		}
 	}
 	return nil
@@ -121,7 +121,7 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams meta.InputParams
 			return nil
 		}
 		if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.Bracket(BoolValueList)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList)))
 		}
 		opi.OutputFormat = util.TableFormat
 		opi.Fields, opi.FilterExpression = GetColAndRowValues(outputValues)

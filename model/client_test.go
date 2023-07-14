@@ -35,7 +35,7 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.profileParam = nil
 	err = BuildSkpSecureVerify(command, inputCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.Bracket(config.BoolValueList))))
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.BracketJoined(config.BoolValueList))))
 	assert.Len(t, inputCmd, 2)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
 	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)

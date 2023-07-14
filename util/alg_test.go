@@ -20,11 +20,13 @@ func TestCreateCryptKey(t *testing.T) {
 }
 
 func TestXorEncodeStr(t *testing.T) {
-	value := xorEncodeStr("test1", "testAtestB")
-	assert.True(t, len(value) > 0)
-	value = xorEncodeStr(NullString, "testAtestB")
-	assert.True(t, len(value) == 0)
-	value = xorEncodeStr("test1", NullString)
+	msg := "test1"
+	target := "testAtestB"
+	value := xorEncodeStr(msg, target)
+	assert.Equal(t, len(value), len(msg))
+	value = xorEncodeStr(NullString, target)
+	assert.Equal(t, NullString, value)
+	value = xorEncodeStr(msg, NullString)
 	assert.Equal(t, NullString, value)
 }
 

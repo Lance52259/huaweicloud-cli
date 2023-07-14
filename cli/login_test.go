@@ -110,7 +110,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := config.SetConfigKeyAndNonce(anonymousProfile, util.IntlDea)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -182,7 +182,7 @@ func TestPrepareObtainAccountTokenParam(t *testing.T) {
 }
 
 func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
-	err := config.SetConfigKeyAndNonce(anonymousProfile, util.IntlDea)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
 	if err != nil {
 		return err
 	}

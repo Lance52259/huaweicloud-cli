@@ -471,3 +471,14 @@ func setCacheExpiredForTest(fileName string) error {
 	afterModify := regexp.MustCompile("\"updateTime\": \\d+").ReplaceAllString(string(dataByte), "\"updateTime\": "+fmt.Sprint(time.Now().AddDate(0, -1, 0).Unix()))
 	return util.WriteFileWithLock(fileName, []byte(afterModify))
 }
+
+func TestIsOffline(t *testing.T) {
+	cmd := &model.Command{}
+	assert.False(t, isOffline(cmd))
+	c, err := config.CreateConfiguration()
+	assert.Nil(t, err)
+	cmd.Conf=&config.Conf{Configuration:c}
+	assert.False(t, isOffline(cmd))
+	c.Offline=util.TrueStr
+	assert.True(t, isOffline(cmd))
+}

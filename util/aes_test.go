@@ -21,13 +21,13 @@ func TestEncrypt_Aes_Incorrect(t *testing.T) {
 	}
 	// 明文错误
 	_, err = GetDeaEncryptor(dea).Encrypt([]byte(NullString), []byte(intlKey), []byte(intlNonce))
-	assert.EqualError(t, err, "input text is empty")
+	EqualError(t, err, "input text is empty")
 	// 对称密钥错误
 	_, err = GetDeaEncryptor(dea).Encrypt([]byte("helloWord"), []byte(NullString), []byte(intlNonce))
-	assert.EqualError(t, err, "crypto/aes: invalid key size 0")
+	EqualError(t, err, "crypto/aes: invalid key size 0")
 	// 初始向量错误
 	_, err = GetDeaEncryptor(dea).Encrypt([]byte("helloWord"), []byte(intlKey), []byte(NullString))
-	assert.EqualError(t, err, "cipher: the nonce can't have zero length, or the security of the key will be immediately compromised")
+	EqualError(t, err, "cipher: the nonce can't have zero length, or the security of the key will be immediately compromised")
 }
 
 func TestDecrypt_Aes_Incorrect(t *testing.T) {

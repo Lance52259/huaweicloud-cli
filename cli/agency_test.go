@@ -46,7 +46,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
-	err = config.SetConfigKeyAndNonce(agProfile, util.IntlDea)
+	err = agProfile.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -245,12 +245,12 @@ func TestGetAgToken(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
 }
 
-func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *config.Profile, profileName ...string) (*model.Context, error) {
+func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *config.Profile, profileNames ...string) (*model.Context, error) {
 	ctx, err := prepareContextForTest(profile)
 	if err != nil {
 		return ctx, err
 	}
-	for _, profileName := range profileName {
+	for _, profileName := range profileNames {
 		err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap)
 		if err != nil {
 			return ctx, err

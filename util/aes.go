@@ -19,7 +19,7 @@ func NewAesEncryptor() AesEncryptor {
 }
 
 // AES-GCM加密
-func (agc AesEncryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
+func (ae AesEncryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error) {
 	if len(text) == 0 {
 		return nil, errors.New("input text is empty")
 	}
@@ -31,12 +31,11 @@ func (agc AesEncryptor) gcmEncrypt(text, cryptKey, nonce []byte) ([]byte, error)
 	if err != nil {
 		return nil, err
 	}
-	cryptData := aesGcm.Seal(nil, nonce, text, nil)
-	return cryptData, nil
+	return aesGcm.Seal(nil, nonce, text, nil), nil
 }
 
 // AES-GCM解密
-func (agc AesEncryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
+func (ae AesEncryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, error) {
 	if len(cryptData) == 0 {
 		return nil, errors.New("cryptData is empty")
 	}
@@ -48,31 +47,27 @@ func (agc AesEncryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, e
 	if err != nil {
 		return nil, err
 	}
-	text, err := aesGcm.Open(nil, nonce, cryptData, nil)
-	if err != nil {
-		return nil, err
-	}
-	return text, nil
+	return aesGcm.Open(nil, nonce, cryptData, nil)
 }
 
 // AES加密使用GCM模式处理
-func (agc AesEncryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) {
-	return agc.gcmEncrypt(text, cryptKey, nonceStr)
+func (ae AesEncryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) {
+	return ae.gcmEncrypt(text, cryptKey, nonceStr)
 }
 
 // AES解密使用GCM模式处理
-func (agc AesEncryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
-	text, err := agc.gcmDecrypt(cryptData, CryptKey, nonceStr)
+func (ae AesEncryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
+	text, err := ae.gcmDecrypt(cryptData, CryptKey, nonceStr)
 	if err != nil {
 		return nil, errors.New(GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
 	}
 	return text, nil
 }
 
-func (agc AesEncryptor) GetKeyLen() int {
-	return agc.keyLen
+func (ae AesEncryptor) GetKeyLen() int {
+	return ae.keyLen
 }
 
-func (agc AesEncryptor) GetNonceLen() int {
-	return agc.nonceLen
+func (ae AesEncryptor) GetNonceLen() int {
+	return ae.nonceLen
 }

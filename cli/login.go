@@ -357,7 +357,7 @@ func buildTempAKSKProfile(ctx *model.Context, tempProfile *config.Profile) error
 		return util.UseTagError(err)
 	}
 	tempProfile.AuthMode = meta.AkSk
-	if err = config.SetConfigKeyAndNonce(tempProfile, getCtxLocalDea(ctx)); err != nil {
+	if err = tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx)); err != nil {
 		return err
 	}
 	return config.SetAKSKAuthParam(ctx.AuthParams, tempProfile)
@@ -370,10 +370,7 @@ func buildTempTokenProfile(ctx *model.Context, tempProfile *config.Profile) erro
 		return err
 	}
 	tempProfile.AuthMode = meta.XAuthToken
-	if err = config.SetConfigKeyAndNonce(tempProfile, getCtxLocalDea(ctx)); err != nil {
-		return err
-	}
-	return nil
+	return tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx))
 }
 
 // 当传入用户名时,构建mode为Token的profile
@@ -395,7 +392,7 @@ func buildProfileByAccount(ctx *model.Context) error {
 // 根据命令中的入参token创建临时profile
 func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
 	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthToken)
-	if err := config.SetConfigKeyAndNonce(tempProfile, getCtxLocalDea(ctx)); err != nil {
+	if err := tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx)); err != nil {
 		return err
 	}
 
@@ -479,7 +476,7 @@ func buildTempProfileByParams(ctx *model.Context) error {
 
 // 传入--cli-mode=ecsAgency时，构建配置项中的临时AK/SK
 func buildProfileByEcsAgency(p *config.Profile, localDea util.Dea) error {
-	if err := config.SetConfigKeyAndNonce(p, localDea); err != nil {
+	if err := p.SetKeyAndNonceByDea(localDea); err != nil {
 		return err
 	}
 	return getEcsAgTempAKSK(p)

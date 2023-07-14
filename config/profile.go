@@ -140,7 +140,7 @@ func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string) error {
 		return nil
 	}
 	if !util.IsElemInSlice(ssvValue, BoolValueList) {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.Bracket(BoolValueList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketJoined(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
 		skpFlag, err := AskSkpSecureVerify(true)
@@ -204,7 +204,7 @@ func (p *Profile) setProfileName(profileNameValue string) {
 func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.Bracket(GetCliModeList())))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketJoined(GetCliModeList())))
 		}
 		p.AuthMode = meta.AuthMode(certModeValue)
 	}
@@ -363,7 +363,7 @@ func (p Profile) IsValid() error {
 	case meta.EcsAgency:
 		return nil
 	default:
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.Bracket(GetCliModeList())))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetCliModeList())))
 	}
 	return nil
 }

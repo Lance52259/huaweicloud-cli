@@ -357,7 +357,7 @@ func UnquoteValue(value string) string {
 }
 
 // 将字符串数组转为[aa|bb|cc]格式的字符串
-func Bracket(list []string) string {
+func BracketJoined(list []string) string {
 	return LeftBracket + strings.Join(list, VerticalLine) + RightBracket
 }
 

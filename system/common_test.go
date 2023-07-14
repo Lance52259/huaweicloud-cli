@@ -21,7 +21,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.ModeWithCli, util.Bracket(config.ModeListNoPkiToken))))
+		config.ModeWithCli, util.BracketJoined(config.ModeListNoPkiToken))))
 
 	ctx.InputParams[config.ModeWithCli] = &meta.InputParam{Value: "AKSK", HasParsed: true}
 	ctx.InputParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
@@ -48,7 +48,7 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 	ctx.InputParams[config.LangWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.LangWithCli, util.Bracket(util.LangList))))
+		config.LangWithCli, util.BracketJoined(util.LangList))))
 
 	ctx.InputParams[config.LangWithCli].Value = util.LangCn
 	ctx.InputParams[config.CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
@@ -155,12 +155,12 @@ func TestCheckParams(t *testing.T) {
 	command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	err := checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.Mode, util.Bracket(config.ModeListNoPkiToken))))
+		config.Mode, util.BracketJoined(config.ModeListNoPkiToken))))
 
 	util.Station = "fe"
 	err = checkParams(command, param, config.ConfigureSetParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.Mode, util.Bracket(config.ModeList))))
+		config.Mode, util.BracketJoined(config.ModeList))))
 	util.Station = "cn"
 
 	param[config.Mode].Value = string(meta.AkSk)
@@ -198,7 +198,7 @@ func TestCheckSysParamValueValid(t *testing.T) {
 	param := &meta.InputParam{Value: "test"}
 	err := checkSysParamValueValid(config.Lang, config.LangWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.LangWithCli, util.Bracket(util.LangList))))
+		config.LangWithCli, util.BracketJoined(util.LangList))))
 
 	err = checkSysParamValueValid(config.ConnectTimeout, config.ConnectTimeoutWithCli, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,

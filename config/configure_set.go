@@ -174,8 +174,8 @@ func saveConfiguration(c *configuration) error {
 
 	if c.Nonce == util.NullString || c.Nonce == util.Nonce {
 		// 使用新的盐值加密AK、SK、Token信息
-		if err := changeNonce(c); err != nil {
-			return util.CliTagError(err)
+		if err = c.changeNonce(); err != nil {
+			return err
 		}
 	}
 	// 获取用于加密的根密钥
@@ -287,7 +287,7 @@ func ModifyAndSaveConfiguration(configuration *configuration, profileName string
 func ModifyCommonConfig(c *configuration, paramMap meta.InputParams) (*configuration, error) {
 	deaKey, deaValue := GetReservedParamValue(paramMap, LocalDea)
 	if deaKey != util.NullString {
-		if err := changeDea(c, deaValue.Value); err != nil {
+		if err := c.changeDea(deaValue.Value); err != nil {
 			return c, err
 		}
 		delete(paramMap, deaKey)
@@ -375,7 +375,7 @@ func checkNewSet(paramMap meta.InputParams) error {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-			util.Bracket([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
+			util.BracketJoined([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
 	}
 	return nil
 }

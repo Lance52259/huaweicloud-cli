@@ -252,7 +252,7 @@ func GetConfiguration() (*configuration, error) {
 
 	// 如果字段CryptKey长度为GcmNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
 	if len(c.CryptKey) == util.GCMNonceLen && os.IsNotExist(err) {
-		err = upgradeOldConf(c)
+		err = c.upgradeOldConf()
 		return c, err
 	}
 	var ck CipherKey
@@ -819,7 +819,7 @@ func SetGlobalVarsByConfigure(c *configuration, configureFlag bool) error {
 		util.SetMessageByLang(c.Language)
 	} else {
 		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.Bracket(util.LangList), util.CliShortName, LangWithCli))
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketJoined(util.LangList), util.CliShortName, LangWithCli))
 		}
 	}
 	util.SetLanguageVars(util.MsgLang)
@@ -828,7 +828,7 @@ func SetGlobalVarsByConfigure(c *configuration, configureFlag bool) error {
 		meta.SetMetadataPath(c.Offline)
 	} else {
 		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.Bracket(BoolValueList), util.CliShortName, Offline))
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline))
 		}
 		meta.SetMetadataPath(GetOfflineByRegion())
 	}
@@ -837,16 +837,16 @@ func SetGlobalVarsByConfigure(c *configuration, configureFlag bool) error {
 		util.SetWarnMode(c.Warning)
 	} else {
 		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.Bracket(BoolValueList), util.CliShortName, Warning))
+			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning))
 		}
 		util.SetWarnMode(util.TrueStr)
 	}
 
 	if _, err := c.LocalDea.MarshalText(); err != nil && !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.Bracket(util.GetDeaList()), util.CliShortName, LocalDea))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.BracketJoined(util.GetDeaList()), util.CliShortName, LocalDea))
 	}
 	if !util.IsElemInSlice(c.AgreePrivacy, BoolValueList) && !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.Bracket(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
 	}
 	return nil
 }

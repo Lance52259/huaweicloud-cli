@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package util
 
 import (
@@ -26,7 +27,7 @@ func TestUnmarshalText(t *testing.T) {
 	}
 	assert.Equal(t, GMDea, d)
 	err = d.UnmarshalText([]byte("unknown"))
-	assert.EqualError(t, err, "not a valid data encryption algorithm: unknown")
+	EqualError(t, err, "not a valid data encryption algorithm: unknown")
 }
 
 func TestMarshalText(t *testing.T) {
@@ -44,7 +45,7 @@ func TestMarshalText(t *testing.T) {
 	assert.Equal(t, []byte("gm"), text)
 
 	_, err = UnknownDea.MarshalText()
-	assert.EqualError(t, err, "not a valid data encryption algorithm 0")
+	EqualError(t, err, "not a valid data encryption algorithm 0")
 }
 
 func TestParseDea(t *testing.T) {
@@ -61,7 +62,7 @@ func TestParseDea(t *testing.T) {
 	}
 	assert.Equal(t, GMDea, dea)
 	_, err = ParseDea("unknown")
-	assert.EqualError(t, err, "not a valid data encryption algorithm: unknown")
+	EqualError(t, err, "not a valid data encryption algorithm: unknown")
 }
 
 func TestGetDeaList(t *testing.T) {

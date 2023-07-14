@@ -270,8 +270,8 @@ func TestUnquoteValue(t *testing.T) {
 	assert.Equal(t, "\"ss", value)
 }
 
-func TestBracket(t *testing.T) {
-	langListStr := Bracket(LangList)
+func TestBracketJoined(t *testing.T) {
+	langListStr := BracketJoined(LangList)
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 
