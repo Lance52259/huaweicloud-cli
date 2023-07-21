@@ -171,10 +171,18 @@ func configureSetHelp(write io.Writer) {
 	util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
 	// 华为云、G42云不展示account、token、委托认证相关参数
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		configureHelpParamPrint(ConfigureSetParamsNoPkiToken, write)
+		configureHelpParamPrint(AddDeaParamByStation(ConfigureSetParamsNoPkiToken), write)
 	} else {
 		configureHelpParamPrint(ConfigureSetParams, write)
 	}
+}
+
+// 中国站添加dea相关参数
+func AddDeaParamByStation(params []string) []string {
+	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		return append(params, DeaParams...)
+	}
+	return params
 }
 
 func configureListHelp(write io.Writer) {

@@ -25,25 +25,6 @@ func TestMain(m *testing.M) {
 	_ = m.Run()
 }
 
-func TestCreateConfiguration(t *testing.T) {
-	config, err := CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	exceptConfiguration := &configuration{
-		LocalDea:     util.IntlDea,
-		Language:     util.GetOsLang(),
-		Offline:      util.FalseStr,
-		AgreePrivacy: util.FalseStr,
-		Warning:      util.TrueStr,
-	}
-	exceptConfiguration.CryptKey = config.CryptKey
-	exceptConfiguration.Crypter = config.Crypter
-	exceptConfiguration.Nonce = config.Nonce
-	assert.Equal(t, exceptConfiguration, config)
-}
-
 func TestGetOfflineByRegion(t *testing.T) {
 	util.Station = "g42"
 	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
@@ -330,13 +311,14 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 }
 
 func TestAssignDefaultValue(t *testing.T) {
-	conf := &configuration{Profiles: []Profile{{}, {}}}
-	flag := assignDefaultValue(conf)
-	assert.True(t, flag)
-	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
-	assert.Equal(t, util.FalseStr, conf.Offline)
-	assert.Equal(t, util.TrueStr, conf.Warning)
-	assert.Equal(t, DefaultReadTimeout, conf.Profiles[0].ReadTimeout)
+	c := &configuration{Profiles: []Profile{{}, {}}}
+	saveFlag := c.assignDefaultValue()
+	assert.True(t, saveFlag)
+	assert.Equal(t, util.IntlDea, c.LocalDea)
+	assert.Equal(t, util.FalseStr, c.AgreePrivacy)
+	assert.Equal(t, util.FalseStr, c.Offline)
+	assert.Equal(t, util.TrueStr, c.Warning)
+	assert.Equal(t, DefaultReadTimeout, c.Profiles[0].ReadTimeout)
 }
 
 func TestGetInitParam(t *testing.T) {
@@ -388,35 +370,54 @@ func TestCheckInitSk(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
-func TestListConfigure(t *testing.T) {
+func TestListConfigure_NotExist(t *testing.T) {
 	listParam := meta.InputParams{}
+	write.Reset()
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	ListConfigure(conf, listParam, write)
 	assert.Empty(t, write.String())
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-		Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
+}
+
+func TestListConfigure_Custom(t *testing.T) {
+	write.Reset()
+	c, err := createConfigurationAndAddCustomParamForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf := &Conf{Configuration: c}
+	listParam := meta.InputParams{CustomFlag: &meta.InputParam{Value: util.TrueStr, HasParsed: true}}
+	ListConfigure(conf, listParam, write)
+	except := "{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"testB\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	assert.Equal(t, except, write.String())
+	write.Reset()
+}
+
+func TestListConfigure_Station(t *testing.T) {
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true}, Region: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		XAuthTokenWithCli: &meta.InputParam{Value: "TestTK", HasParsed: true}, AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true}, SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	conf = &Conf{Configuration: c}
-	ListConfigure(conf, listParam, write)
-	except := "{\n  \"localDea\": \"intl\",\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
+	write.Reset()
+	tempStation := util.Station
+	util.Station = "cn"
+	ListConfigure(&Conf{Configuration: c}, meta.InputParams{}, write)
+	except := "{\n  \"localDea\": \"intl\",\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
 	write.Reset()
-	conf.Configuration, err = createConfigurationAndAddCustomParamForTest()
+	util.Station = "g42"
+	c, err = createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	listParam[CustomFlag] = &meta.InputParam{Value: util.TrueStr, HasParsed: true}
-	ListConfigure(conf, listParam, write)
-	except = "{\n  \"current\": \"testCustom\",\n  \"profiles\": [\n    {\n      \"name\": \"testCustom\",\n      \"custom\": {\n        \"aa\": {\n          \"value\": \"****\",\n          \"isEncrypted\": true\n        },\n        \"bb\": {\n          \"value\": \"testB\",\n          \"isEncrypted\": false\n        }\n      }\n    }\n  ]\n}\n"
+	ListConfigure(&Conf{Configuration: c}, meta.InputParams{}, write)
+	except = "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
-	write.Reset()
+	util.Station = tempStation
 }
 
 func createConfigurationForTest(paramMap meta.InputParams) (*configuration, error) {
@@ -456,6 +457,7 @@ func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*config
 }
 
 func TestShowConfigure(t *testing.T) {
+	write.Reset()
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	params := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true}}
 	ShowConfigure(conf, params, write)
@@ -756,16 +758,16 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = SetGlobalVarsByConfigure(c, false)
+	err = c.SetGlobalVarsByConfigure(false)
 	assert.Nil(t, err)
 	c.Language = "test"
-	err = SetGlobalVarsByConfigure(c, false)
+	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketJoined(util.LangList), util.CliShortName, LangWithCli)))
 	c.Language = util.LangCn
 	c.Offline = "test"
-	err = SetGlobalVarsByConfigure(c, false)
+	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline)))
-	err = SetGlobalVarsByConfigure(c, true)
+	err = c.SetGlobalVarsByConfigure(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -773,20 +775,68 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
 	c.Offline = util.FalseStr
 	c.Warning = "test"
-	err = SetGlobalVarsByConfigure(c, false)
+	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning)))
-	err = SetGlobalVarsByConfigure(c, true)
+	err = c.SetGlobalVarsByConfigure(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, util.WarnMode)
 	c.Warning = util.TrueStr
-	c.LocalDea = util.UnknownDea
-	err = SetGlobalVarsByConfigure(c, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.BracketJoined(util.GetDeaList()), util.CliShortName, LocalDea)))
-	c.LocalDea = util.IntlDea
 	c.AgreePrivacy = "test"
-	err = SetGlobalVarsByConfigure(c, false)
+	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+}
+
+func TestCreateConfiguration(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	exceptConfiguration := &configuration{
+		LocalDea:     util.IntlDea,
+		Language:     util.GetOsLang(),
+		Offline:      util.FalseStr,
+		AgreePrivacy: util.FalseStr,
+		Warning:      util.TrueStr,
+	}
+	exceptConfiguration.CryptKey = c.CryptKey
+	exceptConfiguration.Crypter = c.Crypter
+	exceptConfiguration.Nonce = c.Nonce
+	assert.Equal(t, exceptConfiguration, c)
+}
+
+func TestModifyCommonConfig(t *testing.T) {
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+		Region:            &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		XAuthTokenWithCli: &meta.InputParam{Value: "TestTK", HasParsed: true},
+		AccessKey:         &meta.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKey:         &meta.InputParam{Value: "TestSK", HasParsed: true}}
+	c, err := createConfigurationForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true},
+		LangWithCli:           &meta.InputParam{Value: util.LangCn, HasParsed: true},
+		Offline:               &meta.InputParam{Value: util.FalseStr, HasParsed: true},
+		AgreePrivacyStatement: &meta.InputParam{Value: util.TrueStr, HasParsed: true},
+		Warning:               &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
+	tempStation := util.Station
+	util.Station = "g42"
+	err = c.modifyCommonConfig(inputParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
+
+	util.Station = "cn"
+	err = c.modifyCommonConfig(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.LangCn, c.Language)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+	assert.Equal(t, util.FalseStr, c.Offline)
+	assert.Equal(t, util.TrueStr, c.AgreePrivacy)
+	assert.Equal(t, util.FalseStr, c.Warning)
+	assert.Empty(t, inputParam)
+	util.Station = tempStation
 }

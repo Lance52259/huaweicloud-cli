@@ -24,12 +24,14 @@ func RemovePath(paths ...string) {
 }
 
 // 重命名文件/文件夹
-func RenamePath(oldPath, newPath string) {
+func RenamePath(oldPath, newPath string) error {
 	if _, err := os.Stat(oldPath); err == nil {
 		if err := os.Rename(oldPath, newPath); err != nil {
 			CLIDebug("Failed to rename file. Current name: " + oldPath)
+			return errors.New(GetMessageWithThreeParam(MSG_RENAME_FILE_ERROR, oldPath, newPath, HandleRenameAfterSaveErr(err)))
 		}
 	}
+	return nil
 }
 
 // 获取用户输入的文件目录和文件名

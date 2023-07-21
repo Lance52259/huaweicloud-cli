@@ -221,9 +221,9 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		if suggestParam == config.ProfileFieldWithCli {
 			return false
 		}
-		return model.IsContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString
+		return model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString
 	}
-	if currentParamKey != config.ProfileFieldWithCli && model.IsContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString {
+	if currentParamKey != config.ProfileFieldWithCli && model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString {
 		return currentParamKey == config.CustomFlagWithCli
 	}
 	return false

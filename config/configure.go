@@ -35,13 +35,13 @@ var (
 	FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
-// 创建国际算法的Configuration对象
+// 创建默认算法(国际算法)的Configuration对象
 func CreateConfiguration() (*configuration, error) {
-	return CreateConfigurationByDea(util.IntlDea)
+	return createConfigurationByDea(util.IntlDea)
 }
 
 // 创建Configuration对象
-func CreateConfigurationByDea(localDea util.Dea) (*configuration, error) {
+func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
 	if err != nil {
 		util.CLIDebug("Failed to generate key and nonce when creating configuration file.")
@@ -240,7 +240,7 @@ func GetConfiguration() (*configuration, error) {
 	if err != nil {
 		return c, util.UseTagError(err)
 	}
-	saveFlag := assignDefaultValue(c)
+	saveFlag := c.assignDefaultValue()
 	_, err = os.Stat(meta.CipherFilePath)
 
 	// 给盐值赋值安全随机数
@@ -287,11 +287,13 @@ func GetAgreePrivacyByTimeRecord() string {
 	return GetAgreePrivacyByEnv()
 }
 
-func assignDefaultValue(c *configuration) bool {
+func (c *configuration) assignDefaultValue() bool {
 	var saveFlag bool
-	if util.IsElemInSlice(util.Station, util.SupportGMStation) && c.LocalDea == util.UnknownDea {
-		c.setDea(util.IntlDea)
-		saveFlag = true
+	if c.LocalDea == util.UnknownDea {
+		c.setLocalDea(util.IntlDea)
+		if util.IsElemInSlice(util.Station, util.SupportGMStation) {
+			saveFlag = true
+		}
 	}
 	if c.Offline == util.NullString {
 		c.setOffline(GetOfflineByRegion())
@@ -613,6 +615,9 @@ func ListConfigure(conf *Conf, paramMap meta.InputParams, write io.Writer) {
 	} else {
 		conf.Configuration.Crypter = util.NullString
 		conf.Configuration.Nonce = util.NullString
+		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+			conf.Configuration.LocalDea = util.UnknownDea
+		}
 		jsonStr, err = getJsonByte(conf.Configuration)
 	}
 	if err != nil {
@@ -765,7 +770,7 @@ func readConfigureFile(filePath string, c *configuration) error {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.HandleOpenOrReadAfterOsStatErr(err))))
 	}
 	if err = json.Unmarshal(configBytes, c); err != nil {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_FORMAT_ERROR))))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, err.Error())))
 	}
 	return nil
 }
@@ -813,40 +818,70 @@ func base64Decode(input string) ([]byte, error) {
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量
-func SetGlobalVarsByConfigure(c *configuration, configureFlag bool) error {
+func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
 	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
+	err := c.checkAndSetLang(configureFlag)
+	if err != nil {
+		return err
+	}
+	if err = c.checkAndSetMetadataMode(configureFlag); err != nil {
+		return err
+	}
+	if err = c.checkAndSetWarnMode(configureFlag); err != nil {
+		return err
+	}
+	return c.checkAgreePrivacy(configureFlag)
+}
+
+func (c *configuration) checkAndSetLang(configureFlag bool) error {
 	if util.IsElemInSlice(c.Language, util.LangList) {
 		util.SetMessageByLang(c.Language)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketJoined(util.LangList), util.CliShortName, LangWithCli))
-		}
+	} else if !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketJoined(util.LangList), util.CliShortName, LangWithCli))
 	}
 	util.SetLanguageVars(util.MsgLang)
+	return nil
+}
 
+func (c *configuration) checkAndSetMetadataMode(configureFlag bool) error {
 	if util.IsElemInSlice(c.Offline, BoolValueList) {
 		meta.SetMetadataPath(c.Offline)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline))
-		}
-		meta.SetMetadataPath(GetOfflineByRegion())
+		return nil
 	}
+	if !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline))
+	}
+	meta.SetMetadataPath(GetOfflineByRegion())
+	return nil
+}
 
+func (c *configuration) checkAndSetWarnMode(configureFlag bool) error {
 	if util.IsElemInSlice(c.Warning, BoolValueList) {
 		util.SetWarnMode(c.Warning)
-	} else {
-		if !configureFlag {
-			return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning))
-		}
-		util.SetWarnMode(util.TrueStr)
+		return nil
 	}
+	if !configureFlag {
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning))
+	}
+	util.SetWarnMode(util.TrueStr)
+	return nil
+}
 
-	if _, err := c.LocalDea.MarshalText(); err != nil && !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "localDea", util.BracketJoined(util.GetDeaList()), util.CliShortName, LocalDea))
+func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
+	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) {
+		return nil
 	}
-	if !util.IsElemInSlice(c.AgreePrivacy, BoolValueList) && !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+}
+
+// 修改配置文件中的公共配置
+func (c *configuration) modifyCommonConfig(paramMap meta.InputParams) error {
+	if err := c.setDeaByInputParam(paramMap); err != nil {
+		return err
 	}
+	c.setLangByInputParam(paramMap)
+	c.setOfflineByInputParam(paramMap)
+	c.setAgreeByInputParam(paramMap)
+	c.setWarningByInputParam(paramMap)
 	return nil
 }

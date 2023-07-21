@@ -477,3 +477,29 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 	res, err = profile.GetEncryptCustomValue("TestTheText")
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 }
+
+func TestSetConfigKeyAndNonceByDea_Intl(t *testing.T) {
+	p := &Profile{Region: "test"}
+	err := p.SetKeyAndNonceByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotNil(t, p.config)
+	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter))
+	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	assert.Nil(t, err)
+}
+
+func TestSetConfigKeyAndNonceByDea_Gm(t *testing.T) {
+	p := &Profile{Region: "test"}
+	err := p.SetKeyAndNonceByDea(util.GMDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotNil(t, p.config)
+	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
+	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	assert.Nil(t, err)
+}

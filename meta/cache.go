@@ -41,7 +41,7 @@ func (fc *FileCache) Load() error {
 		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, "The metadata file is invalid."))
 	}
 	if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, util.GetMessage(util.MSG_FILE_FORMAT_ERROR)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fc.filename, err.Error()))
 	}
 	fc.LoadFlag = true
 	return nil

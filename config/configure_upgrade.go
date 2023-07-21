@@ -122,7 +122,7 @@ func (c *configuration) upgradeOldConf() error {
 	}
 	if err = saveConfiguration(c); err != nil {
 		util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
-		util.RenamePath(configPathBak, meta.ConfigPath)
+		_ = util.RenamePath(configPathBak, meta.ConfigPath)
 	}
 	return err
 }

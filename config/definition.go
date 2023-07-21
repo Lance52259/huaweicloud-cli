@@ -141,9 +141,9 @@ var (
 	configureInitParams = []string{AccessKey, SecretKey, Region}
 	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning, LocalDea}
+		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
 	ConfigureSetParamsNoPkiToken = []string{ProfileField, Mode, Region, AccessKey, SecretKey, SecurityToken, Lang,
-		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning, LocalDea}
+		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
 	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
 	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
@@ -167,6 +167,7 @@ var (
 	AccountAuthentication    = []string{UserName, Password, Domain}
 	TokenAuthentication      = []string{XAuthToken}
 	ExpiredParams            = []string{OutputRows, OutputCols, JsonFilter}
+	DeaParams                = []string{LocalDea}
 )
 
 var (
@@ -187,7 +188,7 @@ var (
 
 	ConfigureCmdParams = map[string][]string{
 		InitOperation:   NonParam,
-		SetOperation:    ConfigureSetParams,
+		SetOperation:    AddDeaParamByStation(ConfigureSetParams),
 		ShowOperation:   ConfigureShowParams,
 		DeleteOperation: ConfigureDeleteParams,
 		ListOperation:   ConfigureListParams,

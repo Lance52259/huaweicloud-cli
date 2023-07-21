@@ -88,7 +88,7 @@ func TestChangeDea_IntlToGm(t *testing.T) {
 }
 
 func TestChangeDea_GmToIntl(t *testing.T) {
-	c, err := CreateConfigurationByDea(util.GMDea)
+	c, err := createConfigurationByDea(util.GMDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -192,28 +192,4 @@ func TestRebuildByDea(t *testing.T) {
 	assert.Equal(t, len(c.Nonce), len(c.Crypter)*2)
 }
 
-func TestSetConfigKeyAndNonce_Intl(t *testing.T) {
-	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.IntlDea)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.NotNil(t, p.config)
-	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter))
-	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
-	assert.Nil(t, err)
-}
 
-func TestSetConfigKeyAndNonce_Gm(t *testing.T) {
-	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.GMDea)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.NotNil(t, p.config)
-	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
-	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
-	assert.Nil(t, err)
-}

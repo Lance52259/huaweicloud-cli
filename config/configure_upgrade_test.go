@@ -11,14 +11,24 @@ import (
 
 func TestChangeNonce(t *testing.T) {
 	for _, dea := range util.SupportedDea {
-		c, err := CreateConfigurationByDea(dea)
+		inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: dea.String(), HasParsed: true}}
+		c, err := createConfigureByParam(inputParam)
 		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		err = c.changeNonce()
 		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		assert.Len(t, c.Nonce, util.GCMNonceLen)
 
-		c, err = CreateConfigurationByDea(dea)
+		c, err = createConfigureByParam(inputParam)
 		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 			Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 			AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
@@ -26,9 +36,15 @@ func TestChangeNonce(t *testing.T) {
 		profile := Profile{config: c, AuthMode: meta.AkSk}
 		err = setProfileValue(paramMap, &profile)
 		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		c.modifyProfile(profile)
 		err = c.changeNonce()
 		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		resultProfile, flag := c.GetProfile("test")
 		assert.True(t, flag)
 		akTemp, err := resultProfile.GetEncryptAccessKeyId()

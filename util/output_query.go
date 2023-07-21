@@ -409,11 +409,7 @@ func getRowValue(rowParam RowDefinition) []string {
 			rowValue, dataOffset = getColumnValue(rowParam.value, dataOffset, cur)
 		}
 		cur.Width = rowParam.colLen[cur.Name]
-		if len(rowValue) > cur.Width {
-			valueSlice := splitValue(rowValue, cur.Width)
-			rowValue = strings.Join(valueSlice, NewlineSeparator)
-		}
-		row[columnOffset] = rowValue
+		row[columnOffset] = splitValue(rowValue, cur.Width)
 		col = col.Next()
 		columnOffset++
 	}

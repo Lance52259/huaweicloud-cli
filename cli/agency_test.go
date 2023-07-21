@@ -477,3 +477,16 @@ func TestBuildGlobalScopeForAgToken(t *testing.T) {
 	buildGlobalScopeForAgToken(params, targetParams)
 	assert.Len(t, targetParams, 2)
 }
+
+func TestGetCtxLocalDea(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
+	ctx.Command.Conf.Configuration.LocalDea = util.GMDea
+	assert.Equal(t, util.GMDea, getCtxLocalDea(ctx))
+	ctx.Command.Conf.Configuration = nil
+	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
+}

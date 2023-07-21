@@ -80,11 +80,48 @@ func TestGetPadding(t *testing.T) {
 func TestSplitValue(t *testing.T) {
 	value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
 	str := splitValue(value, 10)
-	assert.Len(t, str, 13)
+	except := "f5283fc157\n6dREsdADME\n.mdREsdfAD\nMsdE.mdREs\ndgADME.mdR\nEsdgADME.m\ndREADME.md\nREADME.mdR\nsdgEADME.m\ndREADME.md\n04ee7b7073\na7a346714f\n7"
+	assert.Equal(t, except, str)
 
 	value = "f5283fc"
 	str = splitValue(value, 7)
-	assert.Len(t, str, 1)
+	assert.Equal(t, value, str)
+
+	value = "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
+	str = splitValue(value, 77)
+	except = "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发\n射点e发khj射点,发射点e"
+	assert.Equal(t, except, str)
+
+	value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
+	str = splitValue(value, 77)
+	except = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人\n欧珀二五额方式"
+	assert.Equal(t, except, str)
+
+	value = "aasfdasdfafdsafsdfewst wwwwwwwwwwwwwwwwwwwwwwwwww wwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
+	str = splitValue(value, 77)
+	except = "aasfdasdfafdsafsdfewst wwwwwwwwwwwwwwwwwwwwwwwwww\u00a0wwwwwwwsdddddffffffffffffff\nffffffffffffffffrdwwwwwwwee"
+	assert.Equal(t, except, str)
+
+	value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee1111111111111"
+	str = splitValue(value, 23)
+	except = "aasfdasdfafdsafsdfewstw\nwwwwwwwwwwwwwwwwwwwwwww\nwwwwwwwwwsdddddffffffff\nffffffffffffffffffffffr\ndwwwwwwwee1111111111111"
+	assert.Equal(t, except, str)
+
+	value = "test"
+	str = splitValue(value, 0)
+	assert.Equal(t, NullString, str)
+}
+
+func TestGetPrintLen(t *testing.T) {
+	printLen, hanNum := getPrintLen("Failed to using jobId.")
+	assert.Equal(t, 22, printLen)
+	assert.Equal(t, 0, hanNum)
+	printLen, hanNum = getPrintLen("Error Message")
+	assert.Equal(t, 13, printLen)
+	assert.Equal(t, 0, hanNum)
+	printLen, hanNum = getPrintLen("测试 test")
+	assert.Equal(t, 9, printLen)
+	assert.Equal(t, 2, hanNum)
 }
 
 func TestGetColWides(t *testing.T) {
@@ -106,27 +143,6 @@ func TestGetColWides(t *testing.T) {
 	}
 	resultMap = getColWides(wideMap, 120)
 	assert.Equal(t, 100, resultMap["CreationDate"])
-}
-
-func TestSubstrByByte(t *testing.T) {
-	value := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
-	result := substrByByte(value, 77)
-	str := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发"
-	assert.Equal(t, result, str)
-
-	value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
-	result = substrByByte(value, 77)
-	str = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人"
-	assert.Equal(t, result, str)
-
-	value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
-	result = substrByByte(value, 77)
-	str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
-	assert.Equal(t, result, str)
-
-	value = "test"
-	result = substrByByte(value, 0)
-	assert.Equal(t, NullString, result)
 }
 
 func TestPrintTableBody(t *testing.T) {
@@ -574,23 +590,6 @@ func TestGetBasicKind(t *testing.T) {
 func TestGetTerminalWide(t *testing.T) {
 	terminalWide := getTerminalWide()
 	assert.Equal(t, 120, terminalWide)
-}
-
-func TestGetTempLen(t *testing.T) {
-	result := getTempLen([]byte{252}, 0)
-	assert.Equal(t, 6, result)
-
-	result = getTempLen([]byte{248}, 0)
-	assert.Equal(t, 5, result)
-
-	result = getTempLen([]byte{240}, 0)
-	assert.Equal(t, 4, result)
-
-	result = getTempLen([]byte{224}, 0)
-	assert.Equal(t, 3, result)
-
-	result = getTempLen([]byte{1}, 0)
-	assert.Equal(t, 2, result)
 }
 
 func TestCompleteColumns(t *testing.T) {

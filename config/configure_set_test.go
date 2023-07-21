@@ -308,16 +308,51 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	paramMap[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
 }
 
-func TestModifyCommonConfig(t *testing.T) {
-	configuration := &configuration{}
-	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr},
-		AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr},
-		Warning:               &meta.InputParam{Value: util.FalseStr}}
-	ModifyCommonConfig(configuration, paramMap)
-	assert.Equal(t, util.FalseStr, configuration.Offline)
-	assert.Equal(t, util.FalseStr, configuration.AgreePrivacy)
-	assert.Equal(t, util.FalseStr, configuration.Warning)
+func TestSetLangByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{LangWithCli: &meta.InputParam{Value: util.LangCn, HasParsed: true}}
+	c.setLangByInputParam(paramMap)
+	assert.Equal(t, util.LangCn, c.Language)
 	assert.Len(t, paramMap, 0)
+	c = &configuration{}
+	c.setLangByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Language)
+}
+
+func TestSetOfflineByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr}}
+	c.setOfflineByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.Offline)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setOfflineByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Offline)
+}
+
+func TestSetAgreeByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr}}
+	c.setAgreeByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.AgreePrivacy)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setAgreeByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.AgreePrivacy)
+}
+
+func TestSetWarningByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{Warning: &meta.InputParam{Value: util.FalseStr}}
+	c.setWarningByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.Warning)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setWarningByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Warning)
 }
 
 func TestSetProfileValue(t *testing.T) {
@@ -375,4 +410,56 @@ func TestSetProfileContent(t *testing.T) {
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
+}
+
+func TestCreateConfigureByParam(t *testing.T) {
+	tempStation := util.Station
+	util.Station = "cn"
+	c, err := createConfigureByParam(meta.InputParams{})
+	assert.Nil(t, err)
+	assert.NotNil(t, c)
+
+	inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: util.UnknownDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+
+	inputParam = meta.InputParams{LocalDea: &meta.InputParam{Value: util.IntlDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.IntlDea, c.LocalDea)
+
+	inputParam = meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+
+	util.Station = "g42"
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.IntlDea, c.LocalDea)
+	util.Station = tempStation
+}
+
+func TestSetDeaByInputParam(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	paramMap := meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
+	tempStation := util.Station
+	util.Station = "g42"
+	err = c.setDeaByInputParam(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
+
+	util.Station = "cn"
+	err = c.setDeaByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+	assert.Len(t, paramMap, 0)
+
+	err = c.setDeaByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+	util.Station = tempStation
 }

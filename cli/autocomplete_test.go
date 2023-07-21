@@ -256,7 +256,8 @@ func forGetConfigParamTest() map[string][]prompt.Suggest {
 func buildConfigParamPromptsForTest() {
 	configSetResult = []prompt.Suggest{}
 	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range config.ConfigureSetParamsNoPkiToken {
+	setParams := config.AddDeaParamByStation(config.ConfigureSetParamsNoPkiToken)
+	for _, param := range setParams {
 		paramWithCli, ok := config.ReservedParamLib[param]
 		if ok {
 			param = paramWithCli

@@ -36,8 +36,8 @@ func (c *configuration) setWarning(warning string) {
 	c.Warning = warning
 }
 
-// 设置dea(DataEncryptionAlgorithm)的值
-func (c *configuration) setDea(localDea util.Dea) {
+// 设置local dea(Data Encryption Algorithm)的值
+func (c *configuration) setLocalDea(localDea util.Dea) {
 	atomic.StoreUint32((*uint32)(&c.LocalDea), uint32(localDea))
 }
 
@@ -187,6 +187,9 @@ func saveConfiguration(c *configuration) error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 	c.Crypter = cryptKey
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		c.LocalDea = util.UnknownDea
+	}
 	configBytes, err := util.ToDefaultStyleByte(c)
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
@@ -216,15 +219,22 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 	}
 }
 
+func createConfigureByParam(paramMap meta.InputParams) (*configuration, error) {
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		return createConfigurationByDea(util.IntlDea)
+	}
+	dea, err := getInputLocalDea(paramMap)
+	if err != nil {
+		return nil, err
+	}
+	return createConfigurationByDea(dea)
+}
+
 // 分为新建profile和修改profile
 func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
 	if conf.GetErr != nil {
 		if NoConfigExistError(conf.GetErr.Error()) {
-			dea, err := getInputLocalDea(paramMap)
-			if err != nil {
-				return err
-			}
-			if conf.Configuration, conf.GetErr = CreateConfigurationByDea(dea); conf.GetErr != nil {
+			if conf.Configuration, conf.GetErr = createConfigureByParam(paramMap); conf.GetErr != nil {
 				return util.CliTagError(conf.GetErr)
 			}
 		} else {
@@ -269,9 +279,24 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 	return confirmContinue, err
 }
 
+func (c *configuration) setDeaByInputParam(paramMap meta.InputParams) error {
+	deaKey, deaValue := GetReservedParamValue(paramMap, LocalDea)
+	if deaKey == util.NullString {
+		return nil
+	}
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))
+	}
+	if err := c.changeDea(deaValue.Value); err != nil {
+		return err
+	}
+	delete(paramMap, deaKey)
+	return nil
+}
+
 // 修改配置文件并保存
-func ModifyAndSaveConfiguration(configuration *configuration, profileName string, paramMap meta.InputParams) error {
-	c, err := ModifyCommonConfig(configuration, paramMap)
+func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap meta.InputParams) error {
+	err := c.modifyCommonConfig(paramMap)
 	if err != nil {
 		return err
 	}
@@ -283,36 +308,36 @@ func ModifyAndSaveConfiguration(configuration *configuration, profileName string
 	return saveConfiguration(c)
 }
 
-// 修改配置文件中的公共配置
-func ModifyCommonConfig(c *configuration, paramMap meta.InputParams) (*configuration, error) {
-	deaKey, deaValue := GetReservedParamValue(paramMap, LocalDea)
-	if deaKey != util.NullString {
-		if err := c.changeDea(deaValue.Value); err != nil {
-			return c, err
-		}
-		delete(paramMap, deaKey)
-	}
+func (c *configuration) setLangByInputParam(paramMap meta.InputParams) {
 	langKey, langValue := GetReservedParamValue(paramMap, Lang)
 	if langValue.Value != util.NullString {
 		c.setLanguage(langValue.Value)
 		delete(paramMap, langKey)
 	}
+}
+
+func (c *configuration) setOfflineByInputParam(paramMap meta.InputParams) {
 	offlineKey, offlineValue := GetReservedParamValue(paramMap, Offline)
 	if offlineValue.Value != util.NullString {
 		c.setOffline(offlineValue.Value)
 		delete(paramMap, offlineKey)
 	}
+}
+
+func (c *configuration) setAgreeByInputParam(paramMap meta.InputParams) {
 	agreePrivacyKey, agreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
 	if agreePrivacyValue.Value != util.NullString {
 		c.setAgreePrivacy(agreePrivacyValue.Value)
 		delete(paramMap, agreePrivacyKey)
 	}
+}
+
+func (c *configuration) setWarningByInputParam(paramMap meta.InputParams) {
 	warningKey, warningValue := GetReservedParamValue(paramMap, Warning)
 	if warningValue.Value != util.NullString {
 		c.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)
 	}
-	return c, nil
 }
 
 // 修改配置项

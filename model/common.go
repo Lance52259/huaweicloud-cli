@@ -107,7 +107,7 @@ func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 		}
 		return cmd.Conf.GetErr
 	}
-	return config.SetGlobalVarsByConfigure(c, configureFlag)
+	return c.SetGlobalVarsByConfigure(configureFlag)
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量

@@ -45,7 +45,9 @@ func DoDownload() error {
 	}
 	// 解压前,备份原文件
 	metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
-	util.RenamePath(metaOriginPath, metaOriginPathBak)
+	if err = util.RenamePath(metaOriginPath, metaOriginPathBak); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+	}
 	util.CLIDebug("Decompressing offline metadata package…")
 	wg := &sync.WaitGroup{}
 	wg.Add(1)
@@ -60,7 +62,7 @@ func DoDownload() error {
 	if err != nil {
 		// 解压失败,恢复原备份
 		util.RemovePath(metaOriginPath)
-		util.RenamePath(metaOriginPathBak, metaOriginPath)
+		_ = util.RenamePath(metaOriginPathBak, metaOriginPath)
 		RemoveTempCompressedPackage(tempPath)
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}

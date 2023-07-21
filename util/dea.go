@@ -34,7 +34,7 @@ func (dea Dea) String() string {
 func (dea *Dea) UnmarshalText(text []byte) error {
 	l, err := ParseDea(string(text))
 	if err != nil {
-		return err
+		return fmt.Errorf(GetMessageWithOneParam(MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR, CliShortName))
 	}
 	*dea = l
 	return nil
@@ -48,7 +48,7 @@ func (dea Dea) MarshalText() ([]byte, error) {
 	case GMDea:
 		return []byte("gm"), nil
 	}
-	return nil, fmt.Errorf("not a valid data encryption algorithm %d", dea)
+	return nil, fmt.Errorf("not a valid local dea %d", dea)
 }
 
 // 将一个string类型的加密方式转为DataCryptAlg方式
@@ -59,7 +59,7 @@ func ParseDea(alg string) (Dea, error) {
 	case "gm":
 		return GMDea, nil
 	}
-	return UnknownDea, fmt.Errorf("not a valid data encryption algorithm: %s", alg)
+	return UnknownDea, fmt.Errorf("not a valid local dea: %s", alg)
 }
 
 func GetDeaList() []string {
