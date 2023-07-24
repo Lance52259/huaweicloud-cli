@@ -662,7 +662,7 @@ func TestBuildIamServiceHost(t *testing.T) {
 	if len(host) == 1 {
 		assert.Equal(t, defaultIamHost, host[0])
 	}
-	iamCommand.Service = "test"
+	iamCommand.Service = "testNotExistService"
 	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Len(t, host, 1)
 	if len(host) == 1 {

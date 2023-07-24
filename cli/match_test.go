@@ -44,7 +44,7 @@ func TestIsServiceValidForOffline(t *testing.T) {
 	}
 	assert.Equal(t, "HWCloudCliTest", command.Service)
 	assert.Contains(t, command.ServiceCategory, "测试")
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	err = isServiceValidForOffline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 	setOnlineModeForTest()
@@ -65,7 +65,7 @@ func TestIsServiceValidForOnline(t *testing.T) {
 		assert.Equal(t, "HWCloudCliTest", command.Service)
 		assert.Contains(t, command.ServiceCategory, "测试")
 	}
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	err = isServiceValidForOnline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 }
@@ -201,7 +201,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	assert.False(t, flag)
 	assert.False(t, ctx.Command.IsMultipleVersion)
 
-	ctx.Command.Service = "test"
+	ctx.Command.Service = "testNotExistService"
 	ctx.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)

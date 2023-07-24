@@ -673,7 +673,7 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
 }
 
 // 计算字符串的实际打印长度：中文占两个字符长度，其他占一个
-func getPrintLen(value string) (printLen int, hanNum int) {
+func getPrintLen(value string) (printLen, hanNum int) {
 	r := []rune(value)
 	printLen = len(r)
 	for _, v := range r {

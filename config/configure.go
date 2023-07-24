@@ -40,7 +40,7 @@ func CreateConfiguration() (*configuration, error) {
 	return createConfigurationByDea(util.IntlDea)
 }
 
-// 创建Configuration对象
+// 根据指定算法创建Configuration对象
 func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
 	if err != nil {

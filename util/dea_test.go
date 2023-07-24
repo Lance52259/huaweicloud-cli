@@ -14,6 +14,8 @@ func TestString(t *testing.T) {
 
 func TestUnmarshalText(t *testing.T) {
 	var d Dea
+	tempStation := Station
+	Station = cnStation
 	err := d.UnmarshalText([]byte("intl"))
 	assert.Nil(t, err)
 	if err != nil {
@@ -28,6 +30,12 @@ func TestUnmarshalText(t *testing.T) {
 	assert.Equal(t, GMDea, d)
 	err = d.UnmarshalText([]byte("unknown"))
 	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR, CliShortName))
+
+	Station = g42Station
+	err = d.UnmarshalText([]byte("unknown"))
+	assert.Nil(t, err)
+	assert.Equal(t, IntlDea, d)
+	Station = tempStation
 }
 
 func TestMarshalText(t *testing.T) {
@@ -45,7 +53,7 @@ func TestMarshalText(t *testing.T) {
 	assert.Equal(t, []byte("gm"), text)
 
 	_, err = UnknownDea.MarshalText()
-	EqualError(t, err, "not a valid local dea 0")
+	EqualError(t, err, "not a valid local dea: 0")
 }
 
 func TestParseDea(t *testing.T) {

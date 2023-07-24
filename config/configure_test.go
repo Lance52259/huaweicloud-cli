@@ -372,14 +372,12 @@ func TestCheckInitSk(t *testing.T) {
 
 func TestListConfigure_NotExist(t *testing.T) {
 	listParam := meta.InputParams{}
-	write.Reset()
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	ListConfigure(conf, listParam, write)
 	assert.Empty(t, write.String())
 }
 
 func TestListConfigure_Custom(t *testing.T) {
-	write.Reset()
 	c, err := createConfigurationAndAddCustomParamForTest()
 	assert.Nil(t, err)
 	if err != nil {
@@ -401,7 +399,6 @@ func TestListConfigure_Station(t *testing.T) {
 	if err != nil {
 		return
 	}
-	write.Reset()
 	tempStation := util.Station
 	util.Station = "cn"
 	ListConfigure(&Conf{Configuration: c}, meta.InputParams{}, write)
@@ -417,6 +414,7 @@ func TestListConfigure_Station(t *testing.T) {
 	ListConfigure(&Conf{Configuration: c}, meta.InputParams{}, write)
 	except = "{\n  \"language\": \"" + util.GetOsLang() + "\",\n  \"offline\": \"false\",\n  \"agreePrivacy\": \"false\",\n  \"warning\": \"true\",\n  \"current\": \"test\",\n  \"profiles\": [\n    {\n      \"name\": \"test\",\n      \"mode\": \"AKSK\",\n      \"accessKeyId\": \"T****K\",\n      \"secretAccessKey\": \"****\",\n      \"securityToken\": \"\",\n      \"xAuthToken\": \"****\",\n      \"region\": \"cn-north-7\",\n      \"projectId\": \"\",\n      \"domainId\": \"\",\n      \"skipSecureVerify\": \"true\",\n      \"readTimeout\": 10,\n      \"connectTimeout\": 5,\n      \"retryCount\": 0\n    }\n  ]\n}\n"
 	assert.Equal(t, except, write.String())
+	write.Reset()
 	util.Station = tempStation
 }
 
@@ -457,7 +455,6 @@ func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*config
 }
 
 func TestShowConfigure(t *testing.T) {
-	write.Reset()
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	params := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true}}
 	ShowConfigure(conf, params, write)
@@ -787,6 +784,70 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	c.AgreePrivacy = "test"
 	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+}
+
+func TestCheckAndSetLang(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = c.checkAndSetLang(false)
+	assert.Nil(t, err)
+	assert.Equal(t, c.Language, util.MsgLang)
+	c.Language = "test"
+	err = c.checkAndSetLang(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "language", util.BracketJoined(util.LangList), util.CliShortName, LangWithCli)))
+	err = c.checkAndSetLang(true)
+	assert.Nil(t, err)
+}
+
+func TestCheckAndSetMetadataMode(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = c.checkAndSetMetadataMode(false)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	c.Offline = "test"
+	err = c.checkAndSetMetadataMode(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline)))
+	err = c.checkAndSetMetadataMode(true)
+	assert.Nil(t, err)
+}
+
+func TestCheckAndSetWarnMode(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = c.checkAndSetWarnMode(false)
+	assert.Nil(t, err)
+	c.Warning = "test"
+	err = c.checkAndSetWarnMode(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning)))
+	err = c.checkAndSetWarnMode(true)
+	assert.Nil(t, err)
+}
+
+func TestCheckAgreePrivacy(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = c.checkAgreePrivacy(false)
+	assert.Nil(t, err)
+	c.AgreePrivacy = "test"
+	err = c.checkAgreePrivacy(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+	err = c.checkAndSetWarnMode(true)
+	assert.Nil(t, err)
 }
 
 func TestCreateConfiguration(t *testing.T) {

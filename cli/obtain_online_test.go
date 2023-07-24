@@ -449,7 +449,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
 	endpoints, err := getEndpointsFromAPIERemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(endpoints.GroupList) > 0)
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	endpoints, err = getEndpointsFromAPIERemote(command)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	assert.True(t, len(endpoints.GroupList) == 0)

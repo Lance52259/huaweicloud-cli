@@ -32,6 +32,11 @@ func (dea Dea) String() string {
 
 // 实现encoding包的TextUnmarshaler接口的方法
 func (dea *Dea) UnmarshalText(text []byte) error {
+	if !IsElemInSlice(Station, SupportGMStation) {
+		// 反序列化时，只在支持配置的站点校验dea字段，其他环境默认赋值国际算法，不校验
+		*dea = IntlDea
+		return nil
+	}
 	l, err := ParseDea(string(text))
 	if err != nil {
 		return fmt.Errorf(GetMessageWithOneParam(MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR, CliShortName))
@@ -48,7 +53,7 @@ func (dea Dea) MarshalText() ([]byte, error) {
 	case GMDea:
 		return []byte("gm"), nil
 	}
-	return nil, fmt.Errorf("not a valid local dea %d", dea)
+	return nil, fmt.Errorf("not a valid local dea: %d", dea)
 }
 
 // 将一个string类型的加密方式转为DataCryptAlg方式

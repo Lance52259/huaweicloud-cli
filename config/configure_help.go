@@ -177,9 +177,10 @@ func configureSetHelp(write io.Writer) {
 	}
 }
 
-// 中国站添加dea相关参数
+// 根据不同的station添加dea相关参数
 func AddDeaParamByStation(params []string) []string {
 	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		// 中国站添加dea相关参数
 		return append(params, DeaParams...)
 	}
 	return params

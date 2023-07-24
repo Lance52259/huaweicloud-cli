@@ -16,6 +16,4 @@ require (
 	huaweicloud.com/obs/obs-util v0.0.3-202212141500-202212141500
 )
 
-replace golang.org/x/term => golang.org/x/term v0.0.0-20220526004731-065cf7ba2467
-
 replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220722155257-8c9f86f7a55f

@@ -190,7 +190,7 @@ func TestGetServiceParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "test"
+	ctx.Command.Service = "testNotExistService"
 	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParam{Value: "br-iaas-odin1", IsCustom: false}}
 	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"}}
 	result := complete.getServiceParam(ctx)

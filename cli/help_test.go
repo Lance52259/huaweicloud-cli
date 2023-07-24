@@ -349,8 +349,8 @@ func TestCommandPrintHelpInfo(t *testing.T) {
 	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year+" www.huaweicloud.com")
 	write.Reset()
 
-	ctx.Command.Service = "test"
+	ctx.Command.Service = "testNotExistService"
 	printHelpInfo(ctx.Command, write)
-	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud testNotExistService <operation> --param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n", write.String())
 	write.Reset()
 }
