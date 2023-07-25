@@ -675,13 +675,12 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
 // 计算字符串的实际打印长度：中文占两个字符长度，其他占一个
 func getPrintLen(value string) (printLen, hanNum int) {
 	r := []rune(value)
-	printLen = len(r)
 	for _, v := range r {
-		if unicode.Is(unicode.Han, v) {
+		if getRunePrintLen(v) == hanSingleRunePrintLen {
 			hanNum++
 		}
 	}
-	return printLen + hanNum, hanNum
+	return len(r) + hanNum, hanNum
 }
 
 func duplicate(r rune, len int) string {
@@ -816,30 +815,47 @@ func completeColumns(outputDef *OutputInfo, specifiedValue interface{}) error {
 	return nil
 }
 
+// 判断元素是否是需要占两个字符长度的标点符号
+func isTwoLenPunctuation(elem rune) bool {
+	for _, punctuation := range twoCharsPunctuation {
+		if elem == punctuation {
+			return true
+		}
+	}
+	return false
+}
+
+// 汉字或部分汉字标点符号打印时，需要占用两个字符长度
+func getRunePrintLen(input rune) int {
+	if unicode.Is(unicode.Han, input) || isTwoLenPunctuation(input) {
+		return hanSingleRunePrintLen
+	}
+	return singleRunePrintLen
+}
+
 // 按指定宽度切割字符串
 func splitValue(value string, averageWide int) string {
 	var valueSlice []string
-	if averageWide == 0 {
+	if averageWide < minColWide {
 		return NullString
 	}
 	r := []rune(value)
-	var splitLen int
+	var sumLen int
 	var lastIndex int
+	var currentLen int
 	for k, v := range r {
-		splitLen++
-		if unicode.Is(unicode.Han, v) {
-			splitLen++
-		}
-		if splitLen == averageWide {
+		currentLen = getRunePrintLen(v)
+		sumLen += currentLen
+		if sumLen == averageWide {
 			if k < len(r)-1 {
 				valueSlice = append(valueSlice, string(r[lastIndex:k+1]))
 				lastIndex = k + 1
-				splitLen = 0
+				sumLen = 0
 			}
-		} else if splitLen > averageWide {
+		} else if sumLen > averageWide {
 			valueSlice = append(valueSlice, string(r[lastIndex:k]))
 			lastIndex = k
-			splitLen = 0
+			sumLen = currentLen
 		}
 	}
 	valueSlice = append(valueSlice, string(r[lastIndex:]))

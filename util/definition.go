@@ -156,6 +156,8 @@ const (
 	hcloudToolkitValue      = "hcloud-toolkit"
 	DefaultFileSizeValue    = 20
 	DefaultFileNumValue     = 3
+	singleRunePrintLen      = 1
+	hanSingleRunePrintLen   = 2
 	DotCom                  = ".com"
 	dotCn                   = ".cn"
 	SpaceUrlEncodeStr       = "%20"
@@ -172,11 +174,13 @@ var (
 		3: logrus.WarnLevel,
 		2: logrus.ErrorLevel,
 	}
-	LangList             = []string{LangCn, LangEn}
-	fileContentTypes     = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
-	errorCodeSlice       = []string{"error_code", "Code", "errorCode", "errCode"}
-	errorMessageSlice    = []string{"error_msg", "errMsg", "message", "errorMessage", "externalMessage", "error_message"}
-	blackUploadFileExt   = []string{".asp", ".aspx", ".php", ".jsp", ".cer", ".asa", ".sh", ".exe"}
+	LangList            = []string{LangCn, LangEn}
+	fileContentTypes    = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
+	errorCodeSlice      = []string{"error_code", "Code", "errorCode", "errCode"}
+	errorMessageSlice   = []string{"error_msg", "errMsg", "message", "errorMessage", "externalMessage", "error_message"}
+	blackUploadFileExt  = []string{".asp", ".aspx", ".php", ".jsp", ".cer", ".asa", ".sh", ".exe"}
+	twoCharsPunctuation = []rune{'，', '。', '、', '；', '：', '？', '！', '＠', '＃', '￥', '％', '＆', '（', '）', '《', '》',
+		'〈', '〉', '【', '】', '『', '』', '〔', '〕', '「', '」', '～', '﹄', '﹃', '﹂', '﹁'}
 	getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int) (string, error){
 		reflect.Map:     getMapKind,
 		reflect.Array:   getArrayKind,

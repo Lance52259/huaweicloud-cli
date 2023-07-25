@@ -22,6 +22,9 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestI
 		util.Warnln(err.Error())
 	}
 	util.CliLogErrorAndPrintln(cliCtx.Write, result)
+	if !util.IsWarn() {
+		return
+	}
 	errCode, errMsg := util.GetErrInfo(originBody)
 	if !util.IsElemInSlice(util.Station, util.SupportAPIDiagnosisStation) {
 		if err, query := warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service); err != nil {
