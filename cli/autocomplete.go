@@ -95,7 +95,7 @@ func buildSysParams() []string {
 		return OptionsLibNoAccountForHelp
 	} else if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
 		// 华为云、G42云不展示account、token、委托认证相关参数
-		return OptionsLibNoPkiTokenForHelp
+		return config.AddDeaParamByStation(OptionsLibNoPkiTokenForHelp)
 	}
 	return OptionsLibForHelp
 }
@@ -254,7 +254,7 @@ func (complete *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Sug
 		}
 		// 如果是华为云、G42云configure set 不展示account、token、委托认证相关参数
 		if ctx.Command.Service == model.ConfigureOperate && ctx.Command.Operation == config.SetOperation && util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-			sysParameter = config.ConfigureSetParamsNoPkiToken
+			sysParameter = config.AddDeaParamByStation(config.ConfigureSetParamsNoPkiToken)
 		}
 
 		// 校验当前已输入的configure/log/template/meta命令参数的合法性

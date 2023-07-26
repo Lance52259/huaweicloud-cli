@@ -67,7 +67,7 @@ func TestLoadVersionsFromOriginOffline(t *testing.T) {
 	versions, err := loadVersionsFromOriginOffline(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, versions)
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	originVersionsName := meta.VersionsOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
 		originVersionsName = meta.VersionsOriginEnFile
@@ -201,7 +201,7 @@ func TestGetVersionsFromOriginRemote(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, command.IsMultipleVersion)
 	assert.True(t, len(versions) > 0)
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	versions, err = getVersionsFromOriginRemote(command)
 	assert.NotNil(t, err)
 }
@@ -229,7 +229,7 @@ func TestGetEndpointsFromOriginRemote(t *testing.T) {
 	endpoints, err := getEndpointsFromOriginRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(endpoints.GroupList) > 0)
-	command.Service = "test"
+	command.Service = "testNotExistService"
 	endpoints, err = getEndpointsFromOriginRemote(command)
 	assert.NotNil(t, err)
 	assert.True(t, len(endpoints.GroupList) == 0)
@@ -247,7 +247,7 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
 	_, err = getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "Get"))
+		util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, "http: no Host in request URL")))
 	}
 	system.OriginRepoUrl = tempOriginRepoUrl
 }

@@ -71,7 +71,7 @@ func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 func signedHeaders(headers http.Header) []string {
 	var signedHeaders []string
 	for header := range headers {
-		if strings.HasPrefix(strings.ToLower(header), util.HeaderContentType) {
+		if strings.HasPrefix(strings.ToLower(header), strings.ToLower(util.HeaderContentType)) {
 			continue
 		}
 		signedHeaders = append(signedHeaders, header)

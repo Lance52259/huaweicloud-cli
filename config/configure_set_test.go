@@ -10,25 +10,25 @@ import (
 )
 
 func TestSetLanguage(t *testing.T) {
-	conf := Configuration{}
+	conf := configuration{}
 	conf.setLanguage(util.LangEn)
 	assert.Equal(t, util.LangEn, conf.Language)
 }
 
 func TestSetOffline(t *testing.T) {
-	conf := Configuration{}
+	conf := configuration{}
 	conf.setOffline(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.Offline)
 }
 
 func TestSetCurrentProfile(t *testing.T) {
-	conf := Configuration{}
+	conf := configuration{}
 	conf.setCurrentProfile(DefaultProfile)
 	assert.Equal(t, DefaultProfile, conf.CurrentProfile)
 }
 
 func TestSetAgreePrivacy_configure(t *testing.T) {
-	conf := Configuration{AgreePrivacy: util.TrueStr}
+	conf := configuration{AgreePrivacy: util.TrueStr}
 	conf.setAgreePrivacy(util.FalseStr)
 	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
 	conf.setAgreePrivacy(util.TrueStr)
@@ -36,7 +36,7 @@ func TestSetAgreePrivacy_configure(t *testing.T) {
 }
 
 func TestSetWarning(t *testing.T) {
-	conf := Configuration{Warning: util.TrueStr}
+	conf := configuration{Warning: util.TrueStr}
 	conf.setWarning(util.FalseStr)
 	assert.Equal(t, util.FalseStr, conf.Warning)
 	conf.setWarning(util.TrueStr)
@@ -55,30 +55,33 @@ func TestAutoSetMode(t *testing.T) {
 }
 
 func TestSetAuthParam(t *testing.T) {
-	testParams := meta.InputParams{
-		AgDomainId:        &meta.InputParam{Value: "test", HasParsed: true},
-		AgDomainName:      &meta.InputParam{Value: "test", HasParsed: true},
-		AgName:            &meta.InputParam{Value: "test", HasParsed: true},
-		SourceProfile:     &meta.InputParam{Value: "test", HasParsed: true},
-		XAuthTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true},
-	}
-	testProfile := &Profile{}
-	err := SetConfigKeyAndNonce(testProfile)
-	if err != nil {
-		return
-	}
-	err = setAuthParam(testParams, testProfile)
-	assert.Nil(t, err)
+	var testParams meta.InputParams
+	for _, dea := range util.SupportedDea {
+		testParams = meta.InputParams{
+			AgDomainId:        &meta.InputParam{Value: "test", HasParsed: true},
+			AgDomainName:      &meta.InputParam{Value: "test", HasParsed: true},
+			AgName:            &meta.InputParam{Value: "test", HasParsed: true},
+			SourceProfile:     &meta.InputParam{Value: "test", HasParsed: true},
+			XAuthTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+		}
+		testProfile := &Profile{}
+		err := testProfile.SetKeyAndNonceByDea(dea)
+		if err != nil {
+			return
+		}
+		err = setAuthParam(testParams, testProfile)
+		assert.Nil(t, err)
 
-	testParams = meta.InputParams{
-		AccessKey:    &meta.InputParam{Value: "test", HasParsed: true},
-		SecretKey:    &meta.InputParam{Value: "test", HasParsed: true},
-		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+		testParams = meta.InputParams{
+			AccessKey:    &meta.InputParam{Value: "test", HasParsed: true},
+			SecretKey:    &meta.InputParam{Value: "test", HasParsed: true},
+			ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+		}
+		testProfile.AccessKeyId = "ak"
+		err = setAuthParam(testParams, testProfile)
+		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
+			AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 	}
-	testProfile.AccessKeyId = "ak"
-	err = setAuthParam(testParams, testProfile)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 }
 
 func TestSetAgAuthParam(t *testing.T) {
@@ -96,35 +99,38 @@ func TestSetAgAuthParam(t *testing.T) {
 }
 
 func TestSetAKSKAuthParam(t *testing.T) {
-	testParam := meta.InputParams{
-		AccessKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
-		SecretKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
-		SecurityTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+	var testParam meta.InputParams
+	for _, dea := range util.SupportedDea {
+		testParam = meta.InputParams{
+			AccessKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
+			SecretKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
+			SecurityTokenWithCli: &meta.InputParam{Value: "test", HasParsed: true},
+		}
+		akSkProfile := &Profile{}
+		err := akSkProfile.SetKeyAndNonceByDea(dea)
+		if err != nil {
+			return
+		}
+		err = SetAKSKAuthParam(testParam, akSkProfile)
+		assert.Nil(t, err)
+		aK, err := akSkProfile.GetEncryptAccessKeyId()
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		assert.Equal(t, "test", string(aK))
+		delete(testParam, AccessKeyWithCli)
+		delete(testParam, SecretKeyWithCli)
+		testParam[SecurityTokenWithCli] = &meta.InputParam{Value: "test1", HasParsed: true}
+		err = SetAKSKAuthParam(testParam, akSkProfile)
+		assert.Nil(t, err)
+		sT, err := akSkProfile.GetEncryptSecurityToken()
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		assert.Equal(t, "test", string(sT))
 	}
-	akSkProfile := &Profile{}
-	err := SetConfigKeyAndNonce(akSkProfile)
-	if err != nil {
-		return
-	}
-	err = SetAKSKAuthParam(testParam, akSkProfile)
-	assert.Nil(t, err)
-	aK, err := akSkProfile.GetEncryptAccessKeyId()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "test", string(aK))
-	delete(testParam, AccessKeyWithCli)
-	delete(testParam, SecretKeyWithCli)
-	testParam[SecurityTokenWithCli] = &meta.InputParam{Value: "test1", HasParsed: true}
-	err = SetAKSKAuthParam(testParam, akSkProfile)
-	assert.Nil(t, err)
-	sT, err := akSkProfile.GetEncryptSecurityToken()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "test", string(sT))
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -161,40 +167,43 @@ func TestSetConfigureContent(t *testing.T) {
 	if util.CheckCloudShell() {
 		util.IsMutual = true
 	}
-	defaultProfile, paramMap := getProfileAndParamMapForTest(DefaultProfile, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	configuration := getConfigurationWithProfileForTest(DefaultProfile, defaultProfile)
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultProfile, HasParsed: true},
+		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
+	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	// 创建一个含有default profile的configuration
-	err := SetProfileContent(conf, paramMap)
-	assert.Nil(t, err)
-	config, err := GetConfiguration()
-	assert.Nil(t, err)
-	configuration.CryptKey = config.CryptKey
-	configuration.Crypter = config.Crypter
-	configuration.Nonce = config.Nonce
-	configuration.AgreePrivacy = util.FalseStr
-	cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	defaultProfile.SecretAccessKey = base64Encode(cryptData)
-	defaultProfile.SkipSecureVerify = util.TrueStr
-	configuration.modifyProfile(defaultProfile)
-	assert.Equal(t, configuration, config)
-
-	// 新增一个test profile
-	testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyValueOfNormalLength01"))
-	configuration.Profiles = append(configuration.Profiles, testProfile)
-	configuration.CurrentProfile = "test"
 	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
-	config, err = GetConfiguration()
+	c, err := GetConfiguration()
 	assert.Nil(t, err)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
-	testProfile.SecretAccessKey = base64Encode(cryptData)
-	configuration.modifyProfile(testProfile)
-	assert.Equal(t, configuration, config)
+	newC.CryptKey = c.CryptKey
+	newC.Crypter = c.Crypter
+	newC.Nonce = c.Nonce
+	newC.AgreePrivacy = util.FalseStr
+	cryptData, _ := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.AccessKeyId), []byte(c.Crypter), []byte(c.Nonce))
+	p.AccessKeyId = base64Encode(cryptData)
+	cryptData, _ = util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.SecretAccessKey), []byte(c.Crypter), []byte(c.Nonce))
+	p.SecretAccessKey = base64Encode(cryptData)
+	p.SkipSecureVerify = util.TrueStr
+	newC.modifyProfile(p)
+	assert.Equal(t, newC, c)
+
+	// 新增一个test profile
+	paramMap[ProfileField].Value = "test"
+	err = SetProfileContent(conf, paramMap)
+	assert.Nil(t, err)
+	c, err = GetConfiguration()
+	assert.Nil(t, err)
+	if !assert.Len(t, c.Profiles, 2) {
+		return
+	}
+	assert.Equal(t, c.Profiles[0].AccessKeyId, c.Profiles[1].AccessKeyId)
+	assert.Equal(t, c.Profiles[0].SecretAccessKey, c.Profiles[1].SecretAccessKey)
 	util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 }
 
@@ -254,19 +263,6 @@ func TestCheckNewSet(t *testing.T) {
 	assert.Equal(t, string(meta.EcsAgency), paramMap[ModeWithCli].Value)
 }
 
-func TestSetConfigKeyAndNonce(t *testing.T) {
-	akSkProfile := &Profile{}
-	err := SetConfigKeyAndNonce(akSkProfile)
-	if err != nil {
-		return
-	}
-	err = akSkProfile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-}
-
 func TestCheckOldAksk(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -297,11 +293,11 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeListNoPkiToken))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(ModeListNoPkiToken))))
 
 	util.Station = "europe"
 	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(ModeList))))
 	util.Station = "cn"
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
@@ -312,16 +308,51 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	paramMap[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
 }
 
-func TestModifyCommonConfig(t *testing.T) {
-	configuration := &Configuration{}
-	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr},
-		AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr},
-		Warning:               &meta.InputParam{Value: util.FalseStr}}
-	ModifyCommonConfig(configuration, paramMap)
-	assert.Equal(t, util.FalseStr, configuration.Offline)
-	assert.Equal(t, util.FalseStr, configuration.AgreePrivacy)
-	assert.Equal(t, util.FalseStr, configuration.Warning)
+func TestSetLangByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{LangWithCli: &meta.InputParam{Value: util.LangCn, HasParsed: true}}
+	c.setLangByInputParam(paramMap)
+	assert.Equal(t, util.LangCn, c.Language)
 	assert.Len(t, paramMap, 0)
+	c = &configuration{}
+	c.setLangByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Language)
+}
+
+func TestSetOfflineByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{Offline: &meta.InputParam{Value: util.FalseStr}}
+	c.setOfflineByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.Offline)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setOfflineByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Offline)
+}
+
+func TestSetAgreeByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr}}
+	c.setAgreeByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.AgreePrivacy)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setAgreeByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.AgreePrivacy)
+}
+
+func TestSetWarningByInputParam(t *testing.T) {
+	c := &configuration{}
+	paramMap := meta.InputParams{Warning: &meta.InputParam{Value: util.FalseStr}}
+	c.setWarningByInputParam(paramMap)
+	assert.Equal(t, util.FalseStr, c.Warning)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	c.setWarningByInputParam(paramMap)
+	assert.Equal(t, util.NullString, c.Warning)
 }
 
 func TestSetProfileValue(t *testing.T) {
@@ -329,11 +360,11 @@ func TestSetProfileValue(t *testing.T) {
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeListNoPkiToken))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(ModeListNoPkiToken))))
 
 	util.Station = "ecloud"
 	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketSliceToString(ModeList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(ModeList))))
 	util.Station = "cn"
 
 	err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
@@ -344,7 +375,7 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	err = setProfileValue(meta.InputParams{SkipSecureVerify: &meta.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, util.BracketSliceToString(BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SkipSecureVerify, util.BracketJoined(BoolValueList))))
 
 	err = setProfileValue(meta.InputParams{ReadTimeout: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout)))
@@ -379,4 +410,56 @@ func TestSetProfileContent(t *testing.T) {
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err = SetProfileContent(conf, paramMap)
 	assert.Nil(t, err)
+}
+
+func TestCreateConfigureByParam(t *testing.T) {
+	tempStation := util.Station
+	util.Station = "cn"
+	c, err := createConfigureByParam(meta.InputParams{})
+	assert.Nil(t, err)
+	assert.NotNil(t, c)
+
+	inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: util.UnknownDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+
+	inputParam = meta.InputParams{LocalDea: &meta.InputParam{Value: util.IntlDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.IntlDea, c.LocalDea)
+
+	inputParam = meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+
+	util.Station = "g42"
+	c, err = createConfigureByParam(inputParam)
+	assert.Nil(t, err)
+	assert.Equal(t, util.IntlDea, c.LocalDea)
+	util.Station = tempStation
+}
+
+func TestSetDeaByInputParam(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	paramMap := meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
+	tempStation := util.Station
+	util.Station = "g42"
+	err = c.setDeaByInputParam(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
+
+	util.Station = "cn"
+	err = c.setDeaByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+	assert.Len(t, paramMap, 0)
+
+	err = c.setDeaByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.GMDea, c.LocalDea)
+	util.Station = tempStation
 }

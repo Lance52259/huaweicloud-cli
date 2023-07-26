@@ -38,18 +38,18 @@ func TestIsAlreadyTimeOut(t *testing.T) {
 }
 
 func TestConfirmAccessToNetwork(t *testing.T) {
-	assert.True(t, ConfirmAccessToNetwork(&Conf{Configuration: &Configuration{AgreePrivacy: util.TrueStr}}))
+	assert.True(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.TrueStr}}))
 	file := filepath.Join(meta.RootPath, meta.TimeRecordFile)
 	util.RemovePath(file)
-	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &Configuration{AgreePrivacy: util.FalseStr}}))
+	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
 	util.Station = "intl"
-	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &Configuration{AgreePrivacy: util.FalseStr}}))
+	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
 	util.Station = "cn"
 }
 
 func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	conf := &Conf{
-		Configuration: &Configuration{},
+		Configuration: &configuration{},
 		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
 	}
 	err := createTimeRecordForTest("network")

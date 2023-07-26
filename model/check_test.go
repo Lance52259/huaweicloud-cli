@@ -64,7 +64,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 		EnumValue: enum,
 	}
 	err = checkNotBodyParam(apiParam, paramKey, "123")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"aaa", "bbb", "ccc"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"aaa", "bbb", "ccc"})))
 	err = checkNotBodyParam(apiParam, paramKey, "aaa")
 	assert.Nil(t, err)
 
@@ -97,7 +97,7 @@ func TestIsStringValueValid(t *testing.T) {
 	err := IsStringValueValid(&apiParam, paramKey, "testKey")
 	assert.Nil(t, err)
 	err = IsStringValueValid(&apiParam, paramKey, "testKey1")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"testKey", "testValue", "test"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"testKey", "testValue", "test"})))
 	apiParam.EnumValue = nil
 	err = IsStringValueValid(&apiParam, paramKey, "testValueOne")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinAndMaxValue(apiParam.MinLength, apiParam.MaxLength)))
@@ -117,7 +117,7 @@ func TestIsIntegerValueValid(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, 2, value)
 	_, err = IsIntegerValueValid(&tmpParam, paramKey, "21")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1", "2", "3"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"1", "2", "3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64
@@ -160,7 +160,7 @@ func TestIsFloatValueValid(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, 2.2, value)
 	_, err = IsFloatValueValid(&tmpParam, paramKey, "21.2")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"1.1", "2.2", "3.3"})))
 
 	tmpParam.EnumValue = nil
 	tmpParam.Minimum = math.MinInt64

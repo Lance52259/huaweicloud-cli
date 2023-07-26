@@ -46,7 +46,7 @@ func TestGetDownloadParam(t *testing.T) {
 func TestCheckOfflinePackageShaValue(t *testing.T) {
 	err := checkOfflinePackageShaValue([]byte("test"), "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
-		util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+		util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, "http: no Host in request URL")))
 	_, fileType, contentType := GetDownloadParam()
 	downloadUrl := OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
 	checkUrl := downloadUrl + ".sha256"
@@ -62,7 +62,7 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
 
 func TestSendRequestToRemoteRepo(t *testing.T) {
 	repo, err := SendRequestToRemoteRepo("test", "application/gzip")
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, "Get \"https://test\": http: no Host in request URL"))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, "http: no Host in request URL"))
 	assert.Nil(t, repo)
 }
 
@@ -164,8 +164,8 @@ func TestUnZip(t *testing.T) {
 }
 
 func TestCopyGzipFile(t *testing.T) {
-	dstPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.txt")
-	srcPath := filepath.Join(meta.RootPath, "TestWriteFileToLocal.json")
+	dstPath := filepath.Join(meta.RootPath, "writeFile.txt")
+	srcPath := filepath.Join(meta.RootPath, "writeFile.json")
 	content := []byte("test")
 	err := os.WriteFile(srcPath, content, 0600)
 	assert.Nil(t, err)
@@ -236,7 +236,7 @@ func TestGetOriginFileAndCheckSha(t *testing.T) {
 func TestCheckOriginFileShaValue(t *testing.T) {
 	err := checkOriginFileShaValue([]byte("123"), "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
-		util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, "Get \"https://test\": http: no Host in request URL")))
+		util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, "http: no Host in request URL")))
 	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
 	err = checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))

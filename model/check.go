@@ -70,7 +70,7 @@ func checkEnumValue(paramStruct *meta.InnerParam, paramKey, paramValue string) e
 			return nil
 		}
 	}
-	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketSliceToString(enumList)))
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined(enumList)))
 }
 
 // 校验float类型参数的最大和最小值

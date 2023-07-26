@@ -45,8 +45,10 @@ func TestCheckParamFormat(t *testing.T) {
 }
 
 func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.InputParams, error) {
-	ctx := model.InitializeMiddleContext(&config.Conf{
-		Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, nil)
+	ctx, err := prepareContextForTest(nil)
+	if err != nil {
+		return nil, nil, err
+	}
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
 		return ctx.Command, testParams, err
@@ -153,7 +155,11 @@ func TestIsInParamWhitelist(t *testing.T) {
 }
 
 func TestIsJsonInput(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.IsAutoComplete = false
 	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParam{Value: "test.json", HasParsed: true}}
 	result, err := isJsonInput(ctx)
@@ -196,7 +202,11 @@ func TestIsJsonInput(t *testing.T) {
 }
 
 func TestCheckRequiredParam(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "IAM"
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
 	ctx.Command.IsMultipleVersion = false

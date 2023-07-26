@@ -357,8 +357,8 @@ func buildTempAKSKProfile(ctx *model.Context, tempProfile *config.Profile) error
 		return util.UseTagError(err)
 	}
 	tempProfile.AuthMode = meta.AkSk
-	if err = config.SetConfigKeyAndNonce(tempProfile); err != nil {
-		return util.CliTagError(err)
+	if err = tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx)); err != nil {
+		return err
 	}
 	return config.SetAKSKAuthParam(ctx.AuthParams, tempProfile)
 }
@@ -370,10 +370,7 @@ func buildTempTokenProfile(ctx *model.Context, tempProfile *config.Profile) erro
 		return err
 	}
 	tempProfile.AuthMode = meta.XAuthToken
-	if err = config.SetConfigKeyAndNonce(tempProfile); err != nil {
-		return util.CliTagError(err)
-	}
-	return nil
+	return tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx))
 }
 
 // 当传入用户名时,构建mode为Token的profile
@@ -395,8 +392,8 @@ func buildProfileByAccount(ctx *model.Context) error {
 // 根据命令中的入参token创建临时profile
 func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
 	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthToken)
-	if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
-		return util.CliTagError(err)
+	if err := tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx)); err != nil {
+		return err
 	}
 
 	if err := tempProfile.SetEncryptToken(tokenKey, []byte(tokenValue.Value)); err != nil {
@@ -471,16 +468,16 @@ func buildTempProfileByParams(ctx *model.Context) error {
 	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
 		return buildProfileByToken(ctx)
 	} else if isEcsAgencyMode(ctx.Options) {
-		return buildProfileByEcsAgency(ctx.Command.Profile)
+		return buildProfileByEcsAgency(ctx.Command.Profile, getCtxLocalDea(ctx))
 	} else {
 		return setProfileFromConfig(ctx)
 	}
 }
 
 // 传入--cli-mode=ecsAgency时，构建配置项中的临时AK/SK
-func buildProfileByEcsAgency(p *config.Profile) error {
-	if err := config.SetConfigKeyAndNonce(p); err != nil {
-		return util.CliTagError(err)
+func buildProfileByEcsAgency(p *config.Profile, localDea util.Dea) error {
+	if err := p.SetKeyAndNonceByDea(localDea); err != nil {
+		return err
 	}
 	return getEcsAgTempAKSK(p)
 }
@@ -530,7 +527,7 @@ func setProfileFromConfig(ctx *model.Context) error {
 	if err != nil {
 		// 不存在配置文件，或不存在任何配置项时，尝试ecsAgency
 		if profileNotExistError(err.Error()) {
-			agProfile, agErr := buildEcsAgProfile()
+			agProfile, agErr := buildEcsAgProfile(getCtxLocalDea(ctx))
 			if agErr != nil {
 				// 此错误不会返回，故在debug中提示错误
 				util.CLIDebug(agErr.Error())

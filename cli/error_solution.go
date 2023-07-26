@@ -22,6 +22,9 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestI
 		util.Warnln(err.Error())
 	}
 	util.CliLogErrorAndPrintln(cliCtx.Write, result)
+	if !util.IsWarn() {
+		return
+	}
 	errCode, errMsg := util.GetErrInfo(originBody)
 	if !util.IsElemInSlice(util.Station, util.SupportAPIDiagnosisStation) {
 		if err, query := warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service); err != nil {
@@ -301,6 +304,7 @@ func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
 	if err != nil {
 		return []byte{}, err
 	}
+	util.CliLogError(request.URL.String())
 	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		return []byte{}, err
@@ -334,6 +338,7 @@ func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) (
 			return []byte{}, err
 		}
 	}
+	util.CliLogError(request.URL.String())
 	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
 	if err != nil {
 		if curProfile != nil {

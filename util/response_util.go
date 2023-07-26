@@ -19,6 +19,12 @@ func IsFileContentType(contentType string) bool {
 	return false
 }
 
+// 根据response的contentType类型判断返回值是否是html文件
+func isHtmlContentType(rsp *http.Response) bool {
+	contentType := GetContentType(rsp)
+	return strings.Contains(contentType, HtmlContentType) || strings.Contains(contentType, xHtmlContentType)
+}
+
 // 获取response中要保存的文件的名称
 func HandleFileResponse(response *http.Response) error {
 	fileName := getResponseFileName(response.Header)
@@ -106,7 +112,7 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 			CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 		}
 		bodyStr := strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr))
-		if strings.HasPrefix(bodyStr, "<!DOCTYPE html") {
+		if isHtmlContentType(response) {
 			CliLogError("API response body: " + bodyStr)
 			bodyStr = "API response body is too long, Check the details in the log file."
 		} else {
@@ -124,4 +130,8 @@ func GetResponseBody(response *http.Response, debugFlag bool) ([]byte, error) {
 		RecordRequestId(response, debugFlag)
 	}
 	return responseBody, err
+}
+
+func GetContentType(response *http.Response) string {
+	return response.Header.Get(HeaderContentType)
 }

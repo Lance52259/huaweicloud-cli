@@ -3,37 +3,42 @@ package config
 
 import (
 	"bytes"
-	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"sync/atomic"
 )
 
-func (conf *Configuration) setLanguage(language string) {
-	conf.Language = language
+func (c *configuration) setLanguage(language string) {
+	c.Language = language
 }
 
-func (conf *Configuration) setOffline(offline string) {
-	conf.Offline = offline
+func (c *configuration) setOffline(offline string) {
+	c.Offline = offline
 }
 
-func (conf *Configuration) setCurrentProfile(curProfile string) {
-	conf.CurrentProfile = curProfile
+func (c *configuration) setCurrentProfile(curProfile string) {
+	c.CurrentProfile = curProfile
 }
 
 // 设置AgreePrivacy的值，并在值发生改变时记录日志
-func (conf *Configuration) setAgreePrivacy(agreePrivacy string) {
-	if agreePrivacy == util.TrueStr && conf.AgreePrivacy != util.TrueStr {
+func (c *configuration) setAgreePrivacy(agreePrivacy string) {
+	if agreePrivacy == util.TrueStr && c.AgreePrivacy != util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
-	} else if agreePrivacy == util.FalseStr && conf.AgreePrivacy == util.TrueStr {
+	} else if agreePrivacy == util.FalseStr && c.AgreePrivacy == util.TrueStr {
 		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIP))
 	}
-	conf.AgreePrivacy = agreePrivacy
+	c.AgreePrivacy = agreePrivacy
 }
 
 // 设置WarnMode的值
-func (conf *Configuration) setWarning(warning string) {
-	conf.Warning = warning
+func (c *configuration) setWarning(warning string) {
+	c.Warning = warning
+}
+
+// 设置local dea(Data Encryption Algorithm)的值
+func (c *configuration) setLocalDea(localDea util.Dea) {
+	atomic.StoreUint32((*uint32)(&c.LocalDea), uint32(localDea))
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -160,35 +165,37 @@ func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
 	return nil
 }
 
-func saveConfiguration(configuration *Configuration) error {
+func saveConfiguration(c *configuration) error {
 	// 修改明文字段为密文
 	ck, err := LoadCipherKey()
 	if err != nil {
 		return err
 	}
-	nonceStr := configuration.Nonce
-	if nonceStr == util.NullString || nonceStr == util.Nonce {
+
+	if c.Nonce == util.NullString || c.Nonce == util.Nonce {
 		// 使用新的盐值加密AK、SK、Token信息
-		if err := changeNonce(configuration); err != nil {
-			return util.CliTagError(err)
+		if err = c.changeNonce(); err != nil {
+			return err
 		}
 	}
 	// 获取用于加密的根密钥
-	nonceStr = configuration.Nonce
-	rootCryptKey := util.CreateCryptKey(ck.roots, nonceStr)
-	deCryptKey := configuration.Crypter
-	cryptKey, err := getEncryptCryptKey([]byte(deCryptKey), []byte(rootCryptKey), []byte(nonceStr))
+	rootCryptKey := util.CreateCryptKey(c.LocalDea, ck.roots, c.Nonce)
+	deCryptKey := c.Crypter
+	cryptKey, err := getEncryptCryptKey(c, []byte(rootCryptKey))
 	if err != nil {
 		util.CLIDebug("Failed to obtain message when saving configuration file.")
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
-	configuration.Crypter = cryptKey
-	configBytes, err := util.ToDefaultStyleByte(configuration)
+	c.Crypter = cryptKey
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		c.LocalDea = util.UnknownDea
+	}
+	configBytes, err := util.ToDefaultStyleByte(c)
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
 	// 加密保存后，把其Crypter恢复为明文，避免解密失败
-	configuration.Crypter = deCryptKey
+	c.Crypter = deCryptKey
 	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.ConfigPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
@@ -212,12 +219,22 @@ func SetConfigure(conf *Conf, paramMap meta.InputParams) {
 	}
 }
 
+func createConfigureByParam(paramMap meta.InputParams) (*configuration, error) {
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		return createConfigurationByDea(util.IntlDea)
+	}
+	dea, err := getInputLocalDea(paramMap)
+	if err != nil {
+		return nil, err
+	}
+	return createConfigurationByDea(dea)
+}
+
 // 分为新建profile和修改profile
 func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
-	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if conf.GetErr != nil {
 		if NoConfigExistError(conf.GetErr.Error()) {
-			if conf.Configuration, conf.GetErr = CreateConfiguration(); conf.GetErr != nil {
+			if conf.Configuration, conf.GetErr = createConfigureByParam(paramMap); conf.GetErr != nil {
 				return util.CliTagError(conf.GetErr)
 			}
 		} else {
@@ -225,6 +242,7 @@ func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
 			return conf.GetErr
 		}
 	}
+	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
 	if err != nil {
 		return err
@@ -261,44 +279,69 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 	return confirmContinue, err
 }
 
-// 修改配置文件并保存
-func ModifyAndSaveConfiguration(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
-	ModifyCommonConfig(configuration, paramMap)
+func (c *configuration) setDeaByInputParam(paramMap meta.InputParams) error {
+	deaKey, deaValue := GetReservedParamValue(paramMap, LocalDea)
+	if deaKey == util.NullString {
+		return nil
+	}
+	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))
+	}
+	if err := c.changeDea(deaValue.Value); err != nil {
+		return err
+	}
+	delete(paramMap, deaKey)
+	return nil
+}
 
+// 修改配置文件并保存
+func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap meta.InputParams) error {
+	err := c.modifyCommonConfig(paramMap)
+	if err != nil {
+		return err
+	}
 	if len(paramMap) != 0 {
-		if err := ModifyProfile(configuration, profileName, paramMap); err != nil {
+		if err = ModifyProfile(c, profileName, paramMap); err != nil {
 			return err
 		}
 	}
-	return saveConfiguration(configuration)
+	return saveConfiguration(c)
 }
 
-// 修改配置文件中的公共配置
-func ModifyCommonConfig(configuration *Configuration, paramMap meta.InputParams) {
+func (c *configuration) setLangByInputParam(paramMap meta.InputParams) {
 	langKey, langValue := GetReservedParamValue(paramMap, Lang)
 	if langValue.Value != util.NullString {
-		configuration.setLanguage(langValue.Value)
+		c.setLanguage(langValue.Value)
 		delete(paramMap, langKey)
 	}
+}
+
+func (c *configuration) setOfflineByInputParam(paramMap meta.InputParams) {
 	offlineKey, offlineValue := GetReservedParamValue(paramMap, Offline)
 	if offlineValue.Value != util.NullString {
-		configuration.setOffline(offlineValue.Value)
+		c.setOffline(offlineValue.Value)
 		delete(paramMap, offlineKey)
 	}
+}
+
+func (c *configuration) setAgreeByInputParam(paramMap meta.InputParams) {
 	agreePrivacyKey, agreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
 	if agreePrivacyValue.Value != util.NullString {
-		configuration.setAgreePrivacy(agreePrivacyValue.Value)
+		c.setAgreePrivacy(agreePrivacyValue.Value)
 		delete(paramMap, agreePrivacyKey)
 	}
+}
+
+func (c *configuration) setWarningByInputParam(paramMap meta.InputParams) {
 	warningKey, warningValue := GetReservedParamValue(paramMap, Warning)
 	if warningValue.Value != util.NullString {
-		configuration.setWarning(warningValue.Value)
+		c.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)
 	}
 }
 
 // 修改配置项
-func ModifyProfile(configuration *Configuration, profileName string, paramMap meta.InputParams) error {
+func ModifyProfile(configuration *configuration, profileName string, paramMap meta.InputParams) error {
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile
 		if profileName == util.NullString {
@@ -357,22 +400,7 @@ func checkNewSet(paramMap meta.InputParams) error {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-			util.BracketSliceToString([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
+			util.BracketJoined([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
 	}
-	return nil
-}
-
-func SetConfigKeyAndNonce(tempProfile *Profile) error {
-	cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-	if err != nil {
-		util.CLIDebug("Failed to generate key.")
-		return errors.New(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-	}
-	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-	if err != nil {
-		util.CLIDebug("Failed to generate nonce.")
-		return errors.New(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-	}
-	tempProfile.SetConfiguration(&Configuration{Crypter: cryptStr, Nonce: nonceStr})
 	return nil
 }

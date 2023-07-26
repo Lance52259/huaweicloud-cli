@@ -23,7 +23,7 @@ func GetCliModeList() []string {
 func GetSysParamDescTip() map[string]string {
 	return map[string]string{
 		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP),
-		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketSliceToString(GetCliModeList())),
+		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, util.BracketJoined(GetCliModeList())),
 		Debug:                  util.GetMessage(util.MSG_DEBUG_USAGE_TIP),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP),
 		RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIP),
@@ -40,32 +40,33 @@ func GetSysParamDescTip() map[string]string {
 		PasswordWithCli:        util.GetMessage(util.MSG_PASSWORD_USAGE_TIP),
 		DomainWithCli:          util.GetMessage(util.MSG_DOMAIN_USAGE_TIP),
 		DomainIdWithCli:        util.GetMessage(util.MSG_DOMAINID_USAGE_TIP),
-		LangWithCli:            util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketSliceToString(util.LangList)),
+		LangWithCli:            util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, util.BracketJoined(util.LangList)),
 		SecurityTokenWithCli:   util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP),
 		XAuthTokenWithCli:      util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP),
 		ReadTimeoutWithCli:     util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutWithCli:  util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
 		DryRun:                 util.GetMessage(util.MSG_DRYRUN_USAGE_TIP),
 		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
-		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)),
+		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketJoined(LevelList)),
 		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
 		MaxFileNum:             util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue)),
 		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP),
 		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP),
 		TemplateId:             util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP),
 		DownloadPath:           util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIP),
-		CustomFlagWithCli:      util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
+		CustomFlagWithCli:      util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(BoolValueList)),
 		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP),
-		SkipSecureVerify:       util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
-		OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketSliceToString(OutputFormatList)),
+		SkipSecureVerify:       util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(BoolValueList)),
+		OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(OutputFormatList)),
 		QueryWithCli:           util.GetMessage(util.MSG_QUERY_USAGE_TIP),
 		AgDomainId:             util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP),
 		AgDomainName:           util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
 		AgName:                 util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
 		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
-		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
-		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
-		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketSliceToString(BoolValueList)),
+		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP, util.BracketJoined(BoolValueList)),
+		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIP, util.BracketJoined(BoolValueList)),
+		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIP, util.BracketJoined(BoolValueList)),
+		LocalDea:               util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIP, util.BracketJoined(util.GetDeaList())),
 	}
 }
 
@@ -170,10 +171,19 @@ func configureSetHelp(write io.Writer) {
 	util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
 	// 华为云、G42云不展示account、token、委托认证相关参数
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		configureHelpParamPrint(ConfigureSetParamsNoPkiToken, write)
+		configureHelpParamPrint(AddDeaParamByStation(ConfigureSetParamsNoPkiToken), write)
 	} else {
 		configureHelpParamPrint(ConfigureSetParams, write)
 	}
+}
+
+// 根据不同的station添加dea相关参数
+func AddDeaParamByStation(params []string) []string {
+	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
+		// 中国站添加dea相关参数
+		return append(params, DeaParams...)
+	}
+	return params
 }
 
 func configureListHelp(write io.Writer) {

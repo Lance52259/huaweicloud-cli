@@ -131,6 +131,7 @@ func configDictEN() {
 	dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for %s or specify '--cli-mode=ecsAgency'."
 	dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "The value of %s is not supported. Supported: %s"
 	dictEN[MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR] = "The value of %s in the configuration file is not supported. Supported: %s. Run `%s configure set --%s=value` to modify the value."
+	dictEN[MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR] = "Not a valid localDea. Run `%s configure init` to reinitialize configurations."
 	dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile %s deleted. The default profile is %s."
 	dictEN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "Profile %s deleted."
 	dictEN[MSG_CONFIGURE_DELETE_SUCCESS] = "All configuration information deleted."
@@ -210,7 +211,6 @@ func fileReadAndWriteDictEN() {
 	dictEN[MSG_FILE_PATH_INVALID_ERROR] = "Invalid file path %s."
 	dictEN[MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR] = "Too many files decompressed."
 	dictEN[MSG_FILE_PERMISSION_ERROR] = "Access is denied."
-	dictEN[MSG_FILE_FORMAT_ERROR] = "The file format is incorrect."
 	dictEN[MSG_DIR_NOT_EXIST_ERROR] = "The directory does not exist."
 	dictEN[MSG_DIR_NO_SPACE_ERROR] = "Insufficient disk space."
 	dictEN[MSG_FILE_FORMAT_RETRY_ERROR] = "Formatting error. Try again."
@@ -264,6 +264,7 @@ func usageDictEN() {
 	dictEN[MSG_QUERY_USAGE_TIP] = "JMESPath for filtering response data."
 	dictEN[MSG_OFFLINE_USAGE_TIP] = "Whether to use offline mode %s."
 	dictEN[MSG_WARNING_USAGE_TIP] = "Whether to display warning messages %s."
+	dictEN[MSG_LOCAL_DEA_USAGE_TIP] = "Local data encryption algorithm %s."
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "Agree to the privacy statement %s."
 }
 

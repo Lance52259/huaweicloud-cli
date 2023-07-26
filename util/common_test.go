@@ -270,8 +270,8 @@ func TestUnquoteValue(t *testing.T) {
 	assert.Equal(t, "\"ss", value)
 }
 
-func TestBracketSliceToString(t *testing.T) {
-	langListStr := BracketSliceToString(LangList)
+func TestBracketJoined(t *testing.T) {
+	langListStr := BracketJoined(LangList)
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 
@@ -317,7 +317,7 @@ func TestSetCliName(t *testing.T) {
 }
 
 func TestCheckInputFileExtAndSize(t *testing.T) {
-	testFilepath := "TestCheckInputFileExtAndSize.txt"
+	testFilepath := "aLongFileNameForTestFileSize.txt"
 	err := createFileForTest(testFilepath, testFilepath)
 	assert.Nil(t, err)
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
@@ -335,7 +335,7 @@ func TestCheckInputFileExtAndSize(t *testing.T) {
 
 	RemovePath(testFilepath)
 
-	testFilepath = "TestCheckInputFileExtAndSize.sh"
+	testFilepath = "checkInputFile.sh"
 	testFilepath, err = CheckInputFileExtAndSize(testFilepath, MaxMetadataFileSize)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)))
 	err = createFileForTest(testFilepath, testFilepath)
@@ -395,6 +395,15 @@ func TestSetLanguageVars(t *testing.T) {
 	SetLanguageVars(LangCn)
 	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
 	Station = "cn"
+}
+
+func TestSetWarnMode(t *testing.T) {
+	SetWarnMode("test")
+	assert.False(t, WarnMode)
+	SetWarnMode(FalseStr)
+	assert.False(t, WarnMode)
+	SetWarnMode(TrueStr)
+	assert.True(t, WarnMode)
 }
 
 func TestSetCliAbsPath(t *testing.T) {

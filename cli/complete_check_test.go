@@ -187,7 +187,11 @@ func TestReplaceSpecialCharacters(t *testing.T) {
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign, "--Help"}, CurrentArgs: util.ParamPrefix + config.LangWithCli}
 	legal := complete.checkSysParamLegal(ctx, OptionsLibForHelp)
@@ -252,7 +256,11 @@ func TestIsConflictParam(t *testing.T) {
 }
 
 func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = model.UpdateOperate
 	ctx.InputParams = map[string]*meta.InputParam{
 		util.ParamDebug: {Value: util.NullString, HasParsed: true}, model.ParamHelp: {Value: util.NullString, HasParsed: true}}

@@ -29,7 +29,7 @@ type Profile struct {
 	AgencyName       string        `json:"agencyName,omitempty"`
 	SourceProfile    string        `json:"sourceProfile,omitempty"`
 	CustomParam      Customs       `json:"customParam,omitempty"`
-	config           *Configuration // all profile set
+	config           *configuration // all profile set
 }
 
 // 获取解密后token
@@ -41,13 +41,13 @@ func (p Profile) GetEncryptToken() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 }
 
 // 设置profile的token
 func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
 	if len(xAuthTokenValue) != 0 {
-		cryptData, err := util.AesEncrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
 		if err != nil {
 			util.CLIDebug("Failed to encrypt token.")
 			util.CliLogError("Failed to encrypt token. Cause: " + err.Error())
@@ -140,7 +140,7 @@ func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string) error {
 		return nil
 	}
 	if !util.IsElemInSlice(ssvValue, BoolValueList) {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketSliceToString(BoolValueList)))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketJoined(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
 		skpFlag, err := AskSkpSecureVerify(true)
@@ -186,7 +186,7 @@ func (p Profile) GetProjectId() (string, error) {
 	if err != nil {
 		return util.NullString, err
 	}
-	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	text, err := util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 	if err != nil {
 		return util.NullString, err
 	}
@@ -204,7 +204,7 @@ func (p *Profile) setProfileName(profileNameValue string) {
 func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, ModeList) {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketSliceToString(GetCliModeList())))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketJoined(GetCliModeList())))
 		}
 		p.AuthMode = meta.AuthMode(certModeValue)
 	}
@@ -227,7 +227,7 @@ func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
 	if len(stValue) == 0 {
 		p.SecurityToken = util.NullString
 	} else {
-		cryptData, err := util.AesEncrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
 		if err != nil {
 			util.CLIDebug("Failed to encrypt security token.")
 			util.CliLogError("Failed to encrypt security token. Cause: " + err.Error())
@@ -247,7 +247,7 @@ func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 }
 
 // 设置加密的custom参数值
@@ -255,7 +255,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 	if len(customValue) == 0 {
 		return util.NullString, nil
 	}
-	cryptData, err := util.AesEncrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
 	if err != nil {
 		util.CLIDebug("Failed to encrypt the custom parameter.")
 		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
@@ -273,7 +273,7 @@ func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 }
 
 // 获取解密后的AK
@@ -285,13 +285,13 @@ func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []byte) error {
 	if len(akValue) != 0 {
-		cryptAk, err := util.AesEncrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+		cryptAk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
 		if err != nil {
 			util.CLIDebug("Failed to encrypt AK.")
 			util.CliLogError("Failed to encrypt AK. Cause: " + err.Error())
@@ -300,7 +300,7 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []by
 		p.AccessKeyId = base64Encode(cryptAk)
 	}
 	if len(skValue) != 0 {
-		cryptSk, err := util.AesEncrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+		cryptSk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
 		if err != nil {
 			util.CLIDebug("Failed to encrypt SK.")
 			util.CliLogError("Failed to encrypt SK. Cause: " + err.Error())
@@ -320,7 +320,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	text, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
+	text, err := util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 	if err != nil {
 		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
 	}
@@ -328,7 +328,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
 }
 
 // 添加配置信息
-func (p *Profile) SetConfiguration(config *Configuration) {
+func (p *Profile) SetConfiguration(config *configuration) {
 	p.config = config
 }
 
@@ -363,7 +363,7 @@ func (p Profile) IsValid() error {
 	case meta.EcsAgency:
 		return nil
 	default:
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketSliceToString(GetCliModeList())))
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetCliModeList())))
 	}
 	return nil
 }
@@ -391,4 +391,15 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (ak, sk, st []byte, err error) 
 		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
 	}
 	return
+}
+
+// 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
+func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
+	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
+	if err != nil {
+		util.CLIDebug("Failed to generate key and nonce when creating template configuration.")
+		return util.CliTagError(err)
+	}
+	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr})
+	return nil
 }

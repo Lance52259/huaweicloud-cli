@@ -121,7 +121,7 @@ func TestClearMeta(t *testing.T) {
 func TestRemoveTemplate(t *testing.T) {
 	for _, value := range []string{util.TrueStr, util.FalseStr} {
 		meta.SetMetadataPath(value)
-		serviceDir := filepath.Join(meta.TemplatePath, "testemoveTemplate")
+		serviceDir := filepath.Join(meta.TemplatePath, "template")
 		regionDir := filepath.Join(serviceDir, meta.RegionListDir)
 		err := util.MakeDirIfNotExist(serviceDir)
 		assert.Nil(t, err)
@@ -133,12 +133,12 @@ func TestRemoveTemplate(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = createFileForTest(filepath.Join(serviceDir, "testRemoveTemplate.yaml"), "testRemoveTemplate.json")
+		err = createFileForTest(filepath.Join(serviceDir, "template.yaml"), "template.json")
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		err = createFileForTest(filepath.Join(regionDir, "testRemoveTemplate_regionlist.json"), "testRemoveTemplate.json")
+		err = createFileForTest(filepath.Join(regionDir, "template_regionlist.json"), "template.json")
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -172,8 +172,8 @@ func TestRemoveDirIfEmpty(t *testing.T) {
 	if err != nil {
 		return
 	}
-	filePath := filepath.Join(testPath, "TestRemoveDirIfEmpty.txt")
-	err = ioutil.WriteFile(filePath, []byte("TestRemoveDirIfEmpty.txt"), 0600)
+	filePath := filepath.Join(testPath, "removeDir.txt")
+	err = ioutil.WriteFile(filePath, []byte("removeDir.txt"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return

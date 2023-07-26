@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -183,10 +182,23 @@ func TestGetTemplateName(t *testing.T) {
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
+func prepareContextTest(profile *config.Profile) (*model.Context, error) {
+	c, err := config.CreateConfiguration()
+	if err != nil {
+		return nil, err
+	}
+	c.Language = util.LangCn
+	c.Offline = util.FalseStr
+	return model.InitializeMiddleContext(&config.Conf{Configuration: c}, profile), nil
+}
+
 func TestDoTemplate(t *testing.T) {
-	context := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
-	context.Write = io.Writer(os.Stdout)
+	context, err := prepareContextTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	context.Write = os.Stdout
 	context.Command = nil
 	DoTemplate(context)
 	context.Command = &model.Command{Conf: &config.Conf{}}

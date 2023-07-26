@@ -334,9 +334,8 @@ func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide in
 	}
 	var width int
 	for _, val := range colArray {
-		chineseWordCount := (len(val) - len([]rune(val))) / 2
-		// 计算表头的文字长度，如果包含中文，打印时一个中文实际等于两个英文的宽度，故长度计算时多加一倍中文长度
-		if width = len([]rune(val)) + chineseWordCount; width < minColWide {
+		// 计算表头的打印文字长度
+		if width, _ = getPrintLen(val); width < minColWide {
 			width = minColWide
 		}
 		column := Column{
@@ -652,29 +651,38 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
 	if width < minColWide {
 		width = minColWide
 	}
-	chineseWordCount := (len(val) - len([]rune(val))) / 2
-	if chineseWordCount > 0 {
-		englishWordCount := len([]rune(val)) - chineseWordCount
-		blankCount := width - chineseWordCount*2 - englishWordCount
+	printLen, hanNum := getPrintLen(val)
+	if hanNum > 0 {
+		blankCount := width - printLen
 		if blankCount > 1 {
 			result = duplicate(' ', blankCount/2) + val + duplicate(' ', (blankCount+1)/2)
 		} else {
 			result = val + duplicate(' ', blankCount)
 		}
 	} else {
-		valueLen := len(val)
-		if width > valueLen {
-			padding := getPadding(mode, width, valueLen)
-			result = duplicate(' ', padding) + val + duplicate(' ', width-valueLen-padding)
-		} else if width == valueLen {
+		if width > printLen {
+			padding := getPadding(mode, width, printLen)
+			result = duplicate(' ', padding) + val + duplicate(' ', width-printLen-padding)
+		} else if width == printLen {
 			result = val
 		} else {
-			valueSlice := splitValue(val, width)
-			result = strings.Join(valueSlice, NewlineSeparator)
+			result = splitValue(val, width)
 		}
 	}
 	return
 }
+
+// 计算字符串的实际打印长度：中文占两个字符长度，其他占一个
+func getPrintLen(value string) (printLen, hanNum int) {
+	r := []rune(value)
+	for _, v := range r {
+		if getRunePrintLen(v) == hanSingleRunePrintLen {
+			hanNum++
+		}
+	}
+	return len(r) + hanNum, hanNum
+}
+
 func duplicate(r rune, len int) string {
 	var sb strings.Builder
 	for i := 0; i < len; i++ {
@@ -711,11 +719,7 @@ func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLe
 		}
 		cur.Width = colLengthMap[cur.Name]
 		rowValue := fmt.Sprint(fieldValues)
-		if len(rowValue) > cur.Width {
-			valueSlice := splitValue(rowValue, cur.Width)
-			rowValue = strings.Join(valueSlice, NewlineSeparator)
-		}
-		row[offset] = rowValue
+		row[offset] = splitValue(rowValue, cur.Width)
 		col = col.Next()
 		offset++
 	}
@@ -766,11 +770,7 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
 		}
 		cur.Width = rowParam.colLen[cur.Name]
 		rowValue := fmt.Sprint(fieldValues)
-		if len(rowValue) > cur.Width {
-			valueSlice := splitValue(rowValue, cur.Width)
-			rowValue = strings.Join(valueSlice, NewlineSeparator)
-		}
-		row[offset] = rowValue
+		row[offset] = splitValue(rowValue, cur.Width)
 		col = col.Next()
 		offset++
 	}
@@ -815,75 +815,51 @@ func completeColumns(outputDef *OutputInfo, specifiedValue interface{}) error {
 	return nil
 }
 
-func substr(value string, wide int, str string) (result []byte) {
-	chineseCount := (len(value) - len([]rune(value))) / 2
-	englishCount := len([]rune(value)) - chineseCount
-	if len(str) <= wide+chineseCount {
-		return []byte(str)
-	} else {
-		if chineseCount*2+englishCount == wide {
-			return []byte(value)
-		}
-		temp := str[:wide+chineseCount]
-		result = substr(temp, wide, str)
-	}
-	return
-}
-
-func substrByByte(str string, wide int) string {
-	tempStrToSub := substr(str[:wide], wide, str)
-	offset := 0
-	for i := len(tempStrToSub) - 1; i >= 0; i-- {
-		switch {
-		case tempStrToSub[i] <= 127:
-			return string(tempStrToSub[:i+1])
-		case tempStrToSub[i] >= 128 && tempStrToSub[i] <= 191:
-			offset++
-		case tempStrToSub[i] >= 192 && tempStrToSub[i] <= 253:
-			length := getTempLen(tempStrToSub, i)
-			if offset+1 == length {
-				return string(tempStrToSub[:i+length])
-			}
-			return string(tempStrToSub[:i])
+// 判断元素是否是需要占两个字符长度的标点符号
+func isTwoLenPunctuation(elem rune) bool {
+	for _, punctuation := range twoCharsPunctuation {
+		if elem == punctuation {
+			return true
 		}
 	}
-	return NullString
+	return false
 }
 
-func getTempLen(tempStrToSub []byte, i int) int {
-	length := 0
-	switch {
-	case tempStrToSub[i]&252 == 252:
-		length = 6
-	case tempStrToSub[i]&248 == 248:
-		length = 5
-	case tempStrToSub[i]&240 == 240:
-		length = 4
-	case tempStrToSub[i]&224 == 224:
-		length = 3
-	default:
-		length = 2
+// 汉字或部分汉字标点符号打印时，需要占用两个字符长度
+func getRunePrintLen(input rune) int {
+	if unicode.Is(unicode.Han, input) || isTwoLenPunctuation(input) {
+		return hanSingleRunePrintLen
 	}
-	return length
+	return singleRunePrintLen
 }
 
 // 按指定宽度切割字符串
-func splitValue(value string, averageWide int) (valueSlice []string) {
-	for {
-		if len(value) >= averageWide {
-			strValue := substrByByte(value, averageWide)
-			valueSlice = append(valueSlice, strValue)
-			if len(strValue) == len(value) {
-				break
+func splitValue(value string, averageWide int) string {
+	var valueSlice []string
+	if averageWide < minColWide {
+		return NullString
+	}
+	r := []rune(value)
+	var sumLen int
+	var lastIndex int
+	var currentLen int
+	for k, v := range r {
+		currentLen = getRunePrintLen(v)
+		sumLen += currentLen
+		if sumLen == averageWide {
+			if k < len(r)-1 {
+				valueSlice = append(valueSlice, string(r[lastIndex:k+1]))
+				lastIndex = k + 1
+				sumLen = 0
 			}
-			value = value[len(strValue):]
-		}
-		if len(value) < averageWide {
-			valueSlice = append(valueSlice, value)
-			break
+		} else if sumLen > averageWide {
+			valueSlice = append(valueSlice, string(r[lastIndex:k]))
+			lastIndex = k
+			sumLen = currentLen
 		}
 	}
-	return
+	valueSlice = append(valueSlice, string(r[lastIndex:]))
+	return strings.Join(valueSlice, NewlineSeparator)
 }
 
 // 向buffer中写入一行内容

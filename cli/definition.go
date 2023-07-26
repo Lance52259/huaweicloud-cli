@@ -51,9 +51,9 @@ var (
 	apiUrl             string
 	iamApiHost         []string
 	consoleUrl         string
-	// 接口调用失败时，获取解决方案列表
-	errCenterSolUrl    string
+	errCenterSolUrl    string // 接口调用失败时，获取解决方案列表
 	apiDiagnosisSolUrl string
+	apiParamRefChain   []string // 记录解析api参数过程中的参数调用链，防止参数循环引用
 )
 
 const (
@@ -151,8 +151,7 @@ const (
 )
 
 const (
-	htmlContentType = "text/html"
-	xmlContentType  = "application/xml"
+	xmlContentType = "application/xml"
 )
 
 var (
@@ -169,17 +168,17 @@ var (
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.Warning}
 	OptionsLibNoAccountForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.Warning}
 	OptionsLibNoPkiTokenForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify}
+		config.SkipSecureVerify, config.Warning}
 	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )
 

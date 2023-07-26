@@ -69,7 +69,7 @@ func TestSetLogConfig(t *testing.T) {
 	assert.Nil(t, err)
 	meta.RootPath = util.NullString
 	err = SetLogConfig(paramLog)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, util.CliLogConfigName, util.GetMessage(util.MSG_FILE_FORMAT_ERROR)))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, util.CliLogConfigName, "invalid character 'e' in literal true (expecting 'r')"))))
 	util.RemovePath(util.CliLogConfigName)
 	logParams := meta.InputParams{Level: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
@@ -135,7 +135,7 @@ func TestLogDetailOperationHelp(t *testing.T) {
 	expect := `
 Params:
   --level
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketSliceToString(LevelList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketJoined(LevelList)) + `
   --max-file-size
     optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
   --max-file-num

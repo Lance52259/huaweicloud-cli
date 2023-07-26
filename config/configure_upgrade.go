@@ -2,94 +2,107 @@
 package config
 
 import (
-	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"path/filepath"
 )
 
 // 切换nonce
-func changeNonce(configuration *Configuration) error {
-	nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+func (c *configuration) changeNonce() error {
+	nonceStr, err := util.GenerateRandomData(util.GetDeaEncryptor(c.LocalDea).GetNonceLen())
 	if err != nil {
 		util.CLIDebug("Failed to generate nonce when changing the nonce.")
-		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_CONFIG_UPDATE_RETRY_ERROR)))
 	}
-
-	if configuration.Profiles == nil {
-		configuration.Nonce = nonceStr
-		return nil
-	}
-	newProfiles, err := changeProfiles(configuration)
-	if err != nil {
+	if err = c.decryptProfiles(); err != nil {
 		return err
 	}
-	configuration.Nonce = nonceStr
-	configuration.Profiles = []Profile{}
-	for _, profile := range newProfiles {
-		profile.config = configuration
-		if err = profile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey)); err != nil {
-			return err
+	c.Nonce = nonceStr
+	return c.reEncryptProfiles()
+}
+
+// 重新加密profile中的认证参数
+func (p *Profile) reEncryptAuths() error {
+	var err error
+	if err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
+		return err
+	}
+	if err = p.SetEncryptToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
+		return err
+	}
+	return p.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(p.SecurityToken))
+}
+
+// 重新将configuration中各配置项的认证参数及custom参数加密
+func (c *configuration) reEncryptProfiles() error {
+	if len(c.Profiles) == 0 {
+		return nil
+	}
+	var err error
+	for i := range c.Profiles {
+		c.Profiles[i].SetConfiguration(c)
+		if err = c.Profiles[i].reEncryptAuths(); err != nil {
+			return util.CliTagError(err)
 		}
-		if err = profile.SetEncryptToken(XAuthTokenWithCli, []byte(profile.XAuthToken)); err != nil {
-			return err
+		if err = c.Profiles[i].reEncryptCustoms(); err != nil {
+			return util.CliTagError(err)
 		}
-		if err = profile.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(profile.SecurityToken)); err != nil {
-			return err
-		}
-		configuration.Profiles = append(configuration.Profiles, profile)
 	}
 	return nil
 }
 
-func changeProfiles(configuration *Configuration) (newProfiles []Profile, err error) {
-	for _, profile := range configuration.Profiles {
-		profile.config = configuration
-		newProfile := Profile{
-			config:         configuration,
-			AuthMode:       profile.AuthMode,
-			ProfileName:    profile.ProfileName,
-			ExpiresAt:      profile.ExpiresAt,
-			Region:         profile.Region,
-			ProjectId:      profile.ProjectId,
-			DomainId:       profile.DomainId,
-			ReadTimeout:    profile.ReadTimeout,
-			ConnectTimeout: profile.ConnectTimeout,
-			RetryCount:     profile.RetryCount}
-		ak, err := profile.GetEncryptAccessKeyId()
-		if err != nil {
-			util.CLIDebug("Failed to decrypt AK when changing nonce.")
-			return nil, err
-		}
-		newProfile.AccessKeyId = string(ak)
-		util.ClearByteMemory(ak)
-		sk, err := profile.GetEncryptSecretAccessKey()
-		if err != nil {
-			util.CLIDebug("Failed to decrypt SK when changing nonce.")
-			return nil, err
-		}
-		newProfile.SecretAccessKey = string(sk)
-		util.ClearByteMemory(sk)
-		xAuthToken, err := profile.GetEncryptToken()
-		if err != nil {
-			util.CLIDebug("Failed to decrypt token when changing nonce.")
-			return nil, err
-		}
-		newProfile.XAuthToken = string(xAuthToken)
-		util.ClearByteMemory(xAuthToken)
-		st, err := profile.GetEncryptSecurityToken()
-		if err != nil {
-			util.CLIDebug("Failed to decrypt security token when changing nonce.")
-			return nil, err
-		}
-		newProfile.SecurityToken = string(st)
-		util.ClearByteMemory(st)
-		newProfiles = append(newProfiles, newProfile)
+// 将configuration中各配置项的认证参数及custom参数解密，以便重新加密
+func (c *configuration) decryptProfiles() error {
+	if len(c.Profiles) == 0 {
+		return nil
 	}
-	return newProfiles, nil
+	var err error
+	for i := range c.Profiles {
+		c.Profiles[i].SetConfiguration(c)
+		if err = c.Profiles[i].decryptAuths(); err != nil {
+			return util.UseTagError(err)
+		}
+		if err = c.Profiles[i].decryptCustoms(); err != nil {
+			return util.UseTagError(err)
+		}
+	}
+	return nil
 }
 
-func upgradeOldConf(configuration *Configuration) error {
+// 解密profile中的认证参数
+func (p *Profile) decryptAuths() error {
+	ak, err := p.GetEncryptAccessKeyId()
+	if err != nil {
+		util.CLIDebug("Failed to decrypt AK when changing nonce.")
+		return err
+	}
+	p.AccessKeyId = string(ak)
+	util.ClearByteMemory(ak)
+	sk, err := p.GetEncryptSecretAccessKey()
+	if err != nil {
+		util.CLIDebug("Failed to decrypt SK when changing nonce.")
+		return err
+	}
+	p.SecretAccessKey = string(sk)
+	util.ClearByteMemory(sk)
+	xAuthToken, err := p.GetEncryptToken()
+	if err != nil {
+		util.CLIDebug("Failed to decrypt token when changing nonce.")
+		return err
+	}
+	p.XAuthToken = string(xAuthToken)
+	util.ClearByteMemory(xAuthToken)
+	st, err := p.GetEncryptSecurityToken()
+	if err != nil {
+		util.CLIDebug("Failed to decrypt security token when changing nonce.")
+		return err
+	}
+	p.SecurityToken = string(st)
+	util.ClearByteMemory(st)
+	return nil
+}
+
+func (c *configuration) upgradeOldConf() error {
 	// 将旧的config.json备份
 	configPathBak := filepath.Join(meta.RootPath, configFileBak)
 	err := util.CopyFile(meta.ConfigPath, configPathBak)
@@ -99,34 +112,32 @@ func upgradeOldConf(configuration *Configuration) error {
 	}
 	defer util.RemovePath(configPathBak)
 
-	configuration.Crypter = configuration.CryptKey
-	configuration.CryptKey = util.NullString
+	c.Crypter = c.CryptKey
+	c.CryptKey = util.NullString
 	// 将projectId转换为明文存储
-	err = getDecryptProfileProjectId(configuration)
+	err = c.decryptProfileProjectId()
 	if err != nil {
 		util.CLIDebug("Failed to obtain project ID. Cause: " + err.Error())
 		return util.CliTagError(err)
 	}
-	if err = saveConfiguration(configuration); err != nil {
+	if err = saveConfiguration(c); err != nil {
 		util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
-		util.RenamePath(configPathBak, meta.ConfigPath)
+		_ = util.RenamePath(configPathBak, meta.ConfigPath)
 	}
 	return err
 }
 
-func getDecryptProfileProjectId(conf *Configuration) error {
-	if len(conf.Profiles) > 0 {
-		var profilesNew []Profile
-		for _, profile := range conf.Profiles {
-			profile.config = conf
-			projectId, err := profile.GetProjectId()
-			if err != nil {
-				return err
-			}
-			profile.ProjectId = projectId
-			profilesNew = append(profilesNew, profile)
+// 将早期加密存储的项目id解密
+func (c *configuration) decryptProfileProjectId() error {
+	if len(c.Profiles) == 0 {
+		return nil
+	}
+	var err error
+	for i := range c.Profiles {
+		c.Profiles[i].SetConfiguration(c)
+		if c.Profiles[i].ProjectId, err = c.Profiles[i].GetProjectId(); err != nil {
+			return err
 		}
-		conf.Profiles = profilesNew
 	}
 	return nil
 }

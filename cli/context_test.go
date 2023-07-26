@@ -151,7 +151,11 @@ func TestGetJsonInputProjectId(t *testing.T) {
 }
 
 func TestBuildAuthMode(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	cliRequest := &meta.CLIRequest{}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
 	ctx.Command.Service = model.IamServer
@@ -190,7 +194,7 @@ func TestBuildAuthMode(t *testing.T) {
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{Region: "cn-north-7"})
 	ctx.Command.Profile.DomainId = util.NullString
 	ctx.DomainIdParam = &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}

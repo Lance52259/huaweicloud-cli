@@ -110,7 +110,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := config.SetConfigKeyAndNonce(anonymousProfile)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -161,10 +161,14 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 }
 
 func TestPrepareObtainAccountTokenParam(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	input := []string{"--offset=1", util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUsername", util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword", util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomain", util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"}
 	params := parseInputUserParamToMapForTest(input)
-	err := prepareObtainAccountTokenParam(ctx, params, true, false)
+	err = prepareObtainAccountTokenParam(ctx, params, true, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 	ctx.Command.Profile.ProjectId = "testProjectId"
 	err = prepareObtainAccountTokenParam(ctx, params, true, false)
@@ -178,7 +182,7 @@ func TestPrepareObtainAccountTokenParam(t *testing.T) {
 }
 
 func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
-	err := config.SetConfigKeyAndNonce(anonymousProfile)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
 	if err != nil {
 		return err
 	}
@@ -187,18 +191,22 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
 	regionParam1 := config.IsGlobalService
-	anonymousProfile := config.Profile{
+	anonymousProfile := &config.Profile{
 		AuthMode:  meta.XAuthToken,
 		ProjectId: "testProjectIdValueOfNormalLength",
 		Region:    "cn-north-7",
 	}
-	err := prepareTokenProfileForTest(&anonymousProfile)
+	err := prepareTokenProfileForTest(anonymousProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	config.IsGlobalService = false
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &anonymousProfile)
+	ctx, err := prepareContextForTest(anonymousProfile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	err = buildExchangeTokenCtx(ctx, true)
 	assert.Nil(t, err)
 	config.IsGlobalService = regionParam1
@@ -261,14 +269,18 @@ func TestObtainTokenFromRemote(t *testing.T) {
 
 func TestExchangeCurrentToken(t *testing.T) {
 	regionParam := config.IsGlobalService
-	anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
-	err := prepareTokenProfileForTest(&anonymousProfile)
+	anonymousProfile := &config.Profile{AuthMode: meta.XAuthToken}
+	err := prepareTokenProfileForTest(anonymousProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	config.IsGlobalService = false
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &anonymousProfile)
+	ctx, err := prepareContextForTest(anonymousProfile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.HasProjectIdParam = true
 	err = exchangeCurrentToken(ctx, ctx.Command.Profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
@@ -280,14 +292,18 @@ func TestExchangeCurrentToken(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAKSK(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.HasProjectIdParam = true
 	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	ctx.AuthParams = meta.InputParams{
 		config.AccessKeyWithCli: &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		config.SecretKeyWithCli: &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
 	}
-	err := buildProfileByAKSK(ctx)
+	err = buildProfileByAKSK(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, meta.AkSk, ctx.Command.Profile.AuthMode)
 
@@ -305,14 +321,18 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAccount(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "testRegion", ProjectId: "testProjectId"})
+	ctx, err := prepareContextForTest(&config.Profile{Region: "testRegion", ProjectId: "testProjectId"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.InputParams = meta.InputParams{
 		config.UserNameWithCli: &meta.InputParam{Value: "testUserName", HasParsed: true},
 		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 		model.UserProjectId:    &meta.InputParam{Value: "testProjectId", HasParsed: true},
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
-	err := buildProfileByAccount(ctx)
+	err = buildProfileByAccount(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
 	ctx.InputParams[config.PasswordWithCli] = &meta.InputParam{Value: util.NullString, HasParsed: true}
@@ -322,10 +342,14 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
 }
 
 func TestBuildProfileByToken(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
+	ctx, err := prepareContextForTest(&config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.HasProjectIdParam = true
 	ctx.Options = meta.InputParams{config.Mode: &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}}
-	err := buildProfileByToken(ctx)
+	err = buildProfileByToken(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(meta.XAuthToken), config.Mode, string(meta.XAuthToken))))
 	delete(ctx.Options, config.Mode)
 
@@ -399,14 +423,17 @@ func TestBuildTempAKSKProfile(t *testing.T) {
 }
 
 func TestObtainAccountToken(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}},
-		&config.Profile{ProfileName: "test", Region: "cn-north-7", ProjectId: "testProjectId"})
+	ctx, err := prepareContextForTest(&config.Profile{ProfileName: "test", Region: "cn-north-7", ProjectId: "testProjectId"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.AuthParams = meta.InputParams{
 		config.UserName: &meta.InputParam{Value: "testUserName", HasParsed: true},
 		config.Password: &meta.InputParam{Value: "testPassword", HasParsed: true},
 		config.Domain:   &meta.InputParam{Value: "testDomain", HasParsed: true},
 	}
-	err := obtainAccountToken(ctx, ctx.Command.Profile, false)
+	err = obtainAccountToken(ctx, ctx.Command.Profile, false)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
@@ -448,10 +475,14 @@ func TestBuildIamApiCommand(t *testing.T) {
 }
 
 func TestBuildIamCommand(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{ProfileName: "test", Region: "cn-north-7"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	completeIamCommand(ctx.Command, getAccountTokenApi)
 	ctx.Command.Definition.Request.HostList = []string{"host.test.xx"}
-	err := buildIamCommand(ctx, getAccountTokenApi)
+	err = buildIamCommand(ctx, getAccountTokenApi)
 	assert.Nil(t, err)
 	assert.Contains(t, ctx.Command.Definition.Request.Path, "/tokens")
 	assert.Equal(t, util.PostMethod, ctx.Command.Definition.Request.Method)
@@ -494,18 +525,13 @@ func TestAllParamForAccountExist(t *testing.T) {
 }
 
 func TestSetProfileFromConfig(t *testing.T) {
-	configuration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	inputParams := meta.InputParams{
 		config.ProfileFieldWithCli:   &meta.InputParam{Value: "testTime01", HasParsed: true},
 		config.AccessKeyWithCli:      &meta.InputParam{Value: "TESTACCESSKEY", HasParsed: true},
 		config.SecretKeyWithCli:      &meta.InputParam{Value: "TESTSECRETKEY", HasParsed: true},
 		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "6", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(configuration, "testTime01", inputParams)
+	ctx, err := prepareConfigureWithProfileForTest(inputParams, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"}, "testTime01")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -513,13 +539,11 @@ func TestSetProfileFromConfig(t *testing.T) {
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
 	inputParams[config.ReadTimeoutWithCli].Value = "7"
 	inputParams[config.ConnectTimeoutWithCli].Value = "8"
-	err = config.ModifyProfile(configuration, "testTime02", inputParams)
+	err = config.ModifyProfile(ctx.Command.Conf.Configuration, "testTime02", inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: configuration},
-		&config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	ctx.Options[config.ProfileFieldWithCli] = &meta.InputParam{Value: "testTime01", HasParsed: true}
 	err = setProfileFromConfig(ctx)
 	assert.Nil(t, err)
@@ -528,46 +552,33 @@ func TestSetProfileFromConfig(t *testing.T) {
 	}
 	assert.Equal(t, "testProjectId", ctx.Command.Profile.ProjectId)
 	assert.Equal(t, "testTime01", ctx.Command.Profile.ProfileName)
-
-	inputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true}}
-	config.DeleteConfigure(ctx.Command.Conf, inputParams)
-	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
-	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 }
 
 func TestSetProfileFromConfig_ecsAgency(t *testing.T) {
-	configuration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	inputParams := meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(configuration, "testEcsAgency", inputParams)
-	assert.Nil(t, err)
+	ctx, err := prepareConfigureWithProfileForTest(inputParams, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"}, "testEcsAgency")
 	if err != nil {
 		return
 	}
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: configuration}, &config.Profile{Region: "cn-north-7", ProjectId: "testProjectId"})
 	err = setProfileFromConfig(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	inputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testEcsAgency", HasParsed: true}}
-	config.DeleteConfigure(ctx.Command.Conf, inputParams)
 }
 
-func prepareContextForAgProfileTest() *model.Context {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{}},
-		&config.Profile{})
+func prepareContextForAgProfileForTest() (*model.Context, error) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	if err != nil {
+		return ctx, err
+	}
 	ctx.Command.HasProjectIdParam = true
 	ctx.Options = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	ctx.AuthParams = meta.InputParams{
 		config.AgDomainName: &meta.InputParam{Value: "test", HasParsed: true},
-		config.AgName:       &meta.InputParam{Value: "test", HasParsed: true},
-	}
-	return ctx
+		config.AgName:       &meta.InputParam{Value: "test", HasParsed: true}}
+	return ctx, nil
 }
 
 func TestSetProfile(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.HasProjectIdParam = true
 	ctx.AuthParams = meta.InputParams{config.AccessKey: &meta.InputParam{Value: "test", HasParsed: true}}
@@ -651,7 +662,7 @@ func TestBuildIamServiceHost(t *testing.T) {
 	if len(host) == 1 {
 		assert.Equal(t, defaultIamHost, host[0])
 	}
-	iamCommand.Service = "test"
+	iamCommand.Service = "testNotExistService"
 	host = buildIamServiceHost(iamCommand, "wrong-region")
 	assert.Len(t, host, 1)
 	if len(host) == 1 {
@@ -680,12 +691,12 @@ func TestProfileNotExistError(t *testing.T) {
 
 func TestBuildProfileByEcsAgency(t *testing.T) {
 	tempProfile := &config.Profile{Region: "cn-north-7"}
-	err := buildProfileByEcsAgency(tempProfile)
+	err := buildProfileByEcsAgency(tempProfile, util.IntlDea)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
 
 func TestBuildTempProfileByParams(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Profile = &config.Profile{Region: "cn-north-7"}
 	ctx.AuthParams = meta.InputParams{config.AgName: &meta.InputParam{Value: "test", HasParsed: true}}

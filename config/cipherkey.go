@@ -236,9 +236,9 @@ func rollback() {
 	cprFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
 	removeConfigFiles()
-	util.RenamePath(configPathBak, meta.ConfigPath)
-	util.RenamePath(rootFolderPathBak, meta.RootFolderPath)
-	util.RenamePath(cprFilePathBak, meta.CipherFilePath)
+	_ = util.RenamePath(configPathBak, meta.ConfigPath)
+	_ = util.RenamePath(rootFolderPathBak, meta.RootFolderPath)
+	_ = util.RenamePath(cprFilePathBak, meta.CipherFilePath)
 }
 
 func resetRootKey() (CipherKey, error) {
@@ -255,15 +255,15 @@ func resetRootKey() (CipherKey, error) {
 	if err != nil {
 		util.CLIDebug("Failed to rename file. Current name: cipher.json")
 		util.RemovePath(meta.RootFolderPath)
-		util.RenamePath(rfBak, meta.RootFolderPath)
+		_ = util.RenamePath(rfBak, meta.RootFolderPath)
 		return ck, err
 	}
 
 	ck, err = LoadCipherKey()
 	if err != nil {
 		util.RemovePath(meta.RootFolderPath, meta.CipherFilePath)
-		util.RenamePath(rfBak, meta.RootFolderPath)
-		util.RenamePath(cfBak, meta.CipherFilePath)
+		_ = util.RenamePath(rfBak, meta.RootFolderPath)
+		_ = util.RenamePath(cfBak, meta.CipherFilePath)
 	}
 	return ck, err
 }

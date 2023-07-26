@@ -39,7 +39,11 @@ func TestUpdateCli(t *testing.T) {
 		tempIsMutual := util.IsMutual
 		util.IsMutual = true
 		write := new(bytes.Buffer)
-		ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+		ctx, err := prepareContextTest(&config.Profile{})
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
 		ctx.Write = write
 		UpdateCli(ctx)
 		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
@@ -54,7 +58,7 @@ func TestUpdateCli(t *testing.T) {
 	}
 }
 
-func getZipOrTarGzForUpdateTest(fileType string) (string, error) {
+func getZipOrTarGzForUpdateForTest(fileType string) (string, error) {
 	fileName, originFileType, contentType := getUpdateFileName()
 	if util.IsWindows() {
 		if fileType == "tar.gz" {
@@ -91,7 +95,7 @@ func TestDecompressCli(t *testing.T) {
 		if err != nil {
 			return
 		}
-		tempPath, err := getZipOrTarGzForUpdateTest(fileType)
+		tempPath, err := getZipOrTarGzForUpdateForTest(fileType)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -252,5 +256,5 @@ func TestRenameCli(t *testing.T) {
 func TestCheckUpdateShaValue(t *testing.T) {
 	err := checkUpdateShaValue([]byte("test"), "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
-		"Get \"https://test\": http: no Host in request URL")))
+		"http: no Host in request URL")))
 }

@@ -41,6 +41,9 @@ var (
 	// 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
 
+	// 支持国密算法的站点
+	SupportGMStation = []string{cnStation}
+
 	// 支持服务降级的站点
 	SupportDowngradeStation = []string{cnStation, intlStation}
 

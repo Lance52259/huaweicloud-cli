@@ -24,7 +24,7 @@ func Compatible() {
 			nameList := strings.Split(fi.Name(), util.Separator)
 			if len(nameList) == 3 {
 				newLogName := util.CliShortName + util.Separator + nameList[2] + util.CliLogFileSuffix
-				util.RenamePath(filepath.Join(meta.GetLogPath(), fi.Name()), filepath.Join(meta.GetLogPath(), newLogName))
+				_ = util.RenamePath(filepath.Join(meta.GetLogPath(), fi.Name()), filepath.Join(meta.GetLogPath(), newLogName))
 			}
 		}
 	}

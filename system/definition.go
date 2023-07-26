@@ -8,14 +8,15 @@ import (
 )
 
 const (
-	tooBigSingleSize = int64(5 << 20) // 5MB
-	tooBigTotalSize  = int64(1 << 30) // 1GB
-	tooManyFiles     = int(1 << 10)   // 1024个
+	randomCliPathLen = 12             // 下载cli的临时目录的名称长度
+	tooBigSingleSize = int64(5 << 20) // 解压离线数据包时，支持单个文件不超过5MB
+	tooBigTotalSize  = int64(1 << 30) // 解压离线数据包时，支持累计文件大小不超过1GB
+	tooManyFiles     = int(1 << 10)   // 解压离线数据包时，支持文件总数不超过1024个
 )
 
 var (
 	codelabsDomain              string
-	codelabsTemplateDetailUrl   string // 单个模板页面链接
+	codelabsTemplateDetailUrl   string // 单个模板网页链接
 	OriginRepoUrl               string
 	CliToolUrl                  string
 	DepositoryUrl               string

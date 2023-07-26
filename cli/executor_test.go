@@ -137,7 +137,7 @@ func TestIsServerError(t *testing.T) {
 }
 
 func TestGetRegionForYaml(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
+	ctx := model.InitializeMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
@@ -199,13 +199,15 @@ func TestSetArray(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn},
-		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
 	ctx.Command.IsHelp = true
 	ctx.Write = write
-	ctx.InputParams = meta.InputParams{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotNil(t, ctx.Command.Definition)
 
@@ -281,7 +283,7 @@ func TestRestInvoke(t *testing.T) {
 	preRequest.Body = "test"
 	preRequest.Headers = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "parse \"://test.com\": missing protocol scheme")))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "missing protocol scheme")))
 	assert.Nil(t, rsp)
 
 	preRequest.Scheme = "ftp"
@@ -303,7 +305,7 @@ func TestRecordNonEndingError(t *testing.T) {
 	recordNonEndingError(resp)
 	resp.Header = map[string][]string{"Content-Type": {"application/zip"}}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {htmlContentType}}
+	resp.Header = map[string][]string{"Content-Type": {util.HtmlContentType}}
 	recordNonEndingError(resp)
 }
 
@@ -427,15 +429,6 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.True(t, needSkpParam(command))
 	command.IsHelp = true
 	assert.False(t, needSkpParam(command))
-}
-
-func TestGetContentType(t *testing.T) {
-	response := &http.Response{Header: http.Header{}}
-	contentType := getContentType(response)
-	assert.Empty(t, contentType)
-	response.Header["Content-Type"] = []string{"test"}
-	contentType = getContentType(response)
-	assert.Equal(t, "test", contentType)
 }
 
 func TestProcessResponse(t *testing.T) {

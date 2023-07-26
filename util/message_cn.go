@@ -131,6 +131,7 @@ func configDictCN() {
 	dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,请输入%s认证模式相关的认证参数,或指定'--cli-mode=ecsAgency'"
 	dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持%s的值,支持的值为:%s"
 	dictCN[MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR] = "不支持配置文件中%s的值,支持的值为:%s.您可以运行`%s configure set --%s=value`修改其值"
+	dictCN[MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR] = "localDea的值不合法,请您执行`%s configure init`重新初始化配置"
 	dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,默认配置项为%s"
 	dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功"
 	dictCN[MSG_CONFIGURE_DELETE_SUCCESS] = "已删除所有配置信息"
@@ -209,8 +210,7 @@ func fileReadAndWriteDictCN() {
 	dictCN[MSG_COMPRESSING_FILE_PATH_INVALID_ERROR] = "解压文件路径非法"
 	dictCN[MSG_FILE_PATH_INVALID_ERROR] = "文件%s路径非法"
 	dictCN[MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR] = "解压文件个数超出限制."
-	dictCN[MSG_FILE_PERMISSION_ERROR] = "权限不足"
-	dictCN[MSG_FILE_FORMAT_ERROR] = "文件格式错误"
+	dictCN[MSG_FILE_PERMISSION_ERROR] = "访问被拒绝"
 	dictCN[MSG_DIR_NOT_EXIST_ERROR] = "文件目录不存在"
 	dictCN[MSG_DIR_NO_SPACE_ERROR] = "磁盘空间不足"
 	dictCN[MSG_FILE_FORMAT_RETRY_ERROR] = "内容格式化错误,请重试"
@@ -264,6 +264,7 @@ func usageDictCN() {
 	dictCN[MSG_QUERY_USAGE_TIP] = "筛选响应数据的JMESPath路径"
 	dictCN[MSG_OFFLINE_USAGE_TIP] = "是否使用离线模式%s"
 	dictCN[MSG_WARNING_USAGE_TIP] = "是否提示Warning信息%s"
+	dictCN[MSG_LOCAL_DEA_USAGE_TIP] = "本地数据的加密算法%s"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIP] = "是否同意隐私声明%s"
 }
 

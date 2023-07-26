@@ -75,6 +75,7 @@ const (
 	Offline                = "cli-offline"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	Warning                = "cli-warning"
+	LocalDea               = "cli-local-dea"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -118,7 +119,7 @@ const (
 )
 
 type Conf struct {
-	Configuration *Configuration
+	Configuration *configuration
 	CustomProfile *Profile
 	GetErr        error
 }
@@ -166,6 +167,7 @@ var (
 	AccountAuthentication    = []string{UserName, Password, Domain}
 	TokenAuthentication      = []string{XAuthToken}
 	ExpiredParams            = []string{OutputRows, OutputCols, JsonFilter}
+	DeaParams                = []string{LocalDea}
 )
 
 var (
@@ -186,7 +188,7 @@ var (
 
 	ConfigureCmdParams = map[string][]string{
 		InitOperation:   NonParam,
-		SetOperation:    ConfigureSetParams,
+		SetOperation:    AddDeaParamByStation(ConfigureSetParams),
 		ShowOperation:   ConfigureShowParams,
 		DeleteOperation: ConfigureDeleteParams,
 		ListOperation:   ConfigureListParams,
@@ -282,6 +284,7 @@ var (
 		Offline:               BoolValueList,
 		AgreePrivacyStatement: BoolValueList,
 		Warning:               BoolValueList,
+		LocalDea:              util.GetDeaList(),
 	}
 
 	TimeoutMap = map[string]time.Duration{

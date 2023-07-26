@@ -47,7 +47,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
 		assert.NotContains(t, write.String(), config.AgName)
 	}
-	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketSliceToString(config.BoolValueList)))
+	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIP))
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP))
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP))
@@ -69,7 +69,11 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestDisplayAvailableServices(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
@@ -86,7 +90,11 @@ func TestDisplayAvailableServices(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}, &config.Profile{})
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.InputParams = meta.InputParams{
 		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
@@ -332,13 +340,17 @@ func TestIsOpenApiV3(t *testing.T) {
 
 func TestCommandPrintHelpInfo(t *testing.T) {
 	year := strconv.Itoa(time.Now().Year())
-	command := &model.Command{Conf: &config.Conf{Configuration: &config.Configuration{Offline: util.FalseStr, Language: util.LangCn}}}
-	printHelpInfo(command, write)
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	printHelpInfo(ctx.Command, write)
 	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year+" www.huaweicloud.com")
 	write.Reset()
 
-	command.Service = "test"
-	printHelpInfo(command, write)
-	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud test <operation> --param1=value1 --param2=value2 ...\n\nService:\n  test\n\n", write.String())
+	ctx.Command.Service = "testNotExistService"
+	printHelpInfo(ctx.Command, write)
+	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud testNotExistService <operation> --param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n", write.String())
 	write.Reset()
 }

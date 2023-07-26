@@ -91,7 +91,7 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
 	if info, err := os.Stat(filename); err == nil {
 		if cl.MaxFileSize != 0 && info.Size() > cl.MaxFileSize*1024*1024 {
 			t := time.Now().Format(BasicDateFormat)
-			RenamePath(filename, filepath.Join(cl.Path, CliShortName+Separator+t+CliLogFileSuffix))
+			_ = RenamePath(filename, filepath.Join(cl.Path, CliShortName+Separator+t+CliLogFileSuffix))
 		}
 	}
 

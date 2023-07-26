@@ -45,7 +45,9 @@ func DoDownload() error {
 	}
 	// 解压前,备份原文件
 	metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
-	util.RenamePath(metaOriginPath, metaOriginPathBak)
+	if err = util.RenamePath(metaOriginPath, metaOriginPathBak); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+	}
 	util.CLIDebug("Decompressing offline metadata package…")
 	wg := &sync.WaitGroup{}
 	wg.Add(1)
@@ -60,7 +62,7 @@ func DoDownload() error {
 	if err != nil {
 		// 解压失败,恢复原备份
 		util.RemovePath(metaOriginPath)
-		util.RenamePath(metaOriginPathBak, metaOriginPath)
+		_ = util.RenamePath(metaOriginPathBak, metaOriginPath)
 		RemoveTempCompressedPackage(tempPath)
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
@@ -291,7 +293,7 @@ func CalShaValue(body []byte) (string, error) {
 func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 	util.WarnWithOutLineWrap(massage)
 	defer wg.Done()
-	ticker := time.NewTicker(1 * time.Second)
+	ticker := time.NewTicker(time.Second)
 	for i := 1; ; i++ {
 		select {
 		case <-done:
@@ -309,11 +311,11 @@ func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 
 // 升级/下载元数据包时，创建临时目录保存response的body
 func makeTempPath() string {
-	randomString, err := util.GenerateRandomData(12)
+	randomPath, err := util.GenerateRandomData(randomCliPathLen)
 	if err != nil {
-		randomString = util.CliShortName
+		randomPath = util.CliShortName
 	}
-	tempDir := filepath.Join(os.TempDir(), randomString)
+	tempDir := filepath.Join(os.TempDir(), randomPath)
 	if err = util.MakeDirIfNotExist(tempDir); err != nil {
 		tempDir = os.TempDir()
 	}

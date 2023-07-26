@@ -77,14 +77,72 @@ func TestGetPadding(t *testing.T) {
 	assert.Equal(t, 2, result)
 }
 
+func TestIsTwoLenPunctuation(t *testing.T) {
+	assert.False(t, isTwoLenPunctuation('测'))
+	assert.False(t, isTwoLenPunctuation('>'))
+	assert.True(t, isTwoLenPunctuation('《'))
+	assert.False(t, isTwoLenPunctuation(' '))
+	assert.True(t, isTwoLenPunctuation('￥'))
+}
+
+func TestGetRunePrintLen(t *testing.T) {
+	assert.Equal(t, hanSingleRunePrintLen, getRunePrintLen('测'))
+	assert.Equal(t, singleRunePrintLen, getRunePrintLen('>'))
+	assert.Equal(t, hanSingleRunePrintLen, getRunePrintLen('《'))
+	assert.Equal(t, singleRunePrintLen, getRunePrintLen(' '))
+	assert.Equal(t, singleRunePrintLen, getRunePrintLen(' '))
+}
+
 func TestSplitValue(t *testing.T) {
 	value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
 	str := splitValue(value, 10)
-	assert.Len(t, str, 13)
+	except := "f5283fc157\n6dREsdADME\n.mdREsdfAD\nMsdE.mdREs\ndgADME.mdR\nEsdgADME.m\ndREADME.md\nREADME.mdR\nsdgEADME.m\ndREADME.md\n04ee7b7073\na7a346714f\n7"
+	assert.Equal(t, except, str)
 
 	value = "f5283fc"
 	str = splitValue(value, 7)
-	assert.Len(t, str, 1)
+	assert.Equal(t, value, str)
+
+	value = "a测试test.要q测试.测t试多少字.测试l中英khj混合,再加上e英dh文sg标点khj符号,测试点e在khj中英,文混合e"
+	str = splitValue(value, 77)
+	except = "a测试test.要q测试.测t试多少字.测试l中英khj混合,再加上e英dh文sg标点khj符号,测\n试点e在khj中英,文混合e"
+	assert.Equal(t, except, str)
+
+	value = "a测试test。要q测试，测t试多少：测？！测试l；测￥试khj测试《测试点e是dh测&sg试点khj测试》测试点e“要khj～测试”中文版e————〔标abc〕......"
+	str = splitValue(value, 10)
+	except = "a测试test\n。要q测试\n，测t试多\n少：测？！\n测试l；测\n￥试khj测\n试《测试点\ne是dh测&sg\n试点khj测\n试》测试点\ne“要khj～\n测试”中文\n版e————〔\n标abc〕...\n..."
+	assert.Equal(t, except, str)
+
+	value = "测试一个比较长的没有其他字符的纯中文字符串测试一个比较长的没有其他字符的纯中文字符串来试试"
+	str = splitValue(value, 77)
+	except = "测试一个比较长的没有其他字符的纯中文字符串测试一个比较长的没有其他字符的纯中\n文字符串来试试"
+	assert.Equal(t, except, str)
+
+	value = "aasfdasdfafdsafsdfewst wwwwwwwwwwwwwwwwwwwwwwwwww wwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
+	str = splitValue(value, 77)
+	except = "aasfdasdfafdsafsdfewst wwwwwwwwwwwwwwwwwwwwwwwwww\u00a0wwwwwwwsdddddffffffffffffff\nffffffffffffffffrdwwwwwwwee"
+	assert.Equal(t, except, str)
+
+	value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee1111111111111"
+	str = splitValue(value, 23)
+	except = "aasfdasdfafdsafsdfewstw\nwwwwwwwwwwwwwwwwwwwwwww\nwwwwwwwwwsdddddffffffff\nffffffffffffffffffffffr\ndwwwwwwwee1111111111111"
+	assert.Equal(t, except, str)
+
+	value = "test"
+	str = splitValue(value, 0)
+	assert.Equal(t, NullString, str)
+}
+
+func TestGetPrintLen(t *testing.T) {
+	printLen, hanNum := getPrintLen("Failed to using jobId.")
+	assert.Equal(t, 22, printLen)
+	assert.Equal(t, 0, hanNum)
+	printLen, hanNum = getPrintLen("Error Message")
+	assert.Equal(t, 13, printLen)
+	assert.Equal(t, 0, hanNum)
+	printLen, hanNum = getPrintLen("测试 test")
+	assert.Equal(t, 9, printLen)
+	assert.Equal(t, 2, hanNum)
 }
 
 func TestGetColWides(t *testing.T) {
@@ -106,27 +164,6 @@ func TestGetColWides(t *testing.T) {
 	}
 	resultMap = getColWides(wideMap, 120)
 	assert.Equal(t, 100, resultMap["CreationDate"])
-}
-
-func TestSubstrByByte(t *testing.T) {
-	value := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
-	result := substrByByte(value, 77)
-	str := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发"
-	assert.Equal(t, result, str)
-
-	value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
-	result = substrByByte(value, 77)
-	str = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人"
-	assert.Equal(t, result, str)
-
-	value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
-	result = substrByByte(value, 77)
-	str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
-	assert.Equal(t, result, str)
-
-	value = "test"
-	result = substrByByte(value, 0)
-	assert.Equal(t, NullString, result)
 }
 
 func TestPrintTableBody(t *testing.T) {
@@ -576,23 +613,6 @@ func TestGetTerminalWide(t *testing.T) {
 	assert.Equal(t, 120, terminalWide)
 }
 
-func TestGetTempLen(t *testing.T) {
-	result := getTempLen([]byte{252}, 0)
-	assert.Equal(t, 6, result)
-
-	result = getTempLen([]byte{248}, 0)
-	assert.Equal(t, 5, result)
-
-	result = getTempLen([]byte{240}, 0)
-	assert.Equal(t, 4, result)
-
-	result = getTempLen([]byte{224}, 0)
-	assert.Equal(t, 3, result)
-
-	result = getTempLen([]byte{1}, 0)
-	assert.Equal(t, 2, result)
-}
-
 func TestCompleteColumns(t *testing.T) {
 	outputDef := &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
 	err := completeColumns(outputDef, paramMap1)
@@ -679,4 +699,78 @@ func TestQuoteSpecialKey(t *testing.T) {
 	assert.Equal(t, "\"中文\"", v)
 	v = quoteSpecialColKey("\"test中文\"")
 	assert.Equal(t, "\"test中文\"", v)
+}
+
+func TestGetTableLines_En(t *testing.T) {
+	opi := &OutputInfo{
+		OutputFormat:     TableFormat,
+		FilterExpression: "[].{\"" + "Product Name" + "\":" + "product_short" + ",\"" + "Error Code" + "\":error_code,\"" + "Error Message" + "\":error_message,\"" + "Description" + "\":error_description,\"" + "Action" + "\":error_solution}",
+		Fields:           []string{TableNum, "Product Name", "Error Code", "Error Message", "Description", "Action"},
+	}
+	es := []interface{}{
+		map[string]interface{}{
+			"error_code":        "Common.0011",
+			"error_description": "Failed to query JobVO using jobId.",
+			"error_message":     "query job fail.",
+			"error_solution":    "Check whether the jobId value is correct. If the jobId value is correct, check whether the request is delivered to the target EVS service node. If the request has been delivered, contact customer service to locate the fault.",
+			"product_short":     "EVS",
+		}}
+	tableLines, err := GetTableLines(opi, es)
+	assert.Nil(t, err)
+	except := `+---+------------+-----------+---------------+----------------------------------+----------------------------------+
+|No.|Product Name|Error Code | Error Message |           Description            |              Action              |
++---+------------+-----------+---------------+----------------------------------+----------------------------------+
+| 1 |    EVS     |Common.0011|query job fail.|Failed to query JobVO using jobId.|Check whether the jobId value is c|
+|   |            |           |               |                                  |orrect. If the jobId value is corr|
+|   |            |           |               |                                  |ect, check whether the request is |
+|   |            |           |               |                                  |delivered to the target EVS servic|
+|   |            |           |               |                                  |e node. If the request has been de|
+|   |            |           |               |                                  |livered, contact customer service |
+|   |            |           |               |                                  |       to locate the fault.       |
++---+------------+-----------+---------------+----------------------------------+----------------------------------+
+`
+	assert.Equal(t, except, tableLines)
+}
+
+func TestGetTableLines_Cn(t *testing.T) {
+	opi := &OutputInfo{
+		OutputFormat:     TableFormat,
+		FilterExpression: "[].{\"" + "产品名称" + "\":" + "product_short" + ",\"" + "错误码" + "\":error_code,\"" + "错误信息" + "\":error_message,\"" + "描述" + "\":error_description,\"" + "处理措施" + "\":error_solution}",
+		Fields:           []string{TableNum, "产品名称", "错误码", "错误信息", "描述", "处理措施"},
+	}
+	es := []interface{}{
+		map[string]interface{}{
+			"error_code":        "Common.0011",
+			"error_description": "租户ID错误。租户ID就是项目ID。",
+			"error_message":     "query job fail.",
+			"error_solution":    "确认jobId是否正确？！如jobId正确则确认请求是否发到（对应的）《EVS服务节点》，如请求已发送，则联系客服定位原因；若请求未发送，请联系客服将请求发到对应的【EVS服务节点，如：test】。",
+			"product_short":     "EVS",
+		},
+		map[string]interface{}{
+			"error_code":        "Common.0011",
+			"error_description": "通过JobID查询JobVO错误。",
+			"error_message":     "query job fail.",
+			"error_solution":    "确认〔jobId〕是否正确、如jobId正确则确认请求是否发到对应的「EVS服务节点」，〈＆如请求已发送，则联系客服定位原因～〉;若请求未发送，请联系客服将请求发到对应的『EVS服务节点』。",
+			"product_short":     "EVS",
+		},
+	}
+	tableLines, err := GetTableLines(opi, es)
+	assert.Nil(t, err)
+	except := `+---+--------+-----------+---------------+------------------------------------+------------------------------------+
+|No.|产品名称|  错误码   |   错误信息    |                描述                |              处理措施              |
++---+--------+-----------+---------------+------------------------------------+------------------------------------+
+| 1 |  EVS   |Common.0011|query job fail.|   租户ID错误。租户ID就是项目ID。   |确认jobId是否正确？！如jobId正确则确|
+|   |        |           |               |                                    |认请求是否发到（对应的）《EVS服务节 |
+|   |        |           |               |                                    |点》，如请求已发送，则联系客服定位原|
+|   |        |           |               |                                    |因；若请求未发送，请联系客服将请求发|
+|   |        |           |               |                                    |到对应的【EVS服务节点，如：test】。 |
++---+--------+-----------+---------------+------------------------------------+------------------------------------+
+| 2 |  EVS   |Common.0011|query job fail.|      通过JobID查询JobVO错误。      |确认〔jobId〕是否正确、如jobId正确则|
+|   |        |           |               |                                    |确认请求是否发到对应的「EVS服务节点 |
+|   |        |           |               |                                    |」，〈＆如请求已发送，则联系客服定位|
+|   |        |           |               |                                    |原因～〉;若请求未发送，请联系客服将 |
+|   |        |           |               |                                    |  请求发到对应的『EVS服务节点』。   |
++---+--------+-----------+---------------+------------------------------------+------------------------------------+
+`
+	assert.Equal(t, except, tableLines)
 }

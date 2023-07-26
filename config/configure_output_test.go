@@ -37,7 +37,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 		OutputWithCli: "aa",
 	}
 	err := CheckOutputFormatParams(outputValues, opi)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(OutputFormatList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList))))
 
 	outputValues[OutputWithCli] = util.JsonFormat
 	outputValues[OutputRows] = "vpcs"
@@ -58,7 +58,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 
 	outputValues[OutputNum] = "aa"
 	err = CheckOutputFormatParams(outputValues, opi)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketSliceToString(BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
 
 	outputValues[OutputWithCli] = util.TsvFormat
 	err = CheckOutputFormatParams(outputValues, opi)
@@ -112,7 +112,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
 	params[OutputNum] = &meta.InputParam{Value: "test", HasParsed: true}
 	opi = BuildInitOutputInfo()
-	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketSliceToString(BoolValueList))))
+	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
 
 	params[OutputNum].Value = util.TrueStr
 	opi = BuildInitOutputInfo()
@@ -142,5 +142,5 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	params[OutputWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
 	params[OutputColsWithCli] = &meta.InputParam{Value: "vpcs[0].name", HasParsed: true}
 	opi = BuildInitOutputInfo()
-	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketSliceToString(OutputFormatList))))
+	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList))))
 }
