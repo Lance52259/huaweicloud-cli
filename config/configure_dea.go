@@ -14,7 +14,7 @@ func getInputLocalDea(paramMap meta.InputParams) (util.Dea, error) {
 	}
 	localDea, err := util.ParseDea(localDeaValue.Value)
 	if err != nil {
-		return localDea, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList())))
+		return localDea, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList())))
 	}
 	delete(paramMap, localDeaKey)
 	return localDea, nil
@@ -23,7 +23,7 @@ func getInputLocalDea(paramMap meta.InputParams) (util.Dea, error) {
 func (c *configuration) changeDea(deaValue string) error {
 	dea, err := util.ParseDea(deaValue)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList())))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList())))
 	}
 	if dea == c.LocalDea {
 		return nil

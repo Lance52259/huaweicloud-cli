@@ -10,7 +10,7 @@ import (
 )
 
 func TestChangeNonce(t *testing.T) {
-	for _, dea := range util.SupportedDea {
+	for _, dea := range util.GetSupportDea() {
 		inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: dea.String(), HasParsed: true}}
 		c, err := createConfigureByParam(inputParam)
 		assert.Nil(t, err)

@@ -6,9 +6,9 @@ THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL
 
 ### Copyright Notice and License Texts
 
-**Software :** github.com/akavel/rsrc v0.8.0
+**Software :** github.com/VividCortex/ewma v1.2.0
 
-**Copyright notice :** Copyright (c) 2013-2017 The rsrc Authors.
+**Copyright notice :** Copyright (c) 2013 VividCortex
 
 **License :** MIT License
 
@@ -23,6 +23,35 @@ THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL
  The above copyright notice and this permission notice (including the next paragraph) shall be included in all copies or substantial portions of the Software. 
  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. 
 
+
+
+**Software :** github.com/cheggaaa/pb/v3 v3.0.8
+
+**Copyright notice :** Copyright (c) 2012-2015, Sergey Cherepanov
+Copyright 2013 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+ 
+  
+  Copyright (c) <year> <owner>.
+  
+ Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+  
+   1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+   2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+   3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+  
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+**Software :** github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28
+
+**Copyright notice :** https://github.com/clbanning/mxj
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
 
 
 **Software :** github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28
@@ -55,9 +84,76 @@ Copyright (c) 2015-2016 Dave Collins <dave@davec.name>
 
 
 
-**Software :** github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
+**Software :** github.com/emmansun/gmsm v0.16.0
 
-**Copyright notice :** Copyright 2012 Google Inc.
+**Copyright notice :** No copyright info provided
+
+**License :** MIT License
+
+Please see above.
+
+
+**Software :** github.com/emmansun/gmsm v0.16.0
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+
+**Software :** github.com/emmansun/gmsm v0.16.0
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 1-Clause License
+
+ 
+  
+   Copyright (c) <year> <owner> All rights reserved.  
+  
+  Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:  
+  
+   1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.  
+  
+  THIS SOFTWARE IS PROVIDED BY Berkeley Software Design, Inc. "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Berkeley Software Design, Inc. BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.  
+
+
+
+**Software :** github.com/fatih/color v1.12.0
+
+**Copyright notice :** Copyright (c) 2013 Fatih Arslan
+
+**License :** MIT License
+
+Please see above.
+
+
+**Software :** github.com/google/uuid v1.3.0
+
+**Copyright notice :** Copyright 2016 Google Inc.
+Copyright 2021 Google Inc.
+Copyright 2017 Google Inc.
+Copyright (c) 2009,2014 Google Inc.
+Copyright 2018 Google Inc.
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+
+**Software :** github.com/gookit/color v1.2.8
+
+**Copyright notice :** Copyright (c) 2016 inhere
+
+**License :** MIT License
+
+Please see above.
+
+
+**Software :** github.com/jmespath/go-jmespath v0.4.0
+
+**Copyright notice :** Copyright 2015 James Saryerwinnie
 
 **License :** Apache License 2.0
 
@@ -100,31 +196,13 @@ Copyright (c) 2015-2016 Dave Collins <dave@davec.name>
   
   END OF TERMS AND CONDITIONS 
   APPENDIX: How to apply the Apache License to your work. 
-  To apply the Apache License to your work, attach the following boilerplate notice, with the fields enclosed by brackets "[]" replaced with your own identifying information. (Don''t include the brackets!) The text should be enclosed in the appropriate comment syntax for the file format. We also recommend that a file or class name and description of purpose be included on the same "printed page" as the copyright notice for easier identification within third-party archives. 
+  To apply the Apache License to your work, attach the following boilerplate notice, with the fields enclosed by brackets "[]" replaced with your own identifying information. (Don't include the brackets!) The text should be enclosed in the appropriate comment syntax for the file format. We also recommend that a file or class name and description of purpose be included on the same "printed page" as the copyright notice for easier identification within third-party archives. 
   Copyright [yyyy] [name of copyright owner] 
   Licensed under the Apache License, Version 2.0 (the "License");  you may not use this file except in compliance with the License.  You may obtain a copy of the License at  
   http://www.apache.org/licenses/LICENSE-2.0 
   Unless required by applicable law or agreed to in writing, software  distributed under the License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the License for the specific language governing permissions and  limitations under the License.  
   
 
-
-
-**Software :** github.com/gookit/color v1.2.8
-
-**Copyright notice :** Copyright (c) 2016 inhere
-
-**License :** MIT License
-
-Please see above.
-
-
-**Software :** github.com/jmespath/go-jmespath v0.4.0
-
-**Copyright notice :** Copyright 2015 James Saryerwinnie
-
-**License :** Apache License 2.0
-
-Please see above.
 
 
 **Software :** github.com/jmespath/go-jmespath/internal/testify v1.5.1
@@ -136,7 +214,7 @@ Please see above.
 Please see above.
 
 
-**Software :** github.com/mattn/go-colorable v0.1.7
+**Software :** github.com/mattn/go-colorable v0.1.8
 
 **Copyright notice :** Copyright (c) 2016 Yasuhiro Matsumoto
 
@@ -145,7 +223,7 @@ Please see above.
 Please see above.
 
 
-**Software :** github.com/mattn/go-isatty v0.0.12
+**Software :** github.com/mattn/go-isatty v0.0.13-0.20200128103942-cb30d6282491
 
 **Copyright notice :** Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>
 
@@ -154,7 +232,7 @@ Please see above.
 Please see above.
 
 
-**Software :** github.com/mattn/go-runewidth v0.0.9
+**Software :** github.com/mattn/go-runewidth v0.0.12
 
 **Copyright notice :** Copyright (c) 2016 Yasuhiro Matsumoto
 
@@ -195,17 +273,16 @@ Please see above.
 
 **License :** BSD 3-Clause "New" or "Revised" License
 
- 
-  
-  Copyright (c) <year> <owner>.
-  
- Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-  
-   1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-   2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-   3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-  
- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+Please see above.
+
+
+**Software :** github.com/rivo/uniseg v0.2.0
+
+**Copyright notice :** Copyright (c) 2019 Oliver Kuederle
+
+**License :** MIT License
+
+Please see above.
 
 
 **Software :** github.com/sirupsen/logrus v1.8.1
@@ -237,16 +314,27 @@ Please see above.
 Please see above.
 
 
-**Software :** go-prompt v0.2.6
+**Software :** github.com/yuin/goldmark v1.4.13
 
-**Copyright notice :** No copyright info provided
+**Copyright notice :** Copyright (c) 2019 Yusuke Inuzuka
+
 
 **License :** MIT License
 
 Please see above.
 
 
-**Software :** golang.org/x/crypto v0.0.0-20220411220226-7b82a4e95df4
+**Software :** go-prompt v0.2.6
+
+**Copyright notice :** Copyright (c) 2017 Masashi SHIBATA
+
+
+**License :** MIT License
+
+Please see above.
+
+
+**Software :** golang.org/x/crypto v0.7.0
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
 Copyright 2015 The Go Authors
@@ -263,6 +351,7 @@ Copyright (c) 2020 The Go Authors
 Copyright (c) 2021 The Go Authors
 Copyright 2014 The Go Authors
 Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
 Copyright 2009 The Go Authors
 Copyright 2013 The Go Authors
 
@@ -271,7 +360,20 @@ Copyright 2013 The Go Authors
 Please see above.
 
 
-**Software :** golang.org/x/net v0.0.0-20211112202133-69e39bad7dc2
+**Software :** golang.org/x/mod v0.8.0
+
+**Copyright notice :** "Copyright (c) 2009 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2020 The Go Authors"
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+
+**Software :** golang.org/x/net v0.8.0
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
 Copyright 2016 The Go Authors
@@ -280,6 +382,7 @@ Copyright 2014 The Go Authors
 Copyright 2015 The Go Authors
 Copyright 2010 The Go Authors
 Copyright 2009 The Go Authors
+Copyright 2023 The Go Authors
 Copyright 2011 The Go Authors
 Copyright 2013 The Go Authors
 Copyright 2012 The Go Authors
@@ -287,6 +390,7 @@ Copyright (c) 2009 Apple Inc.
 Copyright 2018 The Go Authors
 Copyright 2021 The Go Authors
 (c) cc.fr
+Copyright 2022 The Go Authors
 Copyright 2020 The Go Authors
 Copyright 2019 The Go Authors
 (c) if err p.JoinGroup en0, &net.UDPAddr IP group
@@ -297,67 +401,69 @@ Copyright 2019 The Go Authors
 Please see above.
 
 
-**Software :** golang.org/x/sync v0.0.0-20190911185100-cd5d95a43a6e
+**Software :** golang.org/x/sync v0.1.0
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
+Copyright 2016 The Go Authors
 Copyright 2017 The Go Authors
 Copyright 2013 The Go Authors
-Copyright 2016 The Go Authors
 Copyright 2019 The Go Authors
+
 
 **License :** BSD 3-Clause "New" or "Revised" License
 
 Please see above.
 
 
-**Software :** golang.org/x/sys v0.0.0-20210615035016-665e8c7367d1
+**Software :** golang.org/x/sys v0.0.0-20220722155257-8c9f86f7a55f
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
 Copyright 2018 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2014 The Go Authors
+Copyright 2009 The Go Authors
 Copyright 2012 The Go Authors
 Copyright 2011 The Go Authors
-Copyright 2009 The Go Authors
-Copyright 2014 The Go Authors
 Copyright 2015 The Go Authors
 Copyright 2013 The Go Authors
-Copyright 2019 The Go Authors
-Copyright 2020 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2016 The Go Authors
 Copyright 2017 The Go Authors
 Copyright 2010 The Go Authors
-Copyright 2016 The Go Authors
 Copyright 2009,2010 The Go Authors
-Copyright 2021 The Go Authors
 
 **License :** BSD 3-Clause "New" or "Revised" License
 
 Please see above.
 
 
-**Software :** golang.org/x/term v0.0.0-20210422114643-f5beecf764ed
-
-**Copyright notice :** Copyright 2019 The Go Authors
-Copyright 2011 The Go Authors
-Copyright 2020 The Go Authors
-Copyright 2013 The Go Authors
-Copyright (c) 2009 The Go Authors
-
-**License :** BSD 3-Clause "New" or "Revised" License
-
-Please see above.
-
-
-**Software :** golang.org/x/text v0.3.6
+**Software :** golang.org/x/term v0.6.0
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
-Copyright 2015 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2011 The Go Authors
+
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+
+**Software :** golang.org/x/text v0.8.0
+
+**Copyright notice :** Copyright 2015 The Go Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2014 The Go Authors
 Copyright 2016 The Go Authors
 Copyright 2017 The Go Authors
+Copyright 2012 The Go Authors
+Copyright 2021 The Go Authors
 Copyright 2013 The Go Authors
 Copyright 2019 The Go Authors
-(c) oav!A (c) AY I
-(c) o23!A23$?PS-aa3/4!C$?H!Oa3/4SSU (c) OY
-(c) 3/4O|ha/1a!A+-Th3/4O|h+-UoX!A (c) OY
-(c) uSSg1/2a+-N (c) OY
 (c) AeHa (c)
 (c) aA"AE (c) 1AE
 (c) lEEe (c) AE
@@ -367,41 +473,33 @@ Copyright 2019 The Go Authors
 (c) (c) AAEE
 (c) EAiE (c)
 (c) Bv
-Copyright 2014 The Go Authors
-Copyright 2012 The Go Authors
+(c) oav!A (c) AY I
+(c) uSSg1/2a+-N (c) OY
 Copyright 2018 The Go Authors
 Copyright 2009 The Go Authors
 Copyright 2011 The Go Authors
+
 
 **License :** BSD 3-Clause "New" or "Revised" License
 
 Please see above.
 
 
-**Software :** golang.org/x/tools v0.0.0-20180917221912-90fa682c2a6e
+**Software :** golang.org/x/tools v0.6.0
 
 **Copyright notice :** Copyright (c) 2009 The Go Authors
 Copyright 2014 The Go Authors
-Copyright 2015 The Go Authors
 Copyright 2013 The Go Authors
 Copyright 2018 The Go Authors
-Copyright 2016 The Go Authors
-Copyright 2017 The Go Authors
-Copyright 2012 The Go Authors
-Copyright 2011 The Go Authors
 Copyright 2009 The Go Authors
-Copyright 2010 The Go Authors
-(c) x202007
-Copyright The Go Authors
-Copyright (c) 2007 Jorn Zaefferer
-Copyright (c) 2015 The Polymer Authors
-Copyright (c) 2014 The Polymer Project Authors
-Copyright (c) Microsoft Corporation
-Copyright (c) Microsoft
-Copyright (c) 2013-2016 Guy Bedford, Luke Hoban, Addy Osmani
-Copyright (c) 2016 Guy Bedford, Luke Hoban, Addy Osmani
+Copyright 2019 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2017 The Go Authors
 Copyright (c) 2017 The Go Authors
-Copyright 2016 The Go
+Copyright 2010 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2011 The Go Authors
 Copyright (c) 1994-1999 Lucent Technologies Inc.
 Portions Copyright (c) 1995-1997 C H Forsyth (forsyth@terzarima.net)
 Portions Copyright (c) 1997-1999 Vita Nuova Limited
@@ -410,7 +508,25 @@ Portions Copyright (c) 2004,2006 Bruce Ellis
 Portions Copyright (c) 2005-2007 C H Forsyth (forsyth@terzarima.net)
 Copyright (c) 2000-2007 Lucent Technologies Inc. and others
 Portions Copyright (c) 2009 The Go Authors
+Copyright 2012 The Go Authors
 Copyright 2013 jQuery Foundation and other contributors
+Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2023 The Go Authors
+Copyright Jorn Zaefferer
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+
+**Software :** golang.org/x/xerrors v0.0.0-20190717185122-a985d3407aa7
+
+**Copyright notice :** Copyright 2019 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2012 The Go Authors
+Copyright (c) 2019 The Go Authors
 
 **License :** BSD 3-Clause "New" or "Revised" License
 
