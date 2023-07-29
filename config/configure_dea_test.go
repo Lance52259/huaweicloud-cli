@@ -26,7 +26,7 @@ func TestGetInputLocalDea(t *testing.T) {
 	assert.Equal(t, util.IntlDea, d)
 	m = meta.InputParams{LocalDea: &meta.InputParam{Value: "test", HasParsed: true}}
 	_, err = getInputLocalDea(m)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
 	m = meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
 	d, err = getInputLocalDea(m)
 	assert.Nil(t, err)
@@ -167,7 +167,7 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 	}
 	assert.Equal(t, profileParam[XAuthTokenWithCli].Value, string(test))
 	err = c.changeDea(util.UnknownDea.String())
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
 	err = c.changeDea(util.IntlDea.String())
 	assert.Nil(t, err)
 	if err != nil {

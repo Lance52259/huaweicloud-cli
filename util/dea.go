@@ -18,9 +18,6 @@ const (
 	GMDea
 )
 
-// 支持的算法集合
-var SupportedDea = []Dea{IntlDea, GMDea}
-
 // 将加密算法转为一个string. E.g. 国密GMAlg转为string类型的gm
 func (dea Dea) String() string {
 	b, err := dea.MarshalText()
@@ -67,10 +64,16 @@ func ParseDea(alg string) (Dea, error) {
 	return UnknownDea, fmt.Errorf("not a valid local dea: %s", alg)
 }
 
+// 获取支持的dea列表
+func GetSupportDea() []Dea {
+	return []Dea{IntlDea, GMDea}
+}
+
+// 支持的算法集合
 func GetDeaList() []string {
-	deaList := make([]string, len(SupportedDea))
-	for index, dea := range SupportedDea {
-		deaList[index] = dea.String()
+	var deaList []string
+	for _, dea := range GetSupportDea() {
+		deaList = append(deaList, dea.String())
 	}
 	return deaList
 }

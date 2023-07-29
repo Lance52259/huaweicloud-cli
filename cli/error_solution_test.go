@@ -33,6 +33,13 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	processFailedRespBodyAndErrInfo(ctx, inputStr, "requestId")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC.2502")
 
+	tempWarnMode := util.WarnMode
+	util.WarnMode = false
+	ctx.Write.(*bytes.Buffer).Reset()
+	processFailedRespBodyAndErrInfo(ctx, inputStr, "requestId")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC.2502")
+	util.WarnMode = tempWarnMode
+
 	inputStr = `{"error": {"error_code": "HWCloudCliTest.05","error_msg": "Requested resources not found."}}`
 	ctx.Write.(*bytes.Buffer).Reset()
 	ctx.Command.Service = "HWCloudCliTest"

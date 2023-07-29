@@ -73,6 +73,10 @@ func TestParseDea(t *testing.T) {
 	EqualError(t, err, "not a valid local dea: unknown")
 }
 
+func TestGetSupportDea(t *testing.T) {
+	assert.Equal(t, []Dea{IntlDea, GMDea}, GetSupportDea())
+}
+
 func TestGetDeaList(t *testing.T) {
 	assert.Equal(t, []string{"intl", "gm"}, GetDeaList())
 }

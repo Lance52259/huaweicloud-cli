@@ -56,7 +56,7 @@ func TestAutoSetMode(t *testing.T) {
 
 func TestSetAuthParam(t *testing.T) {
 	var testParams meta.InputParams
-	for _, dea := range util.SupportedDea {
+	for _, dea := range util.GetSupportDea() {
 		testParams = meta.InputParams{
 			AgDomainId:        &meta.InputParam{Value: "test", HasParsed: true},
 			AgDomainName:      &meta.InputParam{Value: "test", HasParsed: true},
@@ -100,7 +100,7 @@ func TestSetAgAuthParam(t *testing.T) {
 
 func TestSetAKSKAuthParam(t *testing.T) {
 	var testParam meta.InputParams
-	for _, dea := range util.SupportedDea {
+	for _, dea := range util.GetSupportDea() {
 		testParam = meta.InputParams{
 			AccessKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
 			SecretKeyWithCli:     &meta.InputParam{Value: "test", HasParsed: true},
@@ -421,7 +421,7 @@ func TestCreateConfigureByParam(t *testing.T) {
 
 	inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: util.UnknownDea.String(), HasParsed: true}}
 	c, err = createConfigureByParam(inputParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(GetCliModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
 
 	inputParam = meta.InputParams{LocalDea: &meta.InputParam{Value: util.IntlDea.String(), HasParsed: true}}
 	c, err = createConfigureByParam(inputParam)
