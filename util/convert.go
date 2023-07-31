@@ -4,7 +4,7 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/clbanning/mxj"
+	"github.com/clbanning/mxj/v2/x2j"
 	"strconv"
 )
 
@@ -57,11 +57,7 @@ func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
 
 // 将xml形式的数据转为json形式
 func ConvertXMLtoJson(xmlStr string) (string, error) {
-	mv, err := mxj.NewMapXml([]byte(xmlStr))
-	if err != nil {
-		return NullString, err
-	}
-	jsonStr, err := json.Marshal(mv)
+	jsonStr, err := x2j.XmlToJson([]byte(xmlStr), false)
 	if err != nil {
 		return NullString, err
 	}
