@@ -63,6 +63,26 @@ Please see above.
 Please see above.
 
 
+**Software :** github.com/clbanning/mxj/v2 v2.5.5
+
+**Copyright notice :** Copyright 2012-2019, Charles Banning
+Copyright 2016 Charles Banning
+Copyright 2012-2014 Charles Banning
+Copyright (c) 2012-2021 Charles Banning <clbanning@gmail.com>
+Copyright 2012-2014, 2018 Charles Banning
+Copyright 2012-2017 Charles Banning
+Copyright 2012-2014, 2017 Charles Banning
+Copyright 2012-2016, 2018-2019 Charles Banning
+Copyright 2012-2016, 2019 Charles Banning
+Copyright (c) 2012-2016 Charles Banning <clbanning@gmail.com>
+Copyright 2012-2018 Charles Banning
+
+
+**License :** MIT License
+
+Please see above.
+
+
 **Software :** github.com/davecgh/go-spew v1.1.1
 
 **Copyright notice :** Copyright (c) 2012-2016 Dave Collins <dave@davec.name>
@@ -142,9 +162,10 @@ Copyright 2018 Google Inc.
 Please see above.
 
 
-**Software :** github.com/gookit/color v1.2.8
+**Software :** github.com/gookit/color v1.4.2
 
 **Copyright notice :** Copyright (c) 2016 inhere
+
 
 **License :** MIT License
 
@@ -308,6 +329,15 @@ Please see above.
 **Software :** github.com/stretchr/testify v1.7.0
 
 **Copyright notice :** Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors.
+
+**License :** MIT License
+
+Please see above.
+
+
+**Software :** github.com/xo/terminfo v0.0.0-20210125001918-ca9a967f8778
+
+**Copyright notice :** Copyright (c) 2016 Anmol Sethi
 
 **License :** MIT License
 
