@@ -140,7 +140,7 @@ Please see above.
 
 
 
-**Software :** github.com/fatih/color v1.12.0
+**Software :** github.com/fatih/color v1.13.0
 
 **Copyright notice :** Copyright (c) 2013 Fatih Arslan
 
@@ -158,16 +158,6 @@ Copyright (c) 2009,2014 Google Inc.
 Copyright 2018 Google Inc.
 
 **License :** BSD 3-Clause "New" or "Revised" License
-
-Please see above.
-
-
-**Software :** github.com/gookit/color v1.4.2
-
-**Copyright notice :** Copyright (c) 2016 inhere
-
-
-**License :** MIT License
 
 Please see above.
 
@@ -235,16 +225,17 @@ Please see above.
 Please see above.
 
 
-**Software :** github.com/mattn/go-colorable v0.1.8
+**Software :** github.com/mattn/go-colorable v0.1.9
 
 **Copyright notice :** Copyright (c) 2016 Yasuhiro Matsumoto
+
 
 **License :** MIT License
 
 Please see above.
 
 
-**Software :** github.com/mattn/go-isatty v0.0.13-0.20200128103942-cb30d6282491
+**Software :** github.com/mattn/go-isatty v0.0.14
 
 **Copyright notice :** Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>
 
@@ -329,15 +320,6 @@ Please see above.
 **Software :** github.com/stretchr/testify v1.7.0
 
 **Copyright notice :** Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors.
-
-**License :** MIT License
-
-Please see above.
-
-
-**Software :** github.com/xo/terminfo v0.0.0-20210125001918-ca9a967f8778
-
-**Copyright notice :** Copyright (c) 2016 Anmol Sethi
 
 **License :** MIT License
 

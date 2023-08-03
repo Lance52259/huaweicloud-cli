@@ -95,7 +95,7 @@ func buildSysParams() []string {
 		return OptionsLibNoAccountForHelp
 	} else if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
 		// 华为云、G42云不展示account、token、委托认证相关参数
-		return config.AddDeaParamByStation(OptionsLibNoPkiTokenForHelp)
+		return OptionsLibNoPkiTokenForHelp
 	}
 	return OptionsLibForHelp
 }

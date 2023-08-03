@@ -3,22 +3,22 @@ package util
 
 import (
 	"fmt"
-	"github.com/gookit/color"
+	"github.com/fatih/color"
 	"io"
 	"strings"
 )
 
 var (
 	// Error color style
-	Error = &color.Theme{Name: "error", Style: color.Style{color.OpBold, color.FgRed}}
+	Error = color.New(color.Bold, color.FgHiRed)
 	// Info color style
-	Info = &color.Theme{Name: "info", Style: color.Style{color.OpBold, color.FgGreen}}
+	Info = color.New(color.Bold, color.FgHiGreen)
 	// Warn color style
-	Warn = &color.Theme{Name: "warning", Style: color.Style{color.OpBold, color.FgYellow}}
+	Warn = color.New(color.Bold, color.FgHiYellow)
 	// Interact color style
-	Interact = &color.Theme{Name: "interact", Style: color.Style{color.OpBold, color.FgYellow}}
+	Interact = color.New(color.Bold, color.FgHiYellow)
 	// Note color style
-	Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
+	Note = color.New(color.Bold, color.FgHiCyan)
 	// 是否打印warning信息
 	WarnMode = true
 )
@@ -136,7 +136,7 @@ func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
 	if IsWindows() {
 		Note.Print(a...)
 	} else {
-		WritePrint(write, "%s", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+		WritePrint(write, "%s", color.New(color.Bold, color.FgHiCyan).Sprint(a...))
 	}
 }
 
@@ -154,7 +154,7 @@ func NoteWrite(write io.Writer, a ...interface{}) {
 	if IsWindows() {
 		Noteln(a...)
 	} else {
-		WritePrint(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+		WritePrint(write, "%s\n", color.New(color.Bold, color.FgHiCyan).Sprint(a...))
 	}
 }
 
@@ -163,7 +163,7 @@ func InfoWrite(write io.Writer, a ...interface{}) {
 	if IsWindows() {
 		Infoln(a...)
 	} else {
-		WritePrint(write, "%s\n", color.New(color.OpBold, color.FgGreen).Sprint(a...))
+		WritePrint(write, "%s\n", color.New(color.Bold, color.FgHiGreen).Sprint(a...))
 	}
 }
 

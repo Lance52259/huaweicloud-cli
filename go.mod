@@ -7,7 +7,7 @@ require (
 	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
 	github.com/clbanning/mxj/v2 v2.5.5
 	github.com/emmansun/gmsm v0.16.0
-	github.com/gookit/color v1.4.2
+	github.com/fatih/color v1.13.0
 	github.com/jmespath/go-jmespath v0.4.0
 	github.com/sirupsen/logrus v1.8.1
 	github.com/stretchr/testify v1.7.0
