@@ -12,11 +12,11 @@ import (
 )
 
 func TestMarshalXML(t *testing.T) {
-	var nullBodyMap ApiRequestBodyMap
+	nullBodyMap := ApiRequestBodyMap{}
 	err := nullBodyMap.MarshalXML(nil, xml.StartElement{})
 	assert.Nil(t, err)
 
-	var nullBodyItem ApiRequestBodyItem
+	nullBodyItem := ApiRequestBodyItem{}
 	err = nullBodyItem.MarshalXML(nil, xml.StartElement{})
 	assert.Nil(t, err)
 

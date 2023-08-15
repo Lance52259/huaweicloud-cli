@@ -90,9 +90,9 @@ func TestIsConfigureCommand(t *testing.T) {
 }
 
 func TestIsContainReservedParam(t *testing.T) {
-	standardParamKey := IsContainReservedParam(config.PasswordWithCli, CertifyReservedParams)
+	standardParamKey := IsContainReservedParam(config.PasswordWithCli, GetCertifySysParams())
 	assert.Equal(t, config.Password, standardParamKey)
-	standardParamKey = IsContainReservedParam("aa", CertifyReservedParams)
+	standardParamKey = IsContainReservedParam("aa", GetCertifySysParams())
 	assert.Empty(t, standardParamKey)
 }
 
@@ -176,7 +176,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	cmd := &Command{}
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(util.LangList), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
 	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
@@ -203,7 +203,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	err = SetGlobalModeByConfiguration(cmd, false)
 
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(util.LangList), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	err = SetGlobalModeByConfiguration(cmd, true)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)
@@ -244,8 +244,6 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	assert.Equal(t, util.TrueStr, command.Conf.Configuration.Offline)
 	util.SetLanguageVars(util.LangCn)
 }
-
-
 
 func TestSetDefaultGlobalVars(t *testing.T) {
 	setDefaultGlobalVars()

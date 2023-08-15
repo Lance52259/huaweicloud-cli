@@ -46,7 +46,7 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 		if ok && len(item.Items) > 0 {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item.Items, isLocalCache, nil
 		}
 	}
@@ -101,7 +101,7 @@ func getOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item, isLocalCache, nil
 		}
 	}
@@ -190,7 +190,7 @@ func getOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item, isLocalCache, nil
 		}
 	}
@@ -260,7 +260,7 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 	if fileErr == nil && fileCache.IsExpired() {
 		fileCache.Write()
 		util.CLIDebug(err.Error())
-		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
+		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIPS))
 		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 

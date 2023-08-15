@@ -240,7 +240,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
 
 func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
 	for _, paramRequired := range paramRequiredArr {
-		if str, isExist := paramRequired.(string); isExist && paramName == str {
+		if str, isStr := paramRequired.(string); isStr && paramName == str {
 			return true
 		}
 	}
@@ -923,7 +923,7 @@ func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.Inne
 }
 
 func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
-	for i, _ := range paramArr {
+	for i := range paramArr {
 		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
@@ -961,7 +961,7 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
 			}
 		}
 	}
-	// 来到这里  情况可能为$ref=#/definitions/POST
+	// 此处情况可能为$ref=#/definitions/POST
 	_, ok := tmpMap[tagRef].(string)
 	if ok {
 		return tagRef, nil

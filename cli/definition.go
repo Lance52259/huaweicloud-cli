@@ -162,22 +162,7 @@ var (
 		model.AutoCompleteOperate, model.LogOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	reqAuthHeader     = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
-	OptionsLibForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
-		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
-		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
-	OptionsLibNoAccountForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
-		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
-	OptionsLibNoPkiTokenForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
-		config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli, config.SkipSecureVerify}
+	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )
 

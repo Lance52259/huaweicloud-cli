@@ -46,7 +46,7 @@ func TestAutoCompletion(t *testing.T) {
 	commandLind = util.CliShortName + " --"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(ctx.Command.Conf, nil))
-	assert.Contains(t, suggests, prompt.Suggest{Text: model.ParamHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
+	assert.Contains(t, suggests, prompt.Suggest{Text: model.ParamHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIPS)})
 
 	commandLind = util.CliShortName + " -y --debug --help IAM KeystoneListProjects "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -75,17 +75,44 @@ func TestAutoCompletion(t *testing.T) {
 	commandLind = util.CliShortName + " update "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(ctx.Command.Conf, nil))
-	assert.Len(t, suggests, len(config.UpdateParams))
+	assert.Len(t, suggests, len(config.GetUpdateParams()))
 
 	commandLind = util.CliShortName + " --cli-mode="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.InitializeMiddleContext(ctx.Command.Conf, nil))
-	assert.Len(t, suggests, len(config.ModeListNoPkiToken))
+	assert.Len(t, suggests, len(config.GetShowModeList()))
 	config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
 	config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
 
-func TestGetPromptSuggest(t *testing.T) {
+func TestGetSysCommandPromptSuggest_Configure(t *testing.T) {
+	tempInteractive := util.InteractiveMode
+	util.InteractiveMode = true
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	complete := &Complete{}
+	ctx.InputParams = meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: string(meta.AkSk), IsCustom: false}}
+	ctx.Command.Service = model.ConfigureOperate
+	ctx.Command.Operation = config.SetOperation
+	result := complete.getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
+	assert.Len(t, result, len(config.GetConfigureSetParams())-7)
+	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
+
+	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParam{Value: util.TrueStr, IsCustom: false}}
+	ctx.Command.Operation = config.DeleteOperation
+	result = complete.getSysCommandPromptSuggest(ctx, config.GetConfigureDeleteParams())
+	assert.Len(t, result, len(config.GetConfigureDeleteParams())-1)
+	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description:
+	util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)})
+	util.InteractiveMode = tempInteractive
+}
+
+func TestGetSysCommandPromptSuggest(t *testing.T) {
 	tempInteractive := util.InteractiveMode
 	util.InteractiveMode = true
 	ctx, err := prepareContextForTest(nil)
@@ -96,20 +123,23 @@ func TestGetPromptSuggest(t *testing.T) {
 	paramList := []string{config.ProfileFieldWithCli, config.Interactive}
 	complete := &Complete{}
 	result := complete.getSysCommandPromptSuggest(ctx, paramList)
-	expectedResult := []prompt.Suggest{{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
-		{Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)}}
+	expectedResult := []prompt.Suggest{{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
+		{Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS)}}
 	assert.Equal(t, expectedResult, result)
 
 	ctx.InputParams = meta.InputParams{"--deBug": &meta.InputParam{Value: util.NullString, IsCustom: false}, config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
-	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
-	assert.Len(t, result, len(OptionsLibForHelp)-2)
-	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
-	assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
-	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
+	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
+	assert.Len(t, result, len(getSysParams())-10)
+	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS)})
+	assert.NotContains(t, result, prompt.Suggest{Text: config.RegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIPS)})
+	assert.NotContains(t, result, prompt.Suggest{Text: config.UserNameWithCli, Description: util.GetMessage(util.MSG_USERNAME_USAGE_TIPS)})
+	assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS)})
+	assert.NotContains(t, result, prompt.Suggest{Text: config.XAuthTokenWithCli, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
 
 	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	ctx.Command.IsHelp = true
-	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
+	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
 	assert.Len(t, result, 0)
 	ctx.Command.IsHelp = false
 
@@ -120,25 +150,10 @@ func TestGetPromptSuggest(t *testing.T) {
 		return
 	}
 	ctx.InputParams = params
-	result = complete.getSysCommandPromptSuggest(ctx, OptionsLibForHelp)
-	assert.Len(t, result, len(OptionsLibForHelp)-2)
-	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.UserNameWithCli, Description: util.GetMessage(util.MSG_USERNAME_USAGE_TIP)})
-
-	ctx.InputParams = meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: "AKSK", IsCustom: false}}
-	ctx.Command.Service = model.ConfigureOperate
-	ctx.Command.Operation = config.SetOperation
-	result = complete.getSysCommandPromptSuggest(ctx, config.ConfigureSetParams)
-	assert.Len(t, result, len(config.ConfigureSetParams)-2)
-	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList))})
-	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
-
-	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParam{Value: util.TrueStr, IsCustom: false}}
-	ctx.Command.Operation = config.DeleteOperation
-	result = complete.getSysCommandPromptSuggest(ctx, config.ConfigureDeleteParams)
-	assert.Len(t, result, len(config.ConfigureDeleteParams)-1)
-	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagWithCli, Description:
-	util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList))})
-	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
+	assert.Len(t, result, len(getSysParams())-10)
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AccessKeyWithCli, Description:
+	util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName)})
 	util.InteractiveMode = tempInteractive
 }
 
@@ -244,7 +259,6 @@ var (
 
 func forGetConfigParamTest() map[string][]prompt.Suggest {
 	buildConfigParamPromptsForTest()
-	buildLogParamPromptsForTest()
 	return map[string][]prompt.Suggest{
 		config.SetOperation:    configSetResult,
 		config.ListOperation:   configListResult,
@@ -256,8 +270,7 @@ func forGetConfigParamTest() map[string][]prompt.Suggest {
 func buildConfigParamPromptsForTest() {
 	configSetResult = []prompt.Suggest{}
 	reservedParamOptions := config.GetSysParamDescTip()
-	setParams := config.AddDeaParamByStation(config.ConfigureSetParamsNoPkiToken)
-	for _, param := range setParams {
+	for _, param := range config.GetConfigureSetParams() {
 		paramWithCli, ok := config.ReservedParamLib[param]
 		if ok {
 			param = paramWithCli
@@ -265,40 +278,40 @@ func buildConfigParamPromptsForTest() {
 		configSetResult = append(configSetResult, prompt.Suggest{Text: util.ParamPrefix + param, Description: reservedParamOptions[param]})
 	}
 	configListResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(config.OutputFormatList))},
-		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configShowResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(config.OutputFormatList))},
-		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configDeleteResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.CustomKeyWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.CustomKeyWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS)},
 	}
 }
 
 func buildLogParamPromptsForTest() {
 	logSetResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketJoined(config.LevelList))},
-		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, "1", "100", strconv.Itoa(util.DefaultFileSizeValue))},
-		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue))},
-		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
+		{Text: util.ParamPrefix + config.Level, Description: util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(config.GetLevelList()))},
+		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, "1", "100", strconv.Itoa(util.DefaultFileSizeValue))},
+		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue))},
+		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS)},
 	}
 }
 
 func forGetMetaParamTest() map[string][]prompt.Suggest {
 	metaDownloadResult := []prompt.Suggest{
-		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
-		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
+		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
+		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
 	}
 	return map[string][]prompt.Suggest{
 		config.ClearOperation:    {},
@@ -308,21 +321,21 @@ func forGetMetaParamTest() map[string][]prompt.Suggest {
 
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
 	templateListResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.OutputWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(config.OutputFormatList))},
-		{Text: util.ParamPrefix + config.QueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
-		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
+		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
+		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
 	}
 	templateDownloadResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.TemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.DownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
-		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
-		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
+		{Text: util.ParamPrefix + config.TemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.DownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
+		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
+		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
 	}
 	return map[string][]prompt.Suggest{
 		config.ListOperation:     templateListResult,
@@ -330,7 +343,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 	}
 }
 
-func TestGetSystemCommandParamForException(t *testing.T) {
+func TestGetSystemCommandParam_Configure(t *testing.T) {
 	complete := &Complete{}
 	var result []prompt.Suggest
 	ctx, err := prepareContextForTest(nil)
@@ -340,7 +353,8 @@ func TestGetSystemCommandParamForException(t *testing.T) {
 	}
 	result = complete.getSystemCommandParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command = &model.Command{Service: model.ConfigureOperate, Operation: config.SetOperation}
+	ctx.Command.Service = model.ConfigureOperate
+	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "cn", HasParsed: true}}
 	result = complete.getSystemCommandParam(ctx)
 	assert.Len(t, result, 0)
@@ -348,6 +362,31 @@ func TestGetSystemCommandParamForException(t *testing.T) {
 	complete.CurrentArgs = "--cli-lang="
 	result = complete.getSystemCommandParam(ctx)
 	assert.Equal(t, []prompt.Suggest{{Text: "--cli-lang=\"cn\"", Description: util.NullString}, {Text: "--cli-lang=\"en\"", Description: util.NullString}}, result)
+
+	configParamPrompt := forGetConfigParamTest()
+	complete.CurrentArgs = util.NullString
+	ctx.InputParams = make(meta.InputParams, 0)
+	for _, v := range []string{util.LangCn, util.LangEn} {
+		ctx.Command.Conf.Configuration.Language = v
+		for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.DefaultProfile} {
+			ctx.Command.Operation = val
+			result = complete.getSystemCommandParam(ctx)
+			suggests, ok := configParamPrompt[val]
+			if !ok {
+				suggests = []prompt.Suggest{}
+			}
+			if val == config.SetOperation {
+				assert.Equal(t, 5, len(suggests)-len(result))
+				assert.NotContains(t, result, prompt.Suggest{Text: config.SourceProfile, Description: util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS)})
+				assert.NotContains(t, result, prompt.Suggest{Text: config.AgName, Description: util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS)})
+				assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainId, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS)})
+				assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS)})
+				assert.NotContains(t, result, prompt.Suggest{Text: config.XAuthTokenWithCli, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
+			} else {
+				assert.EqualValues(t, suggests, result)
+			}
+		}
+	}
 }
 
 func TestGetSystemCommandParam(t *testing.T) {
@@ -358,22 +397,11 @@ func TestGetSystemCommandParam(t *testing.T) {
 	if err != nil {
 		return
 	}
+	buildLogParamPromptsForTest()
 	for _, v := range []string{util.LangCn, util.LangEn} {
 		ctx.Command.Conf.Configuration.Language = v
-		configParamPrompt := forGetConfigParamTest()
 		templateParamPrompt := forGetTemplateParamTest()
 		metaParamPrompt := forGetMetaParamTest()
-		ctx.Command.Service = model.ConfigureOperate
-		for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.DefaultProfile} {
-			ctx.Command.Operation = val
-			result = complete.getSystemCommandParam(ctx)
-			suggests, ok := configParamPrompt[val]
-			if !ok {
-				suggests = []prompt.Suggest{}
-			}
-			assert.EqualValues(t, suggests, result)
-		}
-
 		ctx.Command.Service = model.LogOperate
 		ctx.Command.Operation = config.SetOperation
 		result = complete.getSystemCommandParam(ctx)
@@ -409,26 +437,26 @@ func TestGetSystemParam(t *testing.T) {
 	ctx.Command.Service = model.ConfigureOperate
 	param := complete.getSystemParam(ctx)
 	expectResult := []prompt.Suggest{
-		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-		{Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-		{Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
-		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)},
+		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS)},
+		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS)},
+		{Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS)},
+		{Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS)},
+		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS)},
 	}
 	assert.Equal(t, expectResult, param)
 
 	complete = Complete{Args: []string{model.MetaOperate}, CurrentArgs: util.NullString}
-	expectResult = []prompt.Suggest{{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)}, {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)}}
+	expectResult = []prompt.Suggest{{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)}, {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)}}
 	ctx.Command.Service = model.MetaOperate
 	param = complete.getSystemParam(ctx)
 	assert.Equal(t, expectResult, param)
 
 	complete = Complete{Args: []string{model.AutoCompleteOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{
-		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
-		{Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
+		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS)},
+		{Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIPS)},
 	}
 	ctx.Command.Service = model.AutoCompleteOperate
 	param = complete.getSystemParam(ctx)
@@ -436,8 +464,8 @@ func TestGetSystemParam(t *testing.T) {
 
 	complete = Complete{Args: []string{model.LogOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS)},
 	}
 	ctx.Command.Service = model.LogOperate
 	param = complete.getSystemParam(ctx)
@@ -740,14 +768,15 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 
 	for _, boolValue := range []bool{true, false} {
 		for _, param := range []string{config.LangWithCli, config.OutputNumWithCli, config.SkipSecureVerify,
-			config.OutputWithCli, config.OutputNumWithCli, config.ModeWithCli, config.Level, config.Offline} {
+			config.Output, config.OutputNumWithCli, config.ModeWithCli, config.Level, config.Offline} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, testUserParam)
 			assert.True(t, matched)
 			sysParamValue := config.SystemParamValue[param]
 			if param == config.ModeWithCli {
-				sysParamValue = config.GetCliModeList()
+				assert.Len(t, suggests, len(config.GetShowModeList()))
+			} else {
+				assert.Len(t, suggests, len(sysParamValue()))
 			}
-			assert.Len(t, suggests, len(sysParamValue))
 		}
 		for _, param := range []string{"hElp", config.Lang, "Lang"} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, testUserParam)
@@ -759,7 +788,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 		if boolValue {
 			assert.Len(t, suggests, 1)
 		} else {
-			assert.Len(t, suggests, len(config.SystemParamValue[config.CustomFlagWithCli]))
+			assert.Len(t, suggests, len(config.SystemParamValue[config.CustomFlagWithCli]()))
 		}
 	}
 }
@@ -978,7 +1007,7 @@ func TestCompleteUpdateParam(t *testing.T) {
 	suggest := complete.completeUpdateParam(ctx)
 	assert.Len(t, suggest, 4)
 	assert.Contains(t, suggest, prompt.Suggest{Text: util.ParamPrefix + config.SkipSecureVerify,
-		Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP, util.BracketJoined(config.BoolValueList))})
+		Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	ctx.InputParams = meta.InputParams{config.ModeWithCli: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	suggest = complete.completeUpdateParam(ctx)
 	assert.Len(t, suggest, 0)

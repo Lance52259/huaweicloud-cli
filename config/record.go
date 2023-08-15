@@ -124,7 +124,7 @@ func askForAgreePrivacy(conf *Conf) bool {
 	if err != nil {
 		util.Errorln(err)
 	}
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIP, util.CliName))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIPS, util.CliName))
 	return true
 }
 

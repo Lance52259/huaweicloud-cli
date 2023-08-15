@@ -39,7 +39,7 @@ func DoDownload() error {
 	if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
 		return err
 	}
-	tempPath, err := WritePackageToTempPath(body, fileName, false)
+	tempPath, err := WritePackageToTempPath(body, fileName)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
@@ -54,7 +54,7 @@ func DoDownload() error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+	go util.SpinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
 	err = unZipMetadataPkg(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
@@ -289,26 +289,6 @@ func CalShaValue(body []byte) (string, error) {
 	return calValue, nil
 }
 
-// 解压时输出动画,提醒用户持续响应中
-func spinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
-	util.WarnWithOutLineWrap(massage)
-	defer wg.Done()
-	ticker := time.NewTicker(time.Second)
-	for i := 1; ; i++ {
-		select {
-		case <-done:
-			util.WarnPrintf("\r%s...\n", massage)
-			return
-		case <-ticker.C:
-			if i%4 == 0 {
-				util.WarnPrintf("\b\b\b%3c\b\b\b", ' ')
-			} else {
-				util.WarnPrintf("%c", '.')
-			}
-		}
-	}
-}
-
 // 升级/下载元数据包时，创建临时目录保存response的body
 func makeTempPath() string {
 	randomPath, err := util.GenerateRandomData(randomCliPathLen)
@@ -323,7 +303,7 @@ func makeTempPath() string {
 }
 
 // 下载压缩包至临时目录
-func WritePackageToTempPath(body []byte, fileName string, updateFlag bool) (string, error) {
+func WritePackageToTempPath(body []byte, fileName string) (string, error) {
 	tempDir := makeTempPath()
 	tempPath := filepath.Join(tempDir, fileName)
 	err := ioutil.WriteFile(tempPath, body, 0600)
@@ -431,7 +411,7 @@ func handleStatOfflineFileErr(filePath string, downloaded bool, err error) ([]by
 		if downloaded || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
 			return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
 		}
-		util.Warnln(util.GetMessage(util.MSG_OFFLINE_META_ORIGIN_FILE_NOT_EXIST_TIP))
+		util.Warnln(util.GetMessage(util.MSG_OFFLINE_META_ORIGIN_FILE_NOT_EXIST_TIPS))
 		if err := DoDownload(); err != nil {
 			return result, err
 		}

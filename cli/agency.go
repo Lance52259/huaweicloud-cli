@@ -234,7 +234,7 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 		return nil
 	}
 	if err := ctx.Command.Profile.IsValid(); err != nil {
-		return util.UseTagError(err)
+		return err
 	}
 	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.SourceProfile)
 	if err != nil {

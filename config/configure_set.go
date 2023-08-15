@@ -24,9 +24,9 @@ func (c *configuration) setCurrentProfile(curProfile string) {
 // 设置AgreePrivacy的值，并在值发生改变时记录日志
 func (c *configuration) setAgreePrivacy(agreePrivacy string) {
 	if agreePrivacy == util.TrueStr && c.AgreePrivacy != util.TrueStr {
-		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIP))
+		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_TIPS))
 	} else if agreePrivacy == util.FalseStr && c.AgreePrivacy == util.TrueStr {
-		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIP))
+		util.CliLogError(util.GetMessage(util.MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS))
 	}
 	c.AgreePrivacy = agreePrivacy
 }
@@ -70,7 +70,7 @@ func setProfileValue(paramMap meta.InputParams, profile *Profile) error {
 	}
 
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-	if err := profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value); err != nil {
+	if err := profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, true); err != nil {
 		return util.UseTagError(err)
 	}
 
@@ -105,6 +105,7 @@ func setProfileValue(paramMap meta.InputParams, profile *Profile) error {
 
 func setAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	setAgAuthParam(paramMap, profile)
+	setSsoAuthParam(paramMap, profile)
 	err := SetAKSKAuthParam(paramMap, profile)
 	if err != nil {
 		return err
@@ -115,6 +116,14 @@ func setAuthParam(paramMap meta.InputParams, profile *Profile) error {
 		return util.CliTagError(err)
 	}
 	return nil
+}
+
+// 向配置项中设置SSO模式相关参数
+func setSsoAuthParam(paramMap meta.InputParams, profile *Profile) {
+	_, ssoStartUrl := GetReservedParamValue(paramMap, SsoStartUrl)
+	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
+	_, ssoScope := GetReservedParamValue(paramMap, SsoScope)
+	profile.setSsoDelegating(ssoStartUrl.Value, ssoRegion.Value, ssoScope.Value)
 }
 
 // 向配置项中设置委托模式相关参数
@@ -161,7 +170,7 @@ func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
 
 	anonymizeAK := util.AnonymizePartial(ak)
 	util.ClearByteMemory(ak, sk)
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, anonymizeAK))
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIPS, anonymizeAK))
 	return nil
 }
 
@@ -181,7 +190,7 @@ func saveConfiguration(c *configuration) error {
 	// 获取用于加密的根密钥
 	rootCryptKey := util.CreateCryptKey(c.LocalDea, ck.roots, c.Nonce)
 	deCryptKey := c.Crypter
-	cryptKey, err := getEncryptCryptKey(c, []byte(rootCryptKey))
+	cryptKey, err := c.getEncryptCryptKey([]byte(rootCryptKey))
 	if err != nil {
 		util.CLIDebug("Failed to obtain message when saving configuration file.")
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
@@ -203,22 +212,6 @@ func saveConfiguration(c *configuration) error {
 	return nil
 }
 
-// 增加或修改配置信息
-func SetConfigure(conf *Conf, paramMap meta.InputParams) {
-	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
-		if util.InteractiveMode {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
-			return
-		}
-		setCustomParam(conf, paramMap)
-		return
-	}
-
-	if err := SetProfileContent(conf, paramMap); err != nil {
-		util.Errorln(err)
-	}
-}
-
 func createConfigureByParam(paramMap meta.InputParams) (*configuration, error) {
 	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
 		return createConfigurationByDea(util.IntlDea)
@@ -228,36 +221,6 @@ func createConfigureByParam(paramMap meta.InputParams) (*configuration, error) {
 		return nil, err
 	}
 	return createConfigurationByDea(dea)
-}
-
-// 分为新建profile和修改profile
-func SetProfileContent(conf *Conf, paramMap meta.InputParams) error {
-	if conf.GetErr != nil {
-		if NoConfigExistError(conf.GetErr.Error()) {
-			if conf.Configuration, conf.GetErr = createConfigureByParam(paramMap); conf.GetErr != nil {
-				return util.CliTagError(conf.GetErr)
-			}
-		} else {
-			util.CLIDebug("Failed to obtain configuration file to modify.")
-			return conf.GetErr
-		}
-	}
-	_, profileName := GetReservedParamValue(paramMap, ProfileField)
-	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
-	if err != nil {
-		return err
-	}
-	if !confirmContinue {
-		util.Infoln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		return nil
-	}
-	if err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
-		return err
-	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	return nil
 }
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
@@ -369,17 +332,22 @@ func checkNewSet(paramMap meta.InputParams) error {
 	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
 	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)
 	tkExist := AnyTargetParamExist(TokenAuthentication, paramMap)
+	ssoExist := AnyTargetParamExist(SsoAuthentication, paramMap)
 	if agExist {
-		agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
-		agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
-		agNameKey, _ := GetReservedParamValue(paramMap, AgName)
-		sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile)
-		if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString || sourceProfileName == util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+		if err := AllParamForAgExist(paramMap); err != nil {
+			return err
 		}
 		autoSetMode(paramMap, meta.Agency)
 	} else if modeValue.Value == string(meta.Agency) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+	}
+	if ssoExist {
+		if err := AllParamForSsoExist(paramMap); err != nil {
+			return err
+		}
+		autoSetMode(paramMap, meta.Sso)
+	} else if modeValue.Value == string(meta.Sso) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Sso), SsoStartUrl+util.Comma+SsoRegion))
 	}
 	if akSkExist {
 		if err := AllParamForAkSkExist(paramMap); err != nil {
@@ -394,13 +362,17 @@ func checkNewSet(paramMap meta.InputParams) error {
 	} else if modeValue.Value == string(meta.XAuthToken) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
 	}
-	if !agExist && !akSkExist && !tkExist && modeValue.Value != string(meta.EcsAgency) {
-		if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-			// 华为云、G42云不展示token、委托认证模式
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, string(meta.AkSk)))
+	if !agExist && !akSkExist && !tkExist && !ssoExist && modeValue.Value != string(meta.EcsAgency) {
+		modeList := GetShowModeList()
+		var ecsAgencyIndex int
+		for i := 0; i < len(modeList); i++ {
+			if modeList[i] == string(meta.EcsAgency) {
+				ecsAgencyIndex = i
+				break
+			}
 		}
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-			util.BracketJoined([]string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency)})))
+		modeList = append(modeList[:ecsAgencyIndex], modeList[ecsAgencyIndex+1:]...)
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, util.BracketJoined(modeList)))
 	}
 	return nil
 }

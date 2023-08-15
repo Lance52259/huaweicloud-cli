@@ -33,11 +33,6 @@ const (
 	ReadTimeout            = "read-timeout"
 	ConnectTimeout         = "connect-timeout"
 	RetryCount             = "retry-count"
-	SkipSecureVerify       = "cli-skip-secure-verify"
-	AgDomainId             = "cli-agency-domain-id"
-	AgDomainName           = "cli-agency-domain-name"
-	AgName                 = "cli-agency-name"
-	SourceProfile          = "cli-source-profile"
 	CustomFlag             = "custom"
 	CustomKey              = "custom-key"
 	Level                  = "level"
@@ -70,12 +65,20 @@ const (
 	JsonFilterWithCli      = "cli-json-filter"
 	CustomFlagWithCli      = "cli-custom"
 	CustomKeyWithCli       = "cli-custom-key"
-	OutputWithCli          = "cli-output"
-	QueryWithCli           = "cli-query"
+	Output                 = "cli-output"
+	Query                  = "cli-query"
 	Offline                = "cli-offline"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	Warning                = "cli-warning"
 	LocalDea               = "cli-local-dea"
+	SkipSecureVerify       = "cli-skip-secure-verify"
+	AgDomainId             = "cli-agency-domain-id"
+	AgDomainName           = "cli-agency-domain-name"
+	AgName                 = "cli-agency-name"
+	SourceProfile          = "cli-source-profile"
+	SsoStartUrl            = "cli-sso-start-url"
+	SsoRegion              = "cli-sso-region"
+	SsoScope               = "cli-sso-scopes"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -83,6 +86,7 @@ const (
 	SetOperation           = "set"
 	TestOperation          = "test"
 	ClearOperation         = "clear"
+	SsoOperation           = "sso"
 	DownloadOperation      = "download"
 	Description            = "Description"
 	Params                 = "Params"
@@ -118,55 +122,22 @@ const (
 	maxCustomParamKeyLen   = int(128)
 )
 
-type Conf struct {
-	Configuration *configuration
-	CustomProfile *Profile
-	GetErr        error
-}
-
 var (
 	IsGlobalService          = false
-	NonParam                 []string
-	ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
-		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
-		XAuthToken, SecurityToken, JsonFilter}
-	ConflictReservedParamLibNoAccount = []string{Region, AccessKey, SecretKey, DomainId, ProfileField,
-		SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
-		XAuthToken, SecurityToken, JsonFilter}
-	ConfigureCmd        = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
-	CompleteCmd         = []string{On, Off}
-	TemplateCmd         = []string{ListOperation, DownloadOperation}
-	LogCmd              = []string{SetOperation, ShowOperation}
-	MetaCmd             = []string{ClearOperation, DownloadOperation}
-	configureInitParams = []string{AccessKey, SecretKey, Region}
-	ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
-		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
-	ConfigureSetParamsNoPkiToken = []string{ProfileField, Mode, Region, AccessKey, SecretKey, SecurityToken, Lang,
-		SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
-	ConfigureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
-	ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
-	ConfigureDeleteParams    = []string{ProfileField, CustomFlag, CustomKey}
-	LogSetParams             = []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
+	CompleteCmd              = []string{On, Off}
+	TemplateCmd              = []string{ListOperation, DownloadOperation}
+	LogCmd                   = []string{SetOperation, ShowOperation}
+	MetaCmd                  = []string{ClearOperation, DownloadOperation}
 	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
-	TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
-	TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
-	UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-	MetaDownloadParams       = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-	NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgDomainId, AgDomainName, AgName, SourceProfile, EndpointWithCli}
-	LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-	ModeList                 = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
-	ModeListNoPkiToken       = []string{string(meta.AkSk), string(meta.EcsAgency)}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
-	OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
 	AkSkAuthentication       = []string{AccessKey, SecretKey, SecurityToken}
 	AccountAuthentication    = []string{UserName, Password, Domain}
 	TokenAuthentication      = []string{XAuthToken}
-	ExpiredParams            = []string{OutputRows, OutputCols, JsonFilter}
+	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoScope}
 	DeaParams                = []string{LocalDea}
 )
 
@@ -184,35 +155,37 @@ var (
 		DeleteOperation: configureDeleteHelp,
 		TestOperation:   configureTestHelp,
 		ClearOperation:  configureClearHelp,
+		SsoOperation:    configureSsoHelp,
 	}
 
-	ConfigureCmdParams = map[string][]string{
-		InitOperation:   NonParam,
-		SetOperation:    AddDeaParamByStation(ConfigureSetParams),
-		ShowOperation:   ConfigureShowParams,
-		DeleteOperation: ConfigureDeleteParams,
-		ListOperation:   ConfigureListParams,
-		TestOperation:   NonParam,
-		ClearOperation:  NonParam,
+	ConfigureCmdParams = map[string]func() []string{
+		InitOperation:   GetNonParams,
+		SetOperation:    GetConfigureSetParams,
+		ShowOperation:   GetConfigureShowParams,
+		DeleteOperation: GetConfigureDeleteParams,
+		ListOperation:   GetConfigureListParams,
+		SsoOperation:    GetConfigureSsoParams,
+		TestOperation:   GetNonParams,
+		ClearOperation:  GetNonParams,
 	}
 
-	LogCmdParams = map[string][]string{
-		ShowOperation: NonParam,
-		SetOperation:  LogSetParams,
+	LogCmdParams = map[string]func() []string{
+		ShowOperation: GetNonParams,
+		SetOperation:  GetLogSetParams,
 	}
 
-	TemplateCmdParams = map[string][]string{
-		ListOperation:     TemplateListParams,
-		DownloadOperation: TemplateDownloadParams,
+	TemplateCmdParams = map[string]func() []string{
+		ListOperation:     GetTemplateListParams,
+		DownloadOperation: GetTemplateDownloadParams,
 	}
 
-	MetaCmdParams = map[string][]string{
-		ClearOperation:    NonParam,
-		DownloadOperation: MetaDownloadParams,
+	MetaCmdParams = map[string]func() []string{
+		ClearOperation:    GetNonParams,
+		DownloadOperation: GetMetaDownloadParams,
 	}
 
-	UpdateCmdParams = map[string][]string{
-		util.NullString: UpdateParams,
+	UpdateCmdParams = map[string]func() []string{
+		util.NullString: GetUpdateParams,
 	}
 
 	AKSKConfigureParamMessage = map[string]string{
@@ -273,18 +246,18 @@ var (
 		util.ErrorLevel:   2,
 	}
 
-	SystemParamValue = map[string][]string{
-		Level:                 LevelList,
-		ModeWithCli:           ModeList,
-		LangWithCli:           util.LangList,
-		CustomFlagWithCli:     BoolValueList,
-		SkipSecureVerify:      BoolValueList,
-		OutputWithCli:         OutputFormatList,
-		OutputNumWithCli:      BoolValueList,
-		Offline:               BoolValueList,
-		AgreePrivacyStatement: BoolValueList,
-		Warning:               BoolValueList,
-		LocalDea:              util.GetDeaList(),
+	SystemParamValue = map[string]func() []string{
+		Level:                 GetLevelList,
+		ModeWithCli:           GetCheckModeList,
+		LangWithCli:           GetLangList,
+		CustomFlagWithCli:     GetBoolValueList,
+		SkipSecureVerify:      GetBoolValueList,
+		Output:                GetOutputFormatList,
+		OutputNumWithCli:      GetBoolValueList,
+		Offline:               GetBoolValueList,
+		AgreePrivacyStatement: GetBoolValueList,
+		Warning:               GetBoolValueList,
+		LocalDea:              util.GetDeaList,
 	}
 
 	TimeoutMap = map[string]time.Duration{

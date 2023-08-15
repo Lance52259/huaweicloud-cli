@@ -250,18 +250,14 @@ func TestPutParamToCtxByPosition(t *testing.T) {
 }
 
 func TestIsAuthParamWithCli(t *testing.T) {
-	param, paramWithCli := isAuthParamWithCli("aa")
-	assert.False(t, param)
-	assert.False(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.UserName)
-	assert.True(t, param)
-	assert.False(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.UserNameWithCli)
-	assert.True(t, param)
-	assert.True(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.Mode)
-	assert.False(t, param)
-	assert.False(t, paramWithCli)
+	sysParam := isAuthParamWithCli("aa")
+	assert.False(t, sysParam)
+	sysParam = isAuthParamWithCli(config.UserName)
+	assert.True(t, sysParam)
+	sysParam = isAuthParamWithCli(config.UserNameWithCli)
+	assert.True(t, sysParam)
+	sysParam = isAuthParamWithCli(config.Mode)
+	assert.False(t, sysParam)
 }
 
 func TestCheckSingleAuthParamGroup(t *testing.T) {

@@ -109,7 +109,7 @@ func setDomainIdByRemote(ctx *model.Context) {
 func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
-		return util.NullString, nil, errors.New("Region parameter is empty.")
+		return util.NullString, nil, errors.New("region parameter is empty")
 	}
 	getProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue

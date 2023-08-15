@@ -414,21 +414,30 @@ func TestHandleObsCommand(t *testing.T) {
 
 func TestNeedSkpParam(t *testing.T) {
 	command := &model.Command{}
-	assert.True(t, needSkpParam(command))
+	assert.True(t, cmdNeedSendReq(command))
 	command.Service = model.UpdateOperate
-	assert.True(t, needSkpParam(command))
+	assert.True(t, cmdNeedSendReq(command))
+
 	command.Service = model.ConfigureOperate
-	assert.False(t, needSkpParam(command))
+	assert.False(t, cmdNeedSendReq(command))
 	command.Service = "ConfiGure"
-	assert.False(t, needSkpParam(command))
-	command.Service = model.MetaOperate
-	assert.False(t, needSkpParam(command))
-	command.Operation = config.ClearOperation
-	assert.False(t, needSkpParam(command))
-	command.Operation = config.DownloadOperation
-	assert.True(t, needSkpParam(command))
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.SsoOperation
+	assert.True(t, cmdNeedSendReq(command))
 	command.IsHelp = true
-	assert.False(t, needSkpParam(command))
+	assert.False(t, cmdNeedSendReq(command))
+	command.IsHelp = false
+	command.Operation = config.SetOperation
+	assert.False(t, cmdNeedSendReq(command))
+
+	command.Service = model.MetaOperate
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.ClearOperation
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.DownloadOperation
+	assert.True(t, cmdNeedSendReq(command))
+	command.IsHelp = true
+	assert.False(t, cmdNeedSendReq(command))
 }
 
 func TestProcessResponse(t *testing.T) {

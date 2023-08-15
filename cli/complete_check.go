@@ -85,7 +85,7 @@ func buildPromptParamDesc(apiParam meta.InnerParam, category string) string {
 	}
 	if apiParam.ParamType != util.NullString {
 		if strings.Contains(apiParam.ParamType, util.ParamTypeNonFlag) {
-			apiParam.ParamType = strings.ReplaceAll(apiParam.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+			apiParam.ParamType = strings.ReplaceAll(apiParam.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIPS))
 		}
 		description = util.LeftBracket + apiParam.ParamType + util.RightBracket + util.OneSpaceStr + description
 	}
@@ -176,7 +176,7 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 	for inputParamKey := range ctx.InputParams {
 		isAllowed = false
 		for _, param := range paramCommand {
-			if util.IsElemInSlice(param, config.ExpiredParams) {
+			if util.IsElemInSlice(param, config.GetExpiredParams()) {
 				continue
 			}
 
@@ -195,6 +195,7 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 
 // 避免提示互相冲突的参数,如:table输出与json输出; account与AK/SK,Token; cli-custom值为true时,与除cli-profile外的参数冲突
 func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
+	// 避免提示不建议用户使用的参数
 	if isTheSameParam(currentParamKey, suggestParam) {
 		return true
 	}
@@ -221,9 +222,10 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		if suggestParam == config.ProfileFieldWithCli {
 			return false
 		}
-		return model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString
+		return model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString
 	}
-	if currentParamKey != config.ProfileFieldWithCli && model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString {
+	if currentParamKey != config.ProfileFieldWithCli &&
+		model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString {
 		return currentParamKey == config.CustomFlagWithCli
 	}
 	return false
@@ -237,8 +239,8 @@ func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) 
 	}
 	var allowParams []string
 	allParams := map[string]bool{}
-	for _, params := range paramList {
-		for _, param := range params {
+	for _, paramsFunc := range paramList {
+		for _, param := range paramsFunc() {
 			exist, ok := allParams[param]
 			if ok && exist {
 				continue

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
 import (
@@ -415,7 +415,7 @@ func TestFormatTableResult(t *testing.T) {
 
 func TestArrayOrSliceTableOutput(t *testing.T) {
 	op := &Output{Format: TableFormat, Query: "[]", RowNumber: NullString}
-	testParam := []interface{}{}
+	var testParam []interface{}
 	output, err := arrayOrSliceTableOutput(op, testParam, 120)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR)))
 	assert.Empty(t, output)

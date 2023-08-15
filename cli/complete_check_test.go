@@ -23,16 +23,6 @@ var (
 	}
 )
 
-// 清空map内容的同时，不改变map的引用
-func cleanParamMap(itemParamMap, testDefinedParamMap map[string]string) {
-	for k := range itemParamMap {
-		delete(itemParamMap, k)
-	}
-	for k := range testDefinedParamMap {
-		delete(testDefinedParamMap, k)
-	}
-}
-
 func parseCompleteParameter(params []string, ctx *model.Context) {
 	ctx.InputParams = meta.InputParams{}
 	ctx.BodyParams = meta.InputParams{}
@@ -194,18 +184,18 @@ func TestCheckSysParamLegal(t *testing.T) {
 	}
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: util.NullString, IsCustom: false}}
 	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign, "--Help"}, CurrentArgs: util.ParamPrefix + config.LangWithCli}
-	legal := complete.checkSysParamLegal(ctx, OptionsLibForHelp)
+	legal := complete.checkSysParamLegal(ctx, getSysParams())
 	assert.True(t, legal)
 
 	complete.CurrentArgs = util.ParamPrefix + config.LangWithCli + util.EqualSign
-	legal = complete.checkSysParamLegal(ctx, OptionsLibForHelp)
+	legal = complete.checkSysParamLegal(ctx, getSysParams())
 	assert.False(t, legal)
 
 	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign + "ss", model.ParamHelp, util.ParamPrefix + config.Level + util.EqualSign + util.InfoLevel}
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "ss", IsCustom: false},
 		config.Level: &meta.InputParam{Value: util.InfoLevel, IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileField + util.EqualSign
-	legal = complete.checkSysParamLegal(ctx, OptionsLibForHelp)
+	legal = complete.checkSysParamLegal(ctx, getSysParams())
 	assert.False(t, legal)
 
 	complete.Parameter = []string{"-Y", util.ParamDebug}
@@ -219,18 +209,18 @@ func TestCheckSysParamLegal(t *testing.T) {
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "ss", IsCustom: false},
 		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign
-	confParameter, ok := config.ConfigureCmdParams[config.SetOperation]
+	confParamFunc, ok := config.ConfigureCmdParams[config.SetOperation]
 	assert.True(t, ok)
 	if !ok {
 		return
 	}
-	legal = complete.checkSysParamLegal(ctx, confParameter)
+	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 
 	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagWithCli + util.EqualSign + util.TrueStr, model.ParamHelp, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
 	ctx.InputParams = meta.InputParams{config.CustomFlagWithCli: &meta.InputParam{Value: util.TrueStr, IsCustom: false},
 		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
-	legal = complete.checkSysParamLegal(ctx, confParameter)
+	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 }
 

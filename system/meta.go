@@ -39,20 +39,14 @@ func OperatorMeta(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIPS, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	if ctx.Command.Operation == config.ClearOperation {
 		ClearMeta()
 		return
 	}
-	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := model.CheckTimeoutParams(ctx); err != nil {
-		util.Errorln(err)
-		return
-	}
 	// 从obs下载离线元数据包
-
 	if !isNeedDownload() {
 		return
 	}
@@ -87,7 +81,7 @@ func askIfDownloadOfflinePackage() bool {
 		util.IsMutual = false
 		return true
 	}
-	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIP))
+	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_INTERACTIVE_TIPS))
 	inputStr, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error())))
@@ -96,7 +90,7 @@ func askIfDownloadOfflinePackage() bool {
 	if inputStr {
 		return true
 	}
-	util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
+	util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 	return false
 }
 
@@ -107,7 +101,7 @@ func ClearMeta() {
 	if cleanTemplateResult && cleanSystemCacheResult {
 		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS))
 	} else {
-		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_FINISH_TIP))
+		util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_FINISH_TIPS))
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"hwcloudcli/auth"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -188,20 +189,20 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 // 构造获取Token时的request并发送请求获取token
 func obtainAccountTokenFromRemote(ctx *model.Context) ([]byte, error) {
 	var token []byte
-	cliRequest, bodyStr, err := prepareForObtainToken(ctx)
+	cliRequestForObtainToken, bodyStr, err := prepareForObtainToken(ctx)
 	if err != nil {
 		return token, err
 	}
-	var url string
+	var obtainTokenUrl string
 	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+	for _, host := range cliRequestForObtainToken.HostList {
+		obtainTokenUrl = model.ConstructUrl(cliRequestForObtainToken.Scheme, host, cliRequestForObtainToken.Path, cliRequestForObtainToken.Query)
+		if request, err = http.NewRequest(cliRequestForObtainToken.Method, obtainTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
 		}
-		util.CLIDebug("RequestUrl: " + url)
+		util.CLIDebug("RequestUrl: " + obtainTokenUrl)
 		if token, err = obtainTokenFromReq(request); err != nil {
 			util.CLIDebug(err.Error())
 			err = util.OpenApiTagError(err)
@@ -455,7 +456,7 @@ func getIamHostByRegion(region string, endpointList *meta.EndpointList) []string
 func logWhenExchangeTokenFailed(err error) {
 	util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
 	util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIPS))
 }
 
 func buildTempProfileByParams(ctx *model.Context) error {
@@ -538,7 +539,12 @@ func setProfileFromConfig(ctx *model.Context) error {
 			return err
 		}
 	}
-	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
+	// 模式为sso时，判断stsToken是否过期，若过期则需根据accessToken刷新stsToken，若accessToken过期，提示用户重新sso登录
+	err = auth.RefreshStsToken(ctx.Command.Conf, ctx.Command.Conf.CustomProfile)
+	if err != nil {
+		return util.UseTagError(err)
+	}
+	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile不需要持久化的内容
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.Mode)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
@@ -563,10 +569,7 @@ func setProfileFromConfig(ctx *model.Context) error {
 	if err = convertEcsAgProfileToAKSKProfile(ctx.Command.Profile); err != nil {
 		return err
 	}
-	if err = ctx.Command.Profile.IsValid(); err != nil {
-		return util.UseTagError(err)
-	}
-	return nil
+	return ctx.Command.Profile.IsValid()
 }
 
 // 设置profile信息
@@ -594,8 +597,12 @@ func setProfile(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err = buildTempProfileByParams(ctx); err != nil {
 		return err
 	}
-	if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.HasProjectIdParam && ctx.Command.Profile.AuthMode == meta.AkSk {
+	if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.HasProjectIdParam && isNeedGetProjectIdMode(ctx.Command.Profile.AuthMode) {
 		setProjectIdByRemote(ctx, regionValue)
 	}
 	return nil
+}
+
+func isNeedGetProjectIdMode(mode meta.AuthMode) bool {
+	return mode == meta.AkSk || mode == meta.Sso
 }

@@ -168,6 +168,12 @@ func CliLogInfoAndDebug(msg ...interface{}) {
 	CliLogInfo(msg...)
 }
 
+// 记录INFO级别日志并且INFO打印
+func CliLogInfoAndInfoln(msg ...interface{}) {
+	Infoln(msg...)
+	CliLogInfo(msg...)
+}
+
 // 记录WARNING级别日志
 func CliLogWarning(msg ...interface{}) {
 	if CliLog == nil {

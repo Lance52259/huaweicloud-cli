@@ -16,9 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 )
 
 func TestDoDownload(t *testing.T) {
@@ -117,7 +115,7 @@ func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
 	if err != nil {
 		return util.NullString, err
 	}
-	return WritePackageToTempPath(body, fileName, false)
+	return WritePackageToTempPath(body, fileName)
 }
 
 func TestDecompressFile(t *testing.T) {
@@ -202,18 +200,6 @@ func TestCalShaValue(t *testing.T) {
 	result, err := CalShaValue([]byte("1234"))
 	assert.Nil(t, err)
 	assert.Len(t, result, 64)
-}
-
-func TestSpinnerDuringBusy(t *testing.T) {
-	wg := &sync.WaitGroup{}
-	wg.Add(1)
-	sig := make(chan struct{})
-	defer close(sig)
-	go spinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-	time.Sleep(3 * time.Second)
-	sig <- struct{}{}
-	wg.Wait()
-	assert.True(t, true)
 }
 
 func TestMakeTempPath(t *testing.T) {

@@ -25,7 +25,7 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err != nil {
 		return err
 	}
-	// 是否需要赋值重试次数
+	// 是否需要重新赋值重试次数
 	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCount)
 	if len(retryCountKey) > 0 {
 		retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
@@ -34,7 +34,6 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 		}
 		ctx.Command.Profile.RetryCount = retryCountInt
 	}
-
 	return nil
 }
 

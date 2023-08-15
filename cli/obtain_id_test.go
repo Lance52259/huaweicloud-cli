@@ -45,7 +45,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 	}
 	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
-	util.EqualError(t, err, "Region parameter is empty.")
+	util.EqualError(t, err, "region parameter is empty")
 
 	assert.Empty(t, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)

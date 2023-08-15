@@ -262,7 +262,7 @@ func TestIsRegionValid(t *testing.T) {
 	assert.Nil(t, err)
 	ctx.Command.IsHelp = false
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS)))
 	ctx.Command.Service = "HWCloudCliTest123"
 	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))

@@ -36,7 +36,7 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	err = BuildSkpSecureVerify(command, inputCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.BracketJoined(config.BoolValueList))))
-	assert.Len(t, inputCmd, 2)
+	assert.Len(t, inputCmd, 3)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
 	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
 	ClientSkipSecureVerify = &SkipSecureVerify{}
@@ -64,7 +64,7 @@ func TestBuildHttpClient(t *testing.T) {
 
 func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{}
-	flag, err := verificationSkpSecureVerify()
+	flag, err := verificationSkpSecureVerify(false)
 	assert.Nil(t, err)
 	assert.True(t, flag)
 
@@ -72,26 +72,26 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.command.IsAutoComplete = true
 	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.isHandled = true
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
 	assert.Nil(t, err)
 	assert.False(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.True(t, flag)
@@ -99,7 +99,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.InputParam{Value: util.FalseStr, HasParsed: true}
 	util.Environment = "prod"
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
 	assert.False(t, flag)
@@ -107,7 +107,58 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
 	util.Environment = "beta"
-	flag, err = verificationSkpSecureVerify()
+	flag, err = verificationSkpSecureVerify(false)
+	assert.True(t, ClientSkipSecureVerify.isHandled)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
+	assert.True(t, flag)
+}
+
+func TestVerificationSkpSecureVerify_configure(t *testing.T) {
+	ClientSkipSecureVerify = &SkipSecureVerify{}
+	flag, err := verificationSkpSecureVerify(true)
+	assert.Nil(t, err)
+	assert.True(t, flag)
+
+	ClientSkipSecureVerify.command = &Command{Conf: &config.Conf{}}
+	ClientSkipSecureVerify.command.IsAutoComplete = true
+	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+	ClientSkipSecureVerify.isHandled = true
+	flag, err = verificationSkpSecureVerify(true)
+	assert.Nil(t, err)
+	assert.False(t, flag)
+
+	ClientSkipSecureVerify.isHandled = false
+	flag, err = verificationSkpSecureVerify(true)
+	assert.True(t, ClientSkipSecureVerify.isHandled)
+	assert.Nil(t, err)
+	assert.True(t, flag)
+
+	ClientSkipSecureVerify.isHandled = false
+	ClientSkipSecureVerify.cliProfileParam = &meta.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
+	flag, err = verificationSkpSecureVerify(true)
+	assert.True(t, ClientSkipSecureVerify.isHandled)
+	assert.Nil(t, err)
+	assert.True(t, flag)
+
+	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
+	ClientSkipSecureVerify.isHandled = false
+	flag, err = verificationSkpSecureVerify(true)
+	assert.True(t, ClientSkipSecureVerify.isHandled)
+	assert.Nil(t, err)
+	assert.True(t, flag)
+
+	ClientSkipSecureVerify.isHandled = false
+	ClientSkipSecureVerify.skipSecureVerifyParam = &meta.InputParam{Value: util.FalseStr, HasParsed: true}
+	util.Environment = "prod"
+	flag, err = verificationSkpSecureVerify(true)
+	assert.True(t, ClientSkipSecureVerify.isHandled)
+	assert.Nil(t, err)
+	assert.False(t, flag)
+
+	ClientSkipSecureVerify.isHandled = false
+	ClientSkipSecureVerify.skipSecureVerifyParam.Value = util.TrueStr
+	util.Environment = "beta"
+	flag, err = verificationSkpSecureVerify(true)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 	assert.True(t, flag)
@@ -130,7 +181,7 @@ func prepareCommandTest(paramMap meta.InputParams, profile *config.Profile, prof
 
 func TestSetProfileForCommandByParam(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf:
-		&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}}}
+	&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}}}
 	flag, err := setProfileForCommandByParam()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
@@ -143,7 +194,7 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	paramMap := meta.InputParams{
 		config.AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		config.SecretKey: &meta.InputParam{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
-	ClientSkipSecureVerify.command, err = prepareCommandTest(paramMap, nil,"setProfileForCommandByParam" )
+	ClientSkipSecureVerify.command, err = prepareCommandTest(paramMap, nil, "setProfileForCommandByParam")
 	assert.Nil(t, err)
 	if err != nil {
 		return

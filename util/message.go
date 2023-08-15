@@ -19,6 +19,8 @@ var (
 	Interact = color.New(color.Bold, color.FgHiYellow)
 	// Note color style
 	Note = color.New(color.Bold, color.FgHiCyan)
+	// Ask color style
+	Ask = color.New(color.Bold, color.BgBlack)
 	// 是否打印warning信息
 	WarnMode = true
 )
@@ -56,6 +58,8 @@ func init() {
 	agDictEN()
 	envDictCN()
 	envDictEN()
+	ssoDictCN()
+	ssoDictEN()
 }
 
 func GetMessage(msgCode string) string {
@@ -118,6 +122,16 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	Warn.Print(a...)
 }
 
+// 以 Ask style 打印信息
+func AskWithOutLineWrap(a ...interface{}) {
+	Ask.Print(a...)
+}
+
+// 以 Info style 打印信息,不换行
+func InfoWithOutLineWrap(a ...interface{}) {
+	Info.Print(a...)
+}
+
 // 以特定格式输出Warn信息
 func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
@@ -126,7 +140,7 @@ func WarnPrintf(format string, a ...interface{}) {
 	Warn.Printf(format, a...)
 }
 
-// Noteln 以 Note style 打印信息
+// Noteln 以 Note style 打印信息并换行
 func Noteln(a ...interface{}) {
 	Note.Println(a...)
 }

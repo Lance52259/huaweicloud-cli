@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -38,13 +38,13 @@ func sortPromptSuggest(result []prompt.Suggest) {
 
 func buildConfigureOperateSuggests() []prompt.Suggest {
 	configOperationSuggests := []prompt.Suggest{
-		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-		{Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-		{Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
-		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)},
+		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS)},
+		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS)},
+		{Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS)},
+		{Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS)},
+		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS)},
 	}
 	if util.InteractiveMode {
 		return configOperationSuggests[1:]
@@ -55,42 +55,42 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
 // 返回meta命令的operation提示
 func buildMetaOperateSuggests() []prompt.Suggest {
 	return []prompt.Suggest{
-		{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)},
-		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)},
+		{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)},
+		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)},
 	}
 }
 
 func buildAutoCompleteOperateSuggests() []prompt.Suggest {
 	return []prompt.Suggest{
-		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
-		{Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
+		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS)},
+		{Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIPS)},
 	}
 }
 
 func buildLogOperateMap() []prompt.Suggest {
 	return []prompt.Suggest{
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS)},
 	}
 }
 
 func getSystemCommandMap() map[string]string {
 	return map[string]string{
-		model.ConfigureOperate:    util.GetMessage(util.MSG_CONFIG_HELP_TIP),
-		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName),
-		model.MetaOperate:         util.GetMessage(util.MSG_META_USAGE_TIP),
-		model.VersionOperate:      util.GetMessage(util.MSG_VERSION_USAGE_TIP),
-		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP),
-		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIP),
-		model.TemplateOperate:     util.GetMessage(util.MSG_TEMPLATE_HELP_TIP),
-		model.ObsOperate:          util.GetMessage(util.MSG_OBS_HELP_TIP),
+		model.ConfigureOperate:    util.GetMessage(util.MSG_CONFIG_HELP_TIPS),
+		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName),
+		model.MetaOperate:         util.GetMessage(util.MSG_META_USAGE_TIPS),
+		model.VersionOperate:      util.GetMessage(util.MSG_VERSION_USAGE_TIPS),
+		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIPS),
+		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIPS),
+		model.TemplateOperate:     util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS),
+		model.ObsOperate:          util.GetMessage(util.MSG_OBS_HELP_TIPS),
 	}
 }
 
 func buildSystemCommandSuggest() []prompt.Suggest {
 	sysCommands := getSysCommandByEnv()
 	systemCommandMap := getSystemCommandMap()
-	systemCommandSuggest := []prompt.Suggest{}
+	var systemCommandSuggest []prompt.Suggest
 	for _, sysCommand := range sysCommands {
 		if sysCommandDesc, ok := systemCommandMap[sysCommand]; ok {
 			systemCommandSuggest = append(systemCommandSuggest, prompt.Suggest{Text: sysCommand, Description: sysCommandDesc})
@@ -101,7 +101,7 @@ func buildSystemCommandSuggest() []prompt.Suggest {
 
 func buildTemplateOperateSuggests() []prompt.Suggest {
 	return []prompt.Suggest{
-		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)},
-		{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)},
+		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIPS)},
+		{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS)},
 	}
 }

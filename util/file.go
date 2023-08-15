@@ -89,13 +89,13 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	}
 	targetPath := filepath.Join(dir, objectName)
 	if IsPathExist(targetPath) && !IsMutual {
-		InteractWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIP, objectName))
+		InteractWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, objectName))
 		inputStr, err := ReadUserConfirm()
 		if err != nil {
 			return UseTagError(GetMessage(MSG_INVALID_PARAMETER))
 		}
 		if !inputStr {
-			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCELED_TIP))
+			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 			return nil
 		}
 	}
@@ -108,7 +108,7 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	if err != nil {
 		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, objectName, GetMessageWithTwoParam(MSG_WRITE_FILE_ERROR, targetPath, HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIP, targetPath))
+	Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS, targetPath))
 	return nil
 }
 

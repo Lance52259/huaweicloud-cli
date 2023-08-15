@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/util"
 	"strconv"
 	"testing"
-	"time"
 )
 
 var paramMap = meta.InputParams{
@@ -23,7 +22,7 @@ var paramMap = meta.InputParams{
 func TestProfile_IsValid(t *testing.T) {
 	p := &Profile{ProfileName: "test", AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
 	err := p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName)))
 
 	p.AuthMode = meta.AkSk
 	err = p.IsValid()
@@ -31,11 +30,13 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{AuthMode: meta.AkSk, AccessKeyId: "AccessKeyId"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
 	p = &Profile{AuthMode: meta.AkSk, SecretAccessKey: "SecretAccessKey"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
 	p = &Profile{AuthMode: meta.XAuthToken, XAuthToken: "XAuthToken"}
 	err = p.IsValid()
@@ -43,21 +44,19 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{AuthMode: meta.XAuthToken}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli)))
 
 	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(ModeListNoPkiToken)))
-
-	util.Station = "cae"
-	p = &Profile{AuthMode: "test"}
-	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(ModeList)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList()))))
 	util.Station = "cn"
 
 	p = &Profile{AuthMode: meta.Agency}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
+		util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
+			string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))))
 
 	p = &Profile{AuthMode: meta.Agency, AgencyDomainName: "test", AgencyName: "test01", SourceProfile: "test"}
 	err = p.IsValid()
@@ -69,7 +68,8 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{ProfileName: "test", AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
 	err = p.IsValid()
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "test", util.CliShortName, "test"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR,
+		"test", util.CliShortName, "test")))
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -113,7 +113,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 		return
 	}
 	conf := &Conf{Configuration: configuration}
-	err = GetProfile(conf, paramMap[ProfileFieldWithCli].Value)
+	err = conf.GetProfileByConf(paramMap[ProfileFieldWithCli].Value)
 	assert.Nil(t, err)
 	st, err := conf.CustomProfile.GetEncryptSecurityToken()
 	assert.Nil(t, err)
@@ -128,7 +128,7 @@ func TestProfile_IsAKSKValid(t *testing.T) {
 		SecretAccessKey: "SecretAccessKey",
 		Region:          "cn-north-1",
 	}
-	assert.True(t, p.IsAKSKValid())
+	assert.True(t, p.isAKSKValid())
 }
 
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
@@ -268,10 +268,15 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 }
 
 func TestSetExpiredTime(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
-	profile.setExpiredTime(time.Now().Format(time.RFC3339Nano))
-	time.Sleep(time.Nanosecond)
-	assert.True(t, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
+	p := Profile{}
+	p.setExpiredTime(util.NullString)
+	assert.Equal(t, util.NullString, p.ExpiresAt)
+
+	p.setExpiredTime("test")
+	assert.Equal(t, "test", p.ExpiresAt)
+
+	p.setExpiredTime(util.NullString)
+	assert.Equal(t, "test", p.ExpiresAt)
 }
 
 func TestSetRegion(t *testing.T) {
@@ -297,14 +302,8 @@ func TestSetAuthMode(t *testing.T) {
 	assert.Empty(t, profile.AuthMode)
 
 	err = profile.SetAuthMode(ModeWithCli, "test")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(ModeListNoPkiToken))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList()))))
 	assert.Empty(t, profile.AuthMode)
-
-	util.Station = "fe"
-	err = profile.SetAuthMode(ModeWithCli, "test")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(ModeList))))
-	assert.Empty(t, profile.AuthMode)
-	util.Station = "cn"
 
 	err = profile.SetAuthMode(ModeWithCli, string(meta.AkSk))
 	assert.Nil(t, err)
@@ -350,17 +349,17 @@ func TestSetConnectTimeout(t *testing.T) {
 
 func TestSetSkpSecureVerify(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
-	err := profile.SetSkpSecureVerify(SecretKeyWithCli, util.NullString)
+	err := profile.SetSkpSecureVerify(SecretKeyWithCli, util.NullString, true)
 	assert.Nil(t, err)
 
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test")
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test", true)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.BracketJoined(BoolValueList)))
 
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr)
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr, true)
 	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
 
 	profile.SkipSecureVerify = util.TrueStr
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.FalseStr)
+	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.FalseStr, true)
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, profile.SkipSecureVerify)
 }

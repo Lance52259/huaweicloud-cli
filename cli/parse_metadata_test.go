@@ -69,7 +69,7 @@ func TestParseServicesDate(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
 	_, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR)))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_HAS_NO_SERVICE_ERROR)))
 
 	responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
 {"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},

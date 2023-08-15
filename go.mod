@@ -3,6 +3,7 @@ module hwcloudcli
 go 1.16
 
 require (
+	github.com/AlecAivazis/survey/v2 v2.2.14
 	github.com/c-bata/go-prompt v0.1.2
 	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
 	github.com/clbanning/mxj/v2 v2.5.5

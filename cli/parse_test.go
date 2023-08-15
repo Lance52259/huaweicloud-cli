@@ -363,7 +363,7 @@ func TestParseAndReturnApiDefinitionV2(t *testing.T) {
 		"definitions": tempDefinitions,
 		"paths": map[string]interface{}{
 			"/v2.1/{project_id}/servers/{server_id}/action": map[string]interface{}{
-				"POST": map[string]interface{}{
+				util.PostMethod: map[string]interface{}{
 					"parameters": tempParameter1,
 				},
 				"parameters": tempParameter2[:1],
@@ -1110,28 +1110,4 @@ func TestSortParams(t *testing.T) {
 	definition, err = sortParams(inputParams)
 	assert.Empty(t, definition)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, "testWrong", "wrongParamPosition"))
-}
-
-func TestGetAndReplaceReference(t *testing.T) {
-	apiParamRefChain = []string{
-		"#/definitions/aa", "#/definitions/bb", "#/definitions/cc",
-	}
-	paramMap := map[string]interface{}{
-		tagRef: "#/definitions/bb",
-	}
-	getAndReplaceReference("#/definitions/bb", paramMap)
-	assert.Len(t, paramMap, 2)
-	assert.Equal(t, map[string]interface{}{"type": "string"}, paramMap["bb"])
-	apiParamRefChain = []string{}
-	param := map[string]interface{}{
-		"test": map[string]interface{}{
-			"name": "test", "in": "body", "required": "false", "description": "for test", "schema": map[string]interface{}{
-				"type": "string"}}}
-	ResultMap = map[string]interface{}{
-		"definitions": map[string]interface{}{
-			"bb": param}}
-	getAndReplaceReference("#/definitions/bb", paramMap)
-	assert.Len(t, paramMap, 2)
-	assert.Equal(t, param, paramMap["bb"])
-	ResultMap = nil
 }

@@ -28,7 +28,7 @@ var (
 func TestCheckLevel(t *testing.T) {
 	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkLevel(Level, paramValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma))))
 	paramValue = &meta.InputParam{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkLevel(Level, paramValue)
 	assert.Nil(t, err)
@@ -73,7 +73,7 @@ func TestSetLogConfig(t *testing.T) {
 	util.RemovePath(util.CliLogConfigName)
 	logParams := meta.InputParams{Level: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma))))
 
 	logParams = meta.InputParams{MaxFileNum: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
@@ -120,7 +120,7 @@ func TestShowLogConfig(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIP) +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
 		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {
 		assert.Equal(t, expect, write.String())
@@ -135,21 +135,22 @@ func TestLogDetailOperationHelp(t *testing.T) {
 	expect := `
 Params:
   --level
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIP, util.BracketJoined(LevelList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())) + `
   --max-file-size
-    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
+    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue),
+		strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
   --max-file-num
-    optional    int       ` + util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP, strconv.Itoa(util.DefaultFileNumValue)) + `
+    optional    int       ` + util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)) + `
   --retention-period
-    optional    int       ` + util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP) + `
+    optional    int       ` + util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS) + `
 `
-	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SET_USAGE_TIP))
+	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS))
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
 
 	LogDetailOperationHelp(ShowOperation, write)
-	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP))
+	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS))
 	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
 	write.Reset()
 }

@@ -29,10 +29,10 @@ func TestParseTemplateListBody(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR)))
 	response["response_body"] = map[string]interface{}{}
 	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIPS)))
 	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{}}
 	_, err = parseTemplateListBody(response)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIPS)))
 	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}}
 	result, err := parseTemplateListBody(response)
 	assert.Nil(t, err)
@@ -93,7 +93,7 @@ func TestCheckDownloadPath(t *testing.T) {
 func TestParseSamples(t *testing.T) {
 	templateId := "testTemplateId"
 	_, err := parseSamples([]interface{}{}, templateId)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIPS)))
 
 	samples := []interface{}{"test"}
 	_, err = parseSamples(samples, templateId)
@@ -142,10 +142,10 @@ func TestParseSamples(t *testing.T) {
 func TestTemplateList(t *testing.T) {
 	testParams := meta.InputParams{config.OutputRows: &meta.InputParam{Value: "templates", HasParsed: true},
 		config.OutputNumWithCli: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.QueryWithCli:     &meta.InputParam{Value: "templates[].id", HasParsed: true}}
+		config.Query:            &meta.InputParam{Value: "templates[].id", HasParsed: true}}
 	err := templateList(testParams)
 	assert.Nil(t, err)
-	delete(testParams, config.QueryWithCli)
+	delete(testParams, config.Query)
 	err = templateList(testParams)
 	assert.Nil(t, err)
 	tempCodelabsListUrl := codelabsListCodeSamples

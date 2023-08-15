@@ -41,10 +41,7 @@ func SourceProfileValid(conf *Conf, paramMap meta.InputParams, sourceProfileName
 	if sourceProfile.AuthMode == meta.Agency {
 		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
 	}
-	if err := sourceProfile.IsValid(); err != nil {
-		return sourceProfile, util.UseTagError(err)
-	}
-	return sourceProfile, nil
+	return sourceProfile, sourceProfile.IsValid()
 }
 
 // 校验retryCount参数是否合法
@@ -56,12 +53,48 @@ func CheckRetryCount(paramKey string, paramValue *meta.InputParam) (int, error) 
 	return retryCount, nil
 }
 
-// 检查配置文件格式是否正确
-func CheckConfigureFormat(conf *Conf) {
-	if conf.GetErr != nil {
-		util.Errorln(conf.GetErr)
-		return
+// 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
+func AllParamForAkSkExist(paramMap meta.InputParams) error {
+	akName, _ := GetReservedParamValue(paramMap, AccessKey)
+	skName, _ := GetReservedParamValue(paramMap, SecretKey)
+	if akName == util.NullString || skName == util.NullString {
+		if akName == util.NullString {
+			akName = AccessKeyWithCli
+		}
+		if skName == util.NullString {
+			skName = SecretKeyWithCli
+		}
+		if stName, _ := GetReservedParamValue(paramMap, SecurityToken); stName != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, akName+util.Comma+skName+util.Comma+stName))
+		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, akName+util.Comma+skName))
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
+	return nil
+}
+
+// 已知存在SSO相关参数的情况下,检查与SSO模式相关的参数是否输入完整
+func AllParamForSsoExist(paramMap meta.InputParams) error {
+	suName, _ := GetReservedParamValue(paramMap, SsoStartUrl)
+	srName, _ := GetReservedParamValue(paramMap, SsoRegion)
+	if suName == util.NullString || srName == util.NullString {
+		if scName, _ := GetReservedParamValue(paramMap, SsoScope); scName != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion+util.Comma+scName))
+		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))
+	}
+	return nil
+}
+
+// 已知存在委托相关参数的情况下,检查与委托模式相关的参数(不包含SourceProfile)是否输入完整
+func AllParamForAgExist(paramMap meta.InputParams) error {
+	agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
+	agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
+	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
+	if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString {
+		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
+	}
+	return nil
 }

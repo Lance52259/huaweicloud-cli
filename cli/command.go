@@ -38,7 +38,7 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 			util.NoteWrite(write, util.SpaceStr+operation)
 		}
 	}
-	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, cmd.Service))
+	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIPS, util.CliShortName, cmd.Service))
 }
 
 func getParamMessage(operations *meta.OperationList) []string {
@@ -136,7 +136,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 			continue
 		}
 		if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
-			paramType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+			paramType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIPS))
 		} else {
 			paramType = param.ParamType
 		}

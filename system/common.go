@@ -125,13 +125,15 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
 		param = standardParamWithCli
 	}
-	allowValues, ok := config.SystemParamValue[param]
-	if ok && !util.IsElemInSlice(paramValue.Value, allowValues) {
-		// 华为云、G42云不展示token、委托认证模式
-		if param == config.ModeWithCli {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetCliModeList())))
+	allowFuc, ok := config.SystemParamValue[param]
+	if ok {
+		allowValues := allowFuc()
+		if !util.IsElemInSlice(paramValue.Value, allowValues) {
+			if param == config.ModeWithCli {
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetShowModeList())))
+			}
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))
 		}
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))
 	}
 
 	if err := config.CheckParamLen(standardParam, paramKey, []byte(paramValue.Value)); err != nil {

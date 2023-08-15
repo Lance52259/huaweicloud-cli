@@ -76,7 +76,7 @@ func getZipOrTarGzForUpdateForTest(fileType string) (string, error) {
 	if err != nil {
 		return util.NullString, err
 	}
-	return WritePackageToTempPath(body, fileName, true)
+	return WritePackageToTempPath(body, fileName)
 }
 
 func createOldCLIForTest(fileType string) error {

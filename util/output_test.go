@@ -191,7 +191,7 @@ func TestPrintTableBody(t *testing.T) {
 		},
 	}
 	cols := list.New()
-	for i, _ := range columns {
+	for i := range columns {
 		cols.PushBack(&columns[i])
 	}
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}

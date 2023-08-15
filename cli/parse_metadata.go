@@ -60,7 +60,7 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
 	}
 	servicesMap, ok := dataMap[groupsStr]
 	if !ok {
-		return services, util.ApiExplorerTagError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+		return services, util.ApiExplorerTagError(util.GetMessage(util.MSG_HAS_NO_SERVICE_ERROR))
 	}
 	if dataArr, ok := servicesMap.([]interface{}); ok {
 		for _, data := range dataArr {

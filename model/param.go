@@ -54,7 +54,7 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 		return
 	}
 	if paramValue.ParamPosition != meta.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, cliParamKey, paramKey, cliParamKey, util.CliName))
 	}
 	// 同时存在新系统参数和旧系统参数时，旧系统参数默认为接口参数
 	paramValue.ParamPosition = meta.ApiPosParam
@@ -62,12 +62,7 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 
 // 检查当前入参是否是CLI系统参数
 func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
-	params := config.ConflictReservedParamLib
-	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		params = config.ConflictReservedParamLibNoAccount
-	}
-
-	for _, reservedParam := range params {
+	for _, reservedParam := range buildSysNoCliParams() {
 		if targetParam == reservedParam {
 			return false, true
 		}
@@ -77,12 +72,30 @@ func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 			}
 		}
 	}
-	for _, v := range config.NewCliSysParams {
+	for _, v := range buildSysCliParams() {
 		if targetParam == v {
 			return true, false
 		}
 	}
 	return false, false
+}
+
+// 构建不同站点支持的非cli-的系统参数
+func buildSysNoCliParams() []string {
+	sysNoCliParams := []string{config.Region, config.AccessKey, config.SecretKey, config.DomainId, config.ProfileField,
+		config.SystemProjectId, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
+		config.ReadTimeout, config.ConnectTimeout, config.RetryCount, config.XAuthToken, config.SecurityToken, config.JsonFilter}
+	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
+		sysNoCliParams = append(sysNoCliParams, config.AccountAuthentication...)
+	}
+	return sysNoCliParams
+}
+
+// 构建不同站点支持的cli-的系统参数
+func buildSysCliParams() []string {
+	sysCliParams := []string{util.OutputWithCli, util.QueryWithCli, config.AgDomainId, config.AgDomainName, config.AgName,
+		config.SourceProfile, config.SkipSecureVerify, config.EndpointWithCli, config.Warning}
+	return config.AddDeaParamByStation(sysCliParams)
 }
 
 // 将cli输入参数转换为内部API可识别参数
@@ -256,7 +269,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 		}
 	}
 	if paramPosition == option || paramKey == UserProjectId {
-		if param, _ := isAuthParamWithCli(paramKey); param {
+		if param := isAuthParamWithCli(paramKey); param {
 			ctx.AuthParams[paramKey] = paramValue
 		} else {
 			ctx.Options[paramKey] = paramValue
@@ -310,17 +323,28 @@ func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *meta.InputP
 }
 
 // 判断入参是否与CLI预留权限参数重名
-func isAuthParamWithCli(input string) (isCertParam, isCertCliParam bool) {
-	for _, param := range CertifyReservedParams {
+func isAuthParamWithCli(input string) bool {
+	for _, param := range GetCertifySysParams() {
 		if input == param {
-			return true, false
+			return true
 		}
 		cliAuthParam, ok := config.ReservedParamLib[param]
 		if ok && input == cliAuthParam {
-			return true, true
+			return true
 		}
 	}
-	return false, false
+	return false
+}
+
+// 判断入参是否与CLI预留权限参数重名
+func GetCertifySysParams() []string {
+	certifySysParams := []string{config.AccessKey, config.SecretKey, config.DomainId, config.XAuthToken,
+		config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgDomainId, config.AgDomainName,
+		config.AgName, config.SourceProfile}
+	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
+		certifySysParams = append(certifySysParams, config.AccountAuthentication...)
+	}
+	return certifySysParams
 }
 
 func (ctx *Context) checkSingleAuthParamGroup() error {

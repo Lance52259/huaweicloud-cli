@@ -58,7 +58,7 @@ func parseTemplateListBody(responseBody map[string]interface{}) ([]interface{}, 
 		util.CLIDebug("The value of 'response_body' in the response is not a map.")
 		return nil, util.OpenApiTagError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
 	}
-	allTemplateList := []interface{}{}
+	var allTemplateList []interface{}
 	for serviceName, templates := range bodyElements {
 		templateList, ok := templates.([]interface{})
 		if !ok {
@@ -68,7 +68,7 @@ func parseTemplateListBody(responseBody map[string]interface{}) ([]interface{}, 
 		allTemplateList = append(allTemplateList, templateList...)
 	}
 	if len(allTemplateList) <= 0 {
-		return nil, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+		return nil, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIPS))
 	}
 	return allTemplateList, nil
 }
@@ -152,13 +152,13 @@ func templateDownload(paramMap meta.InputParams) error {
 		return err
 	}
 	if dirPath == util.NullString {
-		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIP))
+		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 		return nil
 	}
 	if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
 		return err
 	}
-	util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP, dirPath))
+	util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS, dirPath))
 	return nil
 }
 
@@ -172,7 +172,7 @@ func getTemplateName(templateId string) (string, error) {
 
 func parseSamples(samples []interface{}, templateId string) (string, error) {
 	if len(samples) <= 0 {
-		return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+		return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIPS))
 	}
 	for _, sampleElement := range samples {
 		sampleMap, ok := sampleElement.(map[string]interface{})
@@ -215,7 +215,7 @@ func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, 
 	}
 	dirPath = joinDirAndFileName(dirPath, templateName)
 	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
+		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
 		inputStr, err := util.ReadUserConfirm()
 		if err != nil {
 			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
@@ -293,7 +293,7 @@ func DoTemplate(ctx *model.Context) {
 	if !util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.Command.Service)))
 		fmt.Println()
-		util.Infoln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.Infoln(util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
 		return
 	}
 	if !checkMultiCmdInput(ctx.Command, config.TemplateCmd) {
@@ -310,12 +310,7 @@ func DoTemplate(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
-		return
-	}
-	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := model.CheckTimeoutParams(ctx); err != nil {
-		util.Errorln(err)
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIPS, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	if operationFunc, ok := templateOperations[ctx.Command.Operation]; ok {

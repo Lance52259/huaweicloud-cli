@@ -32,7 +32,7 @@ func ShowLogConfig(write io.Writer) {
 func checkLevel(paramKey string, paramValue *meta.InputParam) error {
 	_, ok := levelParamMap[paramValue.Value]
 	if !ok {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(GetLevelList(), util.Comma)))
 	}
 	return nil
 }
@@ -69,7 +69,7 @@ func SetLogConfig(paramMap meta.InputParams) error {
 	if levelValue, ok := paramMap[Level]; ok {
 		level, ok := levelParamMap[levelValue.Value]
 		if !ok {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(LevelList, util.Comma)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma)))
 		}
 		logFile.SetLevel(level)
 	}
@@ -105,8 +105,7 @@ func SetLogConfig(paramMap meta.InputParams) error {
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, logConfigFile, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	return nil
 }
 
@@ -148,9 +147,10 @@ func handleStatLogConfigErr(err error, filePath string) string {
 // 日志帮助信息
 func LogOperationHelp(write io.Writer) {
 	ShowCliInfo(write)
-	completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
+	completeTip := util.GetMessage(util.MSG_LOG_HELP_TIPS)
 	completeCommand := util.CliShortName + " log <operation>"
-	fmt.Fprint(write, FormatPrint(FormatWithOperations, completeTip, completeCommand, AvailableOperation))
+	util.WritePrint(write, FormatWithOperations, Description+util.Colon, util.SpaceStr+completeTip, Usage+util.Colon,
+		util.SpaceStr+completeCommand, AvailableOperation+util.Colon)
 	for _, command := range LogCmd {
 		util.NoteWrite(write, util.SpaceStr+command)
 	}
@@ -167,12 +167,11 @@ func LogDetailOperationHelp(operation string, write io.Writer) {
 }
 
 func logSetHelp(write io.Writer) {
-	logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
+	logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS)
 	logSetCommand := util.CliShortName + " log set --level=info --param1=value1 ..."
-	fmt.Fprint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
-	params := LogSetParams
+	util.WritePrint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
 	reservedParamOptions := GetSysParamDescTip()
-	for _, param := range params {
+	for _, param := range GetLogSetParams() {
 		if util.IsElemInSlice(param, IntTypeParams) {
 			util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
 		} else {
@@ -181,8 +180,13 @@ func logSetHelp(write io.Writer) {
 	}
 }
 
+// 根据不同的station获取对应的用于log set命令的参数
+func GetLogSetParams() []string {
+	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
+}
+
 func logShowHelp(write io.Writer) {
-	logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
+	logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS)
 	logShowCommand := util.CliShortName + " log show"
-	fmt.Fprint(write, FormatPrintWithOutParam(logShowTip, logShowCommand))
+	util.WritePrint(write, FormatPrintWithOutParam(logShowTip, logShowCommand))
 }

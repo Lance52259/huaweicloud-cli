@@ -29,12 +29,8 @@ func TestChangeNonce(t *testing.T) {
 		if err != nil {
 			return
 		}
-		paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-			Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-			AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
-			SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
 		profile := Profile{config: c, AuthMode: meta.AkSk}
-		err = setProfileValue(paramMap, &profile)
+		err = setProfileValue(defaultParamMap, &profile)
 		assert.Nil(t, err)
 		if err != nil {
 			return

@@ -28,18 +28,18 @@ func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
 func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInfo) error {
 	if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
 		if len(outputValues[JsonFilter]) == 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		} else {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		}
 	} else {
 		if len(outputValues[JsonFilter]) != 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey))
 		}
 	}
-
-	if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList)))
+	outputFormatList := GetOutputFormatList()
+	if !util.IsElemInSlice(outputValues[util.OutputWithCli], outputFormatList) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(outputFormatList)))
 	}
 	if len(outputValues[OutputNum]) != 0 {
 		if outputValues[util.OutputWithCli] != util.TableFormat {

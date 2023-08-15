@@ -38,7 +38,7 @@ func TestSetCustomParam(t *testing.T) {
 	conf := &Conf{Configuration: c}
 	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom01", HasParsed: true}}
 	setCustomParam(conf, testParams)
-	err = GetProfile(conf, testParams[ProfileFieldWithCli].Value)
+	err = conf.GetProfileByConf(testParams[ProfileFieldWithCli].Value)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[ProfileFieldWithCli].Value)))
 
 	testParams[ProfileFieldWithCli].Value = "testCustom"
