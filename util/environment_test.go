@@ -94,12 +94,7 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 
 	Station = feStation
 	SetCliName()
-	expected = "FE CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = feStation
-	SetCliName()
-	expected = "FE CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
+	expected = "FE CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策和Cookie》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
 
 	Station = cloudStation
