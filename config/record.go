@@ -134,7 +134,7 @@ func ConfirmAccessToNetwork(conf *Conf) bool {
 		return true
 	}
 	// 不同环境提示不同信息
-	util.InteractWithOutLineWrap(util.GetPrivacyStatementMessage())
+	util.ConfirmationWithOutLineWrap(util.GetPrivacyStatementMessage())
 	return askForAgreePrivacy(conf)
 }
 

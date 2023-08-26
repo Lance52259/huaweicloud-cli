@@ -215,7 +215,7 @@ func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, 
 	}
 	dirPath = joinDirAndFileName(dirPath, templateName)
 	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
 		inputStr, err := util.ReadUserConfirm()
 		if err != nil {
 			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))

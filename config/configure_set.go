@@ -263,7 +263,7 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 		util.IsMutual = false
 		return true, nil
 	}
-	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
+	util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
 	confirmContinue, err := util.ReadUserConfirm()
 	if err != nil {
 		err = util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))

@@ -286,7 +286,7 @@ func ClearAllConfigure() {
 		util.Infoln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIPS))
 		return
 	}
-	util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
+	util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
 	deleteAll, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
@@ -340,10 +340,10 @@ func handleStatConfigureError(err error, filePath string) string {
 // 跟用户确认是否跳过SSL/TLS校验
 func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	if isConfig {
-		util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
+		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
 	} else {
 		// 上报用户请求时，已屏蔽warning信息。但此处交互信息不应屏蔽
-		util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
+		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
 	}
 	skpValue, err := util.ReadUserConfirm()
 	if err != nil {

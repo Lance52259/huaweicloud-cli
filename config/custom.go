@@ -47,7 +47,7 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
 		profileName.Value = conf.Configuration.CurrentProfile
-		util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIPS, profileName.Value))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIPS, profileName.Value))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
@@ -84,7 +84,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 		}
 		if _, ok := profile.CustomParam[paramKey]; ok {
 			// 同名文件询问是否覆盖
-			util.InteractWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIPS))
+			util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIPS))
 			if override, err = util.ReadUserConfirm(); err != nil {
 				HandleEOFErr(err)
 				return

@@ -15,8 +15,8 @@ var (
 	Info = color.New(color.Bold, color.FgHiGreen)
 	// Warn color style
 	Warn = color.New(color.Bold, color.FgHiYellow)
-	// Interact color style
-	Interact = color.New(color.Bold, color.FgHiYellow)
+	// Confirmation color style
+	Confirmation = color.New(color.Bold, color.FgHiYellow)
 	// Note color style
 	Note = color.New(color.Bold, color.FgHiCyan)
 	// Question color style
@@ -109,9 +109,9 @@ func Warnln(a ...interface{}) {
 	Warn.Println(a...)
 }
 
-// 以 Interact style 打印信息,不换行
-func InteractWithOutLineWrap(a ...interface{}) {
-	Interact.Print(a...)
+// 以 Confirmation style 打印信息,不换行
+func ConfirmationWithOutLineWrap(a ...interface{}) {
+	Confirmation.Print(a...)
 }
 
 // 以 Warn style 打印信息,不换行

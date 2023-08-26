@@ -162,9 +162,9 @@ func checkInitParamValid(inputByte []byte, paramKey, initParamKey string) error 
 
 func isNeedInit() bool {
 	if util.CheckCloudShell() {
-		util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
+		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
 	} else {
-		util.InteractWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
+		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
 	}
 	flag, err := util.ReadUserConfirm()
 	if err != nil {

@@ -137,9 +137,9 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 func IsInCustomizeBody(paramValue *meta.InputParam, paramKey string, isCustomize bool) error {
 	var inputStr string
 	if isCustomize {
-		util.InteractWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	} else {
-		util.InteractWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	}
 
 	if _, err := fmt.Scanln(&inputStr); err != nil {

@@ -36,6 +36,7 @@ func sortPromptSuggest(result []prompt.Suggest) {
 	})
 }
 
+// 返回configure命令的operation提示
 func buildConfigureOperateSuggests() []prompt.Suggest {
 	configOperationSuggests := []prompt.Suggest{
 		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
@@ -47,7 +48,11 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
 		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS)},
 	}
 	if util.InteractiveMode {
-		return configOperationSuggests[1:]
+		configOperationSuggests = configOperationSuggests[1:]
+	}
+	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
+		configOperationSuggests = append(configOperationSuggests,
+			prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
 	}
 	return configOperationSuggests
 }

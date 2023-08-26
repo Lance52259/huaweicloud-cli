@@ -114,7 +114,7 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 		p, isProfileExit = conf.Configuration.GetProfile(string(name))
 		// 校验配置项的模式是否为SSO
 		if isProfileExit && p.AuthMode != meta.Sso {
-			util.InteractWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_TIPS, string(p.AuthMode), string(name)))
+			util.ConfirmationWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_TIPS, string(p.AuthMode), string(name)))
 			if isReWrite, err = util.ReadUserConfirm(); err != nil {
 				return p, util.UseTagError(err)
 			}
@@ -240,7 +240,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 	}
 	// CloudShell场景下删除'default'配置项时进行确认
 	if !util.IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
-		util.InteractWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIPS))
+		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIPS))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))

@@ -480,6 +480,7 @@ func envDictEN() {
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "Privacy Notice"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_FE_TIPS] = "Privacy Policy and Cookies"
 }
+
 func ssoDictEN() {
 	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "You have canceled authorization."
 	dictEN[MSG_PENDING_AUTHORIZATION_TIPS] = "Authorizing login..."
@@ -489,7 +490,7 @@ func ssoDictEN() {
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "Logging in to the browser. Please wait"
 	dictEN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "The SSO login has expired. Run the `%s configure sso --cli-profile=%s` command to log in again."
 	dictEN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "The SSO login failed.You can run the `%s configure sso --cli-profile=%s` command to log in again using the preceding parameters."
-	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "The SSO login failed.Login timed out."
+	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "The SSO login failed. Login timed out."
 	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "The profile does not contain authentication information. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configuration successful. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_REFRESH_AUTHORIZATION_TIPS] = "Refresh authorization..."

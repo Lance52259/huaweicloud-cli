@@ -315,13 +315,11 @@ func configureTestHelp(write io.Writer) {
 }
 
 func configureClearHelp(write io.Writer) {
-	configureDeleteAllTip := util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS)
 	configureDeleteAllCommand := util.CliShortName + " configure clear"
-	util.WritePrint(write, FormatPrintWithOutParam(configureDeleteAllTip, configureDeleteAllCommand))
+	util.WritePrint(write, FormatPrintWithOutParam(util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand))
 }
 
 func configureHelpParamPrint(params []string, write io.Writer) {
-	reservedParamOptions := GetSysParamDescTip()
 	for _, param := range params {
 		if util.IsElemInSlice(param, GetExpiredParams()) {
 			continue
@@ -329,7 +327,7 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 		if standardParamWithCli, ok := ReservedParamLib[param]; ok {
 			param = standardParamWithCli
 		}
-		PrintOptionalParamTipWhenHelp(write, param, reservedParamOptions)
+		PrintOptionalParamTipWhenHelp(write, param, GetSysParamDescTip())
 	}
 }
 

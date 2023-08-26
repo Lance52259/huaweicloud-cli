@@ -447,6 +447,11 @@ func TestGetSystemParam(t *testing.T) {
 	}
 	assert.Equal(t, expectResult, param)
 
+	util.Station = "g42"
+	param = complete.getSystemParam(ctx)
+	assert.Equal(t, append(expectResult, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)}), param)
+	util.Station = "cn"
+
 	complete = Complete{Args: []string{model.MetaOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)}, {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)}}
 	ctx.Command.Service = model.MetaOperate

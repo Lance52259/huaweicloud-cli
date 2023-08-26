@@ -85,13 +85,13 @@ func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-// 跳过SSL/TLS校验时，记录日志
+// 跳过SSL/TLS校验时,记录日志
 func recordSkipLog() {
 	tempCommand := ClientSkipSecureVerify.command
 	if tempCommand == nil {
 		return
 	}
-	// 系统命令或未指定云服务时报错MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND
+	// 系统命令或未指定云服务时,日志中不记录服务名称
 	if tempCommand.Service == util.NullString || util.IsElemInSlice(tempCommand.Service, GetSysCommandByEnv()) {
 		util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
 	} else if tempCommand.Operation == util.NullString {

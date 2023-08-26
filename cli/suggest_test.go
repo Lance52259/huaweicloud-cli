@@ -67,13 +67,19 @@ func TestBuildConfigureOperateSuggests(t *testing.T) {
 	assert.Len(t, suggest, 7)
 	assert.Equal(t, config.InitOperation, suggest[0].Text)
 	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), suggest[0].Description)
+	assert.NotContains(t, suggest, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
 
-	temp := util.InteractiveMode
 	util.InteractiveMode = true
 	suggest = buildConfigureOperateSuggests()
 	assert.Len(t, suggest, 6)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
-	util.InteractiveMode = temp
+
+	util.Station = "g42"
+	suggest = buildConfigureOperateSuggests()
+	assert.Len(t, suggest, 7)
+	assert.Contains(t, suggest, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+	util.Station = "cn"
+	util.InteractiveMode = false
 }
 
 func TestBuildAutoCompleteOperateSuggests(t *testing.T) {

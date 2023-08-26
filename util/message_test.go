@@ -39,9 +39,9 @@ func TestWarnln(t *testing.T) {
 
 func TestInteractWithOutLineWrap(t *testing.T) {
 	WarnMode = false
-	InteractWithOutLineWrap("testWarnWithOutLineWrap")
+	ConfirmationWithOutLineWrap("testWarnWithOutLineWrap")
 	WarnMode = true
-	InteractWithOutLineWrap("testWarnWithOutLineWrap")
+	ConfirmationWithOutLineWrap("testWarnWithOutLineWrap")
 }
 
 func TestWritePrint(t *testing.T) {
