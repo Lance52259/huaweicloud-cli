@@ -203,11 +203,10 @@ func obtainAccountTokenFromRemote(ctx *model.Context) ([]byte, error) {
 			continue
 		}
 		util.CLIDebug("RequestUrl: " + obtainTokenUrl)
-		if token, err = obtainTokenFromReq(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if token, err = obtainTokenFromReq(request); err == nil {
+			return token, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return token, err
 }
@@ -234,7 +233,7 @@ func obtainTokenFromReq(request *http.Request) ([]byte, error) {
 	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 	rsp, err := model.SendRequest(request, 1, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainTokenFromRsp(rsp)
 }
@@ -539,9 +538,8 @@ func setProfileFromConfig(ctx *model.Context) error {
 			return err
 		}
 	}
-	// 模式为sso时，判断stsToken是否过期，若过期则需根据accessToken刷新stsToken，若accessToken过期，提示用户重新sso登录
-	err = auth.RefreshStsToken(ctx.Command.Conf, ctx.Command.Conf.CustomProfile)
-	if err != nil {
+	// 模式为SSO时，判断stsToken是否过期，若过期则需根据accessToken刷新stsToken，若accessToken过期，提示用户重新SSO登录
+	if err = auth.RefreshStsToken(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
 		return util.UseTagError(err)
 	}
 	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile不需要持久化的内容

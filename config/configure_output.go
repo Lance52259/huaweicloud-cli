@@ -18,7 +18,7 @@ func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
 		opi.TableColsKey = paramKey
 	} else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
 		opi.TableRowsKey = paramKey
-	} else if paramKey == OutputNumWithCli || paramKey == OutputNum {
+	} else if paramKey == util.OutputNumWithCli || paramKey == OutputNum {
 		opi.TableNumKey = paramKey
 	} else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
 		opi.JsonFilterKey = paramKey
@@ -38,11 +38,11 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 		}
 	}
 	outputFormatList := GetOutputFormatList()
-	if !util.IsElemInSlice(outputValues[util.OutputWithCli], outputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(outputFormatList)))
+	if !util.IsElemInSlice(outputValues[Output], outputFormatList) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(outputFormatList)))
 	}
 	if len(outputValues[OutputNum]) != 0 {
-		if outputValues[util.OutputWithCli] != util.TableFormat {
+		if outputValues[Output] != util.TableFormat {
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
@@ -96,16 +96,16 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams meta.InputParams
 			setOutputParamKey(opi, paramKey)
 		}
 	}
-	if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
-		outputValues[util.OutputWithCli] = util.JsonFormat
+	if outputValues[util.Query] != util.NullString && outputValues[Output] == util.NullString {
+		outputValues[Output] = util.JsonFormat
 	}
-	if outputValues[util.OutputWithCli] != util.NullString {
+	if outputValues[Output] != util.NullString {
 		if err := CheckOutputFormatParams(outputValues, opi); err != nil {
 			return err
 		}
 		opi.QueryOutput = &util.Output{
-			Format:    outputValues[util.OutputWithCli],
-			Query:     outputValues[util.QueryWithCli],
+			Format:    outputValues[Output],
+			Query:     outputValues[util.Query],
 			RowNumber: outputValues[OutputNum]}
 	} else {
 		if outputValues[JsonFilter] != util.NullString {

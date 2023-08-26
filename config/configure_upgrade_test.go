@@ -30,7 +30,7 @@ func TestChangeNonce(t *testing.T) {
 			return
 		}
 		profile := Profile{config: c, AuthMode: meta.AkSk}
-		err = setProfileValue(defaultParamMap, &profile)
+		_, err = setProfileValue(defaultParamMap, &profile)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -80,7 +80,7 @@ func TestUpgradeOldConf(t *testing.T) {
 	}
 	err = c.upgradeOldConf()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, meta.ConfigPath, configFileBak, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR)))))
-	err = ModifyProfile(c, "test", paramMap)
+	_, err = ModifyProfile(c, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -101,6 +101,6 @@ func TestUpgradeOldConf(t *testing.T) {
 	c.CryptKey = oldCry
 	err = c.upgradeOldConf()
 	assert.Nil(t, err)
-	assert.Empty(t, c.Profiles[0].ProjectId)
+	assert.Equal(t, util.NullString, c.Profiles[0].ProjectId)
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
 }

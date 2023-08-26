@@ -90,5 +90,5 @@ func TestGetEncryptAccessToken(t *testing.T) {
 	p.SsoAuth.AccessTokenResult.AccessToken = util.NullString
 	at, err = p.GetEncryptAccessToken()
 	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, string(at))
+	assert.Len(t, at, 0)
 }

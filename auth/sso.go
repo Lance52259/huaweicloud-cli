@@ -33,7 +33,7 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 			return
 		}
 	}
-	p, err := c.GetSsoProfile(paramMap)
+	p, err := c.BuildSsoProfile(paramMap)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -44,11 +44,11 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
 		} else {
-			util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
+			util.Warnln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
 		}
 	} else {
 		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
-			util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error())))
 		} else {
 			util.Infoln(util.GetMessage(util.MSG_CONFIG_SSO_SUCCESS))
 		}
@@ -135,7 +135,7 @@ func getSsoToken(p *config.Profile) error {
 	sa := p.SsoAuth
 	var err error
 	// STEP 01 获取 ClientId、ClientSecret
-	if sa.ClientIdAndSecret, err = sendRequestForClientIdAndSecret(p.SsoParam.Scope); err != nil {
+	if sa.ClientIdAndSecret, err = sendRequestForClientIdAndSecret(); err != nil {
 		return err
 	}
 	// STEP 02 获取 DeviceCode
@@ -159,15 +159,14 @@ func getSsoToken(p *config.Profile) error {
 	util.DebugMode = false
 	// STEP 03 循环获取access token
 	for {
+		// 如果已超出DeviceCode的有效时间，则结束循环
+		if time.Now().Unix() > deviceCode.ExpireAt {
+			err = util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR))
+			break
+		}
 		model.SleepRandomTime(2, 5)
-		if accessTokenResult, flag, err = sendRequestForAccessToken(sa.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl); err != nil {
-			if !flag {
-				break
-			} else {
-				continue
-			}
-		} else {
-			err = p.SetEncryptAccessTokenResult(accessTokenResult)
+		accessTokenResult, flag, err = sendRequestForAccessToken(sa.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl)
+		if err == nil || !flag {
 			break
 		}
 	}
@@ -175,6 +174,10 @@ func getSsoToken(p *config.Profile) error {
 	sig <- struct{}{}
 	wg.Wait()
 	if err != nil {
+		return err
+	}
+	// 将accessToken加密设置给profile
+	if err = p.SetEncryptAccessTokenResult(accessTokenResult); err != nil {
 		return err
 	}
 	util.DebugMode = tempDebugMode
@@ -223,8 +226,7 @@ func RefreshStsToken(c *config.Conf, p *config.Profile) error {
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	err = getStsTokenAndAssignment(p, string(at))
-	if err != nil {
+	if err = getStsTokenAndAssignment(p, string(at)); err != nil {
 		return err
 	}
 	if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {

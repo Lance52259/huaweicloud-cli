@@ -7,6 +7,7 @@ import (
 	"hwcloudcli/util"
 	"regexp"
 	"strconv"
+	"time"
 )
 
 type Profile struct {
@@ -37,7 +38,6 @@ type Profile struct {
 type SsoParam struct {
 	StartUrl  string `json:"startUrl,omitempty"`
 	SsoRegion string `json:"ssoRegion,omitempty"`
-	Scope     string `json:"scope,omitempty"`
 }
 
 // 获取解密后token
@@ -78,16 +78,15 @@ func (p *Profile) setRegion(regionValue string) {
 	}
 }
 
-// 设置profile的startUrl、region、scope
-func (p *Profile) setSsoDelegating(startUrl, ssoRegion, scope string) {
-	if startUrl+ssoRegion+scope == util.NullString {
+// 设置profile的startUrl、region
+func (p *Profile) setSsoParams(startUrl, ssoRegion string) {
+	if startUrl == util.NullString && ssoRegion == util.NullString {
 		return
 	}
 	if p.SsoParam == nil {
 		p.SsoParam = &SsoParam{
 			StartUrl:  startUrl,
 			SsoRegion: ssoRegion,
-			Scope:     scope,
 		}
 		return
 	}
@@ -96,9 +95,6 @@ func (p *Profile) setSsoDelegating(startUrl, ssoRegion, scope string) {
 	}
 	if ssoRegion != util.NullString {
 		p.SsoParam.SsoRegion = ssoRegion
-	}
-	if scope != util.NullString {
-		p.SsoParam.Scope = scope
 	}
 }
 
@@ -379,10 +375,9 @@ func (p Profile) isAgValid() error {
 		if p.SourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
-		} else {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 		}
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	}
 	if p.SourceProfile == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
@@ -457,5 +452,52 @@ func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
 		return util.CliTagError(err)
 	}
 	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr})
+	return nil
+}
+
+// configure show和list时，对非custom参数匿名化展示
+func (p *Profile) purifyAuthValue() error {
+	p.CustomParam = nil
+	if p.AccessKeyId != util.NullString {
+		ak, err := p.GetEncryptAccessKeyId()
+		if err != nil {
+			return err
+		}
+		p.AccessKeyId = util.AnonymizePartial(ak)
+		util.ClearByteMemory(ak)
+	}
+	if p.SecretAccessKey != util.NullString {
+		p.SecretAccessKey = util.AnonymizeAll()
+	}
+	if p.XAuthToken != util.NullString {
+		p.XAuthToken = util.AnonymizeAll()
+	}
+	if p.SecurityToken != util.NullString {
+		p.SecurityToken = util.AnonymizeAll()
+	}
+
+	p.ExpiresAt = util.NullString
+	if p.SsoAuth == nil {
+		return nil
+	}
+	p.SsoAuth.ClientIdAndSecret = nil
+	if p.SsoAuth.AccessTokenResult != nil {
+		// AccessTokenResult 所有字段均为空值时不展示
+		if p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpireAt == util.NullString {
+			p.SsoAuth = nil
+			return nil
+		}
+		if p.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
+			p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
+		}
+		if p.SsoAuth.AccessTokenResult.ExpireAt != util.NullString {
+			eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpireAt, 10, 64)
+			if err != nil {
+				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+					util.GetMessageWithTwoParam(util.MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR, util.CliShortName, p.ProfileName)))
+			}
+			p.SsoAuth.AccessTokenResult.ExpireAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
+		}
+	}
 	return nil
 }

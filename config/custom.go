@@ -54,8 +54,7 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 			return
 		}
 		if !flag {
-			util.Infoln(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIPS))
-			util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIPS))
+			util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIPS))
 			return
 		}
 	}
@@ -194,11 +193,9 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 		return
 	}
 	if customParam == util.NullString {
-		util.Infoln(util.GetMessageWithOneParam(util.MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName))
-		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName))
+		util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName))
 	} else {
-		util.Infoln(util.GetMessageWithTwoParam(util.MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName, customParam))
-		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName, customParam))
+		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName, customParam))
 	}
 }
 
@@ -227,7 +224,7 @@ func GetCustomParamValue(p Profile, paramKey string, customParam *meta.InputPara
 }
 
 // configure show和list时，对加密的custom数据匿名化展示
-func processSensitiveCustomValue(p *Profile) error {
+func (p *Profile) purifyCustomValue() error {
 	for _, customValue := range p.CustomParam {
 		if !customValue.IsEncrypted {
 			continue

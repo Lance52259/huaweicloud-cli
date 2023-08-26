@@ -280,15 +280,15 @@ func buildConfigParamPromptsForTest() {
 	configListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
 		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
-		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configShowResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
 		{Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
 		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
-		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configDeleteResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)},
@@ -324,8 +324,8 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 		{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
 		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
 		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
-		{Text: util.ParamPrefix + config.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.Query, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
+		{Text: util.ParamPrefix + util.OutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 		{Text: util.ParamPrefix + config.ReadTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
 		{Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
 	}
@@ -409,7 +409,7 @@ func TestGetSystemCommandParam(t *testing.T) {
 
 		ctx.Command.Operation = config.ShowOperation
 		result = complete.getSystemCommandParam(ctx)
-		assert.Empty(t, result)
+		assert.Len(t, result, 0)
 
 		ctx.Command.Service = model.TemplateOperate
 		for _, val := range []string{config.ListOperation, config.DownloadOperation} {
@@ -512,8 +512,7 @@ func TestCompleteParamValues_empty(t *testing.T) {
 	if err != nil {
 		return
 	}
-	paramValues := complete.completeParamValues(ctx, &meta.InputParam{})
-	assert.Empty(t, paramValues)
+	assert.Len(t, complete.completeParamValues(ctx, &meta.InputParam{}), 0)
 }
 
 func TestCompleteParamValues(t *testing.T) {
@@ -521,7 +520,7 @@ func TestCompleteParamValues(t *testing.T) {
 	ctx := buildContextForTest()
 	tmpRegion := &meta.InputParam{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	paramValues := complete.completeParamValues(ctx, &meta.InputParam{})
-	assert.Empty(t, paramValues)
+	assert.Len(t, paramValues, 0)
 	complete.CurrentArgs = "--flavor_id="
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
 	except := []prompt.Suggest{{Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
@@ -566,12 +565,12 @@ func TestCompleteParamValues(t *testing.T) {
 
 	complete.CurrentArgs = "--cc="
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Empty(t, paramValues)
+	assert.Len(t, paramValues, 0)
 
 	complete.CurrentArgs = "--test="
 	ctx.Command.Definition = nil
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Empty(t, paramValues)
+	assert.Len(t, paramValues, 0)
 }
 
 func TestGetParamValueFromYaml(t *testing.T) {
@@ -594,7 +593,7 @@ func TestGetParamValueFromYaml(t *testing.T) {
 
 	param.Default = nil
 	paramValues = getParamValueFromYaml(param, "--test=")
-	assert.Empty(t, paramValues)
+	assert.Len(t, paramValues, 0)
 }
 
 func TestCompleteRegionValue(t *testing.T) {
@@ -767,8 +766,8 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 	assert.True(t, matched)
 
 	for _, boolValue := range []bool{true, false} {
-		for _, param := range []string{config.LangWithCli, config.OutputNumWithCli, config.SkipSecureVerify,
-			config.Output, config.OutputNumWithCli, config.ModeWithCli, config.Level, config.Offline} {
+		for _, param := range []string{config.LangWithCli, util.OutputNumWithCli, config.SkipSecureVerify,
+			config.Output, config.ModeWithCli, config.Level, config.Offline} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue, testUserParam)
 			assert.True(t, matched)
 			sysParamValue := config.SystemParamValue[param]
@@ -788,7 +787,11 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 		if boolValue {
 			assert.Len(t, suggests, 1)
 		} else {
-			assert.Len(t, suggests, len(config.SystemParamValue[config.CustomFlagWithCli]()))
+			systemParamValueFunc, ok := config.SystemParamValue[config.CustomFlagWithCli]
+			assert.True(t, ok)
+			if ok {
+				assert.Len(t, suggests, len(systemParamValueFunc()))
+			}
 		}
 	}
 }
@@ -915,10 +918,10 @@ func TestProjectIdIsPrompted(t *testing.T) {
 	params := meta.InputParams{
 		model.UserProjectId: &meta.InputParam{Value: "\"sss\"", HasParsed: true}}
 	hasPrompted := projectIdIsPrompted(params)
-	assert.Empty(t, hasPrompted)
+	assert.Equal(t, util.NullString, hasPrompted)
 
 	hasPrompted = projectIdIsPrompted(meta.InputParams{})
-	assert.Empty(t, hasPrompted)
+	assert.Equal(t, util.NullString, hasPrompted)
 
 	promptProjectIDs["sss"] = "test"
 	hasPrompted = projectIdIsPrompted(params)
@@ -930,20 +933,20 @@ func TestProjectIdIsPrompted(t *testing.T) {
 
 	params[model.UserProjectId] = &meta.InputParam{Value: "test", HasParsed: true}
 	hasPrompted = projectIdIsPrompted(params)
-	assert.Empty(t, hasPrompted)
+	assert.Equal(t, util.NullString, hasPrompted)
 
 	hasPrompted = projectIdIsPrompted(meta.InputParams{})
-	assert.Empty(t, hasPrompted)
+	assert.Equal(t, util.NullString, hasPrompted)
 	assert.Len(t, promptProjectIDs, 0)
 	promptProjectIDs = tmpProjectIDs
 }
 
 func TestPrintAutoComplete(t *testing.T) {
 	PrintAutoComplete(write, []prompt.Suggest{}, "sup")
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoComplete(write, suggests, "sup")
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 	PrintAutoComplete(write, suggests, "sug")
 	assert.Equal(t, "suggest\n", write.String())
 	write.Reset()
@@ -958,7 +961,7 @@ func TestPrintAutoComplete(t *testing.T) {
 
 func TestPrintAutoCompleteForToolKit(t *testing.T) {
 	PrintAutoCompleteForToolKit(write, []prompt.Suggest{}, "sup")
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 	suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
 	PrintAutoCompleteForToolKit(write, suggests, "sup")
 	assert.Equal(t, "null\n", write.String())

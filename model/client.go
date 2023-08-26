@@ -91,8 +91,8 @@ func recordSkipLog() {
 	if tempCommand == nil {
 		return
 	}
-	if tempCommand.Service == util.NullString || tempCommand.Service == TemplateOperate ||
-		tempCommand.Service == MetaOperate || tempCommand.Service == UpdateOperate || tempCommand.Service == ConfigureOperate {
+	// 系统命令或未指定云服务时报错MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND
+	if tempCommand.Service == util.NullString || util.IsElemInSlice(tempCommand.Service, GetSysCommandByEnv()) {
 		util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
 	} else if tempCommand.Operation == util.NullString {
 		util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.Service))

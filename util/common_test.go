@@ -80,7 +80,7 @@ func TestJsonOutput(t *testing.T) {
 
 func TestPrettyJsonPrint(t *testing.T) {
 	UnicodeAndPrintPrettyJson(write, NullString)
-	assert.Empty(t, write.String())
+	assert.Equal(t, NullString, write.String())
 
 	input := `{"test":{"description":"english+\u4e2d\u6587+chinese","item":"123+\u4e2d\u6587+chinese","name":"\u4e2d\u6587+english+\u4e2d\u6587+123"}}`
 	write.Reset()
@@ -266,7 +266,7 @@ func TestUnquoteValue(t *testing.T) {
 }
 
 func TestBracketJoined(t *testing.T) {
-	langListStr := BracketJoined([]string{"cn", "en"})
+	langListStr := BracketJoined([]string{LangCn, LangEn})
 	assert.Equal(t, "[cn|en]", langListStr)
 }
 

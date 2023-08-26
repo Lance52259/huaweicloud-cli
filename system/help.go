@@ -54,9 +54,8 @@ func metaDownloadHelp(write io.Writer) {
 func updateOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
-	updateTip := util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName)
 	updateCommand := util.CliShortName + " update [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
-	util.WritePrint(ctx.Write, config.FormatPrint(config.FormatWithParams, updateTip, updateCommand, config.Params))
+	util.WritePrint(ctx.Write, config.FormatPrint(config.FormatWithParams, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName), updateCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.GetUpdateParams() {
 		if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
@@ -70,8 +69,8 @@ func updateOperationHelp(ctx *model.Context) {
 func versionOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
-	versionTip := util.GetMessage(util.MSG_VERSION_USAGE_TIPS)
-	util.WritePrint(ctx.Write, config.FormatPrintWithOutParam(versionTip, fmt.Sprintf("%s version", util.CliShortName)))
+	util.WritePrint(ctx.Write, config.FormatPrintWithOutParam(util.GetMessage(util.MSG_VERSION_USAGE_TIPS),
+		fmt.Sprintf("%s version", util.CliShortName)))
 }
 
 // 自动补全级命令帮助信息

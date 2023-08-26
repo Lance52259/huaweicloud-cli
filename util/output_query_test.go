@@ -205,7 +205,7 @@ func TestHandleRowNumber(t *testing.T) {
 
 func TestGetRowValueOfBasicTypeData(t *testing.T) {
 	lineCols := list.New()
-	err := tableHeaderAssemble(lineCols, []string{TableNum, "id"}, 120, QueryWithCli)
+	err := tableHeaderAssemble(lineCols, []string{TableNum, "id"}, 120, Query)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -228,7 +228,7 @@ func TestGetRowValueOfBasicTypeData(t *testing.T) {
 
 func TestGetRowValueOfSliceTypeData(t *testing.T) {
 	lineCols := list.New()
-	err := tableHeaderAssemble(lineCols, []string{TableNum, "name", "routes"}, 120, QueryWithCli)
+	err := tableHeaderAssemble(lineCols, []string{TableNum, "name", "routes"}, 120, Query)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -258,7 +258,7 @@ func TestGetRowValueOfSliceTypeData(t *testing.T) {
 
 func TestGetRowValueOfMapData(t *testing.T) {
 	lineCols := list.New()
-	err := tableHeaderAssemble(lineCols, []string{TableNum, "description", "detail_url", "id", "title"}, 120, QueryWithCli)
+	err := tableHeaderAssemble(lineCols, []string{TableNum, "description", "detail_url", "id", "title"}, 120, Query)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -348,7 +348,7 @@ func TestFormatOutput(t *testing.T) {
 
 	op.Query = "vpcs[1"
 	formatted, err = FormatOutput(op, data)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, QueryWithCli, RightBracket))))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, Query, RightBracket))))
 	assert.Equal(t, prettied, formatted)
 }
 
@@ -376,7 +376,7 @@ func TestFormatTableResult(t *testing.T) {
 	testArray := []interface{}{
 		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
 	op := &Output{Format: TableFormat, Query: "[[]]", RowNumber: NullString}
-	filterValue, err := getSpecifiedValue(op.Query, testArray, QueryWithCli)
+	filterValue, err := getSpecifiedValue(op.Query, testArray, Query)
 	assert.Nil(t, err)
 	assert.NotNil(t, filterValue)
 	if err != nil || filterValue == nil {
@@ -393,7 +393,7 @@ func TestFormatTableResult(t *testing.T) {
 		"vpcs": map[string]interface{}{
 			"id": "testVpcId1", "name": "vpc_1", "description": "", "status": "OK"}}
 	op = &Output{Format: TableFormat, Query: "vpcs.id", RowNumber: FalseStr}
-	filterValue, err = getSpecifiedValue(op.Query, testMap, QueryWithCli)
+	filterValue, err = getSpecifiedValue(op.Query, testMap, Query)
 	assert.Nil(t, err)
 	assert.NotNil(t, filterValue)
 	if err != nil || filterValue == nil {
@@ -418,10 +418,10 @@ func TestArrayOrSliceTableOutput(t *testing.T) {
 	var testParam []interface{}
 	output, err := arrayOrSliceTableOutput(op, testParam, 120)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR)))
-	assert.Empty(t, output)
+	assert.Equal(t, NullString, output)
 	testArray := []interface{}{
 		[]interface{}{"routes", "success"}, []interface{}{"resource", 123}}
-	filterValue, err := getSpecifiedValue(op.Query, testArray, QueryWithCli)
+	filterValue, err := getSpecifiedValue(op.Query, testArray, Query)
 	assert.Nil(t, err)
 	assert.NotNil(t, filterValue)
 	if err != nil || filterValue == nil {

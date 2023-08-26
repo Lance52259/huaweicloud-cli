@@ -61,10 +61,6 @@ func TestAllParamForSsoExist(t *testing.T) {
 	err := AllParamForSsoExist(inputParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))))
 
-	inputParams[SsoScope] = &meta.InputParam{Value: "test", HasParsed: true}
-	err = AllParamForSsoExist(inputParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion+util.Comma+SsoScope)))
-
 	inputParams[SsoRegion] = &meta.InputParam{Value: "test", HasParsed: true}
 	err = AllParamForSsoExist(inputParams)
 	assert.Nil(t, err)

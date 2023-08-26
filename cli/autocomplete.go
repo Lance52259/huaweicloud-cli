@@ -195,7 +195,7 @@ func (complete *Complete) serviceAutoComplete(ctx *model.Context) []prompt.Sugge
 		return nil
 	}
 	// 获取系统命令及参数
-	sysCommands := getSysCommandByEnv()
+	sysCommands := model.GetSysCommandByEnv()
 	if util.IsElemInSlice(strings.ToLower(ctx.Command.Service), sysCommands) {
 		return complete.getSystemParam(ctx)
 	}

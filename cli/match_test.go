@@ -85,7 +85,7 @@ func TestMatchService(t *testing.T) {
 	command = &model.Command{Service: "hwcloud"}
 	err = matchService(command, serviceDefinition)
 	assert.Equal(t, "hwcloud", command.Service)
-	assert.Empty(t, command.ServiceCategory)
+	assert.Equal(t, util.NullString, command.ServiceCategory)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 	assert.False(t, config.IsGlobalService)
 	command = &model.Command{Service: "IAM"}

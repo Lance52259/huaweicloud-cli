@@ -15,8 +15,8 @@ func TestBuildEcsAgProfile(t *testing.T) {
 	profile, err := buildEcsAgProfile(util.IntlDea)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Empty(t, profile.AccessKeyId)
-	assert.Empty(t, profile.SecretAccessKey)
+	assert.Equal(t, util.NullString, profile.AccessKeyId)
+	assert.Equal(t, util.NullString, profile.SecretAccessKey)
 }
 
 func TestGetEcsAgTempAKSK(t *testing.T) {
@@ -24,8 +24,8 @@ func TestGetEcsAgTempAKSK(t *testing.T) {
 	err := getEcsAgTempAKSK(profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Empty(t, profile.AccessKeyId)
-	assert.Empty(t, profile.SecretAccessKey)
+	assert.Equal(t, util.NullString, profile.AccessKeyId)
+	assert.Equal(t, util.NullString, profile.SecretAccessKey)
 }
 
 func TestGetAgCredentialFromResponse(t *testing.T) {
@@ -251,7 +251,7 @@ func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *conf
 		return ctx, err
 	}
 	for _, profileName := range profileNames {
-		err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap)
+		_, err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap)
 		if err != nil {
 			return ctx, err
 		}
@@ -425,12 +425,12 @@ func TestObtainAgencyTokenFromRemote(t *testing.T) {
 	profile := config.Profile{ProfileName: "testAg", Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
 	token, err := obtainAgencyTokenFromRemote(ctx, profile)
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details")))
 
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	token, err = obtainAgencyTokenFromRemote(ctx, profile)
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
 }
 

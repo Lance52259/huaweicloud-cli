@@ -69,7 +69,7 @@ func TestSetAuthParam(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = setAuthParam(testParams, testProfile)
+		_, err = setAuthParam(testParams, testProfile)
 		assert.Nil(t, err)
 
 		testParams = meta.InputParams{
@@ -78,10 +78,61 @@ func TestSetAuthParam(t *testing.T) {
 			ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		}
 		testProfile.AccessKeyId = "ak"
-		err = setAuthParam(testParams, testProfile)
+		_, err = setAuthParam(testParams, testProfile)
 		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
 			AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 	}
+}
+
+func TestSetSsoAuthParam(t *testing.T) {
+	testParam := meta.InputParams{
+		SsoStartUrl: &meta.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:   &meta.InputParam{Value: "test_sso_region", HasParsed: true},
+	}
+	ssoProfile := &Profile{
+		AccessKeyId:     "test_access_key_id",
+		SecretAccessKey: "test_secret_access_id",
+		SecurityToken:   "test_security_token",
+		ExpiresAt:       "test_expires_at",
+		SsoParam:        &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
+	}
+
+	result := setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
+	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
+	assert.Equal(t, "test_access_key_id", ssoProfile.AccessKeyId)
+	assert.Equal(t, "test_secret_access_id", ssoProfile.SecretAccessKey)
+	assert.Equal(t, "test_security_token", ssoProfile.SecurityToken)
+	assert.Equal(t, "test_expires_at", ssoProfile.ExpiresAt)
+	assert.False(t, result)
+
+	ssoProfile.SsoParam = nil
+	result = setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
+	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
+	assert.Equal(t, util.NullString, ssoProfile.AccessKeyId+ssoProfile.SecretAccessKey+ssoProfile.SecurityToken+ssoProfile.ExpiresAt)
+	assert.True(t, result)
+}
+
+func TestIsSsoParamChange(t *testing.T) {
+	ssoProfile := &Profile{}
+	testParam := meta.InputParams{}
+	assert.False(t, isSsoParamChange(ssoProfile, testParam))
+
+	testParam = meta.InputParams{
+		SsoStartUrl: &meta.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:   &meta.InputParam{Value: "test_sso_region", HasParsed: true},
+	}
+	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+
+	ssoProfile.SsoParam = &SsoParam{StartUrl: "test_sso_start_url"}
+	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+
+	ssoProfile.SsoParam = &SsoParam{SsoRegion: "test_sso_region"}
+	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+
+	ssoProfile.SsoParam = &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"}
+	assert.False(t, isSsoParamChange(ssoProfile, testParam))
 }
 
 func TestSetAgAuthParam(t *testing.T) {
@@ -143,9 +194,9 @@ func TestCheckNewSet_Sso(t *testing.T) {
 	assert.Nil(t, err)
 
 	paramMap = meta.InputParams{
-		AgDomainId: &meta.InputParam{Value: "test", HasParsed: true},
-		AgName:     &meta.InputParam{Value: "test", HasParsed: true},
-		Mode:       &meta.InputParam{Value: "sso", HasParsed: true}}
+		AgDomainId: &meta.InputParam{Value: "test_ag_domain_id", HasParsed: true},
+		AgName:     &meta.InputParam{Value: "test_ag_name", HasParsed: true},
+		Mode:       &meta.InputParam{Value: string(meta.Sso), HasParsed: true}}
 	err = checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.Sso), SsoStartUrl+util.Comma+SsoRegion)))
@@ -232,7 +283,8 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	assert.Nil(t, err)
 	conf.CurrentProfile = "test"
 	paramMap[Lang] = &meta.InputParam{Value: util.LangEn}
-	err = ModifyAndSaveConfiguration(conf, util.NullString, paramMap)
+	ssoParamChangeFlag, err := ModifyAndSaveConfiguration(conf, util.NullString, paramMap)
+	assert.False(t, ssoParamChangeFlag)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -241,11 +293,13 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 
 	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
-	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
+	ssoParamChangeFlag, err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
+	assert.False(t, ssoParamChangeFlag)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(GetShowModeList()))))
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
-	err = ModifyProfile(conf, DefaultProfile, paramMap)
+	ssoParamChangeFlag, err = ModifyProfile(conf, DefaultProfile, paramMap)
+	assert.False(t, ssoParamChangeFlag)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	delete(paramMap, Lang)
@@ -304,39 +358,54 @@ func TestSetProfileValue(t *testing.T) {
 	config, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
-	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err := setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode,
 		util.BracketJoined(GetShowModeList()))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
 		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{RetryCount: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{RetryCount: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
 		RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{SkipSecureVerify: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{SkipSecureVerify: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		SkipSecureVerify, util.BracketJoined(BoolValueList))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{ReadTimeout: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{ReadTimeout: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout)))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{ConnectTimeout: &meta.InputParam{Value: "test"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{ConnectTimeout: &meta.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout)))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{SystemProjectId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{SystemProjectId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{DomainId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{DomainId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, DomainId, string(profile.AuthMode))))
+	assert.False(t, ssoParamChangeFlag)
 
-	err = setProfileValue(meta.InputParams{DomainId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}, Mode: &meta.InputParam{Value: string(meta.AkSk)}}, &profile)
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{DomainId: &meta.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}, Mode: &meta.InputParam{Value: string(meta.AkSk)}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
+	assert.False(t, ssoParamChangeFlag)
 
 	profile.AccessKeyId = util.NullString
-	err = setProfileValue(paramMap, &profile)
+	ssoParamChangeFlag, err = setProfileValue(paramMap, &profile)
+	assert.False(t, ssoParamChangeFlag)
+	assert.Nil(t, err)
+
+	profile.AccessKeyId = util.NullString
+	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{SsoStartUrl: &meta.InputParam{Value: "test_start_url"}, SsoRegion: &meta.InputParam{Value: "test_sso_region"}}, &profile)
+	assert.True(t, ssoParamChangeFlag)
 	assert.Nil(t, err)
 }
 

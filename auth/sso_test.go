@@ -42,14 +42,33 @@ func TestGetSsoAuth(t *testing.T) {
 	GetSsoAuth(c, nil)
 	assert.Nil(t, c.Configuration.Profiles)
 	assert.Nil(t, c.CustomProfile)
+
+	gmConfiguration, err := config.CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(util.GMDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	gmConfiguration.Nonce = nonceStr
+	gmConfiguration.Crypter = cryptStr
+	gmConfiguration.LocalDea = util.GMDea
+	c.Configuration = gmConfiguration
+	GetSsoAuth(c, nil)
+	assert.Len(t, c.Configuration.Crypter, 16)
+	assert.Len(t, c.Configuration.Nonce, 32)
+	assert.Equal(t, util.NullString, c.Configuration.CryptKey)
 }
 
 func TestBuildAccountIdQue(t *testing.T) {
-	accountIds := map[string]string{"accountId1": "user1", "accountId2": "user2"}
+	accountIds := map[string]string{"accountId1": "user1"}
 	accountIdQue := buildAccountIdQue(accountIds)
 	expected := &survey.Select{
 		Message: "Choose account name:",
-		Options: []string{"accountId1", "accountId2"},
+		Options: []string{"accountId1"},
 	}
 	if assert.Len(t, accountIdQue, 1) {
 		assert.Equal(t, "accountName", accountIdQue[0].Name)
@@ -58,11 +77,11 @@ func TestBuildAccountIdQue(t *testing.T) {
 }
 
 func TestBuildAgencyNameQue(t *testing.T) {
-	agencyNames := map[string]string{"agencyUrn1": "agencyName1", "agencyUrn2": "agencyName2"}
+	agencyNames := map[string]string{"agencyUrn1": "agencyName1"}
 	agencyNameQue := buildAgencyNameQue(agencyNames)
 	expected := &survey.Select{
 		Message: "Choose agency name:",
-		Options: []string{"agencyUrn1", "agencyUrn2"},
+		Options: []string{"agencyUrn1"},
 	}
 	if assert.Len(t, agencyNameQue, 1) {
 		assert.Equal(t, "agencyName", agencyNameQue[0].Name)
@@ -79,9 +98,6 @@ func TestGetStsToken(t *testing.T) {
 }
 
 func TestRefreshStsToken(t *testing.T) {
-	fmt.Println(time.Now().Format("2006-01-02 15:04:05"))
-	fmt.Println(time.Now().Unix())
-	fmt.Println(time.Now())
 	now := time.Now().Unix()
 	c, err := config.CreateConfiguration()
 	assert.Nil(t, err)

@@ -221,7 +221,7 @@ func TestParseEndpoints(t *testing.T) {
 	assert.Len(t, endpointList.GroupList, 2)
 	if len(endpointList.GroupList) == 2 {
 		assert.Equal(t, "test", endpointList.GroupList[0].GroupId)
-		assert.Empty(t, endpointList.GroupList[1].GroupId)
+		assert.Equal(t, util.NullString, endpointList.GroupList[1].GroupId)
 	}
 	endpointGroupSlice = []interface{}{
 		map[string]interface{}{

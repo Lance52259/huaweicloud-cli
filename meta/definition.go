@@ -188,7 +188,7 @@ const (
 	XAuthToken  AuthMode = "token"
 	Agency      AuthMode = "agency"
 	EcsAgency   AuthMode = "ecsAgency"
-	Sso         AuthMode = "sso"
+	Sso         AuthMode = "SSO"
 )
 
 type CacheType string

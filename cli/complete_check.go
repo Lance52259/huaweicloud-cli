@@ -176,10 +176,10 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 	for inputParamKey := range ctx.InputParams {
 		isAllowed = false
 		for _, param := range paramCommand {
+			// 自动补全时,输入已过期参数后,不继续补全
 			if util.IsElemInSlice(param, config.GetExpiredParams()) {
 				continue
 			}
-
 			param = withCliFirst(param)
 			if util.IsElemInSliceIgnoreCase(inputParamKey, model.SysParamWhiteList) || isTheSameParam(inputParamKey, param) {
 				isAllowed = true
@@ -199,7 +199,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 	if isTheSameParam(currentParamKey, suggestParam) {
 		return true
 	}
-	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}, {config.JsonFilterWithCli}}
+	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, util.OutputNumWithCli}, {config.JsonFilterWithCli}}
 	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
 	currentParamGroup := config.IndexInitValue
 	suggestParamGroup := config.IndexInitValue

@@ -49,7 +49,6 @@ const (
 	EndpointWithCli        = "cli-endpoint"
 	OutputRowsWithCli      = "cli-output-rows"
 	OutputColsWithCli      = "cli-output-cols"
-	OutputNumWithCli       = "cli-output-num"
 	LangWithCli            = "cli-lang"
 	SecurityTokenWithCli   = "cli-security-token"
 	ModeWithCli            = "cli-mode"
@@ -66,7 +65,6 @@ const (
 	CustomFlagWithCli      = "cli-custom"
 	CustomKeyWithCli       = "cli-custom-key"
 	Output                 = "cli-output"
-	Query                  = "cli-query"
 	Offline                = "cli-offline"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	Warning                = "cli-warning"
@@ -78,7 +76,6 @@ const (
 	SourceProfile          = "cli-source-profile"
 	SsoStartUrl            = "cli-sso-start-url"
 	SsoRegion              = "cli-sso-region"
-	SsoScope               = "cli-sso-scopes"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -128,7 +125,7 @@ var (
 	TemplateCmd              = []string{ListOperation, DownloadOperation}
 	LogCmd                   = []string{SetOperation, ShowOperation}
 	MetaCmd                  = []string{ClearOperation, DownloadOperation}
-	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
+	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, Output, util.Query}
 	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
 	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
@@ -137,7 +134,7 @@ var (
 	AkSkAuthentication       = []string{AccessKey, SecretKey, SecurityToken}
 	AccountAuthentication    = []string{UserName, Password, Domain}
 	TokenAuthentication      = []string{XAuthToken}
-	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoScope}
+	SsoAuthentication        = []string{SsoStartUrl, SsoRegion}
 	DeaParams                = []string{LocalDea}
 )
 
@@ -210,7 +207,7 @@ var (
 		SecurityToken:   SecurityTokenWithCli,
 		OutputCols:      OutputColsWithCli,
 		OutputRows:      OutputRowsWithCli,
-		OutputNum:       OutputNumWithCli,
+		OutputNum:       util.OutputNumWithCli,
 		XAuthToken:      XAuthTokenWithCli,
 		ReadTimeout:     ReadTimeoutWithCli,
 		ConnectTimeout:  ConnectTimeoutWithCli,
@@ -253,7 +250,7 @@ var (
 		CustomFlagWithCli:     GetBoolValueList,
 		SkipSecureVerify:      GetBoolValueList,
 		Output:                GetOutputFormatList,
-		OutputNumWithCli:      GetBoolValueList,
+		util.OutputNumWithCli: GetBoolValueList,
 		Offline:               GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
 		Warning:               GetBoolValueList,

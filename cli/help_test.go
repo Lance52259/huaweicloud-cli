@@ -167,26 +167,6 @@ func TestPrintLogo(t *testing.T) {
 	write.Reset()
 }
 
-func TestGetSysCommandByEnv(t *testing.T) {
-	util.Station = "ecloud"
-	result := getSysCommandByEnv()
-	assert.Len(t, result, 6)
-	assert.NotContains(t, result, model.ObsOperate)
-	assert.NotContains(t, result, model.TemplateOperate)
-
-	util.Station = "g42"
-	result = getSysCommandByEnv()
-	assert.Len(t, result, 7)
-	assert.Contains(t, result, model.ObsOperate)
-	assert.NotContains(t, result, model.TemplateOperate)
-
-	util.Station = "cn"
-	result = getSysCommandByEnv()
-	assert.Len(t, result, 8)
-	assert.Contains(t, result, model.ObsOperate)
-	assert.Contains(t, result, model.TemplateOperate)
-}
-
 func TestGetUsage(t *testing.T) {
 	param := meta.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
 	symbol := "。"

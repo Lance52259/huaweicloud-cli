@@ -19,7 +19,7 @@ func TestDoLogCmd(t *testing.T) {
 	ctx := &model.Context{Write: write}
 	ctx.Command = nil
 	DoLogCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Command = &model.Command{Operation: util.NullString}
 	DoLogCmd(ctx)
@@ -54,7 +54,7 @@ func TestDoLogCmd(t *testing.T) {
 
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "info", HasParsed: true}}
 	DoLogCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.InputParams = meta.InputParams{}
 	ctx.Command.Operation = config.ShowOperation

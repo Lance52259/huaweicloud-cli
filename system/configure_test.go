@@ -185,7 +185,7 @@ func TestDoConfigureCmd_delete(t *testing.T) {
 	conf, err := config.GetConfiguration()
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
-	assert.Empty(t, conf.CurrentProfile)
+	assert.Equal(t, util.NullString, conf.CurrentProfile)
 	assert.Len(t, conf.Profiles, 0)
 }
 

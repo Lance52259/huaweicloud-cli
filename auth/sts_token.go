@@ -46,11 +46,10 @@ func sendRequestForStsToken(at, ai, au string) (StsToken, error) {
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		request.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + stsTokenUrl)
-		if stsToken, err = obtainStsToken(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if stsToken, err = obtainStsToken(request); err == nil {
+			return stsToken, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return stsToken, err
 }
@@ -59,7 +58,7 @@ func sendRequestForStsToken(at, ai, au string) (StsToken, error) {
 func obtainStsToken(request *http.Request) (StsToken, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return StsToken{}, err
+		return StsToken{}, util.OpenApiTagError(err)
 	}
 	return obtainStsTokenFromRsp(rsp)
 }

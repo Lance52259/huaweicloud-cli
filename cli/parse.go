@@ -240,7 +240,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
 
 func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
 	for _, paramRequired := range paramRequiredArr {
-		if str, isStr := paramRequired.(string); isStr && paramName == str {
+		if str, ok := paramRequired.(string); ok && paramName == str {
 			return true
 		}
 	}

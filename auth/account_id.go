@@ -37,11 +37,10 @@ func sendRequestForAccountId(at string) (map[string]string, error) {
 		requestForAccountId.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		requestForAccountId.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + accountIdUrl)
-		if accountIds, err = obtainAccountId(requestForAccountId); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if accountIds, err = obtainAccountId(requestForAccountId); err == nil {
+			return accountIds, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return accountIds, err
 }
@@ -50,7 +49,7 @@ func sendRequestForAccountId(at string) (map[string]string, error) {
 func obtainAccountId(request *http.Request) (map[string]string, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainAccountIdFromRsp(rsp)
 }

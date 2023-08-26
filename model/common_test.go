@@ -28,16 +28,16 @@ func TestValueForDebug(t *testing.T) {
 func TestGetParamDetail(t *testing.T) {
 	paramKey, paramValue := GetParamDetail("--HELP")
 	assert.Equal(t, "--HELP", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail(util.Yes)
 	assert.Equal(t, util.Yes, paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=")
 	assert.Equal(t, paramValue, util.NullString)
 	assert.Equal(t, "paramKey", paramKey)
 	paramKey, paramValue = GetParamDetail("--=")
 	assert.Equal(t, "--=", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=\"\"")
 	assert.Equal(t, "paramKey", paramKey)
 	assert.Equal(t, "\"\"", paramValue)
@@ -49,7 +49,7 @@ func TestGetParamDetail(t *testing.T) {
 	assert.Equal(t, " value", paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey")
 	assert.Equal(t, "paramKey", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 }
 
 func TestIsParam(t *testing.T) {
@@ -93,13 +93,13 @@ func TestIsContainReservedParam(t *testing.T) {
 	standardParamKey := IsContainReservedParam(config.PasswordWithCli, GetCertifySysParams())
 	assert.Equal(t, config.Password, standardParamKey)
 	standardParamKey = IsContainReservedParam("aa", GetCertifySysParams())
-	assert.Empty(t, standardParamKey)
+	assert.Equal(t, util.NullString, standardParamKey)
 }
 
 func TestBuildInvalidParamMess(t *testing.T) {
 	inputParams := meta.InputParams{}
 	mess := BuildInvalidParamMess(inputParams)
-	assert.Empty(t, mess)
+	assert.Equal(t, util.NullString, mess)
 	inputParams = meta.InputParams{
 		"test1": &meta.InputParam{Value: "test1", HasParsed: true},
 		"test2": &meta.InputParam{Value: "test2", HasParsed: true},
@@ -149,7 +149,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	}
 	paramMap := meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		config.Warning: &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(cmd.Conf.Configuration, util.NullString, paramMap)
+	_, err = config.ModifyAndSaveConfiguration(cmd.Conf.Configuration, util.NullString, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -171,7 +171,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	c, err := config.CreateConfiguration()
 	assert.Nil(t, err)
 	paramMap := meta.InputParams{config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	cmd := &Command{}
 	err = SetGlobalModeByConfiguration(cmd, false)
@@ -179,26 +179,26 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
 	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"offline", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Offline)))
 	c.Offline = util.TrueStr
 	paramMap = meta.InputParams{config.Warning: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Warning)))
 	c.Warning = util.TrueStr
 	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
 	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}, config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true},
 		config.Warning: &meta.InputParam{Value: "test", HasParsed: true}, config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 
@@ -229,7 +229,7 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 		config.Offline:             &meta.InputParam{Value: util.TrueStr, HasParsed: true},
 		config.Warning:             &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		config.ModeWithCli:         &meta.InputParam{Value: "ecsAgency", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(configuration, "testSetDefaultPathAndGlobalMode", paramMap)
+	_, err = config.ModifyAndSaveConfiguration(configuration, "testSetDefaultPathAndGlobalMode", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -254,4 +254,24 @@ func TestSetDefaultGlobalVars(t *testing.T) {
 	}
 	assert.True(t, util.WarnMode)
 	util.SetLanguageVars(util.LangCn)
+}
+
+func TestGetSysCommandByEnv(t *testing.T) {
+	util.Station = "ecloud"
+	result := GetSysCommandByEnv()
+	assert.Len(t, result, 6)
+	assert.NotContains(t, result, ObsOperate)
+	assert.NotContains(t, result, TemplateOperate)
+
+	util.Station = "g42"
+	result = GetSysCommandByEnv()
+	assert.Len(t, result, 7)
+	assert.Contains(t, result, ObsOperate)
+	assert.NotContains(t, result, TemplateOperate)
+
+	util.Station = "cn"
+	result = GetSysCommandByEnv()
+	assert.Len(t, result, 8)
+	assert.Contains(t, result, ObsOperate)
+	assert.Contains(t, result, TemplateOperate)
 }

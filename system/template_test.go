@@ -141,11 +141,11 @@ func TestParseSamples(t *testing.T) {
 
 func TestTemplateList(t *testing.T) {
 	testParams := meta.InputParams{config.OutputRows: &meta.InputParam{Value: "templates", HasParsed: true},
-		config.OutputNumWithCli: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.Query:            &meta.InputParam{Value: "templates[].id", HasParsed: true}}
+		util.OutputNumWithCli: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
+		util.Query:            &meta.InputParam{Value: "templates[].id", HasParsed: true}}
 	err := templateList(testParams)
 	assert.Nil(t, err)
-	delete(testParams, config.Query)
+	delete(testParams, util.Query)
 	err = templateList(testParams)
 	assert.Nil(t, err)
 	tempCodelabsListUrl := codelabsListCodeSamples

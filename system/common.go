@@ -125,9 +125,9 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
 		param = standardParamWithCli
 	}
-	allowFuc, ok := config.SystemParamValue[param]
+	allowFunc, ok := config.SystemParamValue[param]
 	if ok {
-		allowValues := allowFuc()
+		allowValues := allowFunc()
 		if !util.IsElemInSlice(paramValue.Value, allowValues) {
 			if param == config.ModeWithCli {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetShowModeList())))

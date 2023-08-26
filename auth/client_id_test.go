@@ -14,7 +14,7 @@ import (
 
 func TestPrepareForClientIdAndSecret(t *testing.T) {
 	clientName := "cli"
-	request, bodyStr, err := prepareForClientIdAndSecret(clientName, util.NullString)
+	request, bodyStr, err := prepareForClientIdAndSecret(clientName)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -28,19 +28,10 @@ func TestPrepareForClientIdAndSecret(t *testing.T) {
 	if assert.Len(t, request.HostList, 1) {
 		assert.Equal(t, identityCenterRegionUrl, request.HostList[0])
 	}
-
-	scope := "test"
-	request, bodyStr, err = prepareForClientIdAndSecret(clientName, scope)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, request.Body, 6)
-	assert.Contains(t, bodyStr, "\"scopes\":[\"test\"]")
 }
 
 func TestSendRequestForClientIdAndSecret(t *testing.T) {
-	cas, err := sendRequestForClientIdAndSecret(util.NullString)
+	cas, err := sendRequestForClientIdAndSecret()
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}

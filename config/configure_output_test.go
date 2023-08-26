@@ -21,7 +21,7 @@ func TestConfigCmdOutput(t *testing.T) {
 		return
 	}
 	configCmdOutput(inputMap, write, string(jsonStr))
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 
 	inputMap = meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey2", HasParsed: true},
 		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true}}
@@ -38,7 +38,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 	}
 	err := CheckOutputFormatParams(outputValues, opi)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		util.OutputWithCli, util.BracketJoined(GetOutputFormatList()))))
+		Output, util.BracketJoined(GetOutputFormatList()))))
 
 	outputValues[Output] = util.JsonFormat
 	outputValues[OutputRows] = "vpcs"
@@ -87,7 +87,7 @@ func TestGetColAndRowValues(t *testing.T) {
 	tableParam[OutputCols] = "name,mode,projectId"
 	cols, rows = GetColAndRowValues(tableParam)
 	assert.Len(t, cols, 4)
-	assert.Empty(t, rows)
+	assert.Equal(t, util.NullString, rows)
 
 	tableParam[OutputNum] = util.FalseStr
 	cols, _ = GetColAndRowValues(tableParam)
@@ -137,15 +137,15 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, util.RawFormat, opi.OutputFormat)
 	assert.Equal(t, params[JsonFilter].Value, opi.FilterExpression)
 
-	params[Query] = &meta.InputParam{Value: "vpcs[]", HasParsed: true}
+	params[util.Query] = &meta.InputParam{Value: "vpcs[]", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 	assert.Equal(t, util.JsonFormat, opi.QueryOutput.Format)
-	assert.Equal(t, params[Query].Value, opi.QueryOutput.Query)
+	assert.Equal(t, params[util.Query].Value, opi.QueryOutput.Query)
 
 	params[Output] = &meta.InputParam{Value: "test", HasParsed: true}
 	params[OutputColsWithCli] = &meta.InputParam{Value: "vpcs[0].name", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
-		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(GetOutputFormatList()))))
+		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(GetOutputFormatList()))))
 }

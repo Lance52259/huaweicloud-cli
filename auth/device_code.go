@@ -9,12 +9,13 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
+	"time"
 )
 
 type DeviceCode struct {
 	DeviceCode      string
 	VerificationUri string
-	ExpireTime      int64
+	ExpireAt        int64
 }
 
 func getDeviceCode(sa *config.SsoAuth, startUrl string) (*DeviceCode, error) {
@@ -64,11 +65,10 @@ func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*
 		}
 		util.CLIDebug("RequestUrl: " + url)
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-		if deviceCode, err = obtainDeviceCode(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if deviceCode, err = obtainDeviceCode(request); err == nil {
+			return deviceCode, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return deviceCode, err
 }
@@ -77,7 +77,7 @@ func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*
 func obtainDeviceCode(request *http.Request) (*DeviceCode, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainDeviceCodeFromRsp(rsp)
 }
@@ -95,8 +95,8 @@ func obtainDeviceCodeFromRsp(rsp *http.Response) (*DeviceCode, error) {
 	if clientSecret, ok := bodyMap["verification_uri_complete"].(string); ok && clientSecret != util.NullString {
 		dc.VerificationUri = clientSecret
 	}
-	if expireTime, ok := bodyMap["expires_in"].(float64); ok && expireTime != 0 {
-		dc.ExpireTime = int64(expireTime)
+	if expireAt, ok := bodyMap["expires_in"].(float64); ok && expireAt != 0 {
+		dc.ExpireAt = int64(expireAt) + time.Now().Unix()
 	}
 	return &dc, nil
 }

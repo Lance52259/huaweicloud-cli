@@ -66,8 +66,7 @@ func openAutoComplete() {
 			return
 		}
 	}
-	util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // 获取cli工具的绝对路径和用户的环境文件
@@ -99,8 +98,7 @@ func closeAutoComplete() {
 			return
 		}
 	}
-	util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // (un)install in bashInstaller

@@ -221,7 +221,7 @@ func TestObtainTokenFromReq(t *testing.T) {
 	token, err := obtainTokenFromReq(request)
 	assert.Equal(t, model.TagApplicationJson, request.Header.Get(util.HeaderContentType))
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 }
 
 func TestObtainTokenFromRsp(t *testing.T) {
@@ -240,20 +240,20 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	resp.StatusCode = 401
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 
 	temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
 	resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 }
 
 func TestObtainTokenFromRemote(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	result, err := obtainAccountTokenFromRemote(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
-	assert.Empty(t, result)
+	assert.Len(t, result, 0)
 
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
 	ctx.InputParams = meta.InputParams{"offset": &meta.InputParam{Value: "1", HasParsed: true},
@@ -263,7 +263,7 @@ func TestObtainTokenFromRemote(t *testing.T) {
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	result, err = obtainAccountTokenFromRemote(ctx)
-	assert.Empty(t, result)
+	assert.Len(t, result, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
 }
 
@@ -539,7 +539,7 @@ func TestSetProfileFromConfig(t *testing.T) {
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
 	inputParams[config.ReadTimeoutWithCli].Value = "7"
 	inputParams[config.ConnectTimeoutWithCli].Value = "8"
-	err = config.ModifyProfile(ctx.Command.Conf.Configuration, "testTime02", inputParams)
+	_, err = config.ModifyProfile(ctx.Command.Conf.Configuration, "testTime02", inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return

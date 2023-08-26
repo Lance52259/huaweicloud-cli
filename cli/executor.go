@@ -447,10 +447,8 @@ func interactiveCommand(write io.Writer) {
 func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	// 处理obs组合命令
 	if len(inputCmd) >= 2 && strings.EqualFold(inputCmd[1], model.ObsOperate) {
-		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-			handleObsCommand(inputCmd)
-			return
-		}
+		handleObsCommand(inputCmd)
+		return
 	}
 
 	ctx.Write = os.Stdout
@@ -541,13 +539,17 @@ func cmdNeedSendReq(cmd *model.Command) bool {
 	if util.IsElemInSliceIgnoreCase(cmd.Service, notNeedSkpParamOperateList) {
 		return false
 	}
-	// configure的sso且非help命令时，需要处理跳过SSL/TLS校验逻辑
+	// configure的sso且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.ConfigureOperate) {
 		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.SsoOperation)
 	}
-	// meta download且非help命令时，需要处理跳过SSL/TLS校验逻辑
+	// meta download且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.MetaOperate) {
 		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.DownloadOperation)
+	}
+	// template、update且非help命令时，涉及发送请求
+	if strings.EqualFold(cmd.Service, model.TemplateOperate) || strings.EqualFold(cmd.Service, model.UpdateOperate) {
+		return !cmd.IsHelp
 	}
 	return true
 }

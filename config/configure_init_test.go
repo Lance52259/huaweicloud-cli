@@ -13,19 +13,16 @@ import (
 )
 
 func TestInitConfigure(t *testing.T) {
-	temp := util.InteractiveMode
 	util.InteractiveMode = true
 	InitConfigure()
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
-	util.InteractiveMode = temp
+	util.InteractiveMode = false
 
 	err := createAndSaveConfigureForTest(defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	temp = util.IsMutual
-	util.IsMutual = false
 	InitConfigure()
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
@@ -39,7 +36,7 @@ func TestInitConfigure(t *testing.T) {
 	util.IsMutual = true
 	InitConfigure()
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
-	util.IsMutual = temp
+	assert.False(t, util.IsMutual)
 }
 
 func TestNormalInit(t *testing.T) {

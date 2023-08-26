@@ -36,8 +36,7 @@ func InitConfigure() {
 			util.IsMutual = false
 		}
 	}
-	util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIPS, util.GetSupportUrl(util.AuthSupport)))
-	util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIPS, util.GetSupportUrl(util.AuthSupport)))
+	util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIPS, util.GetSupportUrl(util.AuthSupport)))
 	configureInitParams := []string{AccessKey, SecretKey, Region}
 	paramMap := make(meta.InputParams, len(configureInitParams))
 	for _, param := range configureInitParams {
@@ -72,7 +71,7 @@ func normalInit(paramMap meta.InputParams) {
 	}
 
 	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skpValue}
-	if err := setProfileValue(paramMap, &profile); err != nil {
+	if _, err := setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
 	}

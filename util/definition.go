@@ -113,9 +113,8 @@ const (
 	TableFormat         = "table"
 	TsvFormat           = "tsv"
 	JsonFormat          = "json"
-	OutputWithCli       = "cli-output"
-	QueryWithCli        = "cli-query"
-	NumberWithCli       = "cli-output-num"
+	Query               = "cli-query"
+	OutputNumWithCli    = "cli-output-num"
 	HtmlContentType     = "text/html"
 	xHtmlContentType    = "application/xhtml+xml"
 )

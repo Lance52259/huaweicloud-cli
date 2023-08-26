@@ -77,9 +77,6 @@ func AllParamForSsoExist(paramMap meta.InputParams) error {
 	suName, _ := GetReservedParamValue(paramMap, SsoStartUrl)
 	srName, _ := GetReservedParamValue(paramMap, SsoRegion)
 	if suName == util.NullString || srName == util.NullString {
-		if scName, _ := GetReservedParamValue(paramMap, SsoScope); scName != util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion+util.Comma+scName))
-		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))
 	}
 	return nil

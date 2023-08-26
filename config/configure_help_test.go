@@ -38,8 +38,8 @@ func TestGetReservedParamValueAndWarning(t *testing.T) {
 	assert.Equal(t, "testCustom", paramValue.Value)
 
 	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, SystemProjectId)
-	assert.Empty(t, paramKey)
-	assert.Empty(t, paramValue.Value)
+	assert.Equal(t, util.NullString, paramKey)
+	assert.Equal(t, util.NullString, paramValue.Value)
 
 	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileField)
 	assert.Equal(t, ProfileFieldWithCli, paramKey)

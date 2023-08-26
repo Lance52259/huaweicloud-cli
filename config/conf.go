@@ -2,13 +2,9 @@
 package config
 
 import (
-	"bufio"
-	"bytes"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
-	"os"
-	"strings"
 )
 
 type Conf struct {
@@ -63,15 +59,13 @@ func (conf *Conf) LoadCurrentProfile() error {
 }
 
 // 根据用户输入信息获取SSO Profile，并赋值SSO相关参数值
-func (conf *Conf) GetSsoProfile(paramMap meta.InputParams) (*Profile, error) {
+func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 	var err error
 	var p Profile
 	var isProfileExit bool
 	conf.Configuration, err = conf.GetConfiguration()
-	if err != nil {
-		if NoConfigExistError(err.Error()) {
-			conf.Configuration, err = CreateConfiguration()
-		}
+	if err != nil && NoConfigExistError(err.Error()) {
+		conf.Configuration, err = CreateConfiguration()
 	}
 	if err != nil {
 		return nil, err
@@ -84,6 +78,9 @@ func (conf *Conf) GetSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 		}
 		if p.AuthMode != meta.Sso {
 			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileKey, string(p.AuthMode)))
+		}
+		if p.SsoAuth == nil {
+			p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
 		}
 	} else {
 		p, err = conf.interactBuildSsoProfile()
@@ -107,78 +104,67 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 	var p Profile
 	var isProfileExit bool
 	// 限制修改配置项名称次数
-	var name, url, ssoRegion, region, isReWrite, scope []byte
-	for i := 0; i < 5; i++ {
+	var name string
+	var isReWrite bool
+	for i := 0; i < 3; i++ {
 		name, err = getSsoParam("SSO profile name", "Input SSO profile name [required]:  ", true)
+		if err != nil {
+			return p, err
+		}
 		p, isProfileExit = conf.Configuration.GetProfile(string(name))
-		// 校验配置项是否为sso
+		// 校验配置项的模式是否为SSO
 		if isProfileExit && p.AuthMode != meta.Sso {
 			util.InteractWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_TIPS, string(p.AuthMode), string(name)))
-			if isReWrite, _, err = bufio.NewReader(os.Stdin).ReadLine(); err != nil {
+			if isReWrite, err = util.ReadUserConfirm(); err != nil {
 				return p, util.UseTagError(err)
 			}
-			if strings.EqualFold(string(isReWrite), "N") {
+			if !isReWrite {
 				continue
 			}
 		}
 		break
 	}
-	if err != nil {
-		return p, err
-	}
 	p.AuthMode = meta.Sso
+	var url string
 	url, err = getSsoParam("SSO start URL", "Input SSO start URL [required]:  ", true)
 	if err != nil {
 		return p, err
 	}
+	var ssoRegion string
 	ssoRegion, err = getSsoParam("SSO region", "Input SSO region [required]:  ", true)
 	if err != nil {
 		return p, err
 	}
-	scope, err = getSsoParam("SSO registration scopes", "Input SSO registration scopes:  ", false)
-	if err != nil {
-		return p, err
-	}
+	var region string
 	region, err = getSsoParam("Region", "Input Region:  ", false)
 	if err != nil {
 		return p, err
 	}
-	p.SsoParam = &SsoParam{
-		StartUrl:  string(bytes.TrimSpace(url)),
-		SsoRegion: string(bytes.TrimSpace(ssoRegion)),
-		Scope:     string(bytes.TrimSpace(scope))}
+	p.SsoParam = &SsoParam{StartUrl: url, SsoRegion: ssoRegion}
 	p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
 	p.setRegion(string(region))
 	return p, nil
 }
 
-func getSsoParam(paramKey, paramMsg string, required bool) ([]byte, error) {
-	util.InfoWithOutLineWrap("? ")
-	util.AskWithOutLineWrap(paramMsg)
-	var value []byte
+func getSsoParam(paramKey, paramMsg string, required bool) (string, error) {
+	var value string
 	var err error
-	if value, _, err = bufio.NewReader(os.Stdin).ReadLine(); err != nil {
-		return value, util.UseTagError(err)
+	retryCount := 2
+	for i := 0; i < retryCount; i++ {
+		util.InfoWithOutLineWrap("? ")
+		util.QuestionWithOutLineWrap(paramMsg)
+		if value, err = util.ReadPlainTextInput(); err != nil {
+			return value, util.UseTagError(err)
+		}
+		if !required || len(value) != 0 {
+			return value, nil
+		}
+		err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+		if i < retryCount-1 {
+			util.Errorln(err)
+		}
 	}
-	value = bytes.TrimSpace(value)
-	if !required {
-		return value, nil
-	}
-	if len(value) == 0 {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey)))
-	} else {
-		return value, nil
-	}
-	util.InfoWithOutLineWrap("? ")
-	util.AskWithOutLineWrap(paramMsg)
-	if value, _, err = bufio.NewReader(os.Stdin).ReadLine(); err != nil {
-		return value, util.UseTagError(err)
-	}
-	value = bytes.TrimSpace(value)
-	if len(value) == 0 {
-		return value, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-	}
-	return value, nil
+	return value, err
 }
 
 // 增加或修改配置信息
@@ -215,15 +201,18 @@ func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
 		return err
 	}
 	if !confirmContinue {
-		util.Infoln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-		util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		return nil
 	}
-	if err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
+	var ssoParamChangeFlag bool
+	if ssoParamChangeFlag, err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
 		return err
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	if ssoParamChangeFlag {
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS))
+	} else {
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
+	}
 	return nil
 }
 
@@ -258,8 +247,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 			return
 		}
 		if !flag {
-			util.Infoln(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
-			util.CliLogInfo(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
+			util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
 			return
 		}
 	}
@@ -289,21 +277,19 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 		return
 	}
 	var err error
+	var jsonStr []byte
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
-		err = processSensitiveCustomValue(&profile)
-	} else {
-		profile.CustomParam = nil
-		err = processSensitiveValue(&profile)
-	}
-	if err != nil {
-		util.Errorln(util.CliTagError(err))
-		return
-	}
-	var jsonStr []byte
-	if customFlagValue.Value == util.TrueStr {
+		if err = profile.purifyCustomValue(); err != nil {
+			util.Errorln(util.CliTagError(err))
+			return
+		}
 		jsonStr, err = getJsonByte(profile.CustomParam)
 	} else {
+		if err = profile.purifyAuthValue(); err != nil {
+			util.Errorln(util.CliTagError(err))
+			return
+		}
 		jsonStr, err = getJsonByte(profile)
 	}
 	if err != nil {
@@ -323,34 +309,28 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 	profiles := conf.Configuration.Profiles
 	var customsConfig CustomsConfig
 	var err error
+	var jsonStr []byte
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
 		customsConfig = CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: []CustomList{}}
 		for i := range profiles {
 			profiles[i].config = conf.Configuration
-			err = processSensitiveCustomValue(&profiles[i])
-			if err != nil {
+			if err = profiles[i].purifyCustomValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
 				return
 			}
 			customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
 				Customs: profiles[i].CustomParam})
 		}
+		jsonStr, err = getJsonByte(customsConfig)
 	} else {
 		for i := range profiles {
 			profiles[i].config = conf.Configuration
-			profiles[i].CustomParam = nil
-			err = processSensitiveValue(&profiles[i])
-			if err != nil {
+			if err = profiles[i].purifyAuthValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
 				return
 			}
 		}
-	}
-	var jsonStr []byte
-	if customFlagValue.Value == util.TrueStr {
-		jsonStr, err = getJsonByte(customsConfig)
-	} else {
 		conf.Configuration.Crypter = util.NullString
 		conf.Configuration.Nonce = util.NullString
 		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
@@ -371,6 +351,5 @@ func (conf *Conf) CheckConfigureFormat() {
 		util.Errorln(conf.GetErr)
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
 }

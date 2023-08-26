@@ -97,10 +97,10 @@ func TestCheckSystemParamValue_list(t *testing.T) {
 	ctx.Command.Operation = config.ListOperation
 	err := checkSystemParamValue(ctx, config.GetConfigureListParams())
 	assert.Nil(t, err)
-	ctx.InputParams[config.Query] = &meta.InputParam{Value: "custom.test", HasParsed: true, IsCustom: true}
+	ctx.InputParams[util.Query] = &meta.InputParam{Value: "custom.test", HasParsed: true, IsCustom: true}
 	err = checkSystemParamValue(ctx, config.GetConfigureListParams())
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.Query, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
+		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, util.Query, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -127,7 +127,7 @@ func setCustomCustomProfileTest(paramMap meta.InputParams, profileName string) (
 	if err != nil {
 		return nil, err
 	}
-	err = config.ModifyProfile(c, profileName, paramMap)
+	_, err = config.ModifyProfile(c, profileName, paramMap)
 	if err != nil {
 		return nil, err
 	}

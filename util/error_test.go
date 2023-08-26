@@ -87,15 +87,15 @@ func TestAddErrorTag(t *testing.T) {
 
 func TestResetErrorMessage(t *testing.T) {
 	err := errors.New("old error")
-	result := ResetErrorMessage(err, "new error")
-	EqualError(t, result, "new error")
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, "new error")
 
-	result = ResetErrorMessage("old error", "new error")
-	EqualError(t, result, "new error")
+	err = ResetErrorMessage("old error", "new error")
+	EqualError(t, err, "new error")
 
 	err = CliErrorType{errTag: UseError, errMessage: "old error"}
-	result = ResetErrorMessage(err, "new error")
-	EqualError(t, result, fmt.Sprint(UseError, "new error"))
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, fmt.Sprint(UseError, "new error"))
 }
 
 func TestCliErrorTypeError(t *testing.T) {

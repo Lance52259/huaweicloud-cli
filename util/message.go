@@ -19,8 +19,8 @@ var (
 	Interact = color.New(color.Bold, color.FgHiYellow)
 	// Note color style
 	Note = color.New(color.Bold, color.FgHiCyan)
-	// Ask color style
-	Ask = color.New(color.Bold, color.BgBlack)
+	// Question color style
+	Question = color.New(color.Bold, color.BgBlack)
 	// 是否打印warning信息
 	WarnMode = true
 )
@@ -122,9 +122,9 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	Warn.Print(a...)
 }
 
-// 以 Ask style 打印信息
-func AskWithOutLineWrap(a ...interface{}) {
-	Ask.Print(a...)
+// 以 Question style 打印信息
+func QuestionWithOutLineWrap(a ...interface{}) {
+	Question.Print(a...)
 }
 
 // 以 Info style 打印信息,不换行

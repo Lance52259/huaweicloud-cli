@@ -69,13 +69,13 @@ func prepareAkSkProfilesForTest() (*Context, error) {
 		config.ReadTimeout:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeout: &meta.InputParam{Value: "6", HasParsed: true},
 	}
-	err = config.ModifyProfile(c, "testTime01", profileParam)
+	_,err = config.ModifyProfile(c, "testTime01", profileParam)
 	if err != nil {
 		return ctx, err
 	}
 	profileParam[config.ReadTimeout].Value = "7"
 	profileParam[config.ConnectTimeout].Value = "8"
-	err = config.ModifyProfile(c, "testTime02", profileParam)
+	_,err = config.ModifyProfile(c, "testTime02", profileParam)
 	if err != nil {
 		return ctx, err
 	}

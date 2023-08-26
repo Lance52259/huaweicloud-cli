@@ -107,7 +107,7 @@ func TestGetLogConfig(t *testing.T) {
 func TestShowLogConfig(t *testing.T) {
 	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
 	ShowLogConfig(write)
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 	err := SetLogConfig(paramLog)
 	assert.Nil(t, err)
 	write.Reset()

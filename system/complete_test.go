@@ -149,7 +149,7 @@ func TestRemoveContentFromFile(t *testing.T) {
 	if err != nil {
 		util.RemovePath(path)
 	}
-	assert.Empty(t, string(result))
+	assert.Len(t, result, 0)
 	util.RemovePath(path)
 }
 
@@ -196,11 +196,11 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	ctx.Command.Operation = config.On
 	ctx.InputParams = meta.InputParams{}
 	DoAutoCompleteCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Command.Operation = config.Off
 	DoAutoCompleteCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Command.Operation = config.On
 	ctx.Command.IsHelp = true
@@ -218,6 +218,6 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	ctx.Command.IsHelp = false
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
 	DoAutoCompleteCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 	ctx.Write.(*bytes.Buffer).Reset()
 }

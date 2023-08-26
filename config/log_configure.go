@@ -147,10 +147,8 @@ func handleStatLogConfigErr(err error, filePath string) string {
 // 日志帮助信息
 func LogOperationHelp(write io.Writer) {
 	ShowCliInfo(write)
-	completeTip := util.GetMessage(util.MSG_LOG_HELP_TIPS)
-	completeCommand := util.CliShortName + " log <operation>"
-	util.WritePrint(write, FormatWithOperations, Description+util.Colon, util.SpaceStr+completeTip, Usage+util.Colon,
-		util.SpaceStr+completeCommand, AvailableOperation+util.Colon)
+	util.WritePrint(write, FormatWithOperations, Description+util.Colon, util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS),
+		Usage+util.Colon, util.SpaceStr+util.CliShortName+" log <operation>", AvailableOperation+util.Colon)
 	for _, command := range LogCmd {
 		util.NoteWrite(write, util.SpaceStr+command)
 	}

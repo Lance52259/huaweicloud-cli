@@ -116,3 +116,17 @@ func setDefaultGlobalVars() {
 	meta.SetMetadataPath(config.GetOfflineByRegion())
 	util.SetWarnMode(util.TrueStr)
 }
+
+func GetSysCommandByEnv() []string {
+	newSystemCommand := []string{ConfigureOperate, UpdateOperate, MetaOperate, VersionOperate,
+		AutoCompleteOperate, LogOperate}
+	// 只有中国站支持template命令
+	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
+		newSystemCommand = append(newSystemCommand, TemplateOperate)
+	}
+	// 仅中国站、国际站、G42支持obs命令 所有环境的交互模式下均不支持obs命令
+	if util.IsElemInSlice(util.Station, util.SupportObsStation) && !util.InteractiveMode {
+		newSystemCommand = append(newSystemCommand, ObsOperate)
+	}
+	return newSystemCommand
+}

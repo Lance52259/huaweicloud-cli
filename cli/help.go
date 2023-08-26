@@ -44,14 +44,14 @@ func getSysParams() []string {
 		return []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 			config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 			config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-			config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, config.Query, config.OutputNumWithCli,
+			config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
 			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	}
 	return []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, config.Query, config.OutputNumWithCli,
+		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
 		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 }
 
@@ -95,7 +95,7 @@ func SystemHelp(ctx *model.Context) {
 		displayAvailableServices(ctx)
 	} else {
 		util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIPS))
-		util.NoteWrite(ctx.Write, util.SpaceStr+strings.Join(getSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+		util.NoteWrite(ctx.Write, util.SpaceStr+strings.Join(model.GetSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
 		optionHelp(ctx.Write, ctx.Command.IsHelp)
 		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
 		displayAvailableServices(ctx)
@@ -112,21 +112,6 @@ func printLogo(write io.Writer) {
 	if printLogoFunc, ok := util.PrintLogoFuncMap[util.Station]; ok {
 		printLogoFunc(write)
 	}
-}
-
-func getSysCommandByEnv() []string {
-	newSystemCommand := systemCommand
-	// 只有中国站支持template命令
-	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
-		newSystemCommand = append(systemCommand, model.TemplateOperate)
-	}
-
-	// 仅中国站、国际站、G42支持obs命令 所有环境的交互模式下均不支持obs命令
-	if util.IsElemInSlice(util.Station, util.SupportObsStation) && !util.InteractiveMode {
-		newSystemCommand = append(newSystemCommand, model.ObsOperate)
-	}
-
-	return newSystemCommand
 }
 
 func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {

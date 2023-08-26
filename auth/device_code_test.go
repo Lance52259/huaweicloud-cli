@@ -65,7 +65,7 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	}
 	assert.Equal(t, "test_device_code", dc.DeviceCode)
 	assert.Equal(t, util.NullString, dc.VerificationUri)
-	assert.Equal(t, int64(0), dc.ExpireTime)
+	assert.Equal(t, int64(0), dc.ExpireAt)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"device_code\": \"test_device_code\",\"verification_uri_complete\":" +
@@ -77,7 +77,7 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	}
 	assert.Equal(t, "test_device_code", dc.DeviceCode)
 	assert.Equal(t, "test_verification_uri_complete", dc.VerificationUri)
-	assert.Equal(t, int64(0), dc.ExpireTime)
+	assert.Equal(t, int64(0), dc.ExpireAt)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"device_code\": \"test_device_code\",\"verification_uri_complete\":" +
@@ -89,5 +89,5 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	}
 	assert.Equal(t, "test_device_code", dc.DeviceCode)
 	assert.Equal(t, "test_verification_uri_complete", dc.VerificationUri)
-	assert.Equal(t, int64(123), dc.ExpireTime)
+	assert.True(t, dc.ExpireAt > 123)
 }

@@ -342,8 +342,7 @@ func UpdateCli(ctx *model.Context) {
 		return
 	}
 	if isLatest {
-		util.Infoln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIPS, util.CliVersion))
-		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIPS, util.CliVersion))
+		util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIPS, util.CliVersion))
 		return
 	}
 
@@ -357,11 +356,9 @@ func UpdateCli(ctx *model.Context) {
 		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIPS, util.GetSupportUrl(util.DownloadSupport))))
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_UPDATE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
 	if util.InteractiveMode {
-		util.Infoln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
-		util.CliLogInfo(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
 	}
 }
 

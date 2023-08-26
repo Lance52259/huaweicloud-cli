@@ -30,32 +30,26 @@ func TestSendRequestForStsToken(t *testing.T) {
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}
-	assert.Equal(t, util.NullString, stsToken.AccessKeyId)
-	assert.Equal(t, util.NullString, stsToken.SecretAccessKey)
-	assert.Equal(t, util.NullString, stsToken.SessionToken)
-	assert.Equal(t, util.NullString, stsToken.ExpiresAt)
+	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken+stsToken.ExpiresAt)
 }
 
 func TestObtainStsTokenFromRsp(t *testing.T) {
 	stsToken, err := obtainStsTokenFromRsp(nil)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
 		"response is null")))
-	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken)
-	assert.Equal(t, util.NullString, stsToken.ExpiresAt)
+	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken+stsToken.ExpiresAt)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}
 	stsToken, err = obtainStsTokenFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
 		"response body has no agency credential message.")))
-	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken)
-	assert.Equal(t, util.NullString, stsToken.ExpiresAt)
+	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken+stsToken.ExpiresAt)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_credentials\": \"test_account_list\"}"))
 	stsToken, err = obtainStsTokenFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
 		"agency credential message not map type.")))
-	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken)
-	assert.Equal(t, util.NullString, stsToken.ExpiresAt)
+	assert.Equal(t, util.NullString, stsToken.AccessKeyId+stsToken.SecretAccessKey+stsToken.SessionToken+stsToken.ExpiresAt)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"agency_credentials\": {\"access_key_id\": \"test_access_key_id\",\"secret_access_key\": \"test_secret_access_key\"}}"))

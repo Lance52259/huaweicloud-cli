@@ -158,8 +158,6 @@ var (
 	allAuthentication = []string{config.AgDomainId, config.AgDomainName, config.AgName,
 		config.SourceProfile, config.AccessKey, config.SecretKey, config.SecurityToken, config.UserName, config.Password,
 		config.Domain, config.XAuthToken}
-	systemCommand = []string{model.ConfigureOperate, model.UpdateOperate, model.MetaOperate, model.VersionOperate,
-		model.AutoCompleteOperate, model.LogOperate}
 	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
 		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
 	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}

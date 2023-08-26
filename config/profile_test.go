@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/util"
 	"strconv"
 	"testing"
+	"time"
 )
 
 var paramMap = meta.InputParams{
@@ -102,12 +103,12 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyProfile(configuration, "test", paramMap)
+	_, err = ModifyProfile(configuration, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
-	err = ModifyProfile(configuration, "test", paramMap)
+	_, err = ModifyProfile(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -282,7 +283,7 @@ func TestSetExpiredTime(t *testing.T) {
 func TestSetRegion(t *testing.T) {
 	profile := Profile{}
 	profile.setRegion(util.NullString)
-	assert.Empty(t, profile.Region)
+	assert.Equal(t, util.NullString, profile.Region)
 	profile.setRegion("test")
 	assert.Equal(t, "test", profile.Region)
 }
@@ -290,7 +291,7 @@ func TestSetRegion(t *testing.T) {
 func TestSetProfileName(t *testing.T) {
 	profile := Profile{}
 	profile.setProfileName(util.NullString)
-	assert.Empty(t, profile.Region)
+	assert.Equal(t, util.NullString, profile.Region)
 	profile.setProfileName("test")
 	assert.Equal(t, "test", profile.ProfileName)
 }
@@ -421,7 +422,7 @@ func TestSetProjectId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
 	err := profile.SetProjectId(SystemProjectId, util.NullString)
 	assert.Nil(t, err)
-	assert.Empty(t, profile.ProjectId)
+	assert.Equal(t, util.NullString, profile.ProjectId)
 
 	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
@@ -435,7 +436,7 @@ func TestGetProjectId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile}
 	res, err := profile.GetProjectId()
 	assert.Nil(t, err)
-	assert.Empty(t, res)
+	assert.Equal(t, util.NullString, res)
 
 	c, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -449,7 +450,7 @@ func TestGetProjectId(t *testing.T) {
 
 	profile.ProjectId = "test"
 	res, err = profile.GetProjectId()
-	assert.Empty(t, res)
+	assert.Equal(t, util.NullString, res)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
 }
 
@@ -501,4 +502,60 @@ func TestSetConfigKeyAndNonceByDea_Gm(t *testing.T) {
 	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
 	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
+}
+
+func TestProcessSensitiveValue(t *testing.T) {
+	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	err := profile.purifyAuthValue()
+	assert.Nil(t, err)
+	assert.Equal(t, util.AnonymousString, profile.XAuthToken)
+
+	profile.AuthMode = meta.AkSk
+	profile.AccessKeyId = "testAK"
+	profile.SecretAccessKey = "testSK"
+	err = profile.purifyAuthValue()
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
+
+	conf, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	profile.config = conf
+	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = profile.SetEncryptSecurityToken(SecurityToken, []byte("testSecurityToken"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = profile.purifyAuthValue()
+	assert.Nil(t, err)
+	assert.Equal(t, util.AnonymousString, profile.SecretAccessKey)
+	assert.Equal(t, util.AnonymizePartial([]byte(profile.AccessKeyId)), profile.AccessKeyId)
+}
+
+func TestProcessSensitiveValue_Sso(t *testing.T) {
+	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	conf, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	profile.config = conf
+	profile.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test_access_token", ExpireAt: fmt.Sprint(time.Now().Unix())},
+		ClientIdAndSecret: &ClientIdAndSecret{ClientId: "test_client_id"},
+		AccountId:         "test_account_id",
+		AgencyUrn:         "test_agency_urn",
+	}
+	err = profile.purifyAuthValue()
+	assert.Nil(t, err)
+	assert.Equal(t, util.AnonymousString, profile.SsoAuth.AccessTokenResult.AccessToken)
+	assert.Contains(t, profile.SsoAuth.AccessTokenResult.ExpireAt, strconv.Itoa(time.Now().Year())+util.ParamOnePrefix)
+	assert.Empty(t, profile.SsoAuth.ClientIdAndSecret)
+	assert.Equal(t, "test_account_id", profile.SsoAuth.AccountId)
+	assert.Equal(t, "test_agency_urn", profile.SsoAuth.AgencyUrn)
 }

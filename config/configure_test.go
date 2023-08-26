@@ -72,7 +72,7 @@ func TestGetConfiguration(t *testing.T) {
 	newC.Warning = util.NullString
 	paramMap := meta.InputParams{Region: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true}, SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	err = ModifyAndSaveConfiguration(newC, "test", paramMap)
+	_, err = ModifyAndSaveConfiguration(newC, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -161,7 +161,7 @@ func createConfigurationForTest(paramMap meta.InputParams) (*configuration, erro
 	if !ok {
 		profileName, _ = paramMap[ProfileField]
 	}
-	err = ModifyProfile(c, profileName.Value, paramMap)
+	_, err = ModifyProfile(c, profileName.Value, paramMap)
 	return c, err
 }
 
@@ -205,7 +205,7 @@ func TestReadConfigureFile(t *testing.T) {
 	var configuration configuration
 	err := readConfigureFile(meta.ConfigPath, &configuration)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
-	assert.Empty(t, configuration.Crypter)
+	assert.Equal(t, util.NullString, configuration.Crypter)
 	err = createAndSaveConfigureForTest(defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -243,7 +243,7 @@ func TestSourceProfileValid(t *testing.T) {
 		AgDomainId: &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:     &meta.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &meta.InputParam{Value: "testC", HasParsed: true},
 		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
+	_, err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -253,7 +253,7 @@ func TestSourceProfileValid(t *testing.T) {
 
 	sourceProfileMap[ModeWithCli].Value = string(meta.AkSk)
 	delete(sourceProfileMap, ProfileFieldWithCli)
-	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
+	_, err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -263,7 +263,7 @@ func TestSourceProfileValid(t *testing.T) {
 
 	sourceProfileMap = meta.InputParams{ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true},
 		RegionWithCli: &meta.InputParam{Value: "cn-north-1", HasParsed: true}, SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
+	_, err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -307,40 +307,6 @@ func TestHandleStatConfigureError(t *testing.T) {
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, "test"), errMsg)
 }
 
-func TestProcessSensitiveValue(t *testing.T) {
-	profile := &Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
-	err := processSensitiveValue(profile)
-	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, profile.XAuthToken)
-
-	profile.AuthMode = meta.AkSk
-	profile.AccessKeyId = "testAK"
-	profile.SecretAccessKey = "testSK"
-	err = processSensitiveValue(profile)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
-
-	conf, err := CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	profile.config = conf
-	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = profile.SetEncryptSecurityToken(SecurityToken, []byte("testSecurityToken"))
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = processSensitiveValue(profile)
-	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, profile.SecretAccessKey)
-	assert.Equal(t, util.AnonymizePartial([]byte(profile.AccessKeyId)), profile.AccessKeyId)
-}
-
 func TestAskSkpSecureVerify(t *testing.T) {
 	res, err := AskSkpSecureVerify(true)
 	assert.False(t, res)
@@ -375,7 +341,7 @@ func TestDeleteProfile(t *testing.T) {
 	assert.Equal(t, "test01", updateConf.CurrentProfile)
 	deleteProfile(updateConf, "test01")
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
-	assert.Empty(t, updateConf.CurrentProfile)
+	assert.Equal(t, util.NullString, updateConf.CurrentProfile)
 	assert.Len(t, updateConf.Profiles, 0)
 
 }
@@ -520,12 +486,33 @@ func TestCreateConfiguration(t *testing.T) {
 	assert.Equal(t, exceptConfiguration, c)
 }
 
+func TestModifyAndSaveProfile(t *testing.T) {
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+		Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
+	c, err := createConfigurationForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	err = c.ModifyAndSaveProfile(profile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	if assert.Len(t, c.Profiles, 2) {
+		assert.Equal(t, "tk", c.Profiles[1].XAuthToken)
+	}
+	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
+}
+
 func TestModifyCommonConfig(t *testing.T) {
 	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-		Region:            &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-		XAuthTokenWithCli: &meta.InputParam{Value: "TestTK", HasParsed: true},
-		AccessKey:         &meta.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey:         &meta.InputParam{Value: "TestSK", HasParsed: true}}
+		Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {

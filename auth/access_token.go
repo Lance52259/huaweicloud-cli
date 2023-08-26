@@ -54,9 +54,8 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-		if at, flag, err = obtainAccessToken(request); err != nil {
-			err = util.OpenApiTagError(err)
-			continue
+		if at, flag, err = obtainAccessToken(request); err == nil {
+			return at, flag, nil
 		}
 	}
 	return at, flag, err
@@ -66,7 +65,7 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 func obtainAccessToken(request *http.Request) (*config.AccessTokenResult, bool, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, false, err
+		return nil, false, util.OpenApiTagError(err)
 	}
 	return obtainAccessTokenFromRsp(rsp)
 }

@@ -13,16 +13,13 @@ import (
 )
 
 // 为获取ClientId和ClientSecret构造cliRequest
-func prepareForClientIdAndSecret(clientName, scope string) (*meta.CLIRequest, string, error) {
+func prepareForClientIdAndSecret(clientName string) (*meta.CLIRequest, string, error) {
 	bodyMap := map[string]interface{}{
 		"client_name":                clientName,
 		"client_type":                "public",
 		"token_endpoint_auth_method": "client_secret_post",
 		"grant_types":                []string{"urn:ietf:params:oauth:grant-type:device_code"},
 		"response_types":             []string{"code"},
-	}
-	if scope != util.NullString {
-		bodyMap["scopes"] = []string{scope}
 	}
 	cliRequest := &meta.CLIRequest{
 		Scheme:           model.TagHttps,
@@ -41,10 +38,10 @@ func prepareForClientIdAndSecret(clientName, scope string) (*meta.CLIRequest, st
 }
 
 // 远程获取ClientId和ClientSecret
-func sendRequestForClientIdAndSecret(scope string) (*config.ClientIdAndSecret, error) {
+func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
 	clientIdAndSecret := &config.ClientIdAndSecret{}
 	clientName := fmt.Sprintf("%s_%d", util.CliShortName, time.Now().Unix())
-	cliRequest, bodyStr, err := prepareForClientIdAndSecret(clientName, scope)
+	cliRequest, bodyStr, err := prepareForClientIdAndSecret(clientName)
 	if err != nil {
 		return clientIdAndSecret, err
 	}
@@ -59,11 +56,10 @@ func sendRequestForClientIdAndSecret(scope string) (*config.ClientIdAndSecret, e
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		util.CLIDebug("RequestUrl: " + url)
-		if clientIdAndSecret, err = obtainClientIdAndSecret(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if clientIdAndSecret, err = obtainClientIdAndSecret(request); err == nil {
+			return clientIdAndSecret, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return clientIdAndSecret, err
 }
@@ -72,7 +68,7 @@ func sendRequestForClientIdAndSecret(scope string) (*config.ClientIdAndSecret, e
 func obtainClientIdAndSecret(request *http.Request) (*config.ClientIdAndSecret, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainClientIdAndSecretFromRsp(rsp)
 }

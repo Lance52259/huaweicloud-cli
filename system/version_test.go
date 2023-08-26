@@ -42,7 +42,7 @@ func TestShowVersion(t *testing.T) {
 
 	ctx.Command = nil
 	ShowVersion(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestVersionCmdParamValid(t *testing.T) {

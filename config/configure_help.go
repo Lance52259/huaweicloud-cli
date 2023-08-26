@@ -20,7 +20,7 @@ func GetShowModeList() []string {
 		showModeList = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
 	}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		// 华为云、G42云不展示token、委托认证模式
+		// G42云支持SSO模式
 		showModeList = append(showModeList, string(meta.Sso))
 	}
 	return showModeList
@@ -30,7 +30,7 @@ func GetCheckModeList() []string {
 	var checkModeList []string
 	checkModeList = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		// 华为云、G42云不展示token、委托认证模式
+		// G42云支持SSO模式
 		checkModeList = append(checkModeList, string(meta.Sso))
 	}
 	return checkModeList
@@ -70,7 +70,7 @@ func GetSysParamDescTip() map[string]string {
 		JsonInputWithCli:       util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
 		OutputColsWithCli:      util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
 		OutputRowsWithCli:      util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
-		OutputNumWithCli:       util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
+		util.OutputNumWithCli:  util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
 		AccessKeyWithCli:       util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
 		SecretKeyWithCli:       util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
 		UserNameWithCli:        util.GetMessage(util.MSG_USERNAME_USAGE_TIPS),
@@ -95,7 +95,7 @@ func GetSysParamDescTip() map[string]string {
 		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
 		SkipSecureVerify:       util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		Output:                 util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
-		Query:                  util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
+		util.Query:             util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
 		AgDomainId:             util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
 		AgDomainName:           util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
 		AgName:                 util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
@@ -105,8 +105,7 @@ func GetSysParamDescTip() map[string]string {
 		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		LocalDea:               util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:            util.GetMessage(util.MSG_SSO_START_URL_TIPS),
-		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS),
-		SsoScope:               util.GetMessage(util.MSG_SSO_SCOPE_TIPS)}
+		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS)}
 }
 
 // 判断map中某个键是否存在及它的值是否为空
@@ -207,7 +206,7 @@ func GetNonParams() []string {
 }
 
 func GetTemplateListParams() []string {
-	return []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
+	return []string{ProfileField, SkipSecureVerify, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
 }
 
 func GetTemplateDownloadParams() []string {
@@ -274,7 +273,7 @@ func configureListHelp(write io.Writer) {
 
 // 根据不同的station获取对应的用于configure list命令的参数
 func GetConfigureListParams() []string {
-	return []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
+	return []string{CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
 }
 
 func configureShowHelp(write io.Writer) {
@@ -285,13 +284,12 @@ func configureShowHelp(write io.Writer) {
 
 // 根据不同的station获取对应的用于configure show命令的参数
 func GetConfigureShowParams() []string {
-	return []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
+	return []string{ProfileField, CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
 }
 
 func configureDeleteHelp(write io.Writer) {
-	configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS)
 	configureDeleteCommand := util.CliShortName + " configure delete --cli-profile=profileName"
-	util.WritePrint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
+	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS), configureDeleteCommand, Params))
 	reservedParamOptions := GetSysParamDescTip()
 	for _, param := range GetConfigureDeleteParams() {
 		if standardParamWithCli, ok := ReservedParamLib[param]; ok {
@@ -313,9 +311,7 @@ func GetConfigureDeleteParams() []string {
 }
 
 func configureTestHelp(write io.Writer) {
-	configureTestTip := util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS)
-	configureTestCommand := util.CliShortName + " configure test"
-	util.WritePrint(write, FormatPrintWithOutParam(configureTestTip, configureTestCommand))
+	util.WritePrint(write, FormatPrintWithOutParam(util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS), util.CliShortName+" configure test"))
 }
 
 func configureClearHelp(write io.Writer) {
@@ -333,7 +329,6 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 		if standardParamWithCli, ok := ReservedParamLib[param]; ok {
 			param = standardParamWithCli
 		}
-
 		PrintOptionalParamTipWhenHelp(write, param, reservedParamOptions)
 	}
 }
@@ -342,8 +337,8 @@ func GetExpiredParams() []string {
 	expiredParams := []string{OutputRows, OutputCols, JsonFilter, OutputRowsWithCli, OutputColsWithCli, JsonFilterWithCli}
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
 		expiredParams = append(expiredParams, AgAuthentication...)
-		expiredParams = append(expiredParams, []string{XAuthToken, XAuthTokenWithCli}...)
-		expiredParams = append(expiredParams, []string{UserName, Password, Domain, UserNameWithCli, PasswordWithCli, DomainWithCli}...)
+		expiredParams = append(expiredParams, []string{XAuthToken, XAuthTokenWithCli, UserName, Password, Domain,
+			UserNameWithCli, PasswordWithCli, DomainWithCli}...)
 	}
 	return expiredParams
 }
@@ -379,7 +374,7 @@ func ConfigureHelp(write io.Writer) {
 	}
 }
 
-// 根据不同的station添加dea相关参数
+// 根据不同的station获取configure命令支持的Operation
 func GetConfigureCmd() []string {
 	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {

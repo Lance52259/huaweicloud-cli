@@ -29,7 +29,7 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 		UserProjectId: testProjectValue,
 	}
 	checkHasCliReservedParam(testParams, UserProjectId, testProjectValue)
-	assert.Empty(t, testProjectValue.ParamPosition)
+	assert.Equal(t, util.NullString, testProjectValue.ParamPosition)
 }
 
 func TestCheckIsReservedParam(t *testing.T) {
@@ -456,5 +456,5 @@ func TestGetLastParamName(t *testing.T) {
 	last = GetLastParam("a.2.b", util.NullString)
 	assert.Equal(t, "a.2.b", last)
 	last = GetLastParam(util.NullString, util.NullString)
-	assert.Empty(t, last)
+	assert.Equal(t, util.NullString, last)
 }

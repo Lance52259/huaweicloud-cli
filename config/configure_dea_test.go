@@ -43,7 +43,7 @@ func TestChangeDea_IntlToGm(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyProfile(c, "intlToGm", profileParam)
+	_, err = ModifyProfile(c, "intlToGm", profileParam)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -93,7 +93,7 @@ func TestChangeDea_GmToIntl(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyProfile(c, "gmToIntl", profileParam)
+	_, err = ModifyProfile(c, "gmToIntl", profileParam)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -143,7 +143,7 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ModifyProfile(c, "intlToIntl", profileParam)
+	_, err = ModifyProfile(c, "intlToIntl", profileParam)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -191,5 +191,3 @@ func TestRebuildByDea(t *testing.T) {
 	}
 	assert.Equal(t, len(c.Nonce), len(c.Crypter)*2)
 }
-
-

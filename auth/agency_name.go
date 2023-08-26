@@ -38,11 +38,10 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		request.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + agencyNameUrl)
-		if agencyNames, err = obtainAgencyName(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		if agencyNames, err = obtainAgencyName(request); err == nil {
+			return agencyNames, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return agencyNames, err
 }
@@ -51,7 +50,7 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 func obtainAgencyName(request *http.Request) (map[string]string, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainAgencyNameFromRsp(rsp)
 }

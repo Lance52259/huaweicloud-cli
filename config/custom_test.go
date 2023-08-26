@@ -169,7 +169,7 @@ func TestProcessSensitiveCustomValue(t *testing.T) {
 	if !got {
 		return
 	}
-	err = processSensitiveCustomValue(&p)
+	err = p.purifyCustomValue()
 	assert.Nil(t, err)
 	if err != nil {
 		return

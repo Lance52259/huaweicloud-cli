@@ -36,7 +36,6 @@ func TestUpdateCli(t *testing.T) {
 		if err != nil {
 			return
 		}
-		tempIsMutual := util.IsMutual
 		util.IsMutual = true
 		write := new(bytes.Buffer)
 		ctx, err := prepareContextTest(&config.Profile{})
@@ -46,14 +45,13 @@ func TestUpdateCli(t *testing.T) {
 		}
 		ctx.Write = write
 		UpdateCli(ctx)
-		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
+		assert.False(t, util.IsMutual)
 		ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true},
 			config.ConnectTimeoutWithCli: &meta.InputParam{Value: "6", HasParsed: true}}
-
 		ctx.Command.Service = model.UpdateOperate
 		UpdateCli(ctx)
-		util.IsMutual = tempIsMutual
-		assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 		util.RemovePath("OpenSourceSoftwareNotice.md", "README.md", util.CliFileAbsPath)
 	}
 }

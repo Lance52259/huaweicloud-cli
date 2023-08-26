@@ -9,8 +9,6 @@ import (
 	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
-	"strconv"
-	"time"
 )
 
 type configuration struct {
@@ -250,46 +248,6 @@ func (c *configuration) assignDefaultValue() bool {
 	return saveFlag
 }
 
-func processSensitiveValue(profile *Profile) error {
-	if profile.AccessKeyId != util.NullString {
-		ak, err := profile.GetEncryptAccessKeyId()
-		if err != nil {
-			return err
-		}
-		profile.AccessKeyId = util.AnonymizePartial(ak)
-		util.ClearByteMemory(ak)
-	}
-	if profile.SecretAccessKey != util.NullString {
-		profile.SecretAccessKey = util.AnonymizeAll()
-	}
-	if profile.XAuthToken != util.NullString {
-		profile.XAuthToken = util.AnonymizeAll()
-	}
-	if profile.SecurityToken != util.NullString {
-		profile.SecurityToken = util.AnonymizeAll()
-	}
-
-	profile.ExpiresAt = util.NullString
-	if profile.SsoAuth == nil {
-		return nil
-	}
-	profile.SsoAuth.ClientIdAndSecret = nil
-	if profile.SsoAuth.AccessTokenResult != nil {
-		if profile.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
-			profile.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
-		}
-		if profile.SsoAuth.AccessTokenResult.ExpireAt != util.NullString {
-			eaInt, err := strconv.ParseInt(profile.SsoAuth.AccessTokenResult.ExpireAt, 10, 64)
-			if err != nil {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-					util.GetMessageWithTwoParam(util.MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR, util.CliShortName, profile.ProfileName)))
-			}
-			profile.SsoAuth.AccessTokenResult.ExpireAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
-		}
-	}
-	return nil
-}
-
 func getJsonByte(config interface{}) ([]byte, error) {
 	jsonByte, err := util.ToEscapeByte(config) // 转换成JSON返回的是byte[]
 	if err != nil {
@@ -316,11 +274,9 @@ func deleteProfile(c *configuration, profileName string) {
 	}
 
 	if c.isEmpty() {
-		util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
-		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
+		util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
 	} else {
-		util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, c.CurrentProfile))
-		util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, c.CurrentProfile))
+		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, c.CurrentProfile))
 	}
 }
 
@@ -346,12 +302,10 @@ func ClearAllConfigure() {
 		return
 	}
 	if allCleared {
-		util.Infoln(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
-		util.CliLogInfo(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIGURE_DELETE_SUCCESS))
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIPS))
-	util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIPS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_CLEAR_FINISH_TIPS))
 }
 
 // 读取文件，根据文件类型封装
