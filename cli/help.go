@@ -95,7 +95,7 @@ func SystemHelp(ctx *model.Context) {
 		displayAvailableServices(ctx)
 	} else {
 		util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIPS))
-		util.NoteWrite(ctx.Write, util.SpaceStr+strings.Join(model.GetSysCommandByEnv(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+		util.NoteWrite(ctx.Write, util.SpaceStr+strings.Join(model.GetSysCommand(), util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
 		optionHelp(ctx.Write, ctx.Command.IsHelp)
 		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
 		displayAvailableServices(ctx)

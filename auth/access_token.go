@@ -85,7 +85,7 @@ func obtainAccessTokenFromRsp(rsp *http.Response) (*config.AccessTokenResult, bo
 		at.AccessToken = accessToken
 	}
 	if expireTime, ok := tokenMap["expires_in"].(float64); ok && expireTime != 0 {
-		at.ExpireAt = strconv.FormatInt(int64(expireTime), 10)
+		at.ExpiresAt = strconv.FormatInt(int64(expireTime), 10)
 	}
 	return &at, false, nil
 }

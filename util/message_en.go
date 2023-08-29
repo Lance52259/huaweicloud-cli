@@ -257,7 +257,6 @@ func usageDictEN() {
 	dictEN[MSG_RETRY_COUNT_USAGE_TIPS] = "Number of connection attempts. Min.: %s; max.: %s; default: %s."
 	dictEN[MSG_SKIP_SECURE_VERIFY_USAGE_TIPS] = "Whether to skip HTTPS certificate verification (not recommended). %s"
 	dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIPS] = "-------- The execution is eliminated in dry-run mode. Current request: --------"
-	dictEN[MSG_AKSK_OVERWRITE_TIPS] = "The original AK/SK (AK: %s) will be overwritten."
 	dictEN[MSG_REGION_ID_TIPS] = "Region where the API can be called. If no region is specified in the command, cli-region in the current profile is used."
 	dictEN[MSG_PROJECT_ID_TIPS] = "If no project ID is specified in the command, either the parent project ID of the specified region in the authentication information or cli-project-id in the current profile is used."
 	dictEN[MSG_OUTPUT_FORMAT_USAGE_TIPS] = "Response output format %s."
@@ -482,9 +481,10 @@ func envDictEN() {
 }
 
 func ssoDictEN() {
-	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "You have canceled authorization."
+	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "Authorization canceled."
 	dictEN[MSG_PENDING_AUTHORIZATION_TIPS] = "Authorizing login..."
-	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "The profile %s whose authentication mode is %s already exists. Do you want to replace the profile with the SSO mode? (y/N)"
+	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "The profile %s whose authentication mode is SSO already exists. Do you want to modify the profile? (y/N)"
+	dictEN[MSG_CONFIG_SSO_CANCEL] = "SSO login canceled"
 	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "The profile %s authentication mode is %s. Failed to perform SSO login. "
 	dictEN[MSG_CONFIG_SSO_SUCCESS] = "The SSO login is successful."
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "Logging in to the browser. Please wait"
@@ -493,7 +493,6 @@ func ssoDictEN() {
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "The SSO login failed. Login timed out."
 	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "The profile does not contain authentication information. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configuration successful. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_REFRESH_AUTHORIZATION_TIPS] = "Refresh authorization..."
 	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in..."
 	dictEN[MSG_SSO_START_URL_TIPS] = "User Portal URL, generated after the administrator enables the IAM IdentityCenter."
 	dictEN[MSG_SSO_REGION_TIPS] = "Region where the IAM IdentityCenter instance is enabled."

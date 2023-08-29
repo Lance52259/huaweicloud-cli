@@ -45,17 +45,17 @@ func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
 	if err != nil {
 		return clientIdAndSecret, err
 	}
-	var url string
+	var clientIdUrl string
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+		clientIdUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		if request, err = http.NewRequest(cliRequest.Method, clientIdUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-		util.CLIDebug("RequestUrl: " + url)
+		util.CLIDebug("RequestUrl: " + clientIdUrl)
 		if clientIdAndSecret, err = obtainClientIdAndSecret(request); err == nil {
 			return clientIdAndSecret, nil
 		}

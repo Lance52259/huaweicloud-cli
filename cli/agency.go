@@ -10,12 +10,6 @@ import (
 	"net/http"
 )
 
-const (
-	ecsAgRspAKName = "access"
-	ecsAgRspSKName = "secret"
-	ecsAgRspSTName = "securitytoken"
-)
-
 func buildEcsAgProfile(localDea util.Dea) (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: meta.AkSk}
 	err := buildProfileByEcsAgency(agProfile, localDea)
@@ -53,7 +47,7 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 		return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
 	}
 	credParams := make([]string, 3)
-	for index, param := range []string{ecsAgRspAKName, ecsAgRspSKName, ecsAgRspSTName} {
+	for index, param := range []string{"access", "secret", "securitytoken"} {
 		value, ok := credMap[param]
 		if !ok {
 			util.CLIDebug("Response body does not contain '" + param + "' field.")

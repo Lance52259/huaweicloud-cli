@@ -152,15 +152,7 @@ const (
 	accountAuthMode = "Account"
 )
 
-var (
-	SystemParamMap = map[string]map[string]func() []string{
-		ConfigureOperate: config.ConfigureCmdParams,
-		LogOperate:       config.LogCmdParams,
-		TemplateOperate:  config.TemplateCmdParams,
-		UpdateOperate:    config.UpdateCmdParams,
-		MetaOperate:      config.MetaCmdParams,
-	}
-)
+
 
 var (
 	regionConflictApis = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",

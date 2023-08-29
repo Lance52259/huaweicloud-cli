@@ -89,15 +89,20 @@ func TestBuildAgencyNameQue(t *testing.T) {
 	}
 }
 
-func TestGetStsToken(t *testing.T) {
-	p := &config.Profile{ProfileName: "test"}
-	err := getStsToken(p, "test_access_token")
+func TestGetSsoToken(t *testing.T) {
+	p := &config.Profile{
+		ProfileName: "test",
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{},
+			AccessTokenResult: &config.AccessTokenResult{}},
+	}
+	err := getSsoToken(p)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}
 }
 
-func TestRefreshStsToken(t *testing.T) {
+func TestGetStsTokenBySso(t *testing.T) {
 	now := time.Now().Unix()
 	c, err := config.CreateConfiguration()
 	assert.Nil(t, err)
@@ -107,35 +112,40 @@ func TestRefreshStsToken(t *testing.T) {
 	conf := &config.Conf{Configuration: c}
 
 	p, _ := c.GetProfile("test")
-	p.ExpiresAt = fmt.Sprint(now + 600)
 	p.AuthMode = meta.AkSk
-	err = RefreshStsToken(conf, &p)
+	err = GetStsTokenBySso(conf, &p)
 	assert.Nil(t, err)
 
 	p.AuthMode = meta.Sso
-	err = RefreshStsToken(conf, &p)
-	assert.Nil(t, err)
-
-	p.ExpiresAt = fmt.Sprint(now - 600)
-	err = RefreshStsToken(conf, &p)
+	err = GetStsTokenBySso(conf, &p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName)))
 
-	p.SsoAuth = &config.SsoAuth{AccessTokenResult: &config.AccessTokenResult{AccessToken: "test_access_token", ExpireAt: fmt.Sprint(now - 600)}}
-	err = RefreshStsToken(conf, &p)
+	p.SsoAuth = &config.SsoAuth{
+		StsToken:          &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st", ExpiresAt: fmt.Sprint(now + 600)},
+		AccessTokenResult: &config.AccessTokenResult{AccessToken: "st", ExpiresAt: "test"}}
+	err = GetStsTokenBySso(conf, &p)
+	assert.Nil(t, err)
+
+	p.SsoAuth.StsToken.ExpiresAt = fmt.Sprint(now - 600)
+	err = GetStsTokenBySso(conf, &p)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName)))
+
+	p.SsoAuth = &config.SsoAuth{AccessTokenResult: &config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now - 600)}}
+	err = GetStsTokenBySso(conf, &p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName)))
 
-	err = p.SetEncryptAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpireAt: fmt.Sprint(now + 600)})
+	err = p.SetEncryptAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now + 600)})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = RefreshStsToken(conf, &p)
+	err = GetStsTokenBySso(conf, &p)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}
 
 	p.ExpiresAt = fmt.Sprint(now - 600)
-	err = RefreshStsToken(conf, &p)
+	err = GetStsTokenBySso(conf, &p)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}

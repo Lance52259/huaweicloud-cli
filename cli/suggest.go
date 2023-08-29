@@ -93,7 +93,7 @@ func getSystemCommandMap() map[string]string {
 }
 
 func buildSystemCommandSuggest() []prompt.Suggest {
-	sysCommands := model.GetSysCommandByEnv()
+	sysCommands := model.GetSysCommand()
 	systemCommandMap := getSystemCommandMap()
 	var systemCommandSuggest []prompt.Suggest
 	for _, sysCommand := range sysCommands {

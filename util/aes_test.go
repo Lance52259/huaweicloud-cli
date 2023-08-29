@@ -2,6 +2,7 @@
 package util
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
@@ -52,27 +53,27 @@ func TestDecrypt_Aes_Incorrect(t *testing.T) {
 
 	// 密文错误
 	_, err = GetDeaEncryptor(dea).Decrypt([]byte(NullString), []byte(intlKey), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt([]byte(text), []byte(intlKey), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(append([]byte{enText[0] + 1}, enText[1:]...), []byte(intlKey), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(append(enText[:len(enText)-1], enText[len(enText)-1]+1), []byte(intlKey), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	// 对称密钥错误
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(NullString), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, append([]byte{intlKey[0] + 1}, intlKey[1:]...), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, append([]byte(intlKey[:len(intlKey)-1]), intlKey[len(intlKey)-1]+1), []byte(intlNonce))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	// 初始向量错误
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(intlKey), []byte(NullString))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(intlKey), append([]byte{intlNonce[0] + 1}, intlNonce[1:]...))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(intlKey), append([]byte(intlNonce[:len(intlNonce)-1]), intlNonce[len(intlNonce)-1]+1))
-	EqualError(t, err, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 
 }
 

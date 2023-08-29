@@ -256,22 +256,40 @@ func TestSetDefaultGlobalVars(t *testing.T) {
 	util.SetLanguageVars(util.LangCn)
 }
 
-func TestGetSysCommandByEnv(t *testing.T) {
+func TestGetSysCommand(t *testing.T) {
 	util.Station = "ecloud"
-	result := GetSysCommandByEnv()
+	result := GetSysCommand()
 	assert.Len(t, result, 6)
 	assert.NotContains(t, result, ObsOperate)
 	assert.NotContains(t, result, TemplateOperate)
 
 	util.Station = "g42"
-	result = GetSysCommandByEnv()
+	result = GetSysCommand()
 	assert.Len(t, result, 7)
 	assert.Contains(t, result, ObsOperate)
 	assert.NotContains(t, result, TemplateOperate)
 
 	util.Station = "cn"
-	result = GetSysCommandByEnv()
+	result = GetSysCommand()
 	assert.Len(t, result, 8)
 	assert.Contains(t, result, ObsOperate)
 	assert.Contains(t, result, TemplateOperate)
+}
+
+func TestGetSystemParamMap(t *testing.T) {
+	util.Station = "g42"
+	result := GetSystemParamMap()
+	assert.Len(t, result, 5)
+	configureParamMap, ok := result[ConfigureOperate]
+	assert.True(t, ok)
+	assert.Len(t, configureParamMap, 8)
+	assert.Contains(t, configureParamMap, config.SsoOperation)
+
+	util.Station = "cn"
+	result = GetSystemParamMap()
+	assert.Len(t, result, 5)
+	configureParamMap, ok = result[ConfigureOperate]
+	assert.True(t, ok)
+	assert.Len(t, configureParamMap, 7)
+	assert.NotContains(t, configureParamMap, config.SsoOperation)
 }

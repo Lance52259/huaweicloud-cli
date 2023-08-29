@@ -364,7 +364,7 @@ func base64Encode(input []byte) string {
 func base64Decode(input string) ([]byte, error) {
 	output, err := base64.StdEncoding.DecodeString(input)
 	if err != nil {
-		return []byte(util.NullString), errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
+		return []byte(util.NullString), util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 	}
 	return output, nil
 }

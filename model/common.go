@@ -117,7 +117,8 @@ func setDefaultGlobalVars() {
 	util.SetWarnMode(util.TrueStr)
 }
 
-func GetSysCommandByEnv() []string {
+// 获取支持的系统命令
+func GetSysCommand() []string {
 	newSystemCommand := []string{ConfigureOperate, UpdateOperate, MetaOperate, VersionOperate,
 		AutoCompleteOperate, LogOperate}
 	// 只有中国站支持template命令
@@ -129,4 +130,40 @@ func GetSysCommandByEnv() []string {
 		newSystemCommand = append(newSystemCommand, ObsOperate)
 	}
 	return newSystemCommand
+}
+
+// 获取支持的系统命令对应的参数
+func GetSystemParamMap() map[string]map[string]func() []string {
+	systemParamMap := map[string]map[string]func() []string{
+		ConfigureOperate: {
+			config.InitOperation:   config.GetNonParams,
+			config.SetOperation:    config.GetConfigureSetParams,
+			config.ShowOperation:   config.GetConfigureShowParams,
+			config.DeleteOperation: config.GetConfigureDeleteParams,
+			config.ListOperation:   config.GetConfigureListParams,
+			config.TestOperation:   config.GetNonParams,
+			config.ClearOperation:  config.GetNonParams,
+		},
+		LogOperate: {
+			config.ShowOperation: config.GetNonParams,
+			config.SetOperation:  config.GetLogSetParams,
+		},
+		TemplateOperate: {
+			config.ListOperation:     config.GetTemplateListParams,
+			config.DownloadOperation: config.GetTemplateDownloadParams,
+		},
+		MetaOperate: {
+			config.ClearOperation:    config.GetNonParams,
+			config.DownloadOperation: config.GetMetaDownloadParams,
+		},
+		UpdateOperate: {
+			util.NullString: config.GetUpdateParams,
+		},
+	}
+
+	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
+		systemParamMap[ConfigureOperate][config.SsoOperation] = config.GetConfigureSsoParams
+	}
+
+	return systemParamMap
 }

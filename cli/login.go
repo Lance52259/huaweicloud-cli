@@ -521,11 +521,11 @@ func profileNotExistError(errMessage string) bool {
 	return config.NoConfigExistError(errMessage) || config.NoProfileExistError(errMessage)
 }
 
-// 根据命令行输入的--cli-profile字段的值，或当前默认配置项，加载profile信息
+// 根据命令行输入的--cli-profile字段的值,或当前默认配置项,加载profile信息
 func setProfileFromConfig(ctx *model.Context) error {
 	err := ctx.Command.SetCustomProfile(ctx.Options)
 	if err != nil {
-		// 不存在配置文件，或不存在任何配置项时，尝试ecsAgency
+		// 不存在配置文件,或不存在任何配置项时,尝试ecsAgency
 		if profileNotExistError(err.Error()) {
 			agProfile, agErr := buildEcsAgProfile(getCtxLocalDea(ctx))
 			if agErr != nil {
@@ -538,11 +538,11 @@ func setProfileFromConfig(ctx *model.Context) error {
 			return err
 		}
 	}
-	// 模式为SSO时，判断stsToken是否过期，若过期则需根据accessToken刷新stsToken，若accessToken过期，提示用户重新SSO登录
-	if err = auth.RefreshStsToken(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
+	// 模式为SSO时,判断stsToken是否存在或是否过期,若过期或不存在则需根据accessToken刷新stsToken,若accessToken过期,提示用户重新SSO登录
+	if err = auth.GetStsTokenBySso(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
 		return util.UseTagError(err)
 	}
-	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile不需要持久化的内容
+	// 对原customProfile进行值拷贝,避免构造过程中修改原CustomProfile不需要持久化的内容
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.Mode)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {

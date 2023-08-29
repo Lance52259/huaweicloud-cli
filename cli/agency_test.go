@@ -42,7 +42,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
-	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{ecsAgRspAKName: 123}}
+	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{"access": 123}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
@@ -53,9 +53,9 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	}
 	responseBodyMap = map[string]interface{}{
 		"credential": map[string]interface{}{
-			ecsAgRspAKName: "TestAK",
-			ecsAgRspSKName: "TestSK",
-			ecsAgRspSTName: "TestSecurityToken"}}
+			"access":        "TestAK",
+			"secret":        "TestSK",
+			"securitytoken": "TestSecurityToken"}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	assert.Nil(t, err)
 	if err != nil {

@@ -41,6 +41,8 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 	buildSsoEndpointWithRegion(p.SsoParam.SsoRegion)
 	if err = getSsoToken(p); err != nil {
 		util.Errorln(err)
+		// SSO登录失败时,不保留任何SsoAuth信息
+		p.SsoAuth = nil
 		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
 		} else {
@@ -55,8 +57,8 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 	}
 }
 
-// 根据access Token获取STS Token
-func getStsToken(p *config.Profile, at string) error {
+// 根据access Token获取AccountId和AgencyUrn
+func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 	accountIds, err := sendRequestForAccountId(at)
 	if err != nil {
 		return err
@@ -96,7 +98,7 @@ func getStsToken(p *config.Profile, at string) error {
 
 	p.SsoAuth.AccountId = accountId
 	p.SsoAuth.AgencyUrn = agencyUrn
-	return getStsTokenAndAssignment(p, at)
+	return nil
 }
 
 func buildAccountIdQue(accountIds map[string]string) []*survey.Question {
@@ -181,7 +183,7 @@ func getSsoToken(p *config.Profile) error {
 		return err
 	}
 	util.DebugMode = tempDebugMode
-	return getStsToken(p, accessTokenResult.AccessToken)
+	return getAccountIdAndAgencyUrn(p, accessTokenResult.AccessToken)
 }
 
 // 跳转浏览器进行SSO登录
@@ -202,26 +204,25 @@ func visitBrowser(url string) {
 	}
 }
 
-// 根据accessToken重新获取StsToken
-func RefreshStsToken(c *config.Conf, p *config.Profile) error {
+// 根据accessToken获取或刷新StsToken
+func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	if p.AuthMode != meta.Sso {
-		return nil
-	}
-	expireAtTime, err := strconv.ParseInt(p.ExpiresAt, 10, 64)
-	if err == nil && expireAtTime > time.Now().Unix() {
 		return nil
 	}
 	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName))
 	}
-	expireAtTime, err = strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpireAt, 10, 64)
+	if p.SsoAuth.StsToken != nil && isStsTokenValid(p.SsoAuth.StsToken) {
+		return nil
+	}
+
+	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName))
 	}
 	if expireAtTime-time.Now().Unix() < 60 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName))
 	}
-	util.Warnln(util.GetMessage(util.MSG_REFRESH_AUTHORIZATION_TIPS))
 	at, err := p.GetEncryptAccessToken()
 	if err != nil {
 		return util.UseTagError(err)
@@ -229,28 +230,44 @@ func RefreshStsToken(c *config.Conf, p *config.Profile) error {
 	if err = getStsTokenAndAssignment(p, string(at)); err != nil {
 		return err
 	}
+	util.ClearByteMemory(at)
 	if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
-		util.DebugAndLog(fmt.Sprintf("Record the refreshed sso auth message to profile %s failed.", p.ProfileName))
+		util.DebugAndLog(fmt.Sprintf("Record the sso auth message to profile %s failed.", p.ProfileName))
 	}
 	return nil
 }
 
-// 根据accessToken获取临时AKSK并赋值给profile
+func isStsTokenValid(stsToken *config.StsToken) bool {
+	expireAtTime, err := strconv.ParseInt(stsToken.ExpiresAt, 10, 64)
+	return err == nil && expireAtTime > time.Now().Unix() && stsToken.AccessKeyId != util.NullString &&
+		stsToken.SecretAccessKey != util.NullString && stsToken.SecurityToken != util.NullString
+}
+
+// 根据accessToken获取临时AKSK并赋值给p.SsoAuth.StsToken
 func getStsTokenAndAssignment(p *config.Profile, at string) error {
-	sts, err := sendRequestForStsToken(at, p.SsoAuth.AccountId, p.SsoAuth.AgencyUrn)
+	stsTokenMap, err := sendRequestForStsToken(at, p.SsoAuth.AccountId, p.SsoAuth.AgencyUrn)
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	err = p.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(sts.AccessKeyId), []byte(sts.SecretAccessKey))
-	if err != nil {
-		return util.UseTagError(err)
+	var aki, sa, st []byte
+	var et float64
+	var ok bool
+	if aki, ok = stsTokenMap["access_key_id"].([]byte); !ok || len(aki) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no access_key_id."))
 	}
-	err = p.SetEncryptSecurityToken(config.SecurityTokenWithCli, []byte(sts.SessionToken))
-	if err != nil {
-		return util.UseTagError(err)
+	if sa, ok = stsTokenMap["secret_access_key"].([]byte); !ok || len(sa) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no secret_access_key."))
 	}
-	p.ExpiresAt = sts.ExpiresAt
-	return nil
+	if st, ok = stsTokenMap["session_token"].([]byte); !ok || len(st) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no session_token."))
+	}
+	if et, ok = stsTokenMap["expiration"].(float64); ok && et != 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no expiration."))
+	}
+
+	err = p.SetEncryptStsToken(aki, sa, st, strconv.FormatInt(int64(et), 10))
+	util.ClearByteMemory(aki, sa, st)
+	return err
 }
 
 // identityCenter为region级服务，替换oidc.%s.myhuaweicloud.com中的变量为region值

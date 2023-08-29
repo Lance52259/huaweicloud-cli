@@ -77,7 +77,7 @@ func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 			return nil, util.UseTagError(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 		}
 		if p.AuthMode != meta.Sso {
-			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileKey, string(p.AuthMode)))
+			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileName.Value, string(p.AuthMode)))
 		}
 		if p.SsoAuth == nil {
 			p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
@@ -111,18 +111,20 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 		if err != nil {
 			return p, err
 		}
-		p, isProfileExit = conf.Configuration.GetProfile(string(name))
+		p, isProfileExit = conf.Configuration.GetProfile(name)
 		// 校验配置项的模式是否为SSO
-		if isProfileExit && p.AuthMode != meta.Sso {
-			util.ConfirmationWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_TIPS, string(p.AuthMode), string(name)))
-			if isReWrite, err = util.ReadUserConfirm(); err != nil {
-				return p, util.UseTagError(err)
-			}
-			if !isReWrite {
-				continue
+		if !isProfileExit || p.AuthMode != meta.Sso {
+			break
+		}
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_PROFILE_MODE_WRONG_TIPS, name))
+		if isReWrite, err = util.ReadUserConfirm(); err != nil {
+			return p, util.UseTagError(err)
+		}
+		if !isReWrite {
+			if i == 2 {
+				return p, util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_CANCEL))
 			}
 		}
-		break
 	}
 	p.AuthMode = meta.Sso
 	var url string
@@ -142,7 +144,7 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 	}
 	p.SsoParam = &SsoParam{StartUrl: url, SsoRegion: ssoRegion}
 	p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
-	p.setRegion(string(region))
+	p.setRegion(region)
 	return p, nil
 }
 
@@ -209,7 +211,7 @@ func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
 		return err
 	}
 	if ssoParamChangeFlag {
-		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS))
+		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS, util.CliShortName, profileName.Value))
 	} else {
 		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	}

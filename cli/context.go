@@ -21,8 +21,7 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err = config.CheckAndSetOutputParams(ctx.Command.Output, ctx.Options); err != nil {
 		return err
 	}
-	err = setProfile(ctx, regionValue)
-	if err != nil {
+	if err = setProfile(ctx, regionValue); err != nil {
 		return err
 	}
 	// 是否需要重新赋值重试次数

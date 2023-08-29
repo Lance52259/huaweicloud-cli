@@ -233,7 +233,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 
 // 仅输入系统命令service的情况下，判断已输入的参数是否合法
 func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
-	paramList, ok := model.SystemParamMap[ctx.Command.Service]
+	paramList, ok := model.GetSystemParamMap()[ctx.Command.Service]
 	if !ok {
 		return complete.checkSysParamLegal(ctx, model.SysParamWhiteList)
 	}

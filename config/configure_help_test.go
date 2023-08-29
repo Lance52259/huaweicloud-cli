@@ -85,7 +85,7 @@ var sameParams = util.ParamPrefix + SecurityTokenWithCli + `
 
 func TestConfigureSetHelp(t *testing.T) {
 	configureSetHelp(write)
-	expect := `
+	setHelpMessage := `
 Params:
   ` + util.ParamPrefix + ProfileFieldWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
@@ -106,7 +106,7 @@ Params:
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
-	assert.Contains(t, write.String(), expect)
+	assert.Contains(t, write.String(), setHelpMessage)
 	write.Reset()
 }
 

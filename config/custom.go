@@ -265,7 +265,7 @@ func (p *Profile) decryptCustoms() error {
 		}
 		value, err = p.GetEncryptCustomValue(custom.Value)
 		if err != nil {
-			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}
 		custom.Value = string(value)
 		util.ClearByteMemory(value)

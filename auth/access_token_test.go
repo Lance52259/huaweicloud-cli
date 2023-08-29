@@ -81,7 +81,7 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "test_access_token", at.AccessToken)
-	assert.Equal(t, util.NullString, at.ExpireAt)
+	assert.Equal(t, util.NullString, at.ExpiresAt)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"token_info\": {\"access_token\": \"test_access_token\",\"expires_in\": 600}}"))
@@ -91,7 +91,7 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "test_access_token", at.AccessToken)
-	assert.Equal(t, "600", at.ExpireAt)
+	assert.Equal(t, "600", at.ExpiresAt)
 }
 
 func TestGetAccessTokenRspBodyMap_NoBody(t *testing.T) {

@@ -2,7 +2,6 @@
 package config
 
 import (
-	"bytes"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
@@ -126,12 +125,9 @@ func setSsoAuthParam(paramMap meta.InputParams, profile *Profile) bool {
 	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
 	ssoParamChangeFlag := isSsoParamChange(profile, paramMap)
 	profile.setSsoParams(ssoStartUrl.Value, ssoRegion.Value)
-	// 修改SSO模式的相关参数信息后需删除临时AKSK信息重新登录获取
+	// 修改SSO模式的相关参数信息后需删除SSO认证信息重新登录获取
 	if ssoParamChangeFlag {
-		profile.AccessKeyId = util.NullString
-		profile.SecretAccessKey = util.NullString
-		profile.SecurityToken = util.NullString
-		profile.ExpiresAt = util.NullString
+		profile.SsoAuth = nil
 	}
 	return ssoParamChangeFlag
 }
@@ -170,36 +166,14 @@ func SetAKSKAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
 	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
 	if akName != util.NullString && skName != util.NullString {
-		if err := checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value), profile); err != nil {
-			return util.CliTagError(err)
-		}
 		if err := profile.SetEncryptAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
-			return util.CliTagError(err)
+			return err
 		}
 		stName, stValue := GetReservedParamValue(paramMap, SecurityToken)
 		if err := profile.SetEncryptSecurityToken(stName, []byte(stValue.Value)); err != nil {
-			return util.CliTagError(err)
+			return err
 		}
 	}
-	return nil
-}
-
-// 如果要修改AK/SK,需要校验之前的AK/SK参数
-func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
-	if len(profile.AccessKeyId) == 0 {
-		return nil
-	}
-	ak, sk, err := profile.GetProfileEncryptAKSK()
-	if err != nil {
-		return err
-	}
-	if bytes.Equal(ak, akValue) && bytes.Equal(sk, skValue) {
-		return nil
-	}
-
-	anonymizeAK := util.AnonymizePartial(ak)
-	util.ClearByteMemory(ak, sk)
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIPS, anonymizeAK))
 	return nil
 }
 

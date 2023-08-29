@@ -92,7 +92,7 @@ func recordSkipLog() {
 		return
 	}
 	// 系统命令或未指定云服务时,日志中不记录服务名称
-	if tempCommand.Service == util.NullString || util.IsElemInSlice(tempCommand.Service, GetSysCommandByEnv()) {
+	if tempCommand.Service == util.NullString || util.IsElemInSlice(tempCommand.Service, GetSysCommand()) {
 		util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
 	} else if tempCommand.Operation == util.NullString {
 		util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.Service))

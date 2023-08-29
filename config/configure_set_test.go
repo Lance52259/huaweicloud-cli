@@ -77,10 +77,8 @@ func TestSetAuthParam(t *testing.T) {
 			SecretKey:    &meta.InputParam{Value: "test", HasParsed: true},
 			ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		}
-		testProfile.AccessKeyId = "ak"
 		_, err = setAuthParam(testParams, testProfile)
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-			AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+		assert.Nil(t, err)
 	}
 }
 
@@ -90,27 +88,21 @@ func TestSetSsoAuthParam(t *testing.T) {
 		SsoRegion:   &meta.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		AccessKeyId:     "test_access_key_id",
-		SecretAccessKey: "test_secret_access_id",
-		SecurityToken:   "test_security_token",
-		ExpiresAt:       "test_expires_at",
-		SsoParam:        &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
+		SsoAuth:  &SsoAuth{AgencyUrn: "test_agency_urn"},
+		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
 	}
 
 	result := setSsoAuthParam(testParam, ssoProfile)
 	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
 	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
-	assert.Equal(t, "test_access_key_id", ssoProfile.AccessKeyId)
-	assert.Equal(t, "test_secret_access_id", ssoProfile.SecretAccessKey)
-	assert.Equal(t, "test_security_token", ssoProfile.SecurityToken)
-	assert.Equal(t, "test_expires_at", ssoProfile.ExpiresAt)
+	assert.NotNil(t, ssoProfile.SsoAuth)
 	assert.False(t, result)
 
 	ssoProfile.SsoParam = nil
 	result = setSsoAuthParam(testParam, ssoProfile)
 	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
 	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
-	assert.Equal(t, util.NullString, ssoProfile.AccessKeyId+ssoProfile.SecretAccessKey+ssoProfile.SecurityToken+ssoProfile.ExpiresAt)
+	assert.Nil(t, ssoProfile.SsoAuth)
 	assert.True(t, result)
 }
 
@@ -263,21 +255,6 @@ func TestCheckNewSet(t *testing.T) {
 	assert.Equal(t, string(meta.EcsAgency), paramMap[ModeWithCli].Value)
 }
 
-func TestCheckOldAkSk(t *testing.T) {
-	conf, err := CreateConfiguration()
-	assert.Nil(t, err)
-	profile := Profile{ProfileName: DefaultProfile}
-	profile.config = conf
-	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
-}
-
 func TestModifyAndSaveConfiguration(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
@@ -364,8 +341,7 @@ func TestSetProfileValue(t *testing.T) {
 	assert.False(t, ssoParamChangeFlag)
 
 	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+	assert.Nil(t, err)
 	assert.False(t, ssoParamChangeFlag)
 
 	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{RetryCount: &meta.InputParam{Value: "test"}}, &profile)

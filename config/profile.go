@@ -40,32 +40,6 @@ type SsoParam struct {
 	SsoRegion string `json:"ssoRegion,omitempty"`
 }
 
-// 获取解密后token
-func (p Profile) GetEncryptToken() ([]byte, error) {
-	if p.XAuthToken == util.NullString {
-		return nil, nil
-	}
-	bytes, err := base64Decode(p.XAuthToken)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
-}
-
-// 设置profile的token
-func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
-	if len(xAuthTokenValue) != 0 {
-		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CLIDebug("Failed to encrypt token.")
-			util.CliLogError("Failed to encrypt token. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
-		}
-		p.XAuthToken = base64Encode(cryptData)
-	}
-	return nil
-}
-
 func (p *Profile) setExpiredTime(expiredTime string) {
 	if expiredTime != util.NullString {
 		p.ExpiresAt = expiredTime
@@ -214,11 +188,7 @@ func (p Profile) GetProjectId() (string, error) {
 	if p.ProjectId == util.NullString {
 		return util.NullString, nil
 	}
-	bytes, err := base64Decode(p.ProjectId)
-	if err != nil {
-		return util.NullString, err
-	}
-	text, err := util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	text, err := p.decryptData(p.ProjectId)
 	if err != nil {
 		return util.NullString, err
 	}
@@ -254,34 +224,6 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	return nil
 }
 
-// 设置profile的临时Token
-func (p *Profile) SetEncryptSecurityToken(stName string, stValue []byte) error {
-	if len(stValue) == 0 {
-		p.SecurityToken = util.NullString
-	} else {
-		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CLIDebug("Failed to encrypt security token.")
-			util.CliLogError("Failed to encrypt security token. Cause: " + err.Error())
-			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
-		}
-		p.SecurityToken = base64Encode(cryptData)
-	}
-	return nil
-}
-
-// 获取解密后的临时Token
-func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
-	if p.SecurityToken == util.NullString {
-		return nil, nil
-	}
-	bytes, err := base64Decode(p.SecurityToken)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
-}
-
 // 设置加密的custom参数值
 func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (string, error) {
 	if len(customValue) == 0 {
@@ -301,62 +243,7 @@ func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
-	bytes, err := base64Decode(customValue)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
-}
-
-// 获取解密后的AK
-func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
-	if p.AccessKeyId == util.NullString {
-		return nil, nil
-	}
-	bytes, err := base64Decode(p.AccessKeyId)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
-}
-
-// 设置profile的AKSK,校验并加密AK和SK
-func (p *Profile) SetEncryptAkAndSk(akName, skName string, akValue, skValue []byte) error {
-	if len(akValue) != 0 {
-		cryptAk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CLIDebug("Failed to encrypt AK.")
-			util.CliLogError("Failed to encrypt AK. Cause: " + err.Error())
-			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
-		}
-		p.AccessKeyId = base64Encode(cryptAk)
-	}
-	if len(skValue) != 0 {
-		cryptSk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CLIDebug("Failed to encrypt SK.")
-			util.CliLogError("Failed to encrypt SK. Cause: " + err.Error())
-			return errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
-		}
-		p.SecretAccessKey = base64Encode(cryptSk)
-	}
-	return nil
-}
-
-// 获取解密后的SK
-func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
-	if p.SecretAccessKey == util.NullString {
-		return nil, nil
-	}
-	bytes, err := base64Decode(p.SecretAccessKey)
-	if err != nil {
-		return nil, err
-	}
-	text, err := util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
-	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName)))
-	}
-	return text, nil
+	return p.decryptData(customValue)
 }
 
 // 添加配置信息
@@ -419,31 +306,6 @@ func (p Profile) IsValid() error {
 	return nil
 }
 
-func (p Profile) GetProfileEncryptAKSK() (ak, sk []byte, err error) {
-	ak, err = p.GetEncryptAccessKeyId()
-	if err != nil {
-		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
-		return
-	}
-	sk, err = p.GetEncryptSecretAccessKey()
-	if err != nil {
-		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
-	}
-	return
-}
-
-func (p Profile) GetProfileEncryptAKSKSecToken() (ak, sk, st []byte, err error) {
-	ak, sk, err = p.GetProfileEncryptAKSK()
-	if err != nil {
-		return
-	}
-	st, err = p.GetEncryptSecurityToken()
-	if err != nil {
-		err = errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
-	}
-	return
-}
-
 // 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
 func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
@@ -475,28 +337,27 @@ func (p *Profile) purifyAuthValue() error {
 	if p.SecurityToken != util.NullString {
 		p.SecurityToken = util.AnonymizeAll()
 	}
-
-	p.ExpiresAt = util.NullString
 	if p.SsoAuth == nil {
 		return nil
 	}
 	p.SsoAuth.ClientIdAndSecret = nil
+	p.SsoAuth.StsToken = nil
 	if p.SsoAuth.AccessTokenResult != nil {
 		// AccessTokenResult 所有字段均为空值时不展示
-		if p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpireAt == util.NullString {
+		if p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString {
 			p.SsoAuth = nil
 			return nil
 		}
 		if p.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
 			p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
 		}
-		if p.SsoAuth.AccessTokenResult.ExpireAt != util.NullString {
-			eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpireAt, 10, 64)
+		if p.SsoAuth.AccessTokenResult.ExpiresAt != util.NullString {
+			eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
 			if err != nil {
 				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 					util.GetMessageWithTwoParam(util.MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR, util.CliShortName, p.ProfileName)))
 			}
-			p.SsoAuth.AccessTokenResult.ExpireAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
+			p.SsoAuth.AccessTokenResult.ExpiresAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
 		}
 	}
 	return nil

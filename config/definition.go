@@ -155,36 +155,6 @@ var (
 		SsoOperation:    configureSsoHelp,
 	}
 
-	ConfigureCmdParams = map[string]func() []string{
-		InitOperation:   GetNonParams,
-		SetOperation:    GetConfigureSetParams,
-		ShowOperation:   GetConfigureShowParams,
-		DeleteOperation: GetConfigureDeleteParams,
-		ListOperation:   GetConfigureListParams,
-		SsoOperation:    GetConfigureSsoParams,
-		TestOperation:   GetNonParams,
-		ClearOperation:  GetNonParams,
-	}
-
-	LogCmdParams = map[string]func() []string{
-		ShowOperation: GetNonParams,
-		SetOperation:  GetLogSetParams,
-	}
-
-	TemplateCmdParams = map[string]func() []string{
-		ListOperation:     GetTemplateListParams,
-		DownloadOperation: GetTemplateDownloadParams,
-	}
-
-	MetaCmdParams = map[string]func() []string{
-		ClearOperation:    GetNonParams,
-		DownloadOperation: GetMetaDownloadParams,
-	}
-
-	UpdateCmdParams = map[string]func() []string{
-		util.NullString: GetUpdateParams,
-	}
-
 	AKSKConfigureParamMessage = map[string]string{
 		AccessKey: "Access Key ID [required]: ",
 		SecretKey: "Secret Access Key [required]: ",

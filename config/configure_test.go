@@ -180,7 +180,7 @@ func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*config
 	if !got {
 		return c, p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
 	}
-	err = p.decryptAuths()
+	err = p.decryptAuthParams()
 	if err != nil {
 		return c, p, err
 	}

@@ -92,7 +92,7 @@ func TestUpgradeOldConf(t *testing.T) {
 	}
 	oldCry := c.Crypter
 	err = c.upgradeOldConf()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
 
 	c.Profiles[0].ProjectId = util.NullString
 	err = c.upgradeOldConf()

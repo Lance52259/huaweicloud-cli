@@ -195,7 +195,7 @@ func (complete *Complete) serviceAutoComplete(ctx *model.Context) []prompt.Sugge
 		return nil
 	}
 	// 获取系统命令及参数
-	sysCommands := model.GetSysCommandByEnv()
+	sysCommands := model.GetSysCommand()
 	if util.IsElemInSlice(strings.ToLower(ctx.Command.Service), sysCommands) {
 		return complete.getSystemParam(ctx)
 	}
@@ -235,7 +235,7 @@ func (complete *Complete) completeUpdateParam(ctx *model.Context) []prompt.Sugge
 // 获取configure/log/template/meta的相关参数
 func (complete *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Suggest {
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
-	if paramList, ok := model.SystemParamMap[ctx.Command.Service]; ok {
+	if paramList, ok := model.GetSystemParamMap()[ctx.Command.Service]; ok {
 		sysParameterFunc, ok := paramList[ctx.Command.Operation]
 		if !ok {
 			return []prompt.Suggest{}

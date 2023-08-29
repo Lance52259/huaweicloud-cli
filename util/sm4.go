@@ -59,7 +59,7 @@ func (se Sm4Encryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) 
 func (se Sm4Encryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
 	text, err := se.gcmDecrypt(cryptData, CryptKey, nonceStr)
 	if err != nil {
-		return nil, errors.New(GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
+		return nil, UseTagError(GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName)))
 	}
 	return text, nil
 }

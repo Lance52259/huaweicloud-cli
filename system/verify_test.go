@@ -66,26 +66,32 @@ func TestGetParamMapAndCheck(t *testing.T) {
 }
 
 func TestCheckSystemParamKey(t *testing.T) {
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
 	paramMap := make(meta.InputParams)
-	configureCmdParamsFunc, ok := config.ConfigureCmdParams["init"]
+	configureCmdParamsFunc, ok := configureParamMap["init"]
 	if assert.True(t, ok) {
 		assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 	}
 
 	paramMap[config.Region] = &meta.InputParam{Value: "testRegion", HasParsed: true}
-	configureCmdParamsFunc, ok = config.ConfigureCmdParams["set"]
+	configureCmdParamsFunc, ok = configureParamMap["set"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 	delete(paramMap, config.Region)
 
 	paramMap[config.ProfileField] = &meta.InputParam{Value: "testProfile", HasParsed: true}
-	configureCmdParamsFunc, ok = config.ConfigureCmdParams["show"]
+	configureCmdParamsFunc, ok = configureParamMap["show"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
-	configureCmdParamsFunc, ok = config.ConfigureCmdParams["delete"]
+	configureCmdParamsFunc, ok = configureParamMap["delete"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
 	paramMap[config.OutputRows] = &meta.InputParam{Value: "profiles", HasParsed: true}
 	delete(paramMap, config.ProfileField)
-	configureCmdParamsFunc, ok = config.ConfigureCmdParams["list"]
+	configureCmdParamsFunc, ok = configureParamMap["list"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 }

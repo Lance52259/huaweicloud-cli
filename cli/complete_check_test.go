@@ -209,7 +209,13 @@ func TestCheckSysParamLegal(t *testing.T) {
 	ctx.InputParams = meta.InputParams{config.AccessKeyWithCli: &meta.InputParam{Value: "ss", IsCustom: false},
 		config.RegionWithCli: &meta.InputParam{Value: "xx", IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign
-	confParamFunc, ok := config.ConfigureCmdParams[config.SetOperation]
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
+	confParamFunc, ok := configureParamMap[config.SetOperation]
 	assert.True(t, ok)
 	if !ok {
 		return
