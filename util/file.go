@@ -66,7 +66,7 @@ func IsPathExist(paths ...string) bool {
 func ReadUserConfirm() (bool, error) {
 	paramValueEncrypt, err := ReadPlainTextInput()
 	if err != nil {
-		return false, err
+		return false, UseTagError(GetMessage(MSG_INVALID_PARAMETER))
 	}
 	return strings.EqualFold(paramValueEncrypt, "y"), nil
 }
@@ -92,7 +92,7 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 		ConfirmationWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, objectName))
 		inputStr, err := ReadUserConfirm()
 		if err != nil {
-			return UseTagError(GetMessage(MSG_INVALID_PARAMETER))
+			return err
 		}
 		if !inputStr {
 			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCELED_TIPS))

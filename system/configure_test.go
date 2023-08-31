@@ -47,7 +47,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	expectProfile := config.Profile{ProfileName: "test", AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
 		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
 	expectProfile.SetConfiguration(conf)
-	err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli,
+	err = expectProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli,
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
@@ -147,7 +147,7 @@ func TestDoConfigureCmd_set(t *testing.T) {
 	expectProfile := config.Profile{
 		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
-	err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
+	err = expectProfile.SetToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
 	assert.Nil(t, err)
 	expectProfile.SetConfiguration(nil)
 	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)

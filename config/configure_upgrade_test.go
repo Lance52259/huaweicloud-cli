@@ -43,10 +43,10 @@ func TestChangeNonce(t *testing.T) {
 		}
 		resultProfile, flag := c.GetProfile("test")
 		assert.True(t, flag)
-		akTemp, err := resultProfile.GetEncryptAccessKeyId()
+		akTemp, err := resultProfile.getAK()
 		assert.Nil(t, err)
 		assert.Equal(t, "TestAK", string(akTemp))
-		skTemp, err := resultProfile.GetEncryptSecretAccessKey()
+		skTemp, err := resultProfile.getSK()
 		assert.Nil(t, err)
 		assert.Equal(t, "TestSK", string(skTemp))
 	}

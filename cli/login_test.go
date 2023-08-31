@@ -119,7 +119,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	paramSlice, err := replaceExchangeTokenParam(anonymousProfile, false)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
 	assert.Len(t, paramSlice, 1)
-	err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
+	err = anonymousProfile.SetToken(config.XAuthToken, []byte("abcd"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -186,7 +186,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	return anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("test"))
+	return anonymousProfile.SetToken(config.XAuthToken, []byte("test"))
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
@@ -285,7 +285,7 @@ func TestExchangeCurrentToken(t *testing.T) {
 	err = exchangeCurrentToken(ctx, ctx.Command.Profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 
-	tk, err := anonymousProfile.GetEncryptToken()
+	tk, err := anonymousProfile.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", string(tk))
 	config.IsGlobalService = regionParam

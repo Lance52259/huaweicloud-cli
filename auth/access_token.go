@@ -3,7 +3,6 @@ package auth
 
 import (
 	"bytes"
-	"errors"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -32,7 +31,7 @@ func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl s
 
 	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
 	if err != nil {
-		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return cliRequest, bodyStr, err
 }
@@ -44,13 +43,13 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 	if err != nil {
 		return at, false, err
 	}
-	var url string
+	var accessTokenUrl string
 	var request *http.Request
 	var flag bool
 	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		accessTokenUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		if request, err = http.NewRequest(cliRequest.Method, accessTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
@@ -65,65 +64,71 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 func obtainAccessToken(request *http.Request) (*config.AccessTokenResult, bool, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, false, util.OpenApiTagError(err)
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return obtainAccessTokenFromRsp(rsp)
 }
 
 // 从Response中解析AccessToken信息
 func obtainAccessTokenFromRsp(rsp *http.Response) (*config.AccessTokenResult, bool, error) {
-	var at config.AccessTokenResult
 	bodyMap, flag, err := getAccessTokenRspBodyMap(rsp)
 	if err != nil {
-		return nil, flag, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, flag, err
 	}
 	tokenMap, ok := bodyMap["token_info"].(map[string]interface{})
 	if !ok {
-		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "ResponseBody has no token_info"))
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no token_info."))
 	}
-	if accessToken, ok := tokenMap["access_token"].(string); ok && accessToken != util.NullString {
-		at.AccessToken = accessToken
+	accessToken, ok := tokenMap["access_token"].(string)
+	if !ok || accessToken == util.NullString {
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no access_token."))
 	}
-	if expireTime, ok := tokenMap["expires_in"].(float64); ok && expireTime != 0 {
-		at.ExpiresAt = strconv.FormatInt(int64(expireTime), 10)
+	expireTime, ok := tokenMap["expires_in"].(float64)
+	if !ok || expireTime == 0 {
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expires_in."))
 	}
-	return &at, false, nil
+	return &config.AccessTokenResult{AccessToken: accessToken, ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, false, nil
 }
 
 // 判断是否需要继续循环获取AccessToken
 func getAccessTokenRspBodyMap(rsp *http.Response) (map[string]interface{}, bool, error) {
 	if rsp == nil || rsp.Body == nil {
-		return nil, false, errors.New(util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
 	}
 	bodyByte, err := ioutil.ReadAll(rsp.Body)
 	if err != nil {
-		return nil, false, errors.New(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_BODY_ERROR, err.Error()))
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_BODY_ERROR, err.Error())))
 	}
 	defer rsp.Body.Close()
 	if len(bodyByte) == 0 {
-		return nil, false, errors.New(util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
 	}
 	util.RecordRequestId(rsp, false)
-	var sample map[string]interface{}
+	sample := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &sample); err != nil {
-		return nil, false, err
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
-	// error_code为IIC.1608时，需要循环获取AccessToken
 	if !util.IsSuccess(rsp.StatusCode) {
-		errCode, ok := sample["error_code"]
+		errCode, ok := sample["error_code"].(string)
 		if !ok {
-			return nil, false, errors.New(string(bodyByte))
+			return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, string(bodyByte)))
 		}
-		errCodeStr, isStr := errCode.(string)
-		if !isStr {
-			return nil, false, errors.New(string(bodyByte))
+		if errCode == "IIC.1608" {
+			// error_code为IIC.1608时,表示用户登录中,需要循环获取AccessToken
+			return nil, true, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+				"authorization pending exception"))
+		} else if errCode == "IIC.1613" {
+			// error_code为IIC.1613时,表示用户取消授权,需要停止获取AccessToken并返回错误
+			return nil, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+				util.GetMessage(util.MSG_CANCEL_AUTHORIZATION_ERROR)))
+		} else if errCode == "IIC.1612" {
+			// error_code为IIC.1612时,表示用户登录超时,需要停止获取AccessToken
+			return nil, false, util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR))
 		}
-		if errCodeStr == "IIC.1608" {
-			return nil, true, errors.New("authorization pending exception")
-		} else if errCodeStr == "IIC.1613" {
-			return nil, false, errors.New(util.GetMessage(util.MSG_CANCEL_AUTHORIZATION_ERROR))
-		}
-		return nil, false, errors.New(string(bodyByte))
+		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, string(bodyByte)))
 	}
 	return sample, false, nil
 }

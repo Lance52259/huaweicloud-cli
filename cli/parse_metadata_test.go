@@ -86,31 +86,38 @@ func TestParseServicesDate(t *testing.T) {
 func TestParseAPIEVersions(t *testing.T) {
 	versions := &meta.VersionDefinition{}
 	_, err := parseAPIEVersions([]byte("test"), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "invalid character 'e' in literal true (expecting 'r')")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"invalid character 'e' in literal true (expecting 'r')")))
 
 	data := `{"testKey":"testValue"}`
 	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"Response body does not contain 'count' field.")))
 
 	data = `{"count":false}`
 	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"The value of 'count' in the response body is not float64 type.")))
 
 	data = `{"count":2}`
 	_, err = parseAPIEVersions([]byte(data), versions)
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"Response body does not contain 'is_multiple_version' field.")))
 
 	data = `{"count":2, "is_multiple_version":123}`
 	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"The value of 'is_multiple_version' in the response body is not bool type.")))
 
 	data = `{"count":2, "is_multiple_version":false}`
 	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"Response body does not contain 'versions' field.")))
 
 	data = `{"count":2, "is_multiple_version":false,"versions":123}`
 	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
-	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array.")))
+	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+		"The value of 'versions' in the response body is not an array.")))
 
 	versions = &meta.VersionDefinition{}
 	data = `{"count": 0,"versions": [],"is_multiple_version": false}`

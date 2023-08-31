@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestProfile_GetEncryptToken(t *testing.T) {
+func TestGetToken(t *testing.T) {
 	paramMap := meta.InputParams{
 		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		XAuthToken:   &meta.InputParam{Value: "test_token", HasParsed: true},
@@ -20,12 +20,12 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	token, err := p.GetEncryptToken()
+	token, err := p.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test_token", string(token))
 }
 
-func TestProfile_SetEncryptToken(t *testing.T) {
+func TestSetToken(t *testing.T) {
 	paramMap := meta.InputParams{
 		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		Mode:         &meta.InputParam{Value: string(meta.XAuthToken), HasParsed: true},
@@ -37,97 +37,68 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 		return
 	}
 
-	err = p.SetEncryptToken(XAuthToken, []byte("tokenNew"))
+	err = p.SetToken(XAuthToken, []byte("tokenNew"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	token, err := p.GetEncryptToken()
+	token, err := p.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "tokenNew", string(token))
 }
 
-func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
+func TestSetAkAndSk(t *testing.T) {
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = p.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYVALUE01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = p.SetAkAndSk(AccessKey, SecretKey, []byte("test_ak"), []byte("test_sk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	aK, err := p.GetEncryptAccessKeyId()
+	aK, err := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "test_ak", string(aK))
+	sk, err := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "test_sk", string(sk))
+}
+
+func TestSetAk(t *testing.T) {
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = p.setAK(AccessKey, []byte("TESTACCESSKEYVALUE01"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK, err := p.getAK()
 	assert.Nil(t, err)
 	assert.Equal(t, "TESTACCESSKEYVALUE01", string(aK))
 }
 
-func TestProfile_GetEncryptAKSKSecToken(t *testing.T) {
-	paramMap[SecurityToken] = &meta.InputParam{Value: "testtesttesttesttest", HasParsed: true}
+func TestSetSk(t *testing.T) {
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ak, sk, stk, err := p.GetEncryptAKSKSecToken()
+	err = p.setSK(SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
+	if err != nil {
+		return
+	}
+	sk, err := p.getSK()
+	assert.Nil(t, err)
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
-	assert.Equal(t, "testtesttesttesttest", string(stk))
-
-	tempErr := util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
-	p.SecurityToken = "test"
-	_, _, _, err = p.GetEncryptAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, tempErr)))
-
-	p.SecretAccessKey = "test"
-	_, _, _, err = p.GetEncryptAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, tempErr)))
-
-	p.AccessKeyId = "test"
-	_, _, _, err = p.GetEncryptAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, tempErr)))
 }
 
-func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	ak, err := p.GetEncryptAccessKeyId()
-	assert.Nil(t, err)
-	assert.Equal(t, paramMap[AccessKey].Value, string(ak))
-	util.RemovePath(meta.ConfigPath)
-	p.AccessKeyId = util.NullString
-	ak, err = p.GetEncryptAccessKeyId()
-	assert.Nil(t, err)
-	assert.Nil(t, ak)
-}
-
-func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	sk, err := p.GetEncryptSecretAccessKey()
-	assert.Nil(t, err)
-	assert.Equal(t, paramMap[SecretKey].Value, string(sk))
-
-	p.SecretAccessKey = util.NullString
-	sk, err = p.GetEncryptSecretAccessKey()
-	assert.Nil(t, err)
-	assert.Nil(t, sk)
-
-	p.SecretAccessKey = "TestTheText"
-	_, err = p.GetEncryptSecretAccessKey()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
-}
-
-func TestProfile_setEncryptSecurityToken(t *testing.T) {
+func TestSetSecToken(t *testing.T) {
 	paramMap := meta.InputParams{
 		ProfileField:    &meta.InputParam{Value: "test", HasParsed: true},
 		Mode:            &meta.InputParam{Value: string(meta.AkSk), HasParsed: true},
@@ -142,23 +113,87 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	st, err := p.GetEncryptSecurityToken()
+	st, err := p.getSecToken()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "testSecurityToken", string(st))
-	err = p.SetEncryptSecurityToken(SecurityToken, []byte("testSecurityToken1"))
+	err = p.SetSecToken(SecurityToken, []byte("testSecurityToken1"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	st, err = p.GetEncryptSecurityToken()
+	st, err = p.getSecToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "testSecurityToken1", string(st))
 }
 
-func TestProfile_GetEncryptSecurityToken(t *testing.T) {
+func TestGetAKSKSecToken(t *testing.T) {
+	paramMap[SecurityToken] = &meta.InputParam{Value: "testtesttesttesttest", HasParsed: true}
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, stk, err := p.GetAKSKSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+	assert.Equal(t, "testtesttesttesttest", string(stk))
+
+	tempErr := util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
+	p.SecurityToken = "test"
+	_, _, _, err = p.GetAKSKSecToken()
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, tempErr)))
+
+	p.SecretAccessKey = "test"
+	_, _, _, err = p.GetAKSKSecToken()
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, tempErr)))
+
+	p.AccessKeyId = "test"
+	_, _, _, err = p.GetAKSKSecToken()
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, tempErr)))
+}
+
+func TestGetAK(t *testing.T) {
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, err := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, paramMap[AccessKey].Value, string(ak))
+	util.RemovePath(meta.ConfigPath)
+	p.AccessKeyId = util.NullString
+	ak, err = p.getAK()
+	assert.Nil(t, err)
+	assert.Nil(t, ak)
+}
+
+func TestGetSK(t *testing.T) {
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk, err := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, paramMap[SecretKey].Value, string(sk))
+
+	p.SecretAccessKey = util.NullString
+	sk, err = p.getSK()
+	assert.Nil(t, err)
+	assert.Nil(t, sk)
+
+	p.SecretAccessKey = "TestTheText"
+	_, err = p.getSK()
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
+}
+
+func TestGetSecToken(t *testing.T) {
 	paramMap := meta.InputParams{
 		ProfileFieldWithCli:    &meta.InputParam{Value: "test", HasParsed: true},
 		ModeWithCli:            &meta.InputParam{Value: string(meta.XAuthToken), HasParsed: true},
@@ -186,7 +221,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 	conf := &Conf{Configuration: configuration}
 	err = conf.GetProfileByConf(paramMap[ProfileFieldWithCli].Value)
 	assert.Nil(t, err)
-	st, err := conf.CustomProfile.GetEncryptSecurityToken()
+	st, err := conf.CustomProfile.getSecToken()
 	assert.Nil(t, err)
 	assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(st))
 }

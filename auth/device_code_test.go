@@ -16,7 +16,7 @@ import (
 func TestGetDeviceCode(t *testing.T) {
 	sa := &config.SsoAuth{}
 	dc, err := getDeviceCode(sa, util.NullString)
-	util.EqualError(t, err, "no client id")
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "No client id.")))
 	assert.Nil(t, dc)
 
 	sa.ClientIdAndSecret = &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
@@ -54,12 +54,13 @@ func TestSendRequestForDeviceCode(t *testing.T) {
 
 func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	dc, err := obtainDeviceCodeFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "response is null")))
 	assert.Nil(t, dc)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"device_code\": \"test_device_code\"}"))}
 	dc, err = obtainDeviceCodeFromRsp(rsp)
-	assert.Nil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no verification_uri_complete.")))
 	if err != nil {
 		return
 	}

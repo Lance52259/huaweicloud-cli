@@ -50,7 +50,7 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIPS, profileName.Value))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+			util.Errorln(err)
 			return
 		}
 		if !flag {
@@ -79,14 +79,14 @@ func (c *configuration) saveCustomParam(profile Profile) {
 	for i := 0; i < maxCustomCountPerTime; i++ {
 		fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_NAME_TIPS))
 		if paramKey, err = readCustomParamName(); err != nil {
-			HandleEOFErr(err)
+			HandleEOFErr(err.Error())
 			return
 		}
 		if _, ok := profile.CustomParam[paramKey]; ok {
 			// 同名文件询问是否覆盖
 			util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIPS))
 			if override, err = util.ReadUserConfirm(); err != nil {
-				HandleEOFErr(err)
+				util.Errorln(err)
 				return
 			}
 			if !override {
@@ -95,7 +95,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 		}
 		fmt.Print(util.GetMessage(util.MSG_WHETHER_ENCRYPT_CUSTOM_VALUE_TIPS))
 		if valueEncrypt, err = util.ReadUserConfirm(); err != nil {
-			HandleEOFErr(err)
+			util.Errorln(err)
 			return
 		}
 		fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_VALUE_TIPS))
@@ -107,7 +107,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 			paramValue, err = util.ReadPlainTextInput()
 		}
 		if err != nil {
-			HandleEOFErr(err)
+			HandleEOFErr(err.Error())
 			return
 		}
 		profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
@@ -134,13 +134,11 @@ func initProfileCustomParam(profile *Profile) {
 }
 
 // 处理用户输入字符的错误，屏蔽手动退出的报错
-func HandleEOFErr(err error) {
-	if err != nil {
-		if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
-			fmt.Println()
-		} else {
-			util.Errorln(util.UseTagError(err))
-		}
+func HandleEOFErr(errMsg string) {
+	if strings.Contains(strings.ToLower(errMsg), "interrupt") || strings.Contains(errMsg, "EOF") {
+		fmt.Println()
+	} else {
+		util.Errorln(util.UseTagError(errMsg))
 	}
 }
 

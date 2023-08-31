@@ -259,10 +259,12 @@ func TestSourceProfileValid(t *testing.T) {
 		return
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		"testA", string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
 	sourceProfileMap = meta.InputParams{ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true},
-		RegionWithCli: &meta.InputParam{Value: "cn-north-1", HasParsed: true}, SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+		RegionWithCli:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
+		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	_, err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -310,11 +312,11 @@ func TestHandleStatConfigureError(t *testing.T) {
 func TestAskSkpSecureVerify(t *testing.T) {
 	res, err := AskSkpSecureVerify(true)
 	assert.False(t, res)
-	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 
 	res, err = AskSkpSecureVerify(false)
 	assert.False(t, res)
-	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 }
 
 func TestDeleteProfile(t *testing.T) {

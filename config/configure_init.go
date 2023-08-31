@@ -41,8 +41,7 @@ func InitConfigure() {
 	paramMap := make(meta.InputParams, len(configureInitParams))
 	for _, param := range configureInitParams {
 		for flag := 0; ; flag++ {
-			err = getInitParam(paramMap, param)
-			if err == nil {
+			if err = getInitParam(paramMap, param); err == nil {
 				break
 			}
 			if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
@@ -168,7 +167,7 @@ func isNeedInit() bool {
 	}
 	flag, err := util.ReadUserConfirm()
 	if err != nil {
-		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		util.Errorln(err)
 		return false
 	}
 	if !flag {

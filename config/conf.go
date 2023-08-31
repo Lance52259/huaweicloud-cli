@@ -83,15 +83,13 @@ func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 			p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
 		}
 	} else {
-		p, err = conf.interactBuildSsoProfile()
-		if err != nil {
+		if p, err = conf.interactBuildSsoProfile(); err != nil {
 			return nil, err
 		}
 	}
 	// configure sso 命令在之前已经处理过cli-skip-secure-verify参数，此处不再交互
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-	err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, false)
-	if err != nil {
+	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, false); err != nil {
 		return nil, util.UseTagError(err)
 	}
 	p.ConnectTimeout = int(TimeoutMap[ConnectTimeout].Seconds())
@@ -105,27 +103,23 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 	var isProfileExit bool
 	// 限制修改配置项名称次数
 	var name string
-	var isReWrite bool
-	for i := 0; i < 3; i++ {
-		name, err = getSsoParam("SSO profile name", "Input SSO profile name [required]:  ", true)
-		if err != nil {
+	name, err = getSsoParam("SSO profile name", "Input SSO profile name [required]:  ", true)
+	if err != nil {
+		return p, err
+	}
+	p, isProfileExit = conf.Configuration.GetProfile(name)
+	// 校验配置项的模式是否为SSO
+	if isProfileExit && p.AuthMode == meta.Sso {
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_PROFILE_MODE_WRONG_TIPS, name))
+		var isReWrite bool
+		if isReWrite, err = util.ReadUserConfirm(); err != nil {
 			return p, err
 		}
-		p, isProfileExit = conf.Configuration.GetProfile(name)
-		// 校验配置项的模式是否为SSO
-		if !isProfileExit || p.AuthMode != meta.Sso {
-			break
-		}
-		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_PROFILE_MODE_WRONG_TIPS, name))
-		if isReWrite, err = util.ReadUserConfirm(); err != nil {
-			return p, util.UseTagError(err)
-		}
 		if !isReWrite {
-			if i == 2 {
-				return p, util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_CANCEL))
-			}
+			return p, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_CANCEL, util.CliShortName, name))
 		}
 	}
+
 	p.AuthMode = meta.Sso
 	var url string
 	url, err = getSsoParam("SSO start URL", "Input SSO start URL [required]:  ", true)
@@ -245,7 +239,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIPS))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+			util.Errorln(err)
 			return
 		}
 		if !flag {

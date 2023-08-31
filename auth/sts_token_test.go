@@ -35,20 +35,20 @@ func TestSendRequestForStsToken(t *testing.T) {
 
 func TestObtainStsTokenFromRsp(t *testing.T) {
 	stsTokenMap, err := obtainStsTokenFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"response is null")))
 	assert.Len(t, stsTokenMap, 0)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}
 	stsTokenMap, err = obtainStsTokenFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"response body has no agency credential message.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no agency credential message.")))
 	assert.Len(t, stsTokenMap, 0)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_credentials\": \"test_account_list\"}"))
 	stsTokenMap, err = obtainStsTokenFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"agency credential message not map type.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Agency credential message not map type.")))
 	assert.Len(t, stsTokenMap, 0)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(

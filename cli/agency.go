@@ -61,11 +61,11 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 		credParams[index] = paramStr
 	}
 	agProfile.AuthMode = meta.AkSk
-	err := agProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credParams[0]), []byte(credParams[1]))
+	err := agProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credParams[0]), []byte(credParams[1]))
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	err = agProfile.SetEncryptSecurityToken(config.SecurityTokenWithCli, []byte(credParams[2]))
+	err = agProfile.SetSecToken(config.SecurityTokenWithCli, []byte(credParams[2]))
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
@@ -260,7 +260,7 @@ func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
-	if err = ctx.Command.Profile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
+	if err = ctx.Command.Profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)
@@ -325,11 +325,11 @@ func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profil
 	if err != nil {
 		return token, err
 	}
-	var url string
+	var agTokenUrl string
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+		agTokenUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		if request, err = http.NewRequest(cliRequest.Method, agTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
@@ -337,7 +337,7 @@ func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profil
 		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
 			return token, err
 		}
-		util.CLIDebug("RequestUrl: " + url)
+		util.CLIDebug("RequestUrl: " + agTokenUrl)
 		if token, err = obtainTokenFromReq(request); err != nil {
 			util.CLIDebug(err.Error())
 			err = util.OpenApiTagError(err)

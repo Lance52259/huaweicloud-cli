@@ -2,6 +2,7 @@
 package config
 
 import (
+	"bytes"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
@@ -112,7 +113,7 @@ func setAuthParam(paramMap meta.InputParams, profile *Profile) (bool, error) {
 		return ssoParamChangeFlag, err
 	}
 	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-	err = profile.SetEncryptToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
+	err = profile.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
 	if err != nil {
 		return ssoParamChangeFlag, util.CliTagError(err)
 	}
@@ -165,15 +166,38 @@ func setAgAuthParam(paramMap meta.InputParams, profile *Profile) {
 func SetAKSKAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
 	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
+	var err error
 	if akName != util.NullString && skName != util.NullString {
-		if err := profile.SetEncryptAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
+		if err = checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value), profile); err != nil {
+			return err
+		}
+		if err = profile.SetAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
 		stName, stValue := GetReservedParamValue(paramMap, SecurityToken)
-		if err := profile.SetEncryptSecurityToken(stName, []byte(stValue.Value)); err != nil {
+		if err = profile.SetSecToken(stName, []byte(stValue.Value)); err != nil {
 			return err
 		}
 	}
+	return nil
+}
+
+// 如果要修改AK/SK,需要校验之前的AK/SK参数
+func checkOldAkSk(akValue, skValue []byte, profile *Profile) error {
+	if len(profile.AccessKeyId) == 0 {
+		return nil
+	}
+	ak, sk, _, err := profile.GetAKSKSecToken()
+	if err != nil {
+		return err
+	}
+	if bytes.Equal(ak, akValue) && bytes.Equal(sk, skValue) {
+		return nil
+	}
+
+	anonymizeAK := util.AnonymizePartial(ak)
+	util.ClearByteMemory(ak, sk)
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIPS, anonymizeAK))
 	return nil
 }
 
@@ -238,11 +262,7 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 		return true, nil
 	}
 	util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-	confirmContinue, err := util.ReadUserConfirm()
-	if err != nil {
-		err = util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
-	}
-	return confirmContinue, err
+	return util.ReadUserConfirm()
 }
 
 func (c *configuration) setDeaByInputParam(paramMap meta.InputParams) error {

@@ -40,12 +40,12 @@ func TestSendRequestForClientIdAndSecret(t *testing.T) {
 
 func TestObtainClientIdAndSecretFromRsp(t *testing.T) {
 	cas, err := obtainClientIdAndSecretFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "response is null")))
 	assert.Nil(t, cas)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": {\"client_id\": \"test_client_id\"}}"))}
 	cas, err = obtainClientIdAndSecretFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "ResponseBody has no client_info")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_info.")))
 	assert.Nil(t, cas)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(

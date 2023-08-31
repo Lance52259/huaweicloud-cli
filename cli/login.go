@@ -90,7 +90,7 @@ func replaceObtainTokenParam(certParam meta.InputParams, profile *config.Profile
 func replaceExchangeTokenParam(profile *config.Profile, hasProjectIdParam bool) (meta.InputParams, error) {
 	params := meta.InputParams{identityMethods: &meta.InputParam{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	// 添加token信息
-	tempToken, err := profile.GetEncryptToken()
+	tempToken, err := profile.GetToken()
 	if err != nil {
 		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 	}
@@ -304,7 +304,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, forAgency b
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
+	if err = profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
 		return err
 	}
 	util.ClearByteMemory(token)
@@ -325,7 +325,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthToken, token); err != nil {
+	if err = profile.SetToken(config.XAuthToken, token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)
@@ -396,7 +396,7 @@ func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile)
 		return err
 	}
 
-	if err := tempProfile.SetEncryptToken(tokenKey, []byte(tokenValue.Value)); err != nil {
+	if err := tempProfile.SetToken(tokenKey, []byte(tokenValue.Value)); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	tempProfile.AuthMode = meta.XAuthToken

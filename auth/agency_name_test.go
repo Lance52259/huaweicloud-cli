@@ -35,32 +35,32 @@ func TestSendRequestForAgencyName(t *testing.T) {
 
 func TestObtainAgencyNameFromRsp(t *testing.T) {
 	accountIds, err := obtainAgencyNameFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"response is null")))
 	assert.Nil(t, accountIds)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_agency_list\"}"))}
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"response body has no agency message.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no agency message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_list\": \"test_agency_list\"}"))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"response body has no agency message.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no agency message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_list\": [\"test_agency_list\"]}"))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"agency message not map type.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Agency message not map type.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"agency_list\": [{\"agency_name\": \"test_agency_name\"}]}"))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"After parsing the response body has no agency message.")))
 	assert.Nil(t, accountIds)
 

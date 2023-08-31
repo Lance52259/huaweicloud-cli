@@ -27,12 +27,12 @@ func sendRequestForStsToken(at, ai, au string) (map[string]interface{}, error) {
 	var stsTokenUrl string
 	var err error
 	var request *http.Request
-	var stsTokenMap = make(map[string]interface{})
+	stsTokenMap := make(map[string]interface{})
 	for _, host := range cliRequestForStsToken.HostList {
 		stsTokenUrl = model.ConstructUrl(cliRequestForStsToken.Scheme, host, cliRequestForStsToken.Path, cliRequestForStsToken.Query)
 		if request, err = http.NewRequest(cliRequestForStsToken.Method, stsTokenUrl, bytes.NewBuffer([]byte(util.NullString))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
@@ -50,26 +50,26 @@ func sendRequestForStsToken(at, ai, au string) (map[string]interface{}, error) {
 func obtainStsToken(request *http.Request) (map[string]interface{}, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return obtainStsTokenFromRsp(rsp)
 }
 
-// 从Response中解析sts token列表
+// 从Response中解析sts token map信息
 func obtainStsTokenFromRsp(rsp *http.Response) (map[string]interface{}, error) {
 	bodyMap, err := model.GetResponseBodyMap(rsp)
 	if err != nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	credMsg, ok := bodyMap["agency_credentials"]
 	if !ok {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-			"response body has no agency credential message."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			"Response body has no agency credential message."))
 	}
 	credMap, ok := credMsg.(map[string]interface{})
 	if !ok {
-		return credMap, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-			"agency credential message not map type."))
+		return credMap, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			"Agency credential message not map type."))
 	}
 	return credMap, nil
 }

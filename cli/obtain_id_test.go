@@ -93,7 +93,7 @@ func TestGetPublicRegionList(t *testing.T) {
 
 func TestSendRequestForId(t *testing.T) {
 	response, err := sendRequestForId(&model.Context{})
-	assert.Nil(t, response)
+	assert.Empty(t, response)
 	util.EqualError(t, err, "failed to obtain API details")
 }
 
@@ -106,22 +106,22 @@ func TestParseDomainId(t *testing.T) {
 	response = map[string]interface{}{"domains": []interface{}{}}
 	domainId, err = parseDomainId(response)
 	assert.Equal(t, util.NullString, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId", "testDomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Equal(t, util.NullString, domainId)
-	util.EqualError(t, err, "the response body contains multiple domain IDs")
+	util.EqualError(t, err, "response body contains multiple domain IDs")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId"}}
 	domainId, err = parseDomainId(response)
 	assert.Equal(t, util.NullString, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"test": "DomainId"}}}
 	domainId, err = parseDomainId(response)
 	assert.Equal(t, util.NullString, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"id": "DomainId"}}}
 	domainId, err = parseDomainId(response)
@@ -138,7 +138,7 @@ func TestParseProjectIdResponse(t *testing.T) {
 	response = map[string]interface{}{"projects": "ss"}
 	projectId, err = parseProjectIdResponse(response)
 	assert.Len(t, projectId, 0)
-	util.EqualError(t, err, "the response body is not an array")
+	util.EqualError(t, err, "response body is not an array")
 
 	response = map[string]interface{}{"projects": []interface{}{"testProjectId"}}
 	projectId, err = parseProjectIdResponse(response)
@@ -172,7 +172,7 @@ func TestParseParentProjectId(t *testing.T) {
 	assert.True(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{}}
@@ -182,7 +182,7 @@ func TestParseParentProjectId(t *testing.T) {
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body contains multiple project IDs")
+		assert.Contains(t, err.Error(), "response body contains multiple project IDs")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{"s"}}
@@ -191,7 +191,7 @@ func TestParseParentProjectId(t *testing.T) {
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"s": "f"}}}
@@ -200,7 +200,7 @@ func TestParseParentProjectId(t *testing.T) {
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"id": "testProjectId"}}}
@@ -224,7 +224,7 @@ func TestParseNewProjectId(t *testing.T) {
 	assert.Equal(t, util.NullString, projectId)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"project": map[string]interface{}{"test": "testProjectId"}}
@@ -232,7 +232,7 @@ func TestParseNewProjectId(t *testing.T) {
 	assert.Equal(t, util.NullString, projectId)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"project": map[string]interface{}{"id": "testProjectId"}}

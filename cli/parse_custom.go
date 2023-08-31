@@ -26,7 +26,7 @@ func executionWhenCustomInJsonInput(ctx *model.Context, val string, isBodyParam 
 	util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIPS, ctx.Command.JsonInputInfo.JsonKey))
 	flag, err := util.ReadUserConfirm()
 	if err != nil {
-		return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+		return err
 	}
 	if !flag {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR, ctx.Command.JsonInputInfo.JsonKey))

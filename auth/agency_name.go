@@ -31,8 +31,8 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 	for _, host := range cliRequestForAgencyName.HostList {
 		agencyNameUrl = model.ConstructUrl(cliRequestForAgencyName.Scheme, host, cliRequestForAgencyName.Path, cliRequestForAgencyName.Query)
 		if request, err = http.NewRequest(cliRequestForAgencyName.Method, agencyNameUrl, bytes.NewBuffer([]byte(util.NullString))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
@@ -50,7 +50,7 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 func obtainAgencyName(request *http.Request) (map[string]string, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return obtainAgencyNameFromRsp(rsp)
 }
@@ -60,16 +60,16 @@ func obtainAgencyNameFromRsp(rsp *http.Response) (map[string]string, error) {
 	agencyNames := make(map[string]string)
 	bodyMap, err := model.GetResponseBodyMap(rsp)
 	if err != nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	agencyNameList, ok := bodyMap["agency_list"].([]interface{})
 	if !ok || len(agencyNameList) == 0 {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response body has no agency message."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no agency message."))
 	}
 	for _, agencyNameInf := range agencyNameList {
 		accountIdMap, ok := agencyNameInf.(map[string]interface{})
 		if !ok {
-			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency message not map type."))
+			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Agency message not map type."))
 		}
 		if agencyName, ok := accountIdMap["agency_name"].(string); ok && agencyName != util.NullString {
 			if agencyUrn, ok := accountIdMap["agency_urn"].(string); ok && agencyUrn != util.NullString {
@@ -78,7 +78,8 @@ func obtainAgencyNameFromRsp(rsp *http.Response) (map[string]string, error) {
 		}
 	}
 	if len(agencyNames) == 0 {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "After parsing the response body has no agency message."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			"After parsing the response body has no agency message."))
 	}
 	return agencyNames, nil
 }

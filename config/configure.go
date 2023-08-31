@@ -289,7 +289,7 @@ func ClearAllConfigure() {
 	util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
 	deleteAll, err := util.ReadUserConfirm()
 	if err != nil {
-		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		util.Errorln(err)
 		return
 	}
 	if !deleteAll {
@@ -347,7 +347,7 @@ func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	}
 	skpValue, err := util.ReadUserConfirm()
 	if err != nil {
-		return skpValue, errors.New(util.GetMessage(util.MSG_INVALID_PARAMETER))
+		return skpValue, err
 	}
 	if !skpValue {
 		util.Infoln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))

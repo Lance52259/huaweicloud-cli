@@ -191,7 +191,7 @@ func TestSetSkpSecureVerify(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.BracketJoined(BoolValueList)))
 
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr, true)
-	util.EqualError(t, err, util.GetMessage(util.MSG_INVALID_PARAMETER))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 
 	profile.SkipSecureVerify = util.TrueStr
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.FalseStr, true)
@@ -296,7 +296,7 @@ func TestSetConfigKeyAndNonceByDea_Intl(t *testing.T) {
 	}
 	assert.NotNil(t, p.config)
 	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter))
-	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 }
 
@@ -309,7 +309,7 @@ func TestSetConfigKeyAndNonceByDea_Gm(t *testing.T) {
 	}
 	assert.NotNil(t, p.config)
 	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
-	err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 }
 
@@ -332,12 +332,12 @@ func TestProcessSensitiveValue(t *testing.T) {
 		return
 	}
 	profile.config = conf
-	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
+	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = profile.SetEncryptSecurityToken(SecurityToken, []byte("testSecurityToken"))
+	err = profile.SetSecToken(SecurityToken, []byte("testSecurityToken"))
 	assert.Nil(t, err)
 	if err != nil {
 		return

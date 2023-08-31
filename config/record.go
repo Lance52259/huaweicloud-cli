@@ -97,7 +97,7 @@ func SaveAgreePrivacyToFile() (*configuration, error) {
 func askForAgreePrivacy(conf *Conf) bool {
 	input, err := util.ReadUserConfirm()
 	if err != nil {
-		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		util.Errorln(err)
 		return false
 	}
 	if !input {

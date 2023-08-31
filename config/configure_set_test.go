@@ -156,7 +156,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
 		}
 		err = SetAKSKAuthParam(testParam, akSkProfile)
 		assert.Nil(t, err)
-		aK, err := akSkProfile.GetEncryptAccessKeyId()
+		aK, err := akSkProfile.getAK()
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -167,7 +167,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
 		testParam[SecurityTokenWithCli] = &meta.InputParam{Value: "test1", HasParsed: true}
 		err = SetAKSKAuthParam(testParam, akSkProfile)
 		assert.Nil(t, err)
-		sT, err := akSkProfile.GetEncryptSecurityToken()
+		sT, err := akSkProfile.getSecToken()
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -253,6 +253,21 @@ func TestCheckNewSet(t *testing.T) {
 	err = checkNewSet(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, string(meta.EcsAgency), paramMap[ModeWithCli].Value)
+}
+
+func TestCheckOldAkSk(t *testing.T) {
+	conf, err := CreateConfiguration()
+	assert.Nil(t, err)
+	profile := Profile{ProfileName: DefaultProfile}
+	profile.config = conf
+	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
+	assert.Nil(t, err)
+	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
+	assert.Nil(t, err)
+	err = checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
+	assert.Nil(t, err)
 }
 
 func TestModifyAndSaveConfiguration(t *testing.T) {
@@ -341,7 +356,8 @@ func TestSetProfileValue(t *testing.T) {
 	assert.False(t, ssoParamChangeFlag)
 
 	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{AccessKey: &meta.InputParam{Value: "test"}, SecretKey: &meta.InputParam{Value: "test"}}, &profile)
-	assert.Nil(t, err)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
+		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 	assert.False(t, ssoParamChangeFlag)
 
 	ssoParamChangeFlag, err = setProfileValue(meta.InputParams{RetryCount: &meta.InputParam{Value: "test"}}, &profile)

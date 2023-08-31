@@ -10,11 +10,9 @@ import (
 )
 
 func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.AuthMode) error {
-	var err error
-	var ak, sk, st, token []byte
 	switch certMode {
 	case meta.XAuthToken:
-		token, err = currentProfile.GetEncryptToken()
+		token, err := currentProfile.GetToken()
 		if err != nil {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 		}
@@ -23,31 +21,35 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.Au
 		}
 		req.Header.Add(config.XAuthToken, string(token))
 		util.ClearByteMemory(token)
+		return nil
 	case meta.DerivedAkSk:
-		ak, sk, st, err = currentProfile.GetEncryptAKSKSecToken()
+		ak, sk, st, err := currentProfile.GetAKSKSecToken()
 		if err != nil {
 			return err
 		}
 		// 目前仅iotda服务使用此种Auth模式
 		err = signDerivedAKSK(req, derivedAKSKAuth{ak: ak, sk: sk, st: st, derivedAuthServiceName: "iotdm", regionId: currentProfile.Region})
 		util.ClearByteMemory(ak, sk, st)
+		return err
 	case meta.Sso:
-		ak, sk, st, err = currentProfile.GetProfileEncryptStsToken()
-		if err == nil {
-			err = credAKSK(req, ak, sk, st)
-			util.ClearByteMemory(ak, sk, st)
-		}
-	case meta.AkSk:
-		fallthrough
-	default:
-		ak, sk, st, err = currentProfile.GetEncryptAKSKSecToken()
+		ak, sk, st, err := currentProfile.GetStsToken()
 		if err != nil {
 			return err
 		}
 		err = credAKSK(req, ak, sk, st)
 		util.ClearByteMemory(ak, sk, st)
+		return err
+	case meta.AkSk:
+		fallthrough
+	default:
+		ak, sk, st, err := currentProfile.GetAKSKSecToken()
+		if err != nil {
+			return err
+		}
+		err = credAKSK(req, ak, sk, st)
+		util.ClearByteMemory(ak, sk, st)
+		return err
 	}
-	return err
 }
 
 // 生成AKSK模式下凭证

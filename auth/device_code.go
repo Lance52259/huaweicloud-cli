@@ -3,7 +3,6 @@ package auth
 
 import (
 	"bytes"
-	"errors"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -20,7 +19,7 @@ type DeviceCode struct {
 
 func getDeviceCode(sa *config.SsoAuth, startUrl string) (*DeviceCode, error) {
 	if sa.ClientIdAndSecret == nil {
-		return nil, errors.New("no client id")
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "No client id."))
 	}
 	return sendRequestForDeviceCode(sa.ClientIdAndSecret, startUrl)
 }
@@ -42,7 +41,7 @@ func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*meta
 
 	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
 	if err != nil {
-		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return cliRequest, bodyStr, err
 }
@@ -54,16 +53,16 @@ func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*
 	if err != nil {
 		return deviceCode, err
 	}
-	var url string
+	var deviceCodeUrl string
 	var request *http.Request
 	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		deviceCodeUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+		if request, err = http.NewRequest(cliRequest.Method, deviceCodeUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		util.CLIDebug("RequestUrl: " + url)
+		util.CLIDebug("RequestUrl: " + deviceCodeUrl)
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 		if deviceCode, err = obtainDeviceCode(request); err == nil {
 			return deviceCode, nil
@@ -77,26 +76,28 @@ func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*
 func obtainDeviceCode(request *http.Request) (*DeviceCode, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return obtainDeviceCodeFromRsp(rsp)
 }
 
 // 从Response中解析DeviceCode信息
 func obtainDeviceCodeFromRsp(rsp *http.Response) (*DeviceCode, error) {
-	var dc DeviceCode
 	bodyMap, err := model.GetResponseBodyMap(rsp)
 	if err != nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
-	if deviceCode, ok := bodyMap["device_code"].(string); ok && deviceCode != util.NullString {
-		dc.DeviceCode = deviceCode
+	deviceCode, ok := bodyMap["device_code"].(string)
+	if !ok || deviceCode == util.NullString {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no device_code."))
 	}
-	if clientSecret, ok := bodyMap["verification_uri_complete"].(string); ok && clientSecret != util.NullString {
-		dc.VerificationUri = clientSecret
+	verUri, ok := bodyMap["verification_uri_complete"].(string)
+	if !ok || verUri == util.NullString {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no verification_uri_complete."))
 	}
-	if expireAt, ok := bodyMap["expires_in"].(float64); ok && expireAt != 0 {
-		dc.ExpireAt = int64(expireAt) + time.Now().Unix()
+	expireAt, ok := bodyMap["expires_in"].(float64)
+	if !ok || expireAt == 0 {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expires_in."))
 	}
-	return &dc, nil
+	return &DeviceCode{DeviceCode: deviceCode, VerificationUri: verUri, ExpireAt: int64(expireAt) + time.Now().Unix()}, nil
 }

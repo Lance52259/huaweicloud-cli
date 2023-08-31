@@ -321,7 +321,7 @@ func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
 func (p *Profile) purifyAuthValue() error {
 	p.CustomParam = nil
 	if p.AccessKeyId != util.NullString {
-		ak, err := p.GetEncryptAccessKeyId()
+		ak, err := p.getAK()
 		if err != nil {
 			return err
 		}

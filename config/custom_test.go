@@ -2,7 +2,6 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
@@ -217,8 +216,9 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
 }
 
 func TestHandleEOFErr(t *testing.T) {
-	HandleEOFErr(errors.New("Interrupt"))
-	HandleEOFErr(errors.New("error"))
+	HandleEOFErr("Interrupt")
+	HandleEOFErr("interrupt")
+	HandleEOFErr("error")
 	assert.True(t, true)
 }
 

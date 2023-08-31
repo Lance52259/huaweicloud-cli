@@ -64,7 +64,7 @@ func TestConfigureInitHelp(t *testing.T) {
 	write.Reset()
 }
 
-var sameParams = util.ParamPrefix + SecurityTokenWithCli + `
+var setCmdPartialParams = util.ParamPrefix + SecurityTokenWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS) + `
   ` + util.ParamPrefix + LangWithCli + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())) + `
@@ -83,6 +83,15 @@ var sameParams = util.ParamPrefix + SecurityTokenWithCli + `
   ` + util.ParamPrefix + SkipSecureVerify + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList))
 
+var akSkParams = `
+  ` + util.ParamPrefix + RegionWithCli + `
+    optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIPS) + `
+  ` + util.ParamPrefix + AccessKeyWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName) + `
+  ` + util.ParamPrefix + SecretKeyWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName) + `
+  `
+
 func TestConfigureSetHelp(t *testing.T) {
 	configureSetHelp(write)
 	setHelpMessage := `
@@ -90,14 +99,7 @@ Params:
   ` + util.ParamPrefix + ProfileFieldWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   ` + util.ParamPrefix + ModeWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + `
-  ` + util.ParamPrefix + RegionWithCli + `
-    optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + sameParams + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
   ` + util.ParamPrefix + Offline + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + AgreePrivacyStatement + `
@@ -117,16 +119,9 @@ Params:
   ` + util.ParamPrefix + ProfileFieldWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   ` + util.ParamPrefix + ModeWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + `
-  ` + util.ParamPrefix + RegionWithCli + `
-    optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AccessKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + util.ParamPrefix + SecretKeyWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + util.ParamPrefix + XAuthTokenWithCli + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenWithCli + `
     optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS) + `
-  ` + sameParams + `
+  ` + setCmdPartialParams + `
   ` + util.ParamPrefix + AgDomainName + `
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + AgDomainId + `

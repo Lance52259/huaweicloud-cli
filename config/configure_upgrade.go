@@ -24,13 +24,13 @@ func (c *configuration) changeNonce() error {
 // 重新加密profile中的认证参数
 func (p *Profile) reEncryptAuthParams() error {
 	var err error
-	if err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
+	if err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
 		return err
 	}
-	if err = p.SetEncryptToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
+	if err = p.SetToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
 		return err
 	}
-	return p.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(p.SecurityToken))
+	return p.SetSecToken(SecurityTokenWithCli, []byte(p.SecurityToken))
 }
 
 // 重新将configuration中各配置项的认证参数及custom参数加密
@@ -71,7 +71,7 @@ func (c *configuration) decryptProfiles() error {
 
 // 解密profile中的认证参数
 func (p *Profile) decryptAuthParams() error {
-	ak, sk, st, err := p.GetEncryptAKSKSecToken()
+	ak, sk, st, err := p.GetAKSKSecToken()
 	if err != nil {
 		util.CLIDebug("Failed to decrypt AK/SK when changing nonce.")
 		return err
@@ -80,7 +80,7 @@ func (p *Profile) decryptAuthParams() error {
 	p.SecretAccessKey = string(sk)
 	p.SecurityToken = string(st)
 	util.ClearByteMemory(ak, sk, st)
-	xAuthToken, err := p.GetEncryptToken()
+	xAuthToken, err := p.GetToken()
 	if err != nil {
 		util.CLIDebug("Failed to decrypt token when changing nonce.")
 		return util.UseTagError(err)

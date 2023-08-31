@@ -111,9 +111,8 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
 
 // 获取API请求的模板body体，部分API可能没有body体
 func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
-	var templateBody = make(map[string]interface{})
+	templateBody := make(map[string]interface{})
 	var err error
-
 	if apiDefinition == nil || apiDefinition.Request.Body == nil {
 		return nil, nil
 	}

@@ -84,7 +84,7 @@ func TestGetInitParam(t *testing.T) {
 	c, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile.SetConfiguration(c)
-	err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	paramMap := meta.InputParams{}
 	assert.Nil(t, getInitParam(paramMap, XAuthToken))

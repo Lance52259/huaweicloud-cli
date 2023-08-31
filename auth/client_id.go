@@ -32,7 +32,7 @@ func prepareForClientIdAndSecret(clientName string) (*meta.CLIRequest, string, e
 
 	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
 	if err != nil {
-		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return cliRequest, bodyStr, err
 }
@@ -50,8 +50,8 @@ func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
 	for _, host := range cliRequest.HostList {
 		clientIdUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
 		if request, err = http.NewRequest(cliRequest.Method, clientIdUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
@@ -68,27 +68,28 @@ func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
 func obtainClientIdAndSecret(request *http.Request) (*config.ClientIdAndSecret, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
-		return nil, util.OpenApiTagError(err)
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	return obtainClientIdAndSecretFromRsp(rsp)
 }
 
 // 从Response中解析ClientId、ClientSecret信息
 func obtainClientIdAndSecretFromRsp(rsp *http.Response) (*config.ClientIdAndSecret, error) {
-	var clientIdAndSecret config.ClientIdAndSecret
 	bodyMap, err := model.GetResponseBodyMap(rsp)
 	if err != nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	clientIdMap, ok := bodyMap["client_info"].(map[string]interface{})
 	if !ok {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "ResponseBody has no client_info"))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_info."))
 	}
-	if clientId, ok := clientIdMap["client_id"].(string); ok && clientId != util.NullString {
-		clientIdAndSecret.ClientId = clientId
+	clientId, ok := clientIdMap["client_id"].(string)
+	if !ok || clientId == util.NullString {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_id."))
 	}
-	if clientSecret, ok := clientIdMap["client_secret"].(string); ok && clientSecret != util.NullString {
-		clientIdAndSecret.ClientSecret = clientSecret
+	clientSecret, ok := clientIdMap["client_secret"].(string)
+	if !ok || clientSecret == util.NullString {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_secret."))
 	}
-	return &clientIdAndSecret, nil
+	return &config.ClientIdAndSecret{ClientId: clientId, ClientSecret: clientSecret}, nil
 }

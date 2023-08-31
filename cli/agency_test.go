@@ -61,24 +61,14 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	if err != nil {
 		return
 	}
-	aK, err := agProfile.GetEncryptAccessKeyId()
+	ak, sk, st, err := agProfile.GetAKSKSecToken()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	sK, err := agProfile.GetEncryptSecretAccessKey()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	sT, err := agProfile.GetEncryptSecurityToken()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "TestAK", string(aK))
-	assert.Equal(t, "TestSK", string(sK))
-	assert.Equal(t, "TestSecurityToken", string(sT))
+	assert.Equal(t, "TestAK", string(ak))
+	assert.Equal(t, "TestSK", string(sk))
+	assert.Equal(t, "TestSecurityToken", string(st))
 }
 
 func TestBuildProfileByAg(t *testing.T) {

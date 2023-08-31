@@ -2,7 +2,6 @@
 package auth
 
 import (
-	"errors"
 	"fmt"
 	"github.com/AlecAivazis/survey/v2"
 	"hwcloudcli/config"
@@ -35,17 +34,17 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 	}
 	p, err := c.BuildSsoProfile(paramMap)
 	if err != nil {
-		util.Errorln(err)
+		config.HandleEOFErr(err.Error())
 		return
 	}
 	buildSsoEndpointWithRegion(p.SsoParam.SsoRegion)
 	if err = getSsoToken(p); err != nil {
-		util.Errorln(err)
+		config.HandleEOFErr(err.Error())
 		// SSO登录失败时,不保留任何SsoAuth信息
 		p.SsoAuth = nil
 		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
-		} else {
+		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileField); profileKey == util.NullString {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
 		}
 	} else {
@@ -68,13 +67,12 @@ func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 		AccountName string
 	}{}
 
-	err = survey.Ask(accountIdQue, &accountIdAnw)
-	if err != nil {
-		return err
+	if err = survey.Ask(accountIdQue, &accountIdAnw); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	accountId, ok := accountIds[accountIdAnw.AccountName]
 	if !ok {
-		return errors.New("no accountId")
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "no accountId"))
 	}
 	agencyNames, err := sendRequestForAgencyName(at, accountId)
 	if err != nil {
@@ -87,13 +85,12 @@ func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 	}{}
 
 	// 选择账号名称和委托名称
-	err = survey.Ask(agencyNameQue, &agencyNameAnw)
-	if err != nil {
-		return err
+	if err = survey.Ask(agencyNameQue, &agencyNameAnw); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	agencyUrn, ok := agencyNames[agencyNameAnw.AgencyName]
 	if !ok {
-		return errors.New("no agencyUrn")
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "no agencyUrn"))
 	}
 
 	p.SsoAuth.AccountId = accountId
@@ -179,8 +176,8 @@ func getSsoToken(p *config.Profile) error {
 		return err
 	}
 	// 将accessToken加密设置给profile
-	if err = p.SetEncryptAccessTokenResult(accessTokenResult); err != nil {
-		return err
+	if err = p.SetAccessTokenResult(accessTokenResult); err != nil {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR, err.Error()))
 	}
 	util.DebugMode = tempDebugMode
 	return getAccountIdAndAgencyUrn(p, accessTokenResult.AccessToken)
@@ -210,20 +207,19 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 		return nil
 	}
 	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
-	if p.SsoAuth.StsToken != nil && isStsTokenValid(p.SsoAuth.StsToken) {
+	if isStsTokenValid(p.SsoAuth.StsToken) {
 		return nil
 	}
-
 	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, util.CliShortName, p.ProfileName))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
 	if expireAtTime-time.Now().Unix() < 60 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName))
 	}
-	at, err := p.GetEncryptAccessToken()
+	at, err := p.GetAccessToken()
 	if err != nil {
 		return util.UseTagError(err)
 	}
@@ -238,6 +234,9 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 }
 
 func isStsTokenValid(stsToken *config.StsToken) bool {
+	if stsToken == nil {
+		return false
+	}
 	expireAtTime, err := strconv.ParseInt(stsToken.ExpiresAt, 10, 64)
 	return err == nil && expireAtTime > time.Now().Unix() && stsToken.AccessKeyId != util.NullString &&
 		stsToken.SecretAccessKey != util.NullString && stsToken.SecurityToken != util.NullString
@@ -247,26 +246,26 @@ func isStsTokenValid(stsToken *config.StsToken) bool {
 func getStsTokenAndAssignment(p *config.Profile, at string) error {
 	stsTokenMap, err := sendRequestForStsToken(at, p.SsoAuth.AccountId, p.SsoAuth.AgencyUrn)
 	if err != nil {
-		return util.UseTagError(err)
+		return err
 	}
-	var aki, sa, st []byte
-	var et float64
-	var ok bool
-	if aki, ok = stsTokenMap["access_key_id"].([]byte); !ok || len(aki) == 0 {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no access_key_id."))
+	aki, ok := stsTokenMap["access_key_id"].(string)
+	if !ok || len(aki) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no access_key_id."))
 	}
-	if sa, ok = stsTokenMap["secret_access_key"].([]byte); !ok || len(sa) == 0 {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no secret_access_key."))
+	sa, ok := stsTokenMap["secret_access_key"].(string)
+	if !ok || len(sa) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no secret_access_key."))
 	}
-	if st, ok = stsTokenMap["session_token"].([]byte); !ok || len(st) == 0 {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no session_token."))
+	st, ok := stsTokenMap["session_token"].(string)
+	if !ok || len(st) == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no session_token."))
 	}
-	if et, ok = stsTokenMap["expiration"].(float64); ok && et != 0 {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "agency credential has no expiration."))
+	et, ok := stsTokenMap["expiration"].(float64)
+	if !ok || et == 0 {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expiration."))
 	}
-
-	err = p.SetEncryptStsToken(aki, sa, st, strconv.FormatInt(int64(et), 10))
-	util.ClearByteMemory(aki, sa, st)
+	err = p.SetStsToken([]byte(aki), []byte(sa), []byte(st), strconv.FormatInt(int64(et), 10))
+	util.ClearByteMemory([]byte(aki), []byte(sa), []byte(st))
 	return err
 }
 

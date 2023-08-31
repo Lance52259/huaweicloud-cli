@@ -34,32 +34,32 @@ func TestSendRequestForAccountId(t *testing.T) {
 
 func TestObtainAccountIdFromRsp(t *testing.T) {
 	accountIds, err := obtainAccountIdFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"response is null")))
 	assert.Nil(t, accountIds)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}
 	accountIds, err = obtainAccountIdFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"response body has no account message.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no account message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"account_list\": \"test_account_list\"}"))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"response body has no account message.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no account message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"account_list\": [\"test_account_list\"]}"))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"accounts message not map type.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Accounts message not map type.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"account_list\": [{\"account_id\": \"test_account_id\"}]}"))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"After parsing the response body has no accounts message.")))
 	assert.Nil(t, accountIds)
 

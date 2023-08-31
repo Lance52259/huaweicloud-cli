@@ -54,27 +54,38 @@ func TestSendRequestForAccessToken(t *testing.T) {
 
 func TestObtainAccessTokenFromRsp(t *testing.T) {
 	at, flag, err := obtainAccessTokenFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_device_code\"}"))}
 	at, flag, err = obtainAccessTokenFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"ResponseBody has no token_info")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no token_info.")))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"token_info\": \"test_device_code\"}"))
 	at, flag, err = obtainAccessTokenFromRsp(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		"ResponseBody has no token_info")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no token_info.")))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"token_info\": {\"access_token\": \"test_access_token\",\"expires_in\": \"test_expires_in\"}}"))
+	at, flag, err = obtainAccessTokenFromRsp(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"Response body has no expires_in.")))
+	if err != nil {
+		return
+	}
+	assert.Nil(t, at)
+	assert.False(t, flag)
+
+	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
+		"{\"token_info\": {\"access_token\": \"test_access_token\",\"expires_in\": 600}}"))
 	at, flag, err = obtainAccessTokenFromRsp(rsp)
 	assert.Nil(t, err)
 	if err != nil {
@@ -94,23 +105,31 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 	assert.Equal(t, "600", at.ExpiresAt)
 }
 
-func TestGetAccessTokenRspBodyMap_NoBody(t *testing.T) {
+func TestGetAccessTokenRspBodyMap_Success(t *testing.T) {
 	at, flag, err := getAccessTokenRspBodyMap(nil)
-	util.EqualError(t, err, util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString(util.NullString))}
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
 	assert.Nil(t, at)
 	assert.False(t, flag)
-}
 
-func TestGetAccessTokenRspBodyMap(t *testing.T) {
-	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
-	at, flag, err := getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, "invalid character 'e' in literal true (expecting 'r')")
+	rsp = &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
+	at, flag, err = getAccessTokenRspBodyMap(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"invalid character 'e' in literal true (expecting 'r')")))
+	assert.False(t, flag)
+	assert.Nil(t, at)
+
+	rsp = &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
+	at, flag, err = getAccessTokenRspBodyMap(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"invalid character 'e' in literal true (expecting 'r')")))
 	assert.False(t, flag)
 	assert.Nil(t, at)
 
@@ -124,38 +143,52 @@ func TestGetAccessTokenRspBodyMap(t *testing.T) {
 	assert.False(t, flag)
 	assert.Equal(t, map[string]interface{}{"token_info":
 	map[string]interface{}{"access_token": "test_access_token", "expires_in": "test_expires_in"}}, at)
+}
 
-	rsp.StatusCode = 400
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"error_code\": 1}"))
-	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, "{\"error_code\": 1}")
+func TestGetAccessTokenRspBodyMap_Failed(t *testing.T) {
+	rsp := &http.Response{StatusCode: 400,
+		Body: ioutil.NopCloser(bytes.NewBufferString("{\"error_code\": 1}"))}
+	at, flag, err := getAccessTokenRspBodyMap(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"{\"error_code\": 1}")))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"IIC.1608\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, "{\"test\": \"IIC.1608\"}")
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"{\"test\": \"IIC.1608\"}")))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"error_code\": \"IIC.1608\",\"error_msg\": \"Authorization pending exception\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, "authorization pending exception")
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"authorization pending exception")))
 	assert.Nil(t, at)
 	assert.True(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"error_code\": \"IIC.1613\",\"error_msg\": \"Access denied\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, util.GetMessage(util.MSG_CANCEL_AUTHORIZATION_ERROR))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_CANCEL_AUTHORIZATION_ERROR))))
+	assert.Nil(t, at)
+	assert.False(t, flag)
+
+	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
+		"{\"error_code\": \"IIC.1612\",\"error_msg\": \"Invalid grant exception\"}"))
+	at, flag, err = getAccessTokenRspBodyMap(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"error_code\": \"IIC.1628\",\"error_msg\": \"Authentication failed\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, "{\"error_code\": \"IIC.1628\",\"error_msg\": \"Authentication failed\"}")
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		"{\"error_code\": \"IIC.1628\",\"error_msg\": \"Authentication failed\"}")))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 }
