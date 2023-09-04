@@ -36,7 +36,7 @@ func TestSendRequestForStsToken(t *testing.T) {
 func TestObtainStsTokenFromRsp(t *testing.T) {
 	stsTokenMap, err := obtainStsTokenFromRsp(nil)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"response is null")))
+		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Len(t, stsTokenMap, 0)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}

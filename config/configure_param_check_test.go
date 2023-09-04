@@ -55,9 +55,7 @@ func TestAllParamForAkSkExist(t *testing.T) {
 }
 
 func TestAllParamForSsoExist(t *testing.T) {
-	inputParams := meta.InputParams{
-		SsoStartUrl: &meta.InputParam{Value: "test", HasParsed: true},
-	}
+	inputParams := meta.InputParams{SsoStartUrl: &meta.InputParam{Value: "test", HasParsed: true}}
 	err := AllParamForSsoExist(inputParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))))
 

@@ -188,7 +188,8 @@ func TestSetSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test", true)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, SecretKeyWithCli, util.BracketJoined(BoolValueList)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		SecretKeyWithCli, util.BracketJoined(BoolValueList))))
 
 	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr, true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
@@ -287,7 +288,7 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
 }
 
-func TestSetConfigKeyAndNonceByDea_Intl(t *testing.T) {
+func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 	p := &Profile{Region: "test"}
 	err := p.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
@@ -300,7 +301,7 @@ func TestSetConfigKeyAndNonceByDea_Intl(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestSetConfigKeyAndNonceByDea_Gm(t *testing.T) {
+func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
 	p := &Profile{Region: "test"}
 	err := p.SetKeyAndNonceByDea(util.GMDea)
 	assert.Nil(t, err)
@@ -313,7 +314,7 @@ func TestSetConfigKeyAndNonceByDea_Gm(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestProcessSensitiveValue(t *testing.T) {
+func TestPurifyAuthValue(t *testing.T) {
 	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
 	err := profile.purifyAuthValue()
 	assert.Nil(t, err)
@@ -348,24 +349,34 @@ func TestProcessSensitiveValue(t *testing.T) {
 	assert.Equal(t, util.AnonymizePartial([]byte(profile.AccessKeyId)), profile.AccessKeyId)
 }
 
-func TestProcessSensitiveValue_Sso(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+func TestPurifyAuthValue_Sso(t *testing.T) {
+	p := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	profile.config = conf
-	profile.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix())},
+	p.config = conf
+	p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: util.NullString, ExpiresAt: util.NullString}}
+	err = p.purifyAuthValue()
+	assert.Nil(t, err)
+	assert.Nil(t, p.SsoAuth)
+
+	p.SsoAuth = &SsoAuth{AccessTokenResult: nil}
+	err = p.purifyAuthValue()
+	assert.Nil(t, err)
+	assert.Nil(t, p.SsoAuth)
+
+	p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix())},
 		ClientIdAndSecret: &ClientIdAndSecret{ClientId: "test_client_id"},
 		AccountId:         "test_account_id",
 		AgencyUrn:         "test_agency_urn",
 	}
-	err = profile.purifyAuthValue()
+	err = p.purifyAuthValue()
 	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, profile.SsoAuth.AccessTokenResult.AccessToken)
-	assert.Contains(t, profile.SsoAuth.AccessTokenResult.ExpiresAt, strconv.Itoa(time.Now().Year())+util.ParamOnePrefix)
-	assert.Empty(t, profile.SsoAuth.ClientIdAndSecret)
-	assert.Equal(t, "test_account_id", profile.SsoAuth.AccountId)
-	assert.Equal(t, "test_agency_urn", profile.SsoAuth.AgencyUrn)
+	assert.Equal(t, util.AnonymousString, p.SsoAuth.AccessTokenResult.AccessToken)
+	assert.Contains(t, p.SsoAuth.AccessTokenResult.ExpiresAt, strconv.Itoa(time.Now().Year())+util.ParamOnePrefix)
+	assert.Nil(t, p.SsoAuth.ClientIdAndSecret)
+	assert.Equal(t, "test_account_id", p.SsoAuth.AccountId)
+	assert.Equal(t, "test_agency_urn", p.SsoAuth.AgencyUrn)
 }

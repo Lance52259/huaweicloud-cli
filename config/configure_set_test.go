@@ -102,7 +102,7 @@ func TestSetSsoAuthParam(t *testing.T) {
 	result = setSsoAuthParam(testParam, ssoProfile)
 	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
 	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
-	assert.Nil(t, ssoProfile.SsoAuth)
+	assert.Empty(t, ssoProfile.SsoAuth)
 	assert.True(t, result)
 }
 
@@ -253,21 +253,6 @@ func TestCheckNewSet(t *testing.T) {
 	err = checkNewSet(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, string(meta.EcsAgency), paramMap[ModeWithCli].Value)
-}
-
-func TestCheckOldAkSk(t *testing.T) {
-	conf, err := CreateConfiguration()
-	assert.Nil(t, err)
-	profile := Profile{ProfileName: DefaultProfile}
-	profile.config = conf
-	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
-	err = checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"), &profile)
-	assert.Nil(t, err)
 }
 
 func TestModifyAndSaveConfiguration(t *testing.T) {

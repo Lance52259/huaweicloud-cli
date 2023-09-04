@@ -90,7 +90,7 @@ func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 	// configure sso 命令在之前已经处理过cli-skip-secure-verify参数，此处不再交互
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
 	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, false); err != nil {
-		return nil, util.UseTagError(err)
+		return nil, err
 	}
 	p.ConnectTimeout = int(TimeoutMap[ConnectTimeout].Seconds())
 	p.ReadTimeout = int(TimeoutMap[ReadTimeout].Seconds())
@@ -205,7 +205,7 @@ func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
 		return err
 	}
 	if ssoParamChangeFlag {
-		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS, util.CliShortName, profileName.Value))
+		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS, util.CliShortName, conf.Configuration.CurrentProfile))
 	} else {
 		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	}

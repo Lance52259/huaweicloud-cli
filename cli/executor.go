@@ -249,8 +249,8 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 			continue
 		}
 		if response == nil {
-			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
-			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
+			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 			continue
 		}
 		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1 {
@@ -302,7 +302,7 @@ func isServerError(statusCode int) bool {
 
 func processResponse(response *http.Response, cliCtx *model.Context) {
 	if response == nil {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
+		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 		return
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))

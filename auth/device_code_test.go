@@ -54,7 +54,8 @@ func TestSendRequestForDeviceCode(t *testing.T) {
 
 func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	dc, err := obtainDeviceCodeFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "response is null")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, dc)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"device_code\": \"test_device_code\"}"))}

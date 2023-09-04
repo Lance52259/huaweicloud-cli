@@ -40,7 +40,7 @@ func TestSendRequestForClientIdAndSecret(t *testing.T) {
 
 func TestObtainClientIdAndSecretFromRsp(t *testing.T) {
 	cas, err := obtainClientIdAndSecretFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "response is null")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, cas)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": {\"client_id\": \"test_client_id\"}}"))}

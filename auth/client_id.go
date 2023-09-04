@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -91,5 +92,9 @@ func obtainClientIdAndSecretFromRsp(rsp *http.Response) (*config.ClientIdAndSecr
 	if !ok || clientSecret == util.NullString {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_secret."))
 	}
-	return &config.ClientIdAndSecret{ClientId: clientId, ClientSecret: clientSecret}, nil
+	expireTime, ok := clientIdMap["client_secret_expires_at"].(float64)
+	if !ok || expireTime == 0 {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_secret_expires_at."))
+	}
+	return &config.ClientIdAndSecret{ClientId: clientId, ClientSecret: clientSecret, ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, nil
 }

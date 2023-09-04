@@ -180,7 +180,8 @@ func TestGetAccessTokenRspBodyMap_Failed(t *testing.T) {
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
 		"{\"error_code\": \"IIC.1612\",\"error_msg\": \"Invalid grant exception\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR))))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 

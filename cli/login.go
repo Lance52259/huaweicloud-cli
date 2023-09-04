@@ -241,7 +241,7 @@ func obtainTokenFromReq(request *http.Request) ([]byte, error) {
 // 从Response中解析token信息
 func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 	if rsp == nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
 	if util.IsSuccess(rsp.StatusCode) && len(rsp.Header[xSubjectToken]) > 0 {
 		if rsp.Header[xSubjectToken][0] != util.NullString {

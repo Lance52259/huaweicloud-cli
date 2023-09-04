@@ -2,11 +2,12 @@
 package config
 
 import (
+	"bytes"
 	"hwcloudcli/util"
 )
 
 // 获取解密后token
-func (p Profile) GetToken() ([]byte, error) {
+func (p *Profile) GetToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
 		return nil, nil
 	}
@@ -76,7 +77,7 @@ func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 }
 
 // 获取解密后的AKSK相关参数
-func (p Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
+func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
 	ak, err = p.getAK()
 	if err != nil {
 		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
@@ -95,7 +96,7 @@ func (p Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
 }
 
 // 获取解密后的AK
-func (p Profile) getAK() ([]byte, error) {
+func (p *Profile) getAK() ([]byte, error) {
 	if p.AccessKeyId == util.NullString {
 		return nil, nil
 	}
@@ -119,10 +120,29 @@ func (p Profile) getSecToken() ([]byte, error) {
 }
 
 // 解密数据
-func (p Profile) decryptData(data string) ([]byte, error) {
-	bytes, err := base64Decode(data)
+func (p *Profile) decryptData(data string) ([]byte, error) {
+	dataBytes, err := base64Decode(data)
 	if err != nil {
 		return nil, err
 	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(dataBytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+}
+
+// 如果要修改AK/SK,需要校验之前的AK/SK参数
+func (p *Profile) checkOldAkSk(akValue, skValue []byte) error {
+	if len(p.AccessKeyId) == 0 {
+		return nil
+	}
+	ak, sk, _, err := p.GetAKSKSecToken()
+	if err != nil {
+		return err
+	}
+	if bytes.Equal(ak, akValue) && bytes.Equal(sk, skValue) {
+		return nil
+	}
+
+	anonymizeAK := util.AnonymizePartial(ak)
+	util.ClearByteMemory(ak, sk)
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIPS, anonymizeAK))
+	return nil
 }

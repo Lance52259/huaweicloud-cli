@@ -58,11 +58,17 @@ func checkGroupedAuthParams(params meta.InputParams) error {
 	// AK/SK必须同时传入
 	if config.AnyTargetParamExist(config.AkSkAuthentication, params) {
 		if err := config.AllParamForAkSkExist(params); err != nil {
-			return util.UseTagError(err)
+			return err
 		}
 	}
 	if config.AnyTargetParamExist(config.DelegatingAuthentication, params) {
 		if err := config.AllParamForAgExist(params); err != nil {
+			return err
+		}
+	}
+	// cli-sso-start-url/cli-sso-region必须同时传入
+	if config.AnyTargetParamExist(config.SsoAuthentication, params) {
+		if err := config.AllParamForSsoExist(params); err != nil {
 			return err
 		}
 	}

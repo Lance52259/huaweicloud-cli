@@ -40,8 +40,8 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 	buildSsoEndpointWithRegion(p.SsoParam.SsoRegion)
 	if err = getSsoToken(p); err != nil {
 		config.HandleEOFErr(err.Error())
-		// SSO登录失败时,不保留任何SsoAuth信息
-		p.SsoAuth = nil
+		// SSO登录失败时,不保留access token、AccountId、AgencyUrn信息
+		p.ResetSsoAuth()
 		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
 		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileField); profileKey == util.NullString {
@@ -131,12 +131,18 @@ func buildAgencyNameQue(agencyNames map[string]string) []*survey.Question {
 }
 
 func getSsoToken(p *config.Profile) error {
+	if p.SsoAuth == nil {
+		p.SsoAuth = &config.SsoAuth{ClientIdAndSecret: &config.ClientIdAndSecret{}, AccessTokenResult: &config.AccessTokenResult{}}
+	}
 	sa := p.SsoAuth
 	var err error
 	// STEP 01 获取 ClientId、ClientSecret
-	if sa.ClientIdAndSecret, err = sendRequestForClientIdAndSecret(); err != nil {
-		return err
+	if !config.IsClientIdAndSecretValid(sa.ClientIdAndSecret) {
+		if sa.ClientIdAndSecret, err = sendRequestForClientIdAndSecret(); err != nil {
+			return err
+		}
 	}
+
 	// STEP 02 获取 DeviceCode
 	var deviceCode *DeviceCode
 	if deviceCode, err = getDeviceCode(sa, p.SsoParam.StartUrl); err != nil {
@@ -160,7 +166,8 @@ func getSsoToken(p *config.Profile) error {
 	for {
 		// 如果已超出DeviceCode的有效时间，则结束循环
 		if time.Now().Unix() > deviceCode.ExpireAt {
-			err = util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR))
+			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+				util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
 			break
 		}
 		model.SleepRandomTime(2, 5)
@@ -177,9 +184,10 @@ func getSsoToken(p *config.Profile) error {
 	}
 	// 将accessToken加密设置给profile
 	if err = p.SetAccessTokenResult(accessTokenResult); err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR, err.Error()))
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	util.DebugMode = tempDebugMode
+	// STEP 04 获取tAccountId、AgencyUrn
 	return getAccountIdAndAgencyUrn(p, accessTokenResult.AccessToken)
 }
 
@@ -249,15 +257,15 @@ func getStsTokenAndAssignment(p *config.Profile, at string) error {
 		return err
 	}
 	aki, ok := stsTokenMap["access_key_id"].(string)
-	if !ok || len(aki) == 0 {
+	if !ok || aki == util.NullString {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no access_key_id."))
 	}
 	sa, ok := stsTokenMap["secret_access_key"].(string)
-	if !ok || len(sa) == 0 {
+	if !ok || sa == util.NullString {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no secret_access_key."))
 	}
 	st, ok := stsTokenMap["session_token"].(string)
-	if !ok || len(st) == 0 {
+	if !ok || st == util.NullString {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no session_token."))
 	}
 	et, ok := stsTokenMap["expiration"].(float64)

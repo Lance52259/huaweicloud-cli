@@ -225,3 +225,18 @@ func TestGetSecToken(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(st))
 }
+
+func TestCheckOldAkSk(t *testing.T) {
+	conf, err := CreateConfiguration()
+	assert.Nil(t, err)
+	profile := Profile{ProfileName: DefaultProfile}
+	profile.config = conf
+	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+}

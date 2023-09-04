@@ -226,7 +226,8 @@ func TestObtainTokenFromReq(t *testing.T) {
 
 func TestObtainTokenFromRsp(t *testing.T) {
 	_, err := obtainTokenFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 
 	resp := &http.Response{StatusCode: 200, Header: http.Header{xSubjectToken: []string{util.NullString}}}
 	_, err = obtainTokenFromRsp(resp)

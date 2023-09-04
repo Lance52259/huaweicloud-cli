@@ -35,7 +35,7 @@ func TestSendRequestForAccountId(t *testing.T) {
 func TestObtainAccountIdFromRsp(t *testing.T) {
 	accountIds, err := obtainAccountIdFromRsp(nil)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"response is null")))
+		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, accountIds)
 
 	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}

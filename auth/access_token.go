@@ -126,7 +126,8 @@ func getAccessTokenRspBodyMap(rsp *http.Response) (map[string]interface{}, bool,
 				util.GetMessage(util.MSG_CANCEL_AUTHORIZATION_ERROR)))
 		} else if errCode == "IIC.1612" {
 			// error_code为IIC.1612时,表示用户登录超时,需要停止获取AccessToken
-			return nil, false, util.UseTagError(util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR))
+			return nil, false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+				util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
 		}
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, string(bodyByte)))
 	}

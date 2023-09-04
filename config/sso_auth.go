@@ -3,6 +3,8 @@ package config
 
 import (
 	"hwcloudcli/util"
+	"strconv"
+	"time"
 )
 
 type SsoAuth struct {
@@ -23,6 +25,7 @@ type StsToken struct {
 type ClientIdAndSecret struct {
 	ClientId     string `json:"clientId,omitempty"`
 	ClientSecret string `json:"clientSecret,omitempty"`
+	ExpiresAt    string `json:"expiresAt,omitempty"`
 }
 
 type AccessTokenResult struct {
@@ -122,4 +125,27 @@ func (p Profile) GetStsToken() (ak, sk, st []byte, err error) {
 		}
 	}
 	return
+}
+
+func (p *Profile) ResetSsoAuth() {
+	if p.SsoAuth == nil {
+		return
+	}
+	if !IsClientIdAndSecretValid(p.SsoAuth.ClientIdAndSecret) {
+		p.SsoAuth = nil
+		return
+	}
+	p.SsoAuth.AccessTokenResult = nil
+	p.SsoAuth.AccountId = util.NullString
+	p.SsoAuth.AgencyUrn = util.NullString
+}
+
+// 判断ClientIdAndSecret是否可用
+func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
+	if cas == nil {
+		return false
+	}
+	expireAtTime, err := strconv.ParseInt(cas.ExpiresAt, 10, 64)
+	return err == nil && expireAtTime > time.Now().Unix()+300 && cas.ClientId != util.NullString &&
+		cas.ClientSecret != util.NullString
 }

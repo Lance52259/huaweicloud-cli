@@ -59,7 +59,7 @@ func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
 			skpValue, err := config.AskSkpSecureVerify(isConfig)
 			if err != nil {
-				return util.IsBetaEnvironment(), util.UseTagError(err)
+				return util.IsBetaEnvironment(), err
 			}
 			ClientSkipSecureVerify.SetIsSkpSecureVerify(skpValue)
 			if skpValue {

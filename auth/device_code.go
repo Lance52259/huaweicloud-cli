@@ -3,11 +3,13 @@ package auth
 
 import (
 	"bytes"
+	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -95,6 +97,8 @@ func obtainDeviceCodeFromRsp(rsp *http.Response) (*DeviceCode, error) {
 	if !ok || verUri == util.NullString {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no verification_uri_complete."))
 	}
+	// 根据配置语言跳转对应语言页面
+	verUri = strings.ReplaceAll(verUri, "login.html#", fmt.Sprintf("login.html?locale=%s#", util.RequestHeaderLang))
 	expireAt, ok := bodyMap["expires_in"].(float64)
 	if !ok || expireAt == 0 {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expires_in."))

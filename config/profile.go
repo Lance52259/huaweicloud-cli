@@ -142,7 +142,7 @@ func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string, needAsk boo
 		return nil
 	}
 	if !util.IsElemInSlice(ssvValue, BoolValueList) {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketJoined(BoolValueList)))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ssvKey, util.BracketJoined(BoolValueList)))
 	}
 	if ssvValue == util.TrueStr {
 		skpFlag := true
@@ -340,25 +340,23 @@ func (p *Profile) purifyAuthValue() error {
 	if p.SsoAuth == nil {
 		return nil
 	}
+	// AccessTokenResult 所有字段均为空值时不展示
+	if p.SsoAuth.AccessTokenResult == nil || (p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString) {
+		p.SsoAuth = nil
+		return nil
+	}
 	p.SsoAuth.ClientIdAndSecret = nil
 	p.SsoAuth.StsToken = nil
-	if p.SsoAuth.AccessTokenResult != nil {
-		// AccessTokenResult 所有字段均为空值时不展示
-		if p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString {
-			p.SsoAuth = nil
-			return nil
+	if p.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
+		p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
+	}
+	if p.SsoAuth.AccessTokenResult.ExpiresAt != util.NullString {
+		eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
+		if err != nil {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+				util.GetMessageWithTwoParam(util.MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR, util.CliShortName, p.ProfileName)))
 		}
-		if p.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
-			p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
-		}
-		if p.SsoAuth.AccessTokenResult.ExpiresAt != util.NullString {
-			eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
-			if err != nil {
-				return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-					util.GetMessageWithTwoParam(util.MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR, util.CliShortName, p.ProfileName)))
-			}
-			p.SsoAuth.AccessTokenResult.ExpiresAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
-		}
+		p.SsoAuth.AccessTokenResult.ExpiresAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
 	}
 	return nil
 }

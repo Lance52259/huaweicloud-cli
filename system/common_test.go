@@ -103,6 +103,35 @@ func TestCheckSystemParamValue_list(t *testing.T) {
 		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, util.Query, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
 }
 
+func TestCheckGroupedAuthParams(t *testing.T) {
+	inputParams := meta.InputParams{}
+	err := checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+
+	inputParams[config.AccessKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))))
+
+	inputParams[config.SecretKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+
+	inputParams[config.AgName] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.AgDomainId+util.RefSeparator+config.AgDomainName+util.Comma+config.AgName)))
+	delete(inputParams, config.AgName)
+	inputParams[config.SsoStartUrl] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.SsoStartUrl+util.Comma+config.SsoRegion))))
+
+	inputParams[config.SsoRegion] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+}
+
 func TestCheckTimeout(t *testing.T) {
 	result := checkTimeout(config.ReadTimeout, config.ReadTimeout, &meta.InputParam{Value: "5", HasParsed: true})
 	assert.Nil(t, result)
