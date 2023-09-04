@@ -241,8 +241,7 @@ func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *conf
 		return ctx, err
 	}
 	for _, profileName := range profileNames {
-		_, err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap)
-		if err != nil {
+		if err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap); err != nil {
 			return ctx, err
 		}
 	}

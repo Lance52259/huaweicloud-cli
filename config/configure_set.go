@@ -50,29 +50,28 @@ func autoSetMode(paramMap meta.InputParams, certMode meta.AuthMode) {
 	}
 }
 
-func setProfileValue(paramMap meta.InputParams, profile *Profile) (bool, error) {
-	var ssoParamChangeFlag bool
+func setProfileValue(paramMap meta.InputParams, profile *Profile) error {
 	var err error
 	_, profileName := GetReservedParamValue(paramMap, ProfileField)
 	profile.setProfileName(profileName.Value)
 	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
 	if err = profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
-		return ssoParamChangeFlag, err
+		return err
 	}
-	if ssoParamChangeFlag, err = setAuthParam(paramMap, profile); err != nil {
-		return ssoParamChangeFlag, err
+	if err = setAuthParam(paramMap, profile); err != nil {
+		return err
 	}
 	_, regionValue := GetReservedParamValue(paramMap, Region)
 	profile.setRegion(regionValue.Value)
 
 	retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
 	if err = profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
-		return ssoParamChangeFlag, util.UseTagError(err)
+		return util.UseTagError(err)
 	}
 
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
 	if err = profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, true); err != nil {
-		return ssoParamChangeFlag, err
+		return err
 	}
 
 	_, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
@@ -80,47 +79,43 @@ func setProfileValue(paramMap meta.InputParams, profile *Profile) (bool, error) 
 
 	readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeout)
 	if err = profile.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
-		return ssoParamChangeFlag, util.UseTagError(err)
+		return util.UseTagError(err)
 	}
 	connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeout)
 	if err = profile.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
-		return ssoParamChangeFlag, util.UseTagError(err)
+		return util.UseTagError(err)
 	}
 
 	systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, SystemProjectId)
 	if err = profile.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
-		return ssoParamChangeFlag, util.UseTagError(err)
+		return util.UseTagError(err)
 	}
 
 	if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainId); domainIdValue.Value != util.NullString {
 		if profile.AuthMode != meta.AkSk {
-			return ssoParamChangeFlag, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
 		}
 		if err = profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
-			return ssoParamChangeFlag, util.UseTagError(err)
+			return util.UseTagError(err)
 		}
 	}
 
-	return ssoParamChangeFlag, nil
+	return nil
 }
 
-func setAuthParam(paramMap meta.InputParams, profile *Profile) (bool, error) {
+func setAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	setAgAuthParam(paramMap, profile)
-	ssoParamChangeFlag := setSsoAuthParam(paramMap, profile)
-	err := SetAKSKAuthParam(paramMap, profile)
-	if err != nil {
-		return ssoParamChangeFlag, err
+	setSsoAuthParam(paramMap, profile)
+
+	if err := SetAKSKAuthParam(paramMap, profile); err != nil {
+		return err
 	}
 	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-	err = profile.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
-	if err != nil {
-		return ssoParamChangeFlag, util.CliTagError(err)
-	}
-	return ssoParamChangeFlag, nil
+	return profile.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
 }
 
 // 向配置项中设置SSO模式相关参数,并返回是否修改了SSO模式相关参数的内容
-func setSsoAuthParam(paramMap meta.InputParams, profile *Profile) bool {
+func setSsoAuthParam(paramMap meta.InputParams, profile *Profile) {
 	_, ssoStartUrl := GetReservedParamValue(paramMap, SsoStartUrl)
 	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
 	ssoParamChangeFlag := isSsoParamChange(profile, paramMap)
@@ -129,7 +124,6 @@ func setSsoAuthParam(paramMap meta.InputParams, profile *Profile) bool {
 	if ssoParamChangeFlag {
 		profile.ResetSsoAuth()
 	}
-	return ssoParamChangeFlag
 }
 
 // 判断是否修改了SSO模式相关的参数信息
@@ -261,18 +255,17 @@ func (c *configuration) setDeaByInputParam(paramMap meta.InputParams) error {
 }
 
 // 修改配置文件并保存
-func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap meta.InputParams) (bool, error) {
-	var ssoParamChangeFlag bool
+func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap meta.InputParams) error {
 	err := c.modifyCommonConfig(paramMap)
 	if err != nil {
-		return ssoParamChangeFlag, err
+		return err
 	}
 	if len(paramMap) != 0 {
-		if ssoParamChangeFlag, err = ModifyProfile(c, profileName, paramMap); err != nil {
-			return ssoParamChangeFlag, err
+		if err = ModifyProfile(c, profileName, paramMap); err != nil {
+			return err
 		}
 	}
-	return ssoParamChangeFlag, saveConfiguration(c)
+	return saveConfiguration(c)
 }
 
 func (c *configuration) setLangByInputParam(paramMap meta.InputParams) {
@@ -308,26 +301,25 @@ func (c *configuration) setWarningByInputParam(paramMap meta.InputParams) {
 }
 
 // 修改配置项
-func ModifyProfile(configuration *configuration, profileName string, paramMap meta.InputParams) (bool, error) {
+func ModifyProfile(configuration *configuration, profileName string, paramMap meta.InputParams) error {
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile
 		if profileName == util.NullString {
 			profileName = DefaultProfile
 		}
 	}
-	var ssoParamChangeFlag bool
 	var err error
 	profile, isExist := configuration.GetProfile(profileName)
 	if !isExist {
 		if err = checkNewSet(paramMap); err != nil {
-			return ssoParamChangeFlag, err
+			return err
 		}
 	}
-	if ssoParamChangeFlag, err = setProfileValue(paramMap, &profile); err != nil {
-		return ssoParamChangeFlag, err
+	if err = setProfileValue(paramMap, &profile); err != nil {
+		return err
 	}
 	configuration.modifyAndSetCurrentProfile(profile)
-	return ssoParamChangeFlag, nil
+	return nil
 }
 
 // 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求

@@ -70,7 +70,7 @@ func normalInit(paramMap meta.InputParams) {
 	}
 
 	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skpValue}
-	if _, err := setProfileValue(paramMap, &profile); err != nil {
+	if err := setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
 	}

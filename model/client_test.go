@@ -171,7 +171,7 @@ func prepareCommandTest(paramMap meta.InputParams, profile *config.Profile, prof
 		return cmd, err
 	}
 	for _, profileName := range profileName {
-		_, err = config.ModifyProfile(c, profileName, paramMap)
+		err = config.ModifyProfile(c, profileName, paramMap)
 		if err != nil {
 			return cmd, err
 		}

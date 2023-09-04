@@ -200,16 +200,28 @@ func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
 		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
 		return nil
 	}
-	var ssoParamChangeFlag bool
-	if ssoParamChangeFlag, err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
+	if err = ModifyAndSaveConfiguration(conf.Configuration, profileName.Value, paramMap); err != nil {
 		return err
 	}
-	if ssoParamChangeFlag {
+	if needSsoLogin(conf.Configuration, paramMap) {
 		util.CliLogInfoAndInfoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SET_SSO_PARAM_SUCCESS, util.CliShortName, conf.Configuration.CurrentProfile))
 	} else {
 		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	}
 	return nil
+}
+
+func needSsoLogin(c *configuration, paramMap meta.InputParams) bool {
+	if !AnyTargetParamExist(SsoAuthentication, paramMap) {
+		return false
+	}
+	p, ok := c.GetProfile(c.CurrentProfile)
+	if !ok {
+		return false
+	}
+	return p.SsoAuth == nil || p.SsoAuth.AccountId == util.NullString || p.SsoAuth.AgencyUrn == util.NullString ||
+		p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString ||
+		p.SsoAuth.AccessTokenResult.AccessToken == util.NullString
 }
 
 // 删除指定配置项或其custom参数

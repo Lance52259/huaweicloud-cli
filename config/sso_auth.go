@@ -142,10 +142,9 @@ func (p *Profile) ResetSsoAuth() {
 
 // 判断ClientIdAndSecret是否可用
 func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
-	if cas == nil {
+	if cas == nil || cas.ClientId == util.NullString || cas.ClientSecret == util.NullString {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(cas.ExpiresAt, 10, 64)
-	return err == nil && expireAtTime > time.Now().Unix()+300 && cas.ClientId != util.NullString &&
-		cas.ClientSecret != util.NullString
+	return err == nil && expireAtTime > time.Now().Unix()+300
 }

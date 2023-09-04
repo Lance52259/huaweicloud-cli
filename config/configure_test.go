@@ -72,7 +72,7 @@ func TestGetConfiguration(t *testing.T) {
 	newC.Warning = util.NullString
 	paramMap := meta.InputParams{Region: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true}, SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	_, err = ModifyAndSaveConfiguration(newC, "test", paramMap)
+	err = ModifyAndSaveConfiguration(newC, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -161,8 +161,7 @@ func createConfigurationForTest(paramMap meta.InputParams) (*configuration, erro
 	if !ok {
 		profileName, _ = paramMap[ProfileField]
 	}
-	_, err = ModifyProfile(c, profileName.Value, paramMap)
-	return c, err
+	return c, ModifyProfile(c, profileName.Value, paramMap)
 }
 
 func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*configuration, Profile, error) {
@@ -243,7 +242,7 @@ func TestSourceProfileValid(t *testing.T) {
 		AgDomainId: &meta.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:     &meta.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &meta.InputParam{Value: "testC", HasParsed: true},
 		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	_, err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -253,7 +252,7 @@ func TestSourceProfileValid(t *testing.T) {
 
 	sourceProfileMap[ModeWithCli].Value = string(meta.AkSk)
 	delete(sourceProfileMap, ProfileFieldWithCli)
-	_, err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -265,7 +264,7 @@ func TestSourceProfileValid(t *testing.T) {
 	sourceProfileMap = meta.InputParams{ModeWithCli: &meta.InputParam{Value: string(meta.EcsAgency), HasParsed: true},
 		RegionWithCli:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
 		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	_, err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
+	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

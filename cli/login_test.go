@@ -540,7 +540,7 @@ func TestSetProfileFromConfig(t *testing.T) {
 	inputParams[config.ProfileFieldWithCli].Value = "testTime02"
 	inputParams[config.ReadTimeoutWithCli].Value = "7"
 	inputParams[config.ConnectTimeoutWithCli].Value = "8"
-	_, err = config.ModifyProfile(ctx.Command.Conf.Configuration, "testTime02", inputParams)
+	err = config.ModifyProfile(ctx.Command.Conf.Configuration, "testTime02", inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return

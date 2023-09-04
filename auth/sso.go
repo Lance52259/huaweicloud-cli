@@ -242,12 +242,12 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 }
 
 func isStsTokenValid(stsToken *config.StsToken) bool {
-	if stsToken == nil {
+	if stsToken == nil || stsToken.AccessKeyId == util.NullString ||
+		stsToken.SecretAccessKey == util.NullString || stsToken.SecurityToken == util.NullString {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(stsToken.ExpiresAt, 10, 64)
-	return err == nil && expireAtTime > time.Now().Unix() && stsToken.AccessKeyId != util.NullString &&
-		stsToken.SecretAccessKey != util.NullString && stsToken.SecurityToken != util.NullString
+	return err == nil && expireAtTime > time.Now().Unix()
 }
 
 // 根据accessToken获取临时AKSK并赋值给p.SsoAuth.StsToken

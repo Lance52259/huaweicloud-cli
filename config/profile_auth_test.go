@@ -207,13 +207,13 @@ func TestGetSecToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	_, err = ModifyProfile(configuration, "test", paramMap)
+	err = ModifyProfile(configuration, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
-	_, err = ModifyProfile(configuration, "test", paramMap)
+	err = ModifyProfile(configuration, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

@@ -156,8 +156,8 @@ func setCustomCustomProfileTest(paramMap meta.InputParams, profileName string) (
 	if err != nil {
 		return nil, err
 	}
-	_, err = config.ModifyProfile(c, profileName, paramMap)
-	if err != nil {
+
+	if err = config.ModifyProfile(c, profileName, paramMap); err != nil {
 		return nil, err
 	}
 	profile, exist := c.GetProfile(profileName)
