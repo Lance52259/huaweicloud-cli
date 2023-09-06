@@ -12,11 +12,11 @@ import (
 )
 
 func TestMarshalXML(t *testing.T) {
-	var nullBodyMap ApiRequestBodyMap
+	var nullBodyMap = ApiRequestBodyMap{}
 	err := nullBodyMap.MarshalXML(nil, xml.StartElement{})
 	assert.Nil(t, err)
 
-	var nullBodyItem ApiRequestBodyItem
+	nullBodyItem := ApiRequestBodyItem{}
 	err = nullBodyItem.MarshalXML(nil, xml.StartElement{})
 	assert.Nil(t, err)
 
@@ -207,5 +207,5 @@ func TestHandleParamType(t *testing.T) {
 	testValue.ParamPosition = util.NullString
 	err = handleParamType(testValue, "d", config.Region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.Empty(t, testValue.ParamPosition)
+	assert.Equal(t, util.NullString, testValue.ParamPosition)
 }

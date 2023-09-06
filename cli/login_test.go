@@ -119,7 +119,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	paramSlice, err := replaceExchangeTokenParam(anonymousProfile, false)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
 	assert.Len(t, paramSlice, 1)
-	err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
+	err = anonymousProfile.SetToken(config.XAuthToken, []byte("abcd"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -186,7 +186,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	return anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("test"))
+	return anonymousProfile.SetToken(config.XAuthToken, []byte("test"))
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
@@ -221,12 +221,13 @@ func TestObtainTokenFromReq(t *testing.T) {
 	token, err := obtainTokenFromReq(request)
 	assert.Equal(t, model.TagApplicationJson, request.Header.Get(util.HeaderContentType))
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 }
 
 func TestObtainTokenFromRsp(t *testing.T) {
 	_, err := obtainTokenFromRsp(nil)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null.")))
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 
 	resp := &http.Response{StatusCode: 200, Header: http.Header{xSubjectToken: []string{util.NullString}}}
 	_, err = obtainTokenFromRsp(resp)
@@ -240,20 +241,20 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	resp.StatusCode = 401
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 
 	temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
 	resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 }
 
 func TestObtainTokenFromRemote(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	result, err := obtainAccountTokenFromRemote(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
-	assert.Empty(t, result)
+	assert.Len(t, result, 0)
 
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
 	ctx.InputParams = meta.InputParams{"offset": &meta.InputParam{Value: "1", HasParsed: true},
@@ -263,7 +264,7 @@ func TestObtainTokenFromRemote(t *testing.T) {
 		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	result, err = obtainAccountTokenFromRemote(ctx)
-	assert.Empty(t, result)
+	assert.Len(t, result, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
 }
 
@@ -285,7 +286,7 @@ func TestExchangeCurrentToken(t *testing.T) {
 	err = exchangeCurrentToken(ctx, ctx.Command.Profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 
-	tk, err := anonymousProfile.GetEncryptToken()
+	tk, err := anonymousProfile.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", string(tk))
 	config.IsGlobalService = regionParam

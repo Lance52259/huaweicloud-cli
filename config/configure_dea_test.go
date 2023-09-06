@@ -191,5 +191,3 @@ func TestRebuildByDea(t *testing.T) {
 	}
 	assert.Equal(t, len(c.Nonce), len(c.Crypter)*2)
 }
-
-

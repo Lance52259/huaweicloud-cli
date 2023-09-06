@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
 import (
@@ -12,17 +12,17 @@ import (
 
 func TestSortPromptSuggest(t *testing.T) {
 	suggestList := []prompt.Suggest{
-		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
+		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS)},
+		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS)},
 	}
 	sortPromptSuggest(suggestList)
 	expectedResult := []prompt.Suggest{
-		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
+		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
+		{Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS)},
+		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS)},
+		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS)},
 	}
 	assert.Equal(t, expectedResult, suggestList)
 
@@ -66,42 +66,48 @@ func TestBuildConfigureOperateSuggests(t *testing.T) {
 	suggest := buildConfigureOperateSuggests()
 	assert.Len(t, suggest, 7)
 	assert.Equal(t, config.InitOperation, suggest[0].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP), suggest[0].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), suggest[0].Description)
+	assert.NotContains(t, suggest, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
 
-	temp := util.InteractiveMode
 	util.InteractiveMode = true
 	suggest = buildConfigureOperateSuggests()
 	assert.Len(t, suggest, 6)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)})
-	util.InteractiveMode = temp
+	assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
+
+	util.Station = "g42"
+	suggest = buildConfigureOperateSuggests()
+	assert.Len(t, suggest, 7)
+	assert.Contains(t, suggest, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+	util.Station = "cn"
+	util.InteractiveMode = false
 }
 
 func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 	suggest := buildAutoCompleteOperateSuggests()
 	assert.Len(t, suggest, 2)
 	assert.Equal(t, config.On, suggest[0].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP), suggest[0].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS), suggest[0].Description)
 }
 
 func TestBuildSystemCommandSuggest(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 8)
 	assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), suggest[0].Description)
 	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS), suggest[6].Description)
 	assert.Equal(t, model.ObsOperate, suggest[7].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_OBS_HELP_TIP), suggest[7].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_OBS_HELP_TIPS), suggest[7].Description)
 
 	util.Station = "intl"
 	suggest = buildSystemCommandSuggest()
 	assert.Len(t, suggest, 7)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)})
+	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS)})
 
 	util.Station = "ecloud"
 	suggest = buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: model.ObsOperate, Description: util.GetMessage(util.MSG_OBS_HELP_TIP)})
+	assert.NotContains(t, suggest, prompt.Suggest{Text: model.ObsOperate, Description: util.GetMessage(util.MSG_OBS_HELP_TIPS)})
 	util.Station = "cn"
 }
 
@@ -110,12 +116,12 @@ func TestBuildMetaOperateSuggests(t *testing.T) {
 	assert.Len(t, suggest, len(config.MetaCmd))
 	assert.Equal(t, config.DownloadOperation, suggest[0].Text)
 	assert.Equal(t, config.ClearOperation, suggest[1].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP), suggest[1].Description)
+	assert.Equal(t, util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS), suggest[1].Description)
 }
 
 func TestBuildTemplateOperateSuggests(t *testing.T) {
 	suggest := buildTemplateOperateSuggests()
 	assert.Len(t, suggest, 2)
-	assert.Contains(t, suggest, prompt.Suggest{Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)})
-	assert.Contains(t, suggest, prompt.Suggest{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)})
+	assert.Contains(t, suggest, prompt.Suggest{Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIPS)})
+	assert.Contains(t, suggest, prompt.Suggest{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS)})
 }

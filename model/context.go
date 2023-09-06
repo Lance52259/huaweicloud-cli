@@ -84,7 +84,7 @@ func (c *Command) SetCustomProfile(options meta.InputParams) error {
 	if len(profileKey) > 0 {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
-	return config.LoadCurrentProfile(c.Conf)
+	return c.Conf.LoadCurrentProfile()
 }
 
 // 在transformInputParam方法之前根据当前命令行的参数获取profile
@@ -103,7 +103,7 @@ func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) 
 	if profileKey != util.NullString {
 		return c.GetApiCommandCustomProfileByParam(profileName, profileKey)
 	}
-	return config.LoadCurrentProfile(c.Conf)
+	return c.Conf.LoadCurrentProfile()
 }
 
 func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam, profileKey string) error {
@@ -128,7 +128,7 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam
 	if profileName.ParamPosition == meta.SystemPosParam || profileName.ParamPosition == meta.SysAndApiPosParam {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	} else {
-		return config.LoadCurrentProfile(c.Conf)
+		return c.Conf.LoadCurrentProfile()
 	}
 }
 
@@ -141,5 +141,5 @@ func (c *Command) GetSystemCommandCustomProfile(inputParams meta.InputParams) er
 	if profileKey != util.NullString {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
-	return config.LoadCurrentProfile(c.Conf)
+	return c.Conf.LoadCurrentProfile()
 }

@@ -71,7 +71,7 @@ var tempParameter4InV3 = map[string]interface{}{
 	"schema": map[string]interface{}{
 		"HookCreate": map[string]interface{}{
 			"properties": map[string]interface{}{
-				ecsAgRspSKName: map[string]interface{}{
+				"secret": map[string]interface{}{
 					"description": "无法猜测的随机字符串,用于验证接收到的payloads。",
 					"type":        "string",
 					"maxLength":   256,

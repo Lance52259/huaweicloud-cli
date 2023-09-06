@@ -97,7 +97,7 @@ func SaveAgreePrivacyToFile() (*configuration, error) {
 func askForAgreePrivacy(conf *Conf) bool {
 	input, err := util.ReadUserConfirm()
 	if err != nil {
-		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER)))
+		util.Errorln(err)
 		return false
 	}
 	if !input {
@@ -124,7 +124,7 @@ func askForAgreePrivacy(conf *Conf) bool {
 	if err != nil {
 		util.Errorln(err)
 	}
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIP, util.CliName))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIPS, util.CliName))
 	return true
 }
 
@@ -134,7 +134,7 @@ func ConfirmAccessToNetwork(conf *Conf) bool {
 		return true
 	}
 	// 不同环境提示不同信息
-	util.InteractWithOutLineWrap(util.GetPrivacyStatementMessage())
+	util.ConfirmationWithOutLineWrap(util.GetPrivacyStatementMessage())
 	return askForAgreePrivacy(conf)
 }
 

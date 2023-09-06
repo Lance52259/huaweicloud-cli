@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -12,9 +12,9 @@ import (
 // 输出meta命令的帮助信息
 func metaCmdHelp(write io.Writer) {
 	config.ShowCliInfo(write)
-	completeTip := util.GetMessage(util.MSG_META_USAGE_TIP)
+	completeTip := util.GetMessage(util.MSG_META_USAGE_TIPS)
 	completeCommand := util.CliShortName + " meta <operation>"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
+	util.WritePrint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
 	for _, command := range config.MetaCmd {
 		util.NoteWrite(write, util.SpaceStr+command)
 	}
@@ -31,22 +31,22 @@ func metaOperationHelp(operation string, write io.Writer) {
 
 // 打印meta clear命令的帮助信息
 func metaClearHelp(write io.Writer) {
-	metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)
+	metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)
 	metaClearCommand := util.CliShortName + " meta clear"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(metaClearTip, metaClearCommand))
+	util.WritePrint(write, config.FormatPrintWithOutParam(metaClearTip, metaClearCommand))
 }
 
 // 打印meta download命令的帮助信息
 func metaDownloadHelp(write io.Writer) {
-	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)
+	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)
 	metaDownloadCommand := util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
+	util.WritePrint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range config.MetaDownloadParams {
+	for _, param := range config.GetMetaDownloadParams() {
 		if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
 			param = standardParamWithCli
 		}
-		config.PrintCliParamTipWhenHelp(write, param, reservedParamOptions)
+		config.PrintOptionalParamTipWhenHelp(write, param, reservedParamOptions)
 	}
 }
 
@@ -54,15 +54,14 @@ func metaDownloadHelp(write io.Writer) {
 func updateOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
-	updateTip := util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)
 	updateCommand := util.CliShortName + " update [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
-	fmt.Fprint(ctx.Write, config.FormatPrint(config.FormatWithParams, updateTip, updateCommand, config.Params))
+	util.WritePrint(ctx.Write, config.FormatPrint(config.FormatWithParams, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName), updateCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range config.UpdateParams {
+	for _, param := range config.GetUpdateParams() {
 		if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
 			param = standardParamWithCli
 		}
-		config.PrintCliParamTipWhenHelp(ctx.Write, param, reservedParamOptions)
+		config.PrintOptionalParamTipWhenHelp(ctx.Write, param, reservedParamOptions)
 	}
 }
 
@@ -70,8 +69,8 @@ func updateOperationHelp(ctx *model.Context) {
 func versionOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
-	versionTip := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
-	fmt.Fprint(ctx.Write, config.FormatPrintWithOutParam(versionTip, fmt.Sprintf("%s version", util.CliShortName)))
+	util.WritePrint(ctx.Write, config.FormatPrintWithOutParam(util.GetMessage(util.MSG_VERSION_USAGE_TIPS),
+		fmt.Sprintf("%s version", util.CliShortName)))
 }
 
 // 自动补全级命令帮助信息
@@ -84,23 +83,23 @@ func autoCompleteOperationHelp(operation string, write io.Writer) {
 }
 
 func autoCompleteOnHelp(write io.Writer) {
-	completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
+	completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS)
 	completeOnCommand := util.CliShortName + " auto-complete on"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(completeOnTip, completeOnCommand))
+	util.WritePrint(write, config.FormatPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
 func autoCompleteOffHelp(write io.Writer) {
-	completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
+	completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIPS)
 	completeOffCommand := util.CliShortName + " auto-complete off"
-	fmt.Fprint(write, config.FormatPrintWithOutParam(completeOffTip, completeOffCommand))
+	util.WritePrint(write, config.FormatPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
 // 模板帮助信息
 func templateHelp(write io.Writer) {
 	config.ShowCliInfo(write)
-	templateTip := util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)
+	templateTip := util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS)
 	templateCommand := util.CliShortName + " template <operation> --param1=value1 ..."
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, templateTip, templateCommand, config.AvailableOperation))
+	util.WritePrint(write, config.FormatPrint(config.FormatWithOperations, templateTip, templateCommand, config.AvailableOperation))
 	for _, cmd := range config.TemplateCmd {
 		util.NoteWrite(write, util.SpaceStr+cmd)
 	}
@@ -116,17 +115,17 @@ func templateOperationHelp(operation string, write io.Writer) {
 }
 
 func templateListHelp(write io.Writer) {
-	templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
+	templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIPS)
 	templateListCommand := util.CliShortName + " template list [--cli-output=table --cli-query=templates]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-	printTemplateParamHelp(write, config.TemplateListParams)
+	util.WritePrint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
+	printTemplateParamHelp(write, config.GetTemplateListParams())
 }
 
 // 打印template命令帮助信息中的参数
 func printTemplateParamHelp(write io.Writer, templateParams []string) {
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range templateParams {
-		if util.IsElemInSlice(param, config.ExpiredParams) {
+		if util.IsElemInSlice(param, config.GetExpiredParams()) {
 			continue
 		}
 		if paramWithCli, ok := config.ReservedParamLib[param]; ok {
@@ -145,8 +144,9 @@ func printTemplateParamHelp(write io.Writer, templateParams []string) {
 }
 
 func templateDownloadHelp(write io.Writer) {
-	templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
+	templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS)
 	templateDownloadCommand := util.CliShortName + " template download --template-id=templateId [--download-path=downloadPath]"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
-	printTemplateParamHelp(write, config.TemplateDownloadParams)
+	util.WritePrint(write, config.FormatWithParams, util.SpaceStr+templateDownloadTip, config.Usage+util.Colon,
+		util.SpaceStr+templateDownloadCommand, config.Params+util.Colon)
+	printTemplateParamHelp(write, config.GetTemplateDownloadParams())
 }

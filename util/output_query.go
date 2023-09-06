@@ -40,7 +40,7 @@ func OutputDataByFormat(op *Output, processedBody string, data interface{}) (str
 		}
 	}
 
-	filterValue, err := getSpecifiedValue(op.Query, data, QueryWithCli)
+	filterValue, err := getSpecifiedValue(op.Query, data, Query)
 	if err != nil {
 		CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
 		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
@@ -148,7 +148,7 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
 
 	// 组装表头信息
 	lineCols := list.New()
-	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
+	if err := tableHeaderAssemble(lineCols, fields, terminalWide, Query); err != nil {
 		return NullString, UseTagError(err)
 	}
 
@@ -192,7 +192,7 @@ func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide in
 
 	// 组装表头信息
 	lineCols := list.New()
-	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
+	if err := tableHeaderAssemble(lineCols, fields, terminalWide, Query); err != nil {
 		return NullString, UseTagError(err)
 	}
 
@@ -346,7 +346,7 @@ func getColumnsWide(fields []string, data interface{}, filter string) map[string
 			lineLen += resultMap[field]
 			continue
 		}
-		newStr, err := getSpecifiedValue(filter+field, data, QueryWithCli)
+		newStr, err := getSpecifiedValue(filter+field, data, Query)
 		if err != nil {
 			CLIDebug(err.Error())
 		}
@@ -383,7 +383,7 @@ func handleRowNumber(op *Output) ([]string, error) {
 	} else {
 		isNeedNum, err := strconv.ParseBool(op.RowNumber)
 		if err != nil {
-			return fields, errors.New(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), NumberWithCli))
+			return fields, errors.New(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), OutputNumWithCli))
 		}
 		if isNeedNum {
 			fields = append(fields, TableNum)

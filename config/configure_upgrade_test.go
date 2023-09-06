@@ -29,12 +29,8 @@ func TestChangeNonce(t *testing.T) {
 		if err != nil {
 			return
 		}
-		paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-			Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-			AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
-			SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
 		profile := Profile{config: c, AuthMode: meta.AkSk}
-		err = setProfileValue(paramMap, &profile)
+		err = setProfileValue(defaultParamMap, &profile)
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -47,10 +43,10 @@ func TestChangeNonce(t *testing.T) {
 		}
 		resultProfile, flag := c.GetProfile("test")
 		assert.True(t, flag)
-		akTemp, err := resultProfile.GetEncryptAccessKeyId()
+		akTemp, err := resultProfile.getAK()
 		assert.Nil(t, err)
 		assert.Equal(t, "TestAK", string(akTemp))
-		skTemp, err := resultProfile.GetEncryptSecretAccessKey()
+		skTemp, err := resultProfile.getSK()
 		assert.Nil(t, err)
 		assert.Equal(t, "TestSK", string(skTemp))
 	}
@@ -96,7 +92,7 @@ func TestUpgradeOldConf(t *testing.T) {
 	}
 	oldCry := c.Crypter
 	err = c.upgradeOldConf()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
 
 	c.Profiles[0].ProjectId = util.NullString
 	err = c.upgradeOldConf()
@@ -105,6 +101,6 @@ func TestUpgradeOldConf(t *testing.T) {
 	c.CryptKey = oldCry
 	err = c.upgradeOldConf()
 	assert.Nil(t, err)
-	assert.Empty(t, c.Profiles[0].ProjectId)
+	assert.Equal(t, util.NullString, c.Profiles[0].ProjectId)
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
 }

@@ -17,7 +17,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 		return
 	}
 	setDomainIdByRemote(ctx)
-	assert.Empty(t, ctx.Command.Profile.DomainId)
+	assert.Equal(t, util.NullString, ctx.Command.Profile.DomainId)
 	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
 	setDomainIdByRemote(ctx)
 	assert.Equal(t, "testDomainIdValueForNormalLength", ctx.Command.Profile.DomainId)
@@ -31,7 +31,7 @@ func TestSetProjectIdByRemote(t *testing.T) {
 	}
 	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(ctx, regionValue)
-	assert.Empty(t, ctx.Command.Profile.ProjectId)
+	assert.Equal(t, util.NullString, ctx.Command.Profile.ProjectId)
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
 	setProjectIdByRemote(ctx, regionValue)
 	assert.Equal(t, "testDomainIdValueForNormalLength", ctx.Command.Profile.ProjectId)
@@ -45,16 +45,16 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 	}
 	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
-	util.EqualError(t, err, "Region parameter is empty.")
+	util.EqualError(t, err, "region parameter is empty")
 
-	assert.Empty(t, projectIdFromRemote)
+	assert.Equal(t, util.NullString, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 
 	ctx.Command.Profile.Region = "cn-north-7"
 	regionValue = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(ctx, regionValue)
 	assert.NotNil(t, err)
-	assert.Empty(t, projectIdFromRemote)
+	assert.Equal(t, util.NullString, projectIdFromRemote)
 	assert.Nil(t, projectIdContext)
 }
 
@@ -77,7 +77,7 @@ func TestCreateProjectId(t *testing.T) {
 	}
 	projectId, err := createProjectId(ctx)
 	assert.NotNil(t, err)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 }
 
 func TestGetPublicRegionList(t *testing.T) {
@@ -93,35 +93,35 @@ func TestGetPublicRegionList(t *testing.T) {
 
 func TestSendRequestForId(t *testing.T) {
 	response, err := sendRequestForId(&model.Context{})
-	assert.Nil(t, response)
+	assert.Empty(t, response)
 	util.EqualError(t, err, "failed to obtain API details")
 }
 
 func TestParseDomainId(t *testing.T) {
 	response := map[string]interface{}{"test": "ss"}
 	domainId, err := parseDomainId(response)
-	assert.Empty(t, domainId)
+	assert.Equal(t, util.NullString, domainId)
 	util.EqualError(t, err, "incorrect response body")
 
 	response = map[string]interface{}{"domains": []interface{}{}}
 	domainId, err = parseDomainId(response)
-	assert.Empty(t, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	assert.Equal(t, util.NullString, domainId)
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId", "testDomainId"}}
 	domainId, err = parseDomainId(response)
-	assert.Empty(t, domainId)
-	util.EqualError(t, err, "the response body contains multiple domain IDs")
+	assert.Equal(t, util.NullString, domainId)
+	util.EqualError(t, err, "response body contains multiple domain IDs")
 
 	response = map[string]interface{}{"domains": []interface{}{"testDomainId"}}
 	domainId, err = parseDomainId(response)
-	assert.Empty(t, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	assert.Equal(t, util.NullString, domainId)
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"test": "DomainId"}}}
 	domainId, err = parseDomainId(response)
-	assert.Empty(t, domainId)
-	util.EqualError(t, err, "the response body does not contain a domain ID")
+	assert.Equal(t, util.NullString, domainId)
+	util.EqualError(t, err, "response body does not contain a domain ID")
 
 	response = map[string]interface{}{"domains": []interface{}{map[string]interface{}{"id": "DomainId"}}}
 	domainId, err = parseDomainId(response)
@@ -132,13 +132,13 @@ func TestParseDomainId(t *testing.T) {
 func TestParseProjectIdResponse(t *testing.T) {
 	response := map[string]interface{}{"test": "ss"}
 	projectId, err := parseProjectIdResponse(response)
-	assert.Empty(t, projectId)
+	assert.Len(t, projectId, 0)
 	util.EqualError(t, err, "incorrect response body")
 
 	response = map[string]interface{}{"projects": "ss"}
 	projectId, err = parseProjectIdResponse(response)
-	assert.Empty(t, projectId)
-	util.EqualError(t, err, "the response body is not an array")
+	assert.Len(t, projectId, 0)
+	util.EqualError(t, err, "response body is not an array")
 
 	response = map[string]interface{}{"projects": []interface{}{"testProjectId"}}
 	projectId, err = parseProjectIdResponse(response)
@@ -150,11 +150,11 @@ func TestParseChildProjectIds(t *testing.T) {
 	projectIds := make(map[string]string)
 	response := map[string]interface{}{"projects": []interface{}{"testProjectId"}}
 	parseChildProjectIds(response, &projectIds)
-	assert.Empty(t, projectIds)
+	assert.Len(t, projectIds, 0)
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"test": "ProjectId"}}}
 	parseChildProjectIds(response, &projectIds)
-	assert.Empty(t, projectIds)
+	assert.Len(t, projectIds, 0)
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"id": "ProjectId"}}}
 	parseChildProjectIds(response, &projectIds)
@@ -168,39 +168,39 @@ func TestParseChildProjectIds(t *testing.T) {
 func TestParseParentProjectId(t *testing.T) {
 	response := map[string]interface{}{"projects": []interface{}{}}
 	projectId, flag, err := parseParentProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.True(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{}}
 	response["projects"] = []interface{}{"s", "f"}
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body contains multiple project IDs")
+		assert.Contains(t, err.Error(), "response body contains multiple project IDs")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{"s"}}
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"s": "f"}}}
 	projectId, flag, err = parseParentProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.False(t, flag)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"projects": []interface{}{map[string]interface{}{"id": "testProjectId"}}}
@@ -213,7 +213,7 @@ func TestParseParentProjectId(t *testing.T) {
 func TestParseNewProjectId(t *testing.T) {
 	response := map[string]interface{}{"test": "test"}
 	projectId, err := parseNewProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "incorrect response body")
@@ -221,18 +221,18 @@ func TestParseNewProjectId(t *testing.T) {
 
 	response = map[string]interface{}{"project": "test"}
 	projectId, err = parseNewProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"project": map[string]interface{}{"test": "testProjectId"}}
 	projectId, err = parseNewProjectId(response)
-	assert.Empty(t, projectId)
+	assert.Equal(t, util.NullString, projectId)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), "the response body does not contain a project ID")
+		assert.Contains(t, err.Error(), "response body does not contain a project ID")
 	}
 
 	response = map[string]interface{}{"project": map[string]interface{}{"id": "testProjectId"}}
@@ -244,7 +244,7 @@ func TestParseNewProjectId(t *testing.T) {
 func TestParsePublicRegionList(t *testing.T) {
 	response := map[string]interface{}{"test": "test"}
 	regionList, err := parsePublicRegionList(response)
-	assert.Empty(t, regionList)
+	assert.Len(t, regionList, 0)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "incorrect response body")
@@ -252,7 +252,7 @@ func TestParsePublicRegionList(t *testing.T) {
 
 	response = map[string]interface{}{"regions": "test"}
 	regionList, err = parsePublicRegionList(response)
-	assert.Empty(t, regionList)
+	assert.Len(t, regionList, 0)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "incorrect response body")
@@ -260,7 +260,7 @@ func TestParsePublicRegionList(t *testing.T) {
 
 	response = map[string]interface{}{"regions": []interface{}{"test"}}
 	regionList, err = parsePublicRegionList(response)
-	assert.Empty(t, regionList)
+	assert.Len(t, regionList, 0)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "incorrect response body")
@@ -268,7 +268,7 @@ func TestParsePublicRegionList(t *testing.T) {
 
 	response = map[string]interface{}{"regions": []interface{}{map[string]interface{}{"test": "testRegionId"}}}
 	regionList, err = parsePublicRegionList(response)
-	assert.Empty(t, regionList)
+	assert.Len(t, regionList, 0)
 	assert.Nil(t, err)
 
 	response = map[string]interface{}{"regions": []interface{}{map[string]interface{}{"id": "testRegionId", "type": "public"}}}

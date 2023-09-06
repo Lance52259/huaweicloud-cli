@@ -48,7 +48,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 		// 因为网络问题导致接口调用失败时，进行随机间隔时间重试
 		if i > 0 {
 			util.CLIDebug(fmt.Sprintf("Wait a moment for the %dst retrying…", i))
-			sleepRandomTime()
+			SleepRandomTime(1, 4)
 		}
 		response, err := client.Do(req)
 		if err != nil {
@@ -57,7 +57,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
 				util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
-				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIPS))
 			} else {
 				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
 				return response, errors.New(getMaskingIpData(CutErrorUrl(err)))
@@ -91,13 +91,14 @@ func CutErrorUrl(err error) string {
 	return err.Error()
 }
 
-func sleepRandomTime() {
+// 休眠timeBase-timeBase+timeFloat秒之间的随机时间
+func SleepRandomTime(timeBase, timeFloat int) {
 	// 设置随机数种子
 	rand.Seed(time.Now().UnixNano())
-	// 生成一个随机数，范围在[500, 5000]之间
-	n := rand.Intn(4500) + 500
+	// 生成一个随机数，范围在[timeBase, timeBase+timeFloat]之间
+	n := rand.Intn(timeFloat) + timeBase
 	// 休眠n毫秒
-	time.Sleep(time.Duration(n) * time.Millisecond)
+	time.Sleep(time.Duration(n) * time.Second)
 }
 
 // 对调用API返回的错误信息中的IP脱敏

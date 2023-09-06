@@ -22,13 +22,13 @@ func TestOperatorMetaHelp(t *testing.T) {
 	ctx.Command.IsHelp = true
 	ctx.Command.Operation = config.ClearOperation
 	OperatorMeta(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP))
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS))
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta clear")
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.Operation = config.DownloadOperation
 	OperatorMeta(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP))
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS))
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
 	ctx.Write.(*bytes.Buffer).Reset()
 
@@ -36,7 +36,7 @@ func TestOperatorMetaHelp(t *testing.T) {
 	ctx.Command.IsHelp = false
 	ctx.Command.Operation = config.ClearOperation
 	OperatorMeta(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestOperatorMetaNoOperation(t *testing.T) {
@@ -49,7 +49,7 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 	for _, params := range inputParams {
 		ctx.InputParams = params
 		OperatorMeta(ctx)
-		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_USAGE_TIP))
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_USAGE_TIPS))
 		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta <operation>")
 		if util.IsWindows() {
 			assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Available Operations:\n")
@@ -66,15 +66,12 @@ func TestOperatorMetaDownload(t *testing.T) {
 	ctx.Command = &model.Command{Service: model.MetaOperate, Operation: config.DownloadOperation}
 	ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true}}
-	tempIsMutual := util.IsMutual
 	util.IsMutual = true
 	OperatorMeta(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
-
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 	util.IsMutual = false
 	OperatorMeta(ctx)
-	util.IsMutual = tempIsMutual
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 }
 
 func TestIsMetaCmdValid(t *testing.T) {

@@ -18,7 +18,7 @@ func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
 		opi.TableColsKey = paramKey
 	} else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
 		opi.TableRowsKey = paramKey
-	} else if paramKey == OutputNumWithCli || paramKey == OutputNum {
+	} else if paramKey == util.OutputNumWithCli || paramKey == OutputNum {
 		opi.TableNumKey = paramKey
 	} else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
 		opi.JsonFilterKey = paramKey
@@ -28,21 +28,21 @@ func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
 func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInfo) error {
 	if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
 		if len(outputValues[JsonFilter]) == 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		} else {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		}
 	} else {
 		if len(outputValues[JsonFilter]) != 0 {
-			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, opi.JsonFilterKey))
+			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey))
 		}
 	}
-
-	if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList)))
+	outputFormatList := GetOutputFormatList()
+	if !util.IsElemInSlice(outputValues[Output], outputFormatList) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(outputFormatList)))
 	}
 	if len(outputValues[OutputNum]) != 0 {
-		if outputValues[util.OutputWithCli] != util.TableFormat {
+		if outputValues[Output] != util.TableFormat {
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
@@ -96,16 +96,16 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams meta.InputParams
 			setOutputParamKey(opi, paramKey)
 		}
 	}
-	if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
-		outputValues[util.OutputWithCli] = util.JsonFormat
+	if outputValues[util.Query] != util.NullString && outputValues[Output] == util.NullString {
+		outputValues[Output] = util.JsonFormat
 	}
-	if outputValues[util.OutputWithCli] != util.NullString {
+	if outputValues[Output] != util.NullString {
 		if err := CheckOutputFormatParams(outputValues, opi); err != nil {
 			return err
 		}
 		opi.QueryOutput = &util.Output{
-			Format:    outputValues[util.OutputWithCli],
-			Query:     outputValues[util.QueryWithCli],
+			Format:    outputValues[Output],
+			Query:     outputValues[util.Query],
 			RowNumber: outputValues[OutputNum]}
 	} else {
 		if outputValues[JsonFilter] != util.NullString {

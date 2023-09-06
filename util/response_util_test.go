@@ -56,7 +56,7 @@ func TestGetResponseFileName(t *testing.T) {
 
 func TestCheckResponseBody(t *testing.T) {
 	_, err := checkResponseBody(nil, true)
-	EqualError(t, err, "response is null")
+	EqualError(t, err, GetMessage(MSG_RESPONSE_EMPTY_ERROR))
 
 	resp := http.Response{StatusCode: 403, Header: http.Header{HeaderContentType: []string{"application/json"}}, Body: ioutil.NopCloser(bytes.NewBufferString(NullString))}
 	body, err := checkResponseBody(&resp, true)

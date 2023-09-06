@@ -78,7 +78,7 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 			}
 		} else {
 			// xx.yy，给yy赋值
-			return checkAndSetMapBlankValue(parentMap, currentKey, value, index, mbp.getParamName())
+			return checkAndSetMapBlankValue(parentMap, currentKey, value, mbp.getParamName())
 		}
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
 		// xx.[N]（其中[N]对应的是array），给[N]赋值
@@ -306,7 +306,7 @@ func buildBlankValue(paramValue *meta.InputParam) simplifyValue {
 }
 
 // 校验map类型的“部分匹配”的参数参数值是否符合逻辑
-func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value simplifyValue, index int, paramKey string) error {
+func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value simplifyValue, paramKey string) error {
 	if _, ok := parentMap[currentKey].(map[string]interface{}); ok {
 		if value.valueType != blankMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))

@@ -113,9 +113,8 @@ const (
 	TableFormat         = "table"
 	TsvFormat           = "tsv"
 	JsonFormat          = "json"
-	OutputWithCli       = "cli-output"
-	QueryWithCli        = "cli-query"
-	NumberWithCli       = "cli-output-num"
+	Query               = "cli-query"
+	OutputNumWithCli    = "cli-output-num"
 	HtmlContentType     = "text/html"
 	xHtmlContentType    = "application/xhtml+xml"
 )
@@ -174,7 +173,6 @@ var (
 		3: logrus.WarnLevel,
 		2: logrus.ErrorLevel,
 	}
-	LangList            = []string{LangCn, LangEn}
 	fileContentTypes    = []string{"application/zip", "application/octet-stream", "application/x-msdownload"}
 	errorCodeSlice      = []string{"error_code", "Code", "errorCode", "errCode"}
 	errorMessageSlice   = []string{"error_msg", "errMsg", "message", "errorMessage", "externalMessage", "error_message"}

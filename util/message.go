@@ -15,10 +15,12 @@ var (
 	Info = color.New(color.Bold, color.FgHiGreen)
 	// Warn color style
 	Warn = color.New(color.Bold, color.FgHiYellow)
-	// Interact color style
-	Interact = color.New(color.Bold, color.FgHiYellow)
+	// Confirmation color style
+	Confirmation = color.New(color.Bold, color.FgHiYellow)
 	// Note color style
 	Note = color.New(color.Bold, color.FgHiCyan)
+	// Question color style
+	Question = color.New(color.Bold, color.BgBlack)
 	// 是否打印warning信息
 	WarnMode = true
 )
@@ -56,6 +58,8 @@ func init() {
 	agDictEN()
 	envDictCN()
 	envDictEN()
+	ssoDictCN()
+	ssoDictEN()
 }
 
 func GetMessage(msgCode string) string {
@@ -105,9 +109,9 @@ func Warnln(a ...interface{}) {
 	Warn.Println(a...)
 }
 
-// 以 Interact style 打印信息,不换行
-func InteractWithOutLineWrap(a ...interface{}) {
-	Interact.Print(a...)
+// 以 Confirmation style 打印信息,不换行
+func ConfirmationWithOutLineWrap(a ...interface{}) {
+	Confirmation.Print(a...)
 }
 
 // 以 Warn style 打印信息,不换行
@@ -118,6 +122,16 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	Warn.Print(a...)
 }
 
+// 以 Question style 打印信息
+func QuestionWithOutLineWrap(a ...interface{}) {
+	Question.Print(a...)
+}
+
+// 以 Info style 打印信息,不换行
+func InfoWithOutLineWrap(a ...interface{}) {
+	Info.Print(a...)
+}
+
 // 以特定格式输出Warn信息
 func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
@@ -126,7 +140,7 @@ func WarnPrintf(format string, a ...interface{}) {
 	Warn.Printf(format, a...)
 }
 
-// Noteln 以 Note style 打印信息
+// Noteln 以 Note style 打印信息并换行
 func Noteln(a ...interface{}) {
 	Note.Println(a...)
 }

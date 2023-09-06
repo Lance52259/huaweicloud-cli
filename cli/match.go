@@ -110,7 +110,7 @@ func matchOperation(cmd *model.Command, operations *meta.OperationList) error {
 		if cmd.IsMultipleVersion {
 			// 多版本服务时,无论用户是否输入版本号,都要在operation上拼接版本号,以便后续为获取接口详情时提供版本信息;此处提示用户默认选最新版本
 			if len(opeDef.Versions) > 1 {
-				util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, cmd.Operation, opeDef.Versions[0], opeDef.Name))
+				util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIPS, cmd.Operation, opeDef.Versions[0], opeDef.Name))
 			}
 			cmd.Operation = combApiAndVersion(opeDef.Name, opeDef.Versions[0])
 		} else {
@@ -136,7 +136,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 	if err := isServiceValid(ctx.Command); err != nil {
 		util.Errorln(err)
 		fmt.Println()
-		util.Infoln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+		util.Infoln(util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
 		return false
 	}
 	util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)
@@ -147,7 +147,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 		}
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR)))
 		fmt.Println()
-		util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, ctx.Command.Service))
+		util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIPS, util.CliShortName, ctx.Command.Service))
 		return false
 	}
 	if operations, err := isOperationValid(ctx.Command); err != nil {
@@ -169,7 +169,7 @@ func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey stri
 		if currentRegionKey != util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, currentRegionKey))
 		}
-		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
 	}
 	if isOffline(cmd) {
 		return isRegionValidForOffline(cmd, currentRegionValue, currentRegionKey)

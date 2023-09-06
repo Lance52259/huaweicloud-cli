@@ -28,16 +28,16 @@ func TestValueForDebug(t *testing.T) {
 func TestGetParamDetail(t *testing.T) {
 	paramKey, paramValue := GetParamDetail("--HELP")
 	assert.Equal(t, "--HELP", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail(util.Yes)
 	assert.Equal(t, util.Yes, paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=")
 	assert.Equal(t, paramValue, util.NullString)
 	assert.Equal(t, "paramKey", paramKey)
 	paramKey, paramValue = GetParamDetail("--=")
 	assert.Equal(t, "--=", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=\"\"")
 	assert.Equal(t, "paramKey", paramKey)
 	assert.Equal(t, "\"\"", paramValue)
@@ -49,7 +49,7 @@ func TestGetParamDetail(t *testing.T) {
 	assert.Equal(t, " value", paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey")
 	assert.Equal(t, "paramKey", paramKey)
-	assert.Empty(t, paramValue)
+	assert.Equal(t, util.NullString, paramValue)
 }
 
 func TestIsParam(t *testing.T) {
@@ -90,16 +90,16 @@ func TestIsConfigureCommand(t *testing.T) {
 }
 
 func TestIsContainReservedParam(t *testing.T) {
-	standardParamKey := IsContainReservedParam(config.PasswordWithCli, CertifyReservedParams)
+	standardParamKey := IsContainReservedParam(config.PasswordWithCli, GetCertifySysParams())
 	assert.Equal(t, config.Password, standardParamKey)
-	standardParamKey = IsContainReservedParam("aa", CertifyReservedParams)
-	assert.Empty(t, standardParamKey)
+	standardParamKey = IsContainReservedParam("aa", GetCertifySysParams())
+	assert.Equal(t, util.NullString, standardParamKey)
 }
 
 func TestBuildInvalidParamMess(t *testing.T) {
 	inputParams := meta.InputParams{}
 	mess := BuildInvalidParamMess(inputParams)
-	assert.Empty(t, mess)
+	assert.Equal(t, util.NullString, mess)
 	inputParams = meta.InputParams{
 		"test1": &meta.InputParam{Value: "test1", HasParsed: true},
 		"test2": &meta.InputParam{Value: "test2", HasParsed: true},
@@ -176,7 +176,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	cmd := &Command{}
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(util.LangList), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
 	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
@@ -203,7 +203,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	err = SetGlobalModeByConfiguration(cmd, false)
 
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(util.LangList), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	err = SetGlobalModeByConfiguration(cmd, true)
 	assert.Nil(t, err)
 	util.RemovePath(meta.ConfigPath)
@@ -245,8 +245,6 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	util.SetLanguageVars(util.LangCn)
 }
 
-
-
 func TestSetDefaultGlobalVars(t *testing.T) {
 	setDefaultGlobalVars()
 	if util.MsgLang == util.LangCn {
@@ -256,4 +254,42 @@ func TestSetDefaultGlobalVars(t *testing.T) {
 	}
 	assert.True(t, util.WarnMode)
 	util.SetLanguageVars(util.LangCn)
+}
+
+func TestGetSysCommand(t *testing.T) {
+	util.Station = "ecloud"
+	result := GetSysCommand()
+	assert.Len(t, result, 6)
+	assert.NotContains(t, result, ObsOperate)
+	assert.NotContains(t, result, TemplateOperate)
+
+	util.Station = "g42"
+	result = GetSysCommand()
+	assert.Len(t, result, 7)
+	assert.Contains(t, result, ObsOperate)
+	assert.NotContains(t, result, TemplateOperate)
+
+	util.Station = "cn"
+	result = GetSysCommand()
+	assert.Len(t, result, 8)
+	assert.Contains(t, result, ObsOperate)
+	assert.Contains(t, result, TemplateOperate)
+}
+
+func TestGetSystemParamMap(t *testing.T) {
+	util.Station = "g42"
+	result := GetSystemParamMap()
+	assert.Len(t, result, 5)
+	configureParamMap, ok := result[ConfigureOperate]
+	assert.True(t, ok)
+	assert.Len(t, configureParamMap, 8)
+	assert.Contains(t, configureParamMap, config.SsoOperation)
+
+	util.Station = "cn"
+	result = GetSystemParamMap()
+	assert.Len(t, result, 5)
+	configureParamMap, ok = result[ConfigureOperate]
+	assert.True(t, ok)
+	assert.Len(t, configureParamMap, 7)
+	assert.NotContains(t, configureParamMap, config.SsoOperation)
 }

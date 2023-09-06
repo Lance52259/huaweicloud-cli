@@ -85,7 +85,7 @@ func TestMatchService(t *testing.T) {
 	command = &model.Command{Service: "hwcloud"}
 	err = matchService(command, serviceDefinition)
 	assert.Equal(t, "hwcloud", command.Service)
-	assert.Empty(t, command.ServiceCategory)
+	assert.Equal(t, util.NullString, command.ServiceCategory)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
 	assert.False(t, config.IsGlobalService)
 	command = &model.Command{Service: "IAM"}
@@ -262,7 +262,7 @@ func TestIsRegionValid(t *testing.T) {
 	assert.Nil(t, err)
 	ctx.Command.IsHelp = false
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS)))
 	ctx.Command.Service = "HWCloudCliTest123"
 	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))

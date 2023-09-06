@@ -63,7 +63,7 @@ func TestCanonicalHeaders(t *testing.T) {
 		Header: make(http.Header),
 		URL:    &url.URL{Host: "testHost"},
 	}
-	signerHeaders := []string{}
+	var signerHeaders []string
 	headerStr := canonicalHeaders(request, signerHeaders)
 	assert.Equal(t, util.NewlineSeparator, headerStr)
 

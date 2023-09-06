@@ -40,9 +40,6 @@ const (
 // 保存字符与其字符类型的映射信息
 type runeTypeMapper map[rune]runeType
 
-// 将入参转为一个被分类的字符队列，忽略空格和注释内容
-type runeParser inputParser
-
 // 将入参字符串转为一个被分类的字符队列
 type inputParser struct {
 	input      bufio.Reader
@@ -119,7 +116,7 @@ func (ip *inputParser) scanInputStream() (string, error) {
 				return util.NullString, err
 			}
 		default:
-			return util.NullString, fmt.Errorf("Unexpected state: %v", pp.currentState)
+			return util.NullString, fmt.Errorf("unexpected state: %v", pp.currentState)
 		}
 	}
 }

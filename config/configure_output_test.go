@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package config
 
 import (
@@ -21,7 +21,7 @@ func TestConfigCmdOutput(t *testing.T) {
 		return
 	}
 	configCmdOutput(inputMap, write, string(jsonStr))
-	assert.Empty(t, write.String())
+	assert.Equal(t, util.NullString, write.String())
 
 	inputMap = meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey2", HasParsed: true},
 		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true}}
@@ -34,12 +34,13 @@ func TestConfigCmdOutput(t *testing.T) {
 func TestCheckOutputFormatParams(t *testing.T) {
 	opi := BuildInitOutputInfo()
 	outputValues := map[string]string{
-		OutputWithCli: "aa",
+		Output: "aa",
 	}
 	err := CheckOutputFormatParams(outputValues, opi)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		Output, util.BracketJoined(GetOutputFormatList()))))
 
-	outputValues[OutputWithCli] = util.JsonFormat
+	outputValues[Output] = util.JsonFormat
 	outputValues[OutputRows] = "vpcs"
 	err = CheckOutputFormatParams(outputValues, opi)
 	assert.Nil(t, err)
@@ -52,15 +53,16 @@ func TestCheckOutputFormatParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
 	outputValues[OutputCols] = util.NullString
-	outputValues[OutputWithCli] = util.TableFormat
+	outputValues[Output] = util.TableFormat
 	err = CheckOutputFormatParams(outputValues, opi)
 	assert.Nil(t, err)
 
 	outputValues[OutputNum] = "aa"
 	err = CheckOutputFormatParams(outputValues, opi)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		opi.TableNumKey, util.BracketJoined(BoolValueList))))
 
-	outputValues[OutputWithCli] = util.TsvFormat
+	outputValues[Output] = util.TsvFormat
 	err = CheckOutputFormatParams(outputValues, opi)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
@@ -85,7 +87,7 @@ func TestGetColAndRowValues(t *testing.T) {
 	tableParam[OutputCols] = "name,mode,projectId"
 	cols, rows = GetColAndRowValues(tableParam)
 	assert.Len(t, cols, 4)
-	assert.Empty(t, rows)
+	assert.Equal(t, util.NullString, rows)
 
 	tableParam[OutputNum] = util.FalseStr
 	cols, _ = GetColAndRowValues(tableParam)
@@ -104,7 +106,8 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	params[OutputColsWithCli] = &meta.InputParam{Value: util.NullString, HasParsed: true}
 	params[OutputRowsWithCli] = &meta.InputParam{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
 	opi = BuildInitOutputInfo()
-	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, OutputColsWithCli)))
+	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(
+		util.MSG_PARAM_INVALID_ERROR, OutputColsWithCli)))
 
 	params[OutputColsWithCli].Value = "Name,CreationDate"
 	opi = BuildInitOutputInfo()
@@ -112,7 +115,8 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 
 	params[OutputNum] = &meta.InputParam{Value: "test", HasParsed: true}
 	opi = BuildInitOutputInfo()
-	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
+	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
+		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
 
 	params[OutputNum].Value = util.TrueStr
 	opi = BuildInitOutputInfo()
@@ -133,14 +137,15 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, util.RawFormat, opi.OutputFormat)
 	assert.Equal(t, params[JsonFilter].Value, opi.FilterExpression)
 
-	params[QueryWithCli] = &meta.InputParam{Value: "vpcs[]", HasParsed: true}
+	params[util.Query] = &meta.InputParam{Value: "vpcs[]", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 	assert.Equal(t, util.JsonFormat, opi.QueryOutput.Format)
-	assert.Equal(t, params[QueryWithCli].Value, opi.QueryOutput.Query)
+	assert.Equal(t, params[util.Query].Value, opi.QueryOutput.Query)
 
-	params[OutputWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
+	params[Output] = &meta.InputParam{Value: "test", HasParsed: true}
 	params[OutputColsWithCli] = &meta.InputParam{Value: "vpcs[0].name", HasParsed: true}
 	opi = BuildInitOutputInfo()
-	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.BracketJoined(OutputFormatList))))
+	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
+		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(GetOutputFormatList()))))
 }

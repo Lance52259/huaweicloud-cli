@@ -137,9 +137,9 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 func IsInCustomizeBody(paramValue *meta.InputParam, paramKey string, isCustomize bool) error {
 	var inputStr string
 	if isCustomize {
-		util.InteractWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	} else {
-		util.InteractWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	}
 
 	if _, err := fmt.Scanln(&inputStr); err != nil {
@@ -151,19 +151,19 @@ func IsInCustomizeBody(paramValue *meta.InputParam, paramKey string, isCustomize
 // 根据用户交互选择的参数类型（系统参数/API参数/兼为两者）进行处理
 func handleParamType(paramValue *meta.InputParam, inputStr string, paramKey string) error {
 	if strings.EqualFold(inputStr, aTip) {
-		util.Infoln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
+		util.Infoln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIPS, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
 		paramValue.ParamPosition = meta.SystemPosParam
 		return nil
 	}
 	if strings.EqualFold(inputStr, bTip) {
 		if paramKey != config.JsonInput {
-			util.Infoln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, util.GetSupportUrl(util.JsonInputSupport)))
+			util.Infoln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIPS, util.GetSupportUrl(util.JsonInputSupport)))
 		}
 		paramValue.ParamPosition = meta.ApiPosParam
 		return nil
 	}
 	if strings.EqualFold(inputStr, cTip) {
-		util.Infoln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue.Value))
+		util.Infoln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIPS, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue.Value))
 		paramValue.ParamPosition = meta.SysAndApiPosParam
 		return nil
 	}

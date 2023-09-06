@@ -24,11 +24,11 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestSleepRandomTime(t *testing.T) {
-	timeBefore := time.Now().UnixMilli()
-	sleepRandomTime()
-	timeAfter := time.Now().UnixMilli()
+	timeBefore := time.Now().Second()
+	SleepRandomTime(1, 4)
+	timeAfter := time.Now().Second()
 	timeGap := timeAfter - timeBefore
-	assert.True(t, timeGap > 500 && timeGap < 5000)
+	assert.True(t, timeGap >= 1 && timeGap <= 5)
 }
 
 func TestGetMaskingIpData(t *testing.T) {

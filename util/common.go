@@ -4,13 +4,14 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"os"
 	"os/user"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 )
 
 // 获取当前用户的家路径
@@ -241,27 +242,6 @@ func IsSelfDefHost(hostStr string) bool {
 	return strings.HasSuffix(hostStr, DotCom) || strings.HasSuffix(hostStr, dotCn)
 }
 
-// 获取当前执行cli工具的绝对路径
-func SetCliAbsPath() error {
-	bin, err := os.Executable()
-	if err != nil {
-		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-	}
-	binPath, err := filepath.Abs(bin)
-	if err != nil {
-		return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-	}
-	CliFileAbsPath = binPath
-	CliHome = filepath.Dir(CliFileAbsPath)
-	cliName := filepath.Base(CliFileAbsPath)
-	_, err = os.Stat(CliFileAbsPath)
-	if err == nil || !os.IsNotExist(err) {
-		RemovePath(filepath.Join(CliHome, fmt.Sprintf(CliOld, cliName)))
-		return nil
-	}
-	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_HCLOUD_ERROR, CliShortName))
-}
-
 // 判断切片中是否包含某一元素(判断时忽略大小写)
 func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 	for _, tempElem := range sliceValue {
@@ -302,43 +282,6 @@ func IsSuccess(statusCode int) bool {
 	return statusCode >= 200 && statusCode < 400
 }
 
-// 设置语言相关的全局变量
-func SetLanguageVars(lang string) {
-	setSupportAndPrivacyStatementByLang(lang)
-	setRequestHeaderByLang(lang)
-}
-
-// 设置warn模式
-func SetWarnMode(configWarnMode string) {
-	WarnMode = strings.EqualFold(configWarnMode, TrueStr)
-}
-
-// 设置提示信息的语言类型
-func SetMessageByLang(lang string) {
-	MsgLang = lang
-}
-
-// 赋值support正确的文档链接以及隐私声明的文档链接
-func setSupportAndPrivacyStatementByLang(lang string) {
-	// 判断站点是否支持双语，需要按需切换语言
-	if IsElemInSlice(Station, ChangeSupportUrlStation) {
-		if lang == LangCn && strings.Contains(SupportBaseUrl, RequestHeaderEn) {
-			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderEn, RequestHeaderCn)
-			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderEn, RequestHeaderCn)
-		} else if lang == LangEn && strings.Contains(SupportBaseUrl, RequestHeaderCn) {
-			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderCn, RequestHeaderEn)
-			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderCn, RequestHeaderEn)
-		}
-	}
-}
-
-func setRequestHeaderByLang(lang string) {
-	RequestHeaderLang = RequestHeaderCn
-	if lang == LangEn {
-		RequestHeaderLang = RequestHeaderEn
-	}
-}
-
 func ClearByteMemory(sensitiveData ...[]byte) {
 	for _, data := range sensitiveData {
 		for i := 0; i < len(data); i++ {
@@ -356,7 +299,7 @@ func UnquoteValue(value string) string {
 	return value
 }
 
-// 将字符串数组转为[aa|bb|cc]格式的字符串
+// 将字符串数组转为[aa|bb|cc]格式的字符串					····
 func BracketJoined(list []string) string {
 	return LeftBracket + strings.Join(list, VerticalLine) + RightBracket
 }
@@ -374,16 +317,22 @@ func GetSupportUrl(usage supportDocUsage) string {
 	return SupportBaseUrl + supportUrl
 }
 
-// 设置cli名称及短名
-func SetCliName() {
-	var ok bool
-	CliShortName, ok = CLiShortNameMap[Station]
-	if !ok {
-		CliShortName = "hcloud"
-	}
-
-	CliName, ok = CLiNameMap[Station]
-	if !ok {
-		CliName = "KooCLI"
+// 解压时输出动画,提醒用户持续响应中
+func SpinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
+	WarnWithOutLineWrap(massage)
+	defer wg.Done()
+	ticker := time.NewTicker(time.Second)
+	for i := 1; ; i++ {
+		select {
+		case <-done:
+			WarnPrintf("\r%s...\n", massage)
+			return
+		case <-ticker.C:
+			if i%4 == 0 {
+				WarnPrintf("\b\b\b%3c\b\b\b", ' ')
+			} else {
+				WarnPrintf("%c", '.')
+			}
+		}
 	}
 }

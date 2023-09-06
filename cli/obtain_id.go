@@ -20,7 +20,7 @@ const (
 )
 
 func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
-	var dataMap map[string]interface{}
+	dataMap := make(map[string]interface{})
 	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
 		return dataMap, errors.New("failed to obtain API details")
 	}
@@ -109,7 +109,7 @@ func setDomainIdByRemote(ctx *model.Context) {
 func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
-		return util.NullString, nil, errors.New("Region parameter is empty.")
+		return util.NullString, nil, errors.New("region parameter is empty")
 	}
 	getProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
@@ -247,19 +247,19 @@ func parseDomainId(responseBody map[string]interface{}) (string, error) {
 	}
 	domainIdList, ok := domainIdInterface.([]interface{})
 	if !ok || len(domainIdList) == 0 {
-		return util.NullString, errors.New("the response body does not contain a domain ID")
+		return util.NullString, errors.New("response body does not contain a domain ID")
 	}
 	if len(domainIdList) > 1 {
-		return util.NullString, errors.New("the response body contains multiple domain IDs")
+		return util.NullString, errors.New("response body contains multiple domain IDs")
 	}
 	domainIdMap, ok := domainIdList[0].(map[string]interface{})
 	if !ok {
-		return util.NullString, errors.New("the response body does not contain a domain ID")
+		return util.NullString, errors.New("response body does not contain a domain ID")
 	}
 	if domainIdStr, ok := domainIdMap["id"].(string); ok && domainIdStr != util.NullString {
 		return domainIdStr, nil
 	}
-	return util.NullString, errors.New("the response body does not contain a domain ID")
+	return util.NullString, errors.New("response body does not contain a domain ID")
 }
 
 func parseProjectIdResponse(responseBody map[string]interface{}) ([]interface{}, error) {
@@ -270,7 +270,7 @@ func parseProjectIdResponse(responseBody map[string]interface{}) ([]interface{},
 
 	projectIdList, ok := projectIdInterface.([]interface{})
 	if !ok {
-		return nil, errors.New("the response body is not an array")
+		return nil, errors.New("response body is not an array")
 	}
 	return projectIdList, nil
 }
@@ -301,19 +301,19 @@ func parseParentProjectId(responseBody map[string]interface{}, ) (string, bool, 
 		return util.NullString, false, err
 	}
 	if len(projectIdList) == 0 {
-		return util.NullString, true, errors.New("the response body does not contain a project ID")
+		return util.NullString, true, errors.New("response body does not contain a project ID")
 	}
 	if len(projectIdList) > 1 {
-		return util.NullString, false, errors.New("the response body contains multiple project IDs")
+		return util.NullString, false, errors.New("response body contains multiple project IDs")
 	}
 	projectIdMap, ok := projectIdList[0].(map[string]interface{})
 	if !ok {
-		return util.NullString, false, errors.New("the response body does not contain a project ID")
+		return util.NullString, false, errors.New("response body does not contain a project ID")
 	}
 	if projectIdStr, ok := projectIdMap["id"].(string); ok && projectIdStr != util.NullString {
 		return projectIdStr, false, nil
 	}
-	return util.NullString, false, errors.New("the response body does not contain a project ID")
+	return util.NullString, false, errors.New("response body does not contain a project ID")
 }
 
 func parseNewProjectId(responseBody map[string]interface{}) (string, error) {
@@ -324,11 +324,11 @@ func parseNewProjectId(responseBody map[string]interface{}) (string, error) {
 
 	idList, ok := idInterface.(map[string]interface{})
 	if !ok {
-		return util.NullString, errors.New("the response body does not contain a project ID")
+		return util.NullString, errors.New("response body does not contain a project ID")
 	}
 	projectId, ok := idList["id"].(string)
 	if !ok || projectId == util.NullString {
-		return util.NullString, errors.New("the response body does not contain a project ID")
+		return util.NullString, errors.New("response body does not contain a project ID")
 	}
 	return projectId, nil
 }

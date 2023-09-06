@@ -11,24 +11,24 @@ import (
 
 func TestCheckMultiCmdInput(t *testing.T) {
 	command := &model.Command{Service: model.ConfigureOperate}
-	result := checkMultiCmdInput(command, config.ConfigureCmd)
+	result := checkMultiCmdInput(command, config.GetConfigureCmd())
 	assert.False(t, result)
 
 	command.IsHelp = true
-	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	result = checkMultiCmdInput(command, config.GetConfigureCmd())
 	assert.False(t, result)
 
 	command.Operation = "aa"
 	command.IsHelp = false
-	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	result = checkMultiCmdInput(command, config.GetConfigureCmd())
 	assert.False(t, result)
 
 	command.Operation = "set"
-	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	result = checkMultiCmdInput(command, config.GetConfigureCmd())
 	assert.True(t, result)
 
 	command.IsHelp = true
-	result = checkMultiCmdInput(command, config.ConfigureCmd)
+	result = checkMultiCmdInput(command, config.GetConfigureCmd())
 	assert.True(t, result)
 }
 
@@ -66,29 +66,32 @@ func TestGetParamMapAndCheck(t *testing.T) {
 }
 
 func TestCheckSystemParamKey(t *testing.T) {
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
 	paramMap := make(meta.InputParams)
-	operation := "init"
-	err := checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
-	assert.Nil(t, err)
+	configureCmdParamsFunc, ok := configureParamMap["init"]
+	if assert.True(t, ok) {
+		assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
+	}
 
-	operation = "set"
 	paramMap[config.Region] = &meta.InputParam{Value: "testRegion", HasParsed: true}
-	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
-	assert.Nil(t, err)
+	configureCmdParamsFunc, ok = configureParamMap["set"]
+	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 	delete(paramMap, config.Region)
 
-	operation = "show"
 	paramMap[config.ProfileField] = &meta.InputParam{Value: "testProfile", HasParsed: true}
-	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
-	assert.Nil(t, err)
+	configureCmdParamsFunc, ok = configureParamMap["show"]
+	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
-	operation = "delete"
-	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
-	assert.Nil(t, err)
+	configureCmdParamsFunc, ok = configureParamMap["delete"]
+	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
-	operation = "list"
 	paramMap[config.OutputRows] = &meta.InputParam{Value: "profiles", HasParsed: true}
 	delete(paramMap, config.ProfileField)
-	err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
-	assert.Nil(t, err)
+	configureCmdParamsFunc, ok = configureParamMap["list"]
+	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 }

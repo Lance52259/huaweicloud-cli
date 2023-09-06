@@ -47,7 +47,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return resultList
 	}
 	ctx.InputParams = inputParams
-	if needSkpParam(ctx.Command) {
+	if cmdNeedSendReq(ctx.Command) {
 		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
 			return resultList
 		}
@@ -59,7 +59,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.serviceAutoComplete(ctx)
 	}
 
-	params := buildSysParams()
+	params := getSysParams()
 	// 校验当前已输入系统参数的合法性
 	if !complete.checkSysParamLegal(ctx, params) {
 		return resultList
@@ -88,18 +88,6 @@ func withCliFirst(param string) string {
 	return param
 }
 
-// 构建不同站点对应的系统参数
-func buildSysParams() []string {
-	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		// 移动云不支持account认证相关参数
-		return OptionsLibNoAccountForHelp
-	} else if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		// 华为云、G42云不展示account、token、委托认证相关参数
-		return OptionsLibNoPkiTokenForHelp
-	}
-	return OptionsLibForHelp
-}
-
 // 补全系统命令参数时不重复提示已输入参数
 func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []prompt.Suggest {
 	var suggestList []prompt.Suggest
@@ -110,7 +98,7 @@ func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCo
 	needSkpCustomFlag := needSkpCustomFlagParam(ctx.Command)
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, suggestParam := range paramCommand {
-		if util.IsElemInSlice(suggestParam, config.ExpiredParams) {
+		if util.IsElemInSlice(suggestParam, config.GetExpiredParams()) {
 			continue
 		}
 		suggestParam = withCliFirst(suggestParam)
@@ -129,7 +117,7 @@ func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCo
 		}
 		// 如果是configure delete命令,cli-profile为必填参数,此时参数的Description要与其他命令区分
 		if suggestParam == config.ProfileFieldWithCli && isProfileFieldRequired(ctx.Command) {
-			suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+			suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)})
 			continue
 		}
 		if paramDescription, ok := reservedParamOptions[suggestParam]; ok {
@@ -207,7 +195,7 @@ func (complete *Complete) serviceAutoComplete(ctx *model.Context) []prompt.Sugge
 		return nil
 	}
 	// 获取系统命令及参数
-	sysCommands := getSysCommandByEnv()
+	sysCommands := model.GetSysCommand()
 	if util.IsElemInSlice(strings.ToLower(ctx.Command.Service), sysCommands) {
 		return complete.getSystemParam(ctx)
 	}
@@ -235,28 +223,27 @@ func (complete *Complete) getSystemParam(ctx *model.Context) []prompt.Suggest {
 // 校验和补全update命令的参数
 func (complete *Complete) completeUpdateParam(ctx *model.Context) []prompt.Suggest {
 	// 校验当前已输入的update命令参数的合法性
-	if !complete.checkSysParamLegal(ctx, config.UpdateParams) {
+	if !complete.checkSysParamLegal(ctx, config.GetUpdateParams()) {
 		return nil
 	}
 	if strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		return complete.completeSysParamValues(ctx.Command)
 	}
-	return complete.getSysCommandPromptSuggest(ctx, config.UpdateParams)
+	return complete.getSysCommandPromptSuggest(ctx, config.GetUpdateParams())
 }
 
 // 获取configure/log/template/meta的相关参数
 func (complete *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Suggest {
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
-	if paramList, ok := model.SystemParamMap[ctx.Command.Service]; ok {
-		sysParameter, ok := paramList[ctx.Command.Operation]
-		if !ok || sysParameter == nil {
+	if paramList, ok := model.GetSystemParamMap()[ctx.Command.Service]; ok {
+		sysParameterFunc, ok := paramList[ctx.Command.Operation]
+		if !ok {
 			return []prompt.Suggest{}
 		}
-		// 如果是华为云、G42云configure set 不展示account、token、委托认证相关参数
-		if ctx.Command.Service == model.ConfigureOperate && ctx.Command.Operation == config.SetOperation && util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-			sysParameter = config.AddDeaParamByStation(config.ConfigureSetParamsNoPkiToken)
+		sysParameter := sysParameterFunc()
+		if len(sysParameter) == 0 {
+			return []prompt.Suggest{}
 		}
-
 		// 校验当前已输入的configure/log/template/meta命令参数的合法性
 		if !complete.checkSysParamLegal(ctx, sysParameter) {
 			return []prompt.Suggest{}
@@ -290,14 +277,14 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
 func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.InputParams) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
-	if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
-		// 华为云、G42云不展示token、委托认证模式
-		if currentParamKey == config.ModeWithCli {
-			sysParamValue = config.GetCliModeList()
-		}
+	if sysParamFunc, ok := config.SystemParamValue[currentParamKey]; ok {
 		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
 			return paramSlice, true
+		}
+		sysParamValue := sysParamFunc()
+		if currentParamKey == config.ModeWithCli {
+			sysParamValue = config.GetShowModeList()
 		}
 		for _, value := range sysParamValue {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
@@ -522,7 +509,7 @@ func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.Input
 func buildCtxParam(compCtx, getProjectIdCtx *model.Context) error {
 	var err error
 	options := []string{config.ProfileField, config.Mode}
-	for index, reservedParams := range [][]string{options, model.CertifyReservedParams} {
+	for index, reservedParams := range [][]string{options, model.GetCertifySysParams()} {
 		for _, param := range reservedParams {
 			paramKey, paramValue := config.GetReservedParamValue(compCtx.InputParams, param)
 			if paramKey == util.NullString {

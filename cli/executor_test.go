@@ -174,8 +174,8 @@ func TestGetRegionForYaml(t *testing.T) {
 	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParam{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
-	assert.Empty(t, currentRegionValue.Value)
-	assert.Empty(t, currentRegionKey)
+	assert.Equal(t, util.NullString, currentRegionValue.Value)
+	assert.Equal(t, util.NullString, currentRegionKey)
 	delete(ctx.InputParams, config.ProfileFieldWithCli)
 	ctx.InputParams[config.Region] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
 
@@ -414,21 +414,35 @@ func TestHandleObsCommand(t *testing.T) {
 
 func TestNeedSkpParam(t *testing.T) {
 	command := &model.Command{}
-	assert.True(t, needSkpParam(command))
+	assert.True(t, cmdNeedSendReq(command))
 	command.Service = model.UpdateOperate
-	assert.True(t, needSkpParam(command))
-	command.Service = model.ConfigureOperate
-	assert.False(t, needSkpParam(command))
-	command.Service = "ConfiGure"
-	assert.False(t, needSkpParam(command))
-	command.Service = model.MetaOperate
-	assert.False(t, needSkpParam(command))
-	command.Operation = config.ClearOperation
-	assert.False(t, needSkpParam(command))
-	command.Operation = config.DownloadOperation
-	assert.True(t, needSkpParam(command))
+	assert.True(t, cmdNeedSendReq(command))
 	command.IsHelp = true
-	assert.False(t, needSkpParam(command))
+	assert.False(t, cmdNeedSendReq(command))
+	command.Service = model.TemplateOperate
+	assert.False(t, cmdNeedSendReq(command))
+	command.IsHelp = false
+	assert.True(t, cmdNeedSendReq(command))
+	command.Service = model.ConfigureOperate
+	assert.False(t, cmdNeedSendReq(command))
+	command.Service = "ConfiGure"
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.SsoOperation
+	assert.True(t, cmdNeedSendReq(command))
+	command.IsHelp = true
+	assert.False(t, cmdNeedSendReq(command))
+	command.IsHelp = false
+	command.Operation = config.SetOperation
+	assert.False(t, cmdNeedSendReq(command))
+
+	command.Service = model.MetaOperate
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.ClearOperation
+	assert.False(t, cmdNeedSendReq(command))
+	command.Operation = config.DownloadOperation
+	assert.True(t, cmdNeedSendReq(command))
+	command.IsHelp = true
+	assert.False(t, cmdNeedSendReq(command))
 }
 
 func TestProcessResponse(t *testing.T) {
@@ -459,7 +473,7 @@ func TestBuildCommand(t *testing.T) {
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)
-	assert.Empty(t, command.Operation)
+	assert.Equal(t, util.NullString, command.Operation)
 	params = buildCommand(command, []string{util.CliShortName, "ecs", "test", "--help"})
 	assert.Equal(t, []string{"--help"}, params)
 	assert.Equal(t, "ecs", command.Service)

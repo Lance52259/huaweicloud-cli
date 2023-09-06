@@ -85,7 +85,7 @@ func buildPromptParamDesc(apiParam meta.InnerParam, category string) string {
 	}
 	if apiParam.ParamType != util.NullString {
 		if strings.Contains(apiParam.ParamType, util.ParamTypeNonFlag) {
-			apiParam.ParamType = strings.ReplaceAll(apiParam.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+			apiParam.ParamType = strings.ReplaceAll(apiParam.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIPS))
 		}
 		description = util.LeftBracket + apiParam.ParamType + util.RightBracket + util.OneSpaceStr + description
 	}
@@ -176,10 +176,10 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 	for inputParamKey := range ctx.InputParams {
 		isAllowed = false
 		for _, param := range paramCommand {
-			if util.IsElemInSlice(param, config.ExpiredParams) {
+			// 自动补全时,输入已过期参数后,不继续补全
+			if util.IsElemInSlice(param, config.GetExpiredParams()) {
 				continue
 			}
-
 			param = withCliFirst(param)
 			if util.IsElemInSliceIgnoreCase(inputParamKey, model.SysParamWhiteList) || isTheSameParam(inputParamKey, param) {
 				isAllowed = true
@@ -195,10 +195,11 @@ func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []
 
 // 避免提示互相冲突的参数,如:table输出与json输出; account与AK/SK,Token; cli-custom值为true时,与除cli-profile外的参数冲突
 func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
+	// 避免提示不建议用户使用的参数
 	if isTheSameParam(currentParamKey, suggestParam) {
 		return true
 	}
-	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}, {config.JsonFilterWithCli}}
+	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, util.OutputNumWithCli}, {config.JsonFilterWithCli}}
 	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
 	currentParamGroup := config.IndexInitValue
 	suggestParamGroup := config.IndexInitValue
@@ -221,9 +222,10 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		if suggestParam == config.ProfileFieldWithCli {
 			return false
 		}
-		return model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString
+		return model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString
 	}
-	if currentParamKey != config.ProfileFieldWithCli && model.IsContainReservedParam(suggestParam, config.AddDeaParamByStation(config.ConfigureSetParams)) != util.NullString {
+	if currentParamKey != config.ProfileFieldWithCli &&
+		model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString {
 		return currentParamKey == config.CustomFlagWithCli
 	}
 	return false
@@ -231,14 +233,14 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 
 // 仅输入系统命令service的情况下，判断已输入的参数是否合法
 func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
-	paramList, ok := model.SystemParamMap[ctx.Command.Service]
+	paramList, ok := model.GetSystemParamMap()[ctx.Command.Service]
 	if !ok {
 		return complete.checkSysParamLegal(ctx, model.SysParamWhiteList)
 	}
 	var allowParams []string
 	allParams := map[string]bool{}
-	for _, params := range paramList {
-		for _, param := range params {
+	for _, paramsFunc := range paramList {
+		for _, param := range paramsFunc() {
 			exist, ok := allParams[param]
 			if ok && exist {
 				continue

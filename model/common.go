@@ -116,3 +116,54 @@ func setDefaultGlobalVars() {
 	meta.SetMetadataPath(config.GetOfflineByRegion())
 	util.SetWarnMode(util.TrueStr)
 }
+
+// 获取支持的系统命令
+func GetSysCommand() []string {
+	newSystemCommand := []string{ConfigureOperate, UpdateOperate, MetaOperate, VersionOperate,
+		AutoCompleteOperate, LogOperate}
+	// 只有中国站支持template命令
+	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
+		newSystemCommand = append(newSystemCommand, TemplateOperate)
+	}
+	// 仅中国站、国际站、G42支持obs命令 所有环境的交互模式下均不支持obs命令
+	if util.IsElemInSlice(util.Station, util.SupportObsStation) && !util.InteractiveMode {
+		newSystemCommand = append(newSystemCommand, ObsOperate)
+	}
+	return newSystemCommand
+}
+
+// 获取支持的系统命令对应的参数
+func GetSystemParamMap() map[string]map[string]func() []string {
+	systemParamMap := map[string]map[string]func() []string{
+		ConfigureOperate: {
+			config.InitOperation:   config.GetNonParams,
+			config.SetOperation:    config.GetConfigureSetParams,
+			config.ShowOperation:   config.GetConfigureShowParams,
+			config.DeleteOperation: config.GetConfigureDeleteParams,
+			config.ListOperation:   config.GetConfigureListParams,
+			config.TestOperation:   config.GetNonParams,
+			config.ClearOperation:  config.GetNonParams,
+		},
+		LogOperate: {
+			config.ShowOperation: config.GetNonParams,
+			config.SetOperation:  config.GetLogSetParams,
+		},
+		TemplateOperate: {
+			config.ListOperation:     config.GetTemplateListParams,
+			config.DownloadOperation: config.GetTemplateDownloadParams,
+		},
+		MetaOperate: {
+			config.ClearOperation:    config.GetNonParams,
+			config.DownloadOperation: config.GetMetaDownloadParams,
+		},
+		UpdateOperate: {
+			util.NullString: config.GetUpdateParams,
+		},
+	}
+
+	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
+		systemParamMap[ConfigureOperate][config.SsoOperation] = config.GetConfigureSsoParams
+	}
+
+	return systemParamMap
+}

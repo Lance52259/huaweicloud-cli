@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"hwcloudcli/auth"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
@@ -89,7 +90,7 @@ func replaceObtainTokenParam(certParam meta.InputParams, profile *config.Profile
 func replaceExchangeTokenParam(profile *config.Profile, hasProjectIdParam bool) (meta.InputParams, error) {
 	params := meta.InputParams{identityMethods: &meta.InputParam{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	// 添加token信息
-	tempToken, err := profile.GetEncryptToken()
+	tempToken, err := profile.GetToken()
 	if err != nil {
 		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 	}
@@ -188,25 +189,24 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 // 构造获取Token时的request并发送请求获取token
 func obtainAccountTokenFromRemote(ctx *model.Context) ([]byte, error) {
 	var token []byte
-	cliRequest, bodyStr, err := prepareForObtainToken(ctx)
+	cliRequestForObtainToken, bodyStr, err := prepareForObtainToken(ctx)
 	if err != nil {
 		return token, err
 	}
-	var url string
+	var obtainTokenUrl string
 	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+	for _, host := range cliRequestForObtainToken.HostList {
+		obtainTokenUrl = model.ConstructUrl(cliRequestForObtainToken.Scheme, host, cliRequestForObtainToken.Path, cliRequestForObtainToken.Query)
+		if request, err = http.NewRequest(cliRequestForObtainToken.Method, obtainTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 			continue
 		}
-		util.CLIDebug("RequestUrl: " + url)
-		if token, err = obtainTokenFromReq(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
+		util.CLIDebug("RequestUrl: " + obtainTokenUrl)
+		if token, err = obtainTokenFromReq(request); err == nil {
+			return token, nil
 		}
+		util.CLIDebug(err.Error())
 	}
 	return token, err
 }
@@ -233,7 +233,7 @@ func obtainTokenFromReq(request *http.Request) ([]byte, error) {
 	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
 	rsp, err := model.SendRequest(request, 1, false)
 	if err != nil {
-		return nil, err
+		return nil, util.OpenApiTagError(err)
 	}
 	return obtainTokenFromRsp(rsp)
 }
@@ -241,7 +241,7 @@ func obtainTokenFromReq(request *http.Request) ([]byte, error) {
 // 从Response中解析token信息
 func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 	if rsp == nil {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
 	if util.IsSuccess(rsp.StatusCode) && len(rsp.Header[xSubjectToken]) > 0 {
 		if rsp.Header[xSubjectToken][0] != util.NullString {
@@ -304,7 +304,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, forAgency b
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
+	if err = profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
 		return err
 	}
 	util.ClearByteMemory(token)
@@ -325,7 +325,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	if err = profile.SetEncryptToken(config.XAuthToken, token); err != nil {
+	if err = profile.SetToken(config.XAuthToken, token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)
@@ -396,7 +396,7 @@ func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile)
 		return err
 	}
 
-	if err := tempProfile.SetEncryptToken(tokenKey, []byte(tokenValue.Value)); err != nil {
+	if err := tempProfile.SetToken(tokenKey, []byte(tokenValue.Value)); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	tempProfile.AuthMode = meta.XAuthToken
@@ -455,7 +455,7 @@ func getIamHostByRegion(region string, endpointList *meta.EndpointList) []string
 func logWhenExchangeTokenFailed(err error) {
 	util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
 	util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+	util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIPS))
 }
 
 func buildTempProfileByParams(ctx *model.Context) error {
@@ -521,11 +521,11 @@ func profileNotExistError(errMessage string) bool {
 	return config.NoConfigExistError(errMessage) || config.NoProfileExistError(errMessage)
 }
 
-// 根据命令行输入的--cli-profile字段的值，或当前默认配置项，加载profile信息
+// 根据命令行输入的--cli-profile字段的值,或当前默认配置项,加载profile信息
 func setProfileFromConfig(ctx *model.Context) error {
 	err := ctx.Command.SetCustomProfile(ctx.Options)
 	if err != nil {
-		// 不存在配置文件，或不存在任何配置项时，尝试ecsAgency
+		// 不存在配置文件,或不存在任何配置项时,尝试ecsAgency
 		if profileNotExistError(err.Error()) {
 			agProfile, agErr := buildEcsAgProfile(getCtxLocalDea(ctx))
 			if agErr != nil {
@@ -538,7 +538,11 @@ func setProfileFromConfig(ctx *model.Context) error {
 			return err
 		}
 	}
-	// 对原customProfile进行值拷贝，避免构造过程中修改原CustomProfile的内容
+	// 模式为SSO时,判断stsToken是否存在或是否过期,若过期或不存在则需根据accessToken刷新stsToken,若accessToken过期,提示用户重新SSO登录
+	if err = auth.GetStsTokenBySso(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
+		return util.UseTagError(err)
+	}
+	// 对原customProfile进行值拷贝,避免构造过程中修改原CustomProfile不需要持久化的内容
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.Mode)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
@@ -563,10 +567,7 @@ func setProfileFromConfig(ctx *model.Context) error {
 	if err = convertEcsAgProfileToAKSKProfile(ctx.Command.Profile); err != nil {
 		return err
 	}
-	if err = ctx.Command.Profile.IsValid(); err != nil {
-		return util.UseTagError(err)
-	}
-	return nil
+	return ctx.Command.Profile.IsValid()
 }
 
 // 设置profile信息
@@ -594,8 +595,12 @@ func setProfile(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err = buildTempProfileByParams(ctx); err != nil {
 		return err
 	}
-	if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.HasProjectIdParam && ctx.Command.Profile.AuthMode == meta.AkSk {
+	if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.HasProjectIdParam && isNeedGetProjectIdMode(ctx.Command.Profile.AuthMode) {
 		setProjectIdByRemote(ctx, regionValue)
 	}
 	return nil
+}
+
+func isNeedGetProjectIdMode(mode meta.AuthMode) bool {
+	return mode == meta.AkSk || mode == meta.Sso
 }

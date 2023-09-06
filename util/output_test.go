@@ -191,7 +191,7 @@ func TestPrintTableBody(t *testing.T) {
 		},
 	}
 	cols := list.New()
-	for i, _ := range columns {
+	for i := range columns {
 		cols.PushBack(&columns[i])
 	}
 	row := []string{"1", "3********\n*********\n*********\n****8", "10"}
@@ -419,10 +419,7 @@ func TestCompatibleInput(t *testing.T) {
 	_, err = compatibleInput(outputDef, paramMap4)
 	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, TableNum))
 	outputDef.FilterExpression = "vpcs[1],[2]"
-	temp := map[string]interface{}{
-		"vpcs": "test01",
-	}
-	_, err = compatibleInput(outputDef, temp)
+	_, err = compatibleInput(outputDef, map[string]interface{}{"vpcs": "test01"})
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, TableNum, "vpcs[1],[2]"))
 	outputDef.FilterExpression = "vpcs[a],[2]"
 	_, err = compatibleInput(outputDef, paramMap4)
@@ -584,12 +581,12 @@ func TestGetBasicKindMaxLen(t *testing.T) {
 func TestGetBasicKind(t *testing.T) {
 	outputDef := &OutputInfo{Fields: []string{}, FilterExpression: "enterprise_project_id", TableColsKey: "output-cols"}
 	str, err := getBasicKind(outputDef, nil, 120)
-	assert.Empty(t, str)
+	assert.Equal(t, NullString, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols")))
 
 	outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)
-	assert.Empty(t, str)
+	assert.Equal(t, NullString, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-cols", "enterprise_project_id")))
 
 	outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableColsKey: "output-cols"}
@@ -599,12 +596,12 @@ func TestGetBasicKind(t *testing.T) {
 
 	outputDef = &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)
-	assert.Empty(t, str)
+	assert.Equal(t, NullString, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-cols", "enterprise_project_id")))
 
 	outputDef = &OutputInfo{Fields: []string{TableNum, "enterprise_project_id", "aa"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)
-	assert.Empty(t, str)
+	assert.Equal(t, NullString, str)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, "output-cols")))
 }
 

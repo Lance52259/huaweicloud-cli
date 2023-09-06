@@ -73,7 +73,7 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 		if ctx.Command.IsHelp {
 			return &meta.InputParam{}, util.NullString, nil
 		}
-		return &meta.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+		return &meta.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
 	}
 	return &meta.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, util.NullString, nil
 }
@@ -111,9 +111,8 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
 
 // 获取API请求的模板body体，部分API可能没有body体
 func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
-	var templateBody = make(map[string]interface{})
+	templateBody := make(map[string]interface{})
 	var err error
-
 	if apiDefinition == nil || apiDefinition.Request.Body == nil {
 		return nil, nil
 	}
@@ -250,8 +249,8 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 			continue
 		}
 		if response == nil {
-			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
-			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
+			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 			continue
 		}
 		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1 {
@@ -303,7 +302,7 @@ func isServerError(statusCode int) bool {
 
 func processResponse(response *http.Response, cliCtx *model.Context) {
 	if response == nil {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null")))
+		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 		return
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
@@ -353,11 +352,7 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 func processServiceCommand(ctx *model.Context) {
 	// 入参中移除某些参数(--dryrun)
 	removeSystemParam(ctx.InputParams, util.ParamDryRun)
-	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := model.CheckTimeoutParams(ctx); err != nil {
-		util.Errorln(err)
-		return
-	}
+
 	// 获取region的值
 	regionValue, regionKey, getRegionErr := getRegionForYaml(ctx)
 
@@ -389,7 +384,7 @@ func processServiceCommand(ctx *model.Context) {
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
 		if len(ctx.Command.Operation) >= len(originOperation) {
 			fmt.Println()
-			util.Infoln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, ctx.Command.Service,
+			util.Infoln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIPS, util.CliShortName, ctx.Command.Service,
 				ctx.Command.Operation[:len(originOperation)]))
 		}
 		return
@@ -472,9 +467,14 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	// 移除某些参数(--debug,-y,--help)
 	removeSystemParam(inputParams, util.ParamDebug, util.Yes, model.ParamHelp)
 	ctx.InputParams = inputParams
-	// 构建ClientSkpSecureVerify便于后续处理
-	if needSkpParam(ctx.Command) {
+	if cmdNeedSendReq(ctx.Command) {
+		// 构建ClientSkpSecureVerify并删除参数--cli-skip-secure-verify便于后续处理
 		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
+			util.Errorln(err)
+			return
+		}
+		// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+		if err = model.CheckTimeoutParams(ctx); err != nil {
 			util.Errorln(err)
 			return
 		}
@@ -506,7 +506,7 @@ func promptUpdate() {
 		config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
 		if latestVersion, err := system.GetLatestVersion(); err == nil {
 			if !strings.EqualFold(util.CliVersion, latestVersion) {
-				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIP, util.CliShortName, util.CliName, latestVersion))
+				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIPS, util.CliShortName, util.CliName, latestVersion))
 			}
 			config.SaveTimeRecord()
 		}
@@ -533,13 +533,24 @@ func handleObsCommand(inputCmd []string) {
 	}
 }
 
-func needSkpParam(cmd *model.Command) bool {
-	notNeedSkpParamOperateList := []string{model.ConfigureOperate, model.VersionOperate, model.AutoCompleteOperate, model.LogOperate}
+func cmdNeedSendReq(cmd *model.Command) bool {
+	notNeedSkpParamOperateList := []string{model.VersionOperate, model.AutoCompleteOperate, model.LogOperate}
 	if util.IsElemInSliceIgnoreCase(cmd.Service, notNeedSkpParamOperateList) {
 		return false
 	}
-	// meta download且非help命令的时候，需要处理跳过SSL/TLS校验逻辑
-	return !strings.EqualFold(cmd.Service, model.MetaOperate) || (!cmd.IsHelp && strings.EqualFold(cmd.Operation, config.DownloadOperation))
+	// configure的sso且非help命令时，涉及发送请求
+	if strings.EqualFold(cmd.Service, model.ConfigureOperate) {
+		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.SsoOperation)
+	}
+	// meta download且非help命令时，涉及发送请求
+	if strings.EqualFold(cmd.Service, model.MetaOperate) {
+		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.DownloadOperation)
+	}
+	// template、update且非help命令时，涉及发送请求
+	if strings.EqualFold(cmd.Service, model.TemplateOperate) || strings.EqualFold(cmd.Service, model.UpdateOperate) {
+		return !cmd.IsHelp
+	}
+	return true
 }
 
 // 根据入参构造command

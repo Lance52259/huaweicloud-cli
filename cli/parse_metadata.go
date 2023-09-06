@@ -54,13 +54,13 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
 // 解析获取service列表的返回数据
 func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, error) {
 	var services []meta.ServiceDefinition
-	var dataMap map[string]interface{}
+	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
 		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
 	}
 	servicesMap, ok := dataMap[groupsStr]
 	if !ok {
-		return services, util.ApiExplorerTagError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+		return services, util.ApiExplorerTagError(util.GetMessage(util.MSG_HAS_NO_SERVICE_ERROR))
 	}
 	if dataArr, ok := servicesMap.([]interface{}); ok {
 		for _, data := range dataArr {
@@ -74,14 +74,14 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
 
 // 解析调用APIE接口远程获取的version列表
 func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
-	var dataMap map[string]interface{}
+	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
 		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
 	if versionList.Count == 0 {
 		count, isExist := dataMap["count"]
 		if !isExist {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
+			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "Response body does not contain 'count' field."))
 		}
 		num, ok := count.(float64)
 		if !ok {
@@ -91,7 +91,7 @@ func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (ui
 
 		isMultipleVersion, isExist := dataMap["is_multiple_version"]
 		if !isExist {
-			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
+			return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "Response body does not contain 'is_multiple_version' field."))
 		}
 		isMultiple, ok := isMultipleVersion.(bool)
 		if !ok {
@@ -101,7 +101,7 @@ func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (ui
 	}
 	versions, ok := dataMap["versions"]
 	if !ok {
-		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
+		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "Response body does not contain 'versions' field."))
 	}
 	versionsArr, ok := versions.([]interface{})
 	if !ok {
@@ -114,7 +114,7 @@ func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (ui
 // 解析从OBS的Origin文件获取的version列表
 func parseOriginVersions(command *model.Command, responseBodyBytes []byte) ([]string, error) {
 	var versionList []string
-	var dataMap map[string]interface{}
+	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
 		return versionList, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}
@@ -219,9 +219,8 @@ func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.Endpoin
 // 调用APIE接口返回的operation列表信息保存在入参的operationList中
 func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (uint16, error) {
 	var apiCount uint16
-	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(bodyByte), &dataMap)
-	if err != nil {
+	dataMap := make(map[string]interface{})
+	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
 		return apiCount, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	count, isExist := dataMap["count"].(float64)
@@ -242,9 +241,8 @@ func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (ui
 
 // 把从OBS的Origin元数据中拿到的Operation列表保存在入参operationList中
 func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) error {
-	var dataMap = make(map[string]interface{})
-	err := util.ConvertStrToMap(string(bodyByte), &dataMap)
-	if err != nil {
+	dataMap := make(map[string]interface{})
+	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
 		return util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	apiArr, ok := dataMap["api_basic_infos"].([]interface{})
@@ -295,7 +293,7 @@ func parseOperations(OperationArr []interface{}, operationList *meta.OperationLi
 
 // 解析operation详情信息的返回体
 func parseApiDetailsData(responseBodyByte []byte) (*meta.ApiDefinition, error) {
-	var dataMap = make(map[string]interface{})
+	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(responseBodyByte), &dataMap); err != nil {
 		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
 	}

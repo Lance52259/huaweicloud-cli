@@ -44,10 +44,10 @@ func TestDoConfigureCmd(t *testing.T) {
 		return
 	}
 
-	expectProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "testAK", SecretAccessKey: "testSK",
+	expectProfile := config.Profile{ProfileName: "test", AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
 		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
 	expectProfile.SetConfiguration(conf)
-	err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli,
+	err = expectProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli,
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
@@ -72,22 +72,22 @@ var DoConfigureCmdExpect = `
 KooCLI Version 0.1 Copyright(C) 2020-` + strconv.Itoa(time.Now().Year()) + ` www.huaweicloud.com
 
 Description:
-  ` + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP) + `
+  ` + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS) + `
 
 Usage:
   ` + util.CliShortName + ` configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
 
 Params:
   --cli-profile
-    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP) + `
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   --cli-custom
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP, util.BracketJoined(config.BoolValueList)) + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList)) + `
   --cli-output
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, util.BracketJoined(config.OutputFormatList)) + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList())) + `
   --cli-query
-    optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIP) + `
+    optional    string    ` + util.GetMessage(util.MSG_QUERY_USAGE_TIPS) + `
   --cli-output-num
-    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP) + `
+    optional    string    ` + util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS) + `
 `
 
 func TestDoConfigureCmdHelp(t *testing.T) {
@@ -95,7 +95,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.ConfigureOperate}
 	DoConfigureCmd(ctx)
-	expect := util.GetMessage(util.MSG_CONFIG_HELP_TIP) + "\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
+	expect := util.GetMessage(util.MSG_CONFIG_HELP_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
 	ctx.Write.(*bytes.Buffer).Reset()
 
@@ -147,7 +147,7 @@ func TestDoConfigureCmd_set(t *testing.T) {
 	expectProfile := config.Profile{
 		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
-	err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
+	err = expectProfile.SetToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
 	assert.Nil(t, err)
 	expectProfile.SetConfiguration(nil)
 	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
@@ -185,7 +185,7 @@ func TestDoConfigureCmd_delete(t *testing.T) {
 	conf, err := config.GetConfiguration()
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
-	assert.Empty(t, conf.CurrentProfile)
+	assert.Equal(t, util.NullString, conf.CurrentProfile)
 	assert.Len(t, conf.Profiles, 0)
 }
 

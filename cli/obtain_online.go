@@ -46,7 +46,7 @@ func getOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 		if ok && len(item.Items) > 0 {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item.Items, isLocalCache, nil
 		}
 	}
@@ -101,7 +101,7 @@ func getOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item, isLocalCache, nil
 		}
 	}
@@ -111,7 +111,7 @@ func getOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 // 在线模式下，远程获取服务版本号
 func getVersionsFromRemote(cmd *model.Command) ([]string, error) {
 	apieVersionList, apieErr := getVersionsFromAPIERemote(cmd)
-	// G42、移动云环境暂不支持服务降级
+	// 伙伴云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain version list from origin metadata…")
 		if originVersionList, originErr := getVersionsFromOriginRemote(cmd); originErr == nil {
@@ -134,7 +134,7 @@ func getVersionsAndOperationsFromRemote(cmd *model.Command) (*meta.OperationList
 func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.OperationList, error) {
 	if cmd.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(cmd, versions)
-		// G42、移动云环境暂不支持服务降级
+		// 伙伴云环境暂不支持服务降级
 		if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 			util.CLIDebug("Try to obtain operation list from origin metadata…")
 			if originOperations, originErr := getMultipleOperationsFromOriginRemote(cmd, versions); originErr == nil {
@@ -144,7 +144,7 @@ func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.Opera
 		return apieOperations, apieErr
 	}
 	apieOperations, apieErr := getNonMultipleOperationsFromAPIERemote(cmd)
-	// G42、移动云环境暂不支持服务降级
+	// 伙伴云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain operation list from origin metadata…")
 		if originOperations, originErr := getNonMultipleOperationsFromOriginRemote(cmd); originErr == nil {
@@ -190,7 +190,7 @@ func getOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
-			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
+			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIPS))
 			return item, isLocalCache, nil
 		}
 	}
@@ -260,7 +260,7 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 	if fileErr == nil && fileCache.IsExpired() {
 		fileCache.Write()
 		util.CLIDebug(err.Error())
-		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
+		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIPS))
 		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 
@@ -270,7 +270,7 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 // 在线模式下，远程获取api详情信息
 func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
 	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
-	// G42、移动云环境暂不支持服务降级
+	// 伙伴云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
 		util.CLIDebug("Try to obtain API details from origin metadata…")
 		if originApiDefinition, originErr := getApiDetailsFromOriginRemote(command, operationSplits); originErr == nil {

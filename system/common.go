@@ -58,11 +58,17 @@ func checkGroupedAuthParams(params meta.InputParams) error {
 	// AK/SK必须同时传入
 	if config.AnyTargetParamExist(config.AkSkAuthentication, params) {
 		if err := config.AllParamForAkSkExist(params); err != nil {
-			return util.UseTagError(err)
+			return err
 		}
 	}
 	if config.AnyTargetParamExist(config.DelegatingAuthentication, params) {
 		if err := config.AllParamForAgExist(params); err != nil {
+			return err
+		}
+	}
+	// cli-sso-start-url/cli-sso-region必须同时传入
+	if config.AnyTargetParamExist(config.SsoAuthentication, params) {
+		if err := config.AllParamForSsoExist(params); err != nil {
 			return err
 		}
 	}
@@ -125,13 +131,15 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
 		param = standardParamWithCli
 	}
-	allowValues, ok := config.SystemParamValue[param]
-	if ok && !util.IsElemInSlice(paramValue.Value, allowValues) {
-		// 华为云、G42云不展示token、委托认证模式
-		if param == config.ModeWithCli {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetCliModeList())))
+	allowFunc, ok := config.SystemParamValue[param]
+	if ok {
+		allowValues := allowFunc()
+		if !util.IsElemInSlice(paramValue.Value, allowValues) {
+			if param == config.ModeWithCli {
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetShowModeList())))
+			}
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))
 		}
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))
 	}
 
 	if err := config.CheckParamLen(standardParam, paramKey, []byte(paramValue.Value)); err != nil {

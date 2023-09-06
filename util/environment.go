@@ -65,6 +65,9 @@ var (
 	// 不展示用户名密码、token、委托方式认证的站点
 	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
 
+	// 支持SSO登录的站点
+	SupportSsoStation = []string{g42Station}
+
 	// 定义不同站点的Copyright
 	CopyrightMap = map[string]string{
 		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
@@ -221,21 +224,21 @@ func IsMacOS() bool {
 func GetPrivacyStatementMessage() string {
 	switch Station {
 	case cnStation:
-		return GetMessageWithTwoParam(MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, CliName, PrivacyStatementUrl)
+		return GetMessageWithTwoParam(MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIPS, CliName, PrivacyStatementUrl)
 	case intlStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_INTL_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_INTL_TIPS), PrivacyStatementUrl)
 	case g42Station:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_G42_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_G42_TIPS), PrivacyStatementUrl)
 	case eCloudStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS), PrivacyStatementUrl)
 	case caeStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_CAE_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS), PrivacyStatementUrl)
 	case europeStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	case feStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIPS), PrivacyStatementUrl)
 	default:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIP, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIP), PrivacyStatementUrl)
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	}
 }
 

@@ -84,10 +84,10 @@ func renameCli(tgPath, oldCliPath, newCliPath string) error {
 		if util.IsWindows() {
 			command := exec.Command(util.CliFileAbsPath)
 			if command.Start() != nil {
-				util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, oldCliPath))
+				util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_CLI_FAILED, oldCliPath))
 			}
 		} else {
-			util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, oldCliPath))
+			util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_CLI_FAILED, oldCliPath))
 		}
 	}
 	return nil
@@ -233,7 +233,7 @@ func checkUpdateShaValue(body []byte, url string) error {
 	}
 
 	if calValue != shaValue {
-		return util.CliTagError(util.GetMessage(util.MSG_CHECK_INTEGRITY_VALUE_TIP))
+		return util.CliTagError(util.GetMessage(util.MSG_CHECK_INTEGRITY_VALUE_TIPS))
 	}
 
 	return nil
@@ -260,14 +260,14 @@ func upgrade() error {
 	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
-		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR, err.Error()))
+		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_CLI_ERROR, err.Error()))
 	}
 
 	if err = checkUpdateShaValue(body, url+model.ShaSuffix); err != nil {
 		return err
 	}
 
-	tempPath, err := WritePackageToTempPath(body, fileName, true)
+	tempPath, err := WritePackageToTempPath(body, fileName)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
@@ -309,7 +309,7 @@ func moveFileToUserPath() {
 
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
-	util.InteractWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
+	util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
 	inputStr, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
@@ -320,7 +320,7 @@ func isNeedUpdate() bool {
 		return true
 	}
 
-	util.Infoln(util.GetMessage(util.MSG_UPDATE_CANCELED_TIP))
+	util.Infoln(util.GetMessage(util.MSG_UPDATE_CANCELED_TIPS))
 	return false
 }
 
@@ -335,11 +335,6 @@ func UpdateCli(ctx *model.Context) {
 	if checkUpdateCmdParam(ctx) {
 		return
 	}
-	// 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
-	if err := model.CheckTimeoutParams(ctx); err != nil {
-		util.Errorln(err)
-		return
-	}
 	// 校验版本,最新版本时返回“当前版本已是最新版本”,否则更新
 	isLatest, err := isLatestVersion()
 	if err != nil {
@@ -347,8 +342,7 @@ func UpdateCli(ctx *model.Context) {
 		return
 	}
 	if isLatest {
-		util.Infoln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
-		util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
+		util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIPS, util.CliVersion))
 		return
 	}
 
@@ -359,14 +353,12 @@ func UpdateCli(ctx *model.Context) {
 
 	if err = upgrade(); err != nil {
 		util.Errorln(err)
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIP, util.GetSupportUrl(util.DownloadSupport))))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_DOWNLOAD_LATEST_PKG_IN_WEB_TIPS, util.GetSupportUrl(util.DownloadSupport))))
 		return
 	}
-	util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_UPDATE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
 	if util.InteractiveMode {
-		util.Infoln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
-		util.CliLogInfo(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+		util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
 	}
 }
 

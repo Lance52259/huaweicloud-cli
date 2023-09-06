@@ -1,8 +1,9 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
 	"errors"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
@@ -86,16 +87,15 @@ func TestAddErrorTag(t *testing.T) {
 
 func TestResetErrorMessage(t *testing.T) {
 	err := errors.New("old error")
-	result := ResetErrorMessage(err, "new error")
-	assert.Equal(t, "new error", result.Error())
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, "new error")
 
-	result = ResetErrorMessage("old error", "new error")
-	assert.Equal(t, "new error", result.Error())
+	err = ResetErrorMessage("old error", "new error")
+	EqualError(t, err, "new error")
 
 	err = CliErrorType{errTag: UseError, errMessage: "old error"}
-	result = ResetErrorMessage(err, "new error")
-	assert.Equal(t, "new error", result.Error())
-	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, fmt.Sprint(UseError, "new error"))
 }
 
 func TestCliErrorTypeError(t *testing.T) {
@@ -106,7 +106,7 @@ func TestCliErrorTypeError(t *testing.T) {
 	assert.Equal(t, "new error", err.Error())
 
 	err = CliErrorType{errMessage: "new error", errTag: UseError}
-	assert.Equal(t, "new error", err.Error())
+	EqualError(t, err, fmt.Sprint(UseError, "new error"))
 }
 
 func TestGetErrorMessage(t *testing.T) {

@@ -188,6 +188,7 @@ const (
 	XAuthToken  AuthMode = "token"
 	Agency      AuthMode = "agency"
 	EcsAgency   AuthMode = "ecsAgency"
+	Sso         AuthMode = "SSO"
 )
 
 type CacheType string
@@ -197,7 +198,6 @@ const (
 	OperationCacheType CacheType = "FC_OPERATION"
 	ParamCacheType     CacheType = "FC_PARAMS"
 	EndpointCacheType  CacheType = "FC_ENDPOINT"
-	VersionCacheType   CacheType = "FC_VERSION"
 )
 
 var (

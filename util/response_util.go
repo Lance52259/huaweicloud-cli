@@ -94,7 +94,7 @@ func GetReqId(rsp *http.Response) string {
 // 检查response是否正常返回，并返回其body体
 func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) {
 	if response == nil {
-		return nil, errors.New("response is null")
+		return nil, errors.New(GetMessage(MSG_RESPONSE_EMPTY_ERROR))
 	}
 	if response.Body == nil {
 		return nil, errors.New(GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))

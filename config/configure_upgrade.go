@@ -22,15 +22,15 @@ func (c *configuration) changeNonce() error {
 }
 
 // 重新加密profile中的认证参数
-func (p *Profile) reEncryptAuths() error {
+func (p *Profile) reEncryptAuthParams() error {
 	var err error
-	if err = p.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
+	if err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
 		return err
 	}
-	if err = p.SetEncryptToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
+	if err = p.SetToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
 		return err
 	}
-	return p.SetEncryptSecurityToken(SecurityTokenWithCli, []byte(p.SecurityToken))
+	return p.SetSecToken(SecurityTokenWithCli, []byte(p.SecurityToken))
 }
 
 // 重新将configuration中各配置项的认证参数及custom参数加密
@@ -41,7 +41,7 @@ func (c *configuration) reEncryptProfiles() error {
 	var err error
 	for i := range c.Profiles {
 		c.Profiles[i].SetConfiguration(c)
-		if err = c.Profiles[i].reEncryptAuths(); err != nil {
+		if err = c.Profiles[i].reEncryptAuthParams(); err != nil {
 			return util.CliTagError(err)
 		}
 		if err = c.Profiles[i].reEncryptCustoms(); err != nil {
@@ -59,46 +59,34 @@ func (c *configuration) decryptProfiles() error {
 	var err error
 	for i := range c.Profiles {
 		c.Profiles[i].SetConfiguration(c)
-		if err = c.Profiles[i].decryptAuths(); err != nil {
-			return util.UseTagError(err)
+		if err = c.Profiles[i].decryptAuthParams(); err != nil {
+			return err
 		}
 		if err = c.Profiles[i].decryptCustoms(); err != nil {
-			return util.UseTagError(err)
+			return err
 		}
 	}
 	return nil
 }
 
 // 解密profile中的认证参数
-func (p *Profile) decryptAuths() error {
-	ak, err := p.GetEncryptAccessKeyId()
+func (p *Profile) decryptAuthParams() error {
+	ak, sk, st, err := p.GetAKSKSecToken()
 	if err != nil {
-		util.CLIDebug("Failed to decrypt AK when changing nonce.")
+		util.CLIDebug("Failed to decrypt AK/SK when changing nonce.")
 		return err
 	}
 	p.AccessKeyId = string(ak)
-	util.ClearByteMemory(ak)
-	sk, err := p.GetEncryptSecretAccessKey()
-	if err != nil {
-		util.CLIDebug("Failed to decrypt SK when changing nonce.")
-		return err
-	}
 	p.SecretAccessKey = string(sk)
-	util.ClearByteMemory(sk)
-	xAuthToken, err := p.GetEncryptToken()
+	p.SecurityToken = string(st)
+	util.ClearByteMemory(ak, sk, st)
+	xAuthToken, err := p.GetToken()
 	if err != nil {
 		util.CLIDebug("Failed to decrypt token when changing nonce.")
-		return err
+		return util.UseTagError(err)
 	}
 	p.XAuthToken = string(xAuthToken)
 	util.ClearByteMemory(xAuthToken)
-	st, err := p.GetEncryptSecurityToken()
-	if err != nil {
-		util.CLIDebug("Failed to decrypt security token when changing nonce.")
-		return err
-	}
-	p.SecurityToken = string(st)
-	util.ClearByteMemory(st)
 	return nil
 }
 

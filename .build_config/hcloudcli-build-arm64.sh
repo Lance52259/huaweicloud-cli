@@ -1,4 +1,11 @@
-flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository} -X hwcloudcli/cli.apiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment} -X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.codelabsDomain=${codelabsDomain} -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/cli.apiDiagnosisDomain=${nemoUrl} -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}"
+flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository}
+-X hwcloudcli/cli.apiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment}
+-X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.codelabsDomain=${codelabsDomain}
+-X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl}
+-X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
+-X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/cli.apiDiagnosisDomain=${nemoUrl}
+-X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
+-X hwcloudcli/auth.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/auth.identityCenterPortalUrl=${identityCenterPortalUrl}"
 
 export GOPROXY=${goProxy}
 export GONOSUMDB=*

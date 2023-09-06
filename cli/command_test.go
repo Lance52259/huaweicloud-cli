@@ -47,8 +47,9 @@ func TestCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
+	assert.Equal(t, util.NullString, context.DebugRequest.Path)
 	execute(context, region)
-	assert.True(t, true)
+	assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", context.DebugRequest.Path)
 }
 
 func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, error) {
@@ -208,7 +209,7 @@ func TestPrintOperationParams(t *testing.T) {
 	printOperationParams(ctx.Command, write)
 	except := `Params:
   --cli-region
-    required	string	` + util.GetMessage(util.MSG_REGION_ID_TIP) + `
+    required	string	` + util.GetMessage(util.MSG_REGION_ID_TIPS) + `
   --availability_zone
     optional	string	query	这是availability_zone参数。
   --limit

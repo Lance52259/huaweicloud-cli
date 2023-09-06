@@ -3,6 +3,7 @@ package system
 
 import (
 	"fmt"
+	"hwcloudcli/auth"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -13,7 +14,7 @@ func DoConfigureCmd(ctx *model.Context) {
 	if ctx.Command == nil {
 		return
 	}
-	if !checkMultiCmdInput(ctx.Command, config.ConfigureCmd) {
+	if !checkMultiCmdInput(ctx.Command, config.GetConfigureCmd()) {
 		config.ConfigureHelp(ctx.Write)
 		return
 	}
@@ -26,7 +27,7 @@ func DoConfigureCmd(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIPS, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	doConfigCmd(ctx, ctx.Command.Operation)
@@ -37,17 +38,19 @@ func doConfigCmd(ctx *model.Context, configOpt string) {
 	case config.InitOperation:
 		config.InitConfigure()
 	case config.SetOperation:
-		config.SetConfigure(ctx.Command.Conf, ctx.InputParams)
+		ctx.Command.Conf.SetConfigure(ctx.InputParams)
 	case config.ShowOperation:
-		config.ShowConfigure(ctx.Command.Conf, ctx.InputParams, ctx.Write)
+		ctx.Command.Conf.ShowConfigure(ctx.InputParams, ctx.Write)
 	case config.ListOperation:
-		config.ListConfigure(ctx.Command.Conf, ctx.InputParams, ctx.Write)
+		ctx.Command.Conf.ListConfigure(ctx.InputParams, ctx.Write)
 	case config.DeleteOperation:
-		config.DeleteConfigure(ctx.Command.Conf, ctx.InputParams)
+		ctx.Command.Conf.DeleteConfigure(ctx.InputParams)
 	case config.TestOperation:
-		config.CheckConfigureFormat(ctx.Command.Conf)
+		ctx.Command.Conf.CheckConfigureFormat()
 	case config.ClearOperation:
 		config.ClearAllConfigure()
+	case config.SsoOperation:
+		auth.GetSsoAuth(ctx.Command.Conf, ctx.InputParams)
 	default:
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.Command.Operation)))
 		config.ConfigureHelp(ctx.Write)

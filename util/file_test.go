@@ -51,7 +51,11 @@ func TestRenamePath(t *testing.T) {
 		return
 	}
 	assert.True(t, os.IsNotExist(err))
-	RenamePath(testPath, newTestPath)
+	err = RenamePath(testPath, newTestPath)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	_, err = os.Stat(testPath)
 	assert.NotNil(t, err)
 	if err == nil {

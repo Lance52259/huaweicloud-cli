@@ -29,7 +29,7 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 		UserProjectId: testProjectValue,
 	}
 	checkHasCliReservedParam(testParams, UserProjectId, testProjectValue)
-	assert.Empty(t, testProjectValue.ParamPosition)
+	assert.Equal(t, util.NullString, testProjectValue.ParamPosition)
 }
 
 func TestCheckIsReservedParam(t *testing.T) {
@@ -250,18 +250,14 @@ func TestPutParamToCtxByPosition(t *testing.T) {
 }
 
 func TestIsAuthParamWithCli(t *testing.T) {
-	param, paramWithCli := isAuthParamWithCli("aa")
-	assert.False(t, param)
-	assert.False(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.UserName)
-	assert.True(t, param)
-	assert.False(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.UserNameWithCli)
-	assert.True(t, param)
-	assert.True(t, paramWithCli)
-	param, paramWithCli = isAuthParamWithCli(config.Mode)
-	assert.False(t, param)
-	assert.False(t, paramWithCli)
+	sysParam := isAuthParamWithCli("aa")
+	assert.False(t, sysParam)
+	sysParam = isAuthParamWithCli(config.UserName)
+	assert.True(t, sysParam)
+	sysParam = isAuthParamWithCli(config.UserNameWithCli)
+	assert.True(t, sysParam)
+	sysParam = isAuthParamWithCli(config.Mode)
+	assert.False(t, sysParam)
 }
 
 func TestCheckSingleAuthParamGroup(t *testing.T) {
@@ -460,5 +456,5 @@ func TestGetLastParamName(t *testing.T) {
 	last = GetLastParam("a.2.b", util.NullString)
 	assert.Equal(t, "a.2.b", last)
 	last = GetLastParam(util.NullString, util.NullString)
-	assert.Empty(t, last)
+	assert.Equal(t, util.NullString, last)
 }

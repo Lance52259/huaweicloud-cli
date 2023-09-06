@@ -36,17 +36,46 @@ func TestCheckRetryCount(t *testing.T) {
 	assert.NotNil(t, result)
 }
 
-func TestCheckConfigureFormat(t *testing.T) {
-	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
-	CheckConfigureFormat(conf)
-	assert.True(t, true)
-	configuration, err := CreateConfiguration()
+func TestAllParamForAkSkExist(t *testing.T) {
+	inputParams := meta.InputParams{}
+	err := AllParamForAkSkExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))))
+
+	inputParams[AccessKey] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForAkSkExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKey+util.Comma+SecretKeyWithCli)))
+
+	inputParams[AccessKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForAkSkExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))))
+
+	inputParams[SecretKeyWithCli] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForAkSkExist(inputParams)
 	assert.Nil(t, err)
-	if err != nil {
-		return
+}
+
+func TestAllParamForSsoExist(t *testing.T) {
+	inputParams := meta.InputParams{SsoStartUrl: &meta.InputParam{Value: "test", HasParsed: true}}
+	err := AllParamForSsoExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))))
+
+	inputParams[SsoRegion] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForSsoExist(inputParams)
+	assert.Nil(t, err)
+}
+
+func TestAllParamForAgExist(t *testing.T) {
+	inputParams := meta.InputParams{
+		AgDomainId: &meta.InputParam{Value: "test", HasParsed: true},
 	}
-	conf.GetErr = nil
-	conf.Configuration = configuration
-	CheckConfigureFormat(conf)
-	util.RemovePath(meta.ConfigPath, meta.CipherFilePath, meta.RootFolderPath)
+	err := AllParamForAgExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+
+	inputParams[SourceProfile] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForAgExist(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+
+	inputParams[AgName] = &meta.InputParam{Value: "test", HasParsed: true}
+	err = AllParamForAgExist(inputParams)
+	assert.Nil(t, err)
 }

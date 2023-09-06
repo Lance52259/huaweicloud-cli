@@ -81,7 +81,7 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = ctx.Command.Profile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte("testAk"), []byte("testSk"))
+	err = ctx.Command.Profile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte("testAk"), []byte("testSk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
@@ -19,21 +19,21 @@ func TestDoLogCmd(t *testing.T) {
 	ctx := &model.Context{Write: write}
 	ctx.Command = nil
 	DoLogCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Command = &model.Command{Operation: util.NullString}
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.IsHelp = true
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
 	DoLogCmd(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIP))
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.Service = model.LogOperate
@@ -54,7 +54,7 @@ func TestDoLogCmd(t *testing.T) {
 
 	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "info", HasParsed: true}}
 	DoLogCmd(ctx)
-	assert.Empty(t, ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.InputParams = meta.InputParams{}
 	ctx.Command.Operation = config.ShowOperation

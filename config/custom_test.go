@@ -2,7 +2,6 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
@@ -38,7 +37,7 @@ func TestSetCustomParam(t *testing.T) {
 	conf := &Conf{Configuration: c}
 	testParams := meta.InputParams{ProfileFieldWithCli: &meta.InputParam{Value: "testCustom01", HasParsed: true}}
 	setCustomParam(conf, testParams)
-	err = GetProfile(conf, testParams[ProfileFieldWithCli].Value)
+	err = conf.GetProfileByConf(testParams[ProfileFieldWithCli].Value)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[ProfileFieldWithCli].Value)))
 
 	testParams[ProfileFieldWithCli].Value = "testCustom"
@@ -169,7 +168,7 @@ func TestProcessSensitiveCustomValue(t *testing.T) {
 	if !got {
 		return
 	}
-	err = processSensitiveCustomValue(&p)
+	err = p.purifyCustomValue()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -217,8 +216,9 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
 }
 
 func TestHandleEOFErr(t *testing.T) {
-	HandleEOFErr(errors.New("Interrupt"))
-	HandleEOFErr(errors.New("error"))
+	HandleEOFErr("Interrupt")
+	HandleEOFErr("interrupt")
+	HandleEOFErr("error")
 	assert.True(t, true)
 }
 

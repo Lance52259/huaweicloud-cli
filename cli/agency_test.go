@@ -15,8 +15,8 @@ func TestBuildEcsAgProfile(t *testing.T) {
 	profile, err := buildEcsAgProfile(util.IntlDea)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Empty(t, profile.AccessKeyId)
-	assert.Empty(t, profile.SecretAccessKey)
+	assert.Equal(t, util.NullString, profile.AccessKeyId)
+	assert.Equal(t, util.NullString, profile.SecretAccessKey)
 }
 
 func TestGetEcsAgTempAKSK(t *testing.T) {
@@ -24,8 +24,8 @@ func TestGetEcsAgTempAKSK(t *testing.T) {
 	err := getEcsAgTempAKSK(profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Empty(t, profile.AccessKeyId)
-	assert.Empty(t, profile.SecretAccessKey)
+	assert.Equal(t, util.NullString, profile.AccessKeyId)
+	assert.Equal(t, util.NullString, profile.SecretAccessKey)
 }
 
 func TestGetAgCredentialFromResponse(t *testing.T) {
@@ -42,7 +42,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
-	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{ecsAgRspAKName: 123}}
+	responseBodyMap = map[string]interface{}{"credential": map[string]interface{}{"access": 123}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
@@ -53,32 +53,22 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	}
 	responseBodyMap = map[string]interface{}{
 		"credential": map[string]interface{}{
-			ecsAgRspAKName: "TestAK",
-			ecsAgRspSKName: "TestSK",
-			ecsAgRspSTName: "TestSecurityToken"}}
+			"access":        "TestAK",
+			"secret":        "TestSK",
+			"securitytoken": "TestSecurityToken"}}
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	aK, err := agProfile.GetEncryptAccessKeyId()
+	ak, sk, st, err := agProfile.GetAKSKSecToken()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	sK, err := agProfile.GetEncryptSecretAccessKey()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	sT, err := agProfile.GetEncryptSecurityToken()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "TestAK", string(aK))
-	assert.Equal(t, "TestSK", string(sK))
-	assert.Equal(t, "TestSecurityToken", string(sT))
+	assert.Equal(t, "TestAK", string(ak))
+	assert.Equal(t, "TestSK", string(sk))
+	assert.Equal(t, "TestSecurityToken", string(st))
 }
 
 func TestBuildProfileByAg(t *testing.T) {
@@ -251,8 +241,7 @@ func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *conf
 		return ctx, err
 	}
 	for _, profileName := range profileNames {
-		err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap)
-		if err != nil {
+		if err = config.ModifyProfile(ctx.Command.Conf.Configuration, profileName, paramMap); err != nil {
 			return ctx, err
 		}
 	}
@@ -425,12 +414,12 @@ func TestObtainAgencyTokenFromRemote(t *testing.T) {
 	profile := config.Profile{ProfileName: "testAg", Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testTK"}
 	token, err := obtainAgencyTokenFromRemote(ctx, profile)
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details")))
 
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	token, err = obtainAgencyTokenFromRemote(ctx, profile)
-	assert.Empty(t, token)
+	assert.Len(t, token, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
 }
 

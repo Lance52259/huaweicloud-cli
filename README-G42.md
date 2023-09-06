@@ -32,7 +32,7 @@ For more information, see G42Cloud CLI [User Guide](https://docs.g42cloud.com/en
 
 According to the G42CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of G42Cloud CLI:
  * cli-profile: name of a profile. G42Cloud CLI supports multiple profiles, which are distinguished by the profile name.
- * cli-mode: G42CLOUD supports AKSK|ecsAgency authentication. AKSK authentication is recommended.
+ * cli-mode: G42CLOUD supports AKSK|ecsAgency|SSO authentication. AKSK authentication is recommended.
  * [cli-project-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): project ID.
  * [cli-region](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_003.html): region.
  * [cli-domain-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): ID of the account to which the IAM user belongs.

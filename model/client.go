@@ -47,7 +47,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 	return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
 
-func verificationSkpSecureVerify() (bool, error) {
+func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
 		return util.IsBetaEnvironment(), nil
 	}
@@ -57,9 +57,9 @@ func verificationSkpSecureVerify() (bool, error) {
 	ClientSkipSecureVerify.isHandled = true
 	if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
-			skpValue, err := config.AskSkpSecureVerify(false)
+			skpValue, err := config.AskSkpSecureVerify(isConfig)
 			if err != nil {
-				return util.IsBetaEnvironment(), util.UseTagError(err)
+				return util.IsBetaEnvironment(), err
 			}
 			ClientSkipSecureVerify.SetIsSkpSecureVerify(skpValue)
 			if skpValue {
@@ -73,7 +73,8 @@ func verificationSkpSecureVerify() (bool, error) {
 	if ClientSkipSecureVerify.command.Conf.CustomProfile == nil {
 		noConfig, err := setProfileForCommandByParam()
 		if err != nil {
-			if noConfig {
+			// configure 命令时暂不报错
+			if noConfig || isConfig {
 				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnvironment()
 				return ClientSkipSecureVerify.isSkipSecureVerify, nil
 			}
@@ -84,13 +85,14 @@ func verificationSkpSecureVerify() (bool, error) {
 	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-// 跳过SSL/TLS校验时，记录日志
+// 跳过SSL/TLS校验时,记录日志
 func recordSkipLog() {
 	tempCommand := ClientSkipSecureVerify.command
 	if tempCommand == nil {
 		return
 	}
-	if tempCommand.Service == util.NullString || tempCommand.Service == TemplateOperate || tempCommand.Service == UpdateOperate {
+	// 系统命令或未指定云服务时,日志中不记录服务名称
+	if tempCommand.Service == util.NullString || util.IsElemInSlice(tempCommand.Service, GetSysCommand()) {
 		util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
 	} else if tempCommand.Operation == util.NullString {
 		util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.Service))
@@ -114,7 +116,7 @@ func setProfileForCommandByParam() (bool, error) {
 		profileValue = ClientSkipSecureVerify.profileParam
 	}
 	if profileKey == util.NullString || profileValue == nil {
-		err := config.LoadCurrentProfile(ClientSkipSecureVerify.command.Conf)
+		err := ClientSkipSecureVerify.command.Conf.LoadCurrentProfile()
 		if err != nil {
 			// 此处的true标识未设置配置项
 			return config.NoConfigExistError(err.Error()) || config.NoProfileExistError(err.Error()), err
@@ -132,7 +134,7 @@ func setProfileForCommandByParam() (bool, error) {
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
 		ClientSkipSecureVerify.profileParam.ParamPosition != meta.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
 		ClientSkipSecureVerify.profileParam.ParamPosition = meta.ApiPosParam
 	}
 }
@@ -143,7 +145,6 @@ func BuildSkpSecureVerify(cmd *Command, params meta.InputParams) error {
 	if !cmd.IsAutoComplete {
 		if skpSecureVerifyValue, ok := params[config.SkipSecureVerify]; ok {
 			ClientSkipSecureVerify.skipSecureVerifyParam = skpSecureVerifyValue
-			delete(params, config.SkipSecureVerify)
 		}
 	}
 
@@ -159,7 +160,7 @@ func BuildSkpSecureVerify(cmd *Command, params meta.InputParams) error {
 			return err
 		}
 	}
-	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkpSecureVerify()
+	ClientSkipSecureVerify.isSkipSecureVerify, err = verificationSkpSecureVerify(strings.EqualFold(cmd.Service, ConfigureOperate))
 	return err
 }
 

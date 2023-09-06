@@ -80,7 +80,7 @@ func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), formatErrSolutions(es))
 	if err == nil {
-		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
+		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIPS))
 		util.WarnWithOutLineWrap(tableLines)
 	}
 	return err
@@ -263,7 +263,7 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSols)
 	if err == nil {
-		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIP))
+		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIPS))
 		util.WarnWithOutLineWrap(tableLines)
 	}
 	return err, buildErrCenterKeywordQuery(reqQuery)

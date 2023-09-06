@@ -152,20 +152,9 @@ const (
 	accountAuthMode = "Account"
 )
 
-var (
-	SystemParamMap = map[string]map[string][]string{
-		ConfigureOperate: config.ConfigureCmdParams,
-		LogOperate:       config.LogCmdParams,
-		TemplateOperate:  config.TemplateCmdParams,
-		UpdateOperate:    config.UpdateCmdParams,
-		MetaOperate:      config.MetaCmdParams,
-	}
-)
+
 
 var (
-	CertifyReservedParams = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
-		config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgDomainId,
-		config.AgDomainName, config.AgName, config.SourceProfile}
 	regionConflictApis = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
 		"BSS/ListCustomerselfResourceRecords/v2", "CDN/ShowDomainItemLocationDetails/v1", "DDS/CreateInstance/v3",
 		"GaussDB/CreateOpenGaussInstance/v1", "GaussDB/CreateMysqlInstance/v1", "IMS/CopyImageCrossRegion/v2",

@@ -24,15 +24,16 @@ func checkMultiCmdInput(cmd *model.Command, allowOperations []string) bool {
 }
 
 func getParamMapAndCheck(ctx *model.Context) error {
-	validParamMap, ok := model.SystemParamMap[ctx.Command.Service]
+	validParamMap, ok := model.GetSystemParamMap()[ctx.Command.Service]
 	if !ok {
 		// 表示此系统命令参数无需校验
 		return nil
 	}
-	validParams, ok := validParamMap[ctx.Command.Operation]
+	validParamsFunc, ok := validParamMap[ctx.Command.Operation]
 	if !ok {
 		return nil
 	}
+	validParams := validParamsFunc()
 	if err := checkSystemParamKey(ctx.InputParams, validParams); err != nil {
 		return err
 	}

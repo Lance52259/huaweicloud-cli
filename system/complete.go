@@ -66,8 +66,7 @@ func openAutoComplete() {
 			return
 		}
 	}
-	util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // 获取cli工具的绝对路径和用户的环境文件
@@ -99,8 +98,7 @@ func closeAutoComplete() {
 			return
 		}
 	}
-	util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
-	util.CliLogInfo(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
+	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // (un)install in bashInstaller
@@ -145,9 +143,9 @@ func (bashInstaller) cmd(command, bin string) string {
 // 自动补全帮助信息
 func autoCompleteHelp(write io.Writer) {
 	config.ShowCliInfo(write)
-	completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)
+	completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIPS)
 	completeCommand := util.CliShortName + " auto-complete <operation>"
-	fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
+	util.WritePrint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
 	for _, completeOperation := range config.CompleteCmd {
 		util.NoteWrite(write, util.SpaceStr+completeOperation)
 	}
