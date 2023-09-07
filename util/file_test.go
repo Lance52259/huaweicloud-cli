@@ -326,3 +326,4 @@ func TestCopyFile(t *testing.T) {
 	assert.Equal(t, "test3\n", string(result))
 	RemovePath(pathDst, pathSrc)
 }
+

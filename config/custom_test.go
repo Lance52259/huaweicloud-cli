@@ -19,6 +19,16 @@ func TestSetCustomParam_ConfNotExist(t *testing.T) {
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 }
 
+func TestSetCustomParam_NoProfiles(t *testing.T) {
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	setCustomParam(&Conf{Configuration:c}, meta.InputParams{})
+	assert.False(t, util.IsPathExist(meta.ConfigPath))
+}
+
 func TestSetCustomParam(t *testing.T) {
 	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},

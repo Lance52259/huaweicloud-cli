@@ -276,7 +276,16 @@ func TestShowConfigure(t *testing.T) {
 	conf.ShowConfigure(params, write)
 	assert.Equal(t, util.NullString, write.String())
 
-	c, err := createConfigurationForTest(defaultParamMap)
+	c, err := CreateConfiguration()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf = &Conf{Configuration: c}
+	conf.ShowConfigure(params, write)
+	assert.Equal(t, util.NullString, write.String())
+
+	err = ModifyProfile(c, "test", defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
