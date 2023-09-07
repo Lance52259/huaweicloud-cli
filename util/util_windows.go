@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 //go:build windows
 // +build windows
 
@@ -137,7 +137,6 @@ func IsSupportColor() bool {
 func colorsToWinAttr(colors []color.Attribute) uint16 {
 	var setting uint16
 	for _, c := range colors {
-		// check exists
 		if wc, ok := winColorsMap[c]; ok {
 			setting |= wc
 		}
@@ -145,22 +144,9 @@ func colorsToWinAttr(colors []color.Attribute) uint16 {
 	return setting
 }
 
-// 将色彩属性转为字符串,返回值格式为"32;45;3"
-func colors2code(colors []color.Attribute) string {
-	if len(colors) == 0 {
-		return NullString
-	}
-	var codes []string
-	for _, c := range colors {
-		codes = append(codes, fmt.Sprintf("%d", c))
-	}
-	return strings.Join(codes, Semicolon)
-}
-
 // 按已有属性输出文字
 func winInternalPrint(str string, attribute uint16, newline bool) {
-	err := setConsoleTextAttr(attribute)
-	if err == nil {
+	if setConsoleTextAttr(attribute) == nil {
 		defer setConsoleTextAttr(winInitAttribute)
 	}
 	if newline {
@@ -170,12 +156,14 @@ func winInternalPrint(str string, attribute uint16, newline bool) {
 	}
 }
 
-// 根据格式code渲染字符串str
-func renderString(code string, str string) string {
-	if len(code) == 0 || str == NullString || !supportColor {
-		return str
+// 设置控制台文字属性
+func setConsoleTextAttr(winAttr uint16) error {
+	_, _, err := procSetTextAttribute.Call(uintptr(syscall.Stdout), uintptr(winAttr))
+	// 如果成功,err.Error()为"The operation completed successfully."此时将err置空
+	if err != nil && err.Error() == "The operation completed successfully." {
+		err = nil
 	}
-	return fmt.Sprintf(FullColorTpl, code, str)
+	return err
 }
 
 // 格式化println方法的入参
@@ -228,14 +216,24 @@ func winPrint(str string, colors ...color.Attribute) {
 	winInternalPrint(str, colorsToWinAttr(colors), false)
 }
 
-// 设置控制台文字属性
-func setConsoleTextAttr(winAttr uint16) error {
-	_, _, err := procSetTextAttribute.Call(uintptr(syscall.Stdout), uintptr(winAttr))
-	// 如果成功,err.Error()为"The operation completed successfully."此时将err置空
-	if err != nil && err.Error() == "The operation completed successfully." {
-		err = nil
+// 根据格式code渲染字符串str
+func renderString(code string, str string) string {
+	if len(code) == 0 || str == NullString || !supportColor {
+		return str
 	}
-	return err
+	return fmt.Sprintf(FullColorTpl, code, str)
+}
+
+// 将色彩属性转为字符串,返回值格式为"32;45;3"
+func colors2code(colors []color.Attribute) string {
+	if len(colors) == 0 {
+		return NullString
+	}
+	var codes []string
+	for _, c := range colors {
+		codes = append(codes, fmt.Sprintf("%d", c))
+	}
+	return strings.Join(codes, Semicolon)
 }
 
 // 获取初始时的文字文字属性

@@ -154,8 +154,7 @@ func TestWinInternalPrint(t *testing.T) {
 }
 
 func TestSetConsoleTextAttr(t *testing.T) {
-	err := setConsoleTextAttr(winDefSetting)
-	EqualError(t, err, "The handle is invalid.")
+	EqualError(t, setConsoleTextAttr(winDefSetting), "The handle is invalid.")
 }
 
 func TestGetInitAttribute(t *testing.T) {
