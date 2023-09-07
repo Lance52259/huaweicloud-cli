@@ -28,7 +28,7 @@ func TestGetOsLang(t *testing.T) {
 
 func TestInitWinColorsMap(t *testing.T) {
 	initWinColorsMap()
-	assert.Len(t, winColorsMap, 5)
+	assert.Len(t, winColorsMap, 6)
 }
 
 func TestIsSupportColor_Base(t *testing.T) {

@@ -112,6 +112,7 @@ func initWinColorsMap() {
 		color.FgHiGreen:  winFgGreen,
 		color.FgHiYellow: winFgYellow,
 		color.FgHiCyan:   winFgLightAqua,
+		color.BgBlack:    winBgBlack,
 	}
 }
 

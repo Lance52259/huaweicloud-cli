@@ -187,19 +187,6 @@ func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*config
 	return c, p, err
 }
 
-func TestGetJsonByte(t *testing.T) {
-	configuration := configuration{
-		CurrentProfile: DefaultProfile,
-		Language:       util.LangCn,
-		Profiles: []Profile{
-			{ProfileName: DefaultProfile},
-		},
-	}
-	bytesValue, err := getJsonByte(configuration)
-	assert.Nil(t, err)
-	assert.True(t, len(bytesValue) > 0)
-}
-
 func TestReadConfigureFile(t *testing.T) {
 	var configuration configuration
 	err := readConfigureFile(meta.ConfigPath, &configuration)

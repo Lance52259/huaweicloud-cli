@@ -21,12 +21,12 @@ func ShowLogConfig(write io.Writer) {
 		util.Errorln(err)
 		return
 	}
-	jsonStr, err := getJsonByte(cliLogger)
+	jsonStr, err := util.ConvertMapToJsonStr(cliLogger)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())))
 		return
 	}
-	util.UnicodeAndPrintPrettyJson(write, string(jsonStr))
+	util.UnicodeAndPrintPrettyJson(write, jsonStr)
 }
 
 func checkLevel(paramKey string, paramValue *meta.InputParam) error {

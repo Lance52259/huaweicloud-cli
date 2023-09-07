@@ -46,7 +46,7 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 	}
 	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
-		if len(conf.Configuration.Profiles) == 0 {
+		if conf.Configuration.isEmpty() {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 			return
 		}
