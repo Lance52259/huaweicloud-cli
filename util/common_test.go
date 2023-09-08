@@ -166,6 +166,7 @@ func TestAnonymizePartial(t *testing.T) {
 	assert.Equal(t, "r"+AnonymousString+"n", AnonymizePartial([]byte("region")))
 	assert.Equal(t, "pro"+AnonymousString+"ect", AnonymizePartial([]byte("project")))
 	assert.Equal(t, "dom"+AnonymousString+"nId", AnonymizePartial([]byte("domainId")))
+	assert.Equal(t, "测"+Asterisk+Asterisk+"文", AnonymizePartial([]byte("测试中文")))
 }
 
 func TestIsElemInSlice(t *testing.T) {

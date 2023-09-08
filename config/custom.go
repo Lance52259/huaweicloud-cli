@@ -22,8 +22,8 @@ type CustomValue struct {
 }
 
 type CustomsConfig struct {
-	CurrentProfile string       `json:"current"`
-	CustomList     []CustomList `json:"profiles"`
+	CurrentProfile string       `json:"current,omitempty"`
+	CustomList     []CustomList `json:"profiles,omitempty"`
 }
 
 type CustomList struct {
@@ -46,6 +46,10 @@ func setCustomParam(conf *Conf, inputParams meta.InputParams) {
 	}
 	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
 	if profileKey == util.NullString {
+		if conf.Configuration.isEmpty() {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
+			return
+		}
 		profileName.Value = conf.Configuration.CurrentProfile
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIPS, profileName.Value))
 		flag, err := util.ReadUserConfirm()

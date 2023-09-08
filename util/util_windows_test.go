@@ -1,0 +1,210 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+//go:build windows
+// +build windows
+
+package util
+
+import (
+	"github.com/fatih/color"
+	"github.com/stretchr/testify/assert"
+	"os"
+	"strings"
+	"syscall"
+	"testing"
+)
+
+var isGitBash = strings.Contains(os.Getenv("TERM"), "xterm")
+
+func TestGetOsLang(t *testing.T) {
+	dllKernel := syscall.NewLazyDLL("Kernel32.dll")
+	proc := dllKernel.NewProc("GetUserDefaultUILanguage")
+	langId, _, _ := proc.Call()
+	if langId != 2052 {
+		assert.Equal(t, LangEn, GetOsLang())
+	} else {
+		assert.Equal(t, LangCn, GetOsLang())
+	}
+}
+
+func TestInitWinColorsMap(t *testing.T) {
+	initWinColorsMap()
+	assert.Len(t, winColorsMap, 6)
+}
+
+func TestIsSupportColor_Base(t *testing.T) {
+	if isGitBash {
+		assert.True(t, IsSupportColor())
+	} else {
+		assert.False(t, IsSupportColor())
+	}
+}
+
+func TestIsSupportColor_Term(t *testing.T) {
+	termEnv := os.Getenv("TERM")
+	err := os.Setenv("TERM", "xterm")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.True(t, IsSupportColor())
+
+	err = os.Setenv("TERM", "tmux-256color")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.True(t, IsSupportColor())
+	if termEnv == NullString {
+		err = os.Unsetenv("TERM")
+	} else {
+		err = os.Setenv("TERM", termEnv)
+	}
+	assert.Nil(t, err)
+}
+
+func TestIsSupportColor_ConEmu(t *testing.T) {
+	conEmuEnv := os.Getenv("ConEmuANSI")
+	err := os.Setenv("ConEmuANSI", "ON")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.True(t, IsSupportColor())
+	if conEmuEnv == NullString {
+		err = os.Unsetenv("ConEmuANSI")
+	} else {
+		err = os.Setenv("ConEmuANSI", conEmuEnv)
+	}
+	assert.Nil(t, err)
+}
+
+func TestDoPrintln(t *testing.T) {
+	supportColor = false
+	if isGitBash {
+		kernel32 = syscall.NewLazyDLL("kernel32.dll")
+		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
+	}
+	doPrintln(errorAttribute, "test")
+	supportColor = true
+	doPrintln(errorAttribute, "test")
+	supportColor = IsSupportColor()
+}
+
+func TestDoPrint(t *testing.T) {
+	supportColor = false
+	if isGitBash {
+		kernel32 = syscall.NewLazyDLL("kernel32.dll")
+		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
+	}
+	doPrint(errorAttribute, "test")
+	supportColor = true
+	doPrint(errorAttribute, "test")
+	supportColor = IsSupportColor()
+}
+
+func TestDoPrintf(t *testing.T) {
+	supportColor = false
+	if isGitBash {
+		kernel32 = syscall.NewLazyDLL("kernel32.dll")
+		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
+	}
+	doPrintf(errorAttribute, "test")
+	supportColor = true
+	doPrintf(errorAttribute, "test")
+	supportColor = IsSupportColor()
+}
+
+func TestColors2code(t *testing.T) {
+	assert.Equal(t, "1;91", colors2code(errorAttribute))
+	assert.Equal(t, NullString, colors2code([]color.Attribute{}))
+}
+
+func TestFormatArgsForPrintln(t *testing.T) {
+	assert.Equal(t, NullString, formatArgsForPrintln(NullString))
+	assert.Equal(t, "test", formatArgsForPrintln("test"))
+	assert.Equal(t, "testA testB", formatArgsForPrintln("testA", "testB"))
+	assert.Equal(t, "testA testB testC", formatArgsForPrintln("testA", "testB", "testC"))
+}
+
+func TestWinPrint(t *testing.T) {
+	winPrint("test", errorAttribute...)
+}
+
+func TestWinPrintln(t *testing.T) {
+	winPrintln("test", errorAttribute...)
+}
+
+func TestColorsToWinAttr(t *testing.T) {
+	if isGitBash {
+		initWinColorsMap()
+	}
+	assert.Equal(t, uint16(0xc), colorsToWinAttr(errorAttribute))
+}
+
+func TestRenderString(t *testing.T) {
+	supportColor = false
+	assert.Equal(t, "test", renderString(colors2code(errorAttribute), "test"))
+	supportColor = true
+	assert.Equal(t, "\x1b[1;91mtest\x1b[0m", renderString(colors2code(errorAttribute), "test"))
+	supportColor = IsSupportColor()
+}
+
+func TestWinInternalPrint(t *testing.T) {
+	winInternalPrint("test", colorsToWinAttr(errorAttribute), false)
+}
+
+func TestSetConsoleTextAttr(t *testing.T) {
+	EqualError(t, setConsoleTextAttr(winDefSetting), "The handle is invalid.")
+}
+
+func TestGetInitAttribute(t *testing.T) {
+	assert.Equal(t, winDefSetting, getInitAttribute(output))
+}
+
+func TestErrorln_Win(t *testing.T) {
+	errorln("test")
+}
+
+func TestInfoln_Win(t *testing.T) {
+	infoln("test")
+}
+
+func TestInfoWithOutLineWrap_Win(t *testing.T) {
+	infoWithOutLineWrap("test")
+}
+
+func TestWarnln_Win(t *testing.T) {
+	warnln("test")
+}
+
+func TestWarnPrintf_Win(t *testing.T) {
+	warnPrintf("%s...\n", "test")
+}
+
+func TestWarnWithOutLineWrap_Win(t *testing.T) {
+	warnWithOutLineWrap("test")
+}
+
+func TestQuestionWithOutLineWrap_Win(t *testing.T) {
+	questionWithOutLineWrap("test")
+}
+
+func TestConfirmationWithOutLineWrap_Win(t *testing.T) {
+	confirmationWithOutLineWrap("test")
+}
+
+func TestNoteln_Win(t *testing.T) {
+	noteln("test")
+}
+
+func TestNoteWithOutLineWrap_Win(t *testing.T) {
+	noteWithOutLineWrap(write, "test")
+}
+
+func TestNoteWrite_Win(t *testing.T) {
+	noteWrite(write, "test")
+}
+
+func TestInfoWrite_Win(t *testing.T) {
+	infoWrite(write, "test")
+}

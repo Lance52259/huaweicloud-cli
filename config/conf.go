@@ -269,15 +269,17 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 		util.Errorln(conf.GetErr)
 		return
 	}
-	var getCurrentProfile bool
 	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if profileKey == util.NullString {
-		getCurrentProfile = true
+		if conf.Configuration.isEmpty() {
+			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
+			return
+		}
 		profileName.Value = conf.Configuration.CurrentProfile
 	}
 	profile, ok := conf.Configuration.GetProfile(profileName.Value)
 	if !ok {
-		if getCurrentProfile {
+		if profileKey == util.NullString {
 			util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName)))
 		} else {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
@@ -285,27 +287,30 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 		return
 	}
 	var err error
-	var jsonStr []byte
+	var jsonStr string
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
+		if len(profile.CustomParam) == 0 {
+			profile.CustomParam = make(map[string]*CustomValue, 0)
+		}
 		if err = profile.purifyCustomValue(); err != nil {
 			util.Errorln(util.CliTagError(err))
 			return
 		}
-		jsonStr, err = getJsonByte(profile.CustomParam)
+		jsonStr, err = util.ConvertMapToJsonStr(profile.CustomParam)
 	} else {
 		if err = profile.purifyAuthValue(); err != nil {
 			util.Errorln(util.CliTagError(err))
 			return
 		}
-		jsonStr, err = getJsonByte(profile)
+		jsonStr, err = util.ConvertMapToJsonStr(profile)
 	}
 	if err != nil {
 		util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
 		util.Errorln(util.CliTagError(err))
 		return
 	}
-	configCmdOutput(paramMap, write, string(jsonStr))
+	configCmdOutput(paramMap, write, jsonStr)
 }
 
 // 配置项列表查询
@@ -315,14 +320,16 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 		return
 	}
 	profiles := conf.Configuration.Profiles
-	var customsConfig CustomsConfig
 	var err error
-	var jsonStr []byte
+	var jsonStr string
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
-		customsConfig = CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: []CustomList{}}
+		customsConfig := CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: make([]CustomList, 0)}
 		for i := range profiles {
-			profiles[i].config = conf.Configuration
+			profiles[i].SetConfiguration(conf.Configuration)
+			if len(profiles[i].CustomParam) == 0 {
+				profiles[i].CustomParam = make(map[string]*CustomValue, 0)
+			}
 			if err = profiles[i].purifyCustomValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
 				return
@@ -330,10 +337,10 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 			customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
 				Customs: profiles[i].CustomParam})
 		}
-		jsonStr, err = getJsonByte(customsConfig)
+		jsonStr, err = util.ConvertMapToJsonStr(customsConfig)
 	} else {
 		for i := range profiles {
-			profiles[i].config = conf.Configuration
+			profiles[i].SetConfiguration(conf.Configuration)
 			if err = profiles[i].purifyAuthValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
 				return
@@ -344,13 +351,13 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
 			conf.Configuration.LocalDea = util.UnknownDea
 		}
-		jsonStr, err = getJsonByte(conf.Configuration)
+		jsonStr, err = util.ConvertMapToJsonStr(conf.Configuration)
 	}
 	if err != nil {
 		util.CLIDebug("Failed to marshal the configuration: " + err.Error())
 		util.Errorln(util.CliTagError(err))
 	}
-	configCmdOutput(paramMap, write, string(jsonStr))
+	configCmdOutput(paramMap, write, jsonStr)
 }
 
 // 检查配置文件格式是否正确

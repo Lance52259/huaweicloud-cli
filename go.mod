@@ -14,8 +14,9 @@ require (
 	github.com/stretchr/testify v1.7.0
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.7.0
+	golang.org/x/sys v0.6.0
 	golang.org/x/term v0.6.0
 	huaweicloud.com/obs/obs-util v0.0.3-202212141500-202212141500
 )
 
-replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220722155257-8c9f86f7a55f
+replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220829200755-d48e67d00261

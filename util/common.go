@@ -254,12 +254,13 @@ func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
 
 // 对私密信息进行部分脱敏处理
 func AnonymizePartial(b []byte) string {
-	if len(b) > 6 {
-		return string(b[0:3]) + AnonymousString + string(b[len(b)-3:])
-	} else if len(b) > 2 {
-		return string(b[0:1]) + strings.Repeat(Asterisk, len(b)-2) + string(b[len(b)-1:])
+	r := []rune(string(b))
+	if len(r) > 6 {
+		return string(r[0:3]) + AnonymousString + string(r[len(r)-3:])
+	} else if len(r) > 2 {
+		return string(r[0:1]) + strings.Repeat(Asterisk, len(r)-2) + string(r[len(r)-1:])
 	} else {
-		return strings.Repeat(Asterisk, len(b))
+		return strings.Repeat(Asterisk, len(r))
 	}
 }
 

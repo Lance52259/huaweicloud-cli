@@ -248,15 +248,6 @@ func (c *configuration) assignDefaultValue() bool {
 	return saveFlag
 }
 
-func getJsonByte(config interface{}) ([]byte, error) {
-	jsonByte, err := util.ToEscapeByte(config) // 转换成JSON返回的是byte[]
-	if err != nil {
-		util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
-		return nil, err
-	}
-	return jsonByte, nil
-}
-
 func deleteProfile(c *configuration, profileName string) {
 	c.deleteProfile(profileName)
 	// 修改CurrentProfile的值

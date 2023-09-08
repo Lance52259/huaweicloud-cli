@@ -15,12 +15,12 @@ func TestConfigCmdOutput(t *testing.T) {
 		OutputCols: &meta.InputParam{Value: "testKey2", HasParsed: true},
 		OutputNum:  &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
 	testMap := map[string]string{"testKey1": "testValue1", "testKey2": "testValue2", "testKey3": "testValue3", "testKey4": "testValue4"}
-	jsonStr, err := getJsonByte(testMap)
+	jsonStr, err := util.ConvertMapToJsonStr(testMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	configCmdOutput(inputMap, write, string(jsonStr))
+	configCmdOutput(inputMap, write, jsonStr)
 	assert.Equal(t, util.NullString, write.String())
 
 	inputMap = meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey2", HasParsed: true},

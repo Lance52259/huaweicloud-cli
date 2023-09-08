@@ -9,23 +9,17 @@ import (
 )
 
 var (
-	// Error color style
-	Error = color.New(color.Bold, color.FgHiRed)
-	// Info color style
-	Info = color.New(color.Bold, color.FgHiGreen)
-	// Warn color style
-	Warn = color.New(color.Bold, color.FgHiYellow)
-	// Confirmation color style
-	Confirmation = color.New(color.Bold, color.FgHiYellow)
-	// Note color style
-	Note = color.New(color.Bold, color.FgHiCyan)
-	// Question color style
-	Question = color.New(color.Bold, color.BgBlack)
+	errorAttribute        = []color.Attribute{color.Bold, color.FgHiRed}    // Error color style
+	infoAttribute         = []color.Attribute{color.Bold, color.FgHiGreen}  // Info color style
+	warnAttribute         = []color.Attribute{color.Bold, color.FgHiYellow} // Warn color style
+	confirmationAttribute = []color.Attribute{color.Bold, color.FgHiYellow} // Confirmation color style
+	noteAttribute         = []color.Attribute{color.Bold, color.FgHiCyan}   // Note color style
+	questionAttribute     = []color.Attribute{color.Bold, color.BgBlack}    // Question color style
 	// 是否打印warning信息
 	WarnMode = true
 )
 
-func init() {
+func initMsg() {
 	paramDictCN()
 	paramDictEN()
 	outPutParamDictCN()
@@ -90,15 +84,14 @@ func Errorln(a interface{}) {
 	// 打印前记录日志
 	CliLogError(a)
 	if cliError, ok := a.(CliErrorType); ok {
-		Error.Println(fmt.Sprint(cliError.errTag, cliError.errMessage))
-	} else {
-		Error.Println(a)
+		a = fmt.Sprint(cliError.errTag, cliError.errMessage)
 	}
+	errorln(a)
 }
 
 // Infoln 以 Info style 打印信息
 func Infoln(a ...interface{}) {
-	Info.Println(a...)
+	infoln(a...)
 }
 
 // Warnln 以 Warn style 打印信息
@@ -106,12 +99,12 @@ func Warnln(a ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	Warn.Println(a...)
+	warnln(a...)
 }
 
 // 以 Confirmation style 打印信息,不换行
 func ConfirmationWithOutLineWrap(a ...interface{}) {
-	Confirmation.Print(a...)
+	confirmationWithOutLineWrap(a...)
 }
 
 // 以 Warn style 打印信息,不换行
@@ -119,17 +112,17 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	Warn.Print(a...)
+	warnWithOutLineWrap(a...)
 }
 
 // 以 Question style 打印信息
 func QuestionWithOutLineWrap(a ...interface{}) {
-	Question.Print(a...)
+	questionWithOutLineWrap(a...)
 }
 
 // 以 Info style 打印信息,不换行
 func InfoWithOutLineWrap(a ...interface{}) {
-	Info.Print(a...)
+	infoWithOutLineWrap(a...)
 }
 
 // 以特定格式输出Warn信息
@@ -137,21 +130,17 @@ func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	Warn.Printf(format, a...)
+	warnPrintf(format, a...)
 }
 
-// Noteln 以 Note style 打印信息并换行
+// Noteln 以 Note style 打印信息
 func Noteln(a ...interface{}) {
-	Note.Println(a...)
+	noteln(a...)
 }
 
 // Noteln 以 Note style 打印信息
 func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
-	if IsWindows() {
-		Note.Print(a...)
-	} else {
-		WritePrint(write, "%s", color.New(color.Bold, color.FgHiCyan).Sprint(a...))
-	}
+	noteWithOutLineWrap(write, a...)
 }
 
 // 根据write对象是否为空，输出参数内容
@@ -165,20 +154,12 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 
 // 以流的形式打印Note信息
 func NoteWrite(write io.Writer, a ...interface{}) {
-	if IsWindows() {
-		Noteln(a...)
-	} else {
-		WritePrint(write, "%s\n", color.New(color.Bold, color.FgHiCyan).Sprint(a...))
-	}
+	noteWrite(write, a...)
 }
 
 // 以流的形式打印Info信息
 func InfoWrite(write io.Writer, a ...interface{}) {
-	if IsWindows() {
-		Infoln(a...)
-	} else {
-		WritePrint(write, "%s\n", color.New(color.Bold, color.FgHiGreen).Sprint(a...))
-	}
+	infoWrite(write, a...)
 }
 
 // 判断是否需要打印提示信息
