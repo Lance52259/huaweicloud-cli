@@ -86,7 +86,6 @@ const (
 	Comma               = ","
 	Colon               = ":"
 	AtSign              = "@"
-	ParamWithEmptyValue = "$"
 	Semicolon           = ";"
 	RefSeparator        = "/"
 	ParamOnePrefix      = "-"
@@ -160,6 +159,8 @@ const (
 	DotCom                  = ".com"
 	dotCn                   = ".cn"
 	SpaceUrlEncodeStr       = "%20"
+	EmptyMap                = "{}"
+	EmptyArray              = "[]"
 )
 
 type responseError struct {

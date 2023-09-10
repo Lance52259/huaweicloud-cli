@@ -22,18 +22,24 @@ func TestCheckAKSKLen(t *testing.T) {
 }
 
 func TestCheckRetryCount(t *testing.T) {
-	value, result := CheckRetryCount(RetryCountWithCli, &meta.InputParam{Value: "1", HasParsed: true})
+	value, err := CheckRetryCount(RetryCountWithCli, &meta.InputParam{Value: "1", HasParsed: true})
 	assert.Equal(t, 1, value)
-	assert.Nil(t, result)
-	value, result = CheckRetryCount(RetryCountWithCli, &meta.InputParam{Value: "6", HasParsed: true})
+	assert.Nil(t, err)
+	value, err = CheckRetryCount(RetryCountWithCli, &meta.InputParam{Value: "6", HasParsed: true})
 	assert.Equal(t, 6, value)
-	assert.NotNil(t, result)
-	value, result = CheckRetryCount(RetryCount, &meta.InputParam{Value: "-1", HasParsed: true})
-	assert.Equal(t, -1, value)
-	assert.NotNil(t, result)
-	value, result = CheckRetryCount(RetryCountWithCli, &meta.InputParam{Value: "aa", HasParsed: true})
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	value, err = CheckRetryCount(RetryCount, &meta.InputParam{Value: "aa", HasParsed: true})
 	assert.Equal(t, 0, value)
-	assert.NotNil(t, result)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+}
+
+func TestIsValidRetryCount(t *testing.T) {
+	err := IsValidRetryCount(RetryCountWithCli, 1)
+	assert.Nil(t, err)
+	err = IsValidRetryCount(RetryCountWithCli, 6)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = IsValidRetryCount(RetryCount, -1)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 }
 
 func TestAllParamForAkSkExist(t *testing.T) {

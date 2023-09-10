@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -19,13 +18,18 @@ type matchBodyParser struct {
 	inputSpt    []string
 }
 
-func (mbp *matchBodyParser) getParamName() string {
-	return strings.TrimPrefix(mbp.paramKey, "body.")
+func (mbp *matchBodyParser) getParamKey() string {
+	return mbp.paramKey
 }
 
 func (mbp *matchBodyParser) setParamNameSplit() {
-	mbp.apiParamSpt = strings.Split("body."+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
-	mbp.inputSpt = strings.Split(mbp.paramKey, util.Separator)
+	if mbp.paramValue.MatchedApiParam.IsPlaceholder {
+		mbp.apiParamSpt = []string{tagBody}
+		mbp.inputSpt = []string{tagBody}
+	} else {
+		mbp.apiParamSpt = strings.Split(tagBody+util.Separator+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
+		mbp.inputSpt = strings.Split(tagBody+util.Separator+mbp.paramKey, util.Separator)
+	}
 }
 
 func (mbp *matchBodyParser) getInputSplit() []string {
@@ -43,96 +47,67 @@ func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int,
 	return mbp.checkAndSetValueForTotalMatched(parentItem, index, currentKey)
 }
 
+// 判断当前参数是否是基础数据类型
+func isBaseParamType(paramType string) bool {
+	return paramType == string(model.StringType) || paramType == string(model.FileParamType) || paramType == string(model.IntegerType) ||
+		paramType == string(model.NumberType) || paramType == string(model.FloatType) || paramType == string(model.BooleanType)
+}
+
+// 给基础类型参数赋值
+func buildBashTypeParam(upItem map[string]interface{}, mbp *matchBodyParser, currentKey string) error {
+	parsedValue, err := model.IsBaseTypeValueValid(&(mbp.paramValue.MatchedApiParam),
+		mbp.paramValue.MatchedApiParam.ParamType, mbp.getParamKey(), mbp.paramValue.Value)
+	if err != nil {
+		return err
+	}
+	upItem[currentKey] = buildTotalMatchedBodyValue(parsedValue, mbp.paramValue.IsEncrypt)
+	return nil
+}
+
 func (mbp *matchBodyParser) checkAndSetValueForTotalMatched(parentItem *interface{}, index int, currentKey string) error {
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		// xx.yy（其中yy对应的值是map）,给yy赋值
+		// xx.yy(其中yy对应的值是map),给yy赋值
 		if strings.HasPrefix(mbp.paramValue.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			// 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不必类型转换
-			parentMap[currentKey] = valueForDryRun(mbp.paramValue)
+			parentMap[currentKey] = buildTotalMatchedBodyValue(mbp.paramValue.Value, mbp.paramValue.IsEncrypt)
 			return nil
 		}
-		if paramFunc, ok := parseParamKeyAndValue[mbp.paramValue.MatchedApiParam.ParamType]; ok {
-			return paramFunc(parentMap, currentKey, mbp.getParamName(), mbp.paramValue, mbp.paramValue.MatchedApiParam)
-		} else if model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
-			// xx.yy.[N]（其中[N]对应的值是map），给[N]赋值（理论上说走不到这个分支上）
-			return parseArrayLike(parentMap, mbp, index, currentKey)
+		if isBaseParamType(mbp.paramValue.MatchedApiParam.ParamType) {
+			return buildBashTypeParam(parentMap, mbp, currentKey)
 		} else if strings.EqualFold(mbp.paramValue.MatchedApiParam.ParamType, string(model.ObjectType)) {
 			setObjectParamValue(currentKey, mbp.paramValue, parentMap)
 			return nil
 		}
-	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.ParamTypeIsItem(mbp.paramValue.MatchedApiParam.ParamType) {
-		// xx.[N]（其中[N]对应的值是array），给[N]赋值
-		return parseSliceArrayLike(&parentArr, mbp, index, currentKey)
+	} else if parentArr, ok := (*parentItem).([]interface{}); ok && model.IsArrayParamType(mbp.paramValue.MatchedApiParam.ParamType) {
+		// xx.[N](其中[N]对应的值是array),给[N]赋值
+		return parseSliceArrayLike(&parentArr, mbp, index)
 	}
-	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, mbp.getParamName(), mbp.paramValue.MatchedApiParam.ParamType))
+	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, mbp.getParamKey(), mbp.paramValue.MatchedApiParam.ParamType))
 }
 
 func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interface{}, index int, currentKey string) error {
-	isDigit := mbp.currentIsDigits(len(mbp.inputSpt) - 1)
-	value := buildBlankValue(mbp.paramValue)
 	if parentMap, ok := (*parentItem).(map[string]interface{}); ok {
-		if isDigit {
-			// xx.yy.[N]（其中[N]对应的是map），给[N]赋值（理论上说走不到这个分支上）
-			if parentArr, ok := parentMap[currentKey].([]interface{}); ok {
-				return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
-			}
-		} else {
-			// xx.yy，给yy赋值
-			return checkAndSetMapBlankValue(parentMap, currentKey, value, mbp.getParamName())
-		}
+		// xx.yy,给yy赋值
+		return checkAndSetMapBlankValue(parentMap, mbp, currentKey)
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
-		// xx.[N]（其中[N]对应的是array），给[N]赋值
+		// xx.[N](其中[N]对应的是array),给[N]赋值
 		if index > len(parentArr) {
 			return errors.New(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 		}
-		return checkAndSetArrBlankValue(&parentArr, value, index, mbp.getParamName())
+		return checkAndSetArrBlankValue(&parentArr, mbp, index)
 	}
-	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamName()))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamKey()))
 }
 
 func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem map[string]interface{}) {
 	var paramMap interface{}
-	var strData = []byte(valueForDryRun(paramValue))
-	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
-	if json.Unmarshal(strData, &paramMap) != nil {
-		upItem[paramKey] = valueForDryRun(paramValue)
+	err := json.Unmarshal([]byte(paramValue.Value), &paramMap)
+	if err != nil {
+		// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
+		upItem[paramKey] = buildTotalMatchedBodyValue(paramValue.Value, paramValue.IsEncrypt)
 	} else {
-		upItem[paramKey] = paramMap
+		upItem[paramKey] = buildTotalMatchedBodyValue(paramMap, paramValue.IsEncrypt)
 	}
-}
-
-// 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(parentItem map[string]interface{}, p *matchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.paramValue.MatchedApiParam, parentItem[currentKey].([]interface{}), index, p.getParamName()); err != nil {
-		return err
-	}
-	paramType := getArrayParamType(p.paramValue.MatchedApiParam.ParamType)
-	upItemMap := map[string]interface{}{currentKey: p.paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(upItemMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
-		if err != nil {
-			return err
-		}
-	}
-	(parentItem[currentKey].([]interface{}))[index-1] = upItemMap[currentKey]
-	return nil
-}
-
-// 获取数组类型参数的最里层的参数类型
-func getArrayParamType(paramType string) string {
-	if !model.ParamTypeIsItem(paramType) {
-		return paramType
-	}
-	compile := regexp.MustCompile("array<(.*)>")
-	for model.ParamTypeIsItem(paramType) {
-		subMatch := compile.FindStringSubmatch(paramType)
-		if len(subMatch) == 2 {
-			paramType = subMatch[1]
-		} else {
-			return paramType
-		}
-	}
-	return paramType
 }
 
 // 数组元素个数校验
@@ -147,19 +122,15 @@ func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, in
 }
 
 // 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(parentArr *[]interface{}, p *matchBodyParser, index int, currentKey string) error {
-	if err := IsArrayValueValid(p.paramValue.MatchedApiParam, *parentArr, index, p.getParamName()); err != nil {
+func parseSliceArrayLike(parentArr *[]interface{}, mbp *matchBodyParser, index int) error {
+	if err := IsArrayValueValid(mbp.paramValue.MatchedApiParam, *parentArr, index, mbp.getParamKey()); err != nil {
 		return err
 	}
-	paramType := getArrayParamType(p.paramValue.MatchedApiParam.ParamType)
-	currentMap := map[string]interface{}{currentKey: p.paramValue.Value}
-	if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
-		err := paramFunc(currentMap, currentKey, p.getParamName(), p.paramValue, p.paramValue.MatchedApiParam)
-		if err != nil {
-			return err
-		}
+	parsedValue, err := model.IsBaseTypeValueValid(&(mbp.paramValue.MatchedApiParam), model.GetArrayParamType(mbp.paramValue.MatchedApiParam.ParamType), mbp.getParamKey(), mbp.paramValue.Value)
+	if err != nil {
+		return err
 	}
-	(*parentArr)[index-1] = currentMap[currentKey]
+	(*parentArr)[index-1] = buildTotalMatchedBodyValue(parsedValue, mbp.paramValue.IsEncrypt)
 	return nil
 }
 
@@ -203,13 +174,13 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) erro
 			parentItem = childItem
 			val, ok := childItem.(map[string]interface{})
 			if !ok {
-				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamKey(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
 			}
-			if childItem = val[currentMapKey]; childItem != nil {
+			if childItem, ok = val[currentMapKey]; ok {
 				continue
 			}
 			if childItem, currentMapKey, needSkipIdx = getBodyValueWhenKeyNotExist(val, inputSplit, idx); childItem == nil {
-				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamKey(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
 			}
 			if _, ok := val[util.NullString]; ok {
 				// 如果是自定义名字的对象，将对应的自定义名字设置上
@@ -245,14 +216,8 @@ func getBodyValueWhenKeyNotExist(val map[string]interface{}, inputSplit []string
 	return nil, currentKey, currentIndex
 }
 
-// 构造body时，校验当前body参数是否已成功匹配到api参数
-func matchedApiParam(apiParam meta.InnerParam) bool {
-	return apiParam.ParamName != util.NullString
-}
-
-// 使用原始的body体，通过cli层级关系 填充json，然后删除空白的参数
+// 使用原始的body体，通过cli层级关系填充json，然后删除空白的参数
 func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
-	var validBody interface{}
 	var err error
 	for _, name := range sortedBodyParams {
 		// 获取参数的参数名
@@ -260,65 +225,100 @@ func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, body
 		if !ok {
 			continue
 		}
-		if !matchedApiParam(inputParam.MatchedApiParam) {
+		if !model.IsMatch(inputParam.MatchedApiType) {
 			return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, name))
 		}
-		bp := &matchBodyParser{paramKey: addBodyPrefix(name), paramValue: inputParam}
-		if err = setBodyParamValue(bp, bodyMap); err != nil {
+		if err = setBodyParamValue(&matchBodyParser{paramKey: name, paramValue: inputParam}, bodyMap); err != nil {
 			return nil, err
 		}
 	}
 	// 清理body中的因自定义参数的占位符而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体参数名及参数值被追加其后
-	validBody = util.CopyValidObjItem(bodyMap)
-	return restoringEmptyValue(validBody), nil
+	return cleanupBodyItem(bodyMap), nil
+}
+
+// 提取结构体中的用户入参，清理其中的初始值
+func cleanupBodyItem(value interface{}) interface{} {
+	if valueMap, ok := value.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for k, v := range valueMap {
+			// 去除空字符串参数的 value中存在填充的默认值情况
+			if k == util.NullString {
+				continue
+			}
+			simplified := cleanupBodyItem(v)
+			if s, ok := simplified.(wrapper); ok {
+				newMap[k] = s.value
+			} else if simplified != nil {
+				newMap[k] = simplified
+			}
+		}
+		if len(newMap) == 0 {
+			// 将长度为0(或仅声明类型，实际为nil)的map作为interface{}返回后,会使其无法被正确判断为nil,故此处做处理直接返回nil
+			return nil
+		}
+		return newMap
+	} else if valueSlice, ok := value.([]interface{}); ok {
+		newSlice := make([]interface{}, 0)
+		for _, v := range valueSlice {
+			simplified := cleanupBodyItem(v)
+			if s, ok := simplified.(wrapper); ok {
+				newSlice = append(newSlice, s.value)
+			} else if simplified != nil {
+				newSlice = append(newSlice, simplified)
+			}
+		}
+		if len(newSlice) == 0 {
+			return nil
+		}
+		return newSlice
+	}
+	if _, ok := value.(wrapper); !ok {
+		return nil
+	}
+	return value
 }
 
 // 校验array类型的“部分匹配”的参数参数值是否符合逻辑
-func checkAndSetArrBlankValue(parentArr *[]interface{}, value simplifyValue, index int, paramKey string) error {
+func checkAndSetArrBlankValue(parentArr *[]interface{}, mbp *matchBodyParser, index int) error {
 	if _, ok := (*parentArr)[index-1].(map[string]interface{}); ok {
-		if value.valueType != blankMap {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
+		if mbp.paramValue.Value != util.EmptyMap {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), mbp.getParamKey()))
 		}
-		(*parentArr)[index-1] = value
-	}
-	if _, ok := (*parentArr)[index-1].([]interface{}); ok {
-		if value.valueType != blackArr {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
+		(*parentArr)[index-1] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}, 0), mbp.paramValue.IsEncrypt)}
+	} else if _, ok := (*parentArr)[index-1].([]interface{}); ok {
+		if mbp.paramValue.Value != util.EmptyArray {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), mbp.getParamKey()))
 		}
-		(*parentArr)[index-1] = value
+		(*parentArr)[index-1] = wrapper{value: bodyValueForDryRun(make([]interface{}, 0), mbp.paramValue.IsEncrypt)}
 	}
 	return nil
 }
 
-// 对于“部分匹配”的参数根据实际参数值，返回 simplifyValue 类型的值，以便后续参数构造
-func buildBlankValue(paramValue *meta.InputParam) simplifyValue {
-	if svt, ok := simplifyTypeMap[paramValue.Value]; ok {
-		return simplifyValue{valueType: svt, transformedValue: valueForBlank(paramValue, svt)}
+// 根据参数是否需要匿名处理，返回处理后的body参数值
+func bodyValueForDryRun(value interface{}, isEncrypt bool) interface{} {
+	if isDryRun() && isEncrypt {
+		return util.AnonymizeAll()
 	}
-	value := valueForDryRun(paramValue)
-	var result interface{}
-	// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
-	err := json.Unmarshal([]byte(value), &result)
-	if err != nil {
-		return simplifyValue{valueType: customString, transformedValue: value}
-	}
-	return simplifyValue{valueType: customInterface, transformedValue: result}
+	return value
+}
+
+// 对于“完全匹配”的参数根据实际参数值，返回 wrapper 类型的值，以便后续参数构造，及删除body框架中的初始值
+func buildTotalMatchedBodyValue(value interface{}, isEncrypt bool) wrapper {
+	return wrapper{value: bodyValueForDryRun(value, isEncrypt)}
 }
 
 // 校验map类型的“部分匹配”的参数参数值是否符合逻辑
-func checkAndSetMapBlankValue(parentMap map[string]interface{}, currentKey string, value simplifyValue, paramKey string) error {
+func checkAndSetMapBlankValue(parentMap map[string]interface{}, mbp *matchBodyParser, currentKey string) error {
 	if _, ok := parentMap[currentKey].(map[string]interface{}); ok {
-		if value.valueType != blankMap {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), paramKey))
+		if mbp.paramValue.Value != util.EmptyMap {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), mbp.getParamKey()))
 		}
-		parentMap[currentKey] = value
-		return nil
-	}
-	if _, ok := parentMap[currentKey].([]interface{}); ok {
-		if value.valueType != blackArr {
-			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), paramKey))
+		parentMap[currentKey] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}, 0), mbp.paramValue.IsEncrypt)}
+	} else if _, ok := parentMap[currentKey].([]interface{}); ok {
+		if mbp.paramValue.Value != util.EmptyArray {
+			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), mbp.getParamKey()))
 		}
-		parentMap[currentKey] = value
+		parentMap[currentKey] = wrapper{value: bodyValueForDryRun(make([]interface{}, 0), mbp.paramValue.IsEncrypt)}
 	}
 	return nil
 }

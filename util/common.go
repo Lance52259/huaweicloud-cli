@@ -117,35 +117,6 @@ func isEmpty(obj interface{}) bool {
 	return obj == nil || obj == NullString
 }
 
-// 拷贝非空值
-func CopyValidObjItem(value interface{}) interface{} {
-	if valueMap, ok := value.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for k, v := range valueMap {
-			// 去除空字符串参数的 value中存在填充的默认值情况
-			if k == NullString {
-				continue
-			}
-			var tmpVar = CopyValidObjItem(v)
-			if !isEmpty(tmpVar) {
-				newMap[k] = tmpVar
-			}
-		}
-		return newMap
-	} else if valueSlice, ok := value.([]interface{}); ok {
-		newSlice := make([]interface{}, 0)
-		for _, v := range valueSlice {
-			var tmpVar = CopyValidObjItem(v)
-			if !isEmpty(tmpVar) {
-				newSlice = append(newSlice, tmpVar)
-			}
-		}
-		return newSlice
-	}
-	// 普通类型
-	return value
-}
-
 func isDigit(char byte) bool {
 	return (char <= '9') && (char >= '0')
 }

@@ -23,40 +23,40 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile := config.Profile{ProfileName: config.DefaultProfile}
-	profile.SetConfiguration(configure)
-	err = GetCred(request, &profile, meta.XAuthToken)
+	p := config.Profile{ProfileName: config.TagDefault}
+	p.SetConfiguration(configure)
+	err = GetCred(request, &p, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 
-	profile.XAuthToken = "tk"
-	err = GetCred(request, &profile, meta.XAuthToken)
+	p.XAuthToken = "tk"
+	err = GetCred(request, &p, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
-	err = profile.SetToken(config.XAuthToken, []byte("tk"))
+	err = p.SetToken(config.XAuthToken, []byte("tk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = GetCred(request, &profile, meta.XAuthToken)
+	err = GetCred(request, &p, meta.XAuthToken)
 	assert.Nil(t, err)
 
-	profile.AccessKeyId = "ak"
-	err = GetCred(request, &profile, meta.AkSk)
+	p.AccessKeyId = "ak"
+	err = GetCred(request, &p, meta.AkSk)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
-	err = profile.SetAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
+	err = p.SetAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 
-	err = GetCred(request, &profile, meta.AkSk)
+	err = GetCred(request, &p, meta.AkSk)
 	assert.Nil(t, err)
 
-	err = GetCred(request, &profile, util.NullString)
+	err = GetCred(request, &p, util.NullString)
 	assert.Nil(t, err)
 
-	err = GetCred(request, &profile, meta.DerivedAkSk)
+	err = GetCred(request, &p, meta.DerivedAkSk)
 	assert.Nil(t, err)
 }
 

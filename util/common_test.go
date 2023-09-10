@@ -17,8 +17,6 @@ var (
 	jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
 	jsonSuffixStr = `"Parents": [{"first": "Melania","last": "Trump"},{"Fist": "Donald","Last": "Trump"}]`
 	jsonStr       = `{` + jsonPrefixStr + `"Age": 12,` + jsonSuffixStr + `}`
-	jsonEmptyStr  = `{"Address": {"City": "New York","Test": "","Street": "Carlton Rd"},"Citizenship": ["China","USA","","Canada"],"Name":
-"Barron Trump","Age": "","Parents": [{"first": "Melania","": "Trump"},{"first": "","last": ""},{"Fist": "Donald","Last": "Trump"}]}`
 	text     = "hello world"
 	path     = "test.txt"
 	testPath = "test"

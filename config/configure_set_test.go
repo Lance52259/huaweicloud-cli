@@ -23,8 +23,8 @@ func TestSetOffline(t *testing.T) {
 
 func TestSetCurrentProfile(t *testing.T) {
 	conf := configuration{}
-	conf.setCurrentProfile(DefaultProfile)
-	assert.Equal(t, DefaultProfile, conf.CurrentProfile)
+	conf.setCurrentProfile(TagDefault)
+	assert.Equal(t, TagDefault, conf.CurrentProfile)
 }
 
 func TestSetAgreePrivacy_configure(t *testing.T) {
@@ -267,11 +267,11 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 
 	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
 	paramMap[Mode] = &meta.InputParam{Value: "test"}
-	err = ModifyAndSaveConfiguration(conf, DefaultProfile, paramMap)
+	err = ModifyAndSaveConfiguration(conf, TagDefault, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(GetShowModeList()))))
 
 	paramMap[AgName] = &meta.InputParam{Value: "test"}
-	err = ModifyProfile(conf, DefaultProfile, paramMap)
+	err = ModifyProfile(conf, TagDefault, paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	delete(paramMap, Lang)

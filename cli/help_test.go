@@ -167,6 +167,12 @@ func TestPrintLogo(t *testing.T) {
 	write.Reset()
 }
 
+func TestHasEndSymbol(t *testing.T) {
+	assert.False(t, hasEndSymbol("test"))
+	assert.True(t, hasEndSymbol("test."))
+	assert.True(t, hasEndSymbol("test。"))
+}
+
 func TestGetUsage(t *testing.T) {
 	param := meta.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
 	symbol := "。"

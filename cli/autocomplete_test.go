@@ -368,7 +368,7 @@ func TestGetSystemCommandParam_Configure(t *testing.T) {
 	ctx.InputParams = make(meta.InputParams, 0)
 	for _, v := range []string{util.LangCn, util.LangEn} {
 		ctx.Command.Conf.Configuration.Language = v
-		for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.DefaultProfile} {
+		for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation, config.InitOperation, config.TestOperation, config.TagDefault} {
 			ctx.Command.Operation = val
 			result = complete.getSystemCommandParam(ctx)
 			suggests, ok := configParamPrompt[val]
@@ -532,14 +532,14 @@ func TestCompleteParamValues(t *testing.T) {
 		{Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""}, {Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""}, {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""}}
 	assert.Equal(t, except, paramValues)
 	var err error
-	complete.CurrentArgs = "--region="
+	complete.CurrentArgs = "--cli-region="
 	ctx.Command.Service = "vpc"
 	ctx.Command.Operation = "NeutronCreateSubnet/v2"
 	ctx.Command.IsMultipleVersion = false
 	ctx.Command.Definition, err = getApiDetails(ctx.Command)
 	assert.Nil(t, err)
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	except = []prompt.Suggest{{Text: "--region=\"cn-north-7\""}, {Text: "--region=\"br-iaas-odin1\""}}
+	except = []prompt.Suggest{{Text: "--cli-region=\"cn-north-7\""}, {Text: "--cli-region=\"br-iaas-odin1\""}}
 	assert.Equal(t, except, paramValues)
 
 	complete.CurrentArgs = "--subnet.enable_dhcp="
@@ -552,16 +552,16 @@ func TestCompleteParamValues(t *testing.T) {
 	except = []prompt.Suggest{{Text: "--subnet.ipv6_ra_mode=\"dhcpv6-stateful\""}}
 	assert.Equal(t, except, paramValues)
 
-	complete.CurrentArgs = "--region="
+	complete.CurrentArgs = "--cli-region="
 	ctx.InputParams = meta.InputParams{model.UserProjectId: &meta.InputParam{Value: "test", HasParsed: true}}
 	promptProjectIDs = map[string]string{"test": "br-iaas-odin1"}
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--cli-region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
 	promptProjectIDs = map[string]string{}
 
 	ctx.Command.IsHelp = true
 	paramValues = complete.completeParamValues(ctx, tmpRegion)
-	assert.Equal(t, []prompt.Suggest{{Text: "--region=\"cn-north-7\"", Description: util.NullString}, {Text: "--region=\"br-iaas-odin1\"", Description: ""}}, paramValues)
+	assert.Equal(t, []prompt.Suggest{{Text: "--cli-region=\"cn-north-7\"", Description: util.NullString}, {Text: "--cli-region=\"br-iaas-odin1\"", Description: util.NullString}}, paramValues)
 
 	complete.CurrentArgs = "--cli-lang="
 	ctx.Command.IsHelp = false

@@ -4,7 +4,6 @@ package cli
 import (
 	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -71,15 +70,6 @@ var (
 )
 
 var (
-	parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, currentKey, paramKey string, paramValue *meta.InputParam, innerParam meta.InnerParam) error{
-		string(model.StringType):    parseStringAndFile,
-		string(model.FileParamType): parseStringAndFile,
-		string(model.IntegerType):   parseInteger,
-		string(model.NumberType):    parseNumberAndFloat,
-		string(model.FloatType):     parseNumberAndFloat,
-		string(model.BooleanType):   parseBoolean,
-	}
-
 	cmdOperations = map[string]func(ctx *model.Context){
 		model.VersionOperate:      system.ShowVersion,
 		model.UpdateOperate:       system.UpdateCli,
@@ -96,12 +86,6 @@ var (
 		model.LogOperate:          buildLogOperateMap,
 		model.TemplateOperate:     buildTemplateOperateSuggests,
 		model.MetaOperate:         buildMetaOperateSuggests,
-	}
-
-	simplifyTypeMap = map[string]simplifyValueType{
-		util.NullString: blankString,
-		"{}":            blankMap,
-		"[]":            blackArr,
 	}
 )
 
@@ -164,27 +148,9 @@ var (
 	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )
 
-type simplifyValue struct {
-	valueType        simplifyValueType
-	transformedValue blankValue
+type wrapper struct {
+	value interface{} // 保留处理后的参数值，便于body结构体清洗原本用于占位的模板数据
 }
-
-type simplifyValueType int
-
-const (
-	blankString simplifyValueType = iota
-	blankMap
-	blackArr
-	customInterface
-	customString
-)
-
-type blankValue interface{}
-
-var (
-	blankMapValue blankValue = make(map[string]interface{}, 0)
-	blankArrValue blankValue = make([]interface{}, 0)
-)
 
 type errorSolutions struct {
 	source           string

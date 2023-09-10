@@ -19,18 +19,8 @@ func TestParseServices(t *testing.T) {
 
 	resultMap := map[string]interface{}{
 		"products": []interface{}{
-			map[string]interface{}{
-				tagName:        "test01",
-				"productshort": "service01",
-				"is_global":    false,
-				"has_data":     true,
-			},
-			map[string]interface{}{
-				tagName:        "test02",
-				"productshort": "service02",
-				"is_global":    true,
-				"has_data":     true,
-			},
+			map[string]interface{}{tagName: "test01", "productshort": "service01", "is_global": false, "has_data": true, "api_count": float64(1)},
+			map[string]interface{}{tagName: "test02", "productshort": "service02", "is_global": true, "has_data": true, "api_count": float64(1)},
 		},
 	}
 	expect := []meta.ServiceDefinition{
@@ -42,18 +32,10 @@ func TestParseServices(t *testing.T) {
 
 	resultMap = map[string]interface{}{
 		"products": []interface{}{
-			map[string]interface{}{
-				tagName: "test03",
-			},
-			map[string]interface{}{
-				tagName:        "test04",
-				"productshort": "service03",
-				"has_data":     false,
-			},
-			map[string]interface{}{
-				"productshort": "service04",
-				"has_data":     true,
-			},
+			map[string]interface{}{tagName: "test03",},
+			map[string]interface{}{tagName: "test04", "productshort": "service03", "has_data": false},
+			map[string]interface{}{"productshort": "service04", "has_data": true, "api_count": float64(1)},
+			map[string]interface{}{"productshort": "service04", "has_data": true, "api_count": float64(0)},
 		},
 		"name": "test",
 	}
@@ -71,16 +53,22 @@ func TestParseServicesDate(t *testing.T) {
 	_, err = parseServicesDate([]byte("{\"id\":\"123\"}"))
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_HAS_NO_SERVICE_ERROR)))
 
-	responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
-{"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},
+	responseBody := `{"groups":[
+{"id":"123","name":"Compute","products":[
+{"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":1,"is_global":false},
 {"name":"test product","productshort":"TP","has_data":false,"api_count":0,"is_global":true},
-{"name":"GPU-accelerated Cloud Server ","productshort":"GACS","has_data":true,"api_count":0,"is_global":false}]},
+{"name":"GPU-accelerated Cloud Server ","productshort":"GACS","has_data":true,"api_count":1,"is_global":false}]},
 {"id":"abc","name":"Storage","products":[
-{"name":"Object Storage Service","productshort":"IAM","has_data":true,"api_count":0,"is_global":true},
-{"name":"Elastic Volume Service","productshort":"ECS","has_data":true,"api_count":0,"is_global":false}]}]}`
+{"name":"Object Storage Service","productshort":"IAM","has_data":true,"api_count":1,"is_global":true},
+{"name":"Elastic Volume Service","productshort":"ECS","has_data":true,"api_count":1,"is_global":false}]}]}`
 	serviceDefinitions, err := parseServicesDate([]byte(responseBody))
 	assert.Nil(t, err)
-	assert.Len(t, serviceDefinitions, 4)
+	except := []meta.ServiceDefinition{
+		{Service: prompt.Suggest{Text: "ECS", Description: "Elastic Cloud Server"}, Category: "Compute", IsGlobal: false},
+		{Service: prompt.Suggest{Text: "GACS", Description: "GPU-accelerated Cloud Server "}, Category: "Compute", IsGlobal: false},
+		{Service: prompt.Suggest{Text: "IAM", Description: "Object Storage Service"}, Category: "Storage", IsGlobal: true},
+		{Service: prompt.Suggest{Text: "ECS", Description: "Elastic Volume Service"}, Category: "Storage", IsGlobal: false}}
+	assert.Equal(t, except, serviceDefinitions)
 }
 
 func TestParseAPIEVersions(t *testing.T) {

@@ -47,10 +47,18 @@ func SourceProfileValid(conf *Conf, paramMap meta.InputParams, sourceProfileName
 // 校验retryCount参数是否合法
 func CheckRetryCount(paramKey string, paramValue *meta.InputParam) (int, error) {
 	retryCount, err := strconv.Atoi(paramValue.Value)
-	if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
+	if err != nil {
 		return retryCount, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
 	}
-	return retryCount, nil
+	return retryCount, IsValidRetryCount(paramKey, retryCount)
+}
+
+// 校验retryCount参数是否合法
+func IsValidRetryCount(paramKey string, retryCount int) error {
+	if retryCount < minRetryCount || retryCount > maxRetryCount {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
+	}
+	return nil
 }
 
 // 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整

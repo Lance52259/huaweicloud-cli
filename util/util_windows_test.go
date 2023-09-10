@@ -139,6 +139,7 @@ func TestColorsToWinAttr(t *testing.T) {
 		initWinColorsMap()
 	}
 	assert.Equal(t, uint16(0xc), colorsToWinAttr(errorAttribute))
+	assert.Equal(t, uint16(0x0), colorsToWinAttr([]color.Attribute{color.FgHiBlue}))
 }
 
 func TestRenderString(t *testing.T) {

@@ -52,12 +52,12 @@ func isSpecialCategory(category string) bool {
 
 // 判断当前参数是否是白名单参数
 func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
-	whiteList := []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType}
 	if param.Position == string(model.Path) {
 		return (param.ParamName == model.UserProjectId && !isSpecialCategory(serviceCategory)) ||
 			(param.ParamName == pathDomainId && config.IsGlobalService)
 	}
-	return util.IsElemInSliceIgnoreCase(param.ParamName, whiteList) && param.Position == string(model.Header)
+	whiteList := []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType}
+	return param.Position == string(model.Header) && util.IsElemInSliceIgnoreCase(param.ParamName, whiteList)
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {

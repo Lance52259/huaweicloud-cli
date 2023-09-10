@@ -146,7 +146,7 @@ func TestSetAuthMode(t *testing.T) {
 }
 
 func TestSetDomainId(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	err := profile.SetDomainId(DomainId, "testDomainIdValueForNormalLength")
 	assert.Nil(t, err)
 	assert.Equal(t, "testDomainIdValueForNormalLength", profile.DomainId)
@@ -155,7 +155,7 @@ func TestSetDomainId(t *testing.T) {
 }
 
 func TestSetReadTimeout(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	err := profile.setReadTimeout(ReadTimeout, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultReadTimeout, profile.ReadTimeout)
@@ -169,7 +169,7 @@ func TestSetReadTimeout(t *testing.T) {
 }
 
 func TestSetConnectTimeout(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	err := profile.setConnectTimeout(ConnectTimeout, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultConnectTimeout, profile.ConnectTimeout)
@@ -183,7 +183,7 @@ func TestSetConnectTimeout(t *testing.T) {
 }
 
 func TestSetSkpSecureVerify(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	err := profile.SetSkpSecureVerify(SecretKeyWithCli, util.NullString, true)
 	assert.Nil(t, err)
 
@@ -201,7 +201,7 @@ func TestSetSkpSecureVerify(t *testing.T) {
 }
 
 func TestSetRetryCount(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	retryCountParamValue := &meta.InputParam{Value: util.NullString}
 	err := profile.SetRetryCount(RetryCountWithCli, retryCountParamValue)
 	assert.Nil(t, err)
@@ -227,7 +227,7 @@ func TestSetRetryCount(t *testing.T) {
 }
 
 func TestSetProjectId(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	err := profile.SetProjectId(SystemProjectId, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, profile.ProjectId)
@@ -241,7 +241,7 @@ func TestSetProjectId(t *testing.T) {
 }
 
 func TestGetProjectId(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	res, err := profile.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, res)
@@ -264,7 +264,7 @@ func TestGetProjectId(t *testing.T) {
 }
 
 func TestSetAndGetEncryptCustomValue(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	res, err := profile.GetEncryptCustomValue(util.NullString)
 	assert.Nil(t, err)
 	assert.Nil(t, res)
@@ -315,7 +315,7 @@ func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
 }
 
 func TestPurifyAuthValue(t *testing.T) {
-	profile := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	profile := Profile{ProfileName: TagDefault, XAuthToken: "tk", AuthMode: meta.XAuthToken}
 	err := profile.purifyAuthValue()
 	assert.Nil(t, err)
 	assert.Equal(t, util.AnonymousString, profile.XAuthToken)
@@ -350,7 +350,7 @@ func TestPurifyAuthValue(t *testing.T) {
 }
 
 func TestPurifyAuthValue_Sso(t *testing.T) {
-	p := Profile{ProfileName: DefaultProfile, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	p := Profile{ProfileName: TagDefault, XAuthToken: "tk", AuthMode: meta.XAuthToken}
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
 	if err != nil {

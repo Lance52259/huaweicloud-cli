@@ -7,36 +7,25 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 )
 
+// 非body体参数校验
 func checkNotBodyParam(innerParam meta.InnerParam, paramKey, paramValue string) error {
-	// 非body体参数校验
-	if ParamPosition(innerParam.Position) != Body {
-		if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
-			return nil
-		}
-		if innerParam.ParamType == string(StringType) {
-			return IsStringValueValid(&innerParam, paramKey, paramValue)
-		} else if innerParam.ParamType == string(IntegerType) {
-			_, err := IsIntegerValueValid(&innerParam, paramKey, paramValue)
-			return err
-		} else if innerParam.ParamType == string(FloatType) || innerParam.ParamType == string(NumberType) {
-			_, err := IsFloatValueValid(&innerParam, paramKey, paramValue)
-			return err
-		} else if innerParam.ParamType == string(BooleanType) {
-			return IsBoolValueValid(&innerParam, paramKey, paramValue)
-		}
+	if ParamPosition(innerParam.Position) == Body {
+		return nil
 	}
-	return nil
+	if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
+		return nil
+	}
+	_, err := IsBaseTypeValueValid(&innerParam, innerParam.ParamType, paramKey, paramValue)
+	return err
 }
 
 // 校验string类型的参数的枚举值和长度
 func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) error {
-	if paramValue == util.ParamWithEmptyValue {
-		paramValue = util.NullString
-	}
 	if len(apiParam.EnumValue) > 0 {
 		return checkEnumValue(apiParam, paramKey, paramValue)
 	}
@@ -46,6 +35,7 @@ func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) 
 	}
 	valueLen := len(paramValue)
 	if apiParam.MinLength > 0 && apiParam.MaxLength <= 0 {
+		// 最大长度小于等于零，标识只定义了最小长度，错误信息中不提示最大长度的内容，避免引起用户误解
 		if float64(valueLen) < apiParam.MinLength {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramKey, convertMinValue(apiParam.MinLength)))
 		}
@@ -58,10 +48,10 @@ func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) 
 }
 
 // 校验是否符合枚举值
-func checkEnumValue(paramStruct *meta.InnerParam, paramKey, paramValue string) error {
-	enumList := make([]string, len(paramStruct.EnumValue))
-	for enumKey, enumValue := range paramStruct.EnumValue {
-		enumStr, err := util.InterfaceToString(paramStruct.ParamName, enumValue)
+func checkEnumValue(param *meta.InnerParam, paramKey, paramValue string) error {
+	enumList := make([]string, len(param.EnumValue))
+	for enumKey, enumValue := range param.EnumValue {
+		enumStr, err := util.InterfaceToString(param.ParamName, enumValue)
 		if err != nil {
 			continue
 		}
@@ -133,11 +123,45 @@ func convertMinAndMaxValue(min, max float64) string {
 	return fmt.Sprintf("Min.: %s; max.: %s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
 }
 
-// 校验bool类型的参数
-func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) error {
-	_, err := strconv.ParseBool(paramValue)
+// 校验bool类型的参数值是否合法
+func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (bool, error) {
+	boolValue, err := strconv.ParseBool(paramValue)
 	if err != nil {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
+		return boolValue, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
-	return nil
+	return boolValue, nil
 }
+
+// 校验基础类型的参数值是否合法
+func IsBaseTypeValueValid(innerParam *meta.InnerParam, paramType, paramKey, paramValue string) (interface{}, error) {
+	switch paramType {
+	case string(StringType), string(FileParamType):
+		return paramValue, IsStringValueValid(innerParam, paramKey, paramValue)
+	case string(IntegerType):
+		return IsIntegerValueValid(innerParam, paramKey, paramValue)
+	case string(NumberType), string(FloatType):
+		return IsFloatValueValid(innerParam, paramKey, paramValue)
+	case string(BooleanType):
+		return IsBoolValueValid(innerParam, paramKey, paramValue)
+	}
+	return paramValue, nil
+}
+
+// 获取数组类型参数的最里层的参数类型
+func GetArrayParamType(paramType string) string {
+	if !IsArrayParamType(paramType) {
+		return paramType
+	}
+	compile := regexp.MustCompile("array<(.*)>")
+	for IsArrayParamType(paramType) {
+		subMatch := compile.FindStringSubmatch(paramType)
+		if len(subMatch) == 2 {
+			paramType = subMatch[1]
+		} else {
+			return paramType
+		}
+	}
+	return paramType
+}
+
+

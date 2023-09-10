@@ -62,7 +62,7 @@ func (ctx *Context) HaveParsedJsonInput() bool {
 }
 
 // 判断当前参数是否是数组类型的参数
-func ParamTypeIsItem(paramType string) bool {
+func IsArrayParamType(paramType string) bool {
 	return strings.HasPrefix(paramType, string(ArrayType))
 }
 

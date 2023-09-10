@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	DefaultProfile         = "default"
+	TagDefault             = "default"
 	Ellipsis               = "..."
 	AccessKey              = "access-key"
 	JsonInput              = "jsonInput"

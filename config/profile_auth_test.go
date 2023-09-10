@@ -229,7 +229,7 @@ func TestGetSecToken(t *testing.T) {
 func TestCheckOldAkSk(t *testing.T) {
 	conf, err := CreateConfiguration()
 	assert.Nil(t, err)
-	profile := Profile{ProfileName: DefaultProfile}
+	profile := Profile{ProfileName: TagDefault}
 	profile.config = conf
 	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
