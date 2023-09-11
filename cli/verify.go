@@ -56,8 +56,8 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
 		return (param.ParamName == model.UserProjectId && !isSpecialCategory(serviceCategory)) ||
 			(param.ParamName == pathDomainId && config.IsGlobalService)
 	}
-	whiteList := []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType}
-	return param.Position == string(model.Header) && util.IsElemInSliceIgnoreCase(param.ParamName, whiteList)
+	return param.Position == string(model.Header) &&
+		util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType})
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {

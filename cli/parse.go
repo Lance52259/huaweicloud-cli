@@ -602,8 +602,7 @@ func setArrayParamValue(tmpValue, value interface{}, paramName string) (interfac
 
 // 当参数是数组类型是，用数组封装其body模板
 func setItemBody(paramMap map[string]interface{}, tagName string, value interface{}) interface{} {
-	paramType, ok := paramMap[typeStr].(string)
-	if ok && tagName == tagItems && paramType == string(model.ArrayType) {
+	if paramType, ok := paramMap[typeStr].(string); ok && tagName == tagItems && paramType == string(model.ArrayType) {
 		value = []interface{}{value}
 	}
 	return value
@@ -686,8 +685,7 @@ func changeParamType(tagName string, paramMap map[string]interface{}) {
 // 如果参数上一层是“xml”，这一层的参数名称做修改
 func changeParamName(paramMap map[string]interface{}, paramName string) string {
 	if nameMap, ok := paramMap[tagXml].(map[string]interface{}); ok {
-		xmlParamName, ok := nameMap[tagName].(string)
-		if ok {
+		if xmlParamName, ok := nameMap[tagName].(string); ok {
 			return xmlParamName
 		}
 	}

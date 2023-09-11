@@ -116,18 +116,17 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 	if apiDefinition == nil || apiDefinition.Request.Body == nil {
 		return nil, nil
 	}
-
 	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
 		if bodyStr == util.NullString {
 			// body是空字符串时，反序列化会报错，故避免执行反序列化
 			templateBody[tagBody] = util.NullString
-		} else {
-			var body interface{}
-			err = util.ConvertStrToMap(bodyStr, &body)
-			if err == nil {
-				templateBody[tagBody] = body
-			}
+			return templateBody, nil
+		}
+		var body interface{}
+		if err = util.ConvertStrToMap(bodyStr, &body); err != nil {
 			util.CLIDebug("Failed to obtain request template body.")
+		} else {
+			templateBody[tagBody] = body
 		}
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
 		templateBody[tagBody] = bodyMap

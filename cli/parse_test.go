@@ -579,17 +579,17 @@ func TestGetBodyParam(t *testing.T) {
 	bodyMap := make(map[string]interface{})
 	bodyParams, err := getBodyParam(paramArr, bodyMap)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
-	assert.Empty(t, bodyParams)
+	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
 	bodyParams, err = getBodyParam(paramArr, bodyMap)
 	assert.Nil(t, err)
-	assert.Empty(t, bodyParams)
+	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
 	bodyParams, err = getBodyParam(paramArr, bodyMap)
 	assert.Nil(t, err)
-	assert.Empty(t, bodyParams)
+	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagRef: "#/parameters/test", "test": map[string]interface{}{
 		tagIn: model.ParamPositionBody, tagSchema: map[string]interface{}{tagType: string(model.ObjectType)}}}}
@@ -1105,4 +1105,25 @@ func TestSortParams(t *testing.T) {
 	definition, err = sortParams(inputParams)
 	assert.Empty(t, definition)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, "testWrong", "wrongParamPosition"))
+}
+
+func TestIsEmptyParamName(t *testing.T) {
+	param := meta.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	assert.True(t, isEmptyParamName(&param))
+	param = meta.InnerParam{ParamName: "test", IsPlaceholder: true}
+	assert.True(t, isEmptyParamName(&param))
+}
+
+func TestSetParamName(t *testing.T) {
+	param := meta.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	setParamName(&param, "test")
+	assert.Equal(t, "test", param.ParamName)
+
+	param = meta.InnerParam{ParamName: "testA", IsPlaceholder: true}
+	setParamName(&param, "testB")
+	assert.Equal(t, "testB", param.ParamName)
+
+	param = meta.InnerParam{ParamName: "testB", IsPlaceholder: false}
+	setParamName(&param, "testC")
+	assert.Equal(t, "testB.testC", param.ParamName)
 }

@@ -14,10 +14,7 @@ import (
 
 // 非body体参数校验
 func checkNotBodyParam(innerParam meta.InnerParam, paramKey, paramValue string) error {
-	if ParamPosition(innerParam.Position) == Body {
-		return nil
-	}
-	if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
+	if ParamPosition(innerParam.Position) == Body || strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
 		return nil
 	}
 	_, err := IsBaseTypeValueValid(&innerParam, innerParam.ParamType, paramKey, paramValue)

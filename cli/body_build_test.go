@@ -153,9 +153,9 @@ func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
 
 func TestBuildBodyInner(t *testing.T) {
 	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: tagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
-	apiParam1 := meta.InnerParam{ParamName: "ref.{*}.test", Position: tagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
+	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: tagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
 	bodyParams := meta.InputParams{
-		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam1},
+		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam},
 		"test.1.1.1":    &meta.InputParam{Value: "first", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
 		"test.1.2.1":    &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
 		"test.1.2.2":    &meta.InputParam{Value: "third", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
@@ -193,9 +193,9 @@ func TestBuildBodyInner(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test")))
 	delete(bodyParams, "test")
 
-	bodyParams["ref.test.test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam1}
+	bodyParams["ref.test.test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam}
 	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam1.ParamType, "ref.test.test")))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiObjParam.ParamType, "ref.test.test")))
 }
 
 func TestCleanupBodyItem(t *testing.T) {
@@ -271,10 +271,9 @@ func TestCheckAndSetArrBlankValue(t *testing.T) {
 
 func TestBodyValueForDryRun(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{}, bodyValueForDryRun(map[string]interface{}{}, false))
-	tempDryRun := util.DryRunMode
 	util.DryRunMode = true
 	assert.Equal(t, util.AnonymousString, bodyValueForDryRun(map[string]interface{}{}, true))
-	util.DryRunMode = tempDryRun
+	util.DryRunMode = false
 }
 
 func TestBuildTotalMatchedBodyValue(t *testing.T) {
@@ -425,18 +424,18 @@ func TestParseSliceArrayLike(t *testing.T) {
 	}
 }
 
-func TestIsArrayValueValid(t *testing.T) {
+func TestIsArrayIndexValid(t *testing.T) {
 	upItem := make(map[string]interface{}, 2)
 	upItem["testKey"] = []interface{}{"test1", "test2"}
 	tmpParam := meta.InnerParam{ParamType: "array<string>"}
-	err := IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
+	err := IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
 	assert.Nil(t, err)
 	tmpParam.MinItems = 1
 	tmpParam.MaxItems = 2
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
+	err = IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
 	assert.Nil(t, err)
 	upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
+	err = IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "testKey", "1", "2"))
 }
 
@@ -559,8 +558,6 @@ func TestBuildBashTypeParam(t *testing.T) {
 			MatchedApiType:  meta.TotalMatched,
 			MatchedApiParam: meta.InnerParam{ParamName: util.ParamObject + "numberParam", ParamType: string(model.NumberType), Minimum: 1, Maximum: 2}}}
 	item := map[string]interface{}{"booleanParam": 1}
-	err := buildBashTypeParam(item, mbp, "booleanParam")
-	assert.Nil(t, err)
-	except := map[string]interface{}{"booleanParam": wrapper{value: 1.1}}
-	assert.Equal(t, except, item)
+	assert.Nil(t, buildBashTypeParam(item, mbp, "booleanParam"))
+	assert.Equal(t, map[string]interface{}{"booleanParam": wrapper{value: 1.1}}, item)
 }

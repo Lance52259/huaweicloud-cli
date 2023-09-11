@@ -49,8 +49,8 @@ func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int,
 
 // 判断当前参数是否是基础数据类型
 func isBaseParamType(paramType string) bool {
-	return paramType == string(model.StringType) || paramType == string(model.FileParamType) || paramType == string(model.IntegerType) ||
-		paramType == string(model.NumberType) || paramType == string(model.FloatType) || paramType == string(model.BooleanType)
+	return util.IsElemInSlice(paramType, []string{string(model.StringType), string(model.FileParamType),
+		string(model.IntegerType), string(model.NumberType), string(model.FloatType), string(model.BooleanType)})
 }
 
 // 给基础类型参数赋值
@@ -91,9 +91,6 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 		return checkAndSetMapBlankValue(parentMap, mbp, currentKey)
 	} else if parentArr, ok := (*parentItem).([]interface{}); ok {
 		// xx.[N](其中[N]对应的是array),给[N]赋值
-		if index > len(parentArr) {
-			return errors.New(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
-		}
 		return checkAndSetArrBlankValue(&parentArr, mbp, index)
 	}
 	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamKey()))
@@ -101,8 +98,7 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 
 func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem map[string]interface{}) {
 	var paramMap interface{}
-	err := json.Unmarshal([]byte(paramValue.Value), &paramMap)
-	if err != nil {
+	if json.Unmarshal([]byte(paramValue.Value), &paramMap) != nil {
 		// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
 		upItem[paramKey] = buildTotalMatchedBodyValue(paramValue.Value, paramValue.IsEncrypt)
 	} else {
@@ -111,7 +107,7 @@ func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem ma
 }
 
 // 数组元素个数校验
-func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
+func IsArrayIndexValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
 	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
 		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
 	}
@@ -123,7 +119,7 @@ func IsArrayValueValid(paramStruct meta.InnerParam, paramValue []interface{}, in
 
 // 给预留索引位的数组中的对应索引位赋值
 func parseSliceArrayLike(parentArr *[]interface{}, mbp *matchBodyParser, index int) error {
-	if err := IsArrayValueValid(mbp.paramValue.MatchedApiParam, *parentArr, index, mbp.getParamKey()); err != nil {
+	if err := IsArrayIndexValid(mbp.paramValue.MatchedApiParam, *parentArr, index, mbp.getParamKey()); err != nil {
 		return err
 	}
 	parsedValue, err := model.IsBaseTypeValueValid(&(mbp.paramValue.MatchedApiParam), model.GetArrayParamType(mbp.paramValue.MatchedApiParam.ParamType), mbp.getParamKey(), mbp.paramValue.Value)
@@ -280,6 +276,9 @@ func cleanupBodyItem(value interface{}) interface{} {
 
 // 校验array类型的“部分匹配”的参数参数值是否符合逻辑
 func checkAndSetArrBlankValue(parentArr *[]interface{}, mbp *matchBodyParser, index int) error {
+	if index > len(*parentArr) {
+		return errors.New(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+	}
 	if _, ok := (*parentArr)[index-1].(map[string]interface{}); ok {
 		if mbp.paramValue.Value != util.EmptyMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), mbp.getParamKey()))
