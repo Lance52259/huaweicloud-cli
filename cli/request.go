@@ -190,6 +190,9 @@ func buildCookieParams(cookies meta.InputParams, request *http.Request) {
 }
 
 func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
+	if len(bodyParams) == 0 {
+		return map[string]interface{}{}, nil
+	}
 	var sortBodyParams []string
 	for paramKey := range bodyParams {
 		sortBodyParams = append(sortBodyParams, paramKey)
@@ -218,7 +221,7 @@ func getRequestQuery(ctx *model.Context) (result string, debugResult string, err
 			err = errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
 			return
 		}
-		if model.ParamTypeIsItem(v.ParamType) {
+		if model.IsArrayParamType(v.ParamType) {
 			queryStr, debugQueryStr = assembleQueryArrayParam(ctx, v)
 		} else {
 			queryStr, debugQueryStr = assembleQueryBasicParam(ctx, v)
@@ -420,7 +423,7 @@ func getRequestHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 		if v.Position != model.ParamPositionHeader {
 			continue
 		}
-		if model.ParamTypeIsItem(v.ParamType) {
+		if model.IsArrayParamType(v.ParamType) {
 			err = assembleHeaderArrayParam(ctx, v, cliRequest)
 		} else {
 			err = assembleHeaderBasicParam(ctx, v, cliRequest)
@@ -474,7 +477,7 @@ func buildPathParams(ctx *model.Context, pathParams, debugPathParams map[string]
 		if v.Position != model.ParamPositionPath {
 			continue
 		}
-		if model.ParamTypeIsItem(v.ParamType) {
+		if model.IsArrayParamType(v.ParamType) {
 			assemblePathArrayParam(ctx, v, pathParams, debugPathParams)
 		} else {
 			assemblePathBasicParam(ctx, v, pathParams, debugPathParams)
@@ -587,7 +590,7 @@ func getRequestCookie(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 		if v.Position != model.ParamPositionCookie {
 			continue
 		}
-		if model.ParamTypeIsItem(v.ParamType) {
+		if model.IsArrayParamType(v.ParamType) {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
 		}
 		assembleCookieBasicParam(ctx, v, cliRequest)

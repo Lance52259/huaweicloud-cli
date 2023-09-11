@@ -294,14 +294,9 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpC
 	if currentParamKey != config.ProfileFieldWithCli {
 		return paramSlice, false
 	}
-	if conf.GetErr != nil || len(conf.Configuration.Profiles) == 0 {
+	if conf.GetErr != nil {
 		return paramSlice, true
 	}
-
-	if regionId := projectIdIsPrompted(inputParams); regionId != util.NullString {
-		return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionId)}}, true
-	}
-
 	for _, pf := range conf.Configuration.Profiles {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(pf.ProfileName)})
 	}
@@ -414,7 +409,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 		return paramSlice
 	}
 	currentParamKey := complete.CurrentArgs[2:idx]
-	if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
+	if currentParamKey == config.RegionWithCli {
 		if regionId := projectIdIsPrompted(compCtx.InputParams); regionId != util.NullString {
 			return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionId)}}
 		}

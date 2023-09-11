@@ -155,11 +155,13 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 
 // 不需展示部分可以自动补全的参数
 func isHiddenParams(param meta.InnerParam, service string) bool {
-	printHiddenParams := hiddenParams
-	if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
-		printHiddenParams = denyAkSkHiddenParams
+	if param.Position != string(model.Header) {
+		return false
 	}
-	return util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) && param.Position == string(model.Header)
+	if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
+		return util.IsElemInSliceIgnoreCase(param.ParamName, denyAkSkHiddenParams)
+	}
+	return util.IsElemInSliceIgnoreCase(param.ParamName, hiddenParams)
 }
 
 func execute(ctx *model.Context, regionValue *meta.InputParam) {

@@ -116,18 +116,18 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 	if apiDefinition == nil || apiDefinition.Request.Body == nil {
 		return nil, nil
 	}
-
 	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
 		if bodyStr == util.NullString {
-			return nil, nil
+			// body是空字符串时，反序列化会报错，故避免执行反序列化
+			templateBody[tagBody] = util.NullString
+			return templateBody, nil
 		}
-
 		var body interface{}
-		err = util.ConvertStrToMap(bodyStr, &body)
-		if err == nil {
+		if err = util.ConvertStrToMap(bodyStr, &body); err != nil {
+			util.CLIDebug("Failed to obtain request template body.")
+		} else {
 			templateBody[tagBody] = body
 		}
-		util.CLIDebug("Failed to obtain request template body.")
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
 		templateBody[tagBody] = bodyMap
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
@@ -161,39 +161,6 @@ func getInnerParam(paramLib []meta.InnerParam, paramKey string) (meta.InnerParam
 		}
 	}
 	return meta.InnerParam{}, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
-func restoringEmptyValue(value interface{}) interface{} {
-	if valueMap, ok := value.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for k, v := range valueMap {
-			var tmpVar = restoringEmptyValue(v)
-			if tmpVar == util.ParamWithEmptyValue {
-				tmpVar = util.NullString
-			}
-			newMap[k] = tmpVar
-		}
-		return newMap
-	} else if valueSlice, ok := value.([]interface{}); ok {
-		newSlice := make([]interface{}, 0)
-		for _, v := range valueSlice {
-			var tmpVar = restoringEmptyValue(v)
-			if tmpVar == util.ParamWithEmptyValue {
-				tmpVar = util.NullString
-			}
-			newSlice = append(newSlice, tmpVar)
-		}
-		return newSlice
-	}
-	if simplifyValue, ok := value.(simplifyValue); ok {
-		return simplifyValue.transformedValue
-	}
-	// 普通类型
-	return value
-}
-
-func addBodyPrefix(inParam string) string {
-	return "body." + inParam
 }
 
 func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {

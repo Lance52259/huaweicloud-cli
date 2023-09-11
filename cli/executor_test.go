@@ -236,36 +236,6 @@ func TestProcessServiceCommand(t *testing.T) {
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
-func TestRestoringEmptyValue(t *testing.T) {
-	param := map[string]interface{}{
-		"body": map[string]interface{}{
-			"port": map[string]interface{}{
-				"network_id": "testNetworkId",
-				"binding:profile": map[string]interface{}{
-					"paramKey": util.ParamWithEmptyValue,
-				},
-			},
-		},
-	}
-	expect := map[string]interface{}{
-		"body": map[string]interface{}{
-			"port": map[string]interface{}{
-				"network_id": "testNetworkId",
-				"binding:profile": map[string]interface{}{
-					"paramKey": util.NullString,
-				},
-			},
-		},
-	}
-	result := restoringEmptyValue(param)
-	assert.Equal(t, expect, result)
-	assert.Equal(t, expect, restoringEmptyValue(expect))
-}
-
-func TestAddBodyPrefix(t *testing.T) {
-	assert.Equal(t, "body.test", addBodyPrefix("test"))
-}
-
 func TestRestInvoke(t *testing.T) {
 	preRequest := &meta.CLIRequest{HostList: []string{"test.com"}}
 	debugPreRequest := &meta.CLIDebugRequest{HostList: []string{"test"}}
@@ -347,7 +317,7 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	apiDefinition := &meta.ApiDefinition{Request: meta.CLIRequest{Body: util.NullString}}
 	mapBody, err = getRequestTemplateBody(apiDefinition)
 	assert.Nil(t, err)
-	assert.Nil(t, mapBody)
+	assert.Equal(t, map[string]interface{}{"body": util.NullString}, mapBody)
 
 	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "test"}}
 	mapBody, err = getRequestTemplateBody(apiDefinition)
@@ -358,6 +328,11 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	assert.Equal(t, map[string]interface{}{}, mapBody)
 
 	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "{\"test\": \"test\"}"}}
+	mapBody, err = getRequestTemplateBody(apiDefinition)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
+
+	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: map[string]interface{}{"test": "test"}}}
 	mapBody, err = getRequestTemplateBody(apiDefinition)
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)

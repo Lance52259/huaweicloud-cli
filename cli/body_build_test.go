@@ -12,47 +12,295 @@ import (
 	"testing"
 )
 
-func TestCheckAndSetValue_Map(t *testing.T) {
-	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"123\"}",
-		"--external_fields.timestamps=7", "--external_fields.id=\"home\""}
+func TestCheckAndSetValueForTotalMatched_Map_ObjectType(t *testing.T) {
+	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"test\"}", "--external_fields.timestamps=7", "--external_fields.id=\"home\""}
 	var upItem interface{}
-	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{}}}
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.EmptyMap}}}
 	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
 		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
-	bp := &matchBodyParser{}
+	mbp := &matchBodyParser{}
 	var ok bool
 	for _, param := range params {
 		inputKey, inputValue := model.GetParamDetail(param)
-		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
-		bp.paramKey = addBodyPrefix(inputKey)
-		bp.setParamNameSplit()
+		mbp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
+		mbp.paramKey = inputKey
+		mbp.setParamNameSplit()
 		upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
 		if !ok {
 			return
 		}
-		err := bp.checkAndSetValue(&(upItem), 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
+		err := mbp.checkAndSetValueForTotalMatched(&(upItem), 0, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
 		assert.NotNil(t, upItem.(map[string]interface{})[strings.TrimPrefix(inputKey, "external_fields.")])
 	}
-	assert.Equal(t, "123", upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})["paramJson"].(map[string]interface{})["id"])
+	except := map[string]interface{}{
+		"body": map[string]interface{}{
+			"external_fields": map[string]interface{}{util.NullString: "{}",
+				"paramJson":  wrapper{value: map[string]interface{}{"id": "123", "name": "test"}},
+				"timestamps": wrapper{value: float64(7)},
+				"id":         wrapper{value: "home"}}}}
+	assert.Equal(t, except, upItemMap)
 
-	bp.paramValue.MatchedApiParam.ParamType = util.ParamTypeNonFlag + string(model.StringType)
-	bp.paramKey = addBodyPrefix("external_fields.testKey")
-	bp.paramValue.Value = "testValue"
-	bp.setParamNameSplit()
+	upItem = "test"
+	err := mbp.checkAndSetValueForTotalMatched(&upItem, 0, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.id", mbp.paramValue.MatchedApiParam.ParamType))
+}
+
+func TestCheckAndSetValueForTotalMatched_Map_BaseType(t *testing.T) {
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: false}}}
+	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+		Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	mbp := &matchBodyParser{paramKey: "external_fields.testKey",
+		paramValue: &meta.InputParam{Value: util.FalseStr, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+	mbp.setParamNameSplit()
+	var upItem interface{}
+	var ok bool
 	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
 	if !ok {
 		return
 	}
-	err := bp.checkAndSetValue(&upItem, 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
+	err := mbp.checkAndSetValueForTotalMatched(&upItem, 0, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
 	assert.Nil(t, err)
-	assert.NotNil(t, upItem.(map[string]interface{})["testKey"])
+	except := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: false, "testKey": wrapper{value: false}}}}
+	assert.Equal(t, except, upItemMap)
+}
+
+func TestCheckAndSetValueForTotalMatched_Map_NonSpecifyType(t *testing.T) {
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.NullString}}}
+	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+		Position: model.ParamPositionBody, ParamType: util.ParamTypeNonFlag + string(model.BooleanType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	mbp := &matchBodyParser{paramKey: "external_fields.testKey",
+		paramValue: &meta.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+	mbp.setParamNameSplit()
+	var upItem interface{}
+	var ok bool
+	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
+	if !ok {
+		return
+	}
+	err := mbp.checkAndSetValueForTotalMatched(&upItem, 0, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
+	assert.Nil(t, err)
+	except := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.NullString, "testKey": wrapper{value: "testValue"}}}}
+	assert.Equal(t, except, upItemMap)
+}
+
+func TestCheckAndSetValueForTotalMatched_Array_ItemType(t *testing.T) {
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{util.NullString}}}
+	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamArray, Required: false,
+		Position: model.ParamPositionBody, ParamType: string(model.ArrayStringType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	mbp := &matchBodyParser{paramKey: "external_fields.1",
+		paramValue: &meta.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+	mbp.setParamNameSplit()
+	var upItem interface{}
+	var ok bool
+	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].([]interface{})
+	if !ok {
+		return
+	}
+	err := mbp.checkAndSetValueForTotalMatched(&upItem, 1, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
+	assert.Nil(t, err)
+	except := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{wrapper{value: "testValue"}}}}
+	assert.Equal(t, except, upItemMap)
+}
+
+func TestCheckAndSetValueForPartialMatched_EmptyArray(t *testing.T) {
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{[]interface{}{util.NullString}, []interface{}{util.NullString}}}}
+	apiParam := meta.InnerParam{ParamName: "external_fields" + util.ParamArray, Required: false,
+		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	mbp := &matchBodyParser{paramKey: "external_fields.1",
+		paramValue: &meta.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.PartialMatched}}
+	mbp.setParamNameSplit()
+	var upItem interface{}
+	var ok bool
+	upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].([]interface{})
+	if !ok {
+		return
+	}
+	err := mbp.checkAndSetValueForPartialMatched(&upItem, 1, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
+	assert.Nil(t, err)
+	except := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{wrapper{value: []interface{}{}}, []interface{}{util.NullString}}}}
+	assert.Equal(t, except, upItemMap)
+
+	err = mbp.checkAndSetValueForPartialMatched(&upItem, 3, getTotalMatchKeyFromKeysForTest(mbp.inputSpt, mbp.apiParamSpt))
+	util.EqualError(t, err, util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+}
+
+func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
+	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: false}}}
+	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+		Position: model.ParamPositionBody, ParamType: string(model.StringType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
+	mbp := &matchBodyParser{paramKey: "external_fields",
+		paramValue: &meta.InputParam{Value: util.EmptyMap, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.PartialMatched}}
+	mbp.setParamNameSplit()
+	var upItem interface{}
+	var ok bool
+	upItem, ok = upItemMap["body"].(map[string]interface{})
+	if !ok {
+		return
+	}
+	err := mbp.checkAndSetValueForPartialMatched(&upItem, 0, "external_fields")
+	assert.Nil(t, err)
+	except := map[string]interface{}{"body": map[string]interface{}{"external_fields": wrapper{value: map[string]interface{}{}}}}
+	assert.Equal(t, except, upItemMap)
 	upItem = "test"
-	err = bp.checkAndSetValue(&upItem, 0, getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt))
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, "external_fields.testKey", bp.paramValue.MatchedApiParam.ParamType))
+
+	err = mbp.checkAndSetValueForPartialMatched(&upItem, 0, "external_fields")
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamKey()))
+}
+
+func TestBuildBodyInner(t *testing.T) {
+	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: tagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
+	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: tagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
+	bodyParams := meta.InputParams{
+		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam},
+		"test.1.1.1":    &meta.InputParam{Value: "first", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.2.1":    &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.2.2":    &meta.InputParam{Value: "third", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.3.1":    &meta.InputParam{Value: "fourth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.2.1.1":    &meta.InputParam{Value: "fifth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.3.1.1":    &meta.InputParam{Value: "sixth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
+		"test.3.2":      &meta.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiType: meta.PartialMatched, MatchedApiParam: apiParam},
+	}
+	bodyMap := map[string]interface{}{
+		"body": map[string]interface{}{
+			"ref":  map[string]interface{}{util.NullString: map[string]interface{}{"test": false}},
+			"test": []interface{}{[]interface{}{[]interface{}{util.NullString}}},
+			"propertiesInRef": map[string]interface{}{
+				"policy": map[string]interface{}{
+					"tags": []interface{}{map[string]interface{}{"key": util.NullString, "values": []interface{}{util.NullString}}}}}}}
+	sortedBodyParams := []string{"ref.test.test", "test.1.1.1", "test.1.2.1", "test.1.2.2", "test.1.3.1", "test.2.1.1", "test.3.1.1", "test.3.2"}
+	bodyInner, err := buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
+	assert.Nil(t, err)
+	except := map[string]interface{}{
+		"body": map[string]interface{}{
+			"ref": map[string]interface{}{"test": map[string]interface{}{"test": true}},
+			"test": []interface{}{
+				[]interface{}{[]interface{}{"first"}, []interface{}{"second", "third"}, []interface{}{"fourth"}},
+				[]interface{}{[]interface{}{"fifth"}},
+				[]interface{}{[]interface{}{"sixth"}, []interface{}{}}}}}
+	assert.EqualValues(t, except, bodyInner)
+
+	sortedBodyParams = append(sortedBodyParams, "test")
+	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
+	assert.Nil(t, err)
+	assert.EqualValues(t, except, bodyInner)
+
+	bodyParams["test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.NotMatched, MatchedApiParam: apiParam}
+	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test")))
+	delete(bodyParams, "test")
+
+	bodyParams["ref.test.test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam}
+	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiObjParam.ParamType, "ref.test.test")))
+}
+
+func TestCleanupBodyItem(t *testing.T) {
+	bodyMap := map[string]interface{}{"body": map[string]interface{}{
+		"paths": map[string]interface{}{
+			util.NullString: map[string]interface{}{
+				util.NullString: map[string]interface{}{
+					"schemes": []interface{}{util.NullString}, "security": []interface{}{map[string]interface{}{util.NullString: []interface{}{util.NullString}}}, "control": []interface{}{util.NullString}}},
+			"rrr": wrapper{value: map[string]interface{}{}},
+			"aaa": map[string]interface{}{
+				util.NullString: map[string]interface{}{
+					"parameters": []interface{}{map[string]interface{}{"address": util.NullString, "bandwidth": util.NullString, "enable": util.NullString, "id": util.NullString}},
+					"responses":  map[string]interface{}{util.NullString: map[string]interface{}{"aa": util.NullString, "bb": util.NullString, "cc": util.NullString, "dd": util.NullString}}},
+				"bbb": map[string]interface{}{
+					"parameters": []interface{}{
+						wrapper{value: map[string]interface{}{}},
+						map[string]interface{}{"intValue": wrapper{value: 0}, "boolValue": wrapper{value: false}, "floatValue": wrapper{value: 0.0}, "stringValue": wrapper{value: util.NullString}},
+						wrapper{value: map[string]interface{}{}},
+						wrapper{value: map[string]interface{}{}},
+						map[string]interface{}{"ee": util.NullString, "ff": util.NullString, "gg": util.NullString, "hh": util.NullString}},
+					"responses": map[string]interface{}{
+						util.NullString: map[string]interface{}{"address": util.NullString},
+						"c":             map[string]interface{}{"key": wrapper{value: "1111"}},
+						"d":             map[string]interface{}{"key": wrapper{value: false}}},
+					"schemes": []interface{}{wrapper{value: "e"}, wrapper{value: "f"}, util.NullString},
+					"security": []interface{}{
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}, "11": wrapper{value: []interface{}{}}, "13": []interface{}{wrapper{value: "o"}, util.NullString}, "12": []interface{}{wrapper{value: "y"}, wrapper{value: "u"}, wrapper{value: util.NullString}, util.NullString}},
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}, "21": wrapper{value: []interface{}{}}},
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}, "31": wrapper{value: []interface{}{}}},
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}, "41": []interface{}{wrapper{value: "l"}, util.NullString}},
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}, "51": wrapper{value: []interface{}{}}},
+						map[string]interface{}{util.NullString: []interface{}{util.NullString}}},
+					"control": []interface{}{wrapper{value: "control1"}, wrapper{value: "control2"}, util.NullString}}},
+			"test1": wrapper{value: map[string]interface{}{}}, "test2": wrapper{value: map[string]interface{}{}}}}}
+	except := map[string]interface{}{"body": map[string]interface{}{
+		"paths": map[string]interface{}{"rrr": map[string]interface{}{},
+			"aaa": map[string]interface{}{"bbb": map[string]interface{}{
+				"parameters": []interface{}{map[string]interface{}{},
+					map[string]interface{}{"boolValue": false, "floatValue": float64(0), "intValue": 0, "stringValue": util.NullString}, map[string]interface{}{}, map[string]interface{}{}},
+				"responses": map[string]interface{}{"c": map[string]interface{}{"key": "1111"}, "d": map[string]interface{}{"key": false}},
+				"schemes":   []interface{}{"e", "f"},
+				"security": []interface{}{
+					map[string]interface{}{"11": []interface{}{}, "13": []interface{}{"o"}, "12": []interface{}{"y", "u", ""}},
+					map[string]interface{}{"21": []interface{}{}}, map[string]interface{}{"31": []interface{}{}},
+					map[string]interface{}{"41": []interface{}{"l"}}, map[string]interface{}{"51": []interface{}{}}},
+				"control": []interface{}{"control1", "control2"}}},
+			"test1": map[string]interface{}{}, "test2": map[string]interface{}{}}}}
+	assert.EqualValues(t, except, cleanupBodyItem(bodyMap))
+}
+
+func TestCheckAndSetArrBlankValue(t *testing.T) {
+	parentArr := []interface{}{[]interface{}{util.NullString}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	err := checkAndSetArrBlankValue(&parentArr, mbp, 1)
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
+
+	mbp.paramValue.Value = util.EmptyArray
+	err = checkAndSetArrBlankValue(&parentArr, mbp, 1)
+	assert.Nil(t, err)
+	except := []interface{}{wrapper{value: []interface{}{}}}
+	assert.Equal(t, except, parentArr)
+
+	parentArr = []interface{}{map[string]interface{}{util.NullString: util.NullString}}
+	err = checkAndSetArrBlankValue(&parentArr, mbp, 1)
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), "test"))
+
+	mbp.paramValue.Value = util.EmptyMap
+	err = checkAndSetArrBlankValue(&parentArr, mbp, 1)
+	assert.Nil(t, err)
+	except = []interface{}{wrapper{value: map[string]interface{}{}}}
+	assert.Equal(t, except, parentArr)
+}
+
+func TestBodyValueForDryRun(t *testing.T) {
+	assert.Equal(t, map[string]interface{}{}, bodyValueForDryRun(map[string]interface{}{}, false))
+	util.DryRunMode = true
+	assert.Equal(t, util.AnonymousString, bodyValueForDryRun(map[string]interface{}{}, true))
+	util.DryRunMode = false
+}
+
+func TestBuildTotalMatchedBodyValue(t *testing.T) {
+	assert.Equal(t, wrapper{value: []interface{}{}}, buildTotalMatchedBodyValue([]interface{}{}, false))
+}
+
+func TestCheckAndSetMapBlankValue(t *testing.T) {
+	parentArr := map[string]interface{}{"test": []interface{}{util.NullString}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	err := checkAndSetMapBlankValue(parentArr, mbp, "test")
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
+
+	mbp.paramValue.Value = util.EmptyArray
+	err = checkAndSetMapBlankValue(parentArr, mbp, "test")
+	assert.Nil(t, err)
+	except := map[string]interface{}{"test": wrapper{value: []interface{}{}}}
+	assert.Equal(t, except, parentArr)
+
+	parentArr = map[string]interface{}{"test": map[string]interface{}{util.NullString: util.NullString}}
+	err = checkAndSetMapBlankValue(parentArr, mbp, "test")
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), "test"))
+
+	mbp.paramValue.Value = util.EmptyMap
+	err = checkAndSetMapBlankValue(parentArr, mbp, "test")
+	assert.Nil(t, err)
+	except = map[string]interface{}{"test": wrapper{value: map[string]interface{}{}}}
+	assert.Equal(t, except, parentArr)
 }
 
 func getTotalMatchKeyFromKeysForTest(sliceKeys, paramKey []string) string {
@@ -64,12 +312,11 @@ func getTotalMatchKeyFromKeysForTest(sliceKeys, paramKey []string) string {
 	return tempKey
 }
 
-func TestCheckAndSetValue_Array(t *testing.T) {
+func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 	var upItem interface{}
 	params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
-	upItemArray := []interface{}{
-		[]interface{}{util.NullString, util.NullString, util.NullString},
-		[]interface{}{util.NullString}}
+	upItemArray := []interface{}{[]interface{}{util.NullString, util.NullString, util.NullString, util.NullString},
+		[]interface{}{util.NullString, util.NullString}}
 	apiParam := meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
 		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
 	bp := &matchBodyParser{}
@@ -79,7 +326,7 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 	var err error
 	for _, input := range params {
 		inputKey, inputValue := model.GetParamDetail(input)
-		bp.paramKey = addBodyPrefix(inputKey)
+		bp.paramKey = inputKey
 		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
 		bp.setParamNameSplit()
 		lastKey = getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt)
@@ -94,16 +341,16 @@ func TestCheckAndSetValue_Array(t *testing.T) {
 		if err != nil {
 			return
 		}
-		err = bp.checkAndSetValue(&upItem, currentIndex, lastKey)
+		err = bp.checkAndSetValueForTotalMatched(&upItem, currentIndex, lastKey)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
 	}
-	assert.Equal(t, "test01", upItemArray[0].([]interface{})[0])
-	assert.Equal(t, "test02", upItemArray[0].([]interface{})[1])
-	assert.Equal(t, "数组嵌套测试01", upItemArray[0].([]interface{})[2])
-	assert.Equal(t, "数组嵌套测试02", upItemArray[1].([]interface{})[0])
+	except := []interface{}{
+		[]interface{}{wrapper{value: "test01"}, wrapper{value: "test02"}, wrapper{value: "数组嵌套测试01"}, util.NullString},
+		[]interface{}{wrapper{value: "数组嵌套测试02"}, util.NullString}}
+	assert.EqualValues(t, except, upItemArray)
 }
 
 func TestSetObjectParamValue(t *testing.T) {
@@ -116,16 +363,16 @@ func TestSetObjectParamValue(t *testing.T) {
 		"testSetObjectParamValue": aa,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, []interface{}{"test"}, upItem["testSetObjectParamValue"])
+	assert.Equal(t, wrapper{value: []interface{}{"test"}}, upItem["testSetObjectParamValue"])
 
 	value = &meta.InputParam{
 		Value:     "{\"testKey\":\"testValue\"}",
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	actual := map[string]interface{}{
+	actual := wrapper{value: map[string]interface{}{
 		"testKey": "testValue",
-	}
+	}}
 	assert.EqualValues(t, actual, upItem["testSetObjectParamValue"])
 
 	value = &meta.InputParam{
@@ -133,14 +380,14 @@ func TestSetObjectParamValue(t *testing.T) {
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, 123, upItem["testSetObjectParamValue"])
+	assert.Equal(t, wrapper{value: float64(123)}, upItem["testSetObjectParamValue"])
 
 	value = &meta.InputParam{
 		Value:     "testB",
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, "testB", upItem["testSetObjectParamValue"])
+	assert.Equal(t, wrapper{value: "testB"}, upItem["testSetObjectParamValue"])
 
 	mode := util.DryRunMode
 	util.DryRunMode = true
@@ -149,7 +396,7 @@ func TestSetObjectParamValue(t *testing.T) {
 		IsEncrypt: true,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
-	assert.EqualValues(t, util.AnonymousString, upItem["testSetObjectParamValue"])
+	assert.Equal(t, wrapper{value: util.AnonymousString}, upItem["testSetObjectParamValue"])
 	util.DryRunMode = mode
 }
 
@@ -157,93 +404,50 @@ func TestParseSliceArrayLike(t *testing.T) {
 	item := &[]interface{}{util.NullString}
 	apiParam := meta.InnerParam{ParamName: "test." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2}
 	bp := &matchBodyParser{paramValue: &meta.InputParam{Value: "test1", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}, paramKey: "test.1"}
-	err := parseSliceArrayLike(item, bp, 1, "1")
+	err := parseSliceArrayLike(item, bp, 1)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, *item, 1)
-	assert.Equal(t, "test1", (*item)[0])
+	assert.Equal(t, wrapper{value: "test1"}, (*item)[0])
 	bp.paramValue.Value = "test1"
-	err = parseSliceArrayLike(item, bp, 2, "1")
+	err = parseSliceArrayLike(item, bp, 2)
 	util.EqualError(t, err, util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
 	*item = append(*item, util.NullString)
 	bp.paramValue.Value = "test2"
-	err = parseSliceArrayLike(item, bp, 2, "1")
+	err = parseSliceArrayLike(item, bp, 2)
 	assert.Nil(t, err)
 	if err == nil {
 		assert.Len(t, *item, 2)
-		assert.Equal(t, "test2", (*item)[1])
+		assert.Equal(t, wrapper{value: "test2"}, (*item)[1])
 	}
 }
 
-func TestParseArrayLike(t *testing.T) {
-	upItem := make(map[string]interface{}, 2)
-	upItem["testKey"] = []interface{}{"test1", "test2"}
-	apiParam := meta.InnerParam{ParamName: "testKey" + util.Separator + util.ParamArray, MinItems: 1, MaxItems: 2, ParamType: "array<string>"}
-	p := &matchBodyParser{paramValue: &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam}, paramKey: "testKey.1"}
-	err := parseArrayLike(upItem, p, 2, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
-	p.paramValue.Value = "testValue"
-	err = parseArrayLike(upItem, p, 1, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
-	upItem["testKey"] = []interface{}{"test1", "test2", util.NullString}
-	p.paramValue.Value = "test3"
-	err = parseArrayLike(upItem, p, 3, "testKey")
-	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, p.paramKey, strconv.FormatFloat(p.paramValue.MatchedApiParam.MinItems, 'f', -1, 64), strconv.FormatFloat(p.paramValue.MatchedApiParam.MaxItems, 'f', -1, 64)))
-
-	p.paramValue.MatchedApiParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
-	upItem["testKey"] = []interface{}{1, 2}
-	p.paramValue.Value = "3"
-	err = parseArrayLike(upItem, p, 2, "testKey")
-	assert.Nil(t, err)
-	assert.Equal(t, 3, upItem["testKey"].([]interface{})[1].(int))
-
-	p.paramValue.Value = "4.2"
-	err = parseArrayLike(upItem, p, 2, "testKey")
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, p.paramValue.MatchedApiParam.ParamType, p.paramKey))
-}
-
-func TestIsArrayValueValid(t *testing.T) {
+func TestIsArrayIndexValid(t *testing.T) {
 	upItem := make(map[string]interface{}, 2)
 	upItem["testKey"] = []interface{}{"test1", "test2"}
 	tmpParam := meta.InnerParam{ParamType: "array<string>"}
-	err := IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
+	err := IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
 	assert.Nil(t, err)
 	tmpParam.MinItems = 1
 	tmpParam.MaxItems = 2
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
+	err = IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
 	assert.Nil(t, err)
 	upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
-	err = IsArrayValueValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
+	err = IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 3, "testKey")
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "testKey", "1", "2"))
-}
-
-func TestGetArrayParamType(t *testing.T) {
-	paramType := getArrayParamType("string")
-	assert.Equal(t, "string", paramType)
-
-	paramType = getArrayParamType("array")
-	assert.Equal(t, "array", paramType)
-
-	paramType = getArrayParamType("array<string>")
-	assert.Equal(t, "string", paramType)
-
-	paramType = getArrayParamType("array<array<string>>")
-	assert.Equal(t, "string", paramType)
 }
 
 func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
 	testApiParam := meta.InnerParam{ParamName: "aa.bb.cc.dd/ee", ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
-	bp := &matchBodyParser{paramKey: addBodyPrefix(testApiParam.ParamName), paramValue: testInputParam}
+	bp := &matchBodyParser{paramKey: testApiParam.ParamName, paramValue: testInputParam}
 	bodyMap := map[string]interface{}{
 		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"dd.cc/ee": util.NullString}}}}
 	err := setBodyParamValue(bp, bodyMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamName(), "aa.bb.cc")))
+		util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamKey(), "aa.bb.cc")))
 
 	bodyMap = map[string]interface{}{
 		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"cc.dd/ee": util.NullString}}}}
@@ -254,50 +458,47 @@ func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
 func TestSetBodyParamValue_map_nameContainsCustom(t *testing.T) {
 	testApiParam := meta.InnerParam{ParamName: "aa.{*}", ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
-	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb/cc"), paramValue: testInputParam}
+	bp := &matchBodyParser{paramKey: "aa.bb/cc", paramValue: testInputParam}
 	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString}}}
 	err := setBodyParamValue(bp, bodyMap)
 	assert.Nil(t, err)
-	newBodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "bb/cc": "test"}}}
-	assert.EqualValues(t, newBodyMap, bodyMap)
+	except := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "bb/cc": wrapper{value: "test"}}}}
+	assert.EqualValues(t, except, bodyMap)
 
-	bp = &matchBodyParser{paramKey: addBodyPrefix("aa.1"), paramValue: testInputParam}
+	bp = &matchBodyParser{paramKey: "aa.1", paramValue: testInputParam}
 	bodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString}}}
 	err = setBodyParamValue(bp, bodyMap)
 	assert.Nil(t, err)
-	newBodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "1": "test"}}}
-	assert.EqualValues(t, newBodyMap, bodyMap)
+	except = map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString, "1": wrapper{value: "test"}}}}
+	assert.EqualValues(t, except, bodyMap)
 }
 
 func TestSetBodyParamValue_array(t *testing.T) {
 	testApiParam := meta.InnerParam{ParamName: "aa.[N]", ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody}
 	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
-	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.1"), paramValue: testInputParam}
+	bp := &matchBodyParser{paramKey: "aa.1", paramValue: testInputParam}
 	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{util.NullString}}}
 	err := setBodyParamValue(bp, bodyMap)
 	assert.Nil(t, err)
-	newBodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{"test", util.NullString}}}
-	assert.EqualValues(t, newBodyMap, bodyMap)
+	except := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{wrapper{value: "test"}, util.NullString}}}
+	assert.EqualValues(t, except, bodyMap)
 
 	testApiParam = meta.InnerParam{ParamName: "aa.[N].[N]", ParamType: "array<array<string>>", Position: model.ParamPositionBody}
 	testInputParam.MatchedApiParam = testApiParam
-	bp = &matchBodyParser{paramKey: addBodyPrefix("aa.2.1"), paramValue: testInputParam}
+	bp = &matchBodyParser{paramKey: "aa.2.1", paramValue: testInputParam}
 	bodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
-		[]interface{}{util.NullString},
-		[]interface{}{util.NullString}}}}
+		[]interface{}{util.NullString}, []interface{}{util.NullString}}}}
 	err = setBodyParamValue(bp, bodyMap)
 	assert.Nil(t, err)
-	newBodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
-		[]interface{}{util.NullString},
-		[]interface{}{"test", util.NullString},
-		[]interface{}{util.NullString}}}}
-	assert.EqualValues(t, newBodyMap, bodyMap)
+	except = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
+		[]interface{}{util.NullString}, []interface{}{wrapper{value: "test"}, util.NullString}, []interface{}{util.NullString}}}}
+	assert.EqualValues(t, except, bodyMap)
 }
 
 func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
 	testApiParam := meta.InnerParam{ParamName: "aa.bb", ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
-	bp := &matchBodyParser{paramKey: addBodyPrefix("aa.bb"), paramValue: testInputParam}
+	bp := &matchBodyParser{paramKey: "aa.bb", paramValue: testInputParam}
 	var bodyMap map[string]interface{}
 	err := setBodyParamValue(bp, bodyMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_META_BODY_MAP_IS_EMPTY_ERROR)))
@@ -321,4 +522,42 @@ func TestParseBodyMapWhenKeyNotExist(t *testing.T) {
 	assert.Equal(t, 1, i)
 	assert.Equal(t, "aa", currentKey)
 	assert.Equal(t, util.NullString, childItem)
+}
+
+func TestGetInputKey(t *testing.T) {
+	mbp := &matchBodyParser{paramKey: "testA.testB.testC"}
+	assert.Equal(t, "testA.testB.testC", mbp.getParamKey())
+}
+
+func TestSetParamNameSplit(t *testing.T) {
+	mbp := &matchBodyParser{paramKey: "testA.testB.testC",
+		paramValue: &meta.InputParam{Value: "test",
+			HasParsed:       true,
+			MatchedApiType:  meta.TotalMatched,
+			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: tagBody}}}
+	mbp.setParamNameSplit()
+	assert.Equal(t, []string{"body", "testA", "testB", "testC"}, mbp.inputSpt)
+	assert.Equal(t, []string{"body", "{*}", "{*}", "testC"}, mbp.apiParamSpt)
+
+	mbp.paramValue.MatchedApiParam.IsPlaceholder = true
+	mbp.setParamNameSplit()
+	assert.Equal(t, []string{"body"}, mbp.inputSpt)
+	assert.Equal(t, []string{"body"}, mbp.apiParamSpt)
+}
+
+func TestIsBaseParamType(t *testing.T) {
+	assert.True(t, isBaseParamType(string(model.StringType)))
+	assert.True(t, isBaseParamType(string(model.BooleanType)))
+	assert.False(t, isBaseParamType(string(model.ObjectType)))
+}
+
+func TestBuildBashTypeParam(t *testing.T) {
+	mbp := &matchBodyParser{paramKey: "test.numberParam",
+		paramValue: &meta.InputParam{Value: "1.1",
+			HasParsed:       true,
+			MatchedApiType:  meta.TotalMatched,
+			MatchedApiParam: meta.InnerParam{ParamName: util.ParamObject + "numberParam", ParamType: string(model.NumberType), Minimum: 1, Maximum: 2}}}
+	item := map[string]interface{}{"booleanParam": 1}
+	assert.Nil(t, buildBashTypeParam(item, mbp, "booleanParam"))
+	assert.Equal(t, map[string]interface{}{"booleanParam": wrapper{value: 1.1}}, item)
 }

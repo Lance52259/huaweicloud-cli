@@ -24,16 +24,21 @@ func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	if err = setProfile(ctx, regionValue); err != nil {
 		return err
 	}
-	// 是否需要重新赋值重试次数
+	return checkRetryCount(ctx)
+}
+
+// 调用目标API前校验retryCount是否合法
+func checkRetryCount(ctx *model.Context) error {
+	// 是否需要赋值重试次数
 	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCount)
-	if len(retryCountKey) > 0 {
-		retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
-		if err != nil {
-			return util.UseTagError(err)
-		}
-		ctx.Command.Profile.RetryCount = retryCountInt
+	if retryCountKey == util.NullString {
+		return config.IsValidRetryCount(config.RetryCountWithCli, ctx.Command.Profile.RetryCount)
 	}
-	return nil
+	retryCount, err := config.CheckRetryCount(retryCountKey, retryCountValue)
+	if err == nil {
+		ctx.Command.Profile.RetryCount = retryCount
+	}
+	return err
 }
 
 func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemProjectIdValue string, err error) {

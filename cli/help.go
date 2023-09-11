@@ -114,6 +114,11 @@ func printLogo(write io.Writer) {
 	}
 }
 
+// 判断句尾是否有句号
+func hasEndSymbol(line string) bool {
+	return strings.HasSuffix(line, util.Separator) || strings.HasSuffix(line, "。")
+}
+
 func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {
 	usageArr := strings.Split(strings.Trim(param.Usage, util.NewlineSeparator), util.NewlineSeparator)
 	var usage bytes.Buffer
@@ -126,13 +131,12 @@ func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {
 		}
 		if index == 0 {
 			buffer.WriteString(desc)
-			if !strings.HasSuffix(desc, symbol) {
+			if !hasEndSymbol(desc) {
 				buffer.WriteString(symbol)
 			}
 			buffer.WriteString(additionalInfoForUsage(param))
 		} else {
-			buffer.WriteString(util.FourSpaceStr)
-			buffer.WriteString(desc)
+			buffer.WriteString(util.FourSpaceStr + desc)
 		}
 		usage.WriteString(buffer.String())
 		if index < len(usageArr)-1 {
@@ -141,7 +145,7 @@ func getUsage(param meta.InnerParam, serviceCategory, symbol string) string {
 	}
 	paramUsage := usage.String()
 	if isNeedChangeDescription(param, serviceCategory) {
-		if paramUsage != util.NullString && !strings.HasSuffix(paramUsage, symbol) {
+		if paramUsage != util.NullString && !hasEndSymbol(paramUsage) {
 			paramUsage += symbol
 		}
 		paramUsage += getRegionOrProjectUsage(config.SystemProjectIdWithCli)
@@ -287,7 +291,8 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
 	if fileCache.IsExpired() {
 		return false
 	}
-	return fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString
+	// 此版本修改了yaml的body体模板，故此版本前的数据应重新刷新
+	return fileCache.Data.(*meta.ApiDefinition).CLIVersion > "4.3.10"
 }
 
 // 根据接口名，语言拼接本地yaml文件的文件名

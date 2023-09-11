@@ -10,36 +10,36 @@ import (
 var (
 	dateMap = map[string]interface{}{
 		"test1": map[string]interface{}{
-			"testA": "\\naa", "testB": "\\\\naa", "testC": "naa", "testD": "null", "testE": "{}"},
+			"testA": "\\naa", "testB": "\\\\naa", "testC": "naa", "testD": "null", "testE": EmptyMap},
 		"test2": map[int]interface{}{
 			1: true, 2: 33.5, 3: nil},
 	}
 )
 
-func TestJsonOperator(t *testing.T) {
+func TestDeepCopyObjItems(t *testing.T) {
 	jsonMap := make(map[string]interface{})
 	err := ConvertStrToMap(jsonStr, &jsonMap)
 	assert.Nil(t, err)
 
 	mapStr, err := ConvertMapToJsonStr(jsonMap)
 	assert.Nil(t, err)
-	except := "{\"Address\":{\"City\":\"New York\",\"Street\":\"Carlton Rd\"},\"Age\":12,\"Citizenship\":[\"China\",\"USA\",\"Canada\"],\"Name\":\"Barron Trump\",\"Parents\":[{\"first\":\"Melania\",\"last\":\"Trump\"},{\"Fist\":\"Donald\",\"Last\":\"Trump\"}]}"
+	except := `{"Address":{"City":"New York","Street":"Carlton Rd"},"Age":12,"Citizenship":["China","USA","Canada"],"Name":"Barron Trump","Parents":[{"first":"Melania","last":"Trump"},{"Fist":"Donald","Last":"Trump"}]}`
 	assert.Equal(t, except, mapStr)
 
 	emptyMap := DeepCopyObjItems(jsonMap)
-	assert.True(t, isEmpty(emptyMap))
-
-	jsonHasEmptyMap := make(map[string]interface{})
-	err = ConvertStrToMap(jsonEmptyStr, &jsonHasEmptyMap)
+	mapStr, err = ConvertMapToJsonStr(emptyMap)
 	assert.Nil(t, err)
+	except = `{"Address":{"City":"","Street":""},"Age":"","Citizenship":["","",""],"Name":"","Parents":[{"first":"","last":""},{"Fist":"","Last":""}]}`
+	assert.Equal(t, except, mapStr)
+}
 
-	validMap := CopyValidObjItem(jsonHasEmptyMap)
-	temp, ok := validMap.(map[string]interface{})
-	assert.True(t, ok)
-	tempArr, ok := temp["Parents"].([]interface{})
-	assert.True(t, ok)
-	assert.Len(t, tempArr, 2)
-	assert.Len(t, tempArr[0], 1)
+func TestIsEmpty(t *testing.T) {
+	assert.True(t, isEmpty(map[string]interface{}{"aa": map[string]interface{}{"test": NullString}}))
+	assert.True(t, isEmpty([]interface{}{map[string]interface{}{"aa": map[string]interface{}{"test": NullString}}}))
+	assert.False(t, isEmpty([]interface{}{"test"}))
+	assert.False(t, isEmpty(map[string]interface{}{"aa": "test"}))
+	assert.True(t, isEmpty([]interface{}{}))
+	assert.True(t, isEmpty(map[string]interface{}{}))
 }
 
 func TestConvertMapToJsonStr(t *testing.T) {
@@ -56,7 +56,7 @@ func TestConvertMapToJsonStr(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "{}", result)
+	assert.Equal(t, EmptyMap, result)
 }
 
 func TestToEscapeByte(t *testing.T) {

@@ -414,7 +414,7 @@ func TestFormatTableResult(t *testing.T) {
 }
 
 func TestArrayOrSliceTableOutput(t *testing.T) {
-	op := &Output{Format: TableFormat, Query: "[]", RowNumber: NullString}
+	op := &Output{Format: TableFormat, Query: EmptyArray, RowNumber: NullString}
 	var testParam []interface{}
 	output, err := arrayOrSliceTableOutput(op, testParam, 120)
 	EqualError(t, err, fmt.Sprint(UseError, GetMessage(MSG_TABLE_OUTPUT_NOT_SLICE_ERROR)))

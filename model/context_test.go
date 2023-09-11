@@ -10,13 +10,13 @@ import (
 	"testing"
 )
 
-func TestParamTypeIsItem(t *testing.T) {
-	assert.False(t, ParamTypeIsItem(util.NullString))
-	assert.False(t, ParamTypeIsItem("test"))
-	assert.True(t, ParamTypeIsItem(string(ArrayType)))
-	assert.True(t, ParamTypeIsItem(string(ArrayTempType)))
-	assert.True(t, ParamTypeIsItem(string(arrayFloatType)))
-	assert.True(t, ParamTypeIsItem(fmt.Sprintf(string(ArrayTempType), StringType)))
+func TestIsArrayParamType(t *testing.T) {
+	assert.False(t, IsArrayParamType(util.NullString))
+	assert.False(t, IsArrayParamType("test"))
+	assert.True(t, IsArrayParamType(string(ArrayType)))
+	assert.True(t, IsArrayParamType(string(ArrayTempType)))
+	assert.True(t, IsArrayParamType(string("array<float>")))
+	assert.True(t, IsArrayParamType(fmt.Sprintf(string(ArrayTempType), StringType)))
 }
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {

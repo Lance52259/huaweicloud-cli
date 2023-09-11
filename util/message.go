@@ -9,6 +9,13 @@ import (
 )
 
 var (
+	/*
+		添加一种新的字体输出色彩的步骤：
+		1. 定义对应的Attribute
+		2.1. 在util_unix.go中定义对应的Style变量
+		2.2. 在util_windows.go中定义对应的windows系统相应色彩的常量,并在initWinColorsMap方法中添加其对应关系(否则该色彩字体无法正常输出)
+		3. 定义该色彩的输出方法,并在util_unix.go和util_windows.go定义此方法引用的实际输出方法
+	*/
 	errorAttribute        = []color.Attribute{color.Bold, color.FgHiRed}    // Error color style
 	infoAttribute         = []color.Attribute{color.Bold, color.FgHiGreen}  // Info color style
 	warnAttribute         = []color.Attribute{color.Bold, color.FgHiYellow} // Warn color style

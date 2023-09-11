@@ -106,8 +106,8 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.InputParam,
 		return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
 	}
 	ctx.associateMatchParam(paramValue, paramKey)
-	apiParam := paramValue.MatchedApiParam
-	if apiParam.ParamName != util.NullString {
+	if IsMatch(paramValue.MatchedApiType) {
+		apiParam := paramValue.MatchedApiParam
 		if apiParam.ParamName == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, apiParam.Format == meta.PasswordFormat)
 		}
@@ -208,21 +208,10 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 	if err != nil {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 	}
-
 	// 数组元素校验
-	if innerParam.ParamType == string(ArrayStringType) {
-		err = IsStringValueValid(innerParam, paramKey, paramValue)
-	} else if innerParam.ParamType == string(arrayIntegerType) {
-		_, err = IsIntegerValueValid(innerParam, paramKey, paramValue)
-	} else if innerParam.ParamType == string(arrayBooleanType) {
-		err = IsBoolValueValid(innerParam, paramKey, paramValue)
-	} else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
-		_, err = IsFloatValueValid(innerParam, paramKey, paramValue)
-	}
-	if err != nil {
+	if _, err = IsBaseTypeValueValid(innerParam, GetArrayParamType(innerParam.ParamType), paramKey, paramValue); err != nil {
 		return err
 	}
-
 	// 数组元素个数校验
 	if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
 		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
@@ -261,12 +250,8 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
 
 // 按位置信息将参数放入ctx对象的指定位置
 func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKey string, paramValue *meta.InputParam) error {
-	if paramValue.Value == util.NullString {
-		if paramPosition == Body {
-			paramValue.Value = util.ParamWithEmptyValue
-		} else {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-		}
+	if paramValue.Value == util.NullString && paramPosition != Body {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 	}
 	if paramPosition == option || paramKey == UserProjectId {
 		if param := isAuthParamWithCli(paramKey); param {
@@ -438,7 +423,7 @@ func matchParams(apiParam meta.InnerParam, paramKey string) meta.ParamMatchType 
 }
 
 func isBlankValue(value string) bool {
-	return value == "[]" || value == "{}"
+	return value == util.EmptyArray || value == util.EmptyMap
 }
 
 // 比较两者是否实为同一参数

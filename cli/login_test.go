@@ -368,7 +368,7 @@ func TestBuildProfileByToken(t *testing.T) {
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 
 	ctx.Options = meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: config.DefaultProfile, HasParsed: true},
+		config.ProfileFieldWithCli: &meta.InputParam{Value: config.TagDefault, HasParsed: true},
 		config.ProfileField:        &meta.InputParam{Value: "aoding", HasParsed: true},
 	}
 	assert.Nil(t, buildProfileByToken(ctx))

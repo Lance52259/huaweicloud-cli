@@ -15,32 +15,29 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
 	if !ok {
 		return nil
 	}
-	category, ok := resultMap["name"].(string)
-	if !ok {
-		category = util.NullString
+	var serviceDefinition meta.ServiceDefinition
+	if category, ok := resultMap["name"].(string); ok {
+		serviceDefinition.Category = category
 	}
-	serviceDefinition := meta.ServiceDefinition{Category: category}
 	var serviceDefinitionList []meta.ServiceDefinition
 	var suggest prompt.Suggest
-	var shortName string
-	var description string
 	var hasData bool
+	var count float64
 	var isGlobal bool
 	for _, service := range serviceArr {
 		if serviceMap, ok := service.(map[string]interface{}); ok {
-			shortName, ok = serviceMap["productshort"].(string)
-			if !ok || shortName == util.NullString {
+			if suggest.Text, ok = serviceMap["productshort"].(string); !ok || suggest.Text == util.NullString {
 				continue
 			}
 			if hasData, ok = serviceMap["has_data"].(bool); !ok || !hasData {
 				continue
 			}
-			description, ok = serviceMap["name"].(string)
-			if !ok || description == util.NullString {
-				description = shortName
+			if count, ok = serviceMap["api_count"].(float64); !ok || count == 0 {
+				continue
 			}
-			suggest.Text = shortName
-			suggest.Description = description
+			if suggest.Description, ok = serviceMap["name"].(string); !ok || suggest.Description == util.NullString {
+				suggest.Description = suggest.Text
+			}
 			serviceDefinition.Service = suggest
 			if isGlobal, ok = serviceMap["is_global"].(bool); ok {
 				serviceDefinition.IsGlobal = isGlobal

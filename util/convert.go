@@ -10,14 +10,13 @@ import (
 
 // 将字符串转为interface{}类型
 func ConvertStrToMap(str string, v interface{}) error {
-	var strData = []byte(str)
-	return json.Unmarshal(strData, v)
+	return json.Unmarshal([]byte(str), v)
 }
 
 // 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 	if srcMap == nil {
-		return "{}", nil
+		return EmptyMap, nil
 	}
 	jsonStr, err := ToEscapeByte(srcMap)
 	if err != nil {

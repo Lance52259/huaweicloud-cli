@@ -110,26 +110,26 @@ func TestTransformParam_PartialMatch(t *testing.T) {
 	}}
 	err := ctx.transformParam("a", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, "a")))
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("a", paramValue, false)
 	assert.Nil(t, err)
 	ctx.BodyParams = meta.InputParams{}
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("a.1", paramValue, false)
 	assert.Nil(t, err)
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("a.1.b", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_BODY_PARAM_CONFLICT_ERROR, "a.1.b", "a.1")))
 	ctx.BodyParams = meta.InputParams{}
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("a.1.b", paramValue, false)
 	assert.Nil(t, err)
 	ctx.BodyParams = meta.InputParams{}
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("b.[N].b", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "b.[N].b")))
 	ctx.BodyParams = meta.InputParams{}
-	paramValue = &meta.InputParam{Value: "{}", HasParsed: true}
+	paramValue = &meta.InputParam{Value: util.EmptyMap, HasParsed: true}
 	err = ctx.transformParam("c", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "c")))
 }
@@ -150,16 +150,18 @@ func TestTransArrayQueryParam(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
 	innerParam.ParamName = "a.b." + util.ParamArray
-	innerParam.ParamType = string(arrayNumberType)
+	innerParam.ParamType = "array<number>"
 	err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
 	innerParam.ParamName = "a." + util.ParamArray
-	innerParam.ParamType = string(arrayIntegerType)
+	innerParam.ParamType = "array<integer>"
 	err = transArrayQueryParam("a.2", "100", &innerParam)
 	assert.Nil(t, err)
+	err = transArrayQueryParam("a.2", "test", &innerParam)
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, "a.2"))
 	err = transArrayQueryParam("a.4", "100", &innerParam)
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.4", "0", "3"))
 }
@@ -199,7 +201,7 @@ func TestPutParamToCtxByPosition(t *testing.T) {
 	paramValue := meta.InputParam{Value: "test", HasParsed: true}
 	err := ctx.putParamToCtxByPosition(Body, paramKey, &meta.InputParam{Value: util.NullString, HasParsed: true})
 	assert.Nil(t, err)
-	assert.Equal(t, util.ParamWithEmptyValue, ctx.BodyParams[paramKey].Value)
+	assert.Equal(t, util.NullString, ctx.BodyParams[paramKey].Value)
 
 	err = ctx.putParamToCtxByPosition(Query, paramKey, &meta.InputParam{Value: util.NullString, HasParsed: true})
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey)))
@@ -320,7 +322,7 @@ func TestGetInputJsonFile(t *testing.T) {
 	err = ctx.getInputJsonFile()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.JsonKey)))
 
-	err = os.WriteFile(filePath, []byte("{}"), 0600)
+	err = os.WriteFile(filePath, []byte(util.EmptyMap), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -457,4 +459,9 @@ func TestGetLastParamName(t *testing.T) {
 	assert.Equal(t, "a.2.b", last)
 	last = GetLastParam(util.NullString, util.NullString)
 	assert.Equal(t, util.NullString, last)
+}
+
+func TestIsBlankValue(t *testing.T) {
+	assert.False(t, isBlankValue(util.NullString))
+	assert.True(t, isBlankValue(util.EmptyMap))
 }

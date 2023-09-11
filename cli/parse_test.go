@@ -304,7 +304,7 @@ func TestParseQueryItem(t *testing.T) {
 	paramMap[tagRequired] = true
 	itemsMap := make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.DefaultProfile] = "unavailable"
+	itemsMap[config.TagDefault] = "unavailable"
 	itemsMap[tagType] = "string"
 	itemsMap[minLength] = float64(0)
 	itemsMap[maxLength] = float64(63)
@@ -325,7 +325,7 @@ func TestParseQueryItem(t *testing.T) {
 
 	itemsMap = make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.DefaultProfile] = "unavailable"
+	itemsMap[config.TagDefault] = "unavailable"
 	itemsMap[tagType] = "float"
 	itemsMap[minimum] = float64(0)
 	itemsMap[maximum] = float64(63)
@@ -345,7 +345,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	paramMap[tagDescription] = "this is job_type description"
 	itemsMap := make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.DefaultProfile] = "unavailable"
+	itemsMap[config.TagDefault] = "unavailable"
 	itemsMap[tagType] = "string"
 	itemsMap[minLength] = float64(0)
 	itemsMap[maxLength] = float64(63)
@@ -463,86 +463,6 @@ func TestAddApiVersion(t *testing.T) {
 
 }
 
-func TestParseStringAndFile(t *testing.T) {
-	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{
-		EnumValue: []interface{}{"testKey", "testValue", "test"},
-	}
-	currentKey := "testKey"
-	paramKey := "test.testKey"
-	err := parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "testValue", HasParsed: true}, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, "testValue", upItem[currentKey].(string))
-	err = parseStringAndFile(upItem, currentKey, paramKey, &meta.InputParam{Value: "0.125", HasParsed: true}, tmpParam)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined([]string{"testKey", "testValue", "test"})))
-}
-
-func TestParseInteger(t *testing.T) {
-	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "integerParam", ParamType: string(model.IntegerType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	paramValue := &meta.InputParam{Value: "233", HasParsed: true}
-	currentParam := "integerParam"
-	paramKey := "test.integerParam"
-	err := parseInteger(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, 233, upItem[currentParam])
-	util.DryRunMode = true
-	paramValue.IsEncrypt = true
-	err = parseInteger(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, upItem[currentParam])
-	util.DryRunMode = false
-	paramValue.IsEncrypt = false
-	paramValue.Value = "0.25"
-	err = parseInteger(upItem, currentParam, paramKey, paramValue, tmpParam)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.integerParam"))
-}
-
-func TestParseNumberAndFloat(t *testing.T) {
-	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "numberParam", ParamType: string(model.FloatType), Minimum: math.MinInt64, Maximum: math.MaxInt64}
-	paramValue := &meta.InputParam{Value: "0.125", HasParsed: true}
-	currentParam := "numberParam"
-	paramKey := "test.numberParam"
-	err := parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, 0.125, upItem[currentParam])
-	util.DryRunMode = true
-	paramValue.IsEncrypt = true
-	err = parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, upItem[currentParam])
-	paramValue.IsEncrypt = false
-	paramValue.Value = "1"
-	err = parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, float64(1), upItem[currentParam])
-	paramValue.Value = "test"
-	err = parseNumberAndFloat(upItem, currentParam, paramKey, paramValue, tmpParam)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
-	assert.Equal(t, float64(1), upItem[currentParam])
-}
-
-func TestParseBoolean(t *testing.T) {
-	upItem := make(map[string]interface{}, 1)
-	tmpParam := meta.InnerParam{ParamName: util.Separator + util.ParamObject + "booleanParam", ParamType: string(model.BooleanType)}
-	paramValue := &meta.InputParam{Value: util.FalseStr, HasParsed: true}
-	currentParam := "booleanParam"
-	paramKey := "test.booleanParam"
-	err := parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, false, upItem[currentParam])
-	paramValue.IsEncrypt = true
-	util.DryRunMode = true
-	err = parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, upItem[currentParam])
-	util.DryRunMode = false
-	paramValue.Value = "test"
-	err = parseBoolean(upItem, currentParam, paramKey, paramValue, tmpParam)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, "test.booleanParam"))
-}
-
 func TestIsDryRun(t *testing.T) {
 	util.DryRunMode = true
 	result := isDryRun()
@@ -592,7 +512,7 @@ func TestDoOutput(t *testing.T) {
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {
-	newMap := map[string]interface{}{"test1": "aaa", "": 12, "test3": false}
+	newMap := map[string]interface{}{"test1": "aaa", util.NullString: 12, "test3": false}
 	isNotEmpty := mapAllKeyIsNullString(newMap)
 	assert.False(t, isNotEmpty)
 	newMap = map[string]interface{}{util.NullString: "aaa"}
@@ -610,6 +530,7 @@ func TestSetItemBody(t *testing.T) {
 	mapValue = map[string]interface{}{util.NullString: "aaa"}
 	tmpValue = setItemBody(paramMap, tagItems, mapValue)
 	assert.Len(t, tmpValue.([]interface{}), 1)
+	assert.Equal(t, mapValue, tmpValue.([]interface{})[0])
 	value := []interface{}{"aaa", "bbb"}
 	tmpValue = setItemBody(paramMap, tagItems, value)
 	assert.Equal(t, []interface{}{[]interface{}{"aaa", "bbb"}}, tmpValue)
@@ -653,26 +574,70 @@ func TestSwaggerStyle(t *testing.T) {
 	assert.False(t, inParam.Explode)
 }
 
+func TestGetBodyParam(t *testing.T) {
+	paramArr := []interface{}{"test"}
+	bodyMap := make(map[string]interface{})
+	bodyParams, err := getBodyParam(paramArr, bodyMap)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
+	assert.Len(t, bodyParams, 0)
+
+	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
+	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	assert.Nil(t, err)
+	assert.Len(t, bodyParams, 0)
+
+	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
+	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	assert.Nil(t, err)
+	assert.Len(t, bodyParams, 0)
+
+	paramArr = []interface{}{map[string]interface{}{tagRef: "#/parameters/test", "test": map[string]interface{}{
+		tagIn: model.ParamPositionBody, tagSchema: map[string]interface{}{tagType: string(model.ObjectType)}}}}
+	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	assert.Nil(t, err)
+	assert.Len(t, bodyParams, 1)
+	except := []meta.InnerParam{{ParamName: "test", Required: true, Position: tagBody, Format: meta.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
+	assert.Equal(t, except, bodyParams)
+}
+
 func TestGetBodyParamMap(t *testing.T) {
-	paramMap := []interface{}{"test"}
-	bodyParamMap, err := getBodyParamMap(paramMap)
+	paramArr := []interface{}{"test"}
+	bodyParam := meta.InnerParam{Required: true}
+	bodyParamMap, err := getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, bodyParamMap)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
 
-	paramMap = []interface{}{map[string]interface{}{tagRef: "test"}}
-	bodyParamMap, err = getBodyParamMap(paramMap)
+	paramArr = []interface{}{map[string]interface{}{tagRef: "test"}}
+	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, bodyParamMap)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef)))
 
-	paramMap = []interface{}{map[string]interface{}{"tagRef": "test"}}
-	bodyParamMap, err = getBodyParamMap(paramMap)
+	paramArr = []interface{}{map[string]interface{}{"tagRef": "test"}}
+	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, bodyParamMap)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position")))
 
-	paramMap = []interface{}{map[string]interface{}{tagIn: "body"}}
-	bodyParamMap, err = getBodyParamMap(paramMap)
+	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionBody}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
+	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, bodyParamMap)
 	assert.Nil(t, err)
+
+	schemaMap := map[string]interface{}{tagType: string(model.ObjectType)}
+	refMap := map[string]interface{}{tagIn: model.ParamPositionBody, tagSchema: schemaMap}
+	paramArr = []interface{}{map[string]interface{}{tagRef: "#/parameters/test", "test": refMap}}
+	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
+	assert.Nil(t, err)
+	assert.Equal(t, schemaMap, bodyParamMap)
+	assert.Equal(t, "test", bodyParam.ParamName)
+	assert.True(t, bodyParam.IsPlaceholder)
+
+	refMap[tagName] = "testA"
+	paramArr = []interface{}{map[string]interface{}{tagRef: "#/parameters/test", "test": refMap}}
+	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
+	assert.Nil(t, err)
+	assert.Equal(t, schemaMap, bodyParamMap)
+	assert.Equal(t, "testA", bodyParam.ParamName)
+	assert.True(t, bodyParam.IsPlaceholder)
 }
 
 func TestCheckParamExists(t *testing.T) {
@@ -726,6 +691,36 @@ func TestSetArrayParamValue(t *testing.T) {
 		return
 	}
 	assert.Len(t, targetValue1.([]interface{})[0].(map[string]interface{}), 3)
+}
+
+func TestSetObjectBodyParamName(t *testing.T) {
+	innerParam := meta.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: tagBody, IsPlaceholder: true}
+	setParamPlaceholder(&innerParam, "testA")
+	assert.Equal(t, "testA", innerParam.ParamName)
+	assert.True(t, innerParam.IsPlaceholder)
+	innerParam.IsPlaceholder = false
+	setParamPlaceholder(&innerParam, "testB")
+	assert.Equal(t, "testA", innerParam.ParamName)
+	assert.False(t, innerParam.IsPlaceholder)
+}
+
+func TestGetDefaultBodyValue(t *testing.T) {
+	innerParam := meta.InnerParam{ParamName: "test", Default: "testValue", ParamType: string(model.StringType), Position: tagBody}
+	assert.Equal(t, innerParam.Default, getDefaultBodyValue(innerParam))
+	innerParam.Default = util.NullString
+	assert.Equal(t, util.NullString, getDefaultBodyValue(innerParam))
+	innerParam.ParamType = string(model.ObjectType)
+	assert.Equal(t, map[string]interface{}{}, getDefaultBodyValue(innerParam))
+	innerParam.ParamType = string(model.BooleanType)
+	assert.Equal(t, false, getDefaultBodyValue(innerParam))
+	innerParam.ParamType = string(model.IntegerType)
+	assert.Equal(t, 0, getDefaultBodyValue(innerParam))
+	innerParam.ParamType = string(model.FloatType)
+	assert.Equal(t, float64(0), getDefaultBodyValue(innerParam))
+	innerParam.ParamType = "array<array<array<float>>>"
+	assert.Equal(t, float64(0), getDefaultBodyValue(innerParam))
+	innerParam.ParamType = util.NullString
+	assert.Equal(t, util.NullString, getDefaultBodyValue(innerParam))
 }
 
 func TestSetOtherParamInBody(t *testing.T) {
@@ -1110,4 +1105,25 @@ func TestSortParams(t *testing.T) {
 	definition, err = sortParams(inputParams)
 	assert.Empty(t, definition)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, "testWrong", "wrongParamPosition"))
+}
+
+func TestIsEmptyParamName(t *testing.T) {
+	param := meta.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	assert.True(t, isEmptyParamName(&param))
+	param = meta.InnerParam{ParamName: "test", IsPlaceholder: true}
+	assert.True(t, isEmptyParamName(&param))
+}
+
+func TestSetParamName(t *testing.T) {
+	param := meta.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	setParamName(&param, "test")
+	assert.Equal(t, "test", param.ParamName)
+
+	param = meta.InnerParam{ParamName: "testA", IsPlaceholder: true}
+	setParamName(&param, "testB")
+	assert.Equal(t, "testB", param.ParamName)
+
+	param = meta.InnerParam{ParamName: "testB", IsPlaceholder: false}
+	setParamName(&param, "testC")
+	assert.Equal(t, "testB.testC", param.ParamName)
 }
