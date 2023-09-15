@@ -411,7 +411,6 @@ func otherDictEN() {
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse parameter file %s due to invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by the gateway and relevant services. Data collection, storage, and destruction will comply with %s (%s).\nAgree and continue (y)/Disagree and exit (N):"
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by Huawei Cloud gateway and relevant services. API Explorer will also record your access time for statistics. Data collection, storage, and destruction will comply with `Huawei Cloud Privacy Statement` (%s).\nAgree and continue (y)/Disagree and exit (N):"
 	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIPS] = "Object Storage Service."
 	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "Request address %s is invalid."
@@ -475,7 +474,7 @@ func agDictEN() {
 
 func envDictEN() {
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS] = "Privacy Statement"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_INTL_TIPS] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS] = "Privacy Statement"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42_TIPS] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "Privacy Notice"

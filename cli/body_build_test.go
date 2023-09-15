@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strconv"
 	"strings"
@@ -152,8 +153,8 @@ func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
 }
 
 func TestBuildBodyInner(t *testing.T) {
-	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: tagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
-	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: tagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
+	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: resource.TagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
+	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: resource.TagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
 	bodyParams := meta.InputParams{
 		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam},
 		"test.1.1.1":    &meta.InputParam{Value: "first", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
@@ -534,7 +535,7 @@ func TestSetParamNameSplit(t *testing.T) {
 		paramValue: &meta.InputParam{Value: "test",
 			HasParsed:       true,
 			MatchedApiType:  meta.TotalMatched,
-			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: tagBody}}}
+			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: resource.TagBody}}}
 	mbp.setParamNameSplit()
 	assert.Equal(t, []string{"body", "testA", "testB", "testC"}, mbp.inputSpt)
 	assert.Equal(t, []string{"body", "{*}", "{*}", "testC"}, mbp.apiParamSpt)

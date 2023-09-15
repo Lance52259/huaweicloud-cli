@@ -180,8 +180,8 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	ctx.Write = write
 	DoAutoCompleteCmd(ctx)
 	ctx.Command = &model.Command{Service: model.AutoCompleteOperate}
-	params := []meta.InputParams{{}, {model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}},
-		{model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
+	params := []meta.InputParams{{}, {util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+		{model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	for _, param := range params {
 		ctx.InputParams = param
 		DoAutoCompleteCmd(ctx)

@@ -41,7 +41,7 @@ func TestGetCliRequestFromCtx(t *testing.T) {
 		return
 	}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+		Scheme: HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	cliRequest := GetCliRequestFromCtx(ctx)
 	assert.NotNil(t, cliRequest.Cookie)
 }

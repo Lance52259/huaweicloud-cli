@@ -3,7 +3,7 @@ package system
 
 import (
 	"fmt"
-	"hwcloudcli/auth"
+	"hwcloudcli/sso"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -50,7 +50,7 @@ func doConfigCmd(ctx *model.Context, configOpt string) {
 	case config.ClearOperation:
 		config.ClearAllConfigure()
 	case config.SsoOperation:
-		auth.GetSsoAuth(ctx.Command.Conf, ctx.InputParams)
+		sso.GetSsoAuth(ctx.Command.Conf, ctx.InputParams)
 	default:
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.Command.Operation)))
 		config.ConfigureHelp(ctx.Write)

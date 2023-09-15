@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"mime/multipart"
 	"net/http"
@@ -81,16 +82,12 @@ func TestBuildBody(t *testing.T) {
 	testParams, err := buildInputParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
 	assert.Nil(t, err)
 	ctx.InputParams = testParams
-	region, regionKey, err := getRegionForYaml(ctx)
+	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = constructCommand(ctx.Command, region, regionKey)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	assert.Equal(t, "br-iaas-odin1", region.Value)
 	bodyMap := make(map[string]interface{})
 	err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
 	assert.Nil(t, err)
@@ -175,7 +172,7 @@ func TestBuildQuery(t *testing.T) {
 		return
 	}
 	assert.Len(t, cliRequest.Query, 45)
-	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), addSign)
+	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), resource.AddSign)
 	assert.True(t, util.IsElemInSlice("test1=testValue1", s))
 	assert.True(t, util.IsElemInSlice("test3=testValue3,testValue4", s) || util.IsElemInSlice("test3=testValue4,testValue3", s))
 
@@ -218,7 +215,7 @@ func queryParamsInJsonInputForTest(ctx *model.Context, t *testing.T) error {
 		return err
 	}
 	assert.Len(t, cliRequest.Query, 78)
-	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), addSign)
+	s := strings.Split(strings.TrimPrefix(cliRequest.Query, "?"), resource.AddSign)
 	assert.True(t, util.IsElemInSlice("test1=te st", s))
 	assert.True(t, util.IsElemInSlice("test2=false", s))
 	assert.True(t, util.IsElemInSlice("test3=1.5,1.6", s) || util.IsElemInSlice("test3=1.6,1.5", s))
@@ -318,7 +315,7 @@ func buildNewParamForTest(name string) meta.InnerParam {
 
 func pathParamsInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Context, regionValue *meta.InputParam, t *testing.T) error {
 	cliRequest.Path = "v1/path/{{project_id}}"
-	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest(model.UserProjectId))
+	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest(model.ApiParamProjectId))
 	err := buildPath(ctx, cliRequest, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -383,9 +380,9 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
         "group_id": "group_id_01"
     }`}
 	write := new(bytes.Buffer)
-	buildRequestWhenDryRun(request, preRequest, apiExplorerDomain, write)
+	buildRequestWhenDryRun(request, preRequest, "test.com", write)
 	assert.Contains(t, write.String(), "POST")
-	assert.Contains(t, write.String(), "apiexplorer.cn-north-7.myhuaweicloud")
+	assert.Contains(t, write.String(), "test.com")
 	assert.Contains(t, write.String(), "param1: value1a;value1b")
 	assert.Contains(t, write.String(), "X-Auth-Token: "+util.AnonymousString)
 	assert.Contains(t, write.String(), util.HeaderAuth+": "+util.AnonymousString+util.Semicolon+util.AnonymousString)
@@ -596,10 +593,10 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testProjectId", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectId", paramMap[model.ApiParamProjectId])
 	ctx.Command.ServiceCategory = "CodeArts"
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 	ctx.Command.ServiceCategory = util.NullString
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
 	ctx.Command.Profile.ProjectId = "testProjectIdValue"
@@ -609,7 +606,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testProjectIdValue", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectIdValue", paramMap[model.ApiParamProjectId])
 
 	ctx.Command.Profile.ProjectId = util.NullString
 	ctx.Command.Profile.AuthMode = meta.XAuthToken
@@ -619,12 +616,12 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testProjectIdValueOfNormalLength", paramMap[model.UserProjectId])
+	assert.Equal(t, "testProjectIdValueOfNormalLength", paramMap[model.ApiParamProjectId])
 
 	ctx.Command.Conf.CustomProfile.ProjectId = util.NullString
 	ctx.Command.Profile.ProjectId = util.NullString
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 }
 
 func TestGetDomainIdFromCtx(t *testing.T) {
@@ -641,7 +638,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testDomainId", templateCtx[pathDomainId])
+	assert.Equal(t, "testDomainId", templateCtx[apiParamDomainId])
 
 	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
 	ctx.Command.Profile.DomainId = "testDomainIdValue"
@@ -651,24 +648,23 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testDomainIdValue", templateCtx[pathDomainId])
+	assert.Equal(t, "testDomainIdValue", templateCtx[apiParamDomainId])
 
 	ctx.Command.Profile.DomainId = util.NullString
 	ctx.DomainIdParam.Value = util.NullString
-	itemGlobal := config.IsGlobalService
 	config.IsGlobalService = true
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	config.IsGlobalService = itemGlobal
-	assert.Equal(t, "testDomainIdValueForNormalLength", templateCtx[pathDomainId])
+	config.IsGlobalService = false
+	assert.Equal(t, "testDomainIdValueForNormalLength", templateCtx[apiParamDomainId])
 
 	ctx.Command.Conf.CustomProfile.DomainId = util.NullString
 	ctx.Command.Profile.DomainId = util.NullString
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParamDomainId))
 }
 
 func TestBuildFormDataParams(t *testing.T) {
@@ -738,7 +734,7 @@ func TestBuildRequestBody_jsonInput(t *testing.T) {
 		return
 	}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+		Scheme: model.HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{
 		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
@@ -754,7 +750,7 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 		return
 	}
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
+		Scheme: model.HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}, Params: []meta.InnerParam{
 		{ParamName: "testParam", ParamType: string(model.StringType)}}}
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test", JsonContent: &model.JsonInputMap{

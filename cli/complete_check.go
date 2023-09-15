@@ -24,7 +24,8 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 	}
 	if !dontContainsRegion(compCtx.Options) {
 		// 添加默认参数cli-region
-		paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
+		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + config.RegionWithCli,
+			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
 	}
 	var description string
 	for _, apiParam := range compCtx.Command.Definition.Params {

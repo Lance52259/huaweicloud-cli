@@ -198,7 +198,7 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 // 判断是否包含--help参数
 func IsHelp(paramArr []string) bool {
 	for _, param := range paramArr {
-		if strings.EqualFold(param, "--help") {
+		if strings.EqualFold(param, ParamPrefix+Help) {
 			return true
 		}
 	}

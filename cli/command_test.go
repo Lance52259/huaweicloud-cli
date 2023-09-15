@@ -17,7 +17,7 @@ var write = new(bytes.Buffer)
 func TestCommand(t *testing.T) {
 	logConfig := util.NewDefaultLogger(meta.GetLogPath())
 	util.NewCliLogger(logConfig)
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", model.ParamHelp}
+	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", util.ParamPrefix + util.Help}
 	command, _, err := getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -27,7 +27,7 @@ func TestCommand(t *testing.T) {
 	assert.Contains(t, write.String(), "--paths."+util.ParamObject+util.Separator+util.ParamObject+".security."+util.ParamArray+util.Separator+util.ParamObject+util.Separator+util.ParamArray)
 	write.Reset()
 
-	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", model.ParamHelp}
+	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", util.ParamPrefix + util.Help}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -41,7 +41,7 @@ func TestCommand(t *testing.T) {
 		util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTACCESSKEYIDVALUE",
 		util.ParamPrefix + config.SecretKey + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
 		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "br-iaas-odin1",
-		util.ParamPrefix + model.UserProjectId + util.EqualSign + "test"}
+		util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + "test"}
 	context, region, err := getContextForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -60,11 +60,7 @@ func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, e
 		return ctx, &meta.InputParam{}, err
 	}
 	ctx.InputParams = testParams
-	region, regionKey, err := getRegionForYaml(ctx)
-	if err != nil {
-		return ctx, &meta.InputParam{}, err
-	}
-	err = constructCommand(ctx.Command, region, regionKey)
+	region, err := constructCommand(ctx)
 	if err != nil {
 		return ctx, region, err
 	}
@@ -227,7 +223,7 @@ func TestAppendStrip(t *testing.T) {
 }
 
 func TestGetSliceElemMaxLen(t *testing.T) {
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", model.ParamHelp}
+	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", util.ParamPrefix + util.Help}
 	result := getSliceElemMaxLen(serviceCmd)
 	assert.Equal(t, 14, result)
 }

@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -22,7 +22,7 @@ func TestPrepareForAccessToken(t *testing.T) {
 	}
 	assert.Len(t, request.Body, 5)
 	assert.Contains(t, bodyStr, "\"client_id\":\"test_client_id\",\"client_secret\":\"test_client_secret\"")
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/tokens", request.Path)
 	assert.Equal(t, util.PostMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)
@@ -162,7 +162,7 @@ func TestGetAccessTokenRspBodyMap_Failed(t *testing.T) {
 	assert.False(t, flag)
 
 	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"error_code\": \"IIC.1608\",\"error_msg\": \"Authorization pending exception\"}"))
+		"{\"error_code\": \"IIC.1608\",\"error_msg\": \"HeaderAuthorization pending exception\"}"))
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"authorization pending exception")))

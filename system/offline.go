@@ -9,8 +9,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
@@ -21,7 +19,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 )
 
 // 下载离线元数据包:校验sha256文件,解压到“.${cliToolName}/metaOrigin/”目录下
@@ -99,7 +96,7 @@ func SendRequestToRemoteRepo(url string, contentType string) ([]byte, error) {
 		return nil, util.CliTagError(err)
 	}
 
-	request.URL.Scheme = model.TagHttps
+	request.URL.Scheme = model.HttpsScheme
 	request.Header.Add(util.HeaderContentType, contentType)
 	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
@@ -115,7 +112,7 @@ func SendRequestToRemoteRepo(url string, contentType string) ([]byte, error) {
 // 元数据包下载前校验
 func checkOfflinePackageShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking offline metadata package integrity…")
-	shaValue, err := GetShaValue(url, model.TagApplicationJson)
+	shaValue, err := GetShaValue(url, model.JsonContentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
@@ -334,45 +331,23 @@ func GetOriginFileAndCheckSha(requestUrl string) ([]byte, error) {
 	if err != nil {
 		return nil, util.CliTagError(err)
 	}
-	request.URL.Scheme = model.TagHttps
-	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-	responseBodyBytes, err := SendRequestAndParseForMetaData(request)
+	request.URL.Scheme = model.HttpsScheme
+	request.Header.Add(util.HeaderContentType, model.JsonContentType)
+	response, err := model.SendRequest(request, 0, false)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
 	}
-	if err := checkOriginFileShaValue(responseBodyBytes, requestUrl+model.ShaSuffix); err != nil {
-		return nil, err
-	}
-	return responseBodyBytes, nil
-}
-
-func SendRequestAndParseForMetaData(request *http.Request) ([]byte, error) {
-	response, err := model.SendRequest(request, 0, false)
-	if err != nil {
-		return nil, err
-	}
-	if response.StatusCode == 429 {
-		util.CLIDebug(fmt.Sprintf("API response status code is %v. Please wait a few seconds…", response.StatusCode))
-		time.Sleep(5 * time.Second)
-		response, err = model.SendRequest(request, 0, false)
-		if err != nil {
-			return nil, err
-		}
-	}
 	bodyByte, err := util.GetResponseBody(response, false)
 	if err != nil {
-		if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
-			util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-		}
-		return bodyByte, err
+		return nil, util.OpenApiTagError(err)
 	}
-	return bodyByte, nil
+	return bodyByte, checkOriginFileShaValue(bodyByte, requestUrl+model.ShaSuffix)
 }
 
 // OBS离线元数据文件下载前校验
 func checkOriginFileShaValue(body []byte, url string) error {
 	util.CLIDebug("Checking origin metadata file integrity…")
-	shaValue, err := GetShaValue(url, model.TagApplicationJson)
+	shaValue, err := GetShaValue(url, model.JsonContentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, err.Error()))
 	}

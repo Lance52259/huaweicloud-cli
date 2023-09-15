@@ -5,10 +5,11 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"hwcloudcli/auth"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
+	"hwcloudcli/sso"
 	"hwcloudcli/util"
 	"io/ioutil"
 	"math"
@@ -132,7 +133,7 @@ func completeIamCommand(iamCmd *model.Command, apiName string) {
 	iamCmd.Operation = apiName
 	iamCmd.IsAutoComplete = util.InteractiveMode
 	iamCmd.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+		Scheme: model.HttpsScheme, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
 }
 
 // 构建访问iam服务时使用的command对象
@@ -230,7 +231,7 @@ func prepareForObtainToken(ctx *model.Context) (*meta.CLIRequest, string, error)
 
 // 发送request请求并从Response中解析token信息
 func obtainTokenFromReq(request *http.Request) ([]byte, error) {
-	request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+	request.Header.Add(util.HeaderContentType, model.JsonContentType)
 	rsp, err := model.SendRequest(request, 1, false)
 	if err != nil {
 		return nil, util.OpenApiTagError(err)
@@ -424,10 +425,7 @@ func buildIamServiceHost(cmd *model.Command, regionValue string) []string {
 		util.CLIDebug("The default endpoint will be used.")
 		return []string{defaultIamHost}
 	}
-	// 获取endpoints时可能会因上报删除其profile值，故在此之前备份并恢复
-	tempProfile := cmd.Profile
-	endpointList, err := getServiceEndpoints(cmd)
-	cmd.Profile = tempProfile
+	endpointList, err := resource.GetServiceEndpoints(cmd)
 	if err != nil {
 		util.CliLogError(err)
 		util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
@@ -539,7 +537,7 @@ func setProfileFromConfig(ctx *model.Context) error {
 		}
 	}
 	// 模式为SSO时,判断stsToken是否存在或是否过期,若过期或不存在则需根据accessToken刷新stsToken,若accessToken过期,提示用户重新SSO登录
-	if err = auth.GetStsTokenBySso(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
+	if err = sso.GetStsTokenBySso(ctx.Command.Conf, ctx.Command.Conf.CustomProfile); err != nil {
 		return util.UseTagError(err)
 	}
 	// 对原customProfile进行值拷贝,避免构造过程中修改原CustomProfile不需要持久化的内容

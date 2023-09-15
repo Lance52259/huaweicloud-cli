@@ -21,7 +21,7 @@ var (
 	warnAttribute         = []color.Attribute{color.Bold, color.FgHiYellow} // Warn color style
 	confirmationAttribute = []color.Attribute{color.Bold, color.FgHiYellow} // Confirmation color style
 	noteAttribute         = []color.Attribute{color.Bold, color.FgHiCyan}   // Note color style
-	questionAttribute     = []color.Attribute{color.Bold, color.BgBlack}    // Question color style
+	questionAttribute     = []color.Attribute{color.Bold, color.FgHiWhite}    // Question color style
 	// 是否打印warning信息
 	WarnMode = true
 )

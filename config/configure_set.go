@@ -226,8 +226,8 @@ func createConfigureByParam(paramMap meta.InputParams) (*configuration, error) {
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 	// cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
-	hasDefaultProfileInCloudShell := util.CheckCloudShell() && conf.Configuration.getProfileIndex(TagDefault) != IndexInitValue
-	isModifyDefaultProfile := profileName == TagDefault || (conf.Configuration.CurrentProfile == TagDefault && profileName == util.NullString)
+	hasDefaultProfileInCloudShell := util.CheckCloudShell() && conf.Configuration.getProfileIndex(DefaultStr) != IndexInitValue
+	isModifyDefaultProfile := profileName == DefaultStr || (conf.Configuration.CurrentProfile == DefaultStr && profileName == util.NullString)
 	if !hasDefaultProfileInCloudShell || !isModifyDefaultProfile {
 		return true, nil
 	}
@@ -305,7 +305,7 @@ func ModifyProfile(configuration *configuration, profileName string, paramMap me
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile
 		if profileName == util.NullString {
-			profileName = TagDefault
+			profileName = DefaultStr
 		}
 	}
 	var err error

@@ -187,7 +187,7 @@ func setProjectIdByRemote(ctx *model.Context, regionValue *meta.InputParam) {
 			return
 		}
 	}
-	if err := ctx.Command.Profile.SetProjectId(model.UserProjectId, projectId); err != nil {
+	if err := ctx.Command.Profile.SetProjectId(model.ApiParamProjectId, projectId); err != nil {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED, err.Error()))
 		util.CLIDebug("Incorrect project ID.")
 		return

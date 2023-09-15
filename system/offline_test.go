@@ -231,8 +231,12 @@ func TestCheckOriginFileShaValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	request.Header.Add(util.XLanguage, util.RequestHeaderCn)
-	responseBodyBytes, err := SendRequestAndParseForMetaData(request)
+	response, err := model.SendRequest(request, 0, false)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	responseBodyBytes, err := util.GetResponseBody(response, true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -305,26 +309,4 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
-}
-
-func TestSendRequestAndParseForMetaData(t *testing.T) {
-	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
-	assert.Nil(t, err)
-
-	request, err = http.NewRequest("GET", OriginRepoUrl, bytes.NewBuffer([]byte(util.NullString)))
-	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request)
-	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), "API response body")
-
-	servicesUrl := fmt.Sprintf("%slatest/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
-	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
-	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request)
-	assert.Nil(t, err)
-
-	request, err = http.NewRequest("GET", strings.ReplaceAll(servicesUrl, model.TagHttps, "test"), bytes.NewBuffer([]byte(util.NullString)))
-	assert.Nil(t, err)
-	_, err = SendRequestAndParseForMetaData(request)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test")))
 }

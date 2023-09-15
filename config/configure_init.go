@@ -69,14 +69,14 @@ func normalInit(paramMap meta.InputParams) {
 		skpValue = util.TrueStr
 	}
 
-	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: TagDefault, SkipSecureVerify: skpValue}
+	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: DefaultStr, SkipSecureVerify: skpValue}
 	if err := setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
 	}
 
 	c.modifyProfile(profile)
-	c.setCurrentProfile(TagDefault)
+	c.setCurrentProfile(DefaultStr)
 	if err = saveConfiguration(c); err != nil {
 		removeConfigFiles()
 		util.Errorln(err)

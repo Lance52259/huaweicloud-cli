@@ -59,7 +59,7 @@ func OperatorMeta(ctx *model.Context) {
 
 func isMetaCmdValid(metaCommand meta.InputParams) bool {
 	for paramKey := range metaCommand {
-		if !strings.EqualFold(paramKey, model.Clear) {
+		if !strings.EqualFold(paramKey, model.ParamClear) {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey)))
 			return false
 		}

@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -21,7 +21,7 @@ func TestPrepareForClientIdAndSecret(t *testing.T) {
 	}
 	assert.Len(t, request.Body, 5)
 	assert.Contains(t, bodyStr, "\"client_name\":\"cli\"")
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/clients", request.Path)
 	assert.Equal(t, util.PostMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)

@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 // 为获取sts token列表构造cliRequest
 func prepareForStsToken(ai, au string) *meta.CLIRequest {
 	return &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/credentials",
 		Method:           "GET",
 		XApiExplorerAuth: false,
@@ -35,7 +35,7 @@ func sendRequestForStsToken(at, ai, au string) (map[string]interface{}, error) {
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		request.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + stsTokenUrl)
 		if stsTokenMap, err = obtainStsToken(request); err == nil {

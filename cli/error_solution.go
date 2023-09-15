@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"net/http"
 	"strings"
@@ -300,7 +301,7 @@ func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, e
 
 // 远程调用Error Center获取解决方案列表
 func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
-	request, err := http.NewRequest(util.GetMethod, errCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
+	request, err := http.NewRequest(util.GetMethod, resource.ErrCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return []byte{}, err
 	}
@@ -329,7 +330,7 @@ func getSolutionsFromAPIDiagnosis(curProfile *config.Profile, bodyStr, serviceNa
 
 // 远程调用API诊断获取解决方案列表
 func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) ([]byte, error) {
-	request, err := http.NewRequest(util.PostMethod, apiDiagnosisSolUrl, bytes.NewBuffer([]byte(bodyStr)))
+	request, err := http.NewRequest(util.PostMethod, resource.ApiDiagnosisSolUrl, bytes.NewBuffer([]byte(bodyStr)))
 	if err != nil {
 		return []byte{}, err
 	}

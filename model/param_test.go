@@ -26,9 +26,9 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 
 	testProjectValue := &meta.InputParam{Value: "testA", HasParsed: true}
 	testParams = meta.InputParams{
-		UserProjectId: testProjectValue,
+		ApiParamProjectId: testProjectValue,
 	}
-	checkHasCliReservedParam(testParams, UserProjectId, testProjectValue)
+	checkHasCliReservedParam(testParams, ApiParamProjectId, testProjectValue)
 	assert.Equal(t, util.NullString, testProjectValue.ParamPosition)
 }
 
@@ -221,11 +221,11 @@ func TestPutParamToCtxByPosition(t *testing.T) {
 	assert.Len(t, ctx.Options, 1)
 	assert.Equal(t, paramValue.Value, ctx.Options[config.Region].Value)
 
-	err = ctx.putParamToCtxByPosition(Path, UserProjectId, &paramValue)
+	err = ctx.putParamToCtxByPosition(Path, ApiParamProjectId, &paramValue)
 	assert.Nil(t, err)
 	assert.Len(t, ctx.AuthParams, 2)
-	assert.Equal(t, paramValue.Value, ctx.AuthParams[UserProjectId].Value)
-	assert.Equal(t, paramValue.Value, ctx.PathParams[UserProjectId].Value)
+	assert.Equal(t, paramValue.Value, ctx.AuthParams[ApiParamProjectId].Value)
+	assert.Equal(t, paramValue.Value, ctx.PathParams[ApiParamProjectId].Value)
 
 	err = ctx.putParamToCtxByPosition(Path, paramKey, &paramValue)
 	assert.Nil(t, err)
@@ -346,7 +346,7 @@ func TestTransformInputParams(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true},
+	ctx.InputParams = meta.InputParams{util.ParamPrefix + util.Debug: &meta.InputParam{Value: util.NullString, HasParsed: true},
 		config.ModeWithCli: &meta.InputParam{Value: aKSKAuthMode, HasParsed: true}}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)

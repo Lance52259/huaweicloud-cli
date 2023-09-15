@@ -56,9 +56,6 @@ var (
 	// 需要校验URL的协议与地址的站点
 	NeedCheckUrlStation = []string{cnStation, intlStation}
 
-	// 需要上报用户信息的站点
-	NeedReportStation = []string{cnStation}
-
 	// 不支持用户名密码方式认证的站点
 	NoSupportAccountStation = []string{eCloudStation}
 
@@ -223,10 +220,8 @@ func IsMacOS() bool {
 // 定义同意隐私声明的文字描述
 func GetPrivacyStatementMessage() string {
 	switch Station {
-	case cnStation:
-		return GetMessageWithTwoParam(MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIPS, CliName, PrivacyStatementUrl)
-	case intlStation:
-		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_INTL_TIPS), PrivacyStatementUrl)
+	case cnStation, intlStation:
+		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS), PrivacyStatementUrl)
 	case g42Station:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_G42_TIPS), PrivacyStatementUrl)
 	case eCloudStation:

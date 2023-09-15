@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -69,7 +70,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 	}
 
 	// 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
-	if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(pathParams, model.UserProjectId) {
+	if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(pathParams, model.ApiParamProjectId) {
 		err := getProjectIdFromCtx(ctx, pathParams, debugPathParams, regionValue)
 		if err != nil {
 			return err
@@ -77,7 +78,7 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 	}
 
 	// 使用用户输入的domain-id或配置文件中的domain_id处理路径中的{{domain_id}}参数
-	if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(pathParams, pathDomainId) && config.IsGlobalService {
+	if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(pathParams, apiParamDomainId) && config.IsGlobalService {
 		err := getDomainIdFromCtx(ctx, pathParams, debugPathParams)
 		if err != nil {
 			return err
@@ -91,21 +92,21 @@ func buildPath(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *met
 // 从ctx的projectIdParam和profile中获取project_id参数
 func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string, regionValue *meta.InputParam) error {
 	if isSpecialCategory(ctx.Command.ServiceCategory) {
-		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 	}
 	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
-		pathParams[model.UserProjectId] = ctx.ProjectIdParam.Value
-		debugPathParams[model.UserProjectId] = model.ValueForDebug(ctx.ProjectIdParam)
+		pathParams[model.ApiParamProjectId] = ctx.ProjectIdParam.Value
+		debugPathParams[model.ApiParamProjectId] = model.ValueForDebug(ctx.ProjectIdParam)
 	} else {
 		// token模式、用户名密码模式调用时，在生成token或切换token的过程中生成projectId，所以在此处获取
 		if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.Profile.AuthMode == meta.XAuthToken {
 			setProjectIdByRemote(ctx, regionValue)
 		}
 		if len(ctx.Command.Profile.ProjectId) == 0 {
-			return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.UserProjectId))
+			return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 		}
-		pathParams[model.UserProjectId] = ctx.Command.Profile.ProjectId
-		debugPathParams[model.UserProjectId] = ctx.Command.Profile.ProjectId
+		pathParams[model.ApiParamProjectId] = ctx.Command.Profile.ProjectId
+		debugPathParams[model.ApiParamProjectId] = ctx.Command.Profile.ProjectId
 	}
 	return nil
 }
@@ -113,17 +114,17 @@ func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[str
 // 从ctx的domainIdParam和profile中获取domain_id参数
 func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string) error {
 	if ctx.DomainIdParam != nil && ctx.DomainIdParam.Value != util.NullString {
-		pathParams[pathDomainId] = ctx.DomainIdParam.Value
-		debugPathParams[pathDomainId] = model.ValueForDebug(ctx.DomainIdParam)
+		pathParams[apiParamDomainId] = ctx.DomainIdParam.Value
+		debugPathParams[apiParamDomainId] = model.ValueForDebug(ctx.DomainIdParam)
 	} else {
 		if len(ctx.Command.Profile.DomainId) == 0 {
 			setDomainIdByRemote(ctx)
 			if len(ctx.Command.Profile.DomainId) == 0 {
-				return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, pathDomainId))
+				return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParamDomainId))
 			}
 		}
-		pathParams[pathDomainId] = ctx.Command.Profile.DomainId
-		debugPathParams[pathDomainId] = ctx.Command.Profile.DomainId
+		pathParams[apiParamDomainId] = ctx.Command.Profile.DomainId
+		debugPathParams[apiParamDomainId] = ctx.Command.Profile.DomainId
 	}
 	return nil
 }
@@ -189,6 +190,16 @@ func buildCookieParams(cookies meta.InputParams, request *http.Request) {
 	}
 }
 
+func buildContentTypeParam(preRequest *meta.CLIRequest, request *http.Request) {
+	if !getContentTypeParam(preRequest.Headers) {
+		if preRequest.ContentType == util.NullString {
+			request.Header.Add(util.HeaderContentType, model.JsonContentType)
+		} else {
+			request.Header.Add(util.HeaderContentType, preRequest.ContentType)
+		}
+	}
+}
+
 func buildBody(bodyParams meta.InputParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
 	if len(bodyParams) == 0 {
 		return map[string]interface{}{}, nil
@@ -239,8 +250,8 @@ func getRequestQuery(ctx *model.Context) (result string, debugResult string, err
 func assembleQueryBasicParam(ctx *model.Context, v meta.InnerParam) (queryStr string, debugQueryStr string) {
 	paramValue, ok := ctx.QueryParams[v.ParamName]
 	if ok {
-		queryStr += addSign + v.ParamName + util.EqualSign + paramValue.Value
-		debugQueryStr += addSign + v.ParamName + util.EqualSign + model.ValueForDebug(paramValue)
+		queryStr += resource.AddSign + v.ParamName + util.EqualSign + paramValue.Value
+		debugQueryStr += resource.AddSign + v.ParamName + util.EqualSign + model.ValueForDebug(paramValue)
 	}
 	return
 }
@@ -255,13 +266,13 @@ func assembleQueryArrayParam(ctx *model.Context, v meta.InnerParam) (queryStr st
 				debugQueryStr += model.ValueForDebug(paramValue) + util.Comma
 				continue
 			}
-			queryStr += addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + paramValue.Value
-			debugQueryStr += addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + model.ValueForDebug(paramValue)
+			queryStr += resource.AddSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + paramValue.Value
+			debugQueryStr += resource.AddSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + model.ValueForDebug(paramValue)
 		}
 	}
 	if isSpecialArray && len(queryStr) > 0 {
-		queryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
-		debugQueryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(debugQueryStr, util.Comma)
+		queryStr = resource.AddSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
+		debugQueryStr = resource.AddSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(debugQueryStr, util.Comma)
 	}
 	return
 }
@@ -294,7 +305,7 @@ func buildRequestBody(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	if err != nil {
 		return err
 	}
-	if strings.Contains(cliRequest.ContentType, xmlContentType) {
+	if strings.Contains(cliRequest.ContentType, resource.XmlContentType) {
 		if bodyMap, ok := cliRequest.BodyMap[model.ParamPositionBody].(map[string]interface{}); ok {
 			cliRequest.Body, err = xml.MarshalIndent(model.ApiRequestBodyMap(bodyMap), util.NullString, util.Tabs)
 		} else if bodyMap, ok := cliRequest.BodyMap[model.ParamPositionBody].([]interface{}); ok {
@@ -400,7 +411,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 	if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
 		fmt.Println()
 		util.UnicodeAndPrintPrettyJson(write, bodyStr)
-	} else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, xmlContentType) {
+	} else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, resource.XmlContentType) {
 		fmt.Println()
 		fmt.Println(string(bodyStr))
 	}

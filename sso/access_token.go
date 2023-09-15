@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ import (
 // 为获取AccessToken构造cliRequest
 func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl string) (*meta.CLIRequest, string, error) {
 	cliRequest := &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/tokens",
 		Method:           util.PostMethod,
 		XApiExplorerAuth: false,
@@ -52,7 +52,7 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		if at, flag, err = obtainAccessToken(request); err == nil {
 			return at, flag, nil
 		}

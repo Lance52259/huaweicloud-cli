@@ -199,11 +199,11 @@ func readFileNamesForTest() []string {
 
 func TestSetCLIWorkMode(t *testing.T) {
 	DebugMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamDebug})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamPrefix + Debug})
 	assert.True(t, DebugMode)
 	DebugMode = false
 	DryRunMode = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamDryRun})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamPrefix + DryRun})
 	assert.True(t, DryRunMode)
 	DryRunMode = false
 	IsMutual = false

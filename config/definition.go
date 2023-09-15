@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	TagDefault             = "default"
+	DefaultStr             = "default"
 	Ellipsis               = "..."
 	AccessKey              = "access-key"
 	JsonInput              = "jsonInput"
@@ -25,7 +25,7 @@ const (
 	TemplateId             = "template-id"
 	DownloadPath           = "download-path"
 	ProfileField           = "profile"
-	SystemProjectId        = "project-id" // 配置项中的项目id 格式和ak sk等统一  model包中定义的UserProjectId为参数中使用的项目ID
+	SystemProjectId        = "project-id" // 配置项中的项目id 格式和ak sk等统一  model包中定义的ApiParamProjectId为参数中使用的项目ID
 	UserName               = "username"
 	Password               = "password"
 	Domain                 = "domain"
@@ -89,9 +89,6 @@ const (
 	Params                 = "Params"
 	Usage                  = "Usage"
 	AvailableOperation     = "Available Operations"
-	Debug                  = "debug"
-	Help                   = "help"
-	DryRun                 = "dryrun"
 	On                     = "on"
 	Off                    = "off"
 	projectIdRegexp        = "^[a-zA-Z0-9]{32}$"

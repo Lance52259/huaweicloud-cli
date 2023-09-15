@@ -222,7 +222,7 @@ func (z *updateZip) unZip() error {
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
 	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
-	shaValue, err := GetShaValue(url, model.TagApplicationJson)
+	shaValue, err := GetShaValue(url, model.JsonContentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}

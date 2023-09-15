@@ -43,8 +43,8 @@ func TestGetProfileByConf(t *testing.T) {
 		return
 	}
 	conf = &Conf{Configuration: c}
-	err = conf.GetProfileByConf(TagDefault)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, TagDefault)))
+	err = conf.GetProfileByConf(DefaultStr)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, DefaultStr)))
 
 	err = conf.GetProfileByConf(util.NullString)
 	assert.Nil(t, err)
@@ -77,9 +77,9 @@ func TestLoadCurrentProfile(t *testing.T) {
 	err = conf.LoadCurrentProfile()
 	assert.Nil(t, err)
 
-	conf.Configuration.CurrentProfile = TagDefault
+	conf.Configuration.CurrentProfile = DefaultStr
 	err = conf.LoadCurrentProfile()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, TagDefault, util.CliShortName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, DefaultStr, util.CliShortName)))
 }
 
 func TestGetSsoProfile(t *testing.T) {
@@ -161,7 +161,7 @@ func TestSetProfileContent(t *testing.T) {
 	err := conf.setProfileContent(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "test err"))
 
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true},
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
@@ -203,7 +203,7 @@ func TestSetProfileContent(t *testing.T) {
 }
 
 func TestDeleteConfigure_OneProfile(t *testing.T) {
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true},
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
 		XAuthTokenWithCli: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err := conf.setProfileContent(paramMap)
@@ -219,7 +219,7 @@ func TestDeleteConfigure_OneProfile(t *testing.T) {
 	conf.DeleteConfigure(deleteMap)
 	assert.True(t, util.IsPathExist(meta.ConfigPath))
 
-	deleteMap[ProfileField].Value = TagDefault
+	deleteMap[ProfileField].Value = DefaultStr
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	conf.DeleteConfigure(deleteMap)
@@ -239,7 +239,7 @@ func TestDeleteConfigure_OneProfile(t *testing.T) {
 }
 
 func TestDeleteConfigure_MultipleProfiles(t *testing.T) {
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true},
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
@@ -253,7 +253,7 @@ func TestDeleteConfigure_MultipleProfiles(t *testing.T) {
 	if err != nil {
 		return
 	}
-	deleteMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true}}
+	deleteMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true}}
 	conf.DeleteConfigure(deleteMap)
 	c, err := GetConfiguration()
 	assert.Nil(t, err)

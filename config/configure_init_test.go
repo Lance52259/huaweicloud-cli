@@ -41,7 +41,7 @@ func TestInitConfigure(t *testing.T) {
 
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true},
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
@@ -73,14 +73,14 @@ func TestNormalInit(t *testing.T) {
 	newC.modifyProfile(p)
 	assert.Equal(t, newC, c)
 
-	pf, got := c.GetProfile(TagDefault)
+	pf, got := c.GetProfile(DefaultStr)
 	assert.True(t, got)
 	pf.SetConfiguration(nil)
 	assert.Equal(t, p, pf)
 }
 
 func TestGetInitParam(t *testing.T) {
-	profile := Profile{ProfileName: TagDefault}
+	profile := Profile{ProfileName: DefaultStr}
 	c, err := CreateConfiguration()
 	assert.Nil(t, err)
 	profile.SetConfiguration(c)

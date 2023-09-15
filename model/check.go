@@ -62,7 +62,7 @@ func checkEnumValue(param *meta.InnerParam, paramKey, paramValue string) error {
 
 // 校验float类型参数的最大和最小值
 func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (float64, error) {
-	value, err := strconv.ParseFloat(paramValue, floatCount)
+	value, err := strconv.ParseFloat(paramValue, 64)
 	if err != nil {
 		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}

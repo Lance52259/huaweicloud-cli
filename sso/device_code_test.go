@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -34,7 +34,7 @@ func TestPrepareForDeviceCode(t *testing.T) {
 	}
 	assert.Len(t, request.Body, 3)
 	assert.Contains(t, bodyStr, "\"start_url\":\"https://test.com\"")
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/device/authorize", request.Path)
 	assert.Equal(t, util.PostMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)

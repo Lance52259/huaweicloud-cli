@@ -53,7 +53,7 @@ func TestGetParamDetail(t *testing.T) {
 }
 
 func TestIsParam(t *testing.T) {
-	result := IsParam(util.ParamDebug)
+	result := IsParam(util.ParamPrefix + util.Debug)
 	assert.True(t, result)
 	result = IsParam("---debug")
 	assert.True(t, result)
@@ -68,7 +68,7 @@ func TestIsNoValueParam(t *testing.T) {
 	assert.True(t, result)
 	result = IsNoValueParam("--Clear")
 	assert.True(t, result)
-	result = IsNoValueParam(util.ParamDebug)
+	result = IsNoValueParam(util.ParamPrefix + util.Debug)
 	assert.True(t, result)
 	result = IsNoValueParam("--test")
 	assert.False(t, result)

@@ -20,26 +20,26 @@ func ConstructUrl(scheme, host, path, query string) string {
 }
 
 func SendSimpleRequest(req *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
-	req.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	req.Header.Add(util.HeaderContentType, TagApplicationJson)
+	req.Header.Add(util.HeaderXLanguage, util.RequestHeaderLang)
+	req.Header.Add(util.HeaderContentType, JsonContentType)
 	client, err := BuildHttpClient(readTimeout, connectTimeout)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Add(userAgentReqHeader, getUserAgentValue())
+	req.Header.Add(HeaderUserAgent, getUserAgentValue())
 	return client.Do(req)
 }
 
 // 校验请求协议
 func isAllowReqScheme(reqUrl string) bool {
-	return strings.EqualFold(reqUrl, TagHttps) || strings.EqualFold(reqUrl, "http")
+	return strings.EqualFold(reqUrl, HttpsScheme) || strings.EqualFold(reqUrl, "http")
 }
 
 func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
 	if !isAllowReqScheme(req.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, req.URL.Scheme))
 	}
-	req.Header.Add(userAgentReqHeader, getUserAgentValue())
+	req.Header.Add(HeaderUserAgent, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err

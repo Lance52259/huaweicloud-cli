@@ -6,13 +6,14 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strings"
 )
 
 // 校验用户传入的服务名是否正确
 func isServiceValid(cmd *model.Command) error {
-	if isOffline(cmd) {
+	if resource.IsOffline(cmd) {
 		return isServiceValidForOffline(cmd)
 	}
 	return isServiceValidForOnline(cmd)
@@ -20,7 +21,7 @@ func isServiceValid(cmd *model.Command) error {
 
 // 校验离线模式下，用户传入的服务名是否正确
 func isServiceValidForOffline(cmd *model.Command) error {
-	serviceDefinitionList, err := getOfflineServices()
+	serviceDefinitionList, err := resource.GetOfflineServices()
 	if err != nil {
 		return err
 	}
@@ -29,7 +30,7 @@ func isServiceValidForOffline(cmd *model.Command) error {
 
 // 校验在线模式下，用户传入的服务名是否正确
 func isServiceValidForOnline(cmd *model.Command) error {
-	serviceDefinitionList, isLocalCache, err := getOnlineServices()
+	serviceDefinitionList, isLocalCache, err := resource.GetOnlineServices()
 	if err != nil {
 		return err
 	}
@@ -37,7 +38,7 @@ func isServiceValidForOnline(cmd *model.Command) error {
 	if err == nil || !isLocalCache {
 		return err
 	}
-	serviceDefinitionList, err = getServicesFromRemote()
+	serviceDefinitionList, err = resource.GetServicesFromRemote()
 	if err != nil {
 		return err
 	}
@@ -60,7 +61,7 @@ func matchService(cmd *model.Command, serviceDefinitionList []meta.ServiceDefini
 
 // 校验用户传入的接口名是否正确
 func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
-	if isOffline(cmd) {
+	if resource.IsOffline(cmd) {
 		return isOperationValidForOffline(cmd)
 	}
 	return isOperationValidForOnline(cmd)
@@ -68,7 +69,7 @@ func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
 
 // 校验离线模式下，用户传入的接口名是否正确
 func isOperationValidForOffline(cmd *model.Command) (*meta.OperationList, error) {
-	operations, err := getOfflineOperations(cmd)
+	operations, err := resource.GetOfflineOperations(cmd)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +78,7 @@ func isOperationValidForOffline(cmd *model.Command) (*meta.OperationList, error)
 
 // 校验在线模式下，用户传入的接口名是否正确
 func isOperationValidForOnline(cmd *model.Command) (*meta.OperationList, error) {
-	operations, isLocalCache, err := getOnlineOperations(cmd)
+	operations, isLocalCache, err := resource.GetOnlineOperations(cmd)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +86,7 @@ func isOperationValidForOnline(cmd *model.Command) (*meta.OperationList, error) 
 	if err == nil || !isLocalCache {
 		return operations, err
 	}
-	operations, err = getVersionsAndOperationsFromRemote(cmd)
+	operations, err = resource.GetVersionsAndOperationsFromRemote(cmd)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +100,7 @@ func matchOperation(cmd *model.Command, operations *meta.OperationList) error {
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 	}
 	split := strings.Split(cmd.Operation, util.RefSeparator)
-	if len(split) == 0 || len(split) > MultiOpsStandardLen {
+	if len(split) == 0 || len(split) > resource.MultiOpsStandardLen {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation))
 	}
 	opeDef, ok := operations.ApiList[strings.ToLower(split[0])]
@@ -171,7 +172,7 @@ func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey stri
 		}
 		return util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
 	}
-	if isOffline(cmd) {
+	if resource.IsOffline(cmd) {
 		return isRegionValidForOffline(cmd, currentRegionValue, currentRegionKey)
 	}
 	return isRegionValidForOnline(cmd, currentRegionValue, currentRegionKey)
@@ -179,7 +180,7 @@ func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey stri
 
 // 离线模式，校验获取的region值是否当前接口可用
 func isRegionValidForOffline(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
-	endpointList, err := getOfflineEndpoints(cmd)
+	endpointList, err := resource.GetOfflineEndpoints(cmd)
 	if err != nil {
 		return err
 	}
@@ -188,7 +189,7 @@ func isRegionValidForOffline(cmd *model.Command, currentRegionValue, currentRegi
 
 // 在线模式，校验获取的region是否当前接口可用
 func isRegionValidForOnline(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
-	endpointList, isLocal, err := getOnlineEndpoints(cmd)
+	endpointList, isLocal, err := resource.GetOnlineEndpoints(cmd)
 	if err != nil {
 		return err
 	}
@@ -196,7 +197,7 @@ func isRegionValidForOnline(cmd *model.Command, currentRegionValue, currentRegio
 	if err == nil || !isLocal {
 		return err
 	}
-	remoteEndpointList, err := getEndpointsFromRemote(cmd)
+	remoteEndpointList, err := resource.GetEndpointsFromRemote(cmd)
 	if err != nil {
 		return err
 	}
@@ -228,4 +229,18 @@ func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) e
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
+}
+
+// 解析endpoint列表，从中获取region列表
+func getRegionsFromEndpoints(endpoints *meta.EndpointList) []string {
+	// endpoint列表中可能存在重复的region,故要对其去重
+	regions := make(map[string]bool, len(endpoints.GroupList))
+	var regionList []string
+	for _, definition := range endpoints.GroupList {
+		if _, ok := regions[definition.Region]; !ok {
+			regions[definition.Region] = true
+			regionList = append(regionList, definition.Region)
+		}
+	}
+	return regionList
 }

@@ -44,8 +44,8 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate}
 	inputParams := []meta.InputParams{{},
-		{"a": &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}},
-		{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
+		{"a": &meta.InputParam{Value: util.NullString, HasParsed: true}, model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+		{util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}, model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	for _, params := range inputParams {
 		ctx.InputParams = params
 		OperatorMeta(ctx)
@@ -80,15 +80,15 @@ func TestIsMetaCmdValid(t *testing.T) {
 	assert.True(t, result)
 
 	pathParams = meta.InputParams{
-		model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true},
-		model.Clear:     &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.ParamClear:             &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)
 
 	pathParams = meta.InputParams{
-		"a":         &meta.InputParam{Value: util.NullString, HasParsed: true},
-		model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		"a":              &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)

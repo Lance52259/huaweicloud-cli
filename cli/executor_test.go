@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
@@ -23,9 +24,9 @@ import (
 func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
-	apiExplorerDomain = os.Getenv("Api_Url")
-	apiDiagnosisDomain = os.Getenv("nemoUrl")
-	_ = SetDependencyRequestUrl()
+	resource.ApiExplorerDomain = os.Getenv("Api_Url")
+	resource.ApiDiagnosisDomain = os.Getenv("nemoUrl")
+	_ = resource.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
@@ -35,18 +36,14 @@ func TestMain(m *testing.M) {
 }
 
 func TestConstructCommand(t *testing.T) {
-	command, _, err := getAndConstructCommandForTest(commonServiceCmd)
+	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "HWCloudCliTest", command.Service)
-	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
-	assert.Equal(t, service, command.CommandType)
-	assert.False(t, command.IsHelp)
-	region := &meta.InputParam{Value: util.NullString, HasParsed: true}
-	err = constructCommand(command, region, config.RegionWithCli)
+	region, err := constructCommand(ctx)
 	assert.NotNil(t, err)
+	assert.Equal(t, util.NullString, region.Value)
 }
 
 var (
@@ -268,10 +265,19 @@ func TestRestInvoke(t *testing.T) {
 	util.DryRunMode = false
 }
 
+func TestIsDryRun(t *testing.T) {
+	util.DryRunMode = true
+	result := isDryRun()
+	assert.True(t, result)
+	util.DryRunMode = false
+	result = isDryRun()
+	assert.False(t, result)
+}
+
 func TestRecordNonEndingError(t *testing.T) {
 	resp := &http.Response{Header: map[string][]string{}, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {xmlContentType}}
+	resp.Header = map[string][]string{"Content-Type": {resource.XmlContentType}}
 	recordNonEndingError(resp)
 	resp.Header = map[string][]string{"Content-Type": {"application/zip"}}
 	recordNonEndingError(resp)
@@ -376,7 +382,7 @@ func TestPromptUpdate(t *testing.T) {
 }
 
 func TestHandleObsCommand(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, config.Help}
+	input := []string{util.CliShortName, model.ObsOperate, util.Help}
 	util.Station = "ecloud"
 	handleObsCommand(input)
 	util.Station = "cn"

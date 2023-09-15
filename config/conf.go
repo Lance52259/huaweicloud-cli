@@ -247,7 +247,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 		return
 	}
 	// CloudShell场景下删除'default'配置项时进行确认
-	if !util.IsMutual && profileName.Value == TagDefault && util.CheckCloudShell() {
+	if !util.IsMutual && profileName.Value == DefaultStr && util.CheckCloudShell() {
 		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIPS))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {

@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 // 为获取accountId列表构造cliRequest
 func prepareForAccountId() *meta.CLIRequest {
 	return &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/assigned-accounts",
 		Method:           "GET",
 		XApiExplorerAuth: false,
@@ -34,7 +34,7 @@ func sendRequestForAccountId(at string) (map[string]string, error) {
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		requestForAccountId.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		requestForAccountId.Header.Add(util.HeaderContentType, model.JsonContentType)
 		requestForAccountId.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + accountIdUrl)
 		if accountIds, err = obtainAccountId(requestForAccountId); err == nil {

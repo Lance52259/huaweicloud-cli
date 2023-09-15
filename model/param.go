@@ -15,7 +15,7 @@ import (
 
 func (ctx *Context) TransformInputParams() error {
 	for paramKey, paramValue := range ctx.InputParams {
-		if isSysWhiteParam(paramValue, paramKey) || (strings.EqualFold(paramKey, util.ParamDryRun) && paramValue.Value == util.NullString) {
+		if isSysWhiteParam(paramValue, paramKey) || (strings.EqualFold(paramKey, util.ParamPrefix+util.DryRun) && paramValue.Value == util.NullString) {
 			continue
 		}
 		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)
@@ -171,7 +171,7 @@ func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.
 		// 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
 		return nil
 	}
-	if isReservedParam || paramKey == UserProjectId {
+	if isReservedParam || paramKey == ApiParamProjectId {
 		return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
@@ -253,7 +253,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 	if paramValue.Value == util.NullString && paramPosition != Body {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 	}
-	if paramPosition == option || paramKey == UserProjectId {
+	if paramPosition == option || paramKey == ApiParamProjectId {
 		if param := isAuthParamWithCli(paramKey); param {
 			ctx.AuthParams[paramKey] = paramValue
 		} else {
@@ -324,7 +324,7 @@ func isAuthParamWithCli(input string) bool {
 // 判断入参是否与CLI预留权限参数重名
 func GetCertifySysParams() []string {
 	certifySysParams := []string{config.AccessKey, config.SecretKey, config.DomainId, config.XAuthToken,
-		config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgDomainId, config.AgDomainName,
+		config.SecurityToken, config.SystemProjectId, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
 		config.AgName, config.SourceProfile}
 	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		certifySysParams = append(certifySysParams, config.AccountAuthentication...)

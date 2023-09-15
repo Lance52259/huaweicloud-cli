@@ -6,6 +6,7 @@ import (
 	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strconv"
 	"strings"
@@ -24,11 +25,11 @@ func (mbp *matchBodyParser) getParamKey() string {
 
 func (mbp *matchBodyParser) setParamNameSplit() {
 	if mbp.paramValue.MatchedApiParam.IsPlaceholder {
-		mbp.apiParamSpt = []string{tagBody}
-		mbp.inputSpt = []string{tagBody}
+		mbp.apiParamSpt = []string{resource.TagBody}
+		mbp.inputSpt = []string{resource.TagBody}
 	} else {
-		mbp.apiParamSpt = strings.Split(tagBody+util.Separator+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
-		mbp.inputSpt = strings.Split(tagBody+util.Separator+mbp.paramKey, util.Separator)
+		mbp.apiParamSpt = strings.Split(resource.TagBody+util.Separator+mbp.paramValue.MatchedApiParam.ParamName, util.Separator)
+		mbp.inputSpt = strings.Split(resource.TagBody+util.Separator+mbp.paramKey, util.Separator)
 	}
 }
 

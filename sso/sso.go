@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"fmt"
@@ -67,7 +67,12 @@ func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 		AccountName string
 	}{}
 
-	if err = survey.Ask(accountIdQue, &accountIdAnw); err != nil {
+	ss := func(options *survey.AskOptions) error {
+		options.PromptConfig.Icons.Question.Format = "cyan+hb"
+		return nil
+	}
+
+	if err = survey.Ask(accountIdQue, &accountIdAnw, ss); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
 	accountId, ok := accountIds[accountIdAnw.AccountName]

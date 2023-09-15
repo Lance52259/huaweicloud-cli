@@ -15,7 +15,7 @@ import (
 func TestShowVersion(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com" +
 		"\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
-	params := []meta.InputParams{{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+	params := []meta.InputParams{{util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}},
 		{"XXX": &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	ctx := model.InitializeNewCLIContext()
 	ctx.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}

@@ -23,7 +23,7 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p := config.Profile{ProfileName: config.TagDefault}
+	p := config.Profile{ProfileName: config.DefaultStr}
 	p.SetConfiguration(configure)
 	err = GetCred(request, &p, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))

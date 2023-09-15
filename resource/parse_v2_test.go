@@ -1,5 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package resource
 
 import (
 	"bytes"
@@ -135,7 +135,7 @@ func TestGetParamArrayValue(t *testing.T) {
 	paramMap := make(map[string]interface{})
 	paramArr[0] = paramMap
 	paramMap[tagName] = "test"
-	paramMap[tagIn] = tagBody
+	paramMap[tagIn] = TagBody
 	paramArrValue, err = getParamObject(dataMap, &apiDef)
 	assert.Nil(t, err)
 	assert.NotNil(t, paramArrValue)
@@ -304,7 +304,7 @@ func TestParseQueryItem(t *testing.T) {
 	paramMap[tagRequired] = true
 	itemsMap := make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.TagDefault] = "unavailable"
+	itemsMap[config.DefaultStr] = "unavailable"
 	itemsMap[tagType] = "string"
 	itemsMap[minLength] = float64(0)
 	itemsMap[maxLength] = float64(63)
@@ -325,7 +325,7 @@ func TestParseQueryItem(t *testing.T) {
 
 	itemsMap = make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.TagDefault] = "unavailable"
+	itemsMap[config.DefaultStr] = "unavailable"
 	itemsMap[tagType] = "float"
 	itemsMap[minimum] = float64(0)
 	itemsMap[maximum] = float64(63)
@@ -345,7 +345,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	paramMap[tagDescription] = "this is job_type description"
 	itemsMap := make(map[string]interface{})
 	paramMap[tagItems] = itemsMap
-	itemsMap[config.TagDefault] = "unavailable"
+	itemsMap[config.DefaultStr] = "unavailable"
 	itemsMap[tagType] = "string"
 	itemsMap[minLength] = float64(0)
 	itemsMap[maxLength] = float64(63)
@@ -445,70 +445,11 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 	return model.SendRequest(request, 0, false)
 }
 
-func TestAddApiVersion(t *testing.T) {
-	operationList := &meta.OperationList{
-		ApiList: map[string]meta.OperationDefinition{
-			"testapi": {
-				Name:     "testApi",
-				Versions: []string{},
-			}}}
-	versionList := operationList.ApiList["testapi"].Versions
-	versionList = addApiVersion(versionList, "v1")
-	assert.Len(t, versionList, 1)
-	assert.Equal(t, "v1", versionList[0])
-	versionList = addApiVersion(versionList, "v1")
-	versionList = addApiVersion(versionList, "v2")
-	assert.Equal(t, "v2", versionList[0])
-	assert.Len(t, versionList, 2)
-
-}
-
-func TestIsDryRun(t *testing.T) {
-	util.DryRunMode = true
-	result := isDryRun()
-	assert.True(t, result)
-	util.DryRunMode = false
-	result = isDryRun()
-	assert.False(t, result)
-}
-
 func TestSetParamDefault(t *testing.T) {
 	nextParam := map[string]interface{}{"default": nil}
 	var paramTmp *meta.InnerParam
 	setParamDefault(nextParam, paramTmp)
 	assert.Nil(t, paramTmp)
-}
-
-func TestDoOutput(t *testing.T) {
-	result := `{
-        "token": {
-            "expires_at": "2020-08-25T01:42:50.758000Z",
-            "issued_at": "2020-08-24T01:42:50.758000Z",
-            "methods": [
-                "testMethod"
-            ]
-        }
-    }`
-	request, err := http.NewRequest(util.GetMethod, servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	response, err := model.SendRequest(request, 0, false)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	ctx := model.InitializeNewCLIContext()
-	outputInfo := config.BuildInitOutputInfo()
-	ctx.Command = &model.Command{HandleAfterRequest: model.IamPrintToken, Service: model.IamServer, Operation: "test", Output: outputInfo}
-	ctx.Command.Output.FilterExpression = "response_body.token.methods"
-	doOutput(result, response, ctx)
-	assert.True(t, true)
-	ctx.Command.HandleAfterRequest = nil
-	ctx.Command.Output.FilterExpression = "token.methods"
-	doOutput(result, response, ctx)
-	assert.True(t, true)
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {
@@ -546,7 +487,7 @@ func TestChangeParamName(t *testing.T) {
 	paramMap := map[string]interface{}{}
 	paramName := changeParamName(paramMap, "test")
 	assert.Equal(t, "test", paramName)
-	paramMap[tagXml] = map[string]interface{}{tagName: "paramName"}
+	paramMap[TagXml] = map[string]interface{}{tagName: "paramName"}
 	paramName = changeParamName(paramMap, "test")
 	assert.Equal(t, "paramName", paramName)
 }
@@ -596,7 +537,7 @@ func TestGetBodyParam(t *testing.T) {
 	bodyParams, err = getBodyParam(paramArr, bodyMap)
 	assert.Nil(t, err)
 	assert.Len(t, bodyParams, 1)
-	except := []meta.InnerParam{{ParamName: "test", Required: true, Position: tagBody, Format: meta.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
+	except := []meta.InnerParam{{ParamName: "test", Required: true, Position: TagBody, Format: meta.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
 	assert.Equal(t, except, bodyParams)
 }
 
@@ -694,7 +635,7 @@ func TestSetArrayParamValue(t *testing.T) {
 }
 
 func TestSetObjectBodyParamName(t *testing.T) {
-	innerParam := meta.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: tagBody, IsPlaceholder: true}
+	innerParam := meta.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: TagBody, IsPlaceholder: true}
 	setParamPlaceholder(&innerParam, "testA")
 	assert.Equal(t, "testA", innerParam.ParamName)
 	assert.True(t, innerParam.IsPlaceholder)
@@ -705,7 +646,7 @@ func TestSetObjectBodyParamName(t *testing.T) {
 }
 
 func TestGetDefaultBodyValue(t *testing.T) {
-	innerParam := meta.InnerParam{ParamName: "test", Default: "testValue", ParamType: string(model.StringType), Position: tagBody}
+	innerParam := meta.InnerParam{ParamName: "test", Default: "testValue", ParamType: string(model.StringType), Position: TagBody}
 	assert.Equal(t, innerParam.Default, getDefaultBodyValue(innerParam))
 	innerParam.Default = util.NullString
 	assert.Equal(t, util.NullString, getDefaultBodyValue(innerParam))
@@ -758,7 +699,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 
 func TestSetOtherParamInBodyOneOf(t *testing.T) {
 	paramMap := map[string]interface{}{
-		tagOneOf: []interface{}{
+		TagOneOf: []interface{}{
 			map[string]interface{}{
 				tagRef: refPrefix + "components/schemas/code",
 				"code": map[string]interface{}{
@@ -792,7 +733,7 @@ func TestSetOtherParamInBodyOneOf(t *testing.T) {
 
 func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 	paramMap := map[string]interface{}{
-		tagAnyOf: []interface{}{
+		TagAnyOf: []interface{}{
 			map[string]interface{}{
 				tagRef: refPrefix + "components/schemas/action",
 				"action": map[string]interface{}{
@@ -821,21 +762,6 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 	}
 	assert.Len(t, value.(map[string]interface{}), 3)
 	assert.Len(t, allOfOutParamArr, 3)
-}
-
-func TestCompOperationDefinition(t *testing.T) {
-	opeDef := &meta.OperationDefinition{
-		Name: "Test", Versions: []string{"v1"},
-		Suggests: map[string]string{"v1": "v1-version"},
-	}
-	compOperationDefinition(opeDef, "v2", "v2-version")
-	assert.Len(t, opeDef.Versions, 2)
-	assert.Equal(t, "v2", opeDef.Versions[0])
-	assert.Equal(t, "v2-version", opeDef.Suggests["v2"])
-
-	compOperationDefinition(opeDef, "v3", "v3-version")
-	assert.Equal(t, "v3", opeDef.Versions[0])
-	assert.Equal(t, "v3-version", opeDef.Suggests["v3"])
 }
 
 func TestWhetherSetParamType(t *testing.T) {
@@ -927,15 +853,15 @@ func TestReplaceReference(t *testing.T) {
 	}
 	paramMap := map[string]interface{}{
 		tagItems: map[string]interface{}{
-			tagRef:  refPrefix + "components/parameters/" + model.UserProjectId,
+			tagRef:  refPrefix + "components/parameters/" + model.ApiParamProjectId,
 			typeStr: "object",
 		},
 		typeStr: "array",
 	}
 	replaceReference(paramMap)
 	assert.Len(t, paramMap[tagItems].(map[string]interface{}), 3)
-	assert.NotNil(t, paramMap[tagItems].(map[string]interface{})[model.UserProjectId])
-	assert.Len(t, paramMap[tagItems].(map[string]interface{})[model.UserProjectId].(map[string]interface{}), 5)
+	assert.NotNil(t, paramMap[tagItems].(map[string]interface{})[model.ApiParamProjectId])
+	assert.Len(t, paramMap[tagItems].(map[string]interface{})[model.ApiParamProjectId].(map[string]interface{}), 5)
 
 	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/instance_action"}}
 	replaceReference(paramMap)
@@ -965,15 +891,14 @@ func TestReplaceReference(t *testing.T) {
 }
 
 func getTestDataForReplaceReference(service, operation string) error {
-	bodyByte, err := getApiDetailFromAPIE(&model.Command{Service: service, Operation: operation},
-		fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
+	bodyByte, err := sendRequestAndParseForMetaData(fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
 	if err != nil {
 		return err
 	}
 	var dataMap = make(map[string]interface{})
 	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
 	if err == nil {
-		ResultMap = dataMap
+		apiParamMap = dataMap
 	}
 	return err
 }

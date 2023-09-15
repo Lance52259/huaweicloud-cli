@@ -141,7 +141,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
 	assert.Len(t, paramSlice, 2)
 
-	err = anonymousProfile.SetProjectId(model.UserProjectId, "testProjectIdValueOfNormalLength")
+	err = anonymousProfile.SetProjectId(model.ApiParamProjectId, "testProjectIdValueOfNormalLength")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -190,7 +190,6 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
-	regionParam1 := config.IsGlobalService
 	anonymousProfile := &config.Profile{
 		AuthMode:  meta.XAuthToken,
 		ProjectId: "testProjectIdValueOfNormalLength",
@@ -201,7 +200,6 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	config.IsGlobalService = false
 	ctx, err := prepareContextForTest(anonymousProfile)
 	assert.Nil(t, err)
 	if err != nil {
@@ -209,7 +207,6 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	}
 	err = buildExchangeTokenCtx(ctx, true)
 	assert.Nil(t, err)
-	config.IsGlobalService = regionParam1
 }
 
 func TestObtainTokenFromReq(t *testing.T) {
@@ -219,7 +216,7 @@ func TestObtainTokenFromReq(t *testing.T) {
 		return
 	}
 	token, err := obtainTokenFromReq(request)
-	assert.Equal(t, model.TagApplicationJson, request.Header.Get(util.HeaderContentType))
+	assert.Equal(t, model.JsonContentType, request.Header.Get(util.HeaderContentType))
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
 	assert.Len(t, token, 0)
 }
@@ -269,15 +266,13 @@ func TestObtainTokenFromRemote(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	regionParam := config.IsGlobalService
-	anonymousProfile := &config.Profile{AuthMode: meta.XAuthToken}
-	err := prepareTokenProfileForTest(anonymousProfile)
+	tokenProfile := &config.Profile{AuthMode: meta.XAuthToken}
+	err := prepareTokenProfileForTest(tokenProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	config.IsGlobalService = false
-	ctx, err := prepareContextForTest(anonymousProfile)
+	ctx, err := prepareContextForTest(tokenProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -286,10 +281,9 @@ func TestExchangeCurrentToken(t *testing.T) {
 	err = exchangeCurrentToken(ctx, ctx.Command.Profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
 
-	tk, err := anonymousProfile.GetToken()
+	tk, err := tokenProfile.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", string(tk))
-	config.IsGlobalService = regionParam
 }
 
 func TestCreateAndSetProfileByAKSK(t *testing.T) {
@@ -329,10 +323,10 @@ func TestCreateAndSetProfileByAccount(t *testing.T) {
 	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.InputParams = meta.InputParams{
-		config.UserNameWithCli: &meta.InputParam{Value: "testUserName", HasParsed: true},
-		config.DomainWithCli:   &meta.InputParam{Value: "testDomain", HasParsed: true},
-		model.UserProjectId:    &meta.InputParam{Value: "testProjectId", HasParsed: true},
-		config.RegionWithCli:   &meta.InputParam{Value: "testRegion", HasParsed: true}}
+		config.UserNameWithCli:  &meta.InputParam{Value: "testUserName", HasParsed: true},
+		config.DomainWithCli:    &meta.InputParam{Value: "testDomain", HasParsed: true},
+		model.ApiParamProjectId: &meta.InputParam{Value: "testProjectId", HasParsed: true},
+		config.RegionWithCli:    &meta.InputParam{Value: "testRegion", HasParsed: true}}
 	err = buildProfileByAccount(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.UserNameWithCli+util.Comma+config.PasswordWithCli+util.Comma+config.DomainWithCli)))
@@ -368,7 +362,7 @@ func TestBuildProfileByToken(t *testing.T) {
 	assert.Equal(t, meta.XAuthToken, ctx.Command.Profile.AuthMode)
 
 	ctx.Options = meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: config.TagDefault, HasParsed: true},
+		config.ProfileFieldWithCli: &meta.InputParam{Value: config.DefaultStr, HasParsed: true},
 		config.ProfileField:        &meta.InputParam{Value: "aoding", HasParsed: true},
 	}
 	assert.Nil(t, buildProfileByToken(ctx))
@@ -444,7 +438,7 @@ func TestObtainAccountToken(t *testing.T) {
 func TestBuildIamApiCommand(t *testing.T) {
 	iamCommand := &model.Command{Service: model.IamServer, Operation: getAccountTokenApi, IsAutoComplete: util.InteractiveMode,
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
-			Scheme: model.TagHttps, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
+			Scheme: model.HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
 	err := buildIamApiCommand(iamCommand, getAccountTokenApi)
 	assert.Nil(t, err)
@@ -643,7 +637,7 @@ func TestGetIamHostByRegion(t *testing.T) {
 func TestBuildIamServiceHost(t *testing.T) {
 	iamCommand := &model.Command{Service: model.IamServer, Operation: getAccountTokenApi, IsAutoComplete: util.InteractiveMode,
 		Definition: &meta.ApiDefinition{Request: meta.CLIRequest{
-			Scheme: model.TagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
+			Scheme: model.HttpsScheme, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
 		}}}
 	util.Station = "g42"
 	host := buildIamServiceHost(iamCommand, "wrong-region")

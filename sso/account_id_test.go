@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ import (
 func TestPrepareForAccountId(t *testing.T) {
 	request := prepareForAccountId()
 	assert.Nil(t, request.Body)
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/assigned-accounts", request.Path)
 	assert.Equal(t, util.GetMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)

@@ -1,5 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
-package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package resource
 
 import (
 	"github.com/stretchr/testify/assert"
@@ -9,10 +9,9 @@ import (
 )
 
 const (
-	componentsKey = "components"
-	versionKey    = "version"
-	versionVal    = "3.0.1"
-	pathKey       = "/v1/{project_id}/git/repos/{namespace}/{project}/hooks"
+	versionKey = "version"
+	versionVal = "3.0.1"
+	pathKey    = "/v1/{project_id}/git/repos/{namespace}/{project}/hooks"
 )
 
 var tempParameter1InV3 = []interface{}{
@@ -88,8 +87,8 @@ var tempParameter4InV3 = map[string]interface{}{
 
 func TestParseAndReturnApiDefinitionV3(t *testing.T) {
 	resultMap := map[string]interface{}{
-		versionKey:    versionVal,
-		componentsKey: tempParameter4InV3,
+		versionKey:   versionVal,
+		"components": tempParameter4InV3,
 		tagPaths: map[string]interface{}{
 			pathKey: map[string]interface{}{
 				util.PostMethod: map[string]interface{}{
@@ -118,8 +117,8 @@ func TestGetParameters(t *testing.T) {
 				tagParameters: tempParameter1InV3,
 			},
 		},
-		versionKey:    versionVal,
-		componentsKey: tempParameter4InV3,
+		versionKey:   versionVal,
+		"components": tempParameter4InV3,
 	}
 	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
@@ -140,7 +139,7 @@ func TestGetParametersNoParameters(t *testing.T) {
 				},
 			},
 		},
-		componentsKey: tempParameter4InV3,
+		"components": tempParameter4InV3,
 	}
 	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
 	assert.Nil(t, err)
@@ -213,8 +212,8 @@ func TestGetParametersDuplicate(t *testing.T) {
 				},
 			},
 		},
-		componentsKey: tempParameter4InV3,
-		versionKey:    versionVal,
+		"components": tempParameter4InV3,
+		versionKey:   versionVal,
 	}
 
 	apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)

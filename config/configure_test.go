@@ -107,10 +107,10 @@ func TestGetAgreePrivacyByEnv(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
-	defaultP := Profile{ProfileName: TagDefault}
-	configuration := &configuration{CurrentProfile: TagDefault, Profiles: []Profile{defaultP}}
+	defaultP := Profile{ProfileName: DefaultStr}
+	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
 	defaultP.config = configuration
-	p, isExist := configuration.GetProfile(TagDefault)
+	p, isExist := configuration.GetProfile(DefaultStr)
 	assert.True(t, isExist)
 	assert.Equal(t, defaultP, p)
 	p, isExist = configuration.GetProfile("test")
@@ -131,10 +131,10 @@ func TestNoProfileExistError(t *testing.T) {
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
-	defaultP := Profile{ProfileName: TagDefault}
-	configuration := &configuration{CurrentProfile: TagDefault, Profiles: []Profile{defaultP}}
+	defaultP := Profile{ProfileName: DefaultStr}
+	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
 	defaultP.config = configuration
-	idx := configuration.getProfileIndex(TagDefault)
+	idx := configuration.getProfileIndex(DefaultStr)
 	assert.Equal(t, 0, idx)
 
 	idx = configuration.getProfileIndex("ztt")
@@ -484,7 +484,7 @@ func TestModifyAndSaveProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile := Profile{ProfileName: TagDefault, XAuthToken: "tk", AuthMode: meta.XAuthToken}
+	profile := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: meta.XAuthToken}
 	err = c.ModifyAndSaveProfile(profile)
 	assert.Nil(t, err)
 	if err != nil {

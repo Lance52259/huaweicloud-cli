@@ -5,6 +5,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"sort"
 	"strconv"
@@ -31,14 +32,14 @@ func getRequiredParams(command *model.Command) []meta.InnerParam {
 	}
 	for _, innerParam := range command.Definition.Params {
 		if innerParam.Position == string(model.Path) {
-			if innerParam.ParamName == model.UserProjectId && !isSpecialCategory(command.ServiceCategory) {
+			if innerParam.ParamName == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
 				command.HasProjectIdParam = true
-			} else if innerParam.ParamName == pathDomainId && config.IsGlobalService {
+			} else if innerParam.ParamName == apiParamDomainId && config.IsGlobalService {
 				command.HasDomainIdParam = true
 			}
 		}
 
-		if innerParam.Required && innerParam.SpecType != tagOneOf && innerParam.SpecType != tagAnyOf {
+		if innerParam.Required && innerParam.SpecType != resource.TagOneOf && innerParam.SpecType != resource.TagAnyOf {
 			requiredParams = append(requiredParams, innerParam)
 		}
 	}
@@ -53,11 +54,11 @@ func isSpecialCategory(category string) bool {
 // 判断当前参数是否是白名单参数
 func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
 	if param.Position == string(model.Path) {
-		return (param.ParamName == model.UserProjectId && !isSpecialCategory(serviceCategory)) ||
-			(param.ParamName == pathDomainId && config.IsGlobalService)
+		return (param.ParamName == model.ApiParamProjectId && !isSpecialCategory(serviceCategory)) ||
+			(param.ParamName == apiParamDomainId && config.IsGlobalService)
 	}
 	return param.Position == string(model.Header) &&
-		util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType})
+		util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {

@@ -30,7 +30,7 @@ func GetParamDetail(param string) (paramKey, paramValue string) {
 			// 若param中无“=”，则“--”之后的内容均为paramKey
 			paramKey = param[2:]
 		} else if idx == len(param)-1 {
-			if param != "--=" {
+			if param != util.ParamPrefix+util.EqualSign {
 				paramKey = param[2:idx]
 				return
 			}
