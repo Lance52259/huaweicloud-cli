@@ -369,8 +369,8 @@ func (conf *Conf) CheckConfigureFormat() {
 	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
 }
 
-// GetConfigurationByFile 从根路径获取config文件内容
-func (conf *Conf) GetConfigurationByFile() {
+// GetLocalConfiguration 从根路径获取config文件内容
+func (conf *Conf) GetLocalConfiguration() {
 	if conf.Configuration == nil {
 		conf.Configuration = &configuration{}
 	}

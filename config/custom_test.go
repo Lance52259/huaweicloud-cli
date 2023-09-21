@@ -52,7 +52,7 @@ func TestSetCustomParam(t *testing.T) {
 
 	testParams[ProfileFieldWithCli].Value = "testCustom"
 	setCustomParam(conf, testParams)
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if conf.GetErr != nil {
 		return
@@ -62,7 +62,7 @@ func TestSetCustomParam(t *testing.T) {
 	assert.Nil(t, profile.CustomParam)
 
 	setCustomParam(conf, meta.InputParams{})
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if conf.GetErr != nil {
 		return
@@ -73,7 +73,7 @@ func TestSetCustomParam(t *testing.T) {
 
 	util.RemovePath(meta.RootFolderPath)
 	setCustomParam(conf, testParams)
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	util.EqualError(t, conf.GetErr, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
 }

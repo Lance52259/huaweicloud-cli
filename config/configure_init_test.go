@@ -58,7 +58,7 @@ func TestNormalInit(t *testing.T) {
 	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 
 	conf := &Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if err != nil {
 		return

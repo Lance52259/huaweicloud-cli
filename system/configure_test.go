@@ -38,7 +38,7 @@ func TestDoConfigureCmd(t *testing.T) {
 		return
 	}
 	assert.NotNil(t, ctx.Command.Conf.CustomProfile)
-	ctx.Command.Conf.GetConfigurationByFile()
+	ctx.Command.Conf.GetLocalConfiguration()
 	assert.Nil(t, ctx.Command.Conf.GetErr)
 	if ctx.Command.Conf.GetErr != nil {
 		return
@@ -198,7 +198,7 @@ func TestDoConfigureCmd_delete(t *testing.T) {
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
 	conf := &config.Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
 	assert.Equal(t, util.NullString, conf.Configuration.CurrentProfile)

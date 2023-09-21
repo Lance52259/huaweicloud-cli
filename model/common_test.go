@@ -176,7 +176,7 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	}
 	c := conf.Configuration
 	paramMap := meta.InputParams{config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err := config.ModifyAndSaveConfiguration(conf.Configuration, "testSetGlobalModeFromConfiguration", paramMap)
+	err := config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	cmd := &Command{}
 	err = SetGlobalModeByConfiguration(cmd, false)

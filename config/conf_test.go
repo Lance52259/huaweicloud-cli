@@ -174,7 +174,7 @@ func TestSetProfileContent(t *testing.T) {
 	err = conf.setProfileContent(akSkParamMap)
 	assert.Nil(t, err)
 	conf = &Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	newC.CryptKey = conf.Configuration.CryptKey
 	newC.Crypter = conf.Configuration.Crypter
@@ -195,7 +195,7 @@ func TestSetProfileContent(t *testing.T) {
 	akSkParamMap[ProfileField].Value = "test"
 	err = conf.setProfileContent(akSkParamMap)
 	assert.Nil(t, err)
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, err)
 	if !assert.Len(t, conf.Configuration.Profiles, 2) {
 		return
@@ -259,7 +259,7 @@ func TestDeleteConfigure_MultipleProfiles(t *testing.T) {
 	deleteMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true}}
 	conf.DeleteConfigure(deleteMap)
 	conf = &Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	cryptData, _ := util.GetDeaEncryptor(conf.Configuration.LocalDea).Encrypt([]byte(testProfile.AccessKeyId),
 		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
@@ -425,7 +425,7 @@ func TestCheckConfigureFormat(t *testing.T) {
 func TestGetConfigurationByFile(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
 	conf := &Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	util.EqualError(t, conf.GetErr, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.Equal(t, &configuration{}, conf.Configuration)
 	conf.CreateConfiguration()
@@ -442,7 +442,7 @@ func TestGetConfigurationByFile(t *testing.T) {
 	}
 	util.Station = "test"
 	conf = &Conf{}
-	conf.GetConfigurationByFile()
+	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if conf.GetErr != nil {
 		return

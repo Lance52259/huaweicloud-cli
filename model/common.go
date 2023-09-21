@@ -98,7 +98,7 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 // SetGlobalModeByConfiguration 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
 func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 	cmd.Conf = &config.Conf{}
-	cmd.Conf.GetConfigurationByFile()
+	cmd.Conf.GetLocalConfiguration()
 	if cmd.Conf.GetErr != nil {
 		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
 			// 若读取配置文件失败且当前执行configure命令（如：删除原配置文件）时，暂不报错，在实际执行configure命令时处理
