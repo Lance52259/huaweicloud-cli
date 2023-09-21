@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package util
 
@@ -26,46 +27,46 @@ const (
 )
 
 var (
-	// 未上线IAM服务，需使用IAM默认endpoint的站点
+	// NoIamServiceStation 未上线IAM服务，需使用IAM默认endpoint的站点
 	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation}
 
-	// 支持双语support文档，需要按用户设置语言切换URL的站点
+	// ChangeSupportUrlStation 支持双语support文档，需要按用户设置语言切换URL的站点
 	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
 
-	// 支持OBS服务的站点
+	// SupportObsStation 支持OBS服务的站点
 	SupportObsStation = []string{cnStation, g42Station, intlStation}
 
-	// 默认为离线模式的站点
+	// DefaultOfflineStation 默认为离线模式的站点
 	DefaultOfflineStation = []string{intlStation}
 
-	// 支持template命令的站点
+	// SupportTemplateStation 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
 
-	// 支持国密算法的站点
+	// SupportGMStation 支持国密算法的站点
 	SupportGMStation = []string{cnStation}
 
-	// 支持服务降级的站点
+	// SupportDowngradeStation 支持服务降级的站点
 	SupportDowngradeStation = []string{cnStation, intlStation}
 
-	// 支持API诊断的站点
+	// SupportAPIDiagnosisStation 支持API诊断的站点
 	SupportAPIDiagnosisStation = []string{cnStation, intlStation}
 
-	// 支持V2版本Groups接口的站点
+	// SupportV2GroupsStation 支持V2版本Groups接口的站点
 	SupportV2GroupsStation = []string{cnStation, intlStation}
 
-	// 需要校验URL的协议与地址的站点
+	// NeedCheckUrlStation 需要校验URL的协议与地址的站点
 	NeedCheckUrlStation = []string{cnStation, intlStation}
 
-	// 不支持用户名密码方式认证的站点
+	// NoSupportAccountStation 不支持用户名密码方式认证的站点
 	NoSupportAccountStation = []string{eCloudStation}
 
-	// 不展示用户名密码、token、委托方式认证的站点
+	// NoShowPkiTokenStation 不展示用户名密码、token、委托方式认证的站点
 	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
 
-	// 支持SSO登录的站点
+	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station}
 
-	// 定义不同站点的Copyright
+	// CopyrightMap 定义不同站点的Copyright
 	CopyrightMap = map[string]string{
 		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
 		intlStation:   fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
@@ -77,7 +78,7 @@ var (
 		cloudStation:  NullString,
 	}
 
-	// 定义不同站点的UserAgent
+	// UserAgentMap 定义不同站点的UserAgent
 	UserAgentMap = map[string]string{
 		cnStation:     fmt.Sprintf("HCloud-CLI/%s", CliVersion),
 		intlStation:   fmt.Sprintf("HCloud-CLI/%s", CliVersion),
@@ -89,7 +90,7 @@ var (
 		cloudStation:  fmt.Sprintf("Cloud-CLI/%s", CliVersion),
 	}
 
-	// 定义不同站点的包名的前缀
+	// PackageNamePrefixMap 定义不同站点的包名的前缀
 	PackageNamePrefixMap = map[string]string{
 		cnStation:     "huaweicloud",
 		intlStation:   "huaweicloud",
@@ -101,7 +102,7 @@ var (
 		cloudStation:  "cloud",
 	}
 
-	// 定义不同站点的cli名称
+	// CLiNameMap 定义不同站点的cli名称
 	CLiNameMap = map[string]string{
 		cnStation:     "KooCLI",
 		intlStation:   "KooCLI",
@@ -113,7 +114,7 @@ var (
 		cloudStation:  "Cloud CLI",
 	}
 
-	// 定义不同站点的cli短名
+	// CLiShortNameMap 定义不同站点的cli短名
 	CLiShortNameMap = map[string]string{
 		cnStation:     "hcloud",
 		intlStation:   "hcloud",
@@ -125,7 +126,7 @@ var (
 		cloudStation:  "cloud",
 	}
 
-	// 不同站点打印LOGO
+	// PrintLogoFuncMap 不同站点打印LOGO
 	PrintLogoFuncMap = map[string]func(io.Writer){
 		cnStation:     printCLILogo,
 		intlStation:   printCLILogo,
@@ -137,7 +138,7 @@ var (
 		cloudStation:  printCloudLogo,
 	}
 
-	// 定义不同站点的文档地址
+	// SupportDocUrlMap 定义不同站点的文档地址
 	SupportDocUrlMap = map[supportDocUsage]supportDocument{
 		HomeSupport: {
 			cnStation:     "/productdesc-hcli/hcli_01.html",
@@ -182,42 +183,42 @@ var (
 	}
 )
 
-// 返回是否为华为云中国站环境
+// IsCnStation 返回是否为华为云中国站环境
 func IsCnStation() bool {
 	return Station == cnStation
 }
 
-// 判断是否为beta环境
+// IsBetaEnvironment 判断是否为beta环境
 func IsBetaEnvironment() bool {
 	return Environment == betaEnv
 }
 
-// 判断是否为gamma环境
+// IsGammaEnvironment 判断是否为gamma环境
 func IsGammaEnvironment() bool {
 	return Environment == gammaEnv
 }
 
-// 检查是否为cloud shell环境
+// CheckCloudShell 检查是否为cloud shell环境
 func CheckCloudShell() bool {
 	return os.Getenv(specialEnvFlag) == cloudShellValue
 }
 
-// 检查是否为hcloud toolkit环境
+// CheckHcloudToolkit 检查是否为hcloud toolkit环境
 func CheckHcloudToolkit() bool {
 	return os.Getenv(specialEnvFlag) == hcloudToolkitValue
 }
 
-// 判断是否是windows系统
+// IsWindows 判断是否是windows系统
 func IsWindows() bool {
 	return runtime.GOOS == "windows"
 }
 
-// 判断是否是mac系统
+// IsMacOS 判断是否是mac系统
 func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-// 定义同意隐私声明的文字描述
+// GetPrivacyStatementMessage 定义同意隐私声明的文字描述
 func GetPrivacyStatementMessage() string {
 	switch Station {
 	case cnStation, intlStation:

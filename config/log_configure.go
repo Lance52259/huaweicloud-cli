@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
@@ -7,22 +8,21 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 )
 
-// 查看日志相关参数配置
+// ShowLogConfig 查看日志相关参数配置
 func ShowLogConfig(write io.Writer) {
 	cliLogger, err := GetLogConfig()
 	if err != nil {
 		util.Errorln(err)
 		return
 	}
-	jsonStr, err := util.ConvertMapToJsonStr(cliLogger)
-	if err != nil {
+	var jsonStr string
+	if jsonStr, err = util.ConvertMapToJsonStr(cliLogger); err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())))
 		return
 	}
@@ -56,7 +56,7 @@ func checkIntTypeParam(paramKey string, paramValue *meta.InputParam) error {
 	return nil
 }
 
-// 设置日志相关参数
+// SetLogConfig 设置日志相关参数
 func SetLogConfig(paramMap meta.InputParams) error {
 	logFile, err := GetLogConfig()
 	if err != nil {
@@ -101,15 +101,14 @@ func SetLogConfig(paramMap meta.InputParams) error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
 	logConfigFile := filepath.Join(meta.RootPath, util.CliLogConfigName)
-	err = ioutil.WriteFile(logConfigFile, logConfigBytes, 0600)
-	if err != nil {
+	if err = os.WriteFile(logConfigFile, logConfigBytes, 0600); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, logConfigFile, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
 	return nil
 }
 
-// 从根路径获取logConfig文件内容
+// GetLogConfig 从根路径获取logConfig文件内容
 func GetLogConfig() (*util.CliLogger, error) {
 	var cliLogger util.CliLogger
 	logPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
@@ -125,8 +124,8 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 	if info.Size() > util.MaxMetadataFileSize {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR))))
 	}
-	configBytes, err := ioutil.ReadFile(filePath)
-	if err != nil {
+	var configBytes []byte
+	if configBytes, err = os.ReadFile(filePath); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.HandleOpenOrReadAfterOsStatErr(err))))
 	}
 	if err = json.Unmarshal(configBytes, cliLogger); err != nil {
@@ -144,7 +143,7 @@ func handleStatLogConfigErr(err error, filePath string) string {
 	return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())
 }
 
-// 日志帮助信息
+// LogOperationHelp 日志帮助信息
 func LogOperationHelp(write io.Writer) {
 	ShowCliInfo(write)
 	util.WritePrint(write, FormatWithOperations, Description+util.Colon, util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS),
@@ -154,7 +153,7 @@ func LogOperationHelp(write io.Writer) {
 	}
 }
 
-// 日志命令级帮助信息
+// LogDetailOperationHelp 日志命令级帮助信息
 func LogDetailOperationHelp(operation string, write io.Writer) {
 	ShowCliInfo(write)
 	util.WritePrint(write, "%s%s\n", Description, util.Colon)
@@ -178,7 +177,7 @@ func logSetHelp(write io.Writer) {
 	}
 }
 
-// 根据不同的station获取对应的用于log set命令的参数
+// GetLogSetParams 根据不同的station获取对应的用于log set命令的参数
 func GetLogSetParams() []string {
 	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
 }

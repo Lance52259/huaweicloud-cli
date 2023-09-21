@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -440,13 +441,13 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, p
 	}
 	valueArr := make(map[string]interface{}, len(propertyMap))
 	value = valueArr
-	for propertyName := range propertyMap {
-		nextParam, ok := propertyMap[propertyName].(map[string]interface{})
+	for propertyKey := range propertyMap {
+		nextParam, ok := propertyMap[propertyKey].(map[string]interface{})
 		if !ok {
 			return
 		}
-		tmpKey := changeParamName(nextParam, propertyName)
-		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyName, inParam, outParamArr)
+		tmpKey := changeParamName(nextParam, propertyKey)
+		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr)
 		if err != nil {
 			return nil, err
 		}
@@ -455,7 +456,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, p
 }
 
 func isInvalidDefaultValue(defaultValue interface{}) bool {
-	return (defaultValue == nil) || (defaultValue == util.NullString) || (defaultValue == "\"\"") || (defaultValue == "\"'")
+	return defaultValue == nil || defaultValue == util.NullString || defaultValue == `""` || defaultValue == `"'`
 }
 
 // 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
@@ -477,7 +478,7 @@ func getDefaultBodyValue(param meta.InnerParam) interface{} {
 	case string(model.BooleanType):
 		return false
 	case string(model.ObjectType):
-		return make(map[string]interface{}, 0)
+		return make(map[string]interface{})
 	}
 	return util.NullString
 }

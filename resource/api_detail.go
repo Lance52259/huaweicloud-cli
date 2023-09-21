@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -10,7 +11,7 @@ import (
 	"strings"
 )
 
-// 获取服务的接口详情
+// GetApiDetails 获取服务的接口详情
 func GetApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 	if IsOffline(command) {
 		return getOfflineApiDetails(command)
@@ -124,7 +125,8 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
 	if fileCache.IsExpired() {
 		return false
 	}
-	return fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString
+	// 此版本修改了yaml的body体模板，故此版本前的数据应重新刷新
+	return fileCache.Data.(*meta.ApiDefinition).CLIVersion > "4.3.10"
 }
 
 // 在线模式下，远程获取api详情信息

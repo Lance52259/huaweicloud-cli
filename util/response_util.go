@@ -1,15 +1,16 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strings"
 )
 
-// 根据response的contentType类型判断返回值是否要作为文件保存
+// IsFileContentType 根据response的contentType类型判断返回值是否要作为文件保存
 func IsFileContentType(contentType string) bool {
 	for _, fileContentType := range fileContentTypes {
 		if strings.HasPrefix(contentType, fileContentType) {
@@ -25,7 +26,7 @@ func isHtmlContentType(rsp *http.Response) bool {
 	return strings.Contains(contentType, HtmlContentType) || strings.Contains(contentType, xHtmlContentType)
 }
 
-// 获取response中要保存的文件的名称
+// HandleFileResponse 获取response中要保存的文件的名称
 func HandleFileResponse(response *http.Response) error {
 	fileName := getResponseFileName(response.Header)
 	if fileName == NullString {
@@ -66,7 +67,7 @@ func standardDownloadFileName(fileName string) string {
 	return fileName
 }
 
-// 请求失败时打印并日志记录请求头中的X-Request-Id
+// RecordRequestId 请求失败时打印并日志记录请求头中的X-Request-Id
 func RecordRequestId(response *http.Response, debugFlag bool) {
 	if requestId := GetReqId(response); requestId != NullString {
 		logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
@@ -83,7 +84,7 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
 	}
 }
 
-// 获取请求ID
+// GetReqId 获取请求ID
 func GetReqId(rsp *http.Response) string {
 	if rsp == nil || len(rsp.Header) == 0 {
 		return NullString
@@ -99,7 +100,7 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 	if response.Body == nil {
 		return nil, errors.New(GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	}
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := io.ReadAll(response.Body)
 	if err != nil {
 		return nil, errors.New(GetMessageWithOneParam(MSG_READ_RESPONSE_BODY_ERROR, err.Error()))
 	}
@@ -123,7 +124,7 @@ func checkResponseBody(response *http.Response, debugFlag bool) ([]byte, error) 
 	return bodyByte, nil
 }
 
-// 获取response的body体
+// GetResponseBody 获取response的body体
 func GetResponseBody(response *http.Response, debugFlag bool) ([]byte, error) {
 	responseBody, err := checkResponseBody(response, debugFlag)
 	if err != nil {

@@ -160,7 +160,7 @@ func TestParseServices(t *testing.T) {
 
 	resultMap = map[string]interface{}{
 		"products": []interface{}{
-			map[string]interface{}{tagName: "test03",},
+			map[string]interface{}{tagName: "test03"},
 			map[string]interface{}{tagName: "test04", "productshort": "service03", "has_data": false},
 			map[string]interface{}{"productshort": "service04", "has_data": true, "api_count": float64(1)},
 			map[string]interface{}{"productshort": "service04", "has_data": true, "api_count": float64(0)},

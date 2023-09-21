@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
@@ -483,19 +484,19 @@ func envDictEN() {
 
 func ssoDictEN() {
 	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "Authorization canceled."
-	dictEN[MSG_PENDING_AUTHORIZATION_TIPS] = "Authorizing login..."
 	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "The profile %s in SSO authentication mode already exists. whether to modify it? (y/N)"
 	dictEN[MSG_CONFIG_SSO_CANCEL] = "Modify canceled. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "The profile %s authentication mode is %s. Failed to perform SSO login."
 	dictEN[MSG_CONFIG_SSO_SUCCESS] = "The SSO login is successful."
 	dictEN[MSG_CONFIG_SSO_LOGIN_ERROR] = "Failed to SSO login. Cause: %s"
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "The browser has opened the web page. Waiting for you to complete SSO login"
+	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "Waiting for you to complete SSO login"
 	dictEN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "The SSO login has expired. Run the `%s configure sso --cli-profile=%s` command to log in again."
 	dictEN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "The SSO login failed. Run the `%s configure sso --cli-profile=%s` command to log in again using the preceding parameters."
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "Login timed out."
 	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "The profile %s does not contain authentication information. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configuration successful. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in..."
+	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in"
 	dictEN[MSG_SSO_START_URL_TIPS] = "User Portal URL, generated after the administrator enables the IAM IdentityCenter."
 	dictEN[MSG_SSO_REGION_TIPS] = "Region where the IAM IdentityCenter instance is enabled."
 	dictEN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "The value of accessTokenResult.expireAt is invalid. Run `%s configure sso --cli-profile=%s` to log in again."

@@ -38,7 +38,7 @@ var tempParameter2 = []interface{}{
 	map[string]interface{}{
 		"description": "项目ID",
 		"in":          "path",
-		"name":        "project_id",
+		"name":        model.ApiParamProjectId,
 		"required":    true,
 		"type":        "string",
 	},
@@ -63,7 +63,7 @@ var tempDefinitions = map[string]interface{}{
 		"properties": map[string]interface{}{
 			"name": map[string]interface{}{
 				"description": "安全组名称",
-				"name":        "project_id",
+				"name":        model.ApiParamProjectId,
 				"type":        "string",
 			},
 		},
@@ -161,7 +161,7 @@ func TestReplaceParamArrayReference(t *testing.T) {
 	paramMap := make(map[string]interface{})
 	paramMap[tagDescription] = "this is project_id description"
 	paramMap[tagIn] = "path"
-	paramMap[tagName] = "project_id"
+	paramMap[tagName] = model.ApiParamProjectId
 	paramMap[tagRequired] = true
 	paramMap[tagType] = "string"
 	paramArr[0] = paramMap
@@ -182,7 +182,7 @@ func TestReplaceParamReference(t *testing.T) {
 	paramMap := make(map[string]interface{})
 	paramMap[tagDescription] = "this is project_id description"
 	paramMap[tagIn] = "path"
-	paramMap[tagName] = "project_id"
+	paramMap[tagName] = model.ApiParamProjectId
 	paramMap[tagRequired] = true
 	paramMap[tagType] = "string"
 	paramArr[0] = paramMap

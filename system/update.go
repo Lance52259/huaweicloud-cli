@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -324,7 +325,7 @@ func isNeedUpdate() bool {
 	return false
 }
 
-// cli工具版本更新
+// UpdateCli 工具版本更新
 func UpdateCli(ctx *model.Context) {
 	if ctx.Command == nil {
 		return

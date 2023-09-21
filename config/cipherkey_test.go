@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -99,7 +98,7 @@ func TestReadRootKeys(t *testing.T) {
 	}
 	joined := filepath.Join(meta.RootFolderPath, splitC[0], splitC[1])
 	util.RemovePath(joined)
-	err = ioutil.WriteFile(joined, []byte("data"), 0400)
+	err = os.WriteFile(joined, []byte("data"), 0400)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -168,7 +167,7 @@ func TestUpdateCipher(t *testing.T) {
 	util.SetCliLoggerFormat("configure", SetOperation)
 	var ck CipherKey
 	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
-	configuration, err := CreateConfiguration()
+	configuration, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

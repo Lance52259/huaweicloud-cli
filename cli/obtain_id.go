@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
@@ -142,7 +143,7 @@ func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputPar
 	return projectId, getProjectIdCtx, nil
 }
 
-// 获取父级project_id,再根据父级project_id获取子project_id
+// GetProjectIdsFromRemote 获取父级project_id,再根据父级project_id获取子project_id
 func GetProjectIdsFromRemote(ctx *model.Context, regionValue *meta.InputParam) map[string]string {
 	projectIds := make(map[string]string)
 	parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(ctx, regionValue)
@@ -295,7 +296,7 @@ func parseChildProjectIds(responseBody map[string]interface{}, projectIds *map[s
 	}
 }
 
-func parseParentProjectId(responseBody map[string]interface{}, ) (string, bool, error) {
+func parseParentProjectId(responseBody map[string]interface{}) (string, bool, error) {
 	projectIdList, err := parseProjectIdResponse(responseBody)
 	if err != nil {
 		return util.NullString, false, err

@@ -136,4 +136,17 @@ func TestParseOriginVersions(t *testing.T) {
 	assert.Len(t, versionList, 2)
 }
 
-// parseVersions补充
+func TestParseVersions(t *testing.T) {
+	versions := []interface{}{
+		"test",
+		map[string]interface{}{"name": "1.0"},
+		map[string]interface{}{"name": 1.0},
+		map[string]interface{}{"test": 1.0},
+		map[string]interface{}{"name": "2.0"},
+	}
+	result := parseVersions(versions)
+	if assert.Len(t, result, 2) {
+		assert.Equal(t, "2.0", result[0])
+		assert.Equal(t, "1.0", result[1])
+	}
+}

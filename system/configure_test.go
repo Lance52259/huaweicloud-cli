@@ -38,15 +38,15 @@ func TestDoConfigureCmd(t *testing.T) {
 		return
 	}
 	assert.NotNil(t, ctx.Command.Conf.CustomProfile)
-	conf, err := config.GetConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	ctx.Command.Conf.GetConfigurationByFile()
+	assert.Nil(t, ctx.Command.Conf.GetErr)
+	if ctx.Command.Conf.GetErr != nil {
 		return
 	}
 
 	expectProfile := config.Profile{ProfileName: "test", AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
 		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
-	expectProfile.SetConfiguration(conf)
+	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli,
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
 	assert.Nil(t, err)
@@ -163,7 +163,22 @@ func TestDoConfigureCmd_show(t *testing.T) {
 	ctx.Command.Operation = config.ShowOperation
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
-	except := "{\n  \"name\": \"test\",\n  \"mode\": \"token\",\n  \"accessKeyId\": \"\",\n  \"secretAccessKey\": \"\",\n  \"securityToken\": \"\",\n  \"xAuthToken\": \"****\",\n  \"region\": \"\",\n  \"projectId\": \"\",\n  \"domainId\": \"\",\n  \"skipSecureVerify\": \"true\",\n  \"readTimeout\": 10,\n  \"connectTimeout\": 5,\n  \"retryCount\": 0\n}\n"
+	except := `{
+  "name": "test",
+  "mode": "token",
+  "accessKeyId": "",
+  "secretAccessKey": "",
+  "securityToken": "",
+  "xAuthToken": "****",
+  "region": "",
+  "projectId": "",
+  "domainId": "",
+  "skipSecureVerify": "true",
+  "readTimeout": 10,
+  "connectTimeout": 5,
+  "retryCount": 0
+}
+`
 	assert.Equal(t, except, ctx.Write.(*bytes.Buffer).String())
 	write.Reset()
 	util.RemovePath(meta.ConfigPath)
@@ -182,11 +197,12 @@ func TestDoConfigureCmd_delete(t *testing.T) {
 	ctx.Command.Operation = config.DeleteOperation
 	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
-	conf, err := config.GetConfiguration()
-	assert.Nil(t, err)
-	assert.Equal(t, util.FalseStr, conf.AgreePrivacy)
-	assert.Equal(t, util.NullString, conf.CurrentProfile)
-	assert.Len(t, conf.Profiles, 0)
+	conf := &config.Conf{}
+	conf.GetConfigurationByFile()
+	assert.Nil(t, conf.GetErr)
+	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
+	assert.Equal(t, util.NullString, conf.Configuration.CurrentProfile)
+	assert.Len(t, conf.Configuration.Profiles, 0)
 }
 
 func TestDoConfigureCmd_clear(t *testing.T) {

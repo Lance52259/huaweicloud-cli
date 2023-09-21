@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
@@ -482,8 +483,7 @@ func envDictCN() {
 }
 
 func ssoDictCN() {
-	dictCN[MSG_CANCEL_AUTHORIZATION_ERROR] = "您已取消授权."
-	dictCN[MSG_PENDING_AUTHORIZATION_TIPS] = "授权登录中..."
+	dictCN[MSG_CANCEL_AUTHORIZATION_ERROR] = "您已取消授权"
 	dictCN[MSG_PROFILE_MODE_WRONG_TIPS] = "已存在认证模式为SSO的配置项%s,是否修改?(y/N)"
 	dictCN[MSG_CONFIG_SSO_CANCEL] = "已取消修改,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
 	dictCN[MSG_PROFILE_MODE_WRONG_ERROR] = "配置项%s的认证模式为%s,无法进行SSO登录"
@@ -495,7 +495,7 @@ func ssoDictCN() {
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "登录超时"
 	dictCN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "设置配置成功,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
 	dictCN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "配置项%s无认证信息,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
-	dictCN[MSG_VISIT_BROWSER_TIPS] = "请在您的浏览器内访问如下链接,并完成登录..."
+	dictCN[MSG_VISIT_BROWSER_TIPS] = "请在您的浏览器内访问如下链接,并完成登录"
 	dictCN[MSG_SSO_START_URL_TIPS] = "用户门户URL,由管理员开通IAM身份中心后生成"
 	dictCN[MSG_SSO_REGION_TIPS] = "开通IAM身份中心实例所在的区域"
 	dictCN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt的值不合法,请您执行`%s configure sso --cli-profile=%s`命令重新登录"

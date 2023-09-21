@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -11,7 +12,7 @@ import (
 	"strings"
 )
 
-// 获取服务的operation列表
+// GetServiceOperations 获取服务的operation列表
 func GetServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
 	if IsOffline(cmd) {
 		return GetOfflineOperations(cmd)
@@ -20,7 +21,7 @@ func GetServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
 	return operationList, err
 }
 
-// 离线模式下，获取服务的operation列表
+// GetOfflineOperations 离线模式下，获取服务的operation列表
 func GetOfflineOperations(command *model.Command) (*meta.OperationList, error) {
 	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.Service, false), &meta.OperationList{}, false)
 	if fileCache.Load() == nil {
@@ -148,7 +149,7 @@ func addApiVersion(versionLists []string, version string) []string {
 	return versionLists
 }
 
-// 在线模式下，获取服务的operation列表
+// GetOnlineOperations 在线模式下，获取服务的operation列表
 func GetOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) {
 	isLocalCache := false
 	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(cmd.Service, false), &meta.OperationList{}, false)
@@ -179,7 +180,7 @@ func GetOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 	return nil, isLocalCache, err
 }
 
-// 远程获取operation列表
+// GetVersionsAndOperationsFromRemote 远程获取operation列表
 func GetVersionsAndOperationsFromRemote(cmd *model.Command) (*meta.OperationList, error) {
 	versionList, err := getVersionsFromRemote(cmd)
 	if err != nil {

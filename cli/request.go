@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
@@ -12,7 +13,6 @@ import (
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -34,7 +34,7 @@ func formatRequestData(data interface{}) (io.Reader, error) {
 			return body, errors.New("invalid request data")
 		}
 	} else {
-		body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
+		body = io.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
 	}
 
 	return body, nil
@@ -191,12 +191,13 @@ func buildCookieParams(cookies meta.InputParams, request *http.Request) {
 }
 
 func buildContentTypeParam(preRequest *meta.CLIRequest, request *http.Request) {
-	if !getContentTypeParam(preRequest.Headers) {
-		if preRequest.ContentType == util.NullString {
-			request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		} else {
-			request.Header.Add(util.HeaderContentType, preRequest.ContentType)
-		}
+	if getContentTypeParam(preRequest.Headers) {
+		return
+	}
+	if preRequest.ContentType == util.NullString {
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
+	} else {
+		request.Header.Add(util.HeaderContentType, preRequest.ContentType)
 	}
 }
 

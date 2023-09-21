@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
@@ -6,7 +7,6 @@ import (
 	"encoding/json"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,33 +31,30 @@ func createCipherKey() (CipherKey, error) {
 	return ck, nil
 }
 
-// 获取根密匙
+// LoadCipherKey 获取根密匙
 func LoadCipherKey() (CipherKey, error) {
 	var ck CipherKey
-	if _, err := os.Stat(meta.CipherFilePath); os.IsNotExist(err) {
+	_, err := os.Stat(meta.CipherFilePath)
+	if os.IsNotExist(err) {
 		ck, err = createCipherKey()
 		if err != nil {
 			util.CLIDebug("Failed to create configuration file.")
 			return ck, err
 		}
-		err := saveCipherKey(ck)
-		if err != nil {
+		if err = saveCipherKey(ck); err != nil {
 			util.CLIDebug("Failed to save configuration file.")
 			return ck, err
 		}
-
 		return ck, nil
 	}
-
-	err := getCipherKeyRoots(meta.CipherFilePath, &ck)
-	if err != nil {
+	if err = getCipherKeyRoots(meta.CipherFilePath, &ck); err != nil {
 		return ck, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
 	}
 	return ck, nil
 }
 
 func getCipherKeyRoots(path string, ck *CipherKey) error {
-	cprBytes, err := ioutil.ReadFile(path)
+	cprBytes, err := os.ReadFile(path)
 	if err != nil {
 		return util.UseTagError(handleCipherFileErr(err))
 	}
@@ -92,7 +89,7 @@ func readRootKeys(ck CipherKey) ([4]string, error) {
 	for index := 0; index < len(rootPaths); index++ {
 		path := rootPaths[index]
 		rootFile := filepath.Join(meta.RootFolderPath, path)
-		rootKey, err := ioutil.ReadFile(rootFile)
+		rootKey, err := os.ReadFile(rootFile)
 		if err != nil {
 			return roots, util.UseTagError(handleReadRootFilesErr(err))
 		}
@@ -117,7 +114,7 @@ func saveCipherKey(ck CipherKey) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
-	if err := ioutil.WriteFile(meta.CipherFilePath, cprBytes, 0400); err != nil {
+	if err = os.WriteFile(meta.CipherFilePath, cprBytes, 0400); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.CipherFilePath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	return nil
@@ -165,16 +162,17 @@ func createRootCipher() (bytes.Buffer, [4]string, error) {
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {
 	path := filepath.Join(parentPath, dir)
-	if err := util.MakeDirIfNotExist(path); err != nil {
+	err := util.MakeDirIfNotExist(path)
+	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
-	if err := ioutil.WriteFile(filepath.Join(path, filename), []byte(data), 0400); err != nil {
+	if err = os.WriteFile(filepath.Join(path, filename), []byte(data), 0400); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	return nil
 }
 
-// 密匙组件超时时更新密匙
+// UpdateCipher 密匙组件超时时更新密匙
 func UpdateCipher(conf *Conf) {
 	if _, err := os.Stat(meta.CipherFilePath); os.IsNotExist(err) {
 		return

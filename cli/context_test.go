@@ -105,7 +105,7 @@ func TestGetInputProjectId(t *testing.T) {
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 
 	ctx.AuthParams = meta.InputParams{
 		model.ApiParamProjectId:       &meta.InputParam{Value: "test01", HasParsed: true},
@@ -114,7 +114,7 @@ func TestGetInputProjectId(t *testing.T) {
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
 	ctx.AuthParams = meta.InputParams{}
@@ -127,7 +127,7 @@ func TestGetInputProjectId(t *testing.T) {
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test05", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
@@ -145,7 +145,7 @@ func TestGetJsonInputProjectId(t *testing.T) {
 
 	ctx.Command.JsonInputInfo.JsonContent.Path[model.ApiParamProjectId] = "test02"
 	projectKey, projectValue = getJsonInputProjectId(ctx)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 	assert.Equal(t, "test02", projectValue)
 }
 

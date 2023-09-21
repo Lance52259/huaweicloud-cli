@@ -1,10 +1,11 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
 import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"os"
 	"sync/atomic"
 )
 
@@ -155,7 +156,7 @@ func setAgAuthParam(paramMap meta.InputParams, profile *Profile) {
 	profile.setSourceProfile(sourceProfileValue.Value)
 }
 
-// 向配置项中设置AKSK模式相关参数
+// SetAKSKAuthParam 向配置项中设置AKSK模式相关参数
 func SetAKSKAuthParam(paramMap meta.InputParams, profile *Profile) error {
 	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
 	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
@@ -206,7 +207,7 @@ func saveConfiguration(c *configuration) error {
 	}
 	// 加密保存后，把其Crypter恢复为明文，避免解密失败
 	c.Crypter = deCryptKey
-	err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600)
+	err = os.WriteFile(meta.ConfigPath, configBytes, 0600)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, meta.ConfigPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
@@ -254,7 +255,7 @@ func (c *configuration) setDeaByInputParam(paramMap meta.InputParams) error {
 	return nil
 }
 
-// 修改配置文件并保存
+// ModifyAndSaveConfiguration 修改配置文件并保存
 func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap meta.InputParams) error {
 	err := c.modifyCommonConfig(paramMap)
 	if err != nil {
@@ -300,7 +301,7 @@ func (c *configuration) setWarningByInputParam(paramMap meta.InputParams) {
 	}
 }
 
-// 修改配置项
+// ModifyProfile 修改配置项
 func ModifyProfile(configuration *configuration, profileName string, paramMap meta.InputParams) error {
 	if profileName == util.NullString {
 		profileName = configuration.CurrentProfile

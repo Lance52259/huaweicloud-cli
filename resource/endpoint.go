@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -10,7 +11,7 @@ import (
 	"strings"
 )
 
-// 获取服务的endpoint列表信息
+// GetServiceEndpoints 获取服务的endpoint列表信息
 func GetServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
 	if IsOffline(cmd) {
 		return GetOfflineEndpoints(cmd)
@@ -19,7 +20,7 @@ func GetServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
 	return endpoints, err
 }
 
-// 离线模式，获取服务的endpoint列表信息
+// GetOfflineEndpoints 离线模式，获取服务的endpoint列表信息
 func GetOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
 	if fileCache.Load() == nil {
@@ -106,7 +107,7 @@ func isEndpointListCorrect(fileCache *meta.FileCache) (*meta.EndpointList, bool)
 	return endpointList, true
 }
 
-// 在线模式，获取服务的endpoint列表信息
+// GetOnlineEndpoints 在线模式，获取服务的endpoint列表信息
 func GetOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 	isLocalCache := false
 	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(cmd.Service, false), &meta.EndpointList{}, false)
@@ -136,7 +137,7 @@ func GetOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 	return nil, isLocalCache, err
 }
 
-// 远程获取服务的endpoint列表
+// GetEndpointsFromRemote 远程获取服务的endpoint列表
 func GetEndpointsFromRemote(command *model.Command) (endpointList *meta.EndpointList, err error) {
 	apieEndpointList, apieErr := getEndpointsFromAPIERemote(command)
 	if apieErr != nil {

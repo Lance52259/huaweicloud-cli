@@ -20,12 +20,12 @@ func TestSetCustomParam_ConfNotExist(t *testing.T) {
 }
 
 func TestSetCustomParam_NoProfiles(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	setCustomParam(&Conf{Configuration:c}, meta.InputParams{})
+	setCustomParam(&Conf{Configuration: c}, meta.InputParams{})
 	assert.False(t, util.IsPathExist(meta.ConfigPath))
 }
 
@@ -52,29 +52,30 @@ func TestSetCustomParam(t *testing.T) {
 
 	testParams[ProfileFieldWithCli].Value = "testCustom"
 	setCustomParam(conf, testParams)
-	localConf, err := GetConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf.GetConfigurationByFile()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
-	profile, ok := localConf.GetProfile(testParams[ProfileFieldWithCli].Value)
+	profile, ok := conf.Configuration.GetProfile(testParams[ProfileFieldWithCli].Value)
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
 	setCustomParam(conf, meta.InputParams{})
-	localConf, err = GetConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf.GetConfigurationByFile()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
-	profile, ok = localConf.GetProfile(localConf.CurrentProfile)
+	profile, ok = conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
 	util.RemovePath(meta.RootFolderPath)
 	setCustomParam(conf, testParams)
-	localConf, err = GetConfiguration()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
+	conf.GetConfigurationByFile()
+	util.EqualError(t, conf.GetErr, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
 }
 
 func createConfigurationAndAddCustomParamForTest() (*configuration, error) {

@@ -164,24 +164,23 @@ func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	assert.True(t, flag)
 }
 
-func prepareCommandTest(paramMap meta.InputParams, profile *config.Profile, profileName ...string) (*Command, error) {
+func prepareCommandTest(paramMap meta.InputParams, profile *config.Profile, profileNames ...string) (*Command, error) {
 	var cmd *Command
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return cmd, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return cmd, conf.GetErr
 	}
-	for _, profileName := range profileName {
-		err = config.ModifyProfile(c, profileName, paramMap)
-		if err != nil {
+	for _, profileName := range profileNames {
+		if err := config.ModifyProfile(conf.Configuration, profileName, paramMap); err != nil {
 			return cmd, err
 		}
 	}
-	return &Command{Conf: &config.Conf{Configuration: c}, Profile: profile}, nil
+	return &Command{Conf: conf, Profile: profile}, nil
 }
 
 func TestSetProfileForCommandByParam(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf:
-	&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}}}
+	ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{Conf: &config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}}}
 	flag, err := setProfileForCommandByParam()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)

@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -82,16 +83,16 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
-// 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
+// CutErrorUrl 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
 func CutErrorUrl(err error) string {
-	urlErr, ok := err.(*url.Error)
-	if ok {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
 		return urlErr.Err.Error()
 	}
 	return err.Error()
 }
 
-// 休眠timeBase-timeBase+timeFloat秒之间的随机时间
+// SleepRandomTime 休眠timeBase-timeBase+timeFloat秒之间的随机时间
 func SleepRandomTime(timeBase, timeFloat int) {
 	// 设置随机数种子
 	rand.Seed(time.Now().UnixNano())

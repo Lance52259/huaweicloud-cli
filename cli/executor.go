@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -13,7 +14,6 @@ import (
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"strconv"
@@ -210,7 +210,7 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 			err = util.OpenApiTagError(err)
 			continue
 		}
-		if response != nil && !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1 {
+		if response == nil || (!util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1) {
 			recordNonEndingError(response)
 			continue
 		}
@@ -226,16 +226,20 @@ func isDryRun() bool {
 
 // 记录非最后一次发送请求获得的response信息
 func recordNonEndingError(response *http.Response) {
+	if response == nil {
+		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+		return
+	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := io.ReadAll(response.Body)
 	if err != nil {
 		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
 		return
 	}
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
-	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
 	contentType := util.GetContentType(response)
 	bodyStr := string(bodyByte)
 	if strings.Contains(contentType, resource.XmlContentType) {
@@ -269,14 +273,14 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := io.ReadAll(response.Body)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
 		return
 	}
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
-	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
 	bodyStr := string(bodyByte)
 	contentType := util.GetContentType(response)
 	if strings.Contains(contentType, resource.XmlContentType) {
@@ -498,7 +502,7 @@ func buildInputParamMapAndCommand(cmd *model.Command, inputCmd []string) (meta.I
 	return inputParams, err
 }
 
-// 初始化CliLog对象
+// SetCliLogger 初始化CliLog对象
 func SetCliLogger() error {
 	logConfig, err := config.GetLogConfig()
 	if err != nil {

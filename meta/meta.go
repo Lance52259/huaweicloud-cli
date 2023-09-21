@@ -1,31 +1,31 @@
+// Package meta
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package meta
 
 import (
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 )
 
-// 获取元数据存放路径
+// GetMetadataPath 获取元数据存放路径
 func GetMetadataPath() string {
 	return MetadataPath
 }
 
-// 获取根路径
+// GetLogPath 获取根路径
 func GetLogPath() string {
 	return LogPath
 }
 
-// 获取模板元数据存放路径
+// GetTemplateMetaPath 获取模板元数据存放路径
 func GetTemplateMetaPath() string {
 	return TemplatePath
 }
 
-// 初始化用户非缓存元数据文件目录
+// SetCliNameAndDefaultPath 初始化用户非缓存元数据文件目录
 func SetCliNameAndDefaultPath() error {
 	util.SetCliName()
 	return setDefaultPath()
@@ -45,7 +45,7 @@ func setDefaultPath() error {
 	return nil
 }
 
-// 初始化元数据存放目录
+// SetMetadataPath 初始化元数据存放目录
 func SetMetadataPath(offlineMode string) {
 	if offlineMode == util.TrueStr {
 		MetadataPath = filepath.Join(RootPath, OfflineMetaRepo)
@@ -56,17 +56,17 @@ func SetMetadataPath(offlineMode string) {
 	_ = util.MakeDirIfNotExist(MetadataPath, TemplatePath)
 }
 
-// 获取指定服务的元数据存放路径
+// GetServicePath 获取指定服务的元数据存放路径
 func GetServicePath(service string) string {
 	return filepath.Join(GetTemplateMetaPath(), strings.ToLower(service))
 }
 
-// 获取指定服务的接口列表文件路径
+// GetFullFileName 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
 	return filepath.Join(GetServicePath(service), file)
 }
 
-// 更新本地operation/endpoint列表文件内容
+// RefreshLocalCache 更新本地operation/endpoint列表文件内容
 func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
 	var fileName string
 	switch cacheType {
@@ -99,7 +99,7 @@ func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
 	newCache.Write()
 }
 
-// 获取services文件路径
+// GetServicesMetaPath 获取services文件路径
 func GetServicesMetaPath(offlineFlag bool) string {
 	var servicesName string
 	if offlineFlag {
@@ -116,7 +116,7 @@ func GetServicesMetaPath(offlineFlag bool) string {
 	return filepath.Join(GetMetadataPath(), servicesName)
 }
 
-// 获取服务的endpoints文件路径
+// GetEndpointsMetaPath 获取服务的endpoints文件路径
 func GetEndpointsMetaPath(service string, offlineFlag bool) string {
 	var endpointsName string
 	if offlineFlag {
@@ -133,7 +133,7 @@ func GetEndpointsMetaPath(service string, offlineFlag bool) string {
 	return GetFullFileName(service, endpointsName)
 }
 
-// 获取服务的operations文件路径
+// GetOperationsMetaPath 获取服务的operations文件路径
 func GetOperationsMetaPath(service string, offlineFlag bool) string {
 	var apisName string
 	if offlineFlag {
@@ -150,7 +150,7 @@ func GetOperationsMetaPath(service string, offlineFlag bool) string {
 	return GetFullFileName(service, apisName)
 }
 
-// 判断当前目录及任意子目录下存在任意一个文件
+// IsAnyFileExistInDir 判断当前目录及任意子目录下存在任意一个文件
 func IsAnyFileExistInDir(parentPath, currentPath string) bool {
 	fileInfo, err := os.Stat(filepath.Join(parentPath, currentPath))
 	if err != nil {
@@ -160,7 +160,7 @@ func IsAnyFileExistInDir(parentPath, currentPath string) bool {
 		return true
 	}
 	parentPath = filepath.Join(parentPath, currentPath)
-	originPath, err := ioutil.ReadDir(parentPath)
+	originPath, err := os.ReadDir(parentPath)
 	if err != nil {
 		return true
 	}

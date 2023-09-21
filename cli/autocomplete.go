@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -22,7 +23,7 @@ type Complete struct {
 	Parameter   []string
 }
 
-// 进行命令自动补全
+// AutoCompletion 进行命令自动补全
 func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	util.DebugMode = false
 	util.WarnMode = false
@@ -270,13 +271,13 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 	// configure set 命令在交互模式下不提示custom参数
 	needSkpCustomFlag := needSkpCustomFlagParam(autoCompleteCommand)
 	currentParamKey := complete.CurrentArgs[2:idx]
-	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.InputParams{})
+	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag)
 	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
-func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.InputParams) ([]prompt.Suggest, bool) {
+func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamFunc, ok := config.SystemParamValue[currentParamKey]; ok {
 		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
@@ -421,7 +422,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 		return paramSlice
 	}
 
-	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false, compCtx.InputParams); matched {
+	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false); matched {
 		return paramSlice
 	}
 	if compCtx.Command.Definition == nil || len(compCtx.Command.Definition.Params) == 0 {
@@ -569,12 +570,12 @@ func isNeedChangeDescription(param meta.InnerParam, category string) bool {
 	return param.ParamName == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category)
 }
 
-// bash环境获取命令行输入信息
+// ParseAutoCompletionForBash bash环境获取命令行输入信息
 func ParseAutoCompletionForBash() *Complete {
 	return ParseCompletion(os.Getenv(util.CompLine), os.Getenv(util.CompPoint))
 }
 
-// 解析命令行输入信息并对参数做预处理
+// ParseCompletion 解析命令行输入信息并对参数做预处理
 func ParseCompletion(line, point string) *Complete {
 	if line == util.NullString {
 		return nil

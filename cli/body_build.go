@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
@@ -107,7 +108,7 @@ func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem ma
 	}
 }
 
-// 数组元素个数校验
+// IsArrayIndexValid 数组元素个数校验
 func IsArrayIndexValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
 	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
 		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
@@ -185,7 +186,7 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) erro
 			}
 		}
 	}
-	if err := bp.checkAndSetValue(&parentItem, index, currentMapKey); err != nil {
+	if err = bp.checkAndSetValue(&parentItem, index, currentMapKey); err != nil {
 		return util.UseTagError(err)
 	}
 	return nil
@@ -284,8 +285,8 @@ func checkAndSetArrBlankValue(parentArr *[]interface{}, mbp *matchBodyParser, in
 		if mbp.paramValue.Value != util.EmptyMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), mbp.getParamKey()))
 		}
-		(*parentArr)[index-1] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}, 0), mbp.paramValue.IsEncrypt)}
-	} else if _, ok := (*parentArr)[index-1].([]interface{}); ok {
+		(*parentArr)[index-1] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}), mbp.paramValue.IsEncrypt)}
+	} else if _, ok = (*parentArr)[index-1].([]interface{}); ok {
 		if mbp.paramValue.Value != util.EmptyArray {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), mbp.getParamKey()))
 		}
@@ -313,8 +314,8 @@ func checkAndSetMapBlankValue(parentMap map[string]interface{}, mbp *matchBodyPa
 		if mbp.paramValue.Value != util.EmptyMap {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.MapParamType), mbp.getParamKey()))
 		}
-		parentMap[currentKey] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}, 0), mbp.paramValue.IsEncrypt)}
-	} else if _, ok := parentMap[currentKey].([]interface{}); ok {
+		parentMap[currentKey] = wrapper{value: bodyValueForDryRun(make(map[string]interface{}), mbp.paramValue.IsEncrypt)}
+	} else if _, ok = parentMap[currentKey].([]interface{}); ok {
 		if mbp.paramValue.Value != util.EmptyArray {
 			return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), mbp.getParamKey()))
 		}

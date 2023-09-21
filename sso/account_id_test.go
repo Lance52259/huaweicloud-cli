@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"testing"
 )
@@ -38,33 +38,33 @@ func TestObtainAccountIdFromRsp(t *testing.T) {
 		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, accountIds)
 
-	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(`{"test": "test_account_list"}`))}
 	accountIds, err = obtainAccountIdFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no account message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"account_list\": \"test_account_list\"}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"account_list": "test_account_list"}`))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no account message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"account_list\": [\"test_account_list\"]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"account_list": ["test_account_list"]}`))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Accounts message not map type.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"account_list\": [{\"account_id\": \"test_account_id\"}]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"account_list": [{"account_id": "test_account_id"}]}`))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"After parsing the response body has no accounts message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"account_list\": [{\"account_id\": \"test_account_id\",\"account_name\": \"test_account_name\"}]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"account_list": [{"account_id": "test_account_id","account_name": "test_account_name"}]}`))
 	accountIds, err = obtainAccountIdFromRsp(rsp)
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]string{"test_account_name": "test_account_id"}, accountIds)

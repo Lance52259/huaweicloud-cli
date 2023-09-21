@@ -14,13 +14,14 @@ import (
 )
 
 func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return nil, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return nil, conf.GetErr
 	}
-	c.Language = util.LangCn
-	c.Offline = util.FalseStr
-	return model.InitializeMiddleContext(&config.Conf{Configuration: c}, profile), nil
+	conf.Configuration.Language = util.LangCn
+	conf.Configuration.Offline = util.FalseStr
+	return model.InitializeMiddleContext(conf, profile), nil
 }
 
 func TestGetServiceOperations(t *testing.T) {

@@ -1,3 +1,4 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package sso
 
@@ -7,7 +8,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strconv"
 )
@@ -96,7 +97,7 @@ func getAccessTokenRspBodyMap(rsp *http.Response) (map[string]interface{}, bool,
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 			util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
 	}
-	bodyByte, err := ioutil.ReadAll(rsp.Body)
+	bodyByte, err := io.ReadAll(rsp.Body)
 	if err != nil {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 			util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_BODY_ERROR, err.Error())))

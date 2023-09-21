@@ -60,34 +60,6 @@ func createAndSaveConfigureForTest(paramMap meta.InputParams) error {
 	return saveConfiguration(c)
 }
 
-func TestGetConfiguration(t *testing.T) {
-	util.RemovePath(meta.ConfigPath)
-	c, err := GetConfiguration()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
-	assert.Equal(t, &configuration{}, c)
-	newC, err := CreateConfiguration()
-	if err != nil {
-		return
-	}
-	newC.Warning = util.NullString
-	paramMap := meta.InputParams{Region: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true}, SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	err = ModifyAndSaveConfiguration(newC, "test", paramMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	util.Station = "test"
-	c, err = GetConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "test", c.CurrentProfile)
-	util.Station = "cn"
-	util.RemovePath(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
-}
-
 func TestGetAgreePrivacyByEnv(t *testing.T) {
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
@@ -153,7 +125,7 @@ func TestAssignDefaultValue(t *testing.T) {
 }
 
 func createConfigurationForTest(paramMap meta.InputParams) (*configuration, error) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	if err != nil {
 		return nil, err
 	}
@@ -188,18 +160,18 @@ func getConfigurationAndOriginProfileForTest(paramMap meta.InputParams) (*config
 }
 
 func TestReadConfigureFile(t *testing.T) {
-	var configuration configuration
-	err := readConfigureFile(meta.ConfigPath, &configuration)
+	var c configuration
+	err := readConfigureFile(meta.ConfigPath, &c)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
-	assert.Equal(t, util.NullString, configuration.Crypter)
+	assert.Equal(t, util.NullString, c.Crypter)
 	err = createAndSaveConfigureForTest(defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = readConfigureFile(meta.ConfigPath, &configuration)
+	err = readConfigureFile(meta.ConfigPath, &c)
 	assert.Nil(t, err)
-	assert.Len(t, configuration.Crypter, 64)
+	assert.Len(t, c.Crypter, 64)
 	util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 }
 
@@ -211,8 +183,7 @@ func TestSourceProfileValid(t *testing.T) {
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	_, err = SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
-
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -306,7 +277,7 @@ func TestAskSkpSecureVerify(t *testing.T) {
 }
 
 func TestDeleteProfile(t *testing.T) {
-	conf, err := CreateConfiguration()
+	conf, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -349,7 +320,7 @@ func TestBase64Decode(t *testing.T) {
 }
 
 func TestSetGlobalVarsByConfigure(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -390,7 +361,7 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 }
 
 func TestCheckAndSetLang(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -407,7 +378,7 @@ func TestCheckAndSetLang(t *testing.T) {
 }
 
 func TestCheckAndSetMetadataMode(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -426,7 +397,7 @@ func TestCheckAndSetMetadataMode(t *testing.T) {
 }
 
 func TestCheckAndSetWarnMode(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -441,7 +412,7 @@ func TestCheckAndSetWarnMode(t *testing.T) {
 }
 
 func TestCheckAgreePrivacy(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -453,25 +424,6 @@ func TestCheckAgreePrivacy(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 	err = c.checkAndSetWarnMode(true)
 	assert.Nil(t, err)
-}
-
-func TestCreateConfiguration(t *testing.T) {
-	c, err := CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	exceptConfiguration := &configuration{
-		LocalDea:     util.IntlDea,
-		Language:     util.GetOsLang(),
-		Offline:      util.FalseStr,
-		AgreePrivacy: util.FalseStr,
-		Warning:      util.TrueStr,
-	}
-	exceptConfiguration.CryptKey = c.CryptKey
-	exceptConfiguration.Crypter = c.Crypter
-	exceptConfiguration.Nonce = c.Nonce
-	assert.Equal(t, exceptConfiguration, c)
 }
 
 func TestModifyAndSaveProfile(t *testing.T) {
@@ -497,11 +449,11 @@ func TestModifyAndSaveProfile(t *testing.T) {
 }
 
 func TestModifyCommonConfig(t *testing.T) {
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
+	akSkParamMap := meta.InputParams{ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
 		Region:    &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKey: &meta.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

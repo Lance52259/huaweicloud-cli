@@ -14,7 +14,7 @@ import (
 )
 
 func TestCheckAndSetValueForTotalMatched_Map_ObjectType(t *testing.T) {
-	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"test\"}", "--external_fields.timestamps=7", "--external_fields.id=\"home\""}
+	params := []string{`--external_fields.paramJson={"id":"123","name":"test"}`, "--external_fields.timestamps=7", `--external_fields.id="home"`}
 	var upItem interface{}
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.EmptyMap}}}
 	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
@@ -249,7 +249,7 @@ func TestCleanupBodyItem(t *testing.T) {
 
 func TestCheckAndSetArrBlankValue(t *testing.T) {
 	parentArr := []interface{}{[]interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetArrBlankValue(&parentArr, mbp, 1)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -283,7 +283,7 @@ func TestBuildTotalMatchedBodyValue(t *testing.T) {
 
 func TestCheckAndSetMapBlankValue(t *testing.T) {
 	parentArr := map[string]interface{}{"test": []interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetMapBlankValue(parentArr, mbp, "test")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -357,7 +357,7 @@ func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 func TestSetObjectParamValue(t *testing.T) {
 	var aa interface{}
 	value := &meta.InputParam{
-		Value:     "[\"test\"]",
+		Value:     `["test"]`,
 		IsEncrypt: false,
 	}
 	upItem := map[string]interface{}{
@@ -367,7 +367,7 @@ func TestSetObjectParamValue(t *testing.T) {
 	assert.Equal(t, wrapper{value: []interface{}{"test"}}, upItem["testSetObjectParamValue"])
 
 	value = &meta.InputParam{
-		Value:     "{\"testKey\":\"testValue\"}",
+		Value:     `{"testKey":"testValue"}`,
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)

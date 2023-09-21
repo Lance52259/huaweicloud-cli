@@ -1,6 +1,5 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
-
-// 定义不同的message
 package util
 
 const (
@@ -433,13 +432,13 @@ const (
 	MSG_RENAME_FILE_ERROR                                  = "RENAME_FILE_ERROR"
 	MSG_MAKE_DIR_ERROR                                     = "MAKE_DIR_ERROR"
 	MSG_CANCEL_AUTHORIZATION_ERROR                         = "CANCEL_AUTHORIZATION_ERROR"
-	MSG_PENDING_AUTHORIZATION_TIPS                         = "PENDING_AUTHORIZATION_TIPS"
 	MSG_PROFILE_MODE_WRONG_TIPS                            = "PROFILE_MODE_WRONG_TIPS"
 	MSG_CONFIG_SSO_CANCEL                                  = "CONFIG_SSO_CANCEL"
 	MSG_PROFILE_MODE_WRONG_ERROR                           = "PROFILE_MODE_WRONG_ERROR"
 	MSG_CONFIG_SSO_SUCCESS                                 = "CONFIG_SSO_SUCCESS"
 	MSG_CONFIG_SSO_LOGIN_ERROR                             = "CONFIG_SSO_LOGIN_ERROR"
 	MSG_CONFIG_SSO_LOGIN_TIPS                              = "CONFIG_SSO_LOGIN_TIPS"
+	MSG_CONFIG_SSO_LOGIN_LINUX_TIPS                        = "CONFIG_SSO_LOGIN_LINUX_TIPS"
 	MSG_CONFIG_NO_SSO_LOGIN_ERROR                          = "CONFIG_NO_SSO_LOGIN_ERROR"
 	MSG_CONFIG_SET_SSO_PARAM_SUCCESS                       = "CONFIG_SET_SSO_PARAM_SUCCESS"
 	MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR                     = "CONFIG_SSO_LOGIN_EXPIRED_ERROR"

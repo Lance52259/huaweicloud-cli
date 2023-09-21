@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
@@ -11,7 +12,7 @@ import (
 	"strings"
 )
 
-// 交互式初始化配置
+// InitConfigure 交互式初始化配置
 func InitConfigure() {
 	if util.InteractiveMode {
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
@@ -59,7 +60,7 @@ func InitConfigure() {
 
 // 将初始化信息缓存至本地并给出操作提示
 func normalInit(paramMap meta.InputParams) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
 		return
@@ -70,7 +71,7 @@ func normalInit(paramMap meta.InputParams) {
 	}
 
 	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: DefaultStr, SkipSecureVerify: skpValue}
-	if err := setProfileValue(paramMap, &profile); err != nil {
+	if err = setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
 	}

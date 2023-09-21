@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -38,7 +39,7 @@ func sendRequestAndParseForMetaData(requestUrl string) ([]byte, error) {
 	return util.GetResponseBody(response, false)
 }
 
-// 赋值APIE以及OBS相关请求地址
+// SetDependencyRequestUrl 赋值APIE以及OBS相关请求地址
 func SetDependencyRequestUrl() error {
 	if !isAllowReqUrl(ApiExplorerDomain) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, ApiExplorerDomain))
@@ -76,17 +77,17 @@ func isAllowReqUrl(reqUrl string) bool {
 
 type ParamSlice []meta.InnerParam
 
-// 返回长度值
+// Len 返回长度值
 func (p ParamSlice) Len() int {
 	return len(p)
 }
 
-// 重写交换方法
+// Swap 重写交换方法
 func (p ParamSlice) Swap(i, j int) {
 	p[i], p[j] = p[j], p[i]
 }
 
-// 重写排序方法
+// Less 重写排序方法
 func (p ParamSlice) Less(i, j int) bool {
 	if p[i].Required && p[j].Required {
 		return p[i].ParamName < p[j].ParamName

@@ -178,7 +178,7 @@ func TestGetUsage(t *testing.T) {
 	result := getUsage(param, "Test", symbol)
 	assert.Equal(t, "校验query中枚举适配的参数。", result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
+	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
@@ -186,7 +186,7 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
+	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
 	result = getUsage(param, "CodeArts", symbol)
 	assert.Equal(t, "项目ID。", result)
 

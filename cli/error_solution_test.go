@@ -49,7 +49,7 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx.Command.Output.FilterExpression = "error.error_code"
 	ctx.Write.(*bytes.Buffer).Reset()
 	processFailedRespBodyAndErrInfo(ctx, inputStr, "requestId")
-	assert.Equal(t, "\"HWCloudCliTest.05\"\n", ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, `"HWCloudCliTest.05"`+util.NewlineSeparator, ctx.Write.(*bytes.Buffer).String())
 	write.Reset()
 
 	util.Station = "test"
@@ -57,14 +57,15 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx.Command.Service = "VPC"
 	inputStr = `{"error": {"error_code": "VPC.2502"}}`
 	processFailedRespBodyAndErrInfo(ctx, inputStr, "requestId")
-	assert.Equal(t, "\"VPC.2502\"\n", ctx.Write.(*bytes.Buffer).String())
+	assert.Equal(t, `"VPC.2502"`+util.NewlineSeparator, ctx.Write.(*bytes.Buffer).String())
 	write.Reset()
 	util.Station = "cn"
 }
 
 func TestGetAPIDiagnosisLink(t *testing.T) {
 	assert.Equal(t, util.NullString, getAPIDiagnosisLink(util.NullString, util.NullString, util.NullString))
-	assert.Equal(t, "{\"request_id\":\"reqId\",\"error_code\":\"errCode\",\"error_message\":\"errMsg\"}", getAPIDiagnosisLink("reqId", "errCode", "errMsg"))
+	assert.Equal(t, `{"request_id":"reqId","error_code":"errCode","error_message":"errMsg"}`,
+		getAPIDiagnosisLink("reqId", "errCode", "errMsg"))
 }
 
 func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {

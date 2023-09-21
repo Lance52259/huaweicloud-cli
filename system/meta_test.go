@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"testing"
@@ -148,11 +147,11 @@ func TestRemoveTemplate(t *testing.T) {
 func TestRemoveServiceTemplate(t *testing.T) {
 	for _, value := range []string{util.FalseStr, util.TrueStr} {
 		meta.SetMetadataPath(value)
-		templatePath, err := ioutil.ReadDir(meta.GetTemplateMetaPath())
+		templatePath, err := os.ReadDir(meta.GetTemplateMetaPath())
 		if err == nil && len(templatePath) > 0 {
 			serviceDir := templatePath[0]
-			servicePath, err := ioutil.ReadDir(filepath.Join(meta.GetTemplateMetaPath(), serviceDir.Name()))
-			if err == nil {
+			var servicePath []os.DirEntry
+			if servicePath, err = os.ReadDir(filepath.Join(meta.GetTemplateMetaPath(), serviceDir.Name())); err == nil {
 				apiPath := meta.GetServicePath(serviceDir.Name())
 				template := removeServiceTemplate(servicePath, apiPath)
 				assert.True(t, template)
@@ -170,7 +169,7 @@ func TestRemoveDirIfEmpty(t *testing.T) {
 		return
 	}
 	filePath := filepath.Join(testPath, "removeDir.txt")
-	err = ioutil.WriteFile(filePath, []byte("removeDir.txt"), 0600)
+	err = os.WriteFile(filePath, []byte("removeDir.txt"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return

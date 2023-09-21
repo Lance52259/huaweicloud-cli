@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -161,7 +162,7 @@ func getContentTypeParam(headers meta.InputParams) bool {
 	return false
 }
 
-// 把非参数字段移动到参数前
+// ShuffleInputParams 把非参数字段移动到参数前
 func ShuffleInputParams(params []string) {
 	optionIdx := 0
 	for index := 0; index < len(params); index++ {
@@ -178,7 +179,7 @@ func ShuffleInputParams(params []string) {
 	}
 }
 
-// 校验参数是否重复
+// CheckDuplicateParam 校验参数是否重复
 func CheckDuplicateParam(params []string) error {
 	if len(params) <= 1 {
 		return nil

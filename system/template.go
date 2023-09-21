@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -8,7 +9,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -269,7 +269,7 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
 	if err != nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 	}
-	return handleWriteTemplateFile(ioutil.WriteFile(dirPath, fileByte, 0600), dirPath)
+	return handleWriteTemplateFile(os.WriteFile(dirPath, fileByte, 0600), dirPath)
 }
 
 func handleWriteTemplateFile(err error, dirPath string) error {

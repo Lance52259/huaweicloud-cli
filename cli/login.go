@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -11,7 +12,7 @@ import (
 	"hwcloudcli/resource"
 	"hwcloudcli/sso"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"math"
 	"net/http"
 	"strconv"
@@ -255,7 +256,7 @@ func obtainTokenFromRsp(rsp *http.Response) ([]byte, error) {
 	if rsp.Body == nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(rsp.StatusCode)))
 	}
-	bodyByte, err := ioutil.ReadAll(rsp.Body)
+	bodyByte, err := io.ReadAll(rsp.Body)
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}

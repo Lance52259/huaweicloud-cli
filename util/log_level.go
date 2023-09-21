@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -5,7 +6,6 @@ import (
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"io"
-	"io/ioutil"
 	"log"
 	"os"
 	"path/filepath"
@@ -30,7 +30,7 @@ type CliLogger struct {
 	Path               string       `json:"-"`
 }
 
-// 初始化logger相关参数
+// NewDefaultLogger 初始化logger相关参数
 func NewDefaultLogger(logPath string) *CliLogger {
 	return &CliLogger{
 		Path:               logPath,
@@ -57,7 +57,7 @@ func (cf *cliLogFormat) Format(entry *logrus.Entry) ([]byte, error) {
 	return []byte(s), nil
 }
 
-// 设置日志格式、级别、输出方式
+// NewCliLogger 设置日志格式、级别、输出方式
 func NewCliLogger(outPut *CliLogger) {
 	if outPut == nil {
 		return
@@ -121,7 +121,7 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 		return
 	}
 	// 读取的目录按递增顺序返回
-	logFile, err := ioutil.ReadDir(cl.Path)
+	logFile, err := os.ReadDir(cl.Path)
 	if err != nil {
 		if !os.IsNotExist(err) {
 			Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, err.Error()))
@@ -137,7 +137,11 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 		nameList := strings.Split(fi.Name(), Separator)
 		if len(nameList) == 3 {
 			oldTime := time.Now().AddDate(0, 0, -cl.LogRetentionPeriod)
-			if cl.LogRetentionPeriod > 0 && fi.ModTime().Before(oldTime) {
+			info, err := fi.Info()
+			if err != nil {
+				continue
+			}
+			if cl.LogRetentionPeriod > 0 && info.ModTime().Before(oldTime) {
 				RemovePath(filepath.Join(cl.Path, fi.Name()))
 			} else {
 				fileList = append(fileList, filepath.Join(cl.Path, fi.Name()))
@@ -149,12 +153,12 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 	}
 }
 
-// 设置日志级别
+// SetLevel 设置日志级别
 func (cl *CliLogger) SetLevel(level int) {
 	cl.LogLevel = levelMap[level]
 }
 
-// 记录INFO级别日志
+// CliLogInfo 记录INFO级别日志
 func CliLogInfo(msg ...interface{}) {
 	if CliLog == nil {
 		return
@@ -162,19 +166,19 @@ func CliLogInfo(msg ...interface{}) {
 	CliLog.Info(msg...)
 }
 
-// 记录INFO级别日志并且debug打印
+// CliLogInfoAndDebug 记录INFO级别日志并且debug打印
 func CliLogInfoAndDebug(msg ...interface{}) {
 	CLIDebug(fmt.Sprintf("%s", msg...))
 	CliLogInfo(msg...)
 }
 
-// 记录INFO级别日志并且INFO打印
+// CliLogInfoAndInfoln 记录INFO级别日志并且INFO打印
 func CliLogInfoAndInfoln(msg ...interface{}) {
 	Infoln(msg...)
 	CliLogInfo(msg...)
 }
 
-// 记录WARNING级别日志
+// CliLogWarning 记录WARNING级别日志
 func CliLogWarning(msg ...interface{}) {
 	if CliLog == nil {
 		return
@@ -182,7 +186,7 @@ func CliLogWarning(msg ...interface{}) {
 	CliLog.Warn(msg...)
 }
 
-// 记录ERROR级别日志
+// CliLogError 记录ERROR级别日志
 func CliLogError(msg interface{}) {
 	if CliLog == nil {
 		return
@@ -198,13 +202,13 @@ func CliLogError(msg interface{}) {
 	}
 }
 
-// 记录ERROR级别日志、普通打印
+// CliLogErrorAndPrintln 记录ERROR级别日志、普通打印
 func CliLogErrorAndPrintln(write io.Writer, msg interface{}) {
 	WritePrint(write, "%s\n", msg)
 	CliLogError(msg)
 }
 
-// 设置debug, dry-run, -y模式
+// SetCLIWorkMode 设置debug, dry-run, -y模式
 func SetCLIWorkMode(paramArr []string) {
 	DebugMode = false
 	DryRunMode = false

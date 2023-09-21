@@ -4,6 +4,7 @@ package resource
 import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -27,7 +28,7 @@ var tempParameter1InV3 = []interface{}{
 	map[string]interface{}{
 		"description": "租户的project ID in parameter",
 		"in":          "header",
-		"name":        "project_id",
+		"name":        model.ApiParamProjectId,
 		"required":    true,
 		"schema": map[string]interface{}{
 			"type": "string",
@@ -195,7 +196,7 @@ func TestGetParametersDuplicate(t *testing.T) {
 		map[string]interface{}{
 			"description": "租户的project ID-重复的",
 			"in":          "path",
-			"name":        "project_id",
+			"name":        model.ApiParamProjectId,
 			"required":    true,
 			"schema": map[string]interface{}{
 				"type": "string",

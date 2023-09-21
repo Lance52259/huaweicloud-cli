@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -16,7 +17,7 @@ const (
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
 	HeaderXDomainId        = "X-Domain-Id"
 	HeaderXProjectId       = "X-Project-Id"
-	maxWaitLoop            = 60 // 5 * 60,  300 seconds, almost 5 minutes
+	maxWaitLoop            = 60 // 最大等待次数
 	itemInitIndex          = "1"
 	objectParamPlaceholder = "key"
 	apiParamDomainId       = "domain_id"

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"testing"
 )
@@ -39,33 +39,33 @@ func TestObtainAgencyNameFromRsp(t *testing.T) {
 		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, accountIds)
 
-	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_agency_list\"}"))}
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(`{"test": "test_agency_list"}`))}
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no agency message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_list\": \"test_agency_list\"}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"agency_list": "test_agency_list"}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no agency message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_list\": [\"test_agency_list\"]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"agency_list": ["test_agency_list"]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Agency message not map type.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"agency_list\": [{\"agency_name\": \"test_agency_name\"}]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"agency_list": [{"agency_name": "test_agency_name"}]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"After parsing the response body has no agency message.")))
 	assert.Nil(t, accountIds)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"agency_list\": [{\"agency_name\": \"test_agency_name\",\"agency_urn\": \"test_agency_urn\"}]}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"agency_list": [{"agency_name": "test_agency_name","agency_urn": "test_agency_urn"}]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]string{"test_agency_name": "test_agency_urn"}, accountIds)

@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -10,7 +11,7 @@ import (
 	"strings"
 )
 
-// 构建Context对象：处理参数存放位置和profile信息
+// BuildCLIContext 构建Context对象：处理参数存放位置和profile信息
 func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	err := ctx.TransformInputParams()
 	if err != nil {

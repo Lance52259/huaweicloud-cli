@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -67,13 +68,13 @@ func displayAvailableServices(ctx *model.Context) {
 	services := removeDupService(serviceDefinitionList)
 	sort.Strings(services)
 	if err = sliceColumnPrint(services); err != nil {
-		for _, service := range services {
-			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, service)
+		for _, serviceStr := range services {
+			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, serviceStr)
 		}
 	}
 }
 
-// 系统级帮助信息
+// SystemHelp 系统级帮助信息
 func SystemHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	if !ctx.Command.IsHelp {
@@ -210,7 +211,7 @@ func getRegionOrProjectUsage(name string) string {
 	return util.GetMessage(util.MSG_REGION_ID_TIPS)
 }
 
-// 当operation无效时给出关联性的提示
+// AssociationService 当operation无效时给出关联性的提示
 func AssociationService(write io.Writer, cmd *model.Command, operations *meta.OperationList) {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return

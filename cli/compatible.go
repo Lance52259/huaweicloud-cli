@@ -1,10 +1,10 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package cli
 
 import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,7 +15,7 @@ func Compatible() {
 	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
 
 	// 修改XXX.log.XXX名称为XXX.XXX.log
-	logFile, err := ioutil.ReadDir(meta.GetLogPath())
+	logFile, err := os.ReadDir(meta.GetLogPath())
 	if err == nil {
 		for _, fi := range logFile {
 			if fi.IsDir() || !strings.HasPrefix(fi.Name(), util.CliShortName+util.CliLogFileSuffix) {

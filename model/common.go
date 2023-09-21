@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -8,7 +9,7 @@ import (
 	"strings"
 )
 
-// debug模式下构造请求体时，对敏感/加密custom参数匿名处理
+// ValueForDebug debug模式下构造请求体时，对敏感/加密custom参数匿名处理
 func ValueForDebug(param *meta.InputParam) string {
 	if param.IsEncrypt {
 		return util.AnonymizeAll()
@@ -27,7 +28,7 @@ func GetParamDetail(param string) (paramKey, paramValue string) {
 			paramKey = param[2:idx]
 			paramValue = param[idx+1:]
 		} else if idx == -1 {
-			// 若param中无“=”，则“--”之后的内容均为paramKey
+			// 若param中无"="，则"--"之后的内容均为paramKey
 			paramKey = param[2:]
 		} else if idx == len(param)-1 {
 			if param != util.ParamPrefix+util.EqualSign {
@@ -41,7 +42,7 @@ func GetParamDetail(param string) (paramKey, paramValue string) {
 	return
 }
 
-// 参数格式 --param
+// IsParam 参数格式 --param
 func IsParam(input string) bool {
 	return strings.HasPrefix(input, util.ParamPrefix)
 }
@@ -50,12 +51,12 @@ func IsNoValueParam(input string) bool {
 	return util.IsElemInSliceIgnoreCase(input, cliNoValueParamList)
 }
 
-// 是否为configure命令
+// IsConfigureCommand 是否为configure命令
 func IsConfigureCommand(args []string) bool {
 	return len(args) > 1 && strings.EqualFold(args[1], ConfigureOperate)
 }
 
-// 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
+// IsContainReservedParam 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
 func IsContainReservedParam(name string, param []string) string {
 	for _, v := range param {
 		if name == v {
@@ -69,7 +70,7 @@ func IsContainReservedParam(name string, param []string) string {
 	return util.NullString
 }
 
-// 提示不正确的参数列表,默认提示前三个,超过的用...代替
+// BuildInvalidParamMess 提示不正确的参数列表,默认提示前三个,超过的用...代替
 func BuildInvalidParamMess(params meta.InputParams) string {
 	var param string
 	var index int
@@ -86,7 +87,7 @@ func BuildInvalidParamMess(params meta.InputParams) string {
 	return strings.TrimSuffix(param, util.Comma)
 }
 
-// 设置本地数据路径,语言,元数据使用模式,warn模式
+// SetDefaultPathAndGlobalMode 设置本地数据路径,语言,元数据使用模式,warn模式
 func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 	if err := meta.SetCliNameAndDefaultPath(); err != nil {
 		return err
@@ -94,11 +95,11 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 	return SetGlobalModeByConfiguration(cmd, IsConfigureCommand(args))
 }
 
-// 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
+// SetGlobalModeByConfiguration 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
 func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
-	c, err := config.GetConfiguration()
-	cmd.Conf = &config.Conf{Configuration: c, GetErr: err}
-	if err != nil {
+	cmd.Conf = &config.Conf{}
+	cmd.Conf.GetConfigurationByFile()
+	if cmd.Conf.GetErr != nil {
 		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
 			// 若读取配置文件失败且当前执行configure命令（如：删除原配置文件）时，暂不报错，在实际执行configure命令时处理
 			config.SetAgreePrivacyByTimeRecord(cmd.Conf)
@@ -107,7 +108,7 @@ func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 		}
 		return cmd.Conf.GetErr
 	}
-	return c.SetGlobalVarsByConfigure(configureFlag)
+	return cmd.Conf.Configuration.SetGlobalVarsByConfigure(configureFlag)
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量
@@ -117,7 +118,7 @@ func setDefaultGlobalVars() {
 	util.SetWarnMode(util.TrueStr)
 }
 
-// 获取支持的系统命令
+// GetSysCommand 获取支持的系统命令
 func GetSysCommand() []string {
 	newSystemCommand := []string{ConfigureOperate, UpdateOperate, MetaOperate, VersionOperate,
 		AutoCompleteOperate, LogOperate}
@@ -132,7 +133,7 @@ func GetSysCommand() []string {
 	return newSystemCommand
 }
 
-// 获取支持的系统命令对应的参数
+// GetSystemParamMap 获取支持的系统命令对应的参数
 func GetSystemParamMap() map[string]map[string]func() []string {
 	systemParamMap := map[string]map[string]func() []string{
 		ConfigureOperate: {

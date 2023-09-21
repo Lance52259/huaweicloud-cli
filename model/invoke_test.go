@@ -83,7 +83,7 @@ func TestGetResponseBodyMap(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "invalid character")
 	}
-	response.Body = io.NopCloser(strings.NewReader("{\"ss\":\"bb\"}"))
+	response.Body = io.NopCloser(strings.NewReader(`{"ss":"bb"}`))
 	bodyMap, err = GetResponseBodyMap(response)
 	assert.Equal(t, map[string]interface{}{"ss": "bb"}, bodyMap)
 	assert.Nil(t, err)

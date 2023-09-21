@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -124,7 +123,7 @@ func TestAppendContentToFile(t *testing.T) {
 	assert.Nil(t, err)
 	err = appendContentToFile(path, "test1")
 	assert.Nil(t, err)
-	result, err := ioutil.ReadFile(path)
+	result, err := os.ReadFile(path)
 	assert.Nil(t, err)
 	if err != nil {
 		util.RemovePath(path)
@@ -144,7 +143,7 @@ func TestRemoveContentFromFile(t *testing.T) {
 	}
 	err = removeContentFromFile(path, "test2")
 	assert.Nil(t, err)
-	result, err := ioutil.ReadFile(path)
+	result, err := os.ReadFile(path)
 	assert.Nil(t, err)
 	if err != nil {
 		util.RemovePath(path)

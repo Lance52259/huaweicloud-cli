@@ -1,11 +1,12 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
 import (
 	"fmt"
-	"hwcloudcli/sso"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
+	"hwcloudcli/sso"
 	"hwcloudcli/util"
 	"strings"
 )

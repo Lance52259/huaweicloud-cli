@@ -276,9 +276,9 @@ func TestBuildPath(t *testing.T) {
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &model.JsonInputMap{
 		Path: map[string]interface{}{
-			"project_id": "testProjectId",
-			"csvMod":     []interface{}{"black", "brown"},
-			"tsvMod":     []interface{}{"blue", "red"},
+			model.ApiParamProjectId: "testProjectId",
+			"csvMod":                []interface{}{"black", "brown"},
+			"tsvMod":                []interface{}{"blue", "red"},
 		}}}
 	// 路径参数以jsonInput形式输入
 	if err = pathParamsInJsonInputForTest(cliRequest, ctx, regionValue, t); err != nil {
@@ -529,10 +529,10 @@ func TestBuildCookieOrdinary(t *testing.T) {
 func TestAssignmentToPath(t *testing.T) {
 	srcTemplate := "/v3/projects/{{project_id}}/{{domain_id}}"
 	ctx := make(map[string]string, 2)
-	ctx["project_id"] = "project"
+	ctx[model.ApiParamProjectId] = "project"
 	dstSrc := assignmentToPath(srcTemplate, ctx)
 	assert.Equal(t, "/v3/projects/project/{{domain_id}}", dstSrc)
-	ctx["domain_id"] = "domain"
+	ctx[apiParamDomainId] = "domain"
 	dstSrc = assignmentToPath(srcTemplate, ctx)
 	assert.Equal(t, "/v3/projects/project/domain", dstSrc)
 	srcTemplate = "/v3/projects/{{project_id}}/{{domain_id}}/{{project_id}}"
@@ -543,7 +543,7 @@ func TestAssignmentToPath(t *testing.T) {
 func TestIsPathValid(t *testing.T) {
 	path := "/v3/projects/{{project_id}}/{{domain_id}}"
 	err := isPathValid(path)
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"))
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 	path = "/v3/projects/{{project_id"
 	err = isPathValid(path)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
@@ -565,10 +565,10 @@ func pathParamsNoInJsonInputForTest(cliRequest *meta.CLIRequest, ctx *model.Cont
 		return err
 	}
 	assert.Equal(t, "v1/path/create/testServiceId", cliRequest.Path)
-	ctx.PathParams["domain_id"] = &meta.InputParam{Value: "testDomainId", HasParsed: true}
+	ctx.PathParams[apiParamDomainId] = &meta.InputParam{Value: "testDomainId", HasParsed: true}
 
 	cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
-	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest("domain_id"))
+	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, buildNewParamForTest(apiParamDomainId))
 	err = buildPath(ctx, cliRequest, regionValue)
 	assert.Nil(t, err)
 	if err != nil {

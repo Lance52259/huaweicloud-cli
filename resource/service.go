@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -9,7 +10,7 @@ import (
 	"hwcloudcli/util"
 )
 
-// 获取服务列表
+// GetAllServices 获取服务列表
 func GetAllServices(offlineMode string) ([]meta.ServiceDefinition, error) {
 	if offlineMode == util.TrueStr {
 		return GetOfflineServices()
@@ -18,7 +19,7 @@ func GetAllServices(offlineMode string) ([]meta.ServiceDefinition, error) {
 	return serviceDefinitions, err
 }
 
-// 离线模式下，获取服务列表
+// GetOfflineServices 离线模式下，获取服务列表
 func GetOfflineServices() ([]meta.ServiceDefinition, error) {
 	serviceMetaPath := meta.GetServicesMetaPath(false)
 	fileCache := meta.NewFileCache(meta.ServiceCacheType, serviceMetaPath, &meta.ServiceList{}, false)
@@ -43,7 +44,7 @@ func loadServicesFromOriginOffline(fileName string) ([]meta.ServiceDefinition, e
 	return services, err
 }
 
-// 在线模式下，获取服务列表
+// GetOnlineServices 在线模式下，获取服务列表
 func GetOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 	isLocalCache := false
 	fileName := meta.GetServicesMetaPath(false)
@@ -76,7 +77,7 @@ func GetOnlineServices() ([]meta.ServiceDefinition, bool, error) {
 	return nil, isLocalCache, err
 }
 
-// 远程获取云服务列表
+// GetServicesFromRemote 远程获取云服务列表
 func GetServicesFromRemote() ([]meta.ServiceDefinition, error) {
 	// 先调用APIE接口,失败则从远程仓库获取
 	apiEServiceDefinitions, err := getServicesFromAPIERemote()

@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -13,7 +14,6 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -21,7 +21,7 @@ import (
 	"sync"
 )
 
-// 下载离线元数据包:校验sha256文件,解压到“.${cliToolName}/metaOrigin/”目录下
+// DoDownload 下载离线元数据包:校验sha256文件,解压到“.${cliToolName}/metaOrigin/”目录下
 func DoDownload() error {
 	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
 	util.CLIDebug("OriginRepoUrl is " + OriginRepoUrl)
@@ -265,7 +265,7 @@ func copyFile(rsReader io.Reader, tgPath string, copySize int64, perm os.FileMod
 	return written, nil
 }
 
-// 获取对应的sha256文件用于校验包完整性
+// GetShaValue 获取对应的sha256文件用于校验包完整性
 func GetShaValue(url, contentType string) (string, error) {
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
@@ -299,11 +299,11 @@ func makeTempPath() string {
 	return tempDir
 }
 
-// 下载压缩包至临时目录
+// WritePackageToTempPath 下载压缩包至临时目录
 func WritePackageToTempPath(body []byte, fileName string) (string, error) {
 	tempDir := makeTempPath()
 	tempPath := filepath.Join(tempDir, fileName)
-	err := ioutil.WriteFile(tempPath, body, 0600)
+	err := os.WriteFile(tempPath, body, 0600)
 	if err != nil {
 		// 删除创建的临时文件目录
 		removeTempPath(tempDir)
@@ -312,7 +312,7 @@ func WritePackageToTempPath(body []byte, fileName string) (string, error) {
 	return tempPath, nil
 }
 
-// 删除压缩包及其临时目录
+// RemoveTempCompressedPackage 删除压缩包及其临时目录
 func RemoveTempCompressedPackage(zipTempPath string) {
 	util.RemovePath(zipTempPath)
 	removeTempPath(filepath.Dir(zipTempPath))
@@ -325,7 +325,7 @@ func removeTempPath(tempPath string) {
 	}
 }
 
-// 从OBS获取离线元数据并校验其完整性
+// GetOriginFileAndCheckSha 从OBS获取离线元数据并校验其完整性
 func GetOriginFileAndCheckSha(requestUrl string) ([]byte, error) {
 	request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
@@ -361,7 +361,7 @@ func checkOriginFileShaValue(body []byte, url string) error {
 	return nil
 }
 
-// 读取离线元数据origin文件
+// GetOriginOfflineFile 读取离线元数据origin文件
 func GetOriginOfflineFile(filePath string, downloaded bool) ([]byte, error) {
 	info, err := os.Stat(filePath)
 	if err != nil {

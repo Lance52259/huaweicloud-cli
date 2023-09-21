@@ -11,13 +11,15 @@ import (
 	"time"
 )
 
-var paramMap = meta.InputParams{
-	ProfileField:    &meta.InputParam{Value: "test", HasParsed: true},
-	Mode:            &meta.InputParam{Value: string(meta.AkSk), HasParsed: true},
-	AccessKey:       &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-	SecretKey:       &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
-	Region:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
-	SystemProjectId: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+func buildConfigParamMap() meta.InputParams {
+	return meta.InputParams{
+		ProfileField:    &meta.InputParam{Value: "test", HasParsed: true},
+		Mode:            &meta.InputParam{Value: string(meta.AkSk), HasParsed: true},
+		AccessKey:       &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		SecretKey:       &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+		Region:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
+		SystemProjectId: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+	}
 }
 
 func TestProfile_IsValid(t *testing.T) {
@@ -231,13 +233,13 @@ func TestSetProjectId(t *testing.T) {
 	err := profile.SetProjectId(SystemProjectId, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, profile.ProjectId)
-
-	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value[2:])
+	inputParams := buildConfigParamMap()
+	err = profile.SetProjectId(SystemProjectId, inputParams[SystemProjectId].Value[2:])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
 
-	err = profile.SetProjectId(SystemProjectId, paramMap[SystemProjectId].Value)
+	err = profile.SetProjectId(SystemProjectId, inputParams[SystemProjectId].Value)
 	assert.Nil(t, err)
-	assert.Equal(t, paramMap[SystemProjectId].Value, profile.ProjectId)
+	assert.Equal(t, inputParams[SystemProjectId].Value, profile.ProjectId)
 }
 
 func TestGetProjectId(t *testing.T) {
@@ -246,15 +248,15 @@ func TestGetProjectId(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, res)
 
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile.config = c
-	cryptData, err := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(paramMap[SystemProjectId].Value), []byte(c.Crypter), []byte(c.Nonce))
+	cryptData, err := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte("testProjectIdValueOfNormalLength"), []byte(c.Crypter), []byte(c.Nonce))
 	assert.Nil(t, err)
 	profile.ProjectId = base64Encode(cryptData)
 	res, err = profile.GetProjectId()
 	assert.Nil(t, err)
-	assert.Equal(t, paramMap[SystemProjectId].Value, res)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", res)
 
 	profile.ProjectId = "test"
 	res, err = profile.GetProjectId()
@@ -269,9 +271,9 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Nil(t, res)
 
-	configuration, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
-	profile.config = configuration
+	profile.config = c
 	eEncrypt, err := profile.SetEncryptCustomValue("tk", []byte(util.NullString))
 	assert.Nil(t, err)
 	res, err = profile.GetEncryptCustomValue(util.NullString)
@@ -327,12 +329,12 @@ func TestPurifyAuthValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
 
-	conf, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	profile.config = conf
+	profile.config = c
 	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
@@ -351,12 +353,12 @@ func TestPurifyAuthValue(t *testing.T) {
 
 func TestPurifyAuthValue_Sso(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: meta.XAuthToken}
-	conf, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p.config = conf
+	p.config = c
 	p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: util.NullString, ExpiresAt: util.NullString}}
 	err = p.purifyAuthValue()
 	assert.Nil(t, err)

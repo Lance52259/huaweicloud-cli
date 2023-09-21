@@ -4,7 +4,6 @@ package util
 import (
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"testing"
@@ -79,7 +78,7 @@ func TestCliLogInfo(t *testing.T) {
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogInfo("----i am an info----")
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -97,7 +96,7 @@ func TestCliLogWarning(t *testing.T) {
 	assert.True(t, os.IsNotExist(err))
 	setInfoLevelLogForTest()
 	CliLogWarning("----i am a warning----")
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -109,7 +108,7 @@ func TestCliLogWarning(t *testing.T) {
 func TestCliLogError(t *testing.T) {
 	RemovePath(logFileForTest)
 	CliLogError("----i am an error----")
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -123,7 +122,7 @@ func TestCliLogErrorAndPrintln(t *testing.T) {
 	CliLogErrorAndPrintln(write, "----i am an error----")
 	assert.Contains(t, write.String(), "----i am an error----")
 	write.Reset()
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -135,7 +134,7 @@ func TestCliLogErrorAndPrintln(t *testing.T) {
 func TestCliLogInfoAndDebug(t *testing.T) {
 	RemovePath(logFileForTest)
 	CliLogInfoAndDebug("----i am an info----")
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -187,7 +186,7 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
 
 func readFileNamesForTest() []string {
 	var logFileName []string
-	logFiles, err := ioutil.ReadDir(logPath)
+	logFiles, err := os.ReadDir(logPath)
 	if err != nil {
 		return logFileName
 	}

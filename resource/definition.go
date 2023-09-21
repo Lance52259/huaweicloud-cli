@@ -1,3 +1,4 @@
+// Package resource
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
@@ -56,25 +57,25 @@ const (
 	tagAdditionalProperties = "additionalProperties"
 	tagItems                = "items"
 	tagIn                   = "in"
-	tagDescription      = "description"
-	tagFormat           = "format"
-	tagXObfuscated      = "x-obfuscated"
-	tagType             = "type"
-	tagObject           = "object"
-	tagRequired         = "required"
-	tagAllOf            = "allOf"
-	TagAnyOf            = "anyOf"
-	tagNot              = "not"
-	tagName             = "name"
-	tagMethod           = "method"
-	tagCollectionFormat = "collectionFormat"
-	tagStyle            = "style"
-	tagExplode          = "explode"
-	TagXml              = "xml"
-	TagOneOf            = "oneOf"
-	TagBody             = "body"
-	refPrefix           = "#/"
-	quoteSeparator      = "\""
+	tagDescription          = "description"
+	tagFormat               = "format"
+	tagXObfuscated          = "x-obfuscated"
+	tagType                 = "type"
+	tagObject               = "object"
+	tagRequired             = "required"
+	tagAllOf                = "allOf"
+	TagAnyOf                = "anyOf"
+	tagNot                  = "not"
+	tagName                 = "name"
+	tagMethod               = "method"
+	tagCollectionFormat     = "collectionFormat"
+	tagStyle                = "style"
+	tagExplode              = "explode"
+	TagXml                  = "xml"
+	TagOneOf                = "oneOf"
+	TagBody                 = "body"
+	refPrefix               = "#/"
+	quoteSeparator          = `"`
 )
 
 var (

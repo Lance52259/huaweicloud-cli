@@ -138,12 +138,12 @@ func TestIsInParamWhitelist(t *testing.T) {
 	assert.False(t, whitelist)
 
 	config.IsGlobalService = true
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionPath}
+	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 	config.IsGlobalService = false
 
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionHeader}
+	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 }
@@ -267,13 +267,13 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 
 func TestGetContentTypeParam(t *testing.T) {
 	headersParams := meta.InputParams{
-		"Content-Type": &meta.InputParam{Value: "\"application/json\"", HasParsed: true},
-		"X-Domain-Id":  &meta.InputParam{Value: "testDomainId", HasParsed: true},
+		util.HeaderContentType: &meta.InputParam{Value: `"application/json"`, HasParsed: true},
+		HeaderXDomainId:        &meta.InputParam{Value: "testDomainId", HasParsed: true},
 	}
 
 	ok := getContentTypeParam(headersParams)
 	assert.True(t, ok)
-	delete(headersParams, "Content-Type")
+	delete(headersParams, util.HeaderContentType)
 	ok = getContentTypeParam(headersParams)
 	assert.False(t, ok)
 }
@@ -306,11 +306,13 @@ func TestCheckDuplicateParam(t *testing.T) {
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 
-	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionWithCli + util.EqualSign + `"br-iaas-odin1"`,
+		"--X-Access-Token=abcdefghj"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionWithCli + util.EqualSign + `"br-iaas-odin1"`,
+		util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 

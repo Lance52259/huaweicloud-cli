@@ -152,15 +152,16 @@ func TestCheckTimeout(t *testing.T) {
 }
 
 func setCustomCustomProfileTest(paramMap meta.InputParams, profileName string) (*model.Command, error) {
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return nil, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return nil, conf.GetErr
 	}
 
-	if err = config.ModifyProfile(c, profileName, paramMap); err != nil {
+	if err := config.ModifyProfile(conf.Configuration, profileName, paramMap); err != nil {
 		return nil, err
 	}
-	profile, exist := c.GetProfile(profileName)
+	profile, exist := conf.Configuration.GetProfile(profileName)
 	if !exist {
 		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
 
@@ -174,8 +175,8 @@ func setCustomCustomProfileTest(paramMap meta.InputParams, profileName string) (
 	}
 	profile.CustomParam["aa"] = &config.CustomValue{Value: paramValue, IsEncrypted: true}
 	profile.CustomParam["bb"] = &config.CustomValue{Value: "test", IsEncrypted: false}
-	c.Profiles[0] = profile
-	return &model.Command{Conf: &config.Conf{Configuration: c}}, nil
+	conf.Configuration.Profiles[0] = profile
+	return &model.Command{Conf: conf}, nil
 }
 
 func TestCheckParams(t *testing.T) {

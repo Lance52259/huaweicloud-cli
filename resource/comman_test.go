@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package resource
 
 import (
@@ -54,13 +55,12 @@ func setCacheExpiredForTest(fileName string) error {
 }
 
 func TestIsOffline(t *testing.T) {
-	cmd := &model.Command{}
+	cmd := &model.Command{Conf: &config.Conf{}}
 	assert.False(t, IsOffline(cmd))
-	c, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	cmd.Conf = &config.Conf{Configuration: c}
+	cmd.Conf.CreateConfiguration()
+	assert.Nil(t, cmd.Conf.GetErr)
 	assert.False(t, IsOffline(cmd))
-	c.Offline = util.TrueStr
+	cmd.Conf.Configuration.Offline = util.TrueStr
 	assert.True(t, IsOffline(cmd))
 }
 
@@ -70,8 +70,8 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	_, err = sendRequestAndParseForMetaData(system.OriginRepoUrl)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), "API response body")
-	servicesUrl := fmt.Sprintf("%slatest/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
-	_, err = sendRequestAndParseForMetaData(servicesUrl)
+	servicesOriginUrl := fmt.Sprintf("%slatest/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	_, err = sendRequestAndParseForMetaData(servicesOriginUrl)
 	assert.Nil(t, err)
 	_, err = sendRequestAndParseForMetaData(strings.ReplaceAll(servicesUrl, model.HttpsScheme, "test"))
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, "test")))

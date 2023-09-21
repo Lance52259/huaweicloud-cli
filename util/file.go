@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -5,28 +6,26 @@ import (
 	"bufio"
 	"errors"
 	"io"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
-// 删除文件/文件夹
+// RemovePath 删除文件/文件夹
 func RemovePath(paths ...string) {
 	for _, path := range paths {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
-			err := os.RemoveAll(path)
-			if err != nil {
+			if err = os.RemoveAll(path); err != nil {
 				CLIDebug("Failed to delete file. File path: " + path)
 			}
 		}
 	}
 }
 
-// 重命名文件/文件夹
+// RenamePath 重命名文件/文件夹
 func RenamePath(oldPath, newPath string) error {
 	if _, err := os.Stat(oldPath); err == nil {
-		if err := os.Rename(oldPath, newPath); err != nil {
+		if err = os.Rename(oldPath, newPath); err != nil {
 			CLIDebug("Failed to rename file. Current name: " + oldPath)
 			return errors.New(GetMessageWithThreeParam(MSG_RENAME_FILE_ERROR, oldPath, newPath, HandleRenameAfterSaveErr(err)))
 		}
@@ -34,7 +33,7 @@ func RenamePath(oldPath, newPath string) error {
 	return nil
 }
 
-// 获取用户输入的文件目录和文件名
+// GetFileDirAndName 获取用户输入的文件目录和文件名
 func GetFileDirAndName(paramValue string) (string, string, error) {
 	paramValue = filepath.FromSlash(paramValue)
 	dir := filepath.Dir(paramValue)
@@ -49,7 +48,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 	return dir, fileName, nil
 }
 
-// 判断是否存在该路径
+// IsPathExist 判断是否存在该路径
 func IsPathExist(paths ...string) bool {
 	for _, path := range paths {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -62,7 +61,7 @@ func IsPathExist(paths ...string) bool {
 	return false
 }
 
-// 读取用户输入的 y/N
+// ReadUserConfirm 读取用户输入的 y/N
 func ReadUserConfirm() (bool, error) {
 	paramValueEncrypt, err := ReadPlainTextInput()
 	if err != nil {
@@ -71,7 +70,7 @@ func ReadUserConfirm() (bool, error) {
 	return strings.EqualFold(paramValueEncrypt, "y"), nil
 }
 
-// 非匿名方式读取用户输入内容
+// ReadPlainTextInput 非匿名方式读取用户输入内容
 func ReadPlainTextInput() (string, error) {
 	reader := bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
 	input, _, err := reader.ReadLine()
@@ -81,7 +80,7 @@ func ReadPlainTextInput() (string, error) {
 	return strings.TrimSpace(string(input)), nil
 }
 
-// 下载response中的文件
+// DownloadRspFileToLocal 下载response中的文件
 func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	dir, objectName, err := GetFileDirAndName(fileName)
 	if err != nil {
@@ -90,35 +89,33 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	targetPath := filepath.Join(dir, objectName)
 	if IsPathExist(targetPath) && !IsMutual {
 		ConfirmationWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, objectName))
-		inputStr, err := ReadUserConfirm()
-		if err != nil {
+		var inputFlag bool
+		if inputFlag, err = ReadUserConfirm(); err != nil {
 			return err
 		}
-		if !inputStr {
+		if !inputFlag {
 			Infoln(GetMessage(MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 			return nil
 		}
 	}
 	IsMutual = false
-	bodyByte, err := ioutil.ReadAll(reader)
-	if err != nil {
+	var bodyByte []byte
+	if bodyByte, err = io.ReadAll(reader); err != nil {
 		return CliTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, fileName, GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error())))
 	}
-	err = ioutil.WriteFile(targetPath, bodyByte, 0600)
-	if err != nil {
+	if err = os.WriteFile(targetPath, bodyByte, 0600); err != nil {
 		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, objectName, GetMessageWithTwoParam(MSG_WRITE_FILE_ERROR, targetPath, HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS, targetPath))
 	return nil
 }
 
-// 当不存在dir时创建一个名为dir的目录
+// MakeDirIfNotExist 当不存在dir时创建一个名为dir的目录
 func MakeDirIfNotExist(dirs ...string) error {
 	for _, dir := range dirs {
 		if _, err := os.Stat(dir); os.IsNotExist(err) {
 			// 给当前用户读写执行权限，不给group和other任何权限
-			err = os.MkdirAll(dir, 0700)
-			if err != nil {
+			if err = os.MkdirAll(dir, 0700); err != nil {
 				return errors.New(GetMessageWithTwoParam(MSG_MAKE_DIR_ERROR, dir, HandleMakeDirError(err)))
 			}
 		}
@@ -126,7 +123,7 @@ func MakeDirIfNotExist(dirs ...string) error {
 	return nil
 }
 
-// 根据error的不同提示不同的错误
+// HandleMakeDirError 根据error的不同提示不同的错误
 func HandleMakeDirError(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -137,7 +134,7 @@ func HandleMakeDirError(err error) string {
 	return err.Error()
 }
 
-// 加锁读取本地metadata文件
+// ReadMetadataFileWithLock 加锁读取本地metadata文件
 func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 	info, err := os.Stat(filepath)
 	if err != nil {
@@ -149,7 +146,7 @@ func ReadMetadataFileWithLock(filepath string) ([]byte, error) {
 	return ReadFileWithLock(filepath)
 }
 
-// 加锁读取文件
+// ReadFileWithLock 加锁读取文件
 func ReadFileWithLock(filepath string) ([]byte, error) {
 	fd, err := os.Open(filepath)
 	if err != nil {
@@ -166,14 +163,14 @@ func ReadFileWithLock(filepath string) ([]byte, error) {
 		}
 	}()
 
-	bs, err := ioutil.ReadAll(fd)
-	if err != nil {
+	var bs []byte
+	if bs, err = io.ReadAll(fd); err != nil {
 		return nil, errors.New(HandleOpenOrReadAfterOsStatErr(err))
 	}
 	return bs, nil
 }
 
-// 处理调用os.Stat的错误
+// HandleStatErr 处理调用os.Stat的错误
 func HandleStatErr(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -184,7 +181,7 @@ func HandleStatErr(err error) string {
 	return err.Error()
 }
 
-// 处理未调用os.Stat,直接为写入而打开文件的错误,如调用:os.OpenFile、ioutil.WriteFile
+// HandleOpenFileOrWriteFileByNoStatError 处理未调用os.Stat,直接为写入而打开文件的错误,如调用:os.OpenFile、os.WriteFile
 func HandleOpenFileOrWriteFileByNoStatError(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -199,7 +196,7 @@ func HandleOpenFileOrWriteFileByNoStatError(err error) string {
 	return err.Error()
 }
 
-// 处理未调用os.Stat,为写入而打开文件后,写入文件内容时的错误,如调用:xx.Write、xx.WriteString、io.Copy、io.CopyN
+// HandleWriteOrCopyToOpenFileByNoStatError 处理未调用os.Stat,为写入而打开文件后,写入文件内容时的错误,如调用:xx.Write、xx.WriteString、io.Copy、io.CopyN
 func HandleWriteOrCopyToOpenFileByNoStatError(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -213,7 +210,7 @@ func HandleWriteOrCopyToOpenFileByNoStatError(err error) string {
 	return err.Error()
 }
 
-// 处理未调用os.Stat确定文件存在,直接读取文件、为读取而打开文件的错误,如调用:os.Open
+// HandleOpenOrReadByNoStatError 处理未调用os.Stat确定文件存在,直接读取文件、为读取而打开文件的错误,如调用:os.Open
 func HandleOpenOrReadByNoStatError(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -224,7 +221,7 @@ func HandleOpenOrReadByNoStatError(err error) string {
 	return err.Error()
 }
 
-// 处理已调用os.Stat确定文件存在后,读取文件、为读取而打开文件的错误,如调用:os.Open、ioutil.ReadAll、ioutil.ReadFile
+// HandleOpenOrReadAfterOsStatErr 处理已调用os.Stat确定文件存在后,读取文件、为读取而打开文件的错误,如调用:os.Open、io.ReadAll、os.ReadFile
 func HandleOpenOrReadAfterOsStatErr(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -232,7 +229,7 @@ func HandleOpenOrReadAfterOsStatErr(err error) string {
 	return err.Error()
 }
 
-// 处理已调用os.Stat确定文件存在后,删除文件的错误,如调用:os.RemoveAll
+// HandleRemoveAfterOsStatErr 处理已调用os.Stat确定文件存在后,删除文件的错误,如调用:os.RemoveAll
 func HandleRemoveAfterOsStatErr(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -240,7 +237,7 @@ func HandleRemoveAfterOsStatErr(err error) string {
 	return err.Error()
 }
 
-// 处理已保存文件到本地后,重命名文件的错误,如调用:os.Rename
+// HandleRenameAfterSaveErr 处理已保存文件到本地后,重命名文件的错误,如调用:os.Rename
 func HandleRenameAfterSaveErr(err error) string {
 	if os.IsPermission(err) {
 		return GetMessage(MSG_FILE_PERMISSION_ERROR)
@@ -248,7 +245,7 @@ func HandleRenameAfterSaveErr(err error) string {
 	return err.Error()
 }
 
-// 加锁写入文件
+// WriteFileWithLock 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
 	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
@@ -260,40 +257,40 @@ func WriteFileWithLock(filename string, data []byte) error {
 		return err
 	}
 	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
+		if err = ReleaseFileLock(fd); err != nil {
 			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
 		}
 	}()
 
-	n, err := fd.Write(data)
-	if err != nil {
+	var n int
+	if n, err = fd.Write(data); err != nil {
 		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
 	}
-
 	if n < len(data) {
 		return errors.New(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
 	}
 	return nil
 }
 
-// 拷贝文件
+// CopyFile 拷贝文件
 func CopyFile(srcPath, dstPath string) error {
 	in, err := os.Open(srcPath)
 	if err != nil {
 		return errors.New(HandleOpenOrReadByNoStatError(err))
 	}
 	defer in.Close()
-	info, err := in.Stat()
+	var info os.FileInfo
+	info, err = in.Stat()
 	if err != nil {
 		return errors.New(HandleStatErr(err))
 	}
-	out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, info.Mode())
+	var out *os.File
+	out, err = os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, info.Mode())
 	if err != nil {
 		return errors.New(HandleOpenFileOrWriteFileByNoStatError(err))
 	}
 	defer out.Close()
-	_, err = io.Copy(out, in)
-	if err != nil {
+	if _, err = io.Copy(out, in); err != nil {
 		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
 	}
 	return nil

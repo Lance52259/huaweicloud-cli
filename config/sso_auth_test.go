@@ -8,7 +8,7 @@ import (
 )
 
 func TestSetAccessTokenResult(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -42,7 +42,7 @@ func TestSetAccessTokenResult(t *testing.T) {
 }
 
 func TestGetAccessToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -62,7 +62,7 @@ func TestGetAccessToken(t *testing.T) {
 }
 
 func TestSetStsToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -98,7 +98,7 @@ func TestSetStsToken(t *testing.T) {
 }
 
 func TestGetStsToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

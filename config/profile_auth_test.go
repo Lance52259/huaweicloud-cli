@@ -48,7 +48,7 @@ func TestSetToken(t *testing.T) {
 }
 
 func TestSetAkAndSk(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
+	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -67,7 +67,7 @@ func TestSetAkAndSk(t *testing.T) {
 }
 
 func TestSetAk(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
+	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -83,7 +83,7 @@ func TestSetAk(t *testing.T) {
 }
 
 func TestSetSk(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
+	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -99,15 +99,8 @@ func TestSetSk(t *testing.T) {
 }
 
 func TestSetSecToken(t *testing.T) {
-	paramMap := meta.InputParams{
-		ProfileField:    &meta.InputParam{Value: "test", HasParsed: true},
-		Mode:            &meta.InputParam{Value: string(meta.AkSk), HasParsed: true},
-		SecurityToken:   &meta.InputParam{Value: "testSecurityToken", HasParsed: true},
-		Region:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
-		AccessKey:       &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		SecretKey:       &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
-		SystemProjectId: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
-	}
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityToken] = &meta.InputParam{Value: "testSecurityToken", HasParsed: true}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -130,8 +123,9 @@ func TestSetSecToken(t *testing.T) {
 }
 
 func TestGetAKSKSecToken(t *testing.T) {
-	paramMap[SecurityToken] = &meta.InputParam{Value: "testtesttesttesttest", HasParsed: true}
-	p, err := createProfileForTest(paramMap)
+	inputParams := buildConfigParamMap()
+	inputParams[SecurityToken] = &meta.InputParam{Value: "testtesttesttesttest", HasParsed: true}
+	p, err := createProfileForTest(inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -157,14 +151,14 @@ func TestGetAKSKSecToken(t *testing.T) {
 }
 
 func TestGetAK(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
+	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	ak, err := p.getAK()
 	assert.Nil(t, err)
-	assert.Equal(t, paramMap[AccessKey].Value, string(ak))
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
 	util.RemovePath(meta.ConfigPath)
 	p.AccessKeyId = util.NullString
 	ak, err = p.getAK()
@@ -173,14 +167,14 @@ func TestGetAK(t *testing.T) {
 }
 
 func TestGetSK(t *testing.T) {
-	p, err := createProfileForTest(paramMap)
+	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	sk, err := p.getSK()
 	assert.Nil(t, err)
-	assert.Equal(t, paramMap[SecretKey].Value, string(sk))
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
 
 	p.SecretAccessKey = util.NullString
 	sk, err = p.getSK()
@@ -202,23 +196,23 @@ func TestGetSecToken(t *testing.T) {
 		RegionWithCli:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
 		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
-	configuration, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = ModifyProfile(configuration, "test", paramMap)
+	err = ModifyProfile(c, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
 	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
 	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
-	err = ModifyProfile(configuration, "test", paramMap)
+	err = ModifyProfile(c, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	conf := &Conf{Configuration: configuration}
+	conf := &Conf{Configuration: c}
 	err = conf.GetProfileByConf(paramMap[ProfileFieldWithCli].Value)
 	assert.Nil(t, err)
 	st, err := conf.CustomProfile.getSecToken()
@@ -227,10 +221,10 @@ func TestGetSecToken(t *testing.T) {
 }
 
 func TestCheckOldAkSk(t *testing.T) {
-	conf, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile := Profile{ProfileName: DefaultStr}
-	profile.config = conf
+	profile.config = c
 	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))

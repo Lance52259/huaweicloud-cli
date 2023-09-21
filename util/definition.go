@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -7,7 +8,7 @@ import (
 	"reflect"
 )
 
-// 表格一列显示数据的属性
+// Column 表格一列显示数据的属性
 type Column struct {
 	Name    string    `yaml:"column"`
 	Label   string    `yaml:"label"`

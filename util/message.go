@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -21,8 +22,8 @@ var (
 	warnAttribute         = []color.Attribute{color.Bold, color.FgHiYellow} // Warn color style
 	confirmationAttribute = []color.Attribute{color.Bold, color.FgHiYellow} // Confirmation color style
 	noteAttribute         = []color.Attribute{color.Bold, color.FgHiCyan}   // Note color style
-	questionAttribute     = []color.Attribute{color.Bold, color.FgHiWhite}    // Question color style
-	// 是否打印warning信息
+	questionAttribute     = []color.Attribute{color.Bold, color.FgHiWhite}  // Question color style
+	// WarnMode 是否打印warning信息
 	WarnMode = true
 )
 
@@ -109,12 +110,12 @@ func Warnln(a ...interface{}) {
 	warnln(a...)
 }
 
-// 以 Confirmation style 打印信息,不换行
+// ConfirmationWithOutLineWrap 以 Confirmation style 打印信息,不换行
 func ConfirmationWithOutLineWrap(a ...interface{}) {
 	confirmationWithOutLineWrap(a...)
 }
 
-// 以 Warn style 打印信息,不换行
+// WarnWithOutLineWrap 以 Warn style 打印信息,不换行
 func WarnWithOutLineWrap(a ...interface{}) {
 	if !IsWarn() {
 		return
@@ -122,17 +123,17 @@ func WarnWithOutLineWrap(a ...interface{}) {
 	warnWithOutLineWrap(a...)
 }
 
-// 以 Question style 打印信息
+// QuestionWithOutLineWrap 以 Question style 打印信息
 func QuestionWithOutLineWrap(a ...interface{}) {
 	questionWithOutLineWrap(a...)
 }
 
-// 以 Info style 打印信息,不换行
+// InfoWithOutLineWrap 以 Info style 打印信息,不换行
 func InfoWithOutLineWrap(a ...interface{}) {
 	infoWithOutLineWrap(a...)
 }
 
-// 以特定格式输出Warn信息
+// WarnPrintf 以特定格式输出Warn信息
 func WarnPrintf(format string, a ...interface{}) {
 	if !IsWarn() {
 		return
@@ -145,12 +146,12 @@ func Noteln(a ...interface{}) {
 	noteln(a...)
 }
 
-// Noteln 以 Note style 打印信息
+// NoteWithOutLineWrap 以 Note style 打印信息,不换行
 func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
 	noteWithOutLineWrap(write, a...)
 }
 
-// 根据write对象是否为空，输出参数内容
+// WritePrint 根据write对象是否为空，输出参数内容
 func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 	if write == nil {
 		fmt.Println(outputStr...)
@@ -159,17 +160,17 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 	}
 }
 
-// 以流的形式打印Note信息
+// NoteWrite 以流的形式打印Note信息
 func NoteWrite(write io.Writer, a ...interface{}) {
 	noteWrite(write, a...)
 }
 
-// 以流的形式打印Info信息
+// InfoWrite 以流的形式打印Info信息
 func InfoWrite(write io.Writer, a ...interface{}) {
 	infoWrite(write, a...)
 }
 
-// 判断是否需要打印提示信息
+// IsWarn 判断是否需要打印提示信息
 func IsWarn() bool {
 	return WarnMode
 }

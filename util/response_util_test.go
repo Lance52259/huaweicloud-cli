@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,8 +19,8 @@ func TestIsFileContentType(t *testing.T) {
 }
 
 func TestHandleFileResponse(t *testing.T) {
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
-	resp := &http.Response{Header: map[string][]string{"Content-Disposition": {"fileName="}}, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+	bodyStr := `{"Error": {"Code": "AccessDenied", "Message": "Access Denied", "RequestId": "testRequestIdValueOfNormalLength"}}`
+	resp := &http.Response{Header: map[string][]string{"Content-Disposition": {"fileName="}}, Body: io.NopCloser(bytes.NewBufferString(bodyStr))}
 	err := HandleFileResponse(resp)
 	EqualError(t, err, fmt.Sprint(OpenApiError, GetMessage(MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR)))
 	fileName := "TestHandleFileResponse.txt"
@@ -58,15 +58,15 @@ func TestCheckResponseBody(t *testing.T) {
 	_, err := checkResponseBody(nil, true)
 	EqualError(t, err, GetMessage(MSG_RESPONSE_EMPTY_ERROR))
 
-	resp := http.Response{StatusCode: 403, Header: http.Header{HeaderContentType: []string{"application/json"}}, Body: ioutil.NopCloser(bytes.NewBufferString(NullString))}
+	resp := http.Response{StatusCode: 403, Header: http.Header{HeaderContentType: []string{"application/json"}}, Body: io.NopCloser(bytes.NewBufferString(NullString))}
 	body, err := checkResponseBody(&resp, true)
 	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, body)
 
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
-	resp = http.Response{StatusCode: 403, Body: ioutil.NopCloser(bytes.NewBufferString(bodyStr))}
+	bodyStr := `{"Error": {"Code": "AccessDenied", "Message": "Access Denied", "RequestId": "testRequestIdValueOfNormalLength"}}`
+	resp = http.Response{StatusCode: 403, Body: io.NopCloser(bytes.NewBufferString(bodyStr))}
 	body, err = checkResponseBody(&resp, true)
-	EqualError(t, err, "API response body: {\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}")
+	EqualError(t, err, `API response body: {"Error": {"Code": "AccessDenied", "Message": "Access Denied", "RequestId": "testRequestIdValueOfNormalLength"}}`)
 	assert.Nil(t, body)
 
 	resp = http.Response{StatusCode: 200}
@@ -74,19 +74,19 @@ func TestCheckResponseBody(t *testing.T) {
 	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, body)
 
-	bodyStr = "{\"Bucket\": {\"Name\": \"roma\"}}"
-	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	bodyStr = `{"Bucket": {"Name": "roma"}}`
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
 	body, err = checkResponseBody(&resp, true)
 	assert.Nil(t, err)
 	assert.Equal(t, []byte(bodyStr), body)
-	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
 	body, err = checkResponseBody(&resp, false)
 	assert.Nil(t, err)
 	assert.Equal(t, []byte(bodyStr), body)
 
 	resp.Header = http.Header{HeaderContentType: []string{HtmlContentType}}
 	resp.StatusCode = 500
-	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
 	body, err = checkResponseBody(&resp, true)
 	assert.Nil(t, body)
 	EqualError(t, err, "API response body is too long, Check the details in the log file.")
@@ -97,12 +97,12 @@ func TestRecordRequestId(t *testing.T) {
 	resp := &http.Response{}
 	setInfoLevelLogForTest()
 	RecordRequestId(resp, true)
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
+	bodyStr := `{"Error": {"Code": "AccessDenied", "Message": "Access Denied", "RequestId": "testRequestIdValueOfNormalLength"}}`
 	resp.StatusCode = 300
-	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
 	resp.Header = map[string][]string{"X-Request-Id": {"123"}}
 	RecordRequestId(resp, true)
-	file, err := ioutil.ReadFile(logFileForTest)
+	file, err := os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -112,7 +112,7 @@ func TestRecordRequestId(t *testing.T) {
 	resp.StatusCode = 403
 	resp.Request = &http.Request{URL: &url.URL{Host: "test.xx", Scheme: "requestSchema", Path: "/test/"}}
 	RecordRequestId(resp, false)
-	file, err = ioutil.ReadFile(logFileForTest)
+	file, err = os.ReadFile(logFileForTest)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -134,20 +134,20 @@ func TestGetResponseBody(t *testing.T) {
 	responseBody, err := GetResponseBody(resp, false)
 	EqualError(t, err, GetMessage(MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
 	assert.Nil(t, responseBody)
-	bodyStr := "{\"Error\": {\"Code\": \"AccessDenied\", \"Message\": \"Access Denied\", \"RequestId\": \"testRequestIdValueOfNormalLength\"}}"
+	bodyStr := `{"Error": {"Code": "AccessDenied", "Message": "Access Denied", "RequestId": "testRequestIdValueOfNormalLength"}}`
 	resp.StatusCode = 200
-	resp.Body = ioutil.NopCloser(bytes.NewBufferString(bodyStr))
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
 	responseBody, err = GetResponseBody(resp, false)
 	assert.Nil(t, err)
 	assert.Equal(t, []byte(bodyStr), responseBody)
 }
 
 func TestStandardDownloadFileName(t *testing.T) {
-	name := standardDownloadFileName("\"file.txt\"")
+	name := standardDownloadFileName(`"file.txt"`)
 	assert.Equal(t, "file.txt", name)
-	name = standardDownloadFileName("\"-1959714607\\aa.zip\"")
+	name = standardDownloadFileName(`"-1959714607\aa.zip"`)
 	assert.Equal(t, "_1959714607_aa.zip", name)
-	name = standardDownloadFileName("\"test\"The" + Asterisk + "new<file|name.txt\"")
+	name = standardDownloadFileName(`"test"The` + Asterisk + `new<file|name.txt"`)
 	assert.Equal(t, "testThe_new_file_name.txt", name)
 }
 
@@ -155,7 +155,7 @@ func TestGetContentType(t *testing.T) {
 	response := &http.Response{Header: http.Header{}}
 	contentType := GetContentType(response)
 	assert.Empty(t, contentType)
-	response.Header["Content-Type"] = []string{"test1", "test2"}
+	response.Header[HeaderContentType] = []string{"test1", "test2"}
 	contentType = GetContentType(response)
 	assert.Equal(t, "test1", contentType)
 }

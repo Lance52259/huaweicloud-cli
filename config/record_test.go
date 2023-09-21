@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -91,7 +91,7 @@ func createTimeRecordForTest(flag string) error {
 		return err
 	}
 	timeRecordFilePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-	return ioutil.WriteFile(timeRecordFilePath, reportBytes, 0600)
+	return os.WriteFile(timeRecordFilePath, reportBytes, 0600)
 }
 
 func TestResetPromptNetwork(t *testing.T) {

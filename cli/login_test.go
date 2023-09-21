@@ -9,7 +9,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strconv"
 	"testing"
@@ -240,8 +240,8 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(resp.StatusCode))))
 	assert.Len(t, token, 0)
 
-	temp := "\"error_msg\": \"Orchestration error: Invalid query parameter: offset, number required\""
-	resp.Body = ioutil.NopCloser(bytes.NewBuffer([]byte(temp)))
+	temp := `"error_msg": "Orchestration error: Invalid query parameter: offset, number required"`
+	resp.Body = io.NopCloser(bytes.NewBuffer([]byte(temp)))
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
 	assert.Len(t, token, 0)
@@ -250,7 +250,8 @@ func TestObtainTokenFromRsp(t *testing.T) {
 func TestObtainTokenFromRemote(t *testing.T) {
 	ctx := model.InitializeNewCLIContext()
 	result, err := obtainAccountTokenFromRemote(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+		"failed to obtain API details"))))
 	assert.Len(t, result, 0)
 
 	ctx.Command = &model.Command{Service: "HWCloudCliTest", Operation: "AddResource"}
@@ -262,7 +263,8 @@ func TestObtainTokenFromRemote(t *testing.T) {
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	result, err = obtainAccountTokenFromRemote(ctx)
 	assert.Len(t, result, 0)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+		`parse "://testHost": missing protocol scheme`)))
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
