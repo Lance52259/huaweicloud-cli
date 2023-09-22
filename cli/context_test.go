@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
-	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -17,7 +16,7 @@ var (
 		util.CliShortName,
 		"HWCloudCliTest",
 		"ImportApiIntoApiGroup/v1",
-		util.ParamPrefix + model.UserProjectId + util.EqualSign + "testProjectIdValueOfNormalLength",
+		util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + "testProjectIdValueOfNormalLength",
 		util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTACCESSKEYIDVALUE",
 		util.ParamPrefix + config.SecretKey + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
 		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "br-iaas-odin1",
@@ -59,7 +58,7 @@ func TestNewCLIContext(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 3)
 	assert.Equal(t, "TESTACCESSKEYIDVALUE", ctx.AuthParams[config.AccessKey].Value)
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", ctx.AuthParams[config.SecretKey].Value)
-	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.AuthParams[model.UserProjectId].Value)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.AuthParams[model.ApiParamProjectId].Value)
 	assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, ctx.AuthParams))
 }
 
@@ -71,7 +70,7 @@ func TestAccountAnonymousProfile(t *testing.T) {
 	}
 	assert.Len(t, ctx.AuthParams, 3)
 	assert.Equal(t, "TESTACCESSKEYIDVALUE", ctx.AuthParams[config.AccessKey].Value)
-	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.AuthParams[model.UserProjectId].Value)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.AuthParams[model.ApiParamProjectId].Value)
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", ctx.AuthParams[config.SecretKey].Value)
 	assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, ctx.AuthParams))
 }
@@ -101,21 +100,21 @@ func TestGetInputProjectId(t *testing.T) {
 	assert.Equal(t, "cli-project-id", projectKey)
 
 	ctx.AuthParams = meta.InputParams{
-		model.UserProjectId:           &meta.InputParam{Value: "test01", HasParsed: true},
+		model.ApiParamProjectId:       &meta.InputParam{Value: "test01", HasParsed: true},
 		config.SystemProjectIdWithCli: &meta.InputParam{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 
 	ctx.AuthParams = meta.InputParams{
-		model.UserProjectId:           &meta.InputParam{Value: "test01", HasParsed: true},
+		model.ApiParamProjectId:       &meta.InputParam{Value: "test01", HasParsed: true},
 		config.SystemProjectIdWithCli: &meta.InputParam{Value: "test02", HasParsed: true},
 		config.SystemProjectId:        &meta.InputParam{Value: "test03", HasParsed: true}}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", JsonContent: &model.JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
 	ctx.AuthParams = meta.InputParams{}
@@ -124,11 +123,11 @@ func TestGetInputProjectId(t *testing.T) {
 	assert.Equal(t, "test04", projectValue)
 	assert.Equal(t, "project-id", projectKey)
 
-	ctx.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test05"
+	ctx.Command.JsonInputInfo.JsonContent.Path[model.ApiParamProjectId] = "test05"
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test05", projectValue)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
@@ -144,9 +143,9 @@ func TestGetJsonInputProjectId(t *testing.T) {
 	assert.Equal(t, "project-id", projectKey)
 	assert.Equal(t, "test01", projectValue)
 
-	ctx.Command.JsonInputInfo.JsonContent.Path[model.UserProjectId] = "test02"
+	ctx.Command.JsonInputInfo.JsonContent.Path[model.ApiParamProjectId] = "test02"
 	projectKey, projectValue = getJsonInputProjectId(ctx)
-	assert.Equal(t, "project_id", projectKey)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
 	assert.Equal(t, "test02", projectValue)
 }
 
@@ -214,7 +213,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 	}
 	assert.Len(t, cliRequest.Headers, 1)
 
-	delete(cliRequest.Headers, xDomainId)
+	delete(cliRequest.Headers, HeaderXDomainId)
 	ctx.DomainIdParam = &meta.InputParam{Value: util.NullString, HasParsed: true}
 	err = addDomainIdHeader(ctx, cliRequest)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName)))
@@ -300,52 +299,4 @@ func TestGetParamKeyAndValue(t *testing.T) {
 	paramKey, paramValue = getParamKeyAndValue("--aa=aa")
 	assert.Equal(t, "aa", paramKey)
 	assert.Equal(t, "aa", paramValue)
-}
-
-func TestSetDependencyRequestUrl(t *testing.T) {
-	util.Environment = "prod"
-	apiExplorerDomainBak := apiExplorerDomain
-	depositoryUrlBak := system.DepositoryUrl
-	apiExplorerDomain = "http://test.huawei.com"
-	err := SetDependencyRequestUrl()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain)))
-	apiExplorerDomain = "https://test.com"
-	err = SetDependencyRequestUrl()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain)))
-	apiExplorerDomain = "https://test.huaweicloud.com"
-	system.DepositoryUrl = "http://test.huawei.com"
-	err = SetDependencyRequestUrl()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl)))
-	system.DepositoryUrl = "https://test.com"
-	err = SetDependencyRequestUrl()
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl)))
-	system.DepositoryUrl = "https://test.huawei.com"
-	err = SetDependencyRequestUrl()
-	assert.Nil(t, err)
-	assert.Equal(t, "https://test.huaweicloud.com/v4/products?online_cli=true", servicesUrl)
-	assert.Equal(t, "https://test.huaweicloud.com/v2/versions", versionListUrl)
-	assert.Equal(t, "https://test.huaweicloud.com/v3/apis", apiListUrl)
-	assert.Equal(t, "https://test.huaweicloud.com/v2/groups", endPointsUrl)
-	assert.Equal(t, "https://test.huaweicloud.com/v4/apis/detail", apiUrl)
-	assert.Equal(t, "https://test.huawei.com/cli/", system.CliToolUrl)
-	assert.Equal(t, "https://test.huawei.com/openapi-metadata/", system.OriginRepoUrl)
-	util.Environment = "beta"
-	apiExplorerDomain = apiExplorerDomainBak
-	system.DepositoryUrl = depositoryUrlBak
-	err = SetDependencyRequestUrl()
-	assert.Nil(t, err)
-}
-
-func TestIsAllowReqUrl(t *testing.T) {
-	util.Station = "g42"
-	reqUrl := "http://huawei.com"
-	assert.True(t, isAllowReqUrl(reqUrl))
-	util.Station = "cn"
-	assert.False(t, isAllowReqUrl(reqUrl))
-	reqUrl = "https://test.com"
-	assert.False(t, isAllowReqUrl(reqUrl))
-	reqUrl = "https://huaweicloud.com"
-	assert.True(t, isAllowReqUrl(reqUrl))
-	reqUrl = "https://huawei.com"
-	assert.True(t, isAllowReqUrl(reqUrl))
 }

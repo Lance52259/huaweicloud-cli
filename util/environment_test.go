@@ -89,7 +89,7 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 
 	Station = intlStation
 	SetCliName()
-	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
+	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
 
 	Station = feStation
@@ -113,7 +113,7 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 
 	Station = cnStation
 	SetCliName()
-	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
+	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
 }
 

@@ -53,7 +53,7 @@ func TestGetParamDetail(t *testing.T) {
 }
 
 func TestIsParam(t *testing.T) {
-	result := IsParam(util.ParamDebug)
+	result := IsParam(util.ParamPrefix + util.Debug)
 	assert.True(t, result)
 	result = IsParam("---debug")
 	assert.True(t, result)
@@ -68,7 +68,7 @@ func TestIsNoValueParam(t *testing.T) {
 	assert.True(t, result)
 	result = IsNoValueParam("--Clear")
 	assert.True(t, result)
-	result = IsNoValueParam(util.ParamDebug)
+	result = IsNoValueParam(util.ParamPrefix + util.Debug)
 	assert.True(t, result)
 	result = IsNoValueParam("--test")
 	assert.False(t, result)
@@ -142,7 +142,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 		return
 	}
 	util.Station = "cn"
-	cmd.Conf.Configuration, cmd.Conf.GetErr = config.CreateConfiguration()
+	cmd.Conf.CreateConfiguration()
 	assert.Nil(t, cmd.Conf.GetErr)
 	if cmd.Conf.GetErr != nil {
 		return
@@ -168,10 +168,15 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 
 func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	util.RemovePath(meta.ConfigPath)
-	c, err := config.CreateConfiguration()
-	assert.Nil(t, err)
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	c := conf.Configuration
 	paramMap := meta.InputParams{config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
+	err := config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	cmd := &Command{}
 	err = SetGlobalModeByConfiguration(cmd, false)
@@ -217,19 +222,21 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, util.LangCn, util.MsgLang)
 	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
-	configuration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
-	configuration.Language = util.LangCn
+	c := conf.Configuration
+	c.Language = util.LangCn
 	paramMap := meta.InputParams{
 		config.ProfileFieldWithCli: &meta.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
 		config.LangWithCli:         &meta.InputParam{Value: util.LangEn, HasParsed: true},
 		config.Offline:             &meta.InputParam{Value: util.TrueStr, HasParsed: true},
 		config.Warning:             &meta.InputParam{Value: util.FalseStr, HasParsed: true},
 		config.ModeWithCli:         &meta.InputParam{Value: "ecsAgency", HasParsed: true}}
-	err = config.ModifyAndSaveConfiguration(configuration, "testSetDefaultPathAndGlobalMode", paramMap)
+	err = config.ModifyAndSaveConfiguration(c, "testSetDefaultPathAndGlobalMode", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

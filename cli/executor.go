@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -9,10 +10,10 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"strconv"
@@ -20,19 +21,23 @@ import (
 	"time"
 )
 
-func constructCommand(cmd *model.Command, currentRegionValue *meta.InputParam, currentRegionKey string) error {
-	cmd.CommandType = service
-	var err error
-	if err = isRegionValid(cmd, currentRegionValue.Value, currentRegionKey); err != nil {
-		return err
+func constructCommand(ctx *model.Context) (*meta.InputParam, error) {
+	ctx.Command.CommandType = service
+	// 获取region的值
+	regionValue, regionKey, err := getRegionForYaml(ctx)
+	if err != nil {
+		return regionValue, err
 	}
-	if cmd.Definition, err = getApiDetails(cmd); err != nil {
-		return err
+	if err = isRegionValid(ctx.Command, regionValue.Value, regionKey); err != nil {
+		return regionValue, err
+	}
+	if ctx.Command.Definition, err = resource.GetApiDetails(ctx.Command); err != nil {
+		return regionValue, err
 	}
 	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
-	cmd.Definition.Request.HostList = cmd.HostList
-	cmd.SetServiceCustomOperation()
-	return nil
+	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
+	ctx.Command.SetServiceCustomOperation()
+	return regionValue, nil
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
@@ -119,21 +124,21 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
 		if bodyStr == util.NullString {
 			// body是空字符串时，反序列化会报错，故避免执行反序列化
-			templateBody[tagBody] = util.NullString
+			templateBody[resource.TagBody] = util.NullString
 			return templateBody, nil
 		}
 		var body interface{}
 		if err = util.ConvertStrToMap(bodyStr, &body); err != nil {
 			util.CLIDebug("Failed to obtain request template body.")
 		} else {
-			templateBody[tagBody] = body
+			templateBody[resource.TagBody] = body
 		}
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
-		templateBody[tagBody] = bodyMap
+		templateBody[resource.TagBody] = bodyMap
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
-		templateBody[tagBody] = transformMap(bodyMap)
+		templateBody[resource.TagBody] = transformMap(bodyMap)
 	} else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-		templateBody[tagBody] = setArray(bodyMap)
+		templateBody[resource.TagBody] = setArray(bodyMap)
 	}
 	return templateBody, err
 }
@@ -180,19 +185,11 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 		}
 		urlStr = model.ConstructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
 		debugUrl = model.ConstructUrl(preRequest.Scheme, debugPreRequest.HostList[i], debugPreRequest.Path, debugPreRequest.Query)
-		request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body)
-		if err != nil {
+		if request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body); err != nil {
 			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, model.CutErrorUrl(err)))
 		}
-
 		buildCookieParams(preRequest.Cookie, request)
-		if !getContentTypeParam(preRequest.Headers) {
-			if preRequest.ContentType == util.NullString {
-				request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
-			} else {
-				request.Header.Add(util.HeaderContentType, preRequest.ContentType)
-			}
-		}
+		buildContentTypeParam(preRequest, request)
 		for itemKey, itemValue := range preRequest.Headers {
 			request.Header.Add(itemKey, valueForDryRun(itemValue))
 		}
@@ -203,24 +200,17 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 				continue
 			}
 		}
-
 		if isDryRun() {
 			buildRequestWhenDryRun(request, preRequest, debugUrl, write)
 			return nil, nil
 		}
 		util.CliLogInfoAndDebug("URL: " + debugUrl)
-		response, err = model.SendRequest(request, profile.RetryCount, true)
-		if err != nil {
+		if response, err = model.SendRequest(request, profile.RetryCount, true); err != nil {
 			util.DebugAndLog(err.Error())
 			err = util.OpenApiTagError(err)
 			continue
 		}
-		if response == nil {
-			util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
-			err = util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
-			continue
-		}
-		if !util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1 {
+		if response == nil || (!util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1) {
 			recordNonEndingError(response)
 			continue
 		}
@@ -229,24 +219,33 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 	return response, err
 }
 
+// 判断是否是dry-run模式
+func isDryRun() bool {
+	return util.DryRunMode
+}
+
 // 记录非最后一次发送请求获得的response信息
 func recordNonEndingError(response *http.Response) {
+	if response == nil {
+		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+		return
+	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := io.ReadAll(response.Body)
 	if err != nil {
 		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
 		return
 	}
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
-	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
 	contentType := util.GetContentType(response)
 	bodyStr := string(bodyByte)
-	if strings.Contains(contentType, xmlContentType) {
+	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-			util.DebugAndLog(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
+			util.DebugAndLog(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error()))
 			util.DebugAndLog(bodyStr)
 			return
 		}
@@ -274,20 +273,20 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
-	bodyByte, err := ioutil.ReadAll(response.Body)
+	bodyByte, err := io.ReadAll(response.Body)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
 		return
 	}
 	defer response.Body.Close()
 	// 把response的body内容重新写入，供后续读取
-	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
 	bodyStr := string(bodyByte)
 	contentType := util.GetContentType(response)
-	if strings.Contains(contentType, xmlContentType) {
+	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error())))
+			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error())))
 			fmt.Println(bodyStr)
 			return
 		}
@@ -316,27 +315,23 @@ func processResponse(response *http.Response, cliCtx *model.Context) {
 	}
 }
 
+func doOutput(result string, response *http.Response, ctx *model.Context) {
+	if ctx.Command.HandleAfterRequest != nil {
+		ctx.Command.HandleAfterRequest(result, response, ctx)
+	} else {
+		util.ProcessOutput(result, ctx.Command.Output, ctx.Write)
+	}
+}
+
 func processServiceCommand(ctx *model.Context) {
 	// 入参中移除某些参数(--dryrun)
-	removeSystemParam(ctx.InputParams, util.ParamDryRun)
-
-	// 获取region的值
-	regionValue, regionKey, getRegionErr := getRegionForYaml(ctx)
-
-	if getRegionErr == nil && util.IsElemInSlice(util.Station, util.NeedReportStation) {
-		// 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
-		buildTempProfile(ctx, regionValue)
-	}
+	removeSystemParam(ctx.InputParams, util.ParamPrefix+util.DryRun)
 	originOperation := ctx.Command.Operation
 	if !checkServiceAndOperation(ctx) {
 		return
 	}
-
-	if getRegionErr != nil {
-		util.Errorln(getRegionErr)
-		return
-	}
-	if err := constructCommand(ctx.Command, regionValue, regionKey); err != nil {
+	regionValue, err := constructCommand(ctx)
+	if err != nil {
 		util.Errorln(err)
 		return
 	}
@@ -346,7 +341,7 @@ func processServiceCommand(ctx *model.Context) {
 		return
 	}
 	// 校验必填参数
-	if err := checkRequiredParam(ctx); err != nil {
+	if err = checkRequiredParam(ctx); err != nil {
 		util.Errorln(err)
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
 		if len(ctx.Command.Operation) >= len(originOperation) {
@@ -357,52 +352,11 @@ func processServiceCommand(ctx *model.Context) {
 		return
 	}
 
-	if err := BuildCLIContext(ctx, regionValue); err != nil {
+	if err = BuildCLIContext(ctx, regionValue); err != nil {
 		util.Errorln(err)
 		return
 	}
 	execute(ctx, regionValue)
-}
-
-func buildTempProfile(ctx *model.Context, regionValue *meta.InputParam) {
-	if isOffline(ctx.Command) && !meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
-		return
-	}
-	// 备份customProfile值
-	backProfile := ctx.Command.Conf.CustomProfile
-	tempDebugMode := util.DebugMode
-	tempWarnMode := util.WarnMode
-	util.DebugMode = false
-	util.WarnMode = false
-	defer func() {
-		util.DebugMode = tempDebugMode
-		util.WarnMode = tempWarnMode
-		ctx.Command.Conf.CustomProfile = backProfile
-	}()
-	certCtx := model.InitializeMiddleContext(ctx.Command.Conf, &config.Profile{Region: regionValue.Value})
-	if err := buildCtxParam(ctx, certCtx); err != nil {
-		return
-	}
-	// 使用未经校验的参数构造profile用于apie（全局服务）接口调用，此处赋值为true
-	config.IsGlobalService = true
-	err := buildTempProfileByParams(certCtx)
-	if err != nil || certCtx.Command.Profile == nil || certCtx.Command.Profile.IsValid() != nil {
-		return
-	}
-	// 是否跳过需要用到command.customProfile，此处赋值跳过SSL/TLS校验相关参数
-	if config.AnyTargetParamExist(allAuthentication, certCtx.AuthParams) {
-		ssvValue := util.FalseStr
-		err = certCtx.Command.SetCustomProfile(certCtx.Options)
-		if err == nil {
-			ssvValue = certCtx.Command.Conf.CustomProfile.SkipSecureVerify
-		} else {
-			if util.IsBetaEnvironment() {
-				ssvValue = util.TrueStr
-			}
-		}
-		certCtx.Command.Profile.SkipSecureVerify = ssvValue
-	}
-	ctx.Command.Profile = certCtx.Command.Profile
 }
 
 func interactiveCommand(write io.Writer) {
@@ -419,7 +373,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 
 	ctx.Write = os.Stdout
 	// 判断是否进入交互式模式
-	if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
+	if util.IsElemInSliceIgnoreCase(util.ParamPrefix+config.Interactive, inputCmd) {
 		interactiveCommand(ctx.Write)
 		return
 	}
@@ -432,7 +386,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	}
 
 	// 移除某些参数(--debug,-y,--help)
-	removeSystemParam(inputParams, util.ParamDebug, util.Yes, model.ParamHelp)
+	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.Yes, util.ParamPrefix+util.Help)
 	ctx.InputParams = inputParams
 	if cmdNeedSendReq(ctx.Command) {
 		// 构建ClientSkpSecureVerify并删除参数--cli-skip-secure-verify便于后续处理
@@ -548,7 +502,7 @@ func buildInputParamMapAndCommand(cmd *model.Command, inputCmd []string) (meta.I
 	return inputParams, err
 }
 
-// 初始化CliLog对象
+// SetCliLogger 初始化CliLog对象
 func SetCliLogger() error {
 	logConfig, err := config.GetLogConfig()
 	if err != nil {

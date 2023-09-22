@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -77,17 +78,17 @@ var ClientSkipSecureVerify *SkipSecureVerify
 type ParamType string
 
 const (
-	StringType       ParamType = "string"
-	IntegerType      ParamType = "integer"
-	NumberType       ParamType = "number"
-	FloatType        ParamType = "float"
-	BooleanType      ParamType = "boolean"
-	ArrayType        ParamType = "array"
-	ArrayTempType    ParamType = "array<%v>"
-	ArrayStringType  ParamType = "array<string>"
-	ObjectType       ParamType = "object"
-	FileParamType    ParamType = "file"
-	MapParamType     ParamType = "map"
+	StringType      ParamType = "string"
+	IntegerType     ParamType = "integer"
+	NumberType      ParamType = "number"
+	FloatType       ParamType = "float"
+	BooleanType     ParamType = "boolean"
+	ArrayType       ParamType = "array"
+	ArrayTempType   ParamType = "array<%v>"
+	ArrayStringType ParamType = "array<string>"
+	ObjectType      ParamType = "object"
+	FileParamType   ParamType = "file"
+	MapParamType    ParamType = "map"
 )
 
 const (
@@ -123,23 +124,20 @@ const (
 )
 
 const (
-	// 服务名称
 	IamServer                  = "iam"
-	TagApplicationJson         = "application/json"
-	Authorization              = "authorization"
-	TagHttps                   = "https"
+	JsonContentType            = "application/json"
+	HeaderAuthorization        = "authorization"
+	HttpsScheme                = "https"
 	ShaSuffix                  = ".sha256"
-	Date                       = "date"
-	ParamHelp                  = "--help"
-	Clear                      = "--clear"
-	UserProjectId              = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
+	HeaderDate                 = "date"
+	ParamClear                 = "--clear"
+	ApiParamProjectId          = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
 	LatestVersion              = "latest/"
 	aTip                       = "a"
 	bTip                       = "b"
 	cTip                       = "c"
-	userAgentReqHeader         = "User-Agent"
-	floatCount                 = 64
-	defaultWrongParamNumInMess = 3
+	HeaderUserAgent            = "User-Agent"
+	defaultWrongParamNumInMess = 3 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
 )
 
 const (
@@ -148,8 +146,6 @@ const (
 	accountAuthMode = "Account"
 )
 
-
-
 var (
 	regionConflictApis = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
 		"BSS/ListCustomerselfResourceRecords/v2", "CDN/ShowDomainItemLocationDetails/v1", "DDS/CreateInstance/v3",
@@ -157,6 +153,7 @@ var (
 		"Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
 	customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
 		"FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
-	cliNoValueParamList = []string{ParamHelp, util.ParamDebug, util.Yes, Clear, util.ParamDryRun, util.ParamInteractive}
-	SysParamWhiteList   = []string{util.ParamDebug, util.Yes, ParamHelp}
+	cliNoValueParamList = []string{util.ParamPrefix + util.Help, util.ParamPrefix + util.Debug, util.Yes, ParamClear,
+		util.ParamPrefix + util.DryRun, util.ParamPrefix + config.Interactive}
+	SysParamWhiteList = []string{util.ParamPrefix + util.Debug, util.Yes, util.ParamPrefix + util.Help}
 )

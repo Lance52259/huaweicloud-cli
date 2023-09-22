@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -15,7 +16,7 @@ import (
 
 func (ctx *Context) TransformInputParams() error {
 	for paramKey, paramValue := range ctx.InputParams {
-		if isSysWhiteParam(paramValue, paramKey) || (strings.EqualFold(paramKey, util.ParamDryRun) && paramValue.Value == util.NullString) {
+		if isSysWhiteParam(paramValue, paramKey) || (strings.EqualFold(paramKey, util.ParamPrefix+util.DryRun) && paramValue.Value == util.NullString) {
 			continue
 		}
 		cliReservedParam, nonCliReservedParam := CheckIsReservedParam(paramKey)
@@ -60,7 +61,7 @@ func checkHasCliReservedParam(paramMap meta.InputParams, paramKey string, paramV
 	paramValue.ParamPosition = meta.ApiPosParam
 }
 
-// 检查当前入参是否是CLI系统参数
+// CheckIsReservedParam 检查当前入参是否是CLI系统参数
 func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 	for _, reservedParam := range buildSysNoCliParams() {
 		if targetParam == reservedParam {
@@ -171,7 +172,7 @@ func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.
 		// 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
 		return nil
 	}
-	if isReservedParam || paramKey == UserProjectId {
+	if isReservedParam || paramKey == ApiParamProjectId {
 		return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, false)
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
@@ -253,7 +254,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 	if paramValue.Value == util.NullString && paramPosition != Body {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
 	}
-	if paramPosition == option || paramKey == UserProjectId {
+	if paramPosition == option || paramKey == ApiParamProjectId {
 		if param := isAuthParamWithCli(paramKey); param {
 			ctx.AuthParams[paramKey] = paramValue
 		} else {
@@ -321,10 +322,10 @@ func isAuthParamWithCli(input string) bool {
 	return false
 }
 
-// 判断入参是否与CLI预留权限参数重名
+// GetCertifySysParams 判断入参是否与CLI预留权限参数重名
 func GetCertifySysParams() []string {
 	certifySysParams := []string{config.AccessKey, config.SecretKey, config.DomainId, config.XAuthToken,
-		config.SecurityToken, config.SystemProjectId, UserProjectId, config.AgDomainId, config.AgDomainName,
+		config.SecurityToken, config.SystemProjectId, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
 		config.AgName, config.SourceProfile}
 	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		certifySysParams = append(certifySysParams, config.AccountAuthentication...)
@@ -395,7 +396,7 @@ func IsMatch(matchType meta.ParamMatchType) bool {
 	return matchType != meta.NotMatched
 }
 
-// 部分匹配,校验入参是否为目标参数
+// GetMatchType 部分匹配,校验入参是否为目标参数
 func GetMatchType(apiParam meta.InnerParam, paramKey string) meta.ParamMatchType {
 	if paramKey == apiParam.ParamName && !strings.Contains(apiParam.ParamName, util.ParamArray) && !strings.Contains(apiParam.ParamName, util.ParamObject) {
 		return meta.TotalMatched
@@ -443,17 +444,17 @@ func matchParamSplits(inputParamArr, apiParamArr []string) bool {
 
 type ParamNames []string
 
-// 返回长度值
+// Len 返回长度值
 func (u ParamNames) Len() int {
 	return len(u)
 }
 
-// 重写交换方法
+// Swap 重写交换方法
 func (u ParamNames) Swap(i, j int) {
 	u[i], u[j] = u[j], u[i]
 }
 
-// 重写排序方法
+// Less 重写排序方法
 func (u ParamNames) Less(i, j int) bool {
 	iList := strings.Split(u[i], util.Separator)
 	jList := strings.Split(u[j], util.Separator)

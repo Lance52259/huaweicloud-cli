@@ -5,7 +5,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,7 +23,7 @@ func TestCompatible(t *testing.T) {
 		return
 	}
 	Compatible()
-	logFiles, err := ioutil.ReadDir(meta.GetLogPath())
+	logFiles, err := os.ReadDir(meta.GetLogPath())
 	assert.Nil(t, err)
 	if err != nil {
 		return

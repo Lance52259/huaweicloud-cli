@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -7,13 +8,12 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
-// 系统meta命令
+// OperatorMeta 系统meta命令
 func OperatorMeta(ctx *model.Context) {
 	if ctx == nil || ctx.Command == nil {
 		return
@@ -59,7 +59,7 @@ func OperatorMeta(ctx *model.Context) {
 
 func isMetaCmdValid(metaCommand meta.InputParams) bool {
 	for paramKey := range metaCommand {
-		if !strings.EqualFold(paramKey, model.Clear) {
+		if !strings.EqualFold(paramKey, model.ParamClear) {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey)))
 			return false
 		}
@@ -94,7 +94,7 @@ func askIfDownloadOfflinePackage() bool {
 	return false
 }
 
-// 删除服务列表及模板元数据目录下的所有缓存数据
+// ClearMeta 删除服务列表及模板元数据目录下的所有缓存数据
 func ClearMeta() {
 	cleanTemplateResult := removeTemplate()
 	cleanSystemCacheResult := removeSystemCache()
@@ -109,14 +109,14 @@ func ClearMeta() {
 func removeTemplate() bool {
 	cleanResult := true
 	templateMetaPath := meta.GetTemplateMetaPath()
-	templatePath, err := ioutil.ReadDir(templateMetaPath)
+	templatePath, err := os.ReadDir(templateMetaPath)
 	if err != nil {
 		return checkIfRemoveFileSuccessfully(err, meta.GetTemplateMetaPath())
 	}
 	var tempFilePath string
 	for _, serviceDir := range templatePath {
 		tempFilePath = filepath.Join(templateMetaPath, serviceDir.Name())
-		servicePath, err := ioutil.ReadDir(tempFilePath)
+		servicePath, err := os.ReadDir(tempFilePath)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue
@@ -140,7 +140,7 @@ func removeTemplate() bool {
 // 删除服务列表缓存数据\.${CliShortName}\metaRepo\service[_xx].json
 func removeSystemCache() bool {
 	metadataPath := meta.GetMetadataPath()
-	metaPath, err := ioutil.ReadDir(metadataPath)
+	metaPath, err := os.ReadDir(metadataPath)
 	if err != nil {
 		return checkIfRemoveFileSuccessfully(err, meta.GetMetadataPath())
 	}
@@ -165,7 +165,7 @@ func checkIfRemoveFileSuccessfully(err error, regionFilePath string) bool {
 }
 
 // 删除服务列表缓存数据\.${CliShortName}\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; endpoints_xx.json; region_list文件夹下的文件
-func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
+func removeServiceTemplate(servicePath []os.DirEntry, apiPath string) bool {
 	cleanResult := true
 	for _, apiFile := range servicePath {
 		if !apiFile.IsDir() {
@@ -185,7 +185,7 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
 // 移除服务目录下的\.${CliShortName}\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
 func removeRegionList(apiPath string) bool {
 	regionFilePath := filepath.Join(apiPath, meta.RegionListDir)
-	regionListPath, err := ioutil.ReadDir(regionFilePath)
+	regionListPath, err := os.ReadDir(regionFilePath)
 	if err != nil {
 		return checkIfRemoveFileSuccessfully(err, regionFilePath)
 	}
@@ -200,7 +200,7 @@ func removeRegionList(apiPath string) bool {
 
 // 若当前目录为空，则删除目录
 func removeDirIfEmpty(path string) {
-	apiListPath, err := ioutil.ReadDir(path)
+	apiListPath, err := os.ReadDir(path)
 	if err == nil && len(apiListPath) == 0 {
 		util.RemovePath(path)
 	}

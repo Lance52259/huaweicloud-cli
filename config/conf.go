@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
@@ -5,6 +6,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
+	"os"
 )
 
 type Conf struct {
@@ -13,27 +15,26 @@ type Conf struct {
 	GetErr        error
 }
 
-// 在Conf中获取configuration对象
-func (conf *Conf) GetConfiguration() (*configuration, error) {
+// GetConfigurationErr 在Conf中获取err信息,Configuration为空时,也返回错误
+func (conf *Conf) GetConfigurationErr() error {
 	if conf.GetErr != nil {
-		return nil, conf.GetErr
+		return conf.GetErr
 	}
 	if conf.Configuration == nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	}
-	return conf.Configuration, nil
+	return nil
 }
 
-// 在Conf中获取指定name的profile信息，不存在时报错
+// GetProfileByConf 在Conf中获取指定name的profile信息，不存在时报错
 func (conf *Conf) GetProfileByConf(name string) error {
-	c, err := conf.GetConfiguration()
-	if err != nil {
+	if err := conf.GetConfigurationErr(); err != nil {
 		return err
 	}
 	if name == util.NullString {
-		name = c.CurrentProfile
+		name = conf.Configuration.CurrentProfile
 	}
-	profile, ok := c.GetProfile(name)
+	profile, ok := conf.Configuration.GetProfile(name)
 	if !ok {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
 	}
@@ -41,34 +42,33 @@ func (conf *Conf) GetProfileByConf(name string) error {
 	return nil
 }
 
-// 加载当前的profile信息
+// LoadCurrentProfile 加载当前的profile信息
 func (conf *Conf) LoadCurrentProfile() error {
-	c, err := conf.GetConfiguration()
-	if err != nil {
+	if err := conf.GetConfigurationErr(); err != nil {
 		return err
 	}
-	if len(c.Profiles) == 0 {
+	if len(conf.Configuration.Profiles) == 0 {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName))
 	}
-	profile, ok := c.GetProfile(c.CurrentProfile)
+	profile, ok := conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	if !ok {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, c.CurrentProfile, util.CliShortName))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR,
+			conf.Configuration.CurrentProfile, util.CliShortName))
 	}
 	conf.CustomProfile = &profile
 	return nil
 }
 
-// 根据用户输入信息获取SSO Profile，并赋值SSO相关参数值
+// BuildSsoProfile 根据用户输入信息获取SSO Profile，并赋值SSO相关参数值
 func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 	var err error
 	var p Profile
 	var isProfileExit bool
-	conf.Configuration, err = conf.GetConfiguration()
-	if err != nil && NoConfigExistError(err.Error()) {
-		conf.Configuration, err = CreateConfiguration()
+	if err = conf.GetConfigurationErr(); err != nil && NoConfigExistError(err.Error()) {
+		conf.CreateConfiguration()
 	}
-	if err != nil {
-		return nil, err
+	if conf.GetErr != nil {
+		return nil, conf.GetErr
 	}
 	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
 	if profileKey != util.NullString {
@@ -163,7 +163,7 @@ func getSsoParam(paramKey, paramMsg string, required bool) (string, error) {
 	return value, err
 }
 
-// 增加或修改配置信息
+// SetConfigure 增加或修改配置信息
 func (conf *Conf) SetConfigure(paramMap meta.InputParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
@@ -224,7 +224,7 @@ func needSsoLogin(c *configuration, paramMap meta.InputParams) bool {
 		p.SsoAuth.AccessTokenResult.AccessToken == util.NullString
 }
 
-// 删除指定配置项或其custom参数
+// DeleteConfigure 删除指定配置项或其custom参数
 func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
@@ -247,7 +247,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 		return
 	}
 	// CloudShell场景下删除'default'配置项时进行确认
-	if !util.IsMutual && profileName.Value == TagDefault && util.CheckCloudShell() {
+	if !util.IsMutual && profileName.Value == DefaultStr && util.CheckCloudShell() {
 		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIPS))
 		flag, err := util.ReadUserConfirm()
 		if err != nil {
@@ -263,7 +263,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 	deleteProfile(conf.Configuration, profileName.Value)
 }
 
-// 查看配置项
+// ShowConfigure 查看配置项
 func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
@@ -291,7 +291,7 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
 	if customFlagValue.Value == util.TrueStr {
 		if len(profile.CustomParam) == 0 {
-			profile.CustomParam = make(map[string]*CustomValue, 0)
+			profile.CustomParam = make(map[string]*CustomValue)
 		}
 		if err = profile.purifyCustomValue(); err != nil {
 			util.Errorln(util.CliTagError(err))
@@ -313,7 +313,7 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 	configCmdOutput(paramMap, write, jsonStr)
 }
 
-// 配置项列表查询
+// ListConfigure 配置项列表查询
 func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
@@ -328,7 +328,7 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 		for i := range profiles {
 			profiles[i].SetConfiguration(conf.Configuration)
 			if len(profiles[i].CustomParam) == 0 {
-				profiles[i].CustomParam = make(map[string]*CustomValue, 0)
+				profiles[i].CustomParam = make(map[string]*CustomValue)
 			}
 			if err = profiles[i].purifyCustomValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
@@ -360,11 +360,66 @@ func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
 	configCmdOutput(paramMap, write, jsonStr)
 }
 
-// 检查配置文件格式是否正确
+// CheckConfigureFormat 检查配置文件格式是否正确
 func (conf *Conf) CheckConfigureFormat() {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
 		return
 	}
 	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
+}
+
+// GetLocalConfiguration 从根路径获取config文件内容
+func (conf *Conf) GetLocalConfiguration() {
+	if conf.Configuration == nil {
+		conf.Configuration = &configuration{}
+	}
+	err := readConfigureFile(meta.ConfigPath, conf.Configuration)
+	if err != nil {
+		conf.GetErr = util.UseTagError(err)
+		return
+	}
+	saveFlag := conf.Configuration.assignDefaultValue()
+	_, conf.GetErr = os.Stat(meta.CipherFilePath)
+
+	// 给盐值赋值安全随机数
+	nonceStr := conf.Configuration.Nonce
+	if nonceStr == util.NullString {
+		conf.Configuration.Nonce = util.Nonce
+		saveFlag = true
+	}
+
+	// 如果字段CryptKey长度为GcmNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
+	if len(conf.Configuration.CryptKey) == util.GCMNonceLen && os.IsNotExist(conf.GetErr) {
+		conf.GetErr = conf.Configuration.upgradeOldConf()
+		return
+	}
+	var ck CipherKey
+	if err = getCipherKeyRoots(meta.CipherFilePath, &ck); err != nil {
+		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
+		return
+	}
+
+	rootCryptKey := util.CreateCryptKey(conf.Configuration.LocalDea, ck.roots, conf.Configuration.Nonce)
+	cryptKey, err := conf.Configuration.getDecryptCryptKey([]byte(rootCryptKey))
+	if err != nil {
+		conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+			util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
+		return
+	}
+	// 给configuration的Crypter字段赋值明文
+	conf.Configuration.Crypter = string(cryptKey)
+	if saveFlag {
+		if conf.GetErr = saveConfiguration(conf.Configuration); conf.GetErr != nil {
+			return
+		}
+		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
+		resetPromptNetwork()
+	}
+	util.ClearByteMemory(cryptKey)
+}
+
+// CreateConfiguration 创建默认算法(国际算法)的configuration对象
+func (conf *Conf) CreateConfiguration() {
+	conf.Configuration, conf.GetErr = createConfigurationByDea(util.IntlDea)
 }

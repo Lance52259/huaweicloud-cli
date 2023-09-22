@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
 import (
@@ -8,7 +9,6 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"time"
 )
@@ -25,7 +25,7 @@ type WaitContext struct {
 func buildWaitContext(cliContext *model.Context, response *http.Response) (*WaitContext, error) {
 	waitCtx := new(WaitContext)
 	waitCtx.profile = cliContext.Command.Profile
-	bodyBytes, err := ioutil.ReadAll(response.Body)
+	bodyBytes, err := io.ReadAll(response.Body)
 	if err != nil {
 		return waitCtx, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
 	}
@@ -36,7 +36,7 @@ func buildWaitContext(cliContext *model.Context, response *http.Response) (*Wait
 		return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
 	}
 	// 把response的body内容重新写入，供后续读取
-	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+	response.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 	waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
 	return waitCtx, nil
@@ -45,7 +45,7 @@ func buildWaitContext(cliContext *model.Context, response *http.Response) (*Wait
 func (wCtx *WaitContext) setWaitRequest() {
 	waitMap := make(map[string]string)
 	waitMap["region"] = wCtx.profile.Region
-	waitMap["project_id"] = wCtx.profile.Region
+	waitMap[model.ApiParamProjectId] = wCtx.profile.Region
 	waitMap["job_id"] = wCtx.JobId
 	wCtx.WaitRequest.Path = assignmentToPath(wCtx.WaitOpera.Path, waitMap)
 	wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
@@ -78,7 +78,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
 
 		if isJobFinish(bodyMap, wCtx.WaitOpera) {
 			// 把response的body内容重新写入，供后续读取
-			response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+			response.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 			wCtx.Response = response
 			return
 		}

@@ -1,5 +1,6 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
-package cli
+// Package resource
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package resource
 
 import (
 	"errors"
@@ -9,28 +10,10 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"math"
-	"net/http"
 	"sort"
 	"strconv"
 	"strings"
 )
-
-func compOperationDefinition(opeDef *meta.OperationDefinition, version, desc string) {
-	opeDef.Versions = addApiVersion(opeDef.Versions, version)
-	if _, ok := opeDef.Suggests[version]; !ok {
-		opeDef.Suggests[version] = desc
-	}
-}
-
-// 将接口的版本号信息保存在接口下的切片中
-func addApiVersion(versionLists []string, version string) []string {
-	if !util.IsElemInSlice(version, versionLists) {
-		versionLists = append(versionLists, version)
-		// 按字母顺序倒序保存
-		sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
-	}
-	return versionLists
-}
 
 func replaceReference(refValue interface{}) {
 	refValueMap, ok := refValue.(map[string]interface{})
@@ -63,16 +46,16 @@ func replaceReference(refValue interface{}) {
 		for i := range allOfArr {
 			replaceReference(allOfArr[i])
 		}
-	} else if refValueMap[tagOneOf] != nil {
-		oneOfArr, ok := refValueMap[tagOneOf].([]interface{})
+	} else if refValueMap[TagOneOf] != nil {
+		oneOfArr, ok := refValueMap[TagOneOf].([]interface{})
 		if !ok {
 			return
 		}
 		for i := range oneOfArr {
 			replaceReference(oneOfArr[i])
 		}
-	} else if refValueMap[tagAnyOf] != nil {
-		anyOfArr, ok := refValueMap[tagAnyOf].([]interface{})
+	} else if refValueMap[TagAnyOf] != nil {
+		anyOfArr, ok := refValueMap[TagAnyOf].([]interface{})
 		if !ok {
 			return
 		}
@@ -95,7 +78,7 @@ func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
 	apiParamRefChain = append(apiParamRefChain, refStr)
 	path := strings.ReplaceAll(refStr, refPrefix, util.NullString)
 	refTmpArr := strings.Split(path, util.RefSeparator)
-	refValue := util.GetObject(ResultMap, path, util.RefSeparator)
+	refValue := util.GetObject(apiParamMap, path, util.RefSeparator)
 	paramMap[refTmpArr[len(refTmpArr)-1]] = refValue
 	replaceReference(refValue)
 }
@@ -155,7 +138,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	}
 
 	// 此接口处理非body param
-	if pos == tagBody {
+	if pos == TagBody {
 		return nil
 	}
 
@@ -396,7 +379,7 @@ func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-	if defaultValue, ok := nextParam[config.TagDefault]; ok {
+	if defaultValue, ok := nextParam[config.DefaultStr]; ok {
 		if isInvalidDefaultValue(defaultValue) {
 			return
 		}
@@ -458,13 +441,13 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, p
 	}
 	valueArr := make(map[string]interface{}, len(propertyMap))
 	value = valueArr
-	for propertyName := range propertyMap {
-		nextParam, ok := propertyMap[propertyName].(map[string]interface{})
+	for propertyKey := range propertyMap {
+		nextParam, ok := propertyMap[propertyKey].(map[string]interface{})
 		if !ok {
 			return
 		}
-		tmpKey := changeParamName(nextParam, propertyName)
-		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyName, inParam, outParamArr)
+		tmpKey := changeParamName(nextParam, propertyKey)
+		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr)
 		if err != nil {
 			return nil, err
 		}
@@ -473,7 +456,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, p
 }
 
 func isInvalidDefaultValue(defaultValue interface{}) bool {
-	return (defaultValue == nil) || (defaultValue == util.NullString) || (defaultValue == "\"\"") || (defaultValue == "\"'")
+	return defaultValue == nil || defaultValue == util.NullString || defaultValue == `""` || defaultValue == `"'`
 }
 
 // 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
@@ -495,7 +478,7 @@ func getDefaultBodyValue(param meta.InnerParam) interface{} {
 	case string(model.BooleanType):
 		return false
 	case string(model.ObjectType):
-		return make(map[string]interface{}, 0)
+		return make(map[string]interface{})
 	}
 	return util.NullString
 }
@@ -536,7 +519,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam meta.Inne
 		inParam.Usage = desc
 	}
 
-	pos := tagBody
+	pos := TagBody
 	if tmpPos, ok := paramMap[tagIn].(string); ok {
 		pos = tmpPos
 	} else if inParam.Position != util.NullString { // 为了支持query为数组的解析
@@ -623,7 +606,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 
 	for tagName := range paramMap {
 		if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
-			if tagName == tagXml || tagName == "example" {
+			if tagName == TagXml || tagName == "example" {
 				continue
 			}
 			changeParamType(tagName, tmp)
@@ -636,7 +619,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 			continue
 		}
 		tmp, ok := paramMap[tagName].([]interface{})
-		if !ok || (tagName != tagAllOf && tagName != tagOneOf && tagName != tagAnyOf) {
+		if !ok || (tagName != tagAllOf && tagName != TagOneOf && tagName != TagAnyOf) {
 			continue
 		}
 		inParam.SpecType = tagName
@@ -684,7 +667,7 @@ func changeParamType(tagName string, paramMap map[string]interface{}) {
 
 // 如果参数上一层是“xml”，这一层的参数名称做修改
 func changeParamName(paramMap map[string]interface{}, paramName string) string {
-	if nameMap, ok := paramMap[tagXml].(map[string]interface{}); ok {
+	if nameMap, ok := paramMap[TagXml].(map[string]interface{}); ok {
 		if xmlParamName, ok := nameMap[tagName].(string); ok {
 			return xmlParamName
 		}
@@ -784,11 +767,11 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]met
 	}
 	if !bodyParam.IsPlaceholder {
 		// 若body参数解析过程中各层级均未为其命令,则将“api名+Body"作为其参数名
-		if apiName, ok := ResultMap[tagName].(string); ok {
-			setParamPlaceholder(&bodyParam, apiName + "Body")
+		if apiName, ok := apiParamMap[tagName].(string); ok {
+			setParamPlaceholder(&bodyParam, apiName+"Body")
 		}
 	}
-	bodyMap[tagBody], err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams)
+	bodyMap[TagBody], err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams)
 	if err != nil {
 		return nil, err
 	}
@@ -817,15 +800,15 @@ func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition, i
 }
 
 func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDefinition) {
-	if bodyMap[tagBody] != nil {
-		apiDef.Request.Body = bodyMap[tagBody]
+	if bodyMap[TagBody] != nil {
+		apiDef.Request.Body = bodyMap[TagBody]
 	}
 
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "{", "{{")
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "}", "}}")
 
 	if apiDef.Request.Scheme == util.NullString {
-		apiDef.Request.Scheme = model.TagHttps
+		apiDef.Request.Scheme = model.HttpsScheme
 	}
 }
 
@@ -942,7 +925,7 @@ func getBodyParamMap(paramArr []interface{}, tmpParam *meta.InnerParam) (map[str
 		if !ok {
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
 		}
-		if pos != tagBody {
+		if pos != TagBody {
 			continue
 		}
 		if bodyName, ok := paramMapTmp[tagName].(string); ok {
@@ -1157,7 +1140,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 		return nil, err
 	}
 
-	ResultMap = resultMap
+	apiParamMap = resultMap
 	// 解析参数中的相互引用
 	replaceParamArrayReference(paramArr)
 	// 将参数层层解析并赋值给apiDef：所有参数组装完成赋值给apiDef.Params；body体参数组装body模板赋值给apiDef.Request.Body
@@ -1167,17 +1150,4 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 	}
 
 	return &apiDef, nil
-}
-
-// 判断是否是dry-run模式
-func isDryRun() bool {
-	return util.DryRunMode
-}
-
-func doOutput(result string, response *http.Response, ctx *model.Context) {
-	if ctx.Command.HandleAfterRequest != nil {
-		ctx.Command.HandleAfterRequest(result, response, ctx)
-	} else {
-		util.ProcessOutput(result, ctx.Command.Output, ctx.Write)
-	}
 }

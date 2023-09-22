@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -222,7 +223,7 @@ func (z *updateZip) unZip() error {
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
 	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
-	shaValue, err := GetShaValue(url, model.TagApplicationJson)
+	shaValue, err := GetShaValue(url, model.JsonContentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
 	}
@@ -324,7 +325,7 @@ func isNeedUpdate() bool {
 	return false
 }
 
-// cli工具版本更新
+// UpdateCli 工具版本更新
 func UpdateCli(ctx *model.Context) {
 	if ctx.Command == nil {
 		return

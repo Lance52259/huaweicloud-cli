@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
@@ -11,27 +12,27 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string        `json:"name"`
-	AuthMode         meta.AuthMode `json:"mode"`
-	AccessKeyId      string        `json:"accessKeyId"`
-	SecretAccessKey  string        `json:"secretAccessKey"`
-	SecurityToken    string        `json:"securityToken"`
-	XAuthToken       string        `json:"xAuthToken,omitempty"`
-	ExpiresAt        string        `json:"expiresAt,omitempty"`
-	Region           string        `json:"region"`
-	ProjectId        string        `json:"projectId"`
-	DomainId         string        `json:"domainId"`
-	SkipSecureVerify string        `json:"skipSecureVerify"`
-	ReadTimeout      int           `json:"readTimeout"`
-	ConnectTimeout   int           `json:"connectTimeout"`
-	RetryCount       int           `json:"retryCount"`
-	AgencyDomainId   string        `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string        `json:"agencyDomainName,omitempty"`
-	AgencyName       string        `json:"agencyName,omitempty"`
-	SourceProfile    string        `json:"sourceProfile,omitempty"`
-	CustomParam      Customs       `json:"customParam,omitempty"`
-	SsoParam         *SsoParam     `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth      `json:"ssoAuth,omitempty"`
+	ProfileName      string         `json:"name"`
+	AuthMode         meta.AuthMode  `json:"mode"`
+	AccessKeyId      string         `json:"accessKeyId"`
+	SecretAccessKey  string         `json:"secretAccessKey"`
+	SecurityToken    string         `json:"securityToken"`
+	XAuthToken       string         `json:"xAuthToken,omitempty"`
+	ExpiresAt        string         `json:"expiresAt,omitempty"`
+	Region           string         `json:"region"`
+	ProjectId        string         `json:"projectId"`
+	DomainId         string         `json:"domainId"`
+	SkipSecureVerify string         `json:"skipSecureVerify"`
+	ReadTimeout      int            `json:"readTimeout"`
+	ConnectTimeout   int            `json:"connectTimeout"`
+	RetryCount       int            `json:"retryCount"`
+	AgencyDomainId   string         `json:"agencyDomainId,omitempty"`
+	AgencyDomainName string         `json:"agencyDomainName,omitempty"`
+	AgencyName       string         `json:"agencyName,omitempty"`
+	SourceProfile    string         `json:"sourceProfile,omitempty"`
+	CustomParam      Customs        `json:"customParam,omitempty"`
+	SsoParam         *SsoParam      `json:"ssoParam,omitempty"`
+	SsoAuth          *SsoAuth       `json:"ssoAuth,omitempty"`
 	config           *configuration // all profile set
 }
 
@@ -124,7 +125,7 @@ func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue strin
 	return nil
 }
 
-// 设置profile的retryCount值
+// SetRetryCount 设置profile的retryCount值
 func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.InputParam) error {
 	if retryCountParamValue.Value != util.NullString {
 		retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
@@ -136,7 +137,7 @@ func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue 
 	return nil
 }
 
-// 设置profile的skipSecureVerify值
+// SetSkpSecureVerify 设置profile的skipSecureVerify值
 func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string, needAsk bool) error {
 	if ssvValue == util.NullString {
 		return nil
@@ -172,7 +173,7 @@ func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string, needAsk boo
 	return nil
 }
 
-// 设置profile的project-id
+// SetProjectId 设置profile的project-id
 func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
 	if projectIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
@@ -183,8 +184,8 @@ func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
 	return nil
 }
 
-// 工具升级时，将原始配置文件中的projectId解密后重新存储
-func (p Profile) GetProjectId() (string, error) {
+// GetProjectId 工具升级时，将原始配置文件中的projectId解密后重新存储
+func (p *Profile) GetProjectId() (string, error) {
 	if p.ProjectId == util.NullString {
 		return util.NullString, nil
 	}
@@ -202,7 +203,7 @@ func (p *Profile) setProfileName(profileNameValue string) {
 	}
 }
 
-// 设置profile的模式
+// SetAuthMode 设置profile的模式
 func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	if certModeValue != util.NullString {
 		if !util.IsElemInSlice(certModeValue, GetCheckModeList()) {
@@ -213,7 +214,7 @@ func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 	return nil
 }
 
-// 设置profile的domain-id
+// SetDomainId 设置profile的domain-id
 func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	if domainIdValue != util.NullString {
 		if regExp, err := regexp.MatchString(domainIdRegexp, domainIdValue); err != nil || !regExp {
@@ -224,7 +225,7 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	return nil
 }
 
-// 设置加密的custom参数值
+// SetEncryptCustomValue 设置加密的custom参数值
 func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (string, error) {
 	if len(customValue) == 0 {
 		return util.NullString, nil
@@ -238,26 +239,26 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 	return base64Encode(cryptData), nil
 }
 
-// 获取解密后的custom参数值
-func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
+// GetEncryptCustomValue 获取解密后的custom参数值
+func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
 	return p.decryptData(customValue)
 }
 
-// 添加配置信息
+// SetConfiguration 添加配置信息
 func (p *Profile) SetConfiguration(config *configuration) {
 	p.config = config
 }
 
 // 校验配置项的AK和SK是否为空
-func (p Profile) isAKSKValid() bool {
+func (p *Profile) isAKSKValid() bool {
 	return p.AccessKeyId != util.NullString && p.SecretAccessKey != util.NullString
 }
 
 // 校验配置项的cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile是否为空
-func (p Profile) isAgValid() error {
+func (p *Profile) isAgValid() error {
 	if (p.AgencyDomainId == util.NullString && p.AgencyDomainName == util.NullString) || p.AgencyName == util.NullString {
 		if p.SourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
@@ -274,12 +275,12 @@ func (p Profile) isAgValid() error {
 }
 
 // 校验SsoParam对象以及其StartUrl，SsoRegion参数是否为空
-func (p Profile) isSsoValid() bool {
+func (p *Profile) isSsoValid() bool {
 	return p.SsoParam != nil && p.SsoParam.StartUrl != util.NullString && p.SsoParam.SsoRegion != util.NullString
 }
 
-// 校验各模式下的参数
-func (p Profile) IsValid() error {
+// IsValid 校验各模式下的参数
+func (p *Profile) IsValid() error {
 	if len(p.AuthMode) == 0 {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
@@ -306,7 +307,7 @@ func (p Profile) IsValid() error {
 	return nil
 }
 
-// 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
+// SetKeyAndNonceByDea 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
 func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
 	if err != nil {

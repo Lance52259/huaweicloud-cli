@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"testing"
 )
@@ -15,7 +15,7 @@ import (
 func TestPrepareForStsToken(t *testing.T) {
 	request := prepareForStsToken("test_account_id", "test_agency_urn")
 	assert.Nil(t, request.Body)
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/credentials", request.Path)
 	assert.Equal(t, util.GetMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)
@@ -39,20 +39,20 @@ func TestObtainStsTokenFromRsp(t *testing.T) {
 		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Len(t, stsTokenMap, 0)
 
-	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"test\": \"test_account_list\"}"))}
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(`{"test": "test_account_list"}`))}
 	stsTokenMap, err = obtainStsTokenFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no agency credential message.")))
 	assert.Len(t, stsTokenMap, 0)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString("{\"agency_credentials\": \"test_account_list\"}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"agency_credentials": "test_account_list"}`))
 	stsTokenMap, err = obtainStsTokenFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Agency credential message not map type.")))
 	assert.Len(t, stsTokenMap, 0)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"agency_credentials\": {\"access_key_id\": \"test_access_key_id\",\"secret_access_key\": \"test_secret_access_key\"}}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"agency_credentials": {"access_key_id": "test_access_key_id","secret_access_key": "test_secret_access_key"}}`))
 	stsTokenMap, err = obtainStsTokenFromRsp(rsp)
 	assert.Nil(t, err)
 }

@@ -23,8 +23,8 @@ func TestSetOffline(t *testing.T) {
 
 func TestSetCurrentProfile(t *testing.T) {
 	conf := configuration{}
-	conf.setCurrentProfile(TagDefault)
-	assert.Equal(t, TagDefault, conf.CurrentProfile)
+	conf.setCurrentProfile(DefaultStr)
+	assert.Equal(t, DefaultStr, conf.CurrentProfile)
 }
 
 func TestSetAgreePrivacy_configure(t *testing.T) {
@@ -254,29 +254,30 @@ func TestCheckNewSet(t *testing.T) {
 }
 
 func TestModifyAndSaveConfiguration(t *testing.T) {
-	conf, err := CreateConfiguration()
+	conf, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	conf.CurrentProfile = "test"
-	paramMap[Lang] = &meta.InputParam{Value: util.LangEn}
-	err = ModifyAndSaveConfiguration(conf, util.NullString, paramMap)
+	inputParams := buildConfigParamMap()
+	inputParams[Lang] = &meta.InputParam{Value: util.LangEn}
+	err = ModifyAndSaveConfiguration(conf, util.NullString, inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 
-	paramMap[Lang] = &meta.InputParam{Value: util.LangCn}
-	paramMap[Mode] = &meta.InputParam{Value: "test"}
-	err = ModifyAndSaveConfiguration(conf, TagDefault, paramMap)
+	inputParams[Lang] = &meta.InputParam{Value: util.LangCn}
+	inputParams[Mode] = &meta.InputParam{Value: "test"}
+	err = ModifyAndSaveConfiguration(conf, DefaultStr, inputParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(GetShowModeList()))))
 
-	paramMap[AgName] = &meta.InputParam{Value: "test"}
-	err = ModifyProfile(conf, TagDefault, paramMap)
+	inputParams[AgName] = &meta.InputParam{Value: "test"}
+	err = ModifyProfile(conf, DefaultStr, inputParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
-	delete(paramMap, Lang)
-	delete(paramMap, AgName)
-	paramMap[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
+	delete(inputParams, Lang)
+	delete(inputParams, AgName)
+	inputParams[Mode] = &meta.InputParam{Value: string(meta.AkSk), HasParsed: true}
 }
 
 func TestSetLangByInputParam(t *testing.T) {
@@ -327,7 +328,7 @@ func TestSetWarningByInputParam(t *testing.T) {
 }
 
 func TestSetProfileValue(t *testing.T) {
-	config, err := CreateConfiguration()
+	config, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(meta.InputParams{Mode: &meta.InputParam{Value: "test"}}, &profile)
@@ -362,7 +363,7 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
 
 	profile.AccessKeyId = util.NullString
-	err = setProfileValue(paramMap, &profile)
+	err = setProfileValue(buildConfigParamMap(), &profile)
 	assert.Nil(t, err)
 
 	profile.AccessKeyId = util.NullString
@@ -399,7 +400,7 @@ func TestCreateConfigureByParam(t *testing.T) {
 }
 
 func TestSetDeaByInputParam(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

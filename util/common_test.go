@@ -4,7 +4,6 @@ package util
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,9 +16,9 @@ var (
 	jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
 	jsonSuffixStr = `"Parents": [{"first": "Melania","last": "Trump"},{"Fist": "Donald","Last": "Trump"}]`
 	jsonStr       = `{` + jsonPrefixStr + `"Age": 12,` + jsonSuffixStr + `}`
-	text     = "hello world"
-	path     = "test.txt"
-	testPath = "test"
+	text          = "hello world"
+	path          = "test.txt"
+	testPath      = "test"
 )
 
 func TestIsDigits(t *testing.T) {
@@ -55,14 +54,19 @@ func TestIsElemInSliceIgnoreCase(t *testing.T) {
 
 func TestJsonOutput(t *testing.T) {
 	input := `{"test": {"description": "\u7b2c01\u4e2a\u6d4b\u8bd5de\u6570\u636e","name": "test\u503c\u5728\u6b64O"}}`
-	output := "{\n  \"test\": {\n    \"description\": \"第01个测试de数据\",\n    \"name\": \"test值在此O\"\n  }\n}"
+	outputStr := `{
+  "test": {
+    "description": "第01个测试de数据",
+    "name": "test值在此O"
+  }
+}`
 	opi := &OutputInfo{FilterExpression: NullString}
 	result, err := JsonOutput(opi, input)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, output, result)
+	assert.Equal(t, outputStr, result)
 
 	input = `{"test": {"description":`
 	opi = &OutputInfo{FilterExpression: JsonFormat}
@@ -94,13 +98,17 @@ func TestPrettyJsonPrint(t *testing.T) {
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 
-	jsonStr, err := ToEscapeByte(nil)
+	str, err := ToEscapeByte(nil)
 	if err != nil {
 		return
 	}
-	result := "{\"response_body\":" + string(jsonStr) + ",\"response_header\":" + string(jsonStr) + "}"
+	result := `{"response_body":` + string(str) + `,"response_header":` + string(str) + "}"
 	UnicodeAndPrintPrettyJson(write, result)
-	expect = "{\n  \"response_body\": null,\n  \"response_header\": null\n}\n"
+	expect = `{
+  "response_body": null,
+  "response_header": null
+}
+`
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
@@ -114,7 +122,7 @@ func TestCheckInputFileSize(t *testing.T) {
 	fileName := filepath.Join(filePath, "Test.json")
 	_, err = CheckInputFileSize(fileName, MaxMetadataFileSize)
 	assert.NotNil(t, err)
-	err = ioutil.WriteFile(fileName, []byte("HUA WEI CLOUD CLI"), 0600)
+	err = os.WriteFile(fileName, []byte("HUA WEI CLOUD CLI"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -240,7 +248,7 @@ func TestGetFilteredJsonResult(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "\"test\"", filtered)
+	assert.Equal(t, `"test"`, filtered)
 
 	opi.FilterExpression = "length(" + AtSign + ")"
 	filtered, err = GetFilteredJsonResult(opi, originStr)
@@ -258,10 +266,10 @@ func TestClearByteMemory(t *testing.T) {
 func TestUnquoteValue(t *testing.T) {
 	value := UnquoteValue("ss")
 	assert.Equal(t, "ss", value)
-	value = UnquoteValue("\"ss\"")
+	value = UnquoteValue(`"ss"`)
 	assert.Equal(t, "ss", value)
-	value = UnquoteValue("\"ss")
-	assert.Equal(t, "\"ss", value)
+	value = UnquoteValue(`"ss`)
+	assert.Equal(t, `"ss`, value)
 }
 
 func TestBracketJoined(t *testing.T) {

@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -13,7 +14,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"sort"
 	"strings"
@@ -43,13 +43,13 @@ func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 
 	// step2: 生成衍生AK/SK的Cred信息
 	signedHeaderKeys := signedHeaders(req.Header)
-	canonicalRequest, err := canonicalRequest(req, signedHeaderKeys)
+	canonicalReq, err := canonicalRequest(req, signedHeaderKeys)
 	if err != nil {
 		return err
 	}
 
 	info := t.UTC().Format(util.DerivedDateFormat) + util.RefSeparator + derivedAKSKAuth.regionId + util.RefSeparator + derivedAKSKAuth.derivedAuthServiceName
-	stringToSign, err := stringToSignDerived(canonicalRequest, info, t)
+	stringToSign, err := stringToSignDerived(canonicalReq, info, t)
 	if err != nil {
 		return err
 	}
@@ -125,14 +125,14 @@ func canonicalHeaders(req *http.Request, signerHeaders []string) string {
 
 // Body体hash转换编码
 func canonicalBody(req *http.Request) (string, error) {
-	bodyBytes, err := ioutil.ReadAll(req.Body)
+	bodyBytes, err := io.ReadAll(req.Body)
 	if err != nil {
 		return util.NullString, err
 	}
 	defer req.Body.Close()
 
 	// 把request的body内容重新写入，供后续读取
-	req.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+	req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 	hash := sha256.New()
 	if bodyBytes == nil {
 		bodyBytes = []byte(util.NullString)

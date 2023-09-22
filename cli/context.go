@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -5,13 +6,12 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
-	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"regexp"
 	"strings"
 )
 
-// 构建Context对象：处理参数存放位置和profile信息
+// BuildCLIContext 构建Context对象：处理参数存放位置和profile信息
 func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
 	err := ctx.TransformInputParams()
 	if err != nil {
@@ -53,15 +53,15 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 			err = util.UseTagError(err)
 			return
 		}
-		ctx.PathParams[model.UserProjectId] = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.PathParams[model.ApiParamProjectId] = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		ctx.ProjectIdParam = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
-	inputProjectId, ok := ctx.AuthParams[model.UserProjectId]
+	inputProjectId, ok := ctx.AuthParams[model.ApiParamProjectId]
 	if ctx.Command.HasProjectIdParam && ok {
 		ctx.ProjectIdParam = inputProjectId
-		systemProjectIdKey = model.UserProjectId
+		systemProjectIdKey = model.ApiParamProjectId
 		systemProjectIdValue = inputProjectId.Value
 		return
 	}
@@ -87,7 +87,7 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 		if err != nil {
 			continue
 		}
-		if paramKey == model.UserProjectId {
+		if paramKey == model.ApiParamProjectId {
 			projectIdKey = paramKey
 			projectIdValue = val
 			return
@@ -140,7 +140,7 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 		return util.UseTagError(err)
 	}
 
-	cliRequest.Scheme = model.TagHttps
+	cliRequest.Scheme = model.HttpsScheme
 	buildAuthMode(ctx, cliRequest)
 	if ctx.Command.Profile.AuthMode == meta.XAuthToken {
 		return nil
@@ -157,7 +157,7 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
 func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 	// 当云服务API本身包含"X-Domain-Id"参数时，不再自动赋值，避免原参数值被覆盖
-	if domainHeader, ok := cliRequest.Headers[xDomainId]; ok && domainHeader != nil && domainHeader.Value != util.NullString {
+	if domainHeader, ok := cliRequest.Headers[HeaderXDomainId]; ok && domainHeader != nil && domainHeader.Value != util.NullString {
 		return nil
 	}
 	// 当云服务API不经过IAM时，请求头不必添加 "X-Domain-Id"
@@ -165,14 +165,14 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 		return nil
 	}
 	if ctx.DomainIdParam != nil && ctx.DomainIdParam.Value != util.NullString {
-		cliRequest.Headers[xDomainId] = ctx.DomainIdParam
+		cliRequest.Headers[HeaderXDomainId] = ctx.DomainIdParam
 		return nil
 	}
 	if ctx.Command.Profile.DomainId == util.NullString {
 		setDomainIdByRemote(ctx)
 	}
 	if ctx.Command.Profile.DomainId != util.NullString {
-		cliRequest.Headers[xDomainId] = &meta.InputParam{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[HeaderXDomainId] = &meta.InputParam{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
@@ -181,7 +181,7 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
 func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) {
 	// 当云服务API本身包含"X-Project-Id"参数时，不再自动赋值，避免原参数值被覆盖
-	if projectHeader, ok := cliRequest.Headers[xProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
+	if projectHeader, ok := cliRequest.Headers[HeaderXProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
 		return
 	}
 	// 当云服务API不经过IAM时，请求头不必添加 "X-Project-Id"
@@ -189,14 +189,14 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionV
 		return
 	}
 	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
-		cliRequest.Headers[xProjectId] = ctx.ProjectIdParam
+		cliRequest.Headers[HeaderXProjectId] = ctx.ProjectIdParam
 		return
 	}
 	if !ctx.Command.HasProjectIdParam {
 		setProjectIdByRemote(ctx, regionValue)
 	}
 	if ctx.Command.Profile.ProjectId != util.NullString {
-		cliRequest.Headers[xProjectId] = &meta.InputParam{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[HeaderXProjectId] = &meta.InputParam{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 }
 
@@ -206,42 +206,6 @@ func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParam) (meta
 	return cliRequest, err
 }
 
-// 赋值APIE以及OBS相关请求地址
-func SetDependencyRequestUrl() error {
-	if !isAllowReqUrl(apiExplorerDomain) {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, apiExplorerDomain))
-	}
-	servicesUrl = apiExplorerDomain + "/v4/products?online_cli=true"
-	versionListUrl = apiExplorerDomain + "/v2/versions"
-	apiListUrl = apiExplorerDomain + "/v3/apis"
-	if util.IsElemInSlice(util.Station, util.SupportV2GroupsStation) {
-		endPointsUrl = apiExplorerDomain + "/v2/groups"
-	} else {
-		endPointsUrl = apiExplorerDomain + "/v1/groups"
-	}
-
-	apiUrl = apiExplorerDomain + "/v4/apis/detail"
-	errCenterSolUrl = apiExplorerDomain + "/v2/errors"
-	apiDiagnosisSolUrl = apiDiagnosisDomain + "/v1/raw-solutions"
-	// beta环境的obs地址特殊，暂不校验
-	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))
-	}
-	system.CliToolUrl = system.DepositoryUrl + "/cli/"
-	system.OriginRepoUrl = system.DepositoryUrl + "/openapi-metadata/"
-	return nil
-}
-
-func isAllowReqUrl(reqUrl string) bool {
-	// 伙伴云暂不校验
-	if !util.IsElemInSlice(util.Station, util.NeedCheckUrlStation) {
-		return true
-	}
-	// 校验请求协议与地址
-	return strings.HasPrefix(reqUrl, model.TagHttps) &&
-		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))
-}
-
 func buildInputParams(command *model.Command, inputParams []string) (meta.InputParams, error) {
 	params := make(meta.InputParams, len(inputParams))
 	for _, param := range inputParams {
@@ -249,7 +213,7 @@ func buildInputParams(command *model.Command, inputParams []string) (meta.InputP
 		if paramKey == util.NullString {
 			return params, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
 		}
-		if strings.EqualFold(paramKey, model.ParamHelp) && paramValue == util.NullString {
+		if strings.EqualFold(paramKey, util.ParamPrefix+util.Help) && paramValue == util.NullString {
 			command.IsHelp = true
 		}
 		if command.IsAutoComplete {

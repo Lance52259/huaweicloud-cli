@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
@@ -5,7 +6,7 @@ import (
 	"encoding/json"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"time"
 )
@@ -29,7 +30,7 @@ func IsAlreadyTimeOut() bool {
 func getTimeRecordMessage() (TimeRecordFile, error) {
 	var timeRecordFile TimeRecordFile
 	filePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-	b, err := ioutil.ReadFile(filePath)
+	b, err := os.ReadFile(filePath)
 	if err != nil {
 		return timeRecordFile, err
 	}
@@ -43,18 +44,16 @@ func SaveTimeRecord() {
 		timeRecordFile = TimeRecordFile{}
 	}
 	timeRecordFile.PromptUpdate = time.Now()
-	timeBytes, err := json.Marshal(timeRecordFile)
-	if err != nil {
+	var timeBytes []byte
+	if timeBytes, err = json.Marshal(timeRecordFile); err != nil {
 		return
 	}
-	path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-	err = ioutil.WriteFile(path, timeBytes, 0600)
-	if err != nil {
+	if err = os.WriteFile(filepath.Join(meta.RootPath, meta.TimeRecordFile), timeBytes, 0600); err != nil {
 		return
 	}
 }
 
-// 获取configure对象失败时给AgreePrivacy字段赋默认值
+// SetAgreePrivacyByTimeRecord 获取configure对象失败时给AgreePrivacy字段赋默认值
 func SetAgreePrivacyByTimeRecord(conf *Conf) {
 	if conf.GetErr != nil {
 		if NoConfigExistError(conf.GetErr.Error()) {
@@ -63,34 +62,28 @@ func SetAgreePrivacyByTimeRecord(conf *Conf) {
 				conf.Configuration.setAgreePrivacy(GetAgreePrivacyByEnv())
 				return
 			}
-			c, err := SaveAgreePrivacyToFile()
-			if err == nil {
-				conf.Configuration = c
-				conf.GetErr = nil
-				// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
+
+			if err := SaveAgreePrivacyToFile(conf); err == nil {
+				// AgreePrivacy字段置为true后,将timeRecord.json文件中的PromptNetwork字段重置
 				resetPromptNetwork()
 			} else {
 				conf.Configuration.setAgreePrivacy(util.TrueStr)
 			}
 		} else {
-			// 当配置文件读取错误，执行configure命令时，给agree赋初始值
+			// 当配置文件读取错误,执行configure命令时,给agree赋初始值
 			conf.Configuration.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		}
 	}
 }
 
-// 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
-func SaveAgreePrivacyToFile() (*configuration, error) {
-	c, err := CreateConfiguration()
-	if err != nil {
-		return nil, err
+// SaveAgreePrivacyToFile 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
+func SaveAgreePrivacyToFile(conf *Conf) error {
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return conf.GetErr
 	}
-	c.setAgreePrivacy(util.TrueStr)
-	err = saveConfiguration(c)
-	if err != nil {
-		return nil, err
-	}
-	return c, nil
+	conf.Configuration.setAgreePrivacy(util.TrueStr)
+	return saveConfiguration(conf.Configuration)
 }
 
 // 与用户交互确认同意隐私声明，并将同意信息写入配置文件
@@ -110,13 +103,10 @@ func askForAgreePrivacy(conf *Conf) bool {
 			util.Errorln(util.UseTagError(conf.GetErr))
 			return false
 		}
-		c, err := SaveAgreePrivacyToFile()
-		if err != nil {
+		if err = SaveAgreePrivacyToFile(conf); err != nil {
 			util.Errorln(util.UseTagError(err))
 			return false
 		}
-		conf.Configuration = c
-		conf.GetErr = nil
 		return true
 	}
 	conf.Configuration.setAgreePrivacy(util.TrueStr)
@@ -128,7 +118,7 @@ func askForAgreePrivacy(conf *Conf) bool {
 	return true
 }
 
-// 首次联网前确认
+// ConfirmAccessToNetwork 首次联网前确认
 func ConfirmAccessToNetwork(conf *Conf) bool {
 	if isAgreePrivacy(conf) {
 		return true
@@ -143,11 +133,10 @@ func isAgreePrivacy(conf *Conf) bool {
 }
 
 func hasAgreePrivacy() bool {
-	recordMessage, err := getTimeRecordMessage()
-	if err != nil {
-		return false
+	if recordMessage, err := getTimeRecordMessage(); err == nil {
+		return !recordMessage.PromptNetwork.IsZero()
 	}
-	return !recordMessage.PromptNetwork.IsZero()
+	return false
 }
 
 func resetPromptNetwork() {
@@ -157,13 +146,11 @@ func resetPromptNetwork() {
 		return
 	}
 	newTimeRecordFile.PromptUpdate = timeRecordFile.PromptUpdate
-	timeBytes, err := json.Marshal(newTimeRecordFile)
-	if err != nil {
+	var timeBytes []byte
+	if timeBytes, err = json.Marshal(newTimeRecordFile); err != nil {
 		return
 	}
-	path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-	err = ioutil.WriteFile(path, timeBytes, 0600)
-	if err != nil {
+	if err = os.WriteFile(filepath.Join(meta.RootPath, meta.TimeRecordFile), timeBytes, 0600); err != nil {
 		return
 	}
 }

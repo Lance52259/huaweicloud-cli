@@ -27,7 +27,7 @@ func TestSortPromptSuggest(t *testing.T) {
 	assert.Equal(t, expectedResult, suggestList)
 
 	suggestList = []prompt.Suggest{
-		{Text: util.ParamPrefix + model.UserProjectId, Description: model.UserProjectId},
+		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
 		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
 	}
 	sortPromptSuggest(suggestList)
@@ -35,7 +35,7 @@ func TestSortPromptSuggest(t *testing.T) {
 
 	suggestList = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
-		{Text: util.ParamPrefix + model.UserProjectId, Description: model.UserProjectId},
+		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
 	}
 	sortPromptSuggest(suggestList)
 	assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)

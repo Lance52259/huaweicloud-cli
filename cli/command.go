@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -9,6 +10,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -25,7 +27,7 @@ func printServiceInfo(service string, write io.Writer) {
 }
 
 func printServiceOperations(cmd *model.Command, write io.Writer) {
-	operations, err := getServiceOperations(cmd)
+	operations, err := resource.GetServiceOperations(cmd)
 	if err != nil {
 		fmt.Println()
 		util.Errorln(err)
@@ -120,10 +122,10 @@ func printOperationMethod(method string, write io.Writer) {
 
 func printOperationParams(cmd *model.Command, write io.Writer) {
 	var params []string
-	paramInfo := regionHelpStr + getRegionOrProjectUsage(config.RegionWithCli)
+	paramInfo := "--cli-region\n    required\tstring\t" + getRegionOrProjectUsage(config.RegionWithCli)
 	params = append(params, paramInfo)
 	paramsLib := cmd.Definition.Params
-	sort.Sort(ParamSlice(paramsLib))
+	sort.Sort(resource.ParamSlice(paramsLib))
 	var paramType string
 	symbol := "。"
 	if cmd.Conf.Configuration.Language == util.LangEn {

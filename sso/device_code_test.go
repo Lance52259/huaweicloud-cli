@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"testing"
 )
@@ -33,8 +33,8 @@ func TestPrepareForDeviceCode(t *testing.T) {
 		return
 	}
 	assert.Len(t, request.Body, 3)
-	assert.Contains(t, bodyStr, "\"start_url\":\"https://test.com\"")
-	assert.Equal(t, model.TagHttps, request.Scheme)
+	assert.Contains(t, bodyStr, `"start_url":"https://test.com"`)
+	assert.Equal(t, model.HttpsScheme, request.Scheme)
 	assert.Equal(t, "/v1/device/authorize", request.Path)
 	assert.Equal(t, util.PostMethod, request.Method)
 	assert.False(t, request.XApiExplorerAuth)
@@ -58,7 +58,7 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 		util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 	assert.Nil(t, dc)
 
-	rsp := &http.Response{StatusCode: 200, Body: ioutil.NopCloser(bytes.NewBufferString("{\"device_code\": \"test_device_code\"}"))}
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(`{"device_code": "test_device_code"}`))}
 	dc, err = obtainDeviceCodeFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		"Response body has no verification_uri_complete.")))
@@ -69,9 +69,9 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	assert.Equal(t, util.NullString, dc.VerificationUri)
 	assert.Equal(t, int64(0), dc.ExpireAt)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"device_code\": \"test_device_code\",\"verification_uri_complete\":" +
-			" \"test_verification_uri_complete\",\"expires_in\": \"test_expires_in\"}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "test_device_code","verification_uri_complete":` +
+			` "test_verification_uri_complete","expires_in": "test_expires_in"}`))
 	dc, err = obtainDeviceCodeFromRsp(rsp)
 	assert.Nil(t, err)
 	if err != nil {
@@ -81,9 +81,9 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	assert.Equal(t, "test_verification_uri_complete", dc.VerificationUri)
 	assert.Equal(t, int64(0), dc.ExpireAt)
 
-	rsp.Body = ioutil.NopCloser(bytes.NewBufferString(
-		"{\"device_code\": \"test_device_code\",\"verification_uri_complete\":" +
-			" \"test_verification_uri_complete\",\"expires_in\": 123}"))
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "test_device_code","verification_uri_complete":` +
+			` "test_verification_uri_complete","expires_in": 123}`))
 	dc, err = obtainDeviceCodeFromRsp(rsp)
 	assert.Nil(t, err)
 	if err != nil {

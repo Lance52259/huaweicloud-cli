@@ -9,10 +9,19 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strings"
 	"testing"
 )
+
+func setOnlineModeForTest() {
+	meta.SetMetadataPath(util.FalseStr)
+}
+
+func setOfflineModeForTest() {
+	meta.SetMetadataPath(util.TrueStr)
+}
 
 func TestIsServiceValid(t *testing.T) {
 	ctx, err := prepareContextForTest(nil)
@@ -75,7 +84,6 @@ func TestMatchService(t *testing.T) {
 		{Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true}}
-	tempGlobal := config.IsGlobalService
 	command := &model.Command{Service: "hwcloudclitest"}
 	err := matchService(command, serviceDefinition)
 	assert.Equal(t, "HWCloudCliTest", command.Service)
@@ -94,7 +102,7 @@ func TestMatchService(t *testing.T) {
 	assert.Equal(t, "管理与部署", command.ServiceCategory)
 	assert.Nil(t, err)
 	assert.True(t, config.IsGlobalService)
-	config.IsGlobalService = tempGlobal
+	config.IsGlobalService = false
 }
 
 func TestIsOperationValid(t *testing.T) {
@@ -155,15 +163,23 @@ func TestIsOperationValidForOnline(t *testing.T) {
 	assert.False(t, command.IsMultipleVersion)
 }
 
+func buildCommandForTest() (*model.Command, error) {
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
+	if err != nil {
+		return nil, err
+	}
+	return ctx.Command, nil
+}
+
 func TestMatchOperation(t *testing.T) {
-	testCommand, err := buildCommandForTest()
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	for _, service := range []string{"HWCloudCliTest", "HWCloudCliTestTriple"} {
-		testCommand.Service = service
-		operations, err := getServiceOperations(testCommand)
+		ctx.Command.Service = service
+		operations, err := resource.GetServiceOperations(ctx.Command)
 		assert.Nil(t, err)
 		assert.NotNil(t, operations)
 		if err != nil || len(operations.ApiList) == 0 {
@@ -176,21 +192,21 @@ func TestMatchOperation(t *testing.T) {
 			version = definition.Versions[0]
 			break
 		}
-		testCommand.Operation = api
-		err = matchOperation(testCommand, operations)
+		ctx.Command.Operation = api
+		err = matchOperation(ctx.Command, operations)
 		assert.Nil(t, err)
-		if testCommand.IsMultipleVersion {
-			assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.Operation))
+		if ctx.Command.IsMultipleVersion {
+			assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(ctx.Command.Operation))
 		} else {
-			assert.Equal(t, api, strings.ToLower(testCommand.Operation))
+			assert.Equal(t, api, strings.ToLower(ctx.Command.Operation))
 		}
-		testCommand.Operation = api + util.RefSeparator + version
-		err = matchOperation(testCommand, operations)
+		ctx.Command.Operation = api + util.RefSeparator + version
+		err = matchOperation(ctx.Command, operations)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.Operation))
+		assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(ctx.Command.Operation))
 	}
 }
 
@@ -343,4 +359,17 @@ func TestRegionErrorMessage(t *testing.T) {
 
 	err = regionErrorMessage(endpoints, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))
+}
+
+func TestGetRegionsFromEndpoints(t *testing.T) {
+	endpoints := &meta.EndpointList{}
+	regions := getRegionsFromEndpoints(endpoints)
+	assert.True(t, len(regions) == 0)
+	endpoints.GroupList = []meta.EndpointDefinition{
+		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
+		{Region: "test1", GroupId: "testGroupId2", Endpoints: []string{"test2.endpoint.xx"}},
+		{Region: "test2", GroupId: "testGroupId2", Endpoints: []string{"test3.endpoint.xx"}},
+	}
+	regions = getRegionsFromEndpoints(endpoints)
+	assert.Len(t, regions, 2)
 }

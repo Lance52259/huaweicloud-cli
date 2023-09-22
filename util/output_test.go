@@ -37,7 +37,6 @@ var (
 			paramMap3,
 		},
 	}
-	paramKey = "output-rows"
 )
 
 func TestDuplicate(t *testing.T) {
@@ -485,81 +484,85 @@ func TestCheckCols(t *testing.T) {
 }
 
 func TestGetPathValue(t *testing.T) {
-	res, err := getPathValue("test", paramMap4, paramKey)
+	res, err := getPathValue("test", paramMap4, "output-rows")
 	assert.Nil(t, err)
 	assert.Nil(t, res)
 
-	res, err = getPathValue("vpcs[].id", paramMap4, paramKey)
+	res, err = getPathValue("vpcs[].id", paramMap4, "output-rows")
 	assert.Nil(t, err)
 	assert.NotNil(t, res)
 
-	_, err = getPathValue("vpcs[.id", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[.id", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "SyntaxError: Expected tStar, received: tDot"))
 
-	_, err = getPathValue("vpcs[].id]", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[].id]", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, "output-rows"))
 
-	_, err = getPathValue("vpcs[].id?", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[].id?", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, "output-rows"))
 
-	_, err = getPathValue("vpcs[1,2]", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[1,2]", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"))
 
-	_, err = getPathValue("vpcs[1", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[1", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
-	_, err = getPathValue("vpcs[1:2", paramMap4, paramKey)
+	_, err = getPathValue("vpcs[1:2", paramMap4, "output-rows")
 	assert.Nil(t, err)
 }
 
 func TestHandleIncorrectFiled(t *testing.T) {
-	err := handleIncorrectFiled("vpcs", paramMap4, paramKey)
+	err := handleIncorrectFiled("vpcs", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", LeftBracket))
 
-	err = handleIncorrectFiled("vpcs[", paramMap4, paramKey)
+	err = handleIncorrectFiled("vpcs[", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
-	err = handleIncorrectFiled("id[2]", paramMap4, paramKey)
+	err = handleIncorrectFiled("id[2]", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "id"))
 
-	err = handleIncorrectFiled("1[2]", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "SyntaxError: Invalid token: tNumber"))
+	err = handleIncorrectFiled("1[2]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows",
+		"SyntaxError: Invalid token: tNumber"))
 
-	err = handleIncorrectFiled("vpcs[2].name", paramMap4, paramKey)
+	err = handleIncorrectFiled("vpcs[2].name", paramMap4, "output-rows")
 	assert.Nil(t, err)
 }
 
 func TestHandleArrayIndexError(t *testing.T) {
-	err := handleArrayIndexError(paramMap4, "1", paramKey, "vpcs[1]")
+	err := handleArrayIndexError(paramMap4, "1", "output-rows", "vpcs[1]")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, "output-rows", "vpcs[1]"))
 
-	err = handleArrayIndexError(paramMap4["vpcs"], "a", paramKey, "vpcs[a]")
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "strconv.Atoi: parsing \"a\": invalid syntax"))
+	err = handleArrayIndexError(paramMap4["vpcs"], "a", "output-rows", "vpcs[a]")
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows",
+		`strconv.Atoi: parsing "a": invalid syntax`))
 
-	err = handleArrayIndexError(paramMap4["vpcs"], "4", paramKey, "vpcs[4]")
+	err = handleArrayIndexError(paramMap4["vpcs"], "4", "output-rows", "vpcs[4]")
 	EqualError(t, err, GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, "output-rows", "vpcs[4]", "3", "4"))
 
-	err = handleArrayIndexError(paramMap4["vpcs"], "0", paramKey, "vpcs[0]")
+	err = handleArrayIndexError(paramMap4["vpcs"], "0", "output-rows", "vpcs[0]")
 	assert.Nil(t, err)
 }
 
 func TestGetArrayIndexValue(t *testing.T) {
-	_, err := getArrayIndexValue("vpcs", paramMap4, paramKey)
+	_, err := getArrayIndexValue("vpcs", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", LeftBracket))
 
-	_, err = getArrayIndexValue("test[1]", paramMap4, paramKey)
+	_, err = getArrayIndexValue("test[1]", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "test"))
 
-	_, err = getArrayIndexValue("vpcs[1", paramMap4, paramKey)
+	_, err = getArrayIndexValue("vpcs[1", paramMap4, "output-rows")
 	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "output-rows", RightBracket))
 
-	_, err = getArrayIndexValue("vpcs[?]", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "SyntaxError: Invalid token: tRbracket"))
+	_, err = getArrayIndexValue("vpcs[?]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows",
+		"SyntaxError: Invalid token: tRbracket"))
 
-	_, err = getArrayIndexValue("vpcs[1[]", paramMap4, paramKey)
-	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows", "strconv.Atoi: parsing \"1[\": invalid syntax"))
+	_, err = getArrayIndexValue("vpcs[1[]", paramMap4, "output-rows")
+	EqualError(t, err, GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, "output-rows",
+		`strconv.Atoi: parsing "1[": invalid syntax`))
 
-	_, err = getArrayIndexValue("vpcs[0]", paramMap4, paramKey)
+	_, err = getArrayIndexValue("vpcs[0]", paramMap4, "output-rows")
 	assert.Nil(t, err)
 }
 
@@ -611,7 +614,7 @@ func TestGetTerminalWide(t *testing.T) {
 }
 
 func TestCompleteColumns(t *testing.T) {
-	outputDef := &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: paramKey}
+	outputDef := &OutputInfo{Fields: []string{TableNum, "enterprise_project_id"}, FilterExpression: "enterprise_project_id", TableRowsKey: "output-rows"}
 	err := completeColumns(outputDef, paramMap1)
 	EqualError(t, err, GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, "output-rows", "enterprise_project_id"))
 
@@ -638,7 +641,12 @@ func TestTableOutput(t *testing.T) {
     "previous_marker": "testPreviousMarker",
     "current_count": 18
   }}`
-	opi := &OutputInfo{OutputFormat: TableFormat, TableRowsKey: "output-rows", TableColsKey: "cli-output-cols", Fields: []string{TableNum, "id"}, FilterExpression: "vpcs[]"}
+	opi := &OutputInfo{
+		OutputFormat:     TableFormat,
+		TableRowsKey:     "output-rows",
+		TableColsKey:     "cli-output-cols",
+		Fields:           []string{TableNum, "id"},
+		FilterExpression: "vpcs[]"}
 	tableRes, err := TableOutput(opi, outputTest)
 	assert.Nil(t, err)
 	if err != nil {
@@ -655,7 +663,8 @@ func TestTableOutput(t *testing.T) {
 	assert.Equal(t, except, tableRes)
 	opi.FilterExpression = "vpc[]"
 	tableRes, err = TableOutput(opi, outputTest)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, opi.TableRowsKey, "vpc"))))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat,
+		GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, opi.TableRowsKey, "vpc"))))
 	assert.Equal(t, PrettyJsonStr(outputTest), tableRes)
 }
 
@@ -670,7 +679,9 @@ func TestSystemCmdOutput_complex(t *testing.T) {
 	write.Reset()
 	opi = &OutputInfo{OutputFormat: RawFormat, FilterExpression: "response_body.token.catalog[0].endpoints[0].[interface,region,region_id,url]"}
 	ProcessOutput(bodyStr, opi, write)
-	except = "[\n  \"public\",\n  \"br-iaas-odin1\",\n  \"br-iaas-odin1\",\n  \"requestSchema://test.endpoint/v1/testId\"\n]\n"
+	except = LeftBracket + NewlineSeparator + `  "public",` + NewlineSeparator + `  "br-iaas-odin1",` + NewlineSeparator +
+		`  "br-iaas-odin1",` + NewlineSeparator + `  "requestSchema://test.endpoint/v1/testId"` + NewlineSeparator +
+		RightBracket + NewlineSeparator
 	assert.Equal(t, except, write.String())
 	write.Reset()
 	opi = &OutputInfo{OutputFormat: TableFormat, Fields: []string{TableNum, "interface", "region", "region_id", "url"},
@@ -691,26 +702,29 @@ func TestQuoteSpecialKey(t *testing.T) {
 	v := quoteSpecialColKey("test")
 	assert.Equal(t, "test", v)
 	v = quoteSpecialColKey("test case")
-	assert.Equal(t, "\"test case\"", v)
+	assert.Equal(t, `"test case"`, v)
 	v = quoteSpecialColKey("中文")
-	assert.Equal(t, "\"中文\"", v)
-	v = quoteSpecialColKey("\"test中文\"")
-	assert.Equal(t, "\"test中文\"", v)
+	assert.Equal(t, `"中文"`, v)
+	v = quoteSpecialColKey(`"test中文"`)
+	assert.Equal(t, `"test中文"`, v)
 }
 
 func TestGetTableLines_En(t *testing.T) {
 	opi := &OutputInfo{
-		OutputFormat:     TableFormat,
-		FilterExpression: "[].{\"" + "Product Name" + "\":" + "product_short" + ",\"" + "Error Code" + "\":error_code,\"" + "Error Message" + "\":error_message,\"" + "Description" + "\":error_description,\"" + "Action" + "\":error_solution}",
-		Fields:           []string{TableNum, "Product Name", "Error Code", "Error Message", "Description", "Action"},
+		OutputFormat: TableFormat,
+		FilterExpression: `[].{"Product Name":product_short,"Error Code":error_code,"Error Message":error_message,` +
+			`"Description":error_description,"Action":error_solution}`,
+		Fields: []string{TableNum, "Product Name", "Error Code", "Error Message", "Description", "Action"},
 	}
 	es := []interface{}{
 		map[string]interface{}{
 			"error_code":        "Common.0011",
 			"error_description": "Failed to query JobVO using jobId.",
 			"error_message":     "query job fail.",
-			"error_solution":    "Check whether the jobId value is correct. If the jobId value is correct, check whether the request is delivered to the target EVS service node. If the request has been delivered, contact customer service to locate the fault.",
-			"product_short":     "EVS",
+			"error_solution": "Check whether the jobId value is correct. If the jobId value is correct," +
+				" check whether the request is delivered to the target EVS service node. " +
+				"If the request has been delivered, contact customer service to locate the fault.",
+			"product_short": "EVS",
 		}}
 	tableLines, err := GetTableLines(opi, es)
 	assert.Nil(t, err)
@@ -731,24 +745,27 @@ func TestGetTableLines_En(t *testing.T) {
 
 func TestGetTableLines_Cn(t *testing.T) {
 	opi := &OutputInfo{
-		OutputFormat:     TableFormat,
-		FilterExpression: "[].{\"" + "产品名称" + "\":" + "product_short" + ",\"" + "错误码" + "\":error_code,\"" + "错误信息" + "\":error_message,\"" + "描述" + "\":error_description,\"" + "处理措施" + "\":error_solution}",
-		Fields:           []string{TableNum, "产品名称", "错误码", "错误信息", "描述", "处理措施"},
+		OutputFormat: TableFormat,
+		FilterExpression: `[].{"产品名称":product_short,"错误码":error_code,"错误信息":error_message,` +
+			`"描述":error_description,"处理措施":error_solution}`,
+		Fields: []string{TableNum, "产品名称", "错误码", "错误信息", "描述", "处理措施"},
 	}
 	es := []interface{}{
 		map[string]interface{}{
 			"error_code":        "Common.0011",
 			"error_description": "租户ID错误。租户ID就是项目ID。",
 			"error_message":     "query job fail.",
-			"error_solution":    "确认jobId是否正确？！如jobId正确则确认请求是否发到（对应的）《EVS服务节点》，如请求已发送，则联系客服定位原因；若请求未发送，请联系客服将请求发到对应的【EVS服务节点，如：test】。",
-			"product_short":     "EVS",
+			"error_solution": "确认jobId是否正确？！如jobId正确则确认请求是否发到（对应的）《EVS服务节点》，" +
+				"如请求已发送，则联系客服定位原因；若请求未发送，请联系客服将请求发到对应的【EVS服务节点，如：test】。",
+			"product_short": "EVS",
 		},
 		map[string]interface{}{
 			"error_code":        "Common.0011",
 			"error_description": "通过JobID查询JobVO错误。",
 			"error_message":     "query job fail.",
-			"error_solution":    "确认〔jobId〕是否正确、如jobId正确则确认请求是否发到对应的「EVS服务节点」，〈＆如请求已发送，则联系客服定位原因～〉;若请求未发送，请联系客服将请求发到对应的『EVS服务节点』。",
-			"product_short":     "EVS",
+			"error_solution": "确认〔jobId〕是否正确、如jobId正确则确认请求是否发到对应的「EVS服务节点」，" +
+				"〈＆如请求已发送，则联系客服定位原因～〉;若请求未发送，请联系客服将请求发到对应的『EVS服务节点』。",
+			"product_short": "EVS",
 		},
 	}
 	tableLines, err := GetTableLines(opi, es)

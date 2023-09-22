@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
@@ -411,7 +412,6 @@ func otherDictCN() {
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "解析%s参数文件失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循%s(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIPS] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIPS] = "对象存储服务"
 	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
@@ -475,7 +475,7 @@ func agDictCN() {
 
 func envDictCN() {
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS] = "隐私声明"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_INTL_TIPS] = "《华为云隐私政策声明》"
+	dictCN[MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS] = "《隐私政策声明》"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42_TIPS] = "《隐私声明》"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS] = "《移动云隐私权政策》"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "《隐私声明》"
@@ -483,20 +483,20 @@ func envDictCN() {
 }
 
 func ssoDictCN() {
-	dictCN[MSG_CANCEL_AUTHORIZATION_ERROR] = "您已取消授权."
-	dictCN[MSG_PENDING_AUTHORIZATION_TIPS] = "授权登录中..."
+	dictCN[MSG_CANCEL_AUTHORIZATION_ERROR] = "您已取消授权"
 	dictCN[MSG_PROFILE_MODE_WRONG_TIPS] = "已存在认证模式为SSO的配置项%s,是否修改?(y/N)"
 	dictCN[MSG_CONFIG_SSO_CANCEL] = "已取消修改,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
 	dictCN[MSG_PROFILE_MODE_WRONG_ERROR] = "配置项%s的认证模式为%s,无法进行SSO登录"
 	dictCN[MSG_CONFIG_SSO_SUCCESS] = "SSO登录成功"
 	dictCN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO登录失败:%s"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIPS] = "已打开浏览器页面,等待您完成SSO登录"
+	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "等待您完成SSO登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "SSO登录已过期,请执行`%s configure sso --cli-profile=%s`命令重新登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "SSO登录失败,若需使用如上参数重新尝试登录,请执行`%s configure sso --cli-profile=%s`命令"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "登录超时"
 	dictCN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "设置配置成功,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
 	dictCN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "配置项%s无认证信息,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
-	dictCN[MSG_VISIT_BROWSER_TIPS] = "请在您的浏览器内访问如下链接,并完成登录..."
+	dictCN[MSG_VISIT_BROWSER_TIPS] = "请在您的浏览器内访问如下链接,并完成登录"
 	dictCN[MSG_SSO_START_URL_TIPS] = "用户门户URL,由管理员开通IAM身份中心后生成"
 	dictCN[MSG_SSO_REGION_TIPS] = "开通IAM身份中心实例所在的区域"
 	dictCN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt的值不合法,请您执行`%s configure sso --cli-profile=%s`命令重新登录"

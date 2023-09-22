@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// 对iam服务做特殊处理
+// SetServiceCustomOperation 对iam服务做特殊处理
 func (c *Command) SetServiceCustomOperation() {
 	if !strings.EqualFold(c.Service, IamServer) {
 		return
@@ -32,8 +32,8 @@ func IamPrintToken(result string, response *http.Response, cliCtx *Context) {
 		}
 		util.UnicodeAndPrintPrettyJson(cliCtx.Write, result)
 	} else {
-		result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
-		util.ProcessOutput(result, cliCtx.Command.Output, cliCtx.Write)
+		util.ProcessOutput(fmt.Sprintf(`{"response_body":%s,"response_header":%s}`, result,
+			string(headerByte)), cliCtx.Command.Output, cliCtx.Write)
 	}
 }
 
@@ -61,7 +61,7 @@ func setTimeout(paramName, standardTimeoutParam string, value *meta.InputParam) 
 	return nil
 }
 
-// 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
+// CheckTimeoutParams 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
 func CheckTimeoutParams(ctx *Context) error {
 	// 设置readTimeout的值
 	readTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ReadTimeout)

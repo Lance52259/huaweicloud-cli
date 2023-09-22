@@ -38,7 +38,7 @@ func TestGetInputLocalDea(t *testing.T) {
 }
 
 func TestChangeDea_IntlToGm(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -138,7 +138,7 @@ func TestChangeDea_GmToIntl(t *testing.T) {
 }
 
 func TestChangeDea_IntlToIntl(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -178,7 +178,7 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 }
 
 func TestRebuildByDea(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return

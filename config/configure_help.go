@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
@@ -10,7 +11,7 @@ import (
 	"strings"
 )
 
-// 根据站点信息构造需要展示的cli-mode列表
+// GetShowModeList 根据站点信息构造需要展示的cli-mode列表
 func GetShowModeList() []string {
 	var showModeList []string
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
@@ -36,37 +37,37 @@ func GetCheckModeList() []string {
 	return checkModeList
 }
 
-// 返回支持的OutputFormat列表
+// GetOutputFormatList 返回支持的OutputFormat列表
 func GetOutputFormatList() []string {
 	return []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 }
 
-// 返回Bool类型值的列表
+// GetBoolValueList 返回Bool类型值的列表
 func GetBoolValueList() []string {
 	return []string{util.TrueStr, util.FalseStr}
 }
 
-// 返回支持的日志级别列表
+// GetLevelList 返回支持的日志级别列表
 func GetLevelList() []string {
 	return []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
 }
 
-// 返回支持的语言列表
+// GetLangList 返回支持的语言列表
 func GetLangList() []string {
 	return []string{util.LangCn, util.LangEn}
 }
 
-// 返回CLI系统参数的描述信息列表
+// GetSysParamDescTip 返回CLI系统参数的描述信息列表
 func GetSysParamDescTip() map[string]string {
 	return map[string]string{
 		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
 		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
-		Debug:                  util.GetMessage(util.MSG_DEBUG_USAGE_TIPS),
+		util.Debug:             util.GetMessage(util.MSG_DEBUG_USAGE_TIPS),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
 		RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIPS),
 		EndpointWithCli:        util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
 		SystemProjectIdWithCli: util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
-		Help:                   util.GetMessage(util.MSG_HELP_USAGE_TIPS),
+		util.Help:              util.GetMessage(util.MSG_HELP_USAGE_TIPS),
 		JsonInputWithCli:       util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
 		OutputColsWithCli:      util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
 		OutputRowsWithCli:      util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
@@ -82,7 +83,7 @@ func GetSysParamDescTip() map[string]string {
 		XAuthTokenWithCli:      util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS),
 		ReadTimeoutWithCli:     util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutWithCli:  util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
-		DryRun:                 util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
+		util.DryRun:            util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
 		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
 		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())),
 		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
@@ -108,13 +109,13 @@ func GetSysParamDescTip() map[string]string {
 		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS)}
 }
 
-// 判断map中某个键是否存在及它的值是否为空
+// IsKeyEmpty 判断map中某个键是否存在及它的值是否为空
 func IsKeyEmpty(paramMap map[string]string, targetParam string) bool {
 	paramValue, ok := paramMap[targetParam]
 	return !ok || paramValue == util.NullString
 }
 
-// 查看传入的参数中是否有目标参数中的任何一个
+// AnyTargetParamExist 查看传入的参数中是否有目标参数中的任何一个
 func AnyTargetParamExist(targetParam []string, certParams meta.InputParams) bool {
 	for _, v := range targetParam {
 		reservedParamKey, _ := GetReservedParamValue(certParams, v)
@@ -125,7 +126,7 @@ func AnyTargetParamExist(targetParam []string, certParams meta.InputParams) bool
 	return false
 }
 
-// 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
+// GetReservedParamValueAndWarning 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
 func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
@@ -149,7 +150,7 @@ func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (s
 	return util.NullString, &meta.InputParam{}
 }
 
-// 从map中获取cli系统参数的值,带cli-前缀的优先
+// GetReservedParamValue 从map中获取cli系统参数的值,带cli-前缀的优先
 func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	reservedParamKey, ok := ReservedParamLib[param]
 	if ok {
@@ -164,7 +165,7 @@ func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *me
 	return util.NullString, &meta.InputParam{}
 }
 
-// 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
+// GetReservedParamAndDeleteRedundant 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
 func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
@@ -227,7 +228,7 @@ func configureSsoHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureSsoParams(), write)
 }
 
-// 根据不同的station获取对应的用于configure sso命令的参数
+// GetConfigureSsoParams 根据不同的station获取对应的用于configure sso命令的参数
 func GetConfigureSsoParams() []string {
 	return []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
 }
@@ -238,7 +239,7 @@ func configureSetHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureSetParams(), write)
 }
 
-// 根据不同的station获取对应的用于configure set命令的参数
+// GetConfigureSetParams 根据不同的station获取对应的用于configure set命令的参数
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
 		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
@@ -247,7 +248,7 @@ func GetConfigureSetParams() []string {
 	return AddSsoParamByStation(configureSetParams)
 }
 
-// 根据不同的station添加dea相关参数
+// AddDeaParamByStation 根据不同的station添加dea相关参数
 func AddDeaParamByStation(params []string) []string {
 	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
 		// 中国站添加dea相关参数
@@ -256,7 +257,7 @@ func AddDeaParamByStation(params []string) []string {
 	return params
 }
 
-// 根据不同的station添加Sso相关参数
+// AddSsoParamByStation 根据不同的station添加Sso相关参数
 func AddSsoParamByStation(params []string) []string {
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		// 中国站、G42添加Sso相关参数
@@ -271,7 +272,7 @@ func configureListHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureListParams(), write)
 }
 
-// 根据不同的station获取对应的用于configure list命令的参数
+// GetConfigureListParams 根据不同的station获取对应的用于configure list命令的参数
 func GetConfigureListParams() []string {
 	return []string{CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
 }
@@ -282,7 +283,7 @@ func configureShowHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureShowParams(), write)
 }
 
-// 根据不同的station获取对应的用于configure show命令的参数
+// GetConfigureShowParams 根据不同的station获取对应的用于configure show命令的参数
 func GetConfigureShowParams() []string {
 	return []string{ProfileField, CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
 }
@@ -305,7 +306,7 @@ func configureDeleteHelp(write io.Writer) {
 	}
 }
 
-// 根据不同的station获取对应的用于configure delete命令的参数
+// GetConfigureDeleteParams 根据不同的station获取对应的用于configure delete命令的参数
 func GetConfigureDeleteParams() []string {
 	return []string{ProfileField, CustomFlag, CustomKey}
 }
@@ -341,7 +342,7 @@ func GetExpiredParams() []string {
 	return expiredParams
 }
 
-// 输出系统命令的参数列表的帮助信息
+// PrintOptionalParamTipWhenHelp 输出系统命令的参数列表的帮助信息
 func PrintOptionalParamTipWhenHelp(write io.Writer, param string, reservedParamOptions map[string]string) {
 	if util.IsElemInSlice(param, IntTypeParams) {
 		util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
@@ -352,7 +353,7 @@ func PrintOptionalParamTipWhenHelp(write io.Writer, param string, reservedParamO
 	}
 }
 
-// configure级命令的帮助信息
+// ConfigureOperationHelp configure的各Operation命令的帮助信息
 func ConfigureOperationHelp(operation string, write io.Writer) {
 	ShowCliInfo(write)
 	util.WritePrint(write, "%s%s\n", Description, util.Colon)
@@ -362,7 +363,7 @@ func ConfigureOperationHelp(operation string, write io.Writer) {
 	}
 }
 
-// configure帮助信息
+// ConfigureHelp configure帮助信息
 func ConfigureHelp(write io.Writer) {
 	ShowCliInfo(write)
 	configureCommand := util.CliShortName + " configure <operation> --param1=value1 ..."
@@ -372,7 +373,7 @@ func ConfigureHelp(write io.Writer) {
 	}
 }
 
-// 根据不同的station获取configure命令支持的Operation
+// GetConfigureCmd 根据不同的station获取configure命令支持的Operation
 func GetConfigureCmd() []string {
 	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
@@ -381,7 +382,7 @@ func GetConfigureCmd() []string {
 	return configureCmd
 }
 
-// 打印版权信息
+// ShowCliInfo 打印版权信息
 func ShowCliInfo(write io.Writer) {
 	util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, getCopyright()))
 }

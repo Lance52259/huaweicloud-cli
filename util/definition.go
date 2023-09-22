@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -7,7 +8,7 @@ import (
 	"reflect"
 )
 
-// 表格一列显示数据的属性
+// Column 表格一列显示数据的属性
 type Column struct {
 	Name    string    `yaml:"column"`
 	Label   string    `yaml:"label"`
@@ -99,9 +100,6 @@ const (
 	LeftBracket         = "["
 	RightBracket        = "]"
 	Yes                 = "-y"
-	ParamDebug          = "--debug"
-	ParamDryRun         = "--dryrun"
-	ParamInteractive    = "--interactive"
 	MaxUploadFileSize   = int64(5 << 22) // 20MB
 	MaxMetadataFileSize = int64(5 << 20) // 5MB
 	maxInputCommandLen  = int(1 << 14)   // 16KB
@@ -112,6 +110,9 @@ const (
 	TableFormat         = "table"
 	TsvFormat           = "tsv"
 	JsonFormat          = "json"
+	Help                = "help"
+	DryRun              = "dryrun"
+	Debug               = "debug"
 	Query               = "cli-query"
 	OutputNumWithCli    = "cli-output-num"
 	HtmlContentType     = "text/html"
@@ -240,7 +241,7 @@ const (
 )
 
 const (
-	XLanguage       = "X-language"
+	HeaderXLanguage = "X-language"
 	RequestHeaderCn = "zh-cn"
 	RequestHeaderEn = "en-us"
 )

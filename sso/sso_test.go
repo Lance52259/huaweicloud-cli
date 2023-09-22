@@ -1,5 +1,5 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"errors"
@@ -22,30 +22,30 @@ func TestBuildSsoEndpointWithRegion(t *testing.T) {
 }
 
 func TestGetSsoAuth(t *testing.T) {
-	c := &config.Conf{GetErr: errors.New("error test")}
-	GetSsoAuth(c, nil)
-	assert.Nil(t, c.Configuration)
-	assert.Nil(t, c.CustomProfile)
+	conf := &config.Conf{GetErr: errors.New("error test")}
+	GetSsoAuth(conf, nil)
+	assert.Nil(t, conf.Configuration)
+	assert.Nil(t, conf.CustomProfile)
 
-	c.GetErr = errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
-	GetSsoAuth(c, nil)
-	assert.NotNil(t, c.Configuration)
-	assert.Equal(t, util.TrueStr, c.Configuration.Warning)
-	assert.Equal(t, util.FalseStr, c.Configuration.Offline)
-	assert.Equal(t, util.FalseStr, c.Configuration.AgreePrivacy)
-	assert.Len(t, c.Configuration.Crypter, 32)
-	assert.Len(t, c.Configuration.Nonce, 32)
-	assert.Nil(t, c.CustomProfile)
+	conf.GetErr = errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+	GetSsoAuth(conf, nil)
+	assert.NotNil(t, conf.Configuration)
+	assert.Equal(t, util.TrueStr, conf.Configuration.Warning)
+	assert.Equal(t, util.FalseStr, conf.Configuration.Offline)
+	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
+	assert.Len(t, conf.Configuration.Crypter, 32)
+	assert.Len(t, conf.Configuration.Nonce, 32)
+	assert.Nil(t, conf.CustomProfile)
 
-	c.GetErr = nil
-	c.Configuration = nil
-	GetSsoAuth(c, nil)
-	assert.Nil(t, c.Configuration.Profiles)
-	assert.Nil(t, c.CustomProfile)
+	conf.GetErr = nil
+	conf.Configuration = nil
+	GetSsoAuth(conf, nil)
+	assert.Nil(t, conf.Configuration.Profiles)
+	assert.Nil(t, conf.CustomProfile)
 
-	gmConfiguration, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(util.GMDea)
@@ -53,14 +53,13 @@ func TestGetSsoAuth(t *testing.T) {
 	if err != nil {
 		return
 	}
-	gmConfiguration.Nonce = nonceStr
-	gmConfiguration.Crypter = cryptStr
-	gmConfiguration.LocalDea = util.GMDea
-	c.Configuration = gmConfiguration
-	GetSsoAuth(c, nil)
-	assert.Len(t, c.Configuration.Crypter, 16)
-	assert.Len(t, c.Configuration.Nonce, 32)
-	assert.Equal(t, util.NullString, c.Configuration.CryptKey)
+	conf.Configuration.Nonce = nonceStr
+	conf.Configuration.Crypter = cryptStr
+	conf.Configuration.LocalDea = util.GMDea
+	GetSsoAuth(conf, nil)
+	assert.Len(t, conf.Configuration.Crypter, 16)
+	assert.Len(t, conf.Configuration.Nonce, 32)
+	assert.Equal(t, util.NullString, conf.Configuration.CryptKey)
 }
 
 func TestBuildAccountIdQue(t *testing.T) {
@@ -104,16 +103,16 @@ func TestGetSsoToken(t *testing.T) {
 
 func TestGetStsTokenBySso(t *testing.T) {
 	now := time.Now().Unix()
-	c, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
-	conf := &config.Conf{Configuration: c}
 
-	p, _ := c.GetProfile("test")
+	p, _ := conf.Configuration.GetProfile("test")
 	p.AuthMode = meta.AkSk
-	err = GetStsTokenBySso(conf, &p)
+	err := GetStsTokenBySso(conf, &p)
 	assert.Nil(t, err)
 
 	p.AuthMode = meta.Sso

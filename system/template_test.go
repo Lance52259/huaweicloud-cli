@@ -152,7 +152,7 @@ func TestTemplateList(t *testing.T) {
 	codelabsListCodeSamples = "test"
 	err = templateList(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
-		"Get \"test\": unsupported protocol scheme \"\"")))
+		`Get "test": unsupported protocol scheme ""`)))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -167,7 +167,7 @@ func TestTemplateDownload(t *testing.T) {
 	codelabsListCodeSamples = "test"
 	err = templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
-		"Get \"test\": unsupported protocol scheme \"\"")))
+		`Get "test": unsupported protocol scheme ""`)))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
@@ -178,18 +178,19 @@ func TestGetTemplateName(t *testing.T) {
 	codelabsListCodeSamples = "test"
 	_, err = getTemplateName("test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
-		"Get \"test\": unsupported protocol scheme \"\"")))
+		`Get "test": unsupported protocol scheme ""`)))
 	codelabsListCodeSamples = tempCodelabsListUrl
 }
 
 func prepareContextTest(profile *config.Profile) (*model.Context, error) {
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return nil, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return nil, conf.GetErr
 	}
-	c.Language = util.LangCn
-	c.Offline = util.FalseStr
-	return model.InitializeMiddleContext(&config.Conf{Configuration: c}, profile), nil
+	conf.Configuration.Language = util.LangCn
+	conf.Configuration.Offline = util.FalseStr
+	return model.InitializeMiddleContext(conf, profile), nil
 }
 
 func TestDoTemplate(t *testing.T) {
@@ -263,7 +264,7 @@ func TestAssembleTemplateAttribute(t *testing.T) {
 func TestGetTemplateZipFromRemote(t *testing.T) {
 	err := getTemplateZipFromRemote("test", "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
-		"Get \"/v1/templates/test/zip/download\": unsupported protocol scheme \"\"")))
+		`Get "/v1/templates/test/zip/download": unsupported protocol scheme ""`)))
 }
 
 func TestHandleWriteTemplateFile(t *testing.T) {

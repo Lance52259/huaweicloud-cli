@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
@@ -33,7 +34,7 @@ type AccessTokenResult struct {
 	ExpiresAt   string `json:"expiresAt,omitempty"`
 }
 
-// 设置AccessTokenResult的值
+// SetAccessTokenResult 设置AccessTokenResult的值
 func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) error {
 	var err error
 	if accessTokenResult == nil || (accessTokenResult.AccessToken == util.NullString && accessTokenResult.ExpiresAt == util.NullString) {
@@ -55,15 +56,15 @@ func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) err
 	return nil
 }
 
-// 获取解密后的AccessToken
-func (p Profile) GetAccessToken() ([]byte, error) {
+// GetAccessToken 获取解密后的AccessToken
+func (p *Profile) GetAccessToken() ([]byte, error) {
 	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.AccessToken == util.NullString {
 		return nil, nil
 	}
 	return p.decryptData(p.SsoAuth.AccessTokenResult.AccessToken)
 }
 
-// 加密并设置profile SsoAuth的临时StsToken
+// SetStsToken 加密并设置profile SsoAuth的临时StsToken
 func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string) error {
 	var cryptAk, cryptSk, cryptSt []byte
 	var err error
@@ -98,8 +99,8 @@ func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string
 	return nil
 }
 
-// 获取profile SsoAuth解密后的临时AKSK
-func (p Profile) GetStsToken() (ak, sk, st []byte, err error) {
+// GetStsToken 获取profile SsoAuth解密后的临时AKSK
+func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 	if p.SsoAuth == nil || p.SsoAuth.StsToken == nil {
 		return
 	}
@@ -140,7 +141,7 @@ func (p *Profile) ResetSsoAuth() {
 	p.SsoAuth.AgencyUrn = util.NullString
 }
 
-// 判断ClientIdAndSecret是否可用
+// IsClientIdAndSecretValid 判断ClientIdAndSecret是否可用
 func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
 	if cas == nil || cas.ClientId == util.NullString || cas.ClientSecret == util.NullString {
 		return false

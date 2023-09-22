@@ -3,7 +3,6 @@ package cli
 
 import (
 	"bytes"
-	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -46,7 +45,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Station = "cn"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), config.Help)
+		assert.Contains(t, write.String(), util.Help)
 		assert.NotContains(t, write.String(), config.Warning)
 		assert.NotContains(t, write.String(), config.UserNameWithCli)
 		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
@@ -64,8 +63,8 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 	optionHelp(write, false)
 	assert.Contains(t, write.String(), util.GetMessage(util.MSG_COMMON_OPTIONS_TIPS))
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), config.Help)
-		assert.Contains(t, write.String(), config.Debug)
+		assert.Contains(t, write.String(), util.Help)
+		assert.Contains(t, write.String(), util.Debug)
 		assert.Contains(t, write.String(), config.Interactive)
 		assert.NotContains(t, write.String(), util.GetMessage(util.MSG_ACCESSKEY_USAGE_TIPS))
 	}
@@ -179,7 +178,7 @@ func TestGetUsage(t *testing.T) {
 	result := getUsage(param, "Test", symbol)
 	assert.Equal(t, "校验query中枚举适配的参数。", result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
+	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
@@ -187,7 +186,7 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: "project_id", ParamType: "string"}
+	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
 	result = getUsage(param, "CodeArts", symbol)
 	assert.Equal(t, "项目ID。", result)
 
@@ -274,58 +273,6 @@ func TestAssociationService(t *testing.T) {
 		assert.Contains(t, write.String(), "ShowStoneMetadataFile/v2")
 	}
 	write.Reset()
-}
-
-func TestApiDefinitionValid(t *testing.T) {
-	assert.False(t, apiDefinitionValid(&meta.FileCache{}))
-}
-
-func TestGetYamlName(t *testing.T) {
-	suffixLang := getLangFormHeaderLang()
-	operationSlice := []string{"test", "v1"}
-	name, err := getYamlName(operationSlice, true, false)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_v1_"+suffixLang+".yaml", name)
-	name, err = getYamlName(operationSlice, true, true)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_v1_origin_"+suffixLang+".yaml", name)
-	name, err = getYamlName(operationSlice, false, false)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_"+suffixLang+".yaml", name)
-	name, err = getYamlName(operationSlice, false, true)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_origin_"+suffixLang+".yaml", name)
-	name, err = getYamlName(operationSlice, false, false)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_"+suffixLang+".yaml", name)
-	name, err = getYamlName(operationSlice, false, true)
-	assert.Nil(t, err)
-	assert.Equal(t, "test_origin_"+suffixLang+".yaml", name)
-	_, err = getYamlName([]string{"test"}, true, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
-	_, err = getYamlName([]string{"test"}, true, true)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
-}
-
-func TestGetLangFormHeaderLang(t *testing.T) {
-	util.RequestHeaderLang = util.RequestHeaderEn
-	result := getLangFormHeaderLang()
-	assert.Equal(t, util.LangEn, result)
-	util.RequestHeaderLang = util.RequestHeaderCn
-	result = getLangFormHeaderLang()
-	assert.Equal(t, util.LangCn, result)
-}
-
-func TestIsOpenApiV3(t *testing.T) {
-	resultMap := make(map[string]interface{})
-	result := isOpenApiV3(resultMap)
-	assert.False(t, result)
-	resultMap[model.VersionOperate] = true
-	result = isOpenApiV3(resultMap)
-	assert.False(t, result)
-	resultMap[model.VersionOperate] = openApiV3
-	result = isOpenApiV3(resultMap)
-	assert.True(t, result)
 }
 
 func TestCommandPrintHelpInfo(t *testing.T) {

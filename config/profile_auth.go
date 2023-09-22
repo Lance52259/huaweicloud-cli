@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package config
 
@@ -6,7 +7,7 @@ import (
 	"hwcloudcli/util"
 )
 
-// 获取解密后token
+// GetToken 获取解密后token
 func (p *Profile) GetToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
 		return nil, nil
@@ -14,7 +15,7 @@ func (p *Profile) GetToken() ([]byte, error) {
 	return p.decryptData(p.XAuthToken)
 }
 
-// 设置profile的token
+// SetToken 设置profile的token
 func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 	if len(xAuthTokenValue) != 0 {
 		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
@@ -27,7 +28,7 @@ func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 	return nil
 }
 
-// 设置profile的AK、SK
+// SetAkAndSk 设置profile的AK、SK
 func (p *Profile) SetAkAndSk(akName, skName string, akValue, skValue []byte) error {
 	if err := p.setAK(akName, akValue); err != nil {
 		return err
@@ -61,7 +62,7 @@ func (p *Profile) setSK(skName string, skValue []byte) error {
 	return nil
 }
 
-// 设置profile的临时Token
+// SetSecToken 设置profile的临时Token
 func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 	if len(stValue) == 0 {
 		p.SecurityToken = util.NullString
@@ -76,7 +77,7 @@ func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 	return nil
 }
 
-// 获取解密后的AKSK相关参数
+// GetAKSKSecToken 获取解密后的AKSK相关参数
 func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
 	ak, err = p.getAK()
 	if err != nil {
@@ -112,7 +113,7 @@ func (p *Profile) getSK() ([]byte, error) {
 }
 
 // 获取解密后的临时Token
-func (p Profile) getSecToken() ([]byte, error) {
+func (p *Profile) getSecToken() ([]byte, error) {
 	if p.SecurityToken == util.NullString {
 		return nil, nil
 	}

@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -12,7 +13,7 @@ import (
 // 为获取agencyName列表构造cliRequest
 func prepareForAgencyName(ai string) *meta.CLIRequest {
 	return &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/assigned-agencies",
 		Method:           "GET",
 		XApiExplorerAuth: false,
@@ -35,7 +36,7 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		request.Header.Add("access-token", at)
 		util.CLIDebug("RequestUrl: " + agencyNameUrl)
 		if agencyNames, err = obtainAgencyName(request); err == nil {

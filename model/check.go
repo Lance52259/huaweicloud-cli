@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
 package model
 
@@ -21,7 +22,7 @@ func checkNotBodyParam(innerParam meta.InnerParam, paramKey, paramValue string) 
 	return err
 }
 
-// 校验string类型的参数的枚举值和长度
+// IsStringValueValid 校验string类型的参数的枚举值和长度
 func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) error {
 	if len(apiParam.EnumValue) > 0 {
 		return checkEnumValue(apiParam, paramKey, paramValue)
@@ -60,9 +61,9 @@ func checkEnumValue(param *meta.InnerParam, paramKey, paramValue string) error {
 	return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramKey, util.BracketJoined(enumList)))
 }
 
-// 校验float类型参数的最大和最小值
+// IsFloatValueValid 校验float类型参数的最大和最小值
 func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (float64, error) {
-	value, err := strconv.ParseFloat(paramValue, floatCount)
+	value, err := strconv.ParseFloat(paramValue, 64)
 	if err != nil {
 		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
 	}
@@ -84,7 +85,7 @@ func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (
 	return value, nil
 }
 
-// 校验Integer类型参数的最大和最小值
+// IsIntegerValueValid 校验Integer类型参数的最大和最小值
 func IsIntegerValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (int, error) {
 	value, err := strconv.Atoi(paramValue)
 	if err != nil {
@@ -120,7 +121,7 @@ func convertMinAndMaxValue(min, max float64) string {
 	return fmt.Sprintf("Min.: %s; max.: %s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
 }
 
-// 校验bool类型的参数值是否合法
+// IsBoolValueValid 校验bool类型的参数值是否合法
 func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (bool, error) {
 	boolValue, err := strconv.ParseBool(paramValue)
 	if err != nil {
@@ -129,7 +130,7 @@ func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (b
 	return boolValue, nil
 }
 
-// 校验基础类型的参数值是否合法
+// IsBaseTypeValueValid 校验基础类型的参数值是否合法
 func IsBaseTypeValueValid(innerParam *meta.InnerParam, paramType, paramKey, paramValue string) (interface{}, error) {
 	switch paramType {
 	case string(StringType), string(FileParamType):
@@ -144,7 +145,7 @@ func IsBaseTypeValueValid(innerParam *meta.InnerParam, paramType, paramKey, para
 	return paramValue, nil
 }
 
-// 获取数组类型参数的最里层的参数类型
+// GetArrayParamType 获取数组类型参数的最里层的参数类型
 func GetArrayParamType(paramType string) string {
 	if !IsArrayParamType(paramType) {
 		return paramType
@@ -160,5 +161,3 @@ func GetArrayParamType(paramType string) string {
 	}
 	return paramType
 }
-
-

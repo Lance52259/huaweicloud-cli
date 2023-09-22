@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -7,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"io"
 	"sort"
@@ -41,13 +43,13 @@ func optionHelp(write io.Writer, flag bool) {
 func getSysParams() []string {
 	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		// 移动云不支持account认证相关参数
-		return []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
+		return []string{util.Help, util.Debug, util.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 			config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 			config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 			config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
 			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	}
-	return []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
+	return []string{util.Help, util.Debug, util.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
@@ -58,7 +60,7 @@ func getSysParams() []string {
 // 提示可用服务列表
 func displayAvailableServices(ctx *model.Context) {
 	util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIPS))
-	serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Configuration.Offline)
+	serviceDefinitionList, err := resource.GetAllServices(ctx.Command.Conf.Configuration.Offline)
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -66,13 +68,13 @@ func displayAvailableServices(ctx *model.Context) {
 	services := removeDupService(serviceDefinitionList)
 	sort.Strings(services)
 	if err = sliceColumnPrint(services); err != nil {
-		for _, service := range services {
-			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, service)
+		for _, serviceStr := range services {
+			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, serviceStr)
 		}
 	}
 }
 
-// 系统级帮助信息
+// SystemHelp 系统级帮助信息
 func SystemHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	if !ctx.Command.IsHelp {
@@ -209,7 +211,7 @@ func getRegionOrProjectUsage(name string) string {
 	return util.GetMessage(util.MSG_REGION_ID_TIPS)
 }
 
-// 当operation无效时给出关联性的提示
+// AssociationService 当operation无效时给出关联性的提示
 func AssociationService(write io.Writer, cmd *model.Command, operations *meta.OperationList) {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return
@@ -246,88 +248,6 @@ func AssociationService(write io.Writer, cmd *model.Command, operations *meta.Op
 		return
 	}
 	util.Infoln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIPS, util.CliShortName, cmd.Service))
-}
-
-type ParamSlice []meta.InnerParam
-
-// 返回长度值
-func (p ParamSlice) Len() int {
-	return len(p)
-}
-
-// 重写交换方法
-func (p ParamSlice) Swap(i, j int) {
-	p[i], p[j] = p[j], p[i]
-}
-
-// 重写排序方法
-func (p ParamSlice) Less(i, j int) bool {
-	if p[i].Required && p[j].Required {
-		return p[i].ParamName < p[j].ParamName
-	}
-
-	if p[i].Required {
-		return true
-	}
-
-	if p[j].Required {
-		return false
-	}
-
-	return p[i].ParamName < p[j].ParamName
-}
-
-// 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
-// 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
-func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	if isOpenApiV3(apiDefMap) {
-		return parseAndReturnApiDefinitionV3(apiDefMap)
-	}
-	return parseAndReturnApiDefinitionV2(apiDefMap)
-}
-
-// 校验反序列化的apiDefinition数据是否可用
-func apiDefinitionValid(fileCache *meta.FileCache) bool {
-	if fileCache.IsExpired() {
-		return false
-	}
-	// 此版本修改了yaml的body体模板，故此版本前的数据应重新刷新
-	return fileCache.Data.(*meta.ApiDefinition).CLIVersion > "4.3.10"
-}
-
-// 根据接口名，语言拼接本地yaml文件的文件名
-func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, error) {
-	if isMultiple {
-		if len(operation) < MultiOpsStandardLen {
-			// 如果服务是多版本服务，则接口调用时必须传入版本信息
-			return util.NullString, util.UseTagError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
-		}
-		// 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
-		// 入参的版本中可能存在“:”, 不能把“:”作为文件名的一部分，所以将版本信息的“:”全部替换
-		if offlineFlag {
-			return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
-		}
-		return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
-	}
-	if offlineFlag {
-		return fmt.Sprintf("%s_origin_%s.yaml", operation[0], getLangFormHeaderLang()), nil
-	}
-	return fmt.Sprintf("%s_%s.yaml", operation[0], getLangFormHeaderLang()), nil
-}
-
-func getLangFormHeaderLang() string {
-	if util.RequestHeaderLang == util.RequestHeaderEn {
-		return util.LangEn
-	}
-	return util.LangCn
-}
-
-func isOpenApiV3(resultMap map[string]interface{}) bool {
-	versionStr, ok := resultMap[model.VersionOperate].(string)
-	if !ok {
-		return false
-	}
-	return strings.Split(versionStr, util.Separator)[0] == openApiV3
 }
 
 func printHelpInfo(cmd *model.Command, write io.Writer) {

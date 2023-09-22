@@ -41,7 +41,7 @@ func TestInitConfigure(t *testing.T) {
 
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: TagDefault, HasParsed: true},
+	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
 		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
 		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
@@ -57,31 +57,34 @@ func TestNormalInit(t *testing.T) {
 	normalInit(paramMap)
 	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
 
-	c, err := GetConfiguration()
-	assert.Nil(t, err)
+	conf := &Conf{}
+	conf.GetLocalConfiguration()
+	assert.Nil(t, conf.GetErr)
 	if err != nil {
 		return
 	}
-	newC.CryptKey = c.CryptKey
-	newC.Crypter = c.Crypter
-	newC.Nonce = c.Nonce
-	cryptData, _ := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.AccessKeyId), []byte(c.Crypter), []byte(c.Nonce))
+	newC.CryptKey = conf.Configuration.CryptKey
+	newC.Crypter = conf.Configuration.Crypter
+	newC.Nonce = conf.Configuration.Nonce
+	cryptData, _ := util.GetDeaEncryptor(conf.Configuration.LocalDea).Encrypt([]byte(p.AccessKeyId),
+		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
 	p.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte(p.SecretAccessKey), []byte(c.Crypter), []byte(c.Nonce))
+	cryptData, _ = util.GetDeaEncryptor(conf.Configuration.LocalDea).Encrypt([]byte(p.SecretAccessKey),
+		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
 	p.SecretAccessKey = base64Encode(cryptData)
 	p.SkipSecureVerify = util.TrueStr
 	newC.modifyProfile(p)
-	assert.Equal(t, newC, c)
+	assert.Equal(t, newC, conf.Configuration)
 
-	pf, got := c.GetProfile(TagDefault)
+	pf, got := conf.Configuration.GetProfile(DefaultStr)
 	assert.True(t, got)
 	pf.SetConfiguration(nil)
 	assert.Equal(t, p, pf)
 }
 
 func TestGetInitParam(t *testing.T) {
-	profile := Profile{ProfileName: TagDefault}
-	c, err := CreateConfiguration()
+	profile := Profile{ProfileName: DefaultStr}
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile.SetConfiguration(c)
 	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))

@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 var (
 	identityCenterUrl       string // IIC服务的URL地址,来自环境变量

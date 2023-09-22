@@ -18,13 +18,14 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	configure, err := config.CreateConfiguration()
-	assert.Nil(t, err)
-	if err != nil {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
 		return
 	}
-	p := config.Profile{ProfileName: config.TagDefault}
-	p.SetConfiguration(configure)
+	p := config.Profile{ProfileName: config.DefaultStr}
+	p.SetConfiguration(conf.Configuration)
 	err = GetCred(request, &p, meta.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
 

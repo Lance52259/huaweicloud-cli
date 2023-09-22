@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strconv"
 	"strings"
@@ -13,7 +14,7 @@ import (
 )
 
 func TestCheckAndSetValueForTotalMatched_Map_ObjectType(t *testing.T) {
-	params := []string{"--external_fields.paramJson={\"id\":\"123\",\"name\":\"test\"}", "--external_fields.timestamps=7", "--external_fields.id=\"home\""}
+	params := []string{`--external_fields.paramJson={"id":"123","name":"test"}`, "--external_fields.timestamps=7", `--external_fields.id="home"`}
 	var upItem interface{}
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.EmptyMap}}}
 	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
@@ -152,8 +153,8 @@ func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
 }
 
 func TestBuildBodyInner(t *testing.T) {
-	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: tagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
-	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: tagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
+	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: resource.TagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
+	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: resource.TagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
 	bodyParams := meta.InputParams{
 		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam},
 		"test.1.1.1":    &meta.InputParam{Value: "first", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
@@ -248,7 +249,7 @@ func TestCleanupBodyItem(t *testing.T) {
 
 func TestCheckAndSetArrBlankValue(t *testing.T) {
 	parentArr := []interface{}{[]interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetArrBlankValue(&parentArr, mbp, 1)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -282,7 +283,7 @@ func TestBuildTotalMatchedBodyValue(t *testing.T) {
 
 func TestCheckAndSetMapBlankValue(t *testing.T) {
 	parentArr := map[string]interface{}{"test": []interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true,}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetMapBlankValue(parentArr, mbp, "test")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -356,7 +357,7 @@ func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 func TestSetObjectParamValue(t *testing.T) {
 	var aa interface{}
 	value := &meta.InputParam{
-		Value:     "[\"test\"]",
+		Value:     `["test"]`,
 		IsEncrypt: false,
 	}
 	upItem := map[string]interface{}{
@@ -366,7 +367,7 @@ func TestSetObjectParamValue(t *testing.T) {
 	assert.Equal(t, wrapper{value: []interface{}{"test"}}, upItem["testSetObjectParamValue"])
 
 	value = &meta.InputParam{
-		Value:     "{\"testKey\":\"testValue\"}",
+		Value:     `{"testKey":"testValue"}`,
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
@@ -534,7 +535,7 @@ func TestSetParamNameSplit(t *testing.T) {
 		paramValue: &meta.InputParam{Value: "test",
 			HasParsed:       true,
 			MatchedApiType:  meta.TotalMatched,
-			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: tagBody}}}
+			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: resource.TagBody}}}
 	mbp.setParamNameSplit()
 	assert.Equal(t, []string{"body", "testA", "testB", "testC"}, mbp.inputSpt)
 	assert.Equal(t, []string{"body", "{*}", "{*}", "testC"}, mbp.apiParamSpt)

@@ -6,7 +6,6 @@ import (
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"testing"
@@ -105,7 +104,7 @@ func TestIsAnyFileExistInDir(t *testing.T) {
 	exist = IsAnyFileExistInDir(RootPath, "test")
 	assert.False(t, exist)
 	filePath := filepath.Join(testPath, "test.txt")
-	err = ioutil.WriteFile(filePath, []byte("test.txt"), 0600)
+	err = os.WriteFile(filePath, []byte("test.txt"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return

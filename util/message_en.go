@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
@@ -411,7 +412,6 @@ func otherDictEN() {
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse parameter file %s due to invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by the gateway and relevant services. Data collection, storage, and destruction will comply with %s (%s).\nAgree and continue (y)/Disagree and exit (N):"
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by Huawei Cloud gateway and relevant services. API Explorer will also record your access time for statistics. Data collection, storage, and destruction will comply with `Huawei Cloud Privacy Statement` (%s).\nAgree and continue (y)/Disagree and exit (N):"
 	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIPS] = "Object Storage Service."
 	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "Request address %s is invalid."
@@ -475,7 +475,7 @@ func agDictEN() {
 
 func envDictEN() {
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS] = "Privacy Statement"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_INTL_TIPS] = "Privacy Statement"
+	dictEN[MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS] = "Privacy Statement"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42_TIPS] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS] = "Privacy Policy"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "Privacy Notice"
@@ -484,19 +484,19 @@ func envDictEN() {
 
 func ssoDictEN() {
 	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "Authorization canceled."
-	dictEN[MSG_PENDING_AUTHORIZATION_TIPS] = "Authorizing login..."
 	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "The profile %s in SSO authentication mode already exists. whether to modify it? (y/N)"
 	dictEN[MSG_CONFIG_SSO_CANCEL] = "Modify canceled. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "The profile %s authentication mode is %s. Failed to perform SSO login."
 	dictEN[MSG_CONFIG_SSO_SUCCESS] = "The SSO login is successful."
 	dictEN[MSG_CONFIG_SSO_LOGIN_ERROR] = "Failed to SSO login. Cause: %s"
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "The browser has opened the web page. Waiting for you to complete SSO login"
+	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "Waiting for you to complete SSO login"
 	dictEN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "The SSO login has expired. Run the `%s configure sso --cli-profile=%s` command to log in again."
 	dictEN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "The SSO login failed. Run the `%s configure sso --cli-profile=%s` command to log in again using the preceding parameters."
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "Login timed out."
 	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "The profile %s does not contain authentication information. Run the `%s configure sso --cli-profile=%s` command to log in."
 	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configuration successful. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in..."
+	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in"
 	dictEN[MSG_SSO_START_URL_TIPS] = "User Portal URL, generated after the administrator enables the IAM IdentityCenter."
 	dictEN[MSG_SSO_REGION_TIPS] = "Region where the IAM IdentityCenter instance is enabled."
 	dictEN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "The value of accessTokenResult.expireAt is invalid. Run `%s configure sso --cli-profile=%s` to log in again."

@@ -25,7 +25,7 @@ func TestSetServiceCustomOperation(t *testing.T) {
 func TestIamPrintToken(t *testing.T) {
 	ctx := InitializeNewCLIContext()
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: "response_body.error_code"}
-	result := "{\"error_msg\":\"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second\",\"error_code\":\"APIGW.03test\",\"request_id\":\"test\"}"
+	result := `{"error_msg":"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second","error_code":"APIGW.03test","request_id":"test"}`
 	response := &http.Response{Header: map[string][]string{config.XAuthToken: {"test"}}}
 	IamPrintToken(result, response, ctx)
 	ctx.Command.Output.FilterExpression = "response_header.X-Auth-Token"
@@ -59,9 +59,10 @@ func parseInputParamToMapForTest(input []string) meta.InputParams {
 
 func prepareAkSkProfilesForTest() (*Context, error) {
 	var ctx *Context
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return ctx, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return ctx, conf.GetErr
 	}
 	profileParam := meta.InputParams{
 		config.AccessKey:      &meta.InputParam{Value: "TESTAK", HasParsed: true},
@@ -69,16 +70,16 @@ func prepareAkSkProfilesForTest() (*Context, error) {
 		config.ReadTimeout:    &meta.InputParam{Value: "5", HasParsed: true},
 		config.ConnectTimeout: &meta.InputParam{Value: "6", HasParsed: true},
 	}
-	if err = config.ModifyProfile(c, "testTime01", profileParam); err != nil {
+	err := config.ModifyProfile(conf.Configuration, "testTime01", profileParam)
+	if err != nil {
 		return ctx, err
 	}
 	profileParam[config.ReadTimeout].Value = "7"
 	profileParam[config.ConnectTimeout].Value = "8"
-	if err = config.ModifyProfile(c, "testTime02", profileParam); err != nil {
+	if err = config.ModifyProfile(conf.Configuration, "testTime02", profileParam); err != nil {
 		return ctx, err
 	}
-	ctx = InitializeMiddleContext(&config.Conf{Configuration: c}, nil)
-	return ctx, nil
+	return InitializeMiddleContext(conf, nil), nil
 }
 
 func TestCheckTimeoutParams(t *testing.T) {

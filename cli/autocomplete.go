@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -7,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -21,7 +23,7 @@ type Complete struct {
 	Parameter   []string
 }
 
-// 进行命令自动补全
+// AutoCompletion 进行命令自动补全
 func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	util.DebugMode = false
 	util.WarnMode = false
@@ -72,7 +74,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.getSysCommandPromptSuggest(ctx, params)
 	}
 	// 获取所有服务
-	if serviceDefinitionList, err := getAllServices(ctx.Command.Conf.Configuration.Offline); err == nil {
+	if serviceDefinitionList, err := resource.GetAllServices(ctx.Command.Conf.Configuration.Offline); err == nil {
 		resultList = removeDupServiceSuggest(serviceDefinitionList)
 	}
 	resultList = append(resultList, buildSystemCommandSuggest()...)
@@ -269,13 +271,13 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 	// configure set 命令在交互模式下不提示custom参数
 	needSkpCustomFlag := needSkpCustomFlagParam(autoCompleteCommand)
 	currentParamKey := complete.CurrentArgs[2:idx]
-	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag, meta.InputParams{})
+	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag)
 	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
-func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool, inputParams meta.InputParams) ([]prompt.Suggest, bool) {
+func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamFunc, ok := config.SystemParamValue[currentParamKey]; ok {
 		if isSkpCustomFlag && currentParamKey == config.CustomFlagWithCli {
@@ -308,16 +310,11 @@ func (complete *Complete) getServiceParameter(ctx *model.Context) []prompt.Sugge
 	argsLen := len(complete.Args)
 	ctx.Command.Service = strings.ToLower(complete.Args[0])
 	serviceParamSlice := make([]prompt.Suggest, 0)
-	// 获取region的值
-	regionValue, _, err := getRegionForYaml(ctx)
-	if err == nil {
-		buildTempProfile(ctx, regionValue)
-	}
 	if argsLen == 1 {
 		if isServiceValid(ctx.Command) != nil {
 			return serviceParamSlice
 		}
-		operations, err := getServiceOperations(ctx.Command)
+		operations, err := resource.GetServiceOperations(ctx.Command)
 		if err != nil {
 			return serviceParamSlice
 		}
@@ -343,7 +340,7 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if _, err := isOperationValid(ctx.Command); err != nil {
 		return paramSlice
 	}
-	endpointList, err := getServiceEndpoints(ctx.Command)
+	endpointList, err := resource.GetServiceEndpoints(ctx.Command)
 	if err != nil {
 		return paramSlice
 	}
@@ -357,7 +354,7 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if checkRegionAndAssignHost(ctx.Command, endpointList, currentRegionValue.Value, currentRegionKey) != nil {
 		return complete.completeRegionValue(currentRegionKey, currentRegionValue.Value, getRegionsFromEndpoints(endpointList))
 	}
-	ctx.Command.Definition, err = getApiDetails(ctx.Command)
+	ctx.Command.Definition, err = resource.GetApiDetails(ctx.Command)
 	if err != nil {
 		return paramSlice
 	}
@@ -379,18 +376,18 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 	var paramSlice []prompt.Suggest
 	// 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
 	// 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
-	if regionKey == config.RegionWithCli && paramRegionWithCli+util.EqualSign+regionValue != complete.CurrentArgs {
+	if regionKey == config.RegionWithCli && util.ParamPrefix+config.RegionWithCli+util.EqualSign+regionValue != complete.CurrentArgs {
 		return paramSlice
 	}
-	promptRegionKey := paramRegionEqual
+	promptRegionKey := util.ParamPrefix + config.Region + util.EqualSign
 	/* 以下情况,提示region的正确取值时,参数名为“--cli-region”:
 	   1. 命令行中已输入“--cli-region=正确的region值的一部分”
 	   2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
 	   3. 命令中未输入region参数且配置项的region值不正确时
 	*/
 	if regionKey == config.RegionWithCli || (regionKey == config.Region && len(complete.Parameter) >= 1) ||
-		strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
-		promptRegionKey = paramRegionWithCli + util.EqualSign
+		strings.HasPrefix(util.ParamPrefix+config.RegionWithCli+util.EqualSign, complete.CurrentArgs) {
+		promptRegionKey = util.ParamPrefix + config.RegionWithCli + util.EqualSign
 	}
 	for _, value := range allowRegions {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: promptRegionKey + strconv.Quote(value)})
@@ -425,7 +422,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 		return paramSlice
 	}
 
-	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false, compCtx.InputParams); matched {
+	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false); matched {
 		return paramSlice
 	}
 	if compCtx.Command.Definition == nil || len(compCtx.Command.Definition.Params) == 0 {
@@ -442,12 +439,21 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 	return paramSlice
 }
 
+// 从endpoints中收集服务支持的region列表
+func getServiceRegions(command *model.Command) ([]string, error) {
+	endpointList, err := resource.GetServiceEndpoints(command)
+	if err != nil {
+		return nil, err
+	}
+	return getRegionsFromEndpoints(endpointList), nil
+}
+
 // 根据当前命令中的内容判断project_id的值是否来自于交互式提示
 func projectIdIsPrompted(params meta.InputParams) string {
 	if len(promptProjectIDs) == 0 {
 		return util.NullString
 	}
-	projectValue, ok := params[model.UserProjectId]
+	projectValue, ok := params[model.ApiParamProjectId]
 	if !ok {
 		// 若当前命令行中无project_id参数，清空已获取的project列表
 		promptProjectIDs = map[string]string{}
@@ -462,7 +468,7 @@ func projectIdIsPrompted(params meta.InputParams) string {
 
 // 仅交互式模式下支持补全projectID值
 func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool {
-	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.ParamName == model.UserProjectId &&
+	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.ParamName == model.ApiParamProjectId &&
 		!isSpecialCategory(serviceCategory)
 }
 
@@ -476,7 +482,7 @@ func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParam
 	}
 	projectIds := GetProjectIdsFromRemote(compCtx, regionValue)
 	for projectId, projectName := range projectIds {
-		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + model.UserProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
+		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
 		promptProjectIDs[projectId] = regionValue.Value
 	}
 	return paramSlice
@@ -561,15 +567,15 @@ func isNeedChangeDescription(param meta.InnerParam, category string) bool {
 	if param.ParamName == config.SystemProjectId {
 		return true
 	}
-	return param.ParamName == model.UserProjectId && param.Position == string(model.Path) && !isSpecialCategory(category)
+	return param.ParamName == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category)
 }
 
-// bash环境获取命令行输入信息
+// ParseAutoCompletionForBash bash环境获取命令行输入信息
 func ParseAutoCompletionForBash() *Complete {
 	return ParseCompletion(os.Getenv(util.CompLine), os.Getenv(util.CompPoint))
 }
 
-// 解析命令行输入信息并对参数做预处理
+// ParseCompletion 解析命令行输入信息并对参数做预处理
 func ParseCompletion(line, point string) *Complete {
 	if line == util.NullString {
 		return nil

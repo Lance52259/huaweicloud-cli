@@ -9,10 +9,10 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -23,9 +23,9 @@ import (
 func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
-	apiExplorerDomain = os.Getenv("Api_Url")
-	apiDiagnosisDomain = os.Getenv("nemoUrl")
-	_ = SetDependencyRequestUrl()
+	resource.ApiExplorerDomain = os.Getenv("Api_Url")
+	resource.ApiDiagnosisDomain = os.Getenv("nemoUrl")
+	_ = resource.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
@@ -35,18 +35,14 @@ func TestMain(m *testing.M) {
 }
 
 func TestConstructCommand(t *testing.T) {
-	command, _, err := getAndConstructCommandForTest(commonServiceCmd)
+	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "HWCloudCliTest", command.Service)
-	assert.Equal(t, "ImportApiIntoApiGroup/v1", command.Operation)
-	assert.Equal(t, service, command.CommandType)
-	assert.False(t, command.IsHelp)
-	region := &meta.InputParam{Value: util.NullString, HasParsed: true}
-	err = constructCommand(command, region, config.RegionWithCli)
+	region, err := constructCommand(ctx)
 	assert.NotNil(t, err)
+	assert.Equal(t, util.NullString, region.Value)
 }
 
 var (
@@ -141,7 +137,7 @@ func TestGetRegionForYaml(t *testing.T) {
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
-	ctx.InputParams = meta.InputParams{"project_id": &meta.InputParam{Value: "123", HasParsed: true}, "region": &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.InputParams = meta.InputParams{model.ApiParamProjectId: &meta.InputParam{Value: "123", HasParsed: true}, "region": &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -268,14 +264,23 @@ func TestRestInvoke(t *testing.T) {
 	util.DryRunMode = false
 }
 
+func TestIsDryRun(t *testing.T) {
+	util.DryRunMode = true
+	result := isDryRun()
+	assert.True(t, result)
+	util.DryRunMode = false
+	result = isDryRun()
+	assert.False(t, result)
+}
+
 func TestRecordNonEndingError(t *testing.T) {
-	resp := &http.Response{Header: map[string][]string{}, Body: ioutil.NopCloser(bytes.NewBufferString("test"))}
+	resp := &http.Response{Header: map[string][]string{}, Body: io.NopCloser(bytes.NewBufferString("test"))}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {xmlContentType}}
+	resp.Header = map[string][]string{util.HeaderContentType: {resource.XmlContentType}}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {"application/zip"}}
+	resp.Header = map[string][]string{util.HeaderContentType: {"application/zip"}}
 	recordNonEndingError(resp)
-	resp.Header = map[string][]string{"Content-Type": {util.HtmlContentType}}
+	resp.Header = map[string][]string{util.HeaderContentType: {util.HtmlContentType}}
 	recordNonEndingError(resp)
 }
 
@@ -327,7 +332,7 @@ func TestGetRequestTemplateBody(t *testing.T) {
 	}
 	assert.Equal(t, map[string]interface{}{}, mapBody)
 
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "{\"test\": \"test\"}"}}
+	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: `{"test": "test"}`}}
 	mapBody, err = getRequestTemplateBody(apiDefinition)
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
@@ -356,13 +361,13 @@ func TestPromptUpdate(t *testing.T) {
 		return
 	}
 	path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
-	err = ioutil.WriteFile(path, timeBytes, 0600)
+	err = os.WriteFile(path, timeBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	promptUpdate()
-	b, err := ioutil.ReadFile(path)
+	b, err := os.ReadFile(path)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -376,7 +381,7 @@ func TestPromptUpdate(t *testing.T) {
 }
 
 func TestHandleObsCommand(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, config.Help}
+	input := []string{util.CliShortName, model.ObsOperate, util.Help}
 	util.Station = "ecloud"
 	handleObsCommand(input)
 	util.Station = "cn"
@@ -426,16 +431,16 @@ func TestProcessResponse(t *testing.T) {
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
 	processResponse(response, ctx)
 
-	response.Header = http.Header{"Content-Type": []string{"application/xml"}}
+	response.Header = http.Header{util.HeaderContentType: []string{"application/xml"}}
 	response.StatusCode = 203
 	processResponse(response, ctx)
-	response.Header.Del("Content-Type")
+	response.Header.Del(util.HeaderContentType)
 	response.StatusCode = 500
 	processResponse(response, ctx)
 	response.Header["X-Request-Id"] = []string{"test"}
 	response.StatusCode = 700
 	processResponse(response, ctx)
-	response.Header["Content-Type"] = []string{"test"}
+	response.Header[util.HeaderContentType] = []string{"test"}
 	processResponse(response, ctx)
 }
 

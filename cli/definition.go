@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package cli
 
@@ -10,49 +11,26 @@ import (
 )
 
 const (
-	// 服务名称
-	meetingServer = "Meeting"
-	// 接口名称
+	meetingServer          = "Meeting"
 	getAccountTokenApi     = "KeystoneCreateUserTokenByPassword/v3"
 	exchangeTokenApi       = "KeystoneCreateScopedToken/v3"
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
-	pathDomainId           = "domain_id"
-	xDomainId              = "X-Domain-Id"
-	xProjectId             = "X-Project-Id"
-	typeStr                = "type"
-	inStr                  = "in"
-	maxWaitLoop            = 60 // 5 * 60,  300 seconds, almost 5 minutes
-	addSign                = "&"
-	regionHelpStr          = "--cli-region\n    required\tstring\t"
-	minLength              = "minLength"
-	maxLength              = "maxLength"
-	pattern                = "pattern"
-	minItems               = "minItems"
-	maxItems               = "maxItems"
-	maximum                = "maximum"
-	minimum                = "minimum"
-	openApiV3              = "3"
+	HeaderXDomainId        = "X-Domain-Id"
+	HeaderXProjectId       = "X-Project-Id"
+	maxWaitLoop            = 60 // 最大等待次数
 	itemInitIndex          = "1"
-	MultiOpsStandardLen    = 2
-	groupsStr              = "groups"
 	objectParamPlaceholder = "key"
+	apiParamDomainId       = "domain_id"
+	promptDefaultMaxNum    = 10
+	maxParamPrintCount     = 10
+	iotdaBasicRegexp       = "^[a-z][a-z0-9-]+(\\.[a-z]{2,}-[a-z]+-\\d{1,2})?\\.(my)?(huaweicloud|myhwclouds).(com|cn)"
 )
 
 var (
-	ecsAgencyAKSKUrl   string
-	defaultIamHost     string
-	apiExplorerDomain  string
-	apiDiagnosisDomain string
-	servicesUrl        string
-	versionListUrl     string
-	apiListUrl         string
-	endPointsUrl       string
-	apiUrl             string
-	iamApiHost         []string
-	consoleUrl         string
-	errCenterSolUrl    string // 接口调用失败时，获取解决方案列表
-	apiDiagnosisSolUrl string
-	apiParamRefChain   []string // 记录解析api参数过程中的参数调用链，防止参数循环引用
+	ecsAgencyAKSKUrl string
+	defaultIamHost   string
+	iamApiHost       []string
+	consoleUrl       string
 )
 
 const (
@@ -60,13 +38,11 @@ const (
 )
 
 var (
-	ResultMap            = make(map[string]interface{})
-	hiddenParams         = []string{config.XAuthToken, model.Authorization, model.Date, util.HeaderContentType}
-	denyAkSkHiddenParams = []string{config.XAuthToken, model.Date, util.HeaderContentType}
+	hiddenParams         = []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType}
+	denyAkSkHiddenParams = []string{config.XAuthToken, model.HeaderDate, util.HeaderContentType}
 	denyAkSkService      = []string{meetingServer}
-	numberTypeList       = []string{string(model.IntegerType), string(model.NumberType), string(model.FloatType)}
-	arrayParamType       = []string{string(model.StringType), string(model.IntegerType), string(model.ObjectType),
-		string(model.NumberType), string(model.FloatType), string(model.BooleanType)}
+	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
+	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
 )
 
 var (
@@ -87,65 +63,6 @@ var (
 		model.TemplateOperate:     buildTemplateOperateSuggests,
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
-)
-
-const (
-	tagPaths                = "paths"
-	tagConsumes             = "consumes"
-	tagGroupId              = "group_id"
-	tagEnum                 = "enum"
-	tagBasePath             = "base_path"
-	tagXApiExplorerAuth     = "x-apiexplorer-auth"
-	tagParameters           = "parameters"
-	tagRequestBody          = "requestBody"
-	tagContent              = "content"
-	tagSchema               = "schema"
-	tagRef                  = "$ref"
-	tagProperties           = "properties"
-	tagAdditionalProperties = "additionalProperties"
-	tagItems                = "items"
-	tagIn                   = "in"
-	tagBody                 = "body"
-	tagDescription          = "description"
-	tagFormat               = "format"
-	tagXObfuscated          = "x-obfuscated"
-	tagType                 = "type"
-	tagObject               = "object"
-	tagRequired             = "required"
-	tagOneOf                = "oneOf"
-	tagAllOf                = "allOf"
-	tagAnyOf                = "anyOf"
-	tagNot                  = "not"
-	tagName                 = "name"
-	tagMethod               = "method"
-	tagXml                  = "xml"
-	tagCollectionFormat     = "collectionFormat"
-	tagStyle                = "style"
-	tagExplode              = "explode"
-	refPrefix               = "#/"
-	quoteSeparator          = "\""
-	iotdaBasicRegexp        = "^[a-z][a-z0-9-]+(\\.[a-z]{2,}-[a-z]+-\\d{1,2})?\\.(my)?(huaweicloud|myhwclouds).(com|cn)"
-)
-
-const (
-	paramRegionWithCli  = "--cli-region"
-	paramRegionEqual    = "--region="
-	promptDefaultMaxNum = 10
-	maxParamPrintCount  = 10
-)
-
-const (
-	xmlContentType = "application/xml"
-)
-
-var (
-	allAuthentication = []string{config.AgDomainId, config.AgDomainName, config.AgName,
-		config.SourceProfile, config.AccessKey, config.SecretKey, config.SecurityToken, config.UserName, config.Password,
-		config.Domain, config.XAuthToken}
-	requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
-		util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
-	commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )
 
 type wrapper struct {

@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"fmt"
@@ -14,25 +15,25 @@ import (
 	"time"
 )
 
-func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
-	if c.GetErr != nil {
-		if config.NoConfigExistError(c.GetErr.Error()) {
-			if c.Configuration, c.GetErr = config.CreateConfiguration(); c.GetErr != nil {
-				util.Errorln(c.GetErr)
+func GetSsoAuth(conf *config.Conf, paramMap meta.InputParams) {
+	if conf.GetErr != nil {
+		if config.NoConfigExistError(conf.GetErr.Error()) {
+			if conf.CreateConfiguration(); conf.GetErr != nil {
+				util.Errorln(conf.GetErr)
 				return
 			}
 		} else {
-			util.Errorln(c.GetErr)
+			util.Errorln(conf.GetErr)
 			return
 		}
 	}
-	if c.Configuration == nil {
-		if c.Configuration, c.GetErr = config.CreateConfiguration(); c.GetErr != nil {
-			util.Errorln(c.GetErr)
+	if conf.Configuration == nil {
+		if conf.CreateConfiguration(); conf.GetErr != nil {
+			util.Errorln(conf.GetErr)
 			return
 		}
 	}
-	p, err := c.BuildSsoProfile(paramMap)
+	p, err := conf.BuildSsoProfile(paramMap)
 	if err != nil {
 		config.HandleEOFErr(err.Error())
 		return
@@ -42,13 +43,13 @@ func GetSsoAuth(c *config.Conf, paramMap meta.InputParams) {
 		config.HandleEOFErr(err.Error())
 		// SSO登录失败时,不保留access token、AccountId、AgencyUrn信息
 		p.ResetSsoAuth()
-		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
+		if err = conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
 		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileField); profileKey == util.NullString {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
 		}
 	} else {
-		if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
+		if err = conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error())))
 		} else {
 			util.Infoln(util.GetMessage(util.MSG_CONFIG_SSO_SUCCESS))
@@ -66,7 +67,6 @@ func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 	accountIdAnw := struct {
 		AccountName string
 	}{}
-
 	if err = survey.Ask(accountIdQue, &accountIdAnw); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
@@ -150,7 +150,7 @@ func getSsoToken(p *config.Profile) error {
 	}
 
 	// 跳转页面,进行用户登录
-	visitBrowser(deviceCode.VerificationUri)
+	msg := visitBrowser(deviceCode.VerificationUri)
 	var flag bool
 	var accessTokenResult *config.AccessTokenResult
 	wg := &sync.WaitGroup{}
@@ -158,7 +158,7 @@ func getSsoToken(p *config.Profile) error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go util.SpinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS))
+	go util.SpinnerDuringBusy(sig, wg, msg)
 	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
 	tempDebugMode := util.DebugMode
 	util.DebugMode = false
@@ -192,7 +192,7 @@ func getSsoToken(p *config.Profile) error {
 }
 
 // 跳转浏览器进行SSO登录
-func visitBrowser(url string) {
+func visitBrowser(url string) string {
 	var err error
 	if util.IsWindows() {
 		err = exec.Command(`cmd`, `/c`, `start`, url).Start()
@@ -201,15 +201,17 @@ func visitBrowser(url string) {
 	} else {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
-		return
+		return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
 	if err != nil {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
+		util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
+	return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS)
 }
 
-// 根据accessToken获取或刷新StsToken
+// GetStsTokenBySso 根据accessToken获取或刷新StsToken
 func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	if p.AuthMode != meta.Sso {
 		return nil
@@ -227,7 +229,8 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	if expireAtTime-time.Now().Unix() < 60 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName))
 	}
-	at, err := p.GetAccessToken()
+	var at []byte
+	at, err = p.GetAccessToken()
 	if err != nil {
 		return util.UseTagError(err)
 	}

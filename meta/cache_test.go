@@ -6,7 +6,7 @@ import (
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"os"
 	"testing"
 )
 
@@ -61,7 +61,7 @@ func TestFileCacheLoad(t *testing.T) {
 	err = fCache.Load()
 	util.EqualError(t, err, fmt.Sprint(util.GetMessageWithTwoParam(util.MSG_READ_METADATA_FILE_ERROR, fCache.filename, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR))))
 
-	err = ioutil.WriteFile(filePath, serviceBytes, 0600)
+	err = os.WriteFile(filePath, serviceBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -115,7 +115,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
 	}
 
 	filePath := "operation.json"
-	err = ioutil.WriteFile(filePath, operationBytes, 0600)
+	err = os.WriteFile(filePath, operationBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -163,7 +163,7 @@ func TestFileCacheIsExpired(t *testing.T) {
 	}
 
 	filePath := "endpoints_cn.json"
-	err = ioutil.WriteFile(filePath, endpointsBytes, 0600)
+	err = os.WriteFile(filePath, endpointsBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -208,7 +208,7 @@ func TestFileCacheSetCacheData(t *testing.T) {
 	}
 
 	filePath := "apiDef.json"
-	err = ioutil.WriteFile(filePath, apiDefBytes, 0600)
+	err = os.WriteFile(filePath, apiDefBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return

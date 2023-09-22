@@ -1,5 +1,6 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
-package cli
+// Package resource
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+package resource
 
 import (
 	"fmt"
@@ -26,7 +27,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 		return nil, err
 	}
 
-	ResultMap = resultMap
+	apiParamMap = resultMap
 	for i := range paramArr {
 		apiParamRefChain = []string{}
 		paramMap, ok := paramArr[i].(map[string]interface{})
@@ -127,14 +128,14 @@ func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest)
 	var jsonTag string
 	// 优先处理media type为：application/json；*/*次之；application/xml再次之；其他情况下，consumer将按application/json处理
 	for k := range contentMap {
-		if strings.Contains(k, model.TagApplicationJson) {
+		if strings.Contains(k, model.JsonContentType) {
 			jsonTag = k
 			request.ContentType = k
 			break
 		} else if k == "*/*" {
 			jsonTag = k
-			request.ContentType = model.TagApplicationJson
-		} else if strings.Contains(k, xmlContentType) {
+			request.ContentType = model.JsonContentType
+		} else if strings.Contains(k, XmlContentType) {
 			if jsonTag == "*/*" {
 				continue
 			}

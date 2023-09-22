@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package config
 
@@ -7,7 +8,6 @@ import (
 	"errors"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 )
 
@@ -30,11 +30,6 @@ var (
 	FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
-// 创建默认算法(国际算法)的Configuration对象
-func CreateConfiguration() (*configuration, error) {
-	return createConfigurationByDea(util.IntlDea)
-}
-
 // 根据指定算法创建Configuration对象
 func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
@@ -53,7 +48,7 @@ func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 	}, nil
 }
 
-// 根据当前站点设置默认MetaMode:站点在海外且非CloudShell && HcloudTookit,默认离线模式
+// GetOfflineByRegion 根据当前站点设置默认MetaMode:站点在海外且非CloudShell && HcloudTookit,默认离线模式
 func GetOfflineByRegion() string {
 	// CloudShell && HcloudTookit设置为在线模式
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
@@ -66,7 +61,7 @@ func GetOfflineByRegion() string {
 	return util.FalseStr
 }
 
-// 根据当前环境设置是否需要用户同意隐私声明:非CloudShell && HcloudTookit需要用户同意隐私声明
+// GetAgreePrivacyByEnv 根据当前环境设置是否需要用户同意隐私声明:非CloudShell && HcloudTookit需要用户同意隐私声明
 func GetAgreePrivacyByEnv() string {
 	// CloudShell && HcloudTookit环境默认同意
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
@@ -75,7 +70,7 @@ func GetAgreePrivacyByEnv() string {
 	return util.FalseStr
 }
 
-// 获取指定的Profile
+// GetProfile 获取指定的Profile
 func (c *configuration) GetProfile(name string) (Profile, bool) {
 	for _, pf := range c.Profiles {
 		if pf.ProfileName == name {
@@ -149,53 +144,7 @@ func NoProfileExistError(errMess string) bool {
 	return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)
 }
 
-// 从根路径获取config文件内容
-func GetConfiguration() (*configuration, error) {
-	c := &configuration{}
-	err := readConfigureFile(meta.ConfigPath, c)
-	if err != nil {
-		return c, util.UseTagError(err)
-	}
-	saveFlag := c.assignDefaultValue()
-	_, err = os.Stat(meta.CipherFilePath)
-
-	// 给盐值赋值安全随机数
-	nonceStr := c.Nonce
-	if nonceStr == util.NullString {
-		c.Nonce = util.Nonce
-		saveFlag = true
-	}
-
-	// 如果字段CryptKey长度为GcmNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-	if len(c.CryptKey) == util.GCMNonceLen && os.IsNotExist(err) {
-		err = c.upgradeOldConf()
-		return c, err
-	}
-	var ck CipherKey
-	err = getCipherKeyRoots(meta.CipherFilePath, &ck)
-	if err != nil {
-		return c, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
-	}
-
-	rootCryptKey := util.CreateCryptKey(c.LocalDea, ck.roots, c.Nonce)
-	cryptKey, err := c.getDecryptCryptKey([]byte(rootCryptKey))
-	if err != nil {
-		return c, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
-	}
-	// 给configuration的Crypter字段赋值明文
-	c.Crypter = string(cryptKey)
-	if saveFlag {
-		if err = saveConfiguration(c); err != nil {
-			return c, err
-		}
-		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
-		resetPromptNetwork()
-	}
-	util.ClearByteMemory(cryptKey)
-	return c, nil
-}
-
-// 用户本地配置文件中没有AgreePrivacy字段时,根据TimeRecord.json文件中的是否同意隐私声明给AgreePrivacy字段赋值
+// GetAgreePrivacyByTimeRecord 用户本地配置文件中没有AgreePrivacy字段时,根据TimeRecord.json文件中的是否同意隐私声明给AgreePrivacy字段赋值
 func GetAgreePrivacyByTimeRecord() string {
 	if hasAgreePrivacy() {
 		return util.TrueStr
@@ -271,7 +220,7 @@ func deleteProfile(c *configuration, profileName string) {
 	}
 }
 
-// 删除所有配置项及其custom参数
+// ClearAllConfigure 删除所有配置项及其custom参数
 func ClearAllConfigure() {
 	if !util.IsPathExist(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath) {
 		util.Infoln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIPS))
@@ -308,7 +257,7 @@ func readConfigureFile(filePath string, c *configuration) error {
 	if info.Size() > util.MaxMetadataFileSize {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_OVERSIZE_ERROR))))
 	}
-	configBytes, err := ioutil.ReadFile(filePath)
+	configBytes, err := os.ReadFile(filePath)
 	if err != nil {
 		return errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filePath, util.HandleOpenOrReadAfterOsStatErr(err))))
 	}
@@ -328,7 +277,7 @@ func handleStatConfigureError(err error, filePath string) string {
 	return util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error())
 }
 
-// 跟用户确认是否跳过SSL/TLS校验
+// AskSkpSecureVerify 跟用户确认是否跳过SSL/TLS校验
 func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	if isConfig {
 		util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
@@ -360,7 +309,7 @@ func base64Decode(input string) ([]byte, error) {
 	return output, nil
 }
 
-// 配置文件读取失败时，使用默认值赋值全局环境变量
+// SetGlobalVarsByConfigure 配置文件读取失败时，使用默认值赋值全局环境变量
 func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
 	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
 	err := c.checkAndSetLang(configureFlag)
@@ -418,7 +367,7 @@ func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
 	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
 }
 
-// 修改配置文件中的指定配置项并保存
+// ModifyAndSaveProfile 修改配置文件中的指定配置项并保存
 func (c *configuration) ModifyAndSaveProfile(profile Profile) error {
 	c.modifyAndSetCurrentProfile(profile)
 	return saveConfiguration(c)

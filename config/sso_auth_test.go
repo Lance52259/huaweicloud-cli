@@ -8,12 +8,12 @@ import (
 )
 
 func TestSetAccessTokenResult(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p := Profile{ProfileName: TagDefault, config: c}
+	p := Profile{ProfileName: DefaultStr, config: c}
 	err = p.SetAccessTokenResult(nil)
 	assert.Nil(t, err)
 
@@ -42,12 +42,12 @@ func TestSetAccessTokenResult(t *testing.T) {
 }
 
 func TestGetAccessToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p := Profile{ProfileName: TagDefault, config: c}
+	p := Profile{ProfileName: DefaultStr, config: c}
 	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
 	err = p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
@@ -62,12 +62,12 @@ func TestGetAccessToken(t *testing.T) {
 }
 
 func TestSetStsToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p := Profile{ProfileName: TagDefault, config: c}
+	p := Profile{ProfileName: DefaultStr, config: c}
 	err = p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
 	assert.Nil(t, err)
 	if err != nil {
@@ -98,12 +98,12 @@ func TestSetStsToken(t *testing.T) {
 }
 
 func TestGetStsToken(t *testing.T) {
-	c, err := CreateConfiguration()
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p := Profile{ProfileName: TagDefault, config: c}
+	p := Profile{ProfileName: DefaultStr, config: c}
 	ak, sk, st, err := p.GetStsToken()
 	assert.Len(t, ak, 0)
 	assert.Len(t, sk, 0)

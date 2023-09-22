@@ -19,8 +19,8 @@ import (
 )
 
 func TestConstructUrl(t *testing.T) {
-	result := ConstructUrl(TagHttps, "test.host", "/v1/test/path", "?test=query")
-	assert.Equal(t, TagHttps+"://test.host/v1/test/path?test=query", result)
+	result := ConstructUrl(HttpsScheme, "test.host", "/v1/test/path", "?test=query")
+	assert.Equal(t, HttpsScheme+"://test.host/v1/test/path?test=query", result)
 }
 
 func TestSleepRandomTime(t *testing.T) {
@@ -83,7 +83,7 @@ func TestGetResponseBodyMap(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "invalid character")
 	}
-	response.Body = io.NopCloser(strings.NewReader("{\"ss\":\"bb\"}"))
+	response.Body = io.NopCloser(strings.NewReader(`{"ss":"bb"}`))
 	bodyMap, err = GetResponseBodyMap(response)
 	assert.Equal(t, map[string]interface{}{"ss": "bb"}, bodyMap)
 	assert.Nil(t, err)
@@ -107,14 +107,14 @@ func TestSendSimpleRequest(t *testing.T) {
 		return
 	}
 
-	request.Header.Add(util.HeaderContentType, TagApplicationJson)
+	request.Header.Add(util.HeaderContentType, JsonContentType)
 	bodyMap, err = SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	assert.Nil(t, err)
 	assert.NotNil(t, bodyMap.Body)
 }
 
 func TestIsAllowReqScheme(t *testing.T) {
-	assert.True(t, isAllowReqScheme(TagHttps))
+	assert.True(t, isAllowReqScheme(HttpsScheme))
 	assert.True(t, isAllowReqScheme("http"))
 	assert.False(t, isAllowReqScheme("test"))
 }
@@ -147,7 +147,7 @@ func TestSendRequest(t *testing.T) {
 
 func TestCutErrorUrl(t *testing.T) {
 	testErr := errors.New("test url")
-	err := &url.Error{Op: http.MethodGet, URL: TagHttps + "://test", Err: testErr}
+	err := &url.Error{Op: http.MethodGet, URL: HttpsScheme + "://test", Err: testErr}
 	assert.Equal(t, "test url", CutErrorUrl(err))
 	assert.Equal(t, "test url", CutErrorUrl(testErr))
 }

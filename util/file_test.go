@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,7 +184,7 @@ func TestReadMetadataFileWithLock(t *testing.T) {
 	EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))
 	assert.Nil(t, textByte)
 
-	err = ioutil.WriteFile(path, []byte(text), 0600)
+	err = os.WriteFile(path, []byte(text), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -280,14 +279,14 @@ func TestWriteFileWithLock(t *testing.T) {
 	err := WriteFileWithLock(path, []byte(text))
 	assert.Nil(t, err)
 	defer RemovePath(path)
-	textByte, err := ioutil.ReadFile(path)
+	textByte, err := os.ReadFile(path)
 	assert.Nil(t, err)
 	assert.Equal(t, text, string(textByte))
 
 	text = "hello cli"
 	err = WriteFileWithLock(path, []byte(text))
 	assert.Nil(t, err)
-	textByte, err = ioutil.ReadFile(path)
+	textByte, err = os.ReadFile(path)
 	assert.Nil(t, err)
 	assert.Equal(t, text, string(textByte))
 
@@ -317,7 +316,7 @@ func TestCopyFile(t *testing.T) {
 		RemovePath(pathSrc)
 		return
 	}
-	result, err := ioutil.ReadFile(pathDst)
+	result, err := os.ReadFile(pathDst)
 	assert.Nil(t, err)
 	if err != nil {
 		RemovePath(pathDst, pathSrc)
@@ -326,4 +325,3 @@ func TestCopyFile(t *testing.T) {
 	assert.Equal(t, "test3\n", string(result))
 	RemovePath(pathDst, pathSrc)
 }
-

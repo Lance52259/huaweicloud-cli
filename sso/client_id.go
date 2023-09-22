@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -23,7 +24,7 @@ func prepareForClientIdAndSecret(clientName string) (*meta.CLIRequest, string, e
 		"response_types":             []string{"code"},
 	}
 	cliRequest := &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/clients",
 		Method:           util.PostMethod,
 		XApiExplorerAuth: false,
@@ -55,7 +56,7 @@ func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		util.CLIDebug("RequestUrl: " + clientIdUrl)
 		if clientIdAndSecret, err = obtainClientIdAndSecret(request); err == nil {
 			return clientIdAndSecret, nil

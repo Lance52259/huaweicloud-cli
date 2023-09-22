@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -29,7 +30,7 @@ func getDeviceCode(sa *config.SsoAuth, startUrl string) (*DeviceCode, error) {
 // 为获取DeviceCode构造cliRequest
 func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*meta.CLIRequest, string, error) {
 	cliRequest := &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/device/authorize",
 		Method:           util.PostMethod,
 		XApiExplorerAuth: false,
@@ -65,7 +66,7 @@ func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*
 			continue
 		}
 		util.CLIDebug("RequestUrl: " + deviceCodeUrl)
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		if deviceCode, err = obtainDeviceCode(request); err == nil {
 			return deviceCode, nil
 		}

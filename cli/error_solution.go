@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package cli
 
@@ -8,6 +9,7 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"net/http"
 	"strings"
@@ -50,7 +52,7 @@ func getAPIDiagnosisLink(requestId, errCode, errMsg string) string {
 		return util.NullString
 	}
 	// %q: 会打印原始（即反引号围绕的）字符串；返回双引号围绕的字符串，由Go语法安全地转义。当errMsg中有转义符号如换行符时，可以保持原样输出，不换行
-	return fmt.Sprintf("{\"request_id\":\"%s\",\"error_code\":\"%s\",\"error_message\":%q}", requestId, errCode, errMsg)
+	return fmt.Sprintf(`{"request_id":"%s","error_code":"%s","error_message":%q}`, requestId, errCode, errMsg)
 }
 
 // 从API诊断获取解决方案并向用户提示
@@ -208,7 +210,7 @@ func (hs *htmlSimplifier) dealWithHtmlSymbol() {
 }
 
 // 判断简化过程是否正确的条件：所有的标签都被消除了
-func (hs htmlSimplifier) simplifiedCorrect() bool {
+func (hs *htmlSimplifier) simplifiedCorrect() bool {
 	return hs.pSymbolCount == 0 && hs.divSymbolCount == 0 && hs.ulSymbolCount == 0 && hs.liSymbolCount == 0 && hs.aSymbolCount == 0
 }
 
@@ -277,9 +279,10 @@ func getOutputInfoForErrorSolution(psn string) *util.OutputInfo {
 	desc := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_DESCRIPTION_TIPS)
 	action := util.GetMessage(util.MSG_ERROR_CENTER_TABLE_ERROR_ACTION_TIPS)
 	return &util.OutputInfo{
-		OutputFormat:     util.TableFormat,
-		FilterExpression: "[].{\"" + productName + "\":" + psn + ",\"" + code + "\":error_code,\"" + msg + "\":error_message,\"" + desc + "\":error_description,\"" + action + "\":error_solution}",
-		Fields:           []string{util.TableNum, productName, code, msg, desc, action},
+		OutputFormat: util.TableFormat,
+		FilterExpression: `[].{"` + productName + `":` + psn + `,"` + code + `":error_code,"` + msg +
+			`":error_message,"` + desc + `":error_description,"` + action + `":error_solution}`,
+		Fields: []string{util.TableNum, productName, code, msg, desc, action},
 	}
 }
 
@@ -300,7 +303,7 @@ func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, e
 
 // 远程调用Error Center获取解决方案列表
 func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
-	request, err := http.NewRequest(util.GetMethod, errCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
+	request, err := http.NewRequest(util.GetMethod, resource.ErrCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
 		return []byte{}, err
 	}
@@ -329,7 +332,7 @@ func getSolutionsFromAPIDiagnosis(curProfile *config.Profile, bodyStr, serviceNa
 
 // 远程调用API诊断获取解决方案列表
 func getSolsFromAPIDiagnosisRemote(curProfile *config.Profile, bodyStr string) ([]byte, error) {
-	request, err := http.NewRequest(util.PostMethod, apiDiagnosisSolUrl, bytes.NewBuffer([]byte(bodyStr)))
+	request, err := http.NewRequest(util.PostMethod, resource.ApiDiagnosisSolUrl, bytes.NewBuffer([]byte(bodyStr)))
 	if err != nil {
 		return []byte{}, err
 	}

@@ -249,13 +249,14 @@ func prepareConfigureWithProfileForTest(paramMap meta.InputParams, profile *conf
 }
 
 func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
-	c, err := config.CreateConfiguration()
-	if err != nil {
-		return nil, err
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr == nil {
+		conf.Configuration.Language = util.LangCn
+		conf.Configuration.Offline = util.FalseStr
+		return model.InitializeMiddleContext(conf, profile), nil
 	}
-	c.Language = util.LangCn
-	c.Offline = util.FalseStr
-	return model.InitializeMiddleContext(&config.Conf{Configuration: c}, profile), nil
+	return nil, conf.GetErr
 }
 
 func TestGetAgTokenBySourceProfile(t *testing.T) {
@@ -420,7 +421,8 @@ func TestObtainAgencyTokenFromRemote(t *testing.T) {
 	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}}
 	token, err = obtainAgencyTokenFromRemote(ctx, profile)
 	assert.Len(t, token, 0)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "parse \"://testHost\": missing protocol scheme")))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
+		`parse "://testHost": missing protocol scheme`)))
 }
 
 func TestConvertAgProfileToTokenProfile(t *testing.T) {

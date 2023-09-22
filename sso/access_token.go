@@ -1,5 +1,6 @@
+// Package sso
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
-package auth
+package sso
 
 import (
 	"bytes"
@@ -7,7 +8,7 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strconv"
 )
@@ -15,7 +16,7 @@ import (
 // 为获取AccessToken构造cliRequest
 func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl string) (*meta.CLIRequest, string, error) {
 	cliRequest := &meta.CLIRequest{
-		Scheme:           model.TagHttps,
+		Scheme:           model.HttpsScheme,
 		Path:             "/v1/tokens",
 		Method:           util.PostMethod,
 		XApiExplorerAuth: false,
@@ -52,7 +53,7 @@ func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startU
 			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 			continue
 		}
-		request.Header.Add(util.HeaderContentType, model.TagApplicationJson)
+		request.Header.Add(util.HeaderContentType, model.JsonContentType)
 		if at, flag, err = obtainAccessToken(request); err == nil {
 			return at, flag, nil
 		}
@@ -96,7 +97,7 @@ func getAccessTokenRspBodyMap(rsp *http.Response) (map[string]interface{}, bool,
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 			util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
 	}
-	bodyByte, err := ioutil.ReadAll(rsp.Body)
+	bodyByte, err := io.ReadAll(rsp.Body)
 	if err != nil {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 			util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_BODY_ERROR, err.Error())))

@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"hwcloudcli/util"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
@@ -17,7 +17,7 @@ func TestSignDerivedAKSK(t *testing.T) {
 	request := &http.Request{
 		Header: make(http.Header),
 		URL:    &url.URL{Path: util.RefSeparator},
-		Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test"))),
+		Body:   io.NopCloser(bytes.NewBuffer([]byte("test"))),
 	}
 	request.Header.Add(util.HeaderContentSha256, "test")
 	err := signDerivedAKSK(request, derivedAKSKAuth{[]byte("testAK"), []byte("testSK"), []byte(util.NullString), "iotda", "test"})
@@ -46,7 +46,7 @@ func TestCanonicalRequest(t *testing.T) {
 	request := &http.Request{
 		Header: make(http.Header),
 		URL:    &url.URL{Path: util.RefSeparator},
-		Body:   ioutil.NopCloser(bytes.NewBuffer([]byte("test")))}
+		Body:   io.NopCloser(bytes.NewBuffer([]byte("test")))}
 	var signerHeaders []string
 	canonicalReq, err := canonicalRequest(request, signerHeaders)
 	assert.Nil(t, err)
@@ -79,17 +79,17 @@ func TestCanonicalHeaders(t *testing.T) {
 }
 
 func TestCanonicalBody(t *testing.T) {
-	request := &http.Request{Body: ioutil.NopCloser(bytes.NewBuffer([]byte{}))}
+	request := &http.Request{Body: io.NopCloser(bytes.NewBuffer([]byte{}))}
 	canonicalBodyStr, err := canonicalBody(request)
 	assert.Nil(t, err)
 	assert.Contains(t, canonicalBodyStr, "e3b0c4")
-	assert.Equal(t, ioutil.NopCloser(bytes.NewBuffer([]byte{})), request.Body)
+	assert.Equal(t, io.NopCloser(bytes.NewBuffer([]byte{})), request.Body)
 
-	request.Body = ioutil.NopCloser(bytes.NewBuffer([]byte("test")))
+	request.Body = io.NopCloser(bytes.NewBuffer([]byte("test")))
 	canonicalBodyStr, err = canonicalBody(request)
 	assert.Nil(t, err)
 	assert.Contains(t, canonicalBodyStr, "9f86d0")
-	assert.Equal(t, ioutil.NopCloser(bytes.NewBuffer([]byte("test"))), request.Body)
+	assert.Equal(t, io.NopCloser(bytes.NewBuffer([]byte("test"))), request.Body)
 }
 
 func TestStringToSignDerived(t *testing.T) {

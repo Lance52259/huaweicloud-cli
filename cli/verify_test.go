@@ -19,7 +19,7 @@ func TestCheckParamFormat(t *testing.T) {
 	result = checkParamFormat(param)
 	assert.True(t, result)
 
-	param = model.ParamHelp
+	param = util.ParamPrefix + util.Help
 	result = checkParamFormat(param)
 	assert.True(t, result)
 
@@ -54,11 +54,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.In
 		return ctx.Command, testParams, err
 	}
 	ctx.InputParams = testParams
-	region, regionKey, err := getRegionForYaml(ctx)
-	if err != nil {
-		return ctx.Command, testParams, err
-	}
-	err = constructCommand(ctx.Command, region, regionKey)
+	_, err = constructCommand(ctx)
 	return ctx.Command, testParams, err
 }
 
@@ -87,14 +83,13 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	command.Definition.Params = append(command.Definition.Params, meta.InnerParam{Position: string(model.Path), Required: true, ParamName: pathDomainId})
-	temp := config.IsGlobalService
+	command.Definition.Params = append(command.Definition.Params, meta.InnerParam{Position: string(model.Path), Required: true, ParamName: apiParamDomainId})
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
 	assert.Len(t, params, 5)
 	assert.True(t, command.HasProjectIdParam)
 	assert.True(t, command.HasDomainIdParam)
-	config.IsGlobalService = temp
+	config.IsGlobalService = false
 
 	command.Definition.Params = nil
 	params = getRequiredParams(command)
@@ -110,11 +105,11 @@ func TestIsInParamWhitelist(t *testing.T) {
 	whitelist := isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.Authorization, Position: model.ParamPositionHeader}
+	innerParam = meta.InnerParam{ParamName: model.HeaderAuthorization, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.Date, Position: model.ParamPositionHeader}
+	innerParam = meta.InnerParam{ParamName: model.HeaderDate, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
@@ -126,15 +121,15 @@ func TestIsInParamWhitelist(t *testing.T) {
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
+	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionPath}
+	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "CodeArts")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.UserProjectId, Position: model.ParamPositionHeader}
+	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
@@ -142,14 +137,13 @@ func TestIsInParamWhitelist(t *testing.T) {
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	itemGlobal := config.IsGlobalService
 	config.IsGlobalService = true
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionPath}
+	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
-	config.IsGlobalService = itemGlobal
+	config.IsGlobalService = false
 
-	innerParam = meta.InnerParam{ParamName: "domain_id", Position: model.ParamPositionHeader}
+	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 }
@@ -214,15 +208,12 @@ func TestCheckRequiredParam(t *testing.T) {
 		"X-Access-Token":     &meta.InputParam{Value: "v2", HasParsed: true},
 		config.RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
 	}
-	region, regionKey, err := getRegionForYaml(ctx)
-	if err != nil {
-		return
-	}
-	err = constructCommand(ctx.Command, region, regionKey)
+	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
+	assert.Equal(t, "cn-north-7", region.Value)
 	err = checkRequiredParam(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, util.NewlineSeparator+identityMethods+util.Separator+util.ParamArray+
 		util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
@@ -276,19 +267,20 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 
 func TestGetContentTypeParam(t *testing.T) {
 	headersParams := meta.InputParams{
-		"Content-Type": &meta.InputParam{Value: "\"application/json\"", HasParsed: true},
-		"X-Domain-Id":  &meta.InputParam{Value: "testDomainId", HasParsed: true},
+		util.HeaderContentType: &meta.InputParam{Value: `"application/json"`, HasParsed: true},
+		HeaderXDomainId:        &meta.InputParam{Value: "testDomainId", HasParsed: true},
 	}
 
 	ok := getContentTypeParam(headersParams)
 	assert.True(t, ok)
-	delete(headersParams, "Content-Type")
+	delete(headersParams, util.HeaderContentType)
 	ok = getContentTypeParam(headersParams)
 	assert.False(t, ok)
 }
 
 func TestShuffleInputParams(t *testing.T) {
-	inputs := []string{util.CliShortName, util.ParamDebug, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "vpc", util.ParamDryRun, "ListVpcs"}
+	inputs := []string{util.CliShortName, util.ParamPrefix + util.Debug,
+		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", "vpc", util.ParamPrefix + util.DryRun, "ListVpcs"}
 	ShuffleInputParams(inputs)
 	except := []string{util.CliShortName, "vpc", "ListVpcs"}
 	assert.Equal(t, except, inputs[:3])
@@ -298,7 +290,7 @@ func TestCheckDuplicateParam(t *testing.T) {
 	err := CheckDuplicateParam([]string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"})
 	assert.Nil(t, err)
 
-	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.Yes, util.ParamDebug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.Yes, util.ParamPrefix + util.Debug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	assert.Nil(t, err)
 
@@ -306,25 +298,27 @@ func TestCheckDuplicateParam(t *testing.T) {
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.RegionWithCli, util.GetSupportUrl(util.JsonInputSupport))))
 
-	inputs = []string{"--server_id=XXX", util.ParamDebug, "--server_id=XXX"}
+	inputs = []string{"--server_id=XXX", util.ParamPrefix + util.Debug, "--server_id=XXX"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "server_id")))
 
-	inputs = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", util.ParamDebug, util.ParamPrefix + config.Region + util.EqualSign + "test2"}
+	inputs = []string{util.ParamPrefix + config.Region + util.EqualSign + "test1", util.ParamPrefix + util.Debug, util.ParamPrefix + config.Region + util.EqualSign + "test2"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Region, config.ReservedParamLib[config.Region], util.CliName)))
 
-	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionWithCli + util.EqualSign + `"br-iaas-odin1"`,
+		"--X-Access-Token=abcdefghj"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	inputs = []string{"--download-path=\"C:\\Downloads\\aa\\ " + util.ParamPrefix + config.RegionWithCli + util.EqualSign + "\"br-iaas-odin1\"", util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionWithCli + util.EqualSign + `"br-iaas-odin1"`,
+		util.ParamPrefix + config.SecretKey + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	inputs = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.ParamDebug, util.ParamDebug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	inputs = []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.ParamPrefix + util.Debug, util.ParamPrefix + util.Debug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, util.ParamDebug)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, util.ParamPrefix+util.Debug)))
 }
 
 func TestHandleDuplicateParamError(t *testing.T) {
@@ -341,24 +335,24 @@ func TestHandleDuplicateParamError(t *testing.T) {
 }
 
 func TestRemoveSystemParam(t *testing.T) {
-	inputs := meta.InputParams{util.ParamDebug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputs, util.ParamDebug)
+	inputs := meta.InputParams{util.ParamPrefix + util.Debug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.ParamPrefix+util.Debug)
 	assert.Len(t, inputs, 0)
 
 	inputs = meta.InputParams{util.Yes: &meta.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputs, util.Yes)
 	assert.Len(t, inputs, 0)
 
-	inputs = meta.InputParams{util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputs, util.ParamDryRun)
+	inputs = meta.InputParams{util.ParamPrefix + util.DryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.ParamPrefix+util.DryRun)
 	assert.Len(t, inputs, 0)
 
 	inputs = meta.InputParams{
-		util.Yes:         &meta.InputParam{Value: util.NullString, HasParsed: true},
-		util.ParamDryRun: &meta.InputParam{Value: util.NullString, HasParsed: true},
-		util.ParamDebug:  &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.Yes:                       &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.DryRun: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.Debug:  &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
-	removeSystemParam(inputs, util.Yes, util.ParamDryRun, util.ParamDebug)
+	removeSystemParam(inputs, util.Yes, util.ParamPrefix+util.DryRun, util.ParamPrefix+util.Debug)
 	assert.Len(t, inputs, 0)
 }
 
@@ -372,7 +366,7 @@ func TestIsSpecialCategory(t *testing.T) {
 }
 
 func TestCheckCompParamFormatAndDup(t *testing.T) {
-	complete := &Complete{Parameter: []string{"--lang=", model.ParamHelp}, CurrentArgs: "--lang"}
+	complete := &Complete{Parameter: []string{"--lang=", util.ParamPrefix + util.Help}, CurrentArgs: "--lang"}
 	dup := checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
 	assert.True(t, dup)
 

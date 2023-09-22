@@ -1,11 +1,10 @@
 module hwcloudcli
 
-go 1.16
+go 1.19
 
 require (
 	github.com/AlecAivazis/survey/v2 v2.2.14
 	github.com/c-bata/go-prompt v0.1.2
-	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
 	github.com/clbanning/mxj/v2 v2.5.5
 	github.com/emmansun/gmsm v0.16.0
 	github.com/fatih/color v1.13.0
@@ -17,6 +16,26 @@ require (
 	golang.org/x/sys v0.6.0
 	golang.org/x/term v0.6.0
 	huaweicloud.com/obs/obs-util v0.0.3-202212141500-202212141500
+)
+
+require (
+	github.com/VividCortex/ewma v1.2.0 // indirect
+	github.com/cheggaaa/pb/v3 v3.0.8 // indirect
+	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
+	github.com/davecgh/go-spew v1.1.1 // indirect
+	github.com/google/uuid v1.3.0 // indirect
+	github.com/huaweicloud/huaweicloud-sdk-go-obs v3.21.8+incompatible // indirect
+	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
+	github.com/mattn/go-colorable v0.1.9 // indirect
+	github.com/mattn/go-isatty v0.0.14 // indirect
+	github.com/mattn/go-runewidth v0.0.12 // indirect
+	github.com/mattn/go-tty v0.0.3 // indirect
+	github.com/mgutz/ansi v0.0.0-20170206155736-9520e82c474b // indirect
+	github.com/pkg/term v1.1.0 // indirect
+	github.com/pmezard/go-difflib v1.0.0 // indirect
+	github.com/rivo/uniseg v0.2.0 // indirect
+	golang.org/x/text v0.8.0 // indirect
+	gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c // indirect
 )
 
 replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220829200755-d48e67d00261

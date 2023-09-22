@@ -11,7 +11,7 @@ language:
 #  构建工具
 dependencies:
   base:
-    go:  1.17.6
+    go:  1.19.6
 
 #  编译机类型
 machine:

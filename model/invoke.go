@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -20,26 +21,26 @@ func ConstructUrl(scheme, host, path, query string) string {
 }
 
 func SendSimpleRequest(req *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
-	req.Header.Add(util.XLanguage, util.RequestHeaderLang)
-	req.Header.Add(util.HeaderContentType, TagApplicationJson)
+	req.Header.Add(util.HeaderXLanguage, util.RequestHeaderLang)
+	req.Header.Add(util.HeaderContentType, JsonContentType)
 	client, err := BuildHttpClient(readTimeout, connectTimeout)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Add(userAgentReqHeader, getUserAgentValue())
+	req.Header.Add(HeaderUserAgent, getUserAgentValue())
 	return client.Do(req)
 }
 
 // 校验请求协议
 func isAllowReqScheme(reqUrl string) bool {
-	return strings.EqualFold(reqUrl, TagHttps) || strings.EqualFold(reqUrl, "http")
+	return strings.EqualFold(reqUrl, HttpsScheme) || strings.EqualFold(reqUrl, "http")
 }
 
 func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
 	if !isAllowReqScheme(req.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, req.URL.Scheme))
 	}
-	req.Header.Add(userAgentReqHeader, getUserAgentValue())
+	req.Header.Add(HeaderUserAgent, getUserAgentValue())
 	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
 	if err != nil {
 		return nil, err
@@ -82,16 +83,16 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 	return nil, util.NetWorkTagError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
-// 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
+// CutErrorUrl 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
 func CutErrorUrl(err error) string {
-	urlErr, ok := err.(*url.Error)
-	if ok {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
 		return urlErr.Err.Error()
 	}
 	return err.Error()
 }
 
-// 休眠timeBase-timeBase+timeFloat秒之间的随机时间
+// SleepRandomTime 休眠timeBase-timeBase+timeFloat秒之间的随机时间
 func SleepRandomTime(timeBase, timeFloat int) {
 	// 设置随机数种子
 	rand.Seed(time.Now().UnixNano())

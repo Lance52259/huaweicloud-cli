@@ -9,7 +9,6 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"testing"
@@ -44,8 +43,8 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 	ctx.Write = write
 	ctx.Command = &model.Command{Service: model.MetaOperate}
 	inputParams := []meta.InputParams{{},
-		{"a": &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}},
-		{model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true}, model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
+		{"a": &meta.InputParam{Value: util.NullString, HasParsed: true}, model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}},
+		{util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}, model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
 	for _, params := range inputParams {
 		ctx.InputParams = params
 		OperatorMeta(ctx)
@@ -80,15 +79,15 @@ func TestIsMetaCmdValid(t *testing.T) {
 	assert.True(t, result)
 
 	pathParams = meta.InputParams{
-		model.ParamHelp: &meta.InputParam{Value: util.NullString, HasParsed: true},
-		model.Clear:     &meta.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.ParamClear:             &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)
 
 	pathParams = meta.InputParams{
-		"a":         &meta.InputParam{Value: util.NullString, HasParsed: true},
-		model.Clear: &meta.InputParam{Value: util.NullString, HasParsed: true},
+		"a":              &meta.InputParam{Value: util.NullString, HasParsed: true},
+		model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true},
 	}
 	result = isMetaCmdValid(pathParams)
 	assert.False(t, result)
@@ -148,11 +147,11 @@ func TestRemoveTemplate(t *testing.T) {
 func TestRemoveServiceTemplate(t *testing.T) {
 	for _, value := range []string{util.FalseStr, util.TrueStr} {
 		meta.SetMetadataPath(value)
-		templatePath, err := ioutil.ReadDir(meta.GetTemplateMetaPath())
+		templatePath, err := os.ReadDir(meta.GetTemplateMetaPath())
 		if err == nil && len(templatePath) > 0 {
 			serviceDir := templatePath[0]
-			servicePath, err := ioutil.ReadDir(filepath.Join(meta.GetTemplateMetaPath(), serviceDir.Name()))
-			if err == nil {
+			var servicePath []os.DirEntry
+			if servicePath, err = os.ReadDir(filepath.Join(meta.GetTemplateMetaPath(), serviceDir.Name())); err == nil {
 				apiPath := meta.GetServicePath(serviceDir.Name())
 				template := removeServiceTemplate(servicePath, apiPath)
 				assert.True(t, template)
@@ -170,7 +169,7 @@ func TestRemoveDirIfEmpty(t *testing.T) {
 		return
 	}
 	filePath := filepath.Join(testPath, "removeDir.txt")
-	err = ioutil.WriteFile(filePath, []byte("removeDir.txt"), 0600)
+	err = os.WriteFile(filePath, []byte("removeDir.txt"), 0600)
 	assert.Nil(t, err)
 	if err != nil {
 		return
