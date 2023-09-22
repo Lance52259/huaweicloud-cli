@@ -490,6 +490,7 @@ func ssoDictCN() {
 	dictCN[MSG_CONFIG_SSO_SUCCESS] = "SSO登录成功"
 	dictCN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO登录失败:%s"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIPS] = "已打开浏览器页面,等待您完成SSO登录"
+	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "等待您完成SSO登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "SSO登录已过期,请执行`%s configure sso --cli-profile=%s`命令重新登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "SSO登录失败,若需使用如上参数重新尝试登录,请执行`%s configure sso --cli-profile=%s`命令"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "登录超时"

@@ -150,7 +150,7 @@ func getSsoToken(p *config.Profile) error {
 	}
 
 	// 跳转页面,进行用户登录
-	visitBrowser(deviceCode.VerificationUri)
+	msg := visitBrowser(deviceCode.VerificationUri)
 	var flag bool
 	var accessTokenResult *config.AccessTokenResult
 	wg := &sync.WaitGroup{}
@@ -158,7 +158,7 @@ func getSsoToken(p *config.Profile) error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go util.SpinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS))
+	go util.SpinnerDuringBusy(sig, wg, msg)
 	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
 	tempDebugMode := util.DebugMode
 	util.DebugMode = false
@@ -192,7 +192,7 @@ func getSsoToken(p *config.Profile) error {
 }
 
 // 跳转浏览器进行SSO登录
-func visitBrowser(url string) {
+func visitBrowser(url string) string {
 	var err error
 	if util.IsWindows() {
 		err = exec.Command(`cmd`, `/c`, `start`, url).Start()
@@ -201,12 +201,14 @@ func visitBrowser(url string) {
 	} else {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
-		return
+		return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
 	if err != nil {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
+		util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
+	return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS)
 }
 
 // GetStsTokenBySso 根据accessToken获取或刷新StsToken

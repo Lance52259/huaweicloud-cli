@@ -6,13 +6,13 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
 -X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/resource.ApiDiagnosisDomain=${nemoUrl}
 -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
--X hwcloudcli/auth.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/auth.identityCenterPortalUrl=${identityCenterPortalUrl}"
+-X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}"
 
 export GOPROXY=${goProxy}
 export GONOSUMDB=*
 
 echo "Building hcloud.syso..."
-go get github.com/akavel/rsrc@v0.8.0
+go install github.com/akavel/rsrc@v0.8.0
 sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
 /root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
