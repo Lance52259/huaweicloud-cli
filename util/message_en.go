@@ -347,7 +347,7 @@ func openApiDictEN() {
 	dictEN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "Failed to parse request body."
 	dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "Part of Request.Body in the metadata file corresponding to parameter %s is not an array. Clear the cache and try again."
 	dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of parameter %s is invalid. %s"
-	dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Construct request body failed. An exception occurred when parsing the %s parameter's % level. Check the input parameter or clear the cache, and try again."
+	dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Construct request body failed. An exception occurred when parsing the %s parameter's %s level. Check the input parameter or clear the cache, and try again."
 	dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIPS] = "%s is a multi-version API, where the version (%s) is default. To specify another version, change the API name to '%s/versionNumber'."
 	dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
 	dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIPS] = "Failed to exchange current token. The original token will be used to access the target API."
