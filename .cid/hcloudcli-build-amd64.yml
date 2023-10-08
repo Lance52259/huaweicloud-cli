@@ -6,12 +6,12 @@ language: go
 #  构建工具
 dependencies:
   base:
-    go:  1.19.6
+    go: 1.19.6
 
 #  编译机类型
 machine:
   standard:
-    euler:
+    x86_euler2.10:
       - default
 
 #  定义构建的命令行，通过定义的构建命令行可以构建出artifacts中定义的构建产物。
