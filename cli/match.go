@@ -4,8 +4,8 @@ package cli
 
 import (
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -43,12 +43,12 @@ func isServiceValidForOnline(cmd *model.Command) error {
 	if err != nil {
 		return err
 	}
-	meta.RefreshServiceLocalCache(meta.GetServicesMetaPath(false), serviceDefinitionList)
+	resource.RefreshServiceLocalCache(common.GetServicesMetaPath(false), serviceDefinitionList)
 	return matchService(cmd, serviceDefinitionList)
 }
 
 // 根据用户输入，匹配对应的服务名
-func matchService(cmd *model.Command, serviceDefinitionList []meta.ServiceDefinition) error {
+func matchService(cmd *model.Command, serviceDefinitionList []resource.ServiceDefinition) error {
 	for _, serviceDefinition := range serviceDefinitionList {
 		if strings.EqualFold(cmd.Service, serviceDefinition.Service.Text) {
 			config.IsGlobalService = serviceDefinition.IsGlobal
@@ -61,7 +61,7 @@ func matchService(cmd *model.Command, serviceDefinitionList []meta.ServiceDefini
 }
 
 // 校验用户传入的接口名是否正确
-func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
+func isOperationValid(cmd *model.Command) (*resource.OperationList, error) {
 	if resource.IsOffline(cmd) {
 		return isOperationValidForOffline(cmd)
 	}
@@ -69,7 +69,7 @@ func isOperationValid(cmd *model.Command) (*meta.OperationList, error) {
 }
 
 // 校验离线模式下，用户传入的接口名是否正确
-func isOperationValidForOffline(cmd *model.Command) (*meta.OperationList, error) {
+func isOperationValidForOffline(cmd *model.Command) (*resource.OperationList, error) {
 	operations, err := resource.GetOfflineOperations(cmd)
 	if err != nil {
 		return nil, err
@@ -78,7 +78,7 @@ func isOperationValidForOffline(cmd *model.Command) (*meta.OperationList, error)
 }
 
 // 校验在线模式下，用户传入的接口名是否正确
-func isOperationValidForOnline(cmd *model.Command) (*meta.OperationList, error) {
+func isOperationValidForOnline(cmd *model.Command) (*resource.OperationList, error) {
 	operations, isLocalCache, err := resource.GetOnlineOperations(cmd)
 	if err != nil {
 		return nil, err
@@ -91,12 +91,12 @@ func isOperationValidForOnline(cmd *model.Command) (*meta.OperationList, error) 
 	if err != nil {
 		return nil, err
 	}
-	meta.RefreshLocalCache(cmd.Service, meta.OperationCacheType, operations)
+	resource.RefreshLocalCache(cmd.Service, resource.OperationCacheType, operations)
 	return operations, matchOperation(cmd, operations)
 }
 
 // 判断传入的api名称是否存在,存在时返回标准api名称(包含版本信息,版本号匹配不区分大小写);否则返回空字符串
-func matchOperation(cmd *model.Command, operations *meta.OperationList) error {
+func matchOperation(cmd *model.Command, operations *resource.OperationList) error {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
 	}
@@ -143,7 +143,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 	}
 	util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)
 	if ctx.Command.Operation == util.NullString {
-		if len(ctx.InputParams) == 0 || ctx.Command.IsHelp {
+		if len(ctx.InputParams) == 0 || ctx.Command.GetHelp() {
 			printHelpInfo(ctx.Command, ctx.Write)
 			return false
 		}
@@ -165,7 +165,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 // 校验获取的region是否当前接口可用
 func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
 	if currentRegionValue == util.NullString {
-		if cmd.IsHelp {
+		if cmd.GetHelp() {
 			return nil
 		}
 		if currentRegionKey != util.NullString {
@@ -202,12 +202,12 @@ func isRegionValidForOnline(cmd *model.Command, currentRegionValue, currentRegio
 	if err != nil {
 		return err
 	}
-	meta.RefreshLocalCache(cmd.Service, meta.EndpointCacheType, remoteEndpointList)
+	resource.RefreshLocalCache(cmd.Service, resource.EndpointCacheType, remoteEndpointList)
 	return checkRegionAndAssignHost(cmd, remoteEndpointList, currentRegionValue, currentRegionKey)
 }
 
 // 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
-func checkRegionAndAssignHost(cmd *model.Command, endpoints *meta.EndpointList, currentRegionValue, currentRegionKey string) error {
+func checkRegionAndAssignHost(cmd *model.Command, endpoints *resource.EndpointList, currentRegionValue, currentRegionKey string) error {
 	if endpoints == nil || len(endpoints.GroupList) == 0 {
 		return util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
 	}
@@ -221,7 +221,7 @@ func checkRegionAndAssignHost(cmd *model.Command, endpoints *meta.EndpointList, 
 }
 
 // 获取region报错信息
-func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) error {
+func regionErrorMessage(endpoints *resource.EndpointList, currentRegionKey string) error {
 	regions := getRegionsFromEndpoints(endpoints)
 	if currentRegionKey != util.NullString {
 		// 如果有cli-region标识/region的值来自于配置项，提示cli-region参数不正确
@@ -233,7 +233,7 @@ func regionErrorMessage(endpoints *meta.EndpointList, currentRegionKey string) e
 }
 
 // 解析endpoint列表，从中获取region列表
-func getRegionsFromEndpoints(endpoints *meta.EndpointList) []string {
+func getRegionsFromEndpoints(endpoints *resource.EndpointList) []string {
 	// endpoint列表中可能存在重复的region,故要对其去重
 	regions := make(map[string]bool, len(endpoints.GroupList))
 	var regionList []string

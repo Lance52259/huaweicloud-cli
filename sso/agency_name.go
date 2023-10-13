@@ -4,15 +4,14 @@ package sso
 
 import (
 	"bytes"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 )
 
 // 为获取agencyName列表构造cliRequest
-func prepareForAgencyName(ai string) *meta.CLIRequest {
-	return &meta.CLIRequest{
+func prepareForAgencyName(ai string) *model.CLIRequest {
+	return &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/assigned-agencies",
 		Method:           "GET",

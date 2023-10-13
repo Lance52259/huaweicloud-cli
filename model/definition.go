@@ -3,8 +3,8 @@
 package model
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"net/http"
@@ -12,35 +12,40 @@ import (
 
 type Context struct {
 	Command                *Command
-	InputParams            meta.InputParams // 参数列表字符串
-	Options                meta.InputParams // 选项列表字符串
-	PathParams             meta.InputParams // 在path中的参数字符串
-	BodyParams             meta.InputParams // 在body中的参数字符串
-	QueryParams            meta.InputParams // 在query中的参数字符串
-	HeaderParams           meta.InputParams // 在header中的参数字符串
-	FormData               meta.InputParams // 在formdata中的参数字符串
-	CookieParams           meta.InputParams // 在cookie中的参数字符串
-	AuthParams             meta.InputParams // use Anonymous profile
-	ConfirmCustomJsonInput bool             // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
+	InputParams            common.InputParams // 参数列表字符串
+	Options                common.InputParams // 选项列表字符串
+	PathParams             common.InputParams // 在path中的参数字符串
+	BodyParams             common.InputParams // 在body中的参数字符串
+	QueryParams            common.InputParams // 在query中的参数字符串
+	HeaderParams           common.InputParams // 在header中的参数字符串
+	FormData               common.InputParams // 在formdata中的参数字符串
+	CookieParams           common.InputParams // 在cookie中的参数字符串
+	AuthParams             common.InputParams // use Anonymous profile
+	ConfirmCustomJsonInput bool               // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	Write                  io.Writer
-	DebugRequest           meta.CLIDebugRequest // 保存用于debug信息的request数据
-	ProjectIdParam         *meta.InputParam     // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam          *meta.InputParam     // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	DebugRequest           CLIDebugRequest    // 保存用于debug信息的request数据
+	ProjectIdParam         *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	DomainIdParam          *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
-type CmdType string
+type cmdScenarios struct {
+	Help         bool // 帮助命令
+	Autocomplete bool // 自动补全
+	Skeleton     bool // 提示Json骨架
+}
 
 type Command struct {
-	CommandType        CmdType                                // 命令类型 系统命令 业务命令
+	cmdScenarios       *cmdScenarios                          // 命令场景
 	Service            string                                 // 服务名称
 	ServiceCategory    string                                 // 服务类别
 	IsMultipleVersion  bool                                   // 服务是否是多版本
 	Operation          string                                 // 具体操作
+	Description        string                                 // api的描述信息
 	HasProjectIdParam  bool                                   // 接口的project_id参数含义是否与系统参数project-id相同
 	HasDomainIdParam   bool                                   // 接口的domain_id参数含义是否与系统参数domain-id相同
-	Definition         *meta.ApiDefinition                    // 命令模板
-	IsHelp             bool                                   // 是否是 帮助命令
-	IsAutoComplete     bool                                   // 是否是 自动补全
+	Params             []common.InnerParam                    // api的参数列表
+	Request            CLIRequest                             // api的请求参数
+	Wait               *WaitDefinition                        // api轮询参数
 	HostList           []string                               // 从endpoint列表中根据region获取的host值
 	Output             *util.OutputInfo                       // 输出格式相关的信息
 	Conf               *config.Conf                           // 保存配置项相关的信息
@@ -49,27 +54,36 @@ type Command struct {
 	HandleAfterRequest func(string, *http.Response, *Context) // 接口调用后调用
 }
 
-type JsonInputMap struct {
-	Path     map[string]interface{} `json:"path"`     // 请求的path位置上的参数
-	Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
-	Body     interface{}            `json:"body"`     // 请求的body位置上的参数
-	FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
-	Header   map[string]interface{} `json:"Header"`   // 请求的header位置上的参数
-	Cookie   map[string]interface{} `json:"cookie"`   // 请求的cookie位置上的参数
-}
+type (
+	JsonInputInfo struct {
+		JsonKey   string    // jsonInput参数的参数名
+		JsonValue string    // jsonInput参数的值，即文件名称
+		Content   *Skeleton // jsonInput参数解析后的结构体
+	}
 
-type JsonInputInfo struct {
-	JsonKey     string        // jsonInput参数的参数名
-	JsonValue   string        // jsonInput参数的值，即文件名称
-	JsonContent *JsonInputMap // jsonInput参数解析后的结构体
-}
+	skeletonFile struct {
+		params   *Skeleton
+		splitMsg string
+		docs     *Skeleton
+	}
+
+	// Skeleton API入参骨架
+	Skeleton struct {
+		Header   map[string]interface{} `json:"header,omitempty"`   // 请求的header位置上的参数
+		Path     map[string]interface{} `json:"path,omitempty"`     // 请求的path位置上的参数
+		Query    map[string]interface{} `json:"query,omitempty"`    // 请求的query位置上的参数
+		FormData map[string]interface{} `json:"formData,omitempty"` // 请求的formData位置上的参数
+		Cookie   map[string]interface{} `json:"cookie,omitempty"`   // 请求的cookie位置上的参数
+		Body     interface{}            `json:"body,omitempty"`     // 请求的body位置上的参数
+	}
+)
 
 type SkipSecureVerify struct {
 	isSkipSecureVerify    bool
 	isHandled             bool
-	skipSecureVerifyParam *meta.InputParam
-	profileParam          *meta.InputParam
-	cliProfileParam       *meta.InputParam
+	skipSecureVerifyParam *common.InputParam
+	profileParam          *common.InputParam
+	cliProfileParam       *common.InputParam
 	command               *Command
 }
 
@@ -87,7 +101,7 @@ const (
 	ArrayTempType   ParamType = "array<%v>"
 	ArrayStringType ParamType = "array<string>"
 	ObjectType      ParamType = "object"
-	FileParamType   ParamType = "file"
+	FileType        ParamType = "file"
 	MapParamType    ParamType = "map"
 )
 
@@ -124,6 +138,7 @@ const (
 )
 
 const (
+	meetingServer              = "Meeting"
 	IamServer                  = "iam"
 	JsonContentType            = "application/json"
 	HeaderAuthorization        = "authorization"
@@ -153,7 +168,37 @@ var (
 		"Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
 	customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
 		"FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
-	cliNoValueParamList = []string{util.ParamPrefix + util.Help, util.ParamPrefix + util.Debug, util.Yes, ParamClear,
-		util.ParamPrefix + util.DryRun, util.ParamPrefix + config.Interactive}
-	SysParamWhiteList = []string{util.ParamPrefix + util.Debug, util.Yes, util.ParamPrefix + util.Help}
+	cliNoValueParamList = []string{util.ParamPrefix + util.Help, util.ParamPrefix + util.Debug, util.ParamYes, ParamClear,
+		util.ParamPrefix + util.DryRun, util.ParamPrefix + config.Interactive, util.ParamPrefix + util.Skeleton}
+	SysParamWhiteList = []string{util.ParamPrefix + util.Debug, util.ParamYes, util.ParamPrefix + util.Help}
 )
+
+type CLIRequest struct {
+	Scheme           string                 // 传输协议 HTTP HTTPS
+	Path             string                 // api 资源路径
+	Method           string                 // 请求方法
+	Query            string                 // 查询参数
+	Body             interface{}            // body 体
+	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
+	ContentType      string                 // 内容格式 默认application/json
+	HostList         []string               `json:"HostList,omitempty"` // api 的终端节点 主机
+	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
+	AuthMode         []common.AuthMode      `json:"AuthMode,omitempty"` // 请求时的Auth模式
+	Headers          common.InputParams     `json:"Headers,omitempty"`  // 请求头参数
+	Cookie           common.InputParams     `json:"Cookie,omitempty"`   // 请求的cookie位置参数
+	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
+}
+
+type WaitDefinition struct {
+	Scheme string   // 传输协议 HTTP HTTPS
+	Path   string   // api 资源路径
+	Method string   // 请求方法
+	Status []string // 需要等待的状态
+}
+
+// CLIDebugRequest 避免日志打印中出现敏感信息
+type CLIDebugRequest struct {
+	Path     string   // api 资源路径
+	HostList []string // api 的终端节点 主机
+	Query    string   // 查询参数
+}

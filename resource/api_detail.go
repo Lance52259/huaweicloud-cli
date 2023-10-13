@@ -4,7 +4,7 @@ package resource
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -12,25 +12,34 @@ import (
 )
 
 // GetApiDetails 获取服务的接口详情
-func GetApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
+func GetApiDetails(command *model.Command) error {
+	var apiDef *ApiDefinition
+	var err error
 	if IsOffline(command) {
-		return getOfflineApiDetails(command)
+		apiDef, err = getOfflineApiDetails(command)
+	} else {
+		apiDef, err = getOnlineApiDetails(command)
 	}
-	return getOnlineApiDetails(command)
+	if err == nil {
+		command.Description = apiDef.Description
+		command.Params = apiDef.Params
+		command.Request = apiDef.Request
+	}
+	return err
 }
 
 // 离线模式下，获取api详情信息
-func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
+func getOfflineApiDetails(command *model.Command) (*ApiDefinition, error) {
 	operationSplits := strings.Split(command.Operation, util.RefSeparator)
 	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, false)
 	if err != nil {
 		return nil, err
 	}
-	apiDetailPath := meta.GetFullFileName(command.Service, yamlName)
-	fileCache := meta.NewFileCache(meta.ParamCacheType, apiDetailPath, &meta.ApiDefinition{}, false)
+	apiDetailPath := common.GetFullFileName(command.Service, yamlName)
+	fileCache := NewFileCache(ParamCacheType, apiDetailPath, &ApiDefinition{}, false)
 	fileErr := fileCache.Load()
-	if fileErr == nil && fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString {
-		return fileCache.Data.(*meta.ApiDefinition), nil
+	if fileErr == nil && fileCache.Data.(*ApiDefinition).CLIVersion >= util.NullString {
+		return fileCache.Data.(*ApiDefinition), nil
 	}
 
 	remoteApiDef, err := loadApiDetailsFromOriginOffline(command, operationSplits)
@@ -38,20 +47,20 @@ func getOfflineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 		return nil, err
 	}
 	remoteApiDef.CLIVersion = util.CliVersion
-	if util.MakeDirIfNotExist(meta.GetServicePath(command.Service)) == nil {
-		newCache := meta.NewFileCache(meta.ParamCacheType, apiDetailPath, remoteApiDef, true)
+	if util.MakeDirIfNotExist(common.GetServicePath(command.Service)) == nil {
+		newCache := NewFileCache(ParamCacheType, apiDetailPath, remoteApiDef, true)
 		newCache.Write()
 	}
 	return remoteApiDef, nil
 }
 
 // 离线模式下，读取并解析本地Origin离线文件，获取api详情信息
-func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+func loadApiDetailsFromOriginOffline(command *model.Command, operationSplits []string) (*ApiDefinition, error) {
 	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, true)
 	if err != nil {
 		return nil, err
 	}
-	apiDetailPath := meta.GetFullFileName(command.Service, yamlName)
+	apiDetailPath := common.GetFullFileName(command.Service, yamlName)
 	offlineFileBytes, err := system.GetOriginOfflineFile(apiDetailPath, false)
 	if err != nil {
 		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
@@ -87,24 +96,24 @@ func getLangFormHeaderLang() string {
 }
 
 // 在线模式下，获取api详情信息
-func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
+func getOnlineApiDetails(command *model.Command) (*ApiDefinition, error) {
 	operationSplits := strings.Split(command.Operation, util.RefSeparator)
 	yamlName, err := getYamlName(operationSplits, command.IsMultipleVersion, false)
 	if err != nil {
 		return nil, err
 	}
-	yamlPath := meta.GetFullFileName(command.Service, yamlName)
-	fileCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, &meta.ApiDefinition{}, false)
+	yamlPath := common.GetFullFileName(command.Service, yamlName)
+	fileCache := NewFileCache(ParamCacheType, yamlPath, &ApiDefinition{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && apiDefinitionValid(fileCache) {
-		return fileCache.Data.(*meta.ApiDefinition), nil
+		return fileCache.Data.(*ApiDefinition), nil
 	}
 
 	remoteApiDef, err := getApiDetailsFromRemote(command, operationSplits)
 	if err == nil {
 		remoteApiDef.CLIVersion = util.CliVersion
-		if util.MakeDirIfNotExist(meta.GetServicePath(command.Service)) == nil {
-			newCache := meta.NewFileCache(meta.ParamCacheType, yamlPath, remoteApiDef, true)
+		if util.MakeDirIfNotExist(common.GetServicePath(command.Service)) == nil {
+			newCache := NewFileCache(ParamCacheType, yamlPath, remoteApiDef, true)
 			newCache.Write()
 		}
 		return remoteApiDef, nil
@@ -114,23 +123,23 @@ func getOnlineApiDetails(command *model.Command) (*meta.ApiDefinition, error) {
 		fileCache.Write()
 		util.CLIDebug(err.Error())
 		util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIPS))
-		return fileCache.Data.(*meta.ApiDefinition), nil
+		return fileCache.Data.(*ApiDefinition), nil
 	}
 
 	return nil, err
 }
 
 // 校验反序列化的apiDefinition数据是否可用
-func apiDefinitionValid(fileCache *meta.FileCache) bool {
+func apiDefinitionValid(fileCache *FileCache) bool {
 	if fileCache.IsExpired() {
 		return false
 	}
 	// 此版本修改了yaml的body体模板，故此版本前的数据应重新刷新
-	return fileCache.Data.(*meta.ApiDefinition).CLIVersion > "4.3.10"
+	return fileCache.Data.(*ApiDefinition).CLIVersion > "4.3.10"
 }
 
 // 在线模式下，远程获取api详情信息
-func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (*ApiDefinition, error) {
 	apieApiDefinition, apieErr := getApiDetailFromAPIERemote(command, operationSplits)
 	// 伙伴云环境暂不支持服务降级
 	if apieErr != nil && util.IsElemInSlice(util.Station, util.SupportDowngradeStation) {
@@ -143,7 +152,7 @@ func getApiDetailsFromRemote(command *model.Command, operationSplits []string) (
 }
 
 // 从OBS的Origin元数据文件中远程获取operation详情信息
-func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []string) (*ApiDefinition, error) {
 	apiDetailName, err := getYamlName(operationSplits, command.IsMultipleVersion, true)
 	if err != nil {
 		return nil, err
@@ -157,7 +166,7 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 }
 
 // 调用APIE接口,远程获取api参数列表
-func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*meta.ApiDefinition, error) {
+func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*ApiDefinition, error) {
 	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl,
 		util.EscapeQueryParam(command.Service), operationSplits[0])
 	if len(operationSplits) == 2 {
@@ -172,7 +181,7 @@ func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string
 }
 
 // 解析接口详情信息的返回体
-func parseApiDetailsData(responseBodyByte []byte) (*meta.ApiDefinition, error) {
+func parseApiDetailsData(responseBodyByte []byte) (*ApiDefinition, error) {
 	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(responseBodyByte), &dataMap); err != nil {
 		return nil, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
@@ -182,7 +191,7 @@ func parseApiDetailsData(responseBodyByte []byte) (*meta.ApiDefinition, error) {
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
-func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
+func getApiDefinition(apiDefMap map[string]interface{}) (*ApiDefinition, error) {
 	if isOpenApiV3(apiDefMap) {
 		return parseAndReturnApiDefinitionV3(apiDefMap)
 	}

@@ -4,7 +4,7 @@ package cli
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
@@ -13,21 +13,21 @@ import (
 func TestValueForDryRun(t *testing.T) {
 	tempDryRunMode := util.DryRunMode
 	util.DryRunMode = true
-	result := valueForDryRun(&meta.InputParam{Value: "xx", IsEncrypt: true})
+	result := valueForDryRun(&common.InputParam{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, util.AnonymousString, result)
 
-	result = valueForDryRun(&meta.InputParam{Value: "xx", IsEncrypt: false})
+	result = valueForDryRun(&common.InputParam{Value: "xx", IsEncrypt: false})
 	assert.Equal(t, "xx", result)
 
 	util.DryRunMode = false
-	result = valueForDryRun(&meta.InputParam{Value: "xx", IsEncrypt: true})
+	result = valueForDryRun(&common.InputParam{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, "xx", result)
 
 	util.DryRunMode = tempDryRunMode
 }
 
 func TestExecutionWhenCustomInJsonInput(t *testing.T) {
-	context := model.InitializeNewCLIContext()
+	context := model.NewCLIContext()
 	err := executionWhenCustomInJsonInput(context, "xx", false)
 	assert.Nil(t, err)
 	if err != nil {

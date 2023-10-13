@@ -5,8 +5,8 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"os"
@@ -175,12 +175,12 @@ func TestAutoCompleteHelp(t *testing.T) {
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewCLIContext()
 	ctx.Write = write
 	DoAutoCompleteCmd(ctx)
-	ctx.Command = &model.Command{Service: model.AutoCompleteOperate}
-	params := []meta.InputParams{{}, {util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}},
-		{model.ParamClear: &meta.InputParam{Value: util.NullString, HasParsed: true}}}
+	ctx.Command.Service = model.AutoCompleteOperate
+	params := []common.InputParams{{}, {util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true}},
+		{model.ParamClear: &common.InputParam{Value: util.NullString, HasParsed: true}}}
 	for _, param := range params {
 		ctx.InputParams = param
 		DoAutoCompleteCmd(ctx)
@@ -193,7 +193,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	}
 
 	ctx.Command.Operation = config.On
-	ctx.InputParams = meta.InputParams{}
+	ctx.InputParams = common.InputParams{}
 	DoAutoCompleteCmd(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
@@ -202,7 +202,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
 	ctx.Command.Operation = config.On
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	DoAutoCompleteCmd(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS))
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
@@ -214,8 +214,8 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
 	ctx.Write.(*bytes.Buffer).Reset()
 
-	ctx.Command.IsHelp = false
-	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
+	ctx.Command.SetHelp(false)
+	ctx.InputParams = common.InputParams{"test": &common.InputParam{Value: "test", HasParsed: true}}
 	DoAutoCompleteCmd(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 	ctx.Write.(*bytes.Buffer).Reset()

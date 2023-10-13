@@ -10,11 +10,11 @@ type Dea uint32
 
 // 支持的数据加密算法
 const (
-	// 未知算法
+	// UnknownDea 未知算法
 	UnknownDea Dea = iota
-	// 国际算法
+	// IntlDea 国际算法
 	IntlDea
-	// 国密算法
+	// GMDea 国密算法
 	GMDea
 )
 

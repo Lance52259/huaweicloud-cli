@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
@@ -17,48 +17,48 @@ import (
 )
 
 var (
-	paramLog = meta.InputParams{
-		MaxFileSize:     &meta.InputParam{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false},
-		MaxFileNum:      &meta.InputParam{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false},
-		Level:           &meta.InputParam{Value: "info", IsCustom: false, IsEncrypt: false, HasParsed: false},
-		RetentionPeriod: &meta.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false},
+	paramLog = common.InputParams{
+		MaxFileSize:     &common.InputParam{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		MaxFileNum:      &common.InputParam{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		Level:           &common.InputParam{Value: "info", IsCustom: false, IsEncrypt: false, HasParsed: false},
+		RetentionPeriod: &common.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false},
 	}
 )
 
 func TestCheckLevel(t *testing.T) {
-	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &common.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkLevel(Level, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma))))
-	paramValue = &meta.InputParam{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkLevel(Level, paramValue)
 	assert.Nil(t, err)
 	assert.Equal(t, "info", paramValue.Value)
 }
 
 func TestCheckMaxFileSize(t *testing.T) {
-	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &common.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParam{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "0", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
-	paramValue = &meta.InputParam{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "101", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, MaxFileSize, fmt.Sprintf("Min.: %d; max.: %d", MinFileSizeValue, MaxFileSizeValue))))
-	paramValue = &meta.InputParam{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "50", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkMaxFileSize(MaxFileSize, paramValue)
 	assert.Nil(t, err)
 	assert.Equal(t, "50", paramValue.Value)
 }
 
 func TestCheckIntTypeParam(t *testing.T) {
-	paramValue := &meta.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue := &common.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err := checkIntTypeParam(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParam{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkIntTypeParam(MaxFileSize, paramValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
-	paramValue = &meta.InputParam{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+	paramValue = &common.InputParam{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
 	err = checkIntTypeParam(MaxFileSize, paramValue)
 	assert.Nil(t, err)
 	assert.Equal(t, "10", paramValue.Value)
@@ -67,23 +67,23 @@ func TestCheckIntTypeParam(t *testing.T) {
 func TestSetLogConfig(t *testing.T) {
 	err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0600)
 	assert.Nil(t, err)
-	meta.RootPath = util.NullString
+	common.RootPath = util.NullString
 	err = SetLogConfig(paramLog)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, util.CliLogConfigName, "invalid character 'e' in literal true (expecting 'r')"))))
 	util.RemovePath(util.CliLogConfigName)
-	logParams := meta.InputParams{Level: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	logParams := common.InputParams{Level: &common.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma))))
 
-	logParams = meta.InputParams{MaxFileNum: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	logParams = common.InputParams{MaxFileNum: &common.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileNum)))
 
-	logParams = meta.InputParams{MaxFileSize: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	logParams = common.InputParams{MaxFileSize: &common.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 
-	logParams = meta.InputParams{MaxFileSize: &meta.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
+	logParams = common.InputParams{MaxFileSize: &common.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, MaxFileSize)))
 
@@ -105,7 +105,7 @@ func TestGetLogConfig(t *testing.T) {
 }
 
 func TestShowLogConfig(t *testing.T) {
-	util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
 	ShowLogConfig(write)
 	assert.Equal(t, util.NullString, write.String())
 	err := SetLogConfig(paramLog)
@@ -156,10 +156,10 @@ Params:
 }
 
 func TestHandleStatLogConfigErr(t *testing.T) {
-	errMsg := handleStatLogConfigErr(os.ErrPermission, meta.ConfigPath)
-	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))), errMsg)
-	errMsg = handleStatLogConfigErr(os.ErrNotExist, meta.ConfigPath)
+	errMsg := handleStatLogConfigErr(os.ErrPermission, common.ConfigPath)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))), errMsg)
+	errMsg = handleStatLogConfigErr(os.ErrNotExist, common.ConfigPath)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName), errMsg)
-	errMsg = handleStatLogConfigErr(errors.New("test"), meta.ConfigPath)
+	errMsg = handleStatLogConfigErr(errors.New("test"), common.ConfigPath)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, "test"), errMsg)
 }

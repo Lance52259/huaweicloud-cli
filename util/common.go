@@ -155,7 +155,7 @@ func PrettyJsonStr(jsonStr string) string {
 	var formatJsonStr bytes.Buffer
 	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
 		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, JsonFormat, err.Error()))
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
@@ -181,7 +181,7 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 	err := ConvertStrToMap(processedBody, &dateMap)
 	if err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
-		return processedBody, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, "json", err.Error()))
+		return processedBody, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, JsonFormat, err.Error()))
 	}
 	result, err := getSpecifiedValueForJson(opi.FilterExpression, dateMap, opi.JsonFilterKey)
 	if err != nil {

@@ -4,8 +4,8 @@ package model
 import (
 	"encoding/xml"
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"reflect"
 	"strings"
@@ -134,7 +134,7 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
-func IsInCustomizeBody(paramValue *meta.InputParam, paramKey string, isCustomize bool) error {
+func IsInCustomizeBody(paramValue *common.InputParam, paramKey string, isCustomize bool) error {
 	var inputStr string
 	if isCustomize {
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
@@ -149,29 +149,29 @@ func IsInCustomizeBody(paramValue *meta.InputParam, paramKey string, isCustomize
 }
 
 // 根据用户交互选择的参数类型（系统参数/API参数/兼为两者）进行处理
-func handleParamType(paramValue *meta.InputParam, inputStr string, paramKey string) error {
+func handleParamType(paramValue *common.InputParam, inputStr string, paramKey string) error {
 	if strings.EqualFold(inputStr, aTip) {
 		util.Infoln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIPS, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
-		paramValue.ParamPosition = meta.SystemPosParam
+		paramValue.ParamPosition = common.SystemPosParam
 		return nil
 	}
 	if strings.EqualFold(inputStr, bTip) {
 		if paramKey != config.JsonInput {
 			util.Infoln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIPS, util.GetSupportUrl(util.JsonInputSupport)))
 		}
-		paramValue.ParamPosition = meta.ApiPosParam
+		paramValue.ParamPosition = common.ApiPosParam
 		return nil
 	}
 	if strings.EqualFold(inputStr, cTip) {
 		util.Infoln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIPS, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue.Value))
-		paramValue.ParamPosition = meta.SysAndApiPosParam
+		paramValue.ParamPosition = common.SysAndApiPosParam
 		return nil
 	}
 	return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
 }
 
 // 根据command.customProfile解析获取custom的参数值
-func (ctx *Context) ParseCustomParamValue(paramValue *meta.InputParam, paramKey string) error {
+func (ctx *Context) ParseCustomParamValue(paramValue *common.InputParam, paramKey string) error {
 	if paramValue.HasParsed {
 		return nil
 	}

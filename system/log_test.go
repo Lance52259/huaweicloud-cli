@@ -5,8 +5,8 @@ import (
 	"bytes"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"path/filepath"
@@ -14,35 +14,36 @@ import (
 )
 
 func TestDoLogCmd(t *testing.T) {
-	logConfigPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
+	logConfigPath := filepath.Join(common.RootPath, util.CliLogConfigName)
 	util.RemovePath(logConfigPath)
-	ctx := &model.Context{Write: write}
+	ctx := model.NewCLIContext()
+	ctx.Write = write
 	ctx.Command = nil
 	DoLogCmd(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
-	ctx.Command = &model.Command{Operation: util.NullString}
+	ctx.Command = model.NewCommand()
 	DoLogCmd(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	DoLogCmd(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
-	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "test", HasParsed: true}}
+	ctx.InputParams = common.InputParams{"test": &common.InputParam{Value: "test", HasParsed: true}}
 	DoLogCmd(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n"+util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS))
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.Service = model.LogOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.Command.IsHelp = false
-	ctx.InputParams = meta.InputParams{"level": &meta.InputParam{Value: "info", HasParsed: true},
-		"max-file-size":    &meta.InputParam{Value: "5", HasParsed: true},
-		"max-file-num":     &meta.InputParam{Value: "3", HasParsed: true},
-		"retention-period": &meta.InputParam{Value: "30", HasParsed: true}}
+	ctx.Command.SetHelp(false)
+	ctx.InputParams = common.InputParams{"level": &common.InputParam{Value: "info", HasParsed: true},
+		"max-file-size":    &common.InputParam{Value: "5", HasParsed: true},
+		"max-file-num":     &common.InputParam{Value: "3", HasParsed: true},
+		"retention-period": &common.InputParam{Value: "30", HasParsed: true}}
 	DoLogCmd(ctx)
 	cliLogger, err := config.GetLogConfig()
 	assert.Nil(t, err)
@@ -52,11 +53,11 @@ func TestDoLogCmd(t *testing.T) {
 	assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
 	ctx.Write.(*bytes.Buffer).Reset()
 
-	ctx.InputParams = meta.InputParams{"test": &meta.InputParam{Value: "info", HasParsed: true}}
+	ctx.InputParams = common.InputParams{"test": &common.InputParam{Value: "info", HasParsed: true}}
 	DoLogCmd(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 
-	ctx.InputParams = meta.InputParams{}
+	ctx.InputParams = common.InputParams{}
 	ctx.Command.Operation = config.ShowOperation
 	DoLogCmd(ctx)
 	expect := "{\n  \"maxFileSize\": 5,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"

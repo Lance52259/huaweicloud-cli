@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // RemovePath 删除文件/文件夹
@@ -294,4 +295,32 @@ func CopyFile(srcPath, dstPath string) error {
 		return errors.New(HandleWriteOrCopyToOpenFileByNoStatError(err))
 	}
 	return nil
+}
+
+// GetDownloadPath 构建待下载文件的全路径
+func GetDownloadPath(dirPath, fileName, fileSuffix string) (string, error) {
+	var err error
+	if dirPath == NullString {
+		dirPath, err = os.Getwd()
+		if err != nil {
+			return NullString, err
+		}
+	}
+	dirPath = joinDirAndFileName(dirPath, fileName, fileSuffix)
+	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
+		ConfirmationWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
+		inputStr, err := ReadUserConfirm()
+		if err != nil {
+			return NullString, err
+		}
+		if !inputStr {
+			return NullString, nil
+		}
+	}
+	return dirPath, nil
+}
+
+func joinDirAndFileName(dirPath, fileName, fileSuffix string) string {
+	now := time.Now().Format(BasicDateFormat)
+	return filepath.Join(dirPath, fileName+ParamOnePrefix+now+fileSuffix)
 }

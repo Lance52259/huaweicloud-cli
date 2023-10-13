@@ -1,9 +1,7 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
-package meta
+package common
 
 import (
-	"fmt"
-	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/util"
 	"os"
@@ -29,58 +27,6 @@ func TestSetDefaultNonRootPath(t *testing.T) {
 			assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, OfflineMetaRepo, TemplateMeta))
 		}
 	}
-}
-
-func TestRefreshLocalCache(t *testing.T) {
-	err := SetCliNameAndDefaultPath()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoints: []string{"test"}}}}
-	operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
-	dates := []CliData{operations, endpoints}
-	var fileName string
-	tempLang := util.RequestHeaderLang
-	util.RequestHeaderLang = util.RequestHeaderCn
-	for index, cacheType := range []CacheType{OperationCacheType, EndpointCacheType} {
-		RefreshLocalCache("test", cacheType, dates[index])
-		if index == 0 {
-			apiListName := ApiListCnFile
-			fileName = GetFullFileName("test", apiListName)
-		} else {
-			endpointsName := EndpointsCnFile
-			fileName = GetFullFileName("test", endpointsName)
-		}
-		_, err = os.Stat(fileName)
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		util.RemovePath(fileName)
-	}
-	util.RemovePath(filepath.Dir(fileName))
-	RefreshLocalCache("test", ParamCacheType, endpoints)
-	yamlNameSuffix := util.LangCn
-	if util.RequestHeaderLang == util.RequestHeaderEn {
-		yamlNameSuffix = util.LangEn
-	}
-	fileName = GetFullFileName("test", fmt.Sprintf("%s_origin_%s.yaml", "operation", yamlNameSuffix))
-	_, err = os.Stat(fileName)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.True(t, os.IsNotExist(err))
-	}
-	util.RequestHeaderLang = tempLang
-}
-
-func TestRefreshServiceLocalCache(t *testing.T) {
-	fileName := GetServicesMetaPath(false)
-	services := []ServiceDefinition{{Service: prompt.Suggest{Text: "test", Description: "test"}, Category: "test", IsGlobal: false}}
-	RefreshServiceLocalCache(fileName, services)
-	_, err := os.Stat(fileName)
-	assert.Nil(t, err)
-	util.RemovePath(fileName)
 }
 
 func TestIsAnyFileExistInDir(t *testing.T) {

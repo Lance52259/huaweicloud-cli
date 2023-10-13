@@ -2,12 +2,12 @@
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 )
 
 // 将用户传入的dea值转为util.Dea类型
-func getInputLocalDea(paramMap meta.InputParams) (util.Dea, error) {
+func getInputLocalDea(paramMap common.InputParams) (util.Dea, error) {
 	localDeaKey, localDeaValue := GetReservedParamValue(paramMap, LocalDea)
 	if localDeaKey == util.NullString {
 		return util.IntlDea, nil

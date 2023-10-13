@@ -5,7 +5,6 @@ package cli
 import (
 	"bytes"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -14,12 +13,12 @@ import (
 )
 
 type WaitContext struct {
-	WaitRequest  meta.CLIRequest
-	debugRequest meta.CLIDebugRequest
+	WaitRequest  model.CLIRequest
+	debugRequest model.CLIDebugRequest
 	profile      *config.Profile
 	JobId        string
 	Response     *http.Response
-	WaitOpera    *meta.WaitDefinition
+	WaitOpera    *model.WaitDefinition
 }
 
 func buildWaitContext(cliContext *model.Context, response *http.Response) (*WaitContext, error) {
@@ -47,7 +46,7 @@ func (wCtx *WaitContext) setWaitRequest() {
 	waitMap["region"] = wCtx.profile.Region
 	waitMap[model.ApiParamProjectId] = wCtx.profile.Region
 	waitMap["job_id"] = wCtx.JobId
-	wCtx.WaitRequest.Path = assignmentToPath(wCtx.WaitOpera.Path, waitMap)
+	wCtx.WaitRequest.Path = assignToPath(wCtx.WaitOpera.Path, waitMap)
 	wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
 	wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
 }
@@ -90,7 +89,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
 	util.Errorln(util.CliTagError(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR)))
 }
 
-func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
+func isJobFinish(statusMap map[string]interface{}, waitOpera *model.WaitDefinition) bool {
 	for index := 0; index < len(waitOpera.Status); index++ {
 		if statusMap["status"] == waitOpera.Status[index] {
 			return false

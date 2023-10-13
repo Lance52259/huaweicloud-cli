@@ -5,7 +5,7 @@ package resource
 import (
 	"bytes"
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -75,7 +75,7 @@ func isAllowReqUrl(reqUrl string) bool {
 		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))
 }
 
-type ParamSlice []meta.InnerParam
+type ParamSlice []common.InnerParam
 
 // Len 返回长度值
 func (p ParamSlice) Len() int {

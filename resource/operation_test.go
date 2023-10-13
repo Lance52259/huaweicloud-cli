@@ -4,8 +4,8 @@ package resource
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -21,7 +21,7 @@ func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
 	}
 	conf.Configuration.Language = util.LangCn
 	conf.Configuration.Offline = util.FalseStr
-	return model.InitializeMiddleContext(conf, profile), nil
+	return model.NewMiddleContext(conf, profile), nil
 }
 
 func TestGetServiceOperations(t *testing.T) {
@@ -32,7 +32,7 @@ func TestGetServiceOperations(t *testing.T) {
 	}
 	ctx.Command.Service = "HWCloudCliTestTriple"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		ctx.Command.Conf.Configuration.Offline = offline
 		operations, err := GetServiceOperations(ctx.Command)
 		assert.Nil(t, err)
@@ -46,9 +46,9 @@ func TestGetServiceOperations(t *testing.T) {
 
 func TestGetOfflineOperations(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Conf: &config.Conf{}}
+	command := model.NewMiddleCommand(&config.Conf{}, nil)
 	command.Service = "HWCloudCliTestTriple"
-	util.RemovePath(meta.GetOperationsMetaPath(command.Service, false))
+	util.RemovePath(common.GetOperationsMetaPath(command.Service, false))
 	operations, err := GetOfflineOperations(command)
 	assert.Nil(t, err)
 	if err != nil {
@@ -69,20 +69,21 @@ func TestGetOfflineOperations(t *testing.T) {
 
 func TestLoadNonMultipleOperationsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTestTriple"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTestTriple"
 	versions, err := loadNonMultiOperationsFromOriginOffline(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, versions.ApiList)
 	command.Service = "HWCloudCliTest"
 	versions, err = loadNonMultiOperationsFromOriginOffline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetOperationsMetaPath(command.Service, true), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, common.GetOperationsMetaPath(command.Service, true), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
 	assert.Empty(t, versions.ApiList)
 	setOnlineModeForTest()
 }
 
 func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Conf: &config.Conf{}}
+	command := model.NewMiddleCommand(&config.Conf{}, nil)
 	command.Service = "HWCloudCliTest"
 	command.IsMultipleVersion = true
 	operations, err := loadMultiOperationsFromOriginOffline(command, []string{util.NullString, "v1", "v2"})
@@ -91,20 +92,20 @@ func TestLoadMultiOperationsFromOriginOffline(t *testing.T) {
 	assert.True(t, operations.IsMultiple)
 	command.Service = "HWCloudCliTestTriple"
 	operations, err = loadMultiOperationsFromOriginOffline(command, []string{util.NullString, "v1", "v2"})
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetFullFileName(command.Service, "apis__origin_cn.json"), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, common.GetFullFileName(command.Service, "apis__origin_cn.json"), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
 	assert.Empty(t, operations.ApiList)
 	setOnlineModeForTest()
 }
 
 func TestParseOriginOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &OperationList{ApiList: map[string]OperationDefinition{}}
 	err := parseOriginOperations([]byte("\"id\":12"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
 	err = parseOriginOperations([]byte("{\"id\":12}"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR)))
 
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo,
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, common.OfflineMetaRepo,
 		util.EscapeQueryParam(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl)
 	assert.Nil(t, err)
@@ -120,7 +121,7 @@ func TestParseOriginOperations(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &OperationList{ApiList: map[string]OperationDefinition{}}
 	apiArr := []interface{}{
 		"test",
 		map[string]interface{}{
@@ -150,7 +151,7 @@ func TestParseOperations(t *testing.T) {
 }
 
 func TestCompOperationDefinition(t *testing.T) {
-	opeDef := &meta.OperationDefinition{
+	opeDef := &OperationDefinition{
 		Name: "Test", Versions: []string{"v1"},
 		Suggests: map[string]string{"v1": "v1-version"},
 	}
@@ -165,8 +166,8 @@ func TestCompOperationDefinition(t *testing.T) {
 }
 
 func TestAddApiVersion(t *testing.T) {
-	operationList := &meta.OperationList{
-		ApiList: map[string]meta.OperationDefinition{
+	operationList := &OperationList{
+		ApiList: map[string]OperationDefinition{
 			"testapi": {
 				Name:     "testApi",
 				Versions: []string{},
@@ -183,15 +184,17 @@ func TestAddApiVersion(t *testing.T) {
 
 func TestGetOnlineOperations(t *testing.T) {
 	setOnlineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "CreateComponent/v1", IsAutoComplete: false}
-	fileName := meta.GetOperationsMetaPath(command.Service, false)
+	cmd := model.NewCommand()
+	cmd.Service = "HWCloudCliTestTriple"
+	cmd.Operation = "CreateComponent/v1"
+	fileName := common.GetOperationsMetaPath(cmd.Service, false)
 	util.RemovePath(fileName)
-	operations, isLocalCache, err := GetOnlineOperations(command)
+	operations, isLocalCache, err := GetOnlineOperations(cmd)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations)
 	assert.False(t, isLocalCache)
 
-	operations, isLocalCache, err = GetOnlineOperations(command)
+	operations, isLocalCache, err = GetOnlineOperations(cmd)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations)
 	assert.True(t, isLocalCache)
@@ -205,7 +208,7 @@ func TestGetOnlineOperations(t *testing.T) {
 	apiListUrl = "test"
 	originRepoUrlBak := system.OriginRepoUrl
 	system.OriginRepoUrl = "test"
-	operations, isLocalCache, err = GetOnlineOperations(command)
+	operations, isLocalCache, err = GetOnlineOperations(cmd)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, operations)
 	assert.True(t, isLocalCache)
@@ -216,7 +219,8 @@ func TestGetOnlineOperations(t *testing.T) {
 }
 
 func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTestTriple", IsMultipleVersion: false}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTestTriple"
 	operations, err := GetVersionsAndOperationsFromRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
@@ -229,7 +233,8 @@ func TestGetVersionsAndOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	var versions []string
 	operations, err := getOperationsFromRemote(command, versions)
 	assert.Nil(t, err)
@@ -252,14 +257,16 @@ func TestGetOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetNonMultipleOperationsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: model.IamServer, IsMultipleVersion: false}
+	command := model.NewCommand()
+	command.Service = model.IamServer
 	operations, err := getNonMultipleOperationsFromOriginRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(operations.ApiList) > 0)
 }
 
 func TestGetMultipleOperationsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", IsMultipleVersion: false}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	versions, err := getVersionsFromRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
@@ -294,7 +301,7 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 }
 
 func TestParseAPIEOperations(t *testing.T) {
-	operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &OperationList{ApiList: map[string]OperationDefinition{}}
 	_, err := parseAPIEOperations([]byte("\"id\":12"), operationList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 

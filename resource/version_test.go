@@ -4,7 +4,7 @@ package resource
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
@@ -29,7 +29,8 @@ func TestGetVersionsFromRemote(t *testing.T) {
 }
 
 func TestGetVersionsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	versions, err := getVersionsFromOriginRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, command.IsMultipleVersion)
@@ -40,7 +41,8 @@ func TestGetVersionsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetVersionsFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	versions, err := getVersionsFromAPIERemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(versions) > 0)
@@ -53,7 +55,7 @@ func TestGetVersionsFromAPIERemote(t *testing.T) {
 }
 
 func TestParseAPIEVersions(t *testing.T) {
-	versions := &meta.VersionDefinition{}
+	versions := &VersionDefinition{}
 	_, err := parseAPIEVersions([]byte("test"), versions)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 		"invalid character 'e' in literal true (expecting 'r')")))
@@ -74,21 +76,21 @@ func TestParseAPIEVersions(t *testing.T) {
 		"Response body does not contain 'is_multiple_version' field.")))
 
 	data = `{"count":2, "is_multiple_version":123}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+	_, err = parseAPIEVersions([]byte(data), &VersionDefinition{})
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 		"The value of 'is_multiple_version' in the response body is not bool type.")))
 
 	data = `{"count":2, "is_multiple_version":false}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+	_, err = parseAPIEVersions([]byte(data), &VersionDefinition{})
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 		"Response body does not contain 'versions' field.")))
 
 	data = `{"count":2, "is_multiple_version":false,"versions":123}`
-	_, err = parseAPIEVersions([]byte(data), &meta.VersionDefinition{})
+	_, err = parseAPIEVersions([]byte(data), &VersionDefinition{})
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR,
 		"The value of 'versions' in the response body is not an array.")))
 
-	versions = &meta.VersionDefinition{}
+	versions = &VersionDefinition{}
 	data = `{"count": 0,"versions": [],"is_multiple_version": false}`
 	count, err := parseAPIEVersions([]byte(data), versions)
 	assert.Nil(t, err)
@@ -105,16 +107,17 @@ func TestParseAPIEVersions(t *testing.T) {
 
 func TestLoadVersionsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	versions, err := loadVersionsFromOriginOffline(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, versions)
 	command.Service = "testNotExistService"
-	originVersionsName := meta.VersionsOriginCnFile
+	originVersionsName := common.VersionsOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
-		originVersionsName = meta.VersionsOriginEnFile
+		originVersionsName = common.VersionsOriginEnFile
 	}
-	name := meta.GetFullFileName(command.Service, originVersionsName)
+	name := common.GetFullFileName(command.Service, originVersionsName)
 	versions, err = loadVersionsFromOriginOffline(command)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, name, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
 	assert.Empty(t, versions)
@@ -122,7 +125,7 @@ func TestLoadVersionsFromOriginOffline(t *testing.T) {
 }
 
 func TestParseOriginVersions(t *testing.T) {
-	command := &model.Command{}
+	command := model.NewCommand()
 	versions := `{"count":0,"versions":[],"is_multiple_version":false}`
 	versionList, err := parseOriginVersions(command, []byte(versions))
 	assert.Nil(t, err)

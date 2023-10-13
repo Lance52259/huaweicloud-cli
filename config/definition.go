@@ -3,7 +3,7 @@
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"time"
@@ -198,7 +198,7 @@ var (
 		ShowOperation: logShowHelp,
 	}
 
-	LogCheckOperations = map[string]func(paramKey string, paramValue *meta.InputParam) error{
+	LogCheckOperations = map[string]func(paramKey string, paramValue *common.InputParam) error{
 		Level:           checkLevel,
 		MaxFileNum:      checkIntTypeParam,
 		MaxFileSize:     checkMaxFileSize,

@@ -62,7 +62,7 @@ func TestMetaDownloadHelp(t *testing.T) {
 }
 
 func TestUpdateOperationHelp(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewCLIContext()
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	updateOperationHelp(ctx)

@@ -60,7 +60,7 @@ func Executor(s string) {
 	}
 	ShuffleInputParams(args)
 	util.SetCLIWorkMode(args)
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewCLIContext()
 	if err = model.SetGlobalModeByConfiguration(ctx.Command, model.IsConfigureCommand(args)); err != nil {
 		util.Errorln(err)
 		return
@@ -141,7 +141,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	}
 
 	if complete := ParseCompletion(text, strconv.Itoa(len(util.CliShortName)+currentBeforeCursorLen+1)); complete != nil {
-		ctx := model.InitializeNewCLIContext()
+		ctx := model.NewCLIContext()
 		if err := model.SetGlobalModeByConfiguration(ctx.Command, model.IsConfigureCommand(complete.Args)); err != nil {
 			return result
 		}

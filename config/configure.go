@@ -6,7 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 )
@@ -222,7 +222,7 @@ func deleteProfile(c *configuration, profileName string) {
 
 // ClearAllConfigure 删除所有配置项及其custom参数
 func ClearAllConfigure() {
-	if !util.IsPathExist(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath) {
+	if !util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath) {
 		util.Infoln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIPS))
 		return
 	}
@@ -338,13 +338,13 @@ func (c *configuration) checkAndSetLang(configureFlag bool) error {
 
 func (c *configuration) checkAndSetMetadataMode(configureFlag bool) error {
 	if util.IsElemInSlice(c.Offline, BoolValueList) {
-		meta.SetMetadataPath(c.Offline)
+		common.SetMetadataPath(c.Offline)
 		return nil
 	}
 	if !configureFlag {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline))
 	}
-	meta.SetMetadataPath(GetOfflineByRegion())
+	common.SetMetadataPath(GetOfflineByRegion())
 	return nil
 }
 
@@ -374,7 +374,7 @@ func (c *configuration) ModifyAndSaveProfile(profile Profile) error {
 }
 
 // 修改配置文件中的公共配置
-func (c *configuration) modifyCommonConfig(paramMap meta.InputParams) error {
+func (c *configuration) modifyCommonConfig(paramMap common.InputParams) error {
 	if err := c.setDeaByInputParam(paramMap); err != nil {
 		return err
 	}

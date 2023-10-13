@@ -5,7 +5,7 @@ package cli
 import (
 	"encoding/json"
 	"errors"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -14,7 +14,7 @@ import (
 )
 
 type matchBodyParser struct {
-	paramValue  *meta.InputParam
+	paramValue  *common.InputParam
 	paramKey    string
 	apiParamSpt []string
 	inputSpt    []string
@@ -51,7 +51,7 @@ func (mbp *matchBodyParser) checkAndSetValue(parentItem *interface{}, index int,
 
 // 判断当前参数是否是基础数据类型
 func isBaseParamType(paramType string) bool {
-	return util.IsElemInSlice(paramType, []string{string(model.StringType), string(model.FileParamType),
+	return util.IsElemInSlice(paramType, []string{string(model.StringType), string(model.FileType),
 		string(model.IntegerType), string(model.NumberType), string(model.FloatType), string(model.BooleanType)})
 }
 
@@ -98,7 +98,7 @@ func (mbp *matchBodyParser) checkAndSetValueForPartialMatched(parentItem *interf
 	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, mbp.getParamKey()))
 }
 
-func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem map[string]interface{}) {
+func setObjectParamValue(paramKey string, paramValue *common.InputParam, upItem map[string]interface{}) {
 	var paramMap interface{}
 	if json.Unmarshal([]byte(paramValue.Value), &paramMap) != nil {
 		// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
@@ -109,7 +109,7 @@ func setObjectParamValue(paramKey string, paramValue *meta.InputParam, upItem ma
 }
 
 // IsArrayIndexValid 数组元素个数校验
-func IsArrayIndexValid(paramStruct meta.InnerParam, paramValue []interface{}, index int, paramKey string) error {
+func IsArrayIndexValid(paramStruct common.InnerParam, paramValue []interface{}, index int, paramKey string) error {
 	if paramStruct.MaxItems > 0 && float64(index) > paramStruct.MaxItems {
 		return errors.New(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
 	}
@@ -167,7 +167,7 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) erro
 			}
 		} else {
 			// 处理map类型的数据层级
-			// currentMapKey用于保存目前处理的map中的key，便于后续在该map中为其赋值
+			// currentMapKey用于保存目前处理的map中的key,便于后续在该map中为其赋值
 			currentMapKey = level
 			parentItem = childItem
 			val, ok := childItem.(map[string]interface{})
@@ -181,7 +181,7 @@ func setBodyParamValue(bp *matchBodyParser, bodyMap map[string]interface{}) erro
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, bp.getParamKey(), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
 			}
 			if _, ok := val[util.NullString]; ok {
-				// 如果是自定义名字的对象，将对应的自定义名字设置上
+				// 如果是自定义名字的对象,将对应的自定义名字设置上
 				parentItem.(map[string]interface{})[currentMapKey] = childItem
 			}
 		}
@@ -215,7 +215,7 @@ func getBodyValueWhenKeyNotExist(val map[string]interface{}, inputSplit []string
 }
 
 // 使用原始的body体，通过cli层级关系填充json，然后删除空白的参数
-func buildBodyInner(bodyParams meta.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
+func buildBodyInner(bodyParams common.InputParams, sortedBodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
 	var err error
 	for _, name := range sortedBodyParams {
 		// 获取参数的参数名

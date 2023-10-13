@@ -4,7 +4,7 @@ package resource
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -12,7 +12,7 @@ import (
 )
 
 // GetServiceEndpoints 获取服务的endpoint列表信息
-func GetServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
+func GetServiceEndpoints(cmd *model.Command) (*EndpointList, error) {
 	if IsOffline(cmd) {
 		return GetOfflineEndpoints(cmd)
 	}
@@ -21,8 +21,8 @@ func GetServiceEndpoints(cmd *model.Command) (*meta.EndpointList, error) {
 }
 
 // GetOfflineEndpoints 离线模式，获取服务的endpoint列表信息
-func GetOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
-	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(command.Service, false), &meta.EndpointList{}, false)
+func GetOfflineEndpoints(command *model.Command) (*EndpointList, error) {
+	fileCache := NewFileCache(EndpointCacheType, common.GetEndpointsMetaPath(command.Service, false), &EndpointList{}, false)
 	if fileCache.Load() == nil {
 		// 判断解析后的离线数据内容是否正确，确认正确后返回
 		if item, flag := isEndpointListCorrect(fileCache); flag {
@@ -33,21 +33,21 @@ func GetOfflineEndpoints(command *model.Command) (*meta.EndpointList, error) {
 }
 
 // 从离线的Origin元数据中获取endpoint列表
-func loadEndpointsFromOriginOffline(command *model.Command) (*meta.EndpointList, error) {
-	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetEndpointsMetaPath(command.Service, true), false)
+func loadEndpointsFromOriginOffline(command *model.Command) (*EndpointList, error) {
+	endpointList := &EndpointList{Service: command.Service, GroupList: make([]EndpointDefinition, 0)}
+	offlineFileBytes, err := system.GetOriginOfflineFile(common.GetEndpointsMetaPath(command.Service, true), false)
 	if err != nil {
 		return endpointList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginEndpoints(offlineFileBytes, endpointList)
 	if err == nil {
-		meta.RefreshLocalCache(command.Service, meta.EndpointCacheType, endpointList)
+		RefreshLocalCache(command.Service, EndpointCacheType, endpointList)
 	}
 	return endpointList, err
 }
 
 // 解析从OBS的Origin文件获取的endpoints列表数据
-func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) error {
+func parseOriginEndpoints(endpointByte []byte, endpointList *EndpointList) error {
 	endpointMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
 		return util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
@@ -61,8 +61,8 @@ func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) 
 }
 
 // 解析获取的endpoints列表数据
-func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.EndpointList) {
-	var endpointDefinition meta.EndpointDefinition
+func parseEndpoints(endpointGroupSlice []interface{}, endpointList *EndpointList) {
+	var endpointDefinition EndpointDefinition
 	for _, item := range endpointGroupSlice {
 		if itemMap, ok := item.(map[string]interface{}); ok {
 			endpointDefinition.Region, ok = itemMap["region_id"].(string)
@@ -90,8 +90,8 @@ func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.Endpoin
 	}
 }
 
-func isEndpointListCorrect(fileCache *meta.FileCache) (*meta.EndpointList, bool) {
-	endpointList, ok := fileCache.Data.(*meta.EndpointList)
+func isEndpointListCorrect(fileCache *FileCache) (*EndpointList, bool) {
+	endpointList, ok := fileCache.Data.(*EndpointList)
 	if !ok || endpointList.GroupList == nil {
 		return endpointList, false
 	}
@@ -108,9 +108,9 @@ func isEndpointListCorrect(fileCache *meta.FileCache) (*meta.EndpointList, bool)
 }
 
 // GetOnlineEndpoints 在线模式，获取服务的endpoint列表信息
-func GetOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
+func GetOnlineEndpoints(cmd *model.Command) (*EndpointList, bool, error) {
 	isLocalCache := false
-	fileCache := meta.NewFileCache(meta.EndpointCacheType, meta.GetEndpointsMetaPath(cmd.Service, false), &meta.EndpointList{}, false)
+	fileCache := NewFileCache(EndpointCacheType, common.GetEndpointsMetaPath(cmd.Service, false), &EndpointList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
 		// 判断本地数据内容是否正确，确认正确后返回
@@ -121,13 +121,13 @@ func GetOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 	}
 	remoteEndpoints, err := GetEndpointsFromRemote(cmd)
 	if err == nil {
-		meta.RefreshLocalCache(cmd.Service, meta.EndpointCacheType, remoteEndpoints)
+		RefreshLocalCache(cmd.Service, EndpointCacheType, remoteEndpoints)
 		return remoteEndpoints, isLocalCache, nil
 	}
 
 	if fileErr == nil && fileCache.IsExpired() {
 		fileCache.Write()
-		if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+		if item, ok := fileCache.Data.(*EndpointList); ok && item.GroupList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
 			util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIPS))
@@ -138,7 +138,7 @@ func GetOnlineEndpoints(cmd *model.Command) (*meta.EndpointList, bool, error) {
 }
 
 // GetEndpointsFromRemote 远程获取服务的endpoint列表
-func GetEndpointsFromRemote(command *model.Command) (endpointList *meta.EndpointList, err error) {
+func GetEndpointsFromRemote(command *model.Command) (endpointList *EndpointList, err error) {
 	apieEndpointList, apieErr := getEndpointsFromAPIERemote(command)
 	if apieErr != nil {
 		util.CLIDebug("Try to obtain endpoint list from origin metadata…")
@@ -150,12 +150,12 @@ func GetEndpointsFromRemote(command *model.Command) (endpointList *meta.Endpoint
 }
 
 // 从OBS的Origin元数据文件中获取endpoint列表
-func getEndpointsFromOriginRemote(command *model.Command) (*meta.EndpointList, error) {
+func getEndpointsFromOriginRemote(command *model.Command) (*EndpointList, error) {
 	var err error
-	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
-	endpointListName := meta.EndpointsOriginCnFile
+	endpointList := &EndpointList{Service: command.Service, GroupList: make([]EndpointDefinition, 0)}
+	endpointListName := common.EndpointsOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
-		endpointListName = meta.EndpointsOriginEnFile
+		endpointListName = common.EndpointsOriginEnFile
 	}
 	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), endpointListName)
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(endpointsUrl)
@@ -169,12 +169,12 @@ func getEndpointsFromOriginRemote(command *model.Command) (*meta.EndpointList, e
 }
 
 // 从APIE接口获取endpoint列表
-func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, error) {
+func getEndpointsFromAPIERemote(command *model.Command) (*EndpointList, error) {
 	var responseBodyBytes []byte
 	var err error
 	var offset uint16 // 偏移量
 	util.CLIDebug("EndpointListUrl: " + endPointsUrl)
-	endpointList := &meta.EndpointList{Service: command.Service, GroupList: make([]meta.EndpointDefinition, 0)}
+	endpointList := &EndpointList{Service: command.Service, GroupList: make([]EndpointDefinition, 0)}
 	psKey := "productshort"
 	if util.IsElemInSlice(util.Station, util.SupportV2GroupsStation) {
 		psKey = "product_short"
@@ -198,7 +198,7 @@ func getEndpointsFromAPIERemote(command *model.Command) (*meta.EndpointList, err
 }
 
 // 解析调用APIE接口获取的endpoints列表数据
-func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (uint16, error) {
+func parseAPIEEndpoints(endpointByte []byte, endpointList *EndpointList) (uint16, error) {
 	var endpointCount uint16
 	endpointMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {

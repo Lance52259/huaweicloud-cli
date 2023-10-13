@@ -267,6 +267,7 @@ func usageDictCN() {
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
 	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "是否同意隐私声明%s"
+	dictCN[MSG_JSON_SKELETON_USAGE_TIPS] = "生成API的JSON格式入参骨架"
 }
 
 func logDictCN() {
@@ -415,6 +416,11 @@ func otherDictCN() {
 	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIPS] = "对象存储服务"
 	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
+	dictCN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "此API无参数,无需生成JSON格式入参骨架"
+	dictCN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "JSON格式入参骨架已生成,文件存放位置:%s"
+	dictCN[MSG_JSON_SKELETON_GENERATE_ERROR] = "JSON格式入参骨架生成失败:%s"
+	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
+	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 }
 
 func templateDictCN() {

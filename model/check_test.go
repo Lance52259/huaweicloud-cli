@@ -3,14 +3,14 @@ package model
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"math"
 	"testing"
 )
 
 func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
-	apiParam := meta.InnerParam{
+	apiParam := common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionQuery,
 		ParamType: "integer",
@@ -22,7 +22,7 @@ func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(apiParam.Minimum, apiParam.Maximum)))
 	err = checkNotBodyParam(apiParam, paramKey, "5")
 	assert.Nil(t, err)
-	apiParam = meta.InnerParam{
+	apiParam = common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionQuery,
 		ParamType: "number",
@@ -36,7 +36,7 @@ func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
 }
 
 func TestCheckNotBodyParam(t *testing.T) {
-	apiParam := meta.InnerParam{
+	apiParam := common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionBody,
 	}
@@ -44,7 +44,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 	err := checkNotBodyParam(apiParam, paramKey, "123")
 	assert.Nil(t, err)
 
-	apiParam = meta.InnerParam{
+	apiParam = common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionQuery,
 		ParamType: "string",
@@ -57,7 +57,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 	assert.Nil(t, err)
 
 	enum := []interface{}{"aaa", "bbb", "ccc"}
-	apiParam = meta.InnerParam{
+	apiParam = common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionQuery,
 		ParamType: "string",
@@ -68,7 +68,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 	err = checkNotBodyParam(apiParam, paramKey, "aaa")
 	assert.Nil(t, err)
 
-	apiParam = meta.InnerParam{
+	apiParam = common.InnerParam{
 		ParamName: util.ParamObject,
 		Position:  ParamPositionQuery,
 		ParamType: "boolean",
@@ -88,7 +88,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 }
 
 func TestIsStringValueValid(t *testing.T) {
-	apiParam := meta.InnerParam{
+	apiParam := common.InnerParam{
 		ParamType: string(StringType),
 		ParamName: util.ParamObject,
 		EnumValue: []interface{}{"testKey", "testValue", "test"},
@@ -112,7 +112,7 @@ func TestIsStringValueValid(t *testing.T) {
 }
 
 func TestIsIntegerValueValid(t *testing.T) {
-	tmpParam := meta.InnerParam{ParamName: util.ParamObject, ParamType: string(IntegerType)}
+	tmpParam := common.InnerParam{ParamName: util.ParamObject, ParamType: string(IntegerType)}
 	paramKey := "test"
 	_, err := IsIntegerValueValid(&tmpParam, paramKey, "22")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
@@ -152,7 +152,7 @@ func TestIsIntegerValueValid(t *testing.T) {
 }
 
 func TestIsFloatValueValid(t *testing.T) {
-	tmpParam := meta.InnerParam{ParamName: util.ParamObject, ParamType: string(FloatType)}
+	tmpParam := common.InnerParam{ParamName: util.ParamObject, ParamType: string(FloatType)}
 	paramKey := "test"
 	_, err := IsFloatValueValid(&tmpParam, paramKey, "aa")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, tmpParam.ParamType, paramKey))
@@ -194,8 +194,8 @@ func TestIsFloatValueValid(t *testing.T) {
 }
 
 func TestIsBoolValueValid(t *testing.T) {
-	apiParam := &meta.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
-	paramValue := &meta.InputParam{Value: util.FalseStr, HasParsed: true}
+	apiParam := &common.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
+	paramValue := &common.InputParam{Value: util.FalseStr, HasParsed: true}
 	paramKey := "test.booleanParam"
 	boolValue, err := IsBoolValueValid(apiParam, paramKey, paramValue.Value)
 	assert.Nil(t, err)
@@ -206,40 +206,40 @@ func TestIsBoolValueValid(t *testing.T) {
 }
 
 func TestIsBaseTypeValueValid(t *testing.T) {
-	apiParam := &meta.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
+	apiParam := &common.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
 	valid, err := IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.booleanParam", util.TrueStr)
 	assert.Nil(t, err)
 	assert.True(t, valid.(bool))
 
-	apiParam = &meta.InnerParam{ParamName: util.ParamObject + "stringParam", ParamType: string(StringType)}
+	apiParam = &common.InnerParam{ParamName: util.ParamObject + "stringParam", ParamType: string(StringType)}
 	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.stringParam", "test")
 	assert.Nil(t, err)
 	assert.Equal(t, "test", valid.(string))
 
-	apiParam = &meta.InnerParam{ParamName: util.ParamObject + "integerParam", ParamType: string(IntegerType), Minimum: math.MinInt, Maximum: math.MaxInt}
+	apiParam = &common.InnerParam{ParamName: util.ParamObject + "integerParam", ParamType: string(IntegerType), Minimum: math.MinInt, Maximum: math.MaxInt}
 	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.integerParam", "1")
 	assert.Nil(t, err)
 	assert.Equal(t, 1, valid.(int))
 
-	apiParam = &meta.InnerParam{ParamName: util.ParamObject + "floatParam", ParamType: string(FloatType), Minimum: math.MinInt, Maximum: math.MaxInt}
+	apiParam = &common.InnerParam{ParamName: util.ParamObject + "floatParam", ParamType: string(FloatType), Minimum: math.MinInt, Maximum: math.MaxInt}
 	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.floatParam", "1.1")
 	assert.Nil(t, err)
 	assert.Equal(t, 1.1, valid.(float64))
 
-	apiParam = &meta.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
+	apiParam = &common.InnerParam{ParamName: util.ParamObject + "booleanParam", ParamType: string(BooleanType)}
 	valid, err = IsBaseTypeValueValid(apiParam, string(BooleanType), "test.booleanParam", util.TrueStr)
 	assert.Nil(t, err)
 	assert.True(t, valid.(bool))
 }
 
 func TestGetArrayParamType(t *testing.T) {
-	paramType := GetArrayParamType("string")
+	paramType := GetArrayParamType(string(StringType))
 	assert.Equal(t, "string", paramType)
 
 	paramType = GetArrayParamType("array")
 	assert.Equal(t, "array", paramType)
 
-	paramType = GetArrayParamType("array<string>")
+	paramType = GetArrayParamType(string(ArrayStringType))
 	assert.Equal(t, "string", paramType)
 
 	paramType = GetArrayParamType("array<array<string>>")

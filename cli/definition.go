@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	meetingServer          = "Meeting"
 	getAccountTokenApi     = "KeystoneCreateUserTokenByPassword/v3"
 	exchangeTokenApi       = "KeystoneCreateScopedToken/v3"
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
@@ -33,14 +32,7 @@ var (
 	consoleUrl       string
 )
 
-const (
-	service model.CmdType = "SERVICE"
-)
-
 var (
-	hiddenParams         = []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType}
-	denyAkSkHiddenParams = []string{config.XAuthToken, model.HeaderDate, util.HeaderContentType}
-	denyAkSkService      = []string{meetingServer}
 	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
 )

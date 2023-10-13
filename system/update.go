@@ -392,7 +392,7 @@ func isLatestVersion() (bool, error) {
 }
 
 func checkUpdateCmdParam(ctx *model.Context) bool {
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() {
 		updateOperationHelp(ctx)
 		return true
 	}

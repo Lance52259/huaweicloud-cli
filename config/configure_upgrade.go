@@ -2,7 +2,7 @@
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"path/filepath"
 )
@@ -92,11 +92,11 @@ func (p *Profile) decryptAuthParams() error {
 
 func (c *configuration) upgradeOldConf() error {
 	// 将旧的config.json备份
-	configPathBak := filepath.Join(meta.RootPath, configFileBak)
-	err := util.CopyFile(meta.ConfigPath, configPathBak)
+	configPathBak := filepath.Join(common.RootPath, configFileBak)
+	err := util.CopyFile(common.ConfigPath, configPathBak)
 	if err != nil {
 		util.CLIDebug("Failed to copy file. Cause: " + err.Error())
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, meta.ConfigPath, configPathBak, err.Error())))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, common.ConfigPath, configPathBak, err.Error())))
 	}
 	defer util.RemovePath(configPathBak)
 
@@ -109,8 +109,8 @@ func (c *configuration) upgradeOldConf() error {
 		return util.CliTagError(err)
 	}
 	if err = saveConfiguration(c); err != nil {
-		util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
-		_ = util.RenamePath(configPathBak, meta.ConfigPath)
+		util.RemovePath(common.CipherFilePath, common.RootFolderPath)
+		_ = util.RenamePath(configPathBak, common.ConfigPath)
 	}
 	return err
 }

@@ -1,13 +1,12 @@
-// Package meta
+// Package common
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
-package meta
+package common
 
 import (
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 // GetMetadataPath 获取元数据存放路径
@@ -64,39 +63,6 @@ func GetServicePath(service string) string {
 // GetFullFileName 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
 	return filepath.Join(GetServicePath(service), file)
-}
-
-// RefreshLocalCache 更新本地operation/endpoint列表文件内容
-func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
-	var fileName string
-	switch cacheType {
-	case OperationCacheType:
-		fileName = ApiListCnFile
-		if util.RequestHeaderLang == util.RequestHeaderEn {
-			fileName = ApiListEnFile
-		}
-	case EndpointCacheType:
-		fileName = EndpointsCnFile
-		if util.RequestHeaderLang == util.RequestHeaderEn {
-			fileName = EndpointsEnFile
-		}
-	default:
-		return
-	}
-	targetFileName := GetFullFileName(service, fileName)
-	servicePath := GetServicePath(service)
-	if util.MakeDirIfNotExist(servicePath) == nil {
-		newCache := NewFileCache(cacheType, targetFileName, date, true)
-		newCache.Write()
-	}
-}
-
-func RefreshServiceLocalCache(fileName string, items []ServiceDefinition) {
-	serviceList := &ServiceList{}
-	serviceList.UpdateTime = time.Now().Unix()
-	serviceList.Items = items
-	newCache := NewFileCache(ServiceCacheType, fileName, serviceList, true)
-	newCache.Write()
 }
 
 // GetServicesMetaPath 获取services文件路径

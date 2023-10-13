@@ -5,7 +5,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -29,7 +29,7 @@ func ShowLogConfig(write io.Writer) {
 	util.UnicodeAndPrintPrettyJson(write, jsonStr)
 }
 
-func checkLevel(paramKey string, paramValue *meta.InputParam) error {
+func checkLevel(paramKey string, paramValue *common.InputParam) error {
 	_, ok := levelParamMap[paramValue.Value]
 	if !ok {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(GetLevelList(), util.Comma)))
@@ -37,7 +37,7 @@ func checkLevel(paramKey string, paramValue *meta.InputParam) error {
 	return nil
 }
 
-func checkMaxFileSize(paramKey string, paramValue *meta.InputParam) error {
+func checkMaxFileSize(paramKey string, paramValue *common.InputParam) error {
 	value, err := strconv.Atoi(paramValue.Value)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
@@ -48,7 +48,7 @@ func checkMaxFileSize(paramKey string, paramValue *meta.InputParam) error {
 	return nil
 }
 
-func checkIntTypeParam(paramKey string, paramValue *meta.InputParam) error {
+func checkIntTypeParam(paramKey string, paramValue *common.InputParam) error {
 	value, err := strconv.Atoi(paramValue.Value)
 	if err != nil || value < 0 {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
@@ -57,13 +57,13 @@ func checkIntTypeParam(paramKey string, paramValue *meta.InputParam) error {
 }
 
 // SetLogConfig 设置日志相关参数
-func SetLogConfig(paramMap meta.InputParams) error {
+func SetLogConfig(paramMap common.InputParams) error {
 	logFile, err := GetLogConfig()
 	if err != nil {
 		if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
 			return err
 		}
-		logFile = util.NewDefaultLogger(meta.GetLogPath())
+		logFile = util.NewDefaultLogger(common.GetLogPath())
 	}
 
 	if levelValue, ok := paramMap[Level]; ok {
@@ -100,7 +100,7 @@ func SetLogConfig(paramMap meta.InputParams) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
 	}
-	logConfigFile := filepath.Join(meta.RootPath, util.CliLogConfigName)
+	logConfigFile := filepath.Join(common.RootPath, util.CliLogConfigName)
 	if err = os.WriteFile(logConfigFile, logConfigBytes, 0600); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_SAVE_LOG_CONFIG_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, logConfigFile, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
@@ -111,7 +111,7 @@ func SetLogConfig(paramMap meta.InputParams) error {
 // GetLogConfig 从根路径获取logConfig文件内容
 func GetLogConfig() (*util.CliLogger, error) {
 	var cliLogger util.CliLogger
-	logPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
+	logPath := filepath.Join(common.RootPath, util.CliLogConfigName)
 	err := readLogConfigFile(logPath, &cliLogger)
 	return &cliLogger, err
 }

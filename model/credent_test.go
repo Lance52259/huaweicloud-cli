@@ -5,8 +5,8 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 	"testing"
@@ -26,11 +26,11 @@ func TestGetCred(t *testing.T) {
 	}
 	p := config.Profile{ProfileName: config.DefaultStr}
 	p.SetConfiguration(conf.Configuration)
-	err = GetCred(request, &p, meta.XAuthToken)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli)))
+	err = GetCred(request, &p, common.XAuthToken)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenWithCli)))
 
 	p.XAuthToken = "tk"
-	err = GetCred(request, &p, meta.XAuthToken)
+	err = GetCred(request, &p, common.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
 	err = p.SetToken(config.XAuthToken, []byte("tk"))
@@ -38,11 +38,11 @@ func TestGetCred(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = GetCred(request, &p, meta.XAuthToken)
+	err = GetCred(request, &p, common.XAuthToken)
 	assert.Nil(t, err)
 
 	p.AccessKeyId = "ak"
-	err = GetCred(request, &p, meta.AkSk)
+	err = GetCred(request, &p, common.AkSk)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
 	err = p.SetAkAndSk(config.AccessKey, config.SecretKey, []byte("ak"), []byte("sk"))
@@ -51,13 +51,13 @@ func TestGetCred(t *testing.T) {
 		return
 	}
 
-	err = GetCred(request, &p, meta.AkSk)
+	err = GetCred(request, &p, common.AkSk)
 	assert.Nil(t, err)
 
 	err = GetCred(request, &p, util.NullString)
 	assert.Nil(t, err)
 
-	err = GetCred(request, &p, meta.DerivedAkSk)
+	err = GetCred(request, &p, common.DerivedAkSk)
 	assert.Nil(t, err)
 }
 

@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
@@ -28,8 +27,8 @@ func getDeviceCode(sa *config.SsoAuth, startUrl string) (*DeviceCode, error) {
 }
 
 // 为获取DeviceCode构造cliRequest
-func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*meta.CLIRequest, string, error) {
-	cliRequest := &meta.CLIRequest{
+func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*model.CLIRequest, string, error) {
+	cliRequest := &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/device/authorize",
 		Method:           util.PostMethod,

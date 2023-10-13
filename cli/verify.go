@@ -3,8 +3,8 @@
 package cli
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -26,12 +26,12 @@ func checkParamFormat(param string) bool {
 	return false
 }
 
-func getRequiredParams(command *model.Command) []meta.InnerParam {
-	var requiredParams []meta.InnerParam
-	if command.Definition == nil || len(command.Definition.Params) == 0 {
+func getRequiredParams(command *model.Command) []common.InnerParam {
+	var requiredParams []common.InnerParam
+	if len(command.Params) == 0 {
 		return requiredParams
 	}
-	for _, innerParam := range command.Definition.Params {
+	for _, innerParam := range command.Params {
 		if innerParam.Position == string(model.Path) {
 			if innerParam.ParamName == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
 				command.HasProjectIdParam = true
@@ -53,13 +53,18 @@ func isSpecialCategory(category string) bool {
 }
 
 // 判断当前参数是否是白名单参数
-func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
+func isInParamWhitelist(param common.InnerParam, serviceCategory string) bool {
 	if param.Position == string(model.Path) {
 		return (param.ParamName == model.ApiParamProjectId && !isSpecialCategory(serviceCategory)) ||
 			(param.ParamName == apiParamDomainId && config.IsGlobalService)
 	}
 	return param.Position == string(model.Header) &&
 		util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
+}
+
+// 判断是否缺少此必填参数
+func requiredParamMissed(param common.InnerParam, serviceCategory string) bool {
+	return param.Required && !isInParamWhitelist(param, serviceCategory)
 }
 
 func isJsonInput(ctx *model.Context) (bool, error) {
@@ -72,14 +77,14 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 	}
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 	if !customizeBodyApi {
-		jsonInputValue.ParamPosition = meta.SysAndApiPosParam
+		jsonInputValue.ParamPosition = common.SysAndApiPosParam
 		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	if err := model.IsInCustomizeBody(jsonInputValue, jsonInputKey, customizeBodyApi); err != nil {
 		return true, err
 	}
-	if jsonInputValue.ParamPosition == meta.SystemPosParam || jsonInputValue.ParamPosition == meta.SysAndApiPosParam {
+	if jsonInputValue.ParamPosition == common.SystemPosParam || jsonInputValue.ParamPosition == common.SysAndApiPosParam {
 		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
 		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
@@ -87,7 +92,7 @@ func isJsonInput(ctx *model.Context) (bool, error) {
 }
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
-func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *meta.InputParam, jsonInputKey string) error {
+func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *common.InputParam, jsonInputKey string) error {
 	util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
 	if jsonInputValue.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
@@ -153,7 +158,7 @@ func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	return arrayIdx, nil
 }
 
-func getContentTypeParam(headers meta.InputParams) bool {
+func getContentTypeParam(headers common.InputParams) bool {
 	for header := range headers {
 		if strings.EqualFold(util.HeaderContentType, header) {
 			return true
@@ -223,27 +228,27 @@ func handleDuplicateParamError(paramKeyCur string) error {
 
 // 校验补全时的参数格式和是否重复
 func checkCompParamFormatAndDup(params []string, currentParam string) bool {
-	tempInputParams := params
 	if model.IsParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
-		tempInputParams = append(tempInputParams, currentParam)
+		params = append(params, currentParam)
 	}
 	// 校验参数是否重复
-	err := CheckDuplicateParam(tempInputParams)
-	if err != nil {
+	if CheckDuplicateParam(params) != nil {
 		return false
 	}
-	if util.IsHelp(tempInputParams) {
-		return true
-	}
-	for _, v := range tempInputParams {
+	result := true
+	for _, v := range params {
+		// 判断是否包含--help参数
+		if strings.EqualFold(v, util.ParamPrefix+util.Help) {
+			return true
+		}
 		if !checkParamFormat(v) {
-			return false
+			result = false
 		}
 	}
-	return true
+	return result
 }
 
-func removeSystemParam(params meta.InputParams, targetParams ...string) {
+func removeSystemParam(params common.InputParams, targetParams ...string) {
 	// 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
 	targetKeyInMap := make([]string, 0)
 	for paramKey, paramValue := range params {

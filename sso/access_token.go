@@ -5,7 +5,6 @@ package sso
 import (
 	"bytes"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -14,8 +13,8 @@ import (
 )
 
 // 为获取AccessToken构造cliRequest
-func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl string) (*meta.CLIRequest, string, error) {
-	cliRequest := &meta.CLIRequest{
+func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl string) (*model.CLIRequest, string, error) {
+	cliRequest := &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/tokens",
 		Method:           util.PostMethod,

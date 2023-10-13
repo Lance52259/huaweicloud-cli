@@ -4,30 +4,30 @@ package config
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"testing"
 )
 
-var profileParam = meta.InputParams{
-	RegionWithCli:     &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-	AccessKeyWithCli:  &meta.InputParam{Value: "TestAK", HasParsed: true},
-	SecretKeyWithCli:  &meta.InputParam{Value: "TestSKTestSK", HasParsed: true},
-	XAuthTokenWithCli: &meta.InputParam{Value: "TestToken", HasParsed: true},
+var profileParam = common.InputParams{
+	RegionWithCli:     &common.InputParam{Value: "cn-north-7", HasParsed: true},
+	AccessKeyWithCli:  &common.InputParam{Value: "TestAK", HasParsed: true},
+	SecretKeyWithCli:  &common.InputParam{Value: "TestSKTestSK", HasParsed: true},
+	XAuthTokenWithCli: &common.InputParam{Value: "TestToken", HasParsed: true},
 }
 
 func TestGetInputLocalDea(t *testing.T) {
-	m := meta.InputParams{}
+	m := common.InputParams{}
 	d, err := getInputLocalDea(m)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, util.IntlDea, d)
-	m = meta.InputParams{LocalDea: &meta.InputParam{Value: "test", HasParsed: true}}
+	m = common.InputParams{LocalDea: &common.InputParam{Value: "test", HasParsed: true}}
 	_, err = getInputLocalDea(m)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
-	m = meta.InputParams{LocalDea: &meta.InputParam{Value: util.GMDea.String(), HasParsed: true}}
+	m = common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true}}
 	d, err = getInputLocalDea(m)
 	assert.Nil(t, err)
 	if err != nil {

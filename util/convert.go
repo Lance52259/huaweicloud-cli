@@ -8,12 +8,12 @@ import (
 	"strconv"
 )
 
-// 将字符串转为interface{}类型
+// ConvertStrToMap 将字符串转为interface{}类型
 func ConvertStrToMap(str string, v interface{}) error {
 	return json.Unmarshal([]byte(str), v)
 }
 
-// 将interface{}转为字符串类型
+// ConvertMapToJsonStr 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 	if srcMap == nil {
 		return EmptyMap, nil
@@ -26,7 +26,7 @@ func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 	return string(jsonStr), nil
 }
 
-// 将interface{}转为[]byte,并对其中的转义符进行替换
+// ToEscapeByte 将interface{}转为[]byte,并对其中的转义符进行替换
 func ToEscapeByte(srcMap interface{}) ([]byte, error) {
 	jsonBytes, err := json.Marshal(srcMap)
 	if err != nil {
@@ -35,7 +35,7 @@ func ToEscapeByte(srcMap interface{}) ([]byte, error) {
 	return bytes.ReplaceAll(jsonBytes, []byte("\\\\"), []byte("\\")), nil
 }
 
-// 将interface{}转为[]byte,对其中的转义符进行替换,并按指定格式输出
+// ToEscapeByteWithIndent 将interface{}转为[]byte,对其中的转义符进行替换,并按指定格式输出
 func ToEscapeByteWithIndent(srcMap interface{}, prefix, indent string) ([]byte, error) {
 	jsonBytes, err := ToEscapeByte(srcMap)
 	if err != nil {
@@ -49,12 +49,12 @@ func ToEscapeByteWithIndent(srcMap interface{}, prefix, indent string) ([]byte, 
 	return buf.Bytes(), nil
 }
 
-// 将interface{}转为[]byte.因结果用于保存到本地,与Unmarshal()方法成对使用,自动修复转义问题,故此时不必对原内容转义
+// ToDefaultStyleByte 将interface{}转为[]byte.因结果用于保存到本地,与Unmarshal()方法成对使用,自动修复转义问题,故此时不必对原内容转义
 func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
 	return json.MarshalIndent(srcDate, NullString, Tabs)
 }
 
-// 将xml形式的数据转为json形式
+// ConvertXMLtoJson 将xml形式的数据转为json形式
 func ConvertXMLtoJson(xmlStr string) (string, error) {
 	jsonStr, err := x2j.XmlToJson([]byte(xmlStr), false)
 	if err != nil {
@@ -76,7 +76,7 @@ func InterfaceToString(name string, value interface{}) (string, error) {
 	return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 }
 
-// 对query参数url编码
+// EscapeQueryParam 对query参数url编码
 func EscapeQueryParam(service string) string {
 	return escape(service)
 }

@@ -4,15 +4,15 @@ package resource
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strings"
 )
 
 // 根据swagger3.0规范  解析APIExplorer返回的api详情数据
-func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	var apiDefinition meta.ApiDefinition
+func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*ApiDefinition, error) {
+	var apiDefinition ApiDefinition
 	// 设置consumes
 	if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 && consumers != "*/*" {
 		apiDefinition.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]
@@ -43,7 +43,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 	return &apiDefinition, nil
 }
 
-func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition, pathKey string) {
+func getRequestParamV3(resultMap map[string]interface{}, apiDef *ApiDefinition, pathKey string) {
 	if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != util.RefSeparator {
 		// 若base_path有值且不为“/”，则路径先拼接base_path的值
 		apiDef.Request.Path = basePath
@@ -58,7 +58,7 @@ func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinit
 
 // swagger3.0 获取接口参数顶层数组
 // 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
-func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
+func getParamObjectV3(resultMap map[string]interface{}, apiDef *ApiDefinition) ([]interface{}, error) {
 	pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
 	if !ok {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
@@ -113,7 +113,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 }
 
 // requestBody->content->application/json->schema 这个顺序获取body定义
-func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest) map[string]interface{} {
+func getBodyParameterV3(method map[string]interface{}, request *model.CLIRequest) map[string]interface{} {
 	requestBodyMap, ok := method[tagRequestBody].(map[string]interface{})
 	if !ok {
 		// 没有body参数
@@ -176,7 +176,7 @@ func setReference(paramMap map[string]interface{}) {
 }
 
 // 处理parameter中引用schema/definitions的简单类型场景
-func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *meta.InnerParam) {
+func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *common.InnerParam) {
 	if refStr, ok := schemaMap[tagRef].(string); ok {
 		refTmpArr := strings.Split(refStr, util.RefSeparator)
 		refMap, ok := schemaMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})

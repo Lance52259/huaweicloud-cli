@@ -267,6 +267,7 @@ func usageDictEN() {
 	dictEN[MSG_WARNING_USAGE_TIPS] = "Whether to display warnings. %s"
 	dictEN[MSG_LOCAL_DEA_USAGE_TIPS] = "Local data cryptographic algorithm. %s"
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "Whether to agree to the privacy statement. %s"
+	dictEN[MSG_JSON_SKELETON_USAGE_TIPS] = "Generate the API input parameter framework in JSON format."
 }
 
 func logDictEN() {
@@ -415,6 +416,11 @@ func otherDictEN() {
 	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIPS] = "Object Storage Service."
 	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "Request address %s is invalid."
+	dictEN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "This API has no parameters. You do not need to generate the input parameter framework in JSON format."
+	dictEN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "The input parameter framework in JSON format has been generated. The file is stored in %s."
+	dictEN[MSG_JSON_SKELETON_GENERATE_ERROR] = "Failed to generate the input parameter framework in JSON format. Cause: %s"
+	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's %s level. Clear the cache, and try again."
+	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- After the skeleton is filled in, Delete this line and the following parameter description: ---------------------------------"
 }
 
 func templateDictEN() {

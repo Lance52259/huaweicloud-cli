@@ -3,14 +3,14 @@
 package model
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"strings"
 )
 
 // ValueForDebug debug模式下构造请求体时，对敏感/加密custom参数匿名处理
-func ValueForDebug(param *meta.InputParam) string {
+func ValueForDebug(param *common.InputParam) string {
 	if param.IsEncrypt {
 		return util.AnonymizeAll()
 	}
@@ -42,7 +42,7 @@ func GetParamDetail(param string) (paramKey, paramValue string) {
 	return
 }
 
-// IsParam 参数格式 --param
+// IsParam 参数格式 --params
 func IsParam(input string) bool {
 	return strings.HasPrefix(input, util.ParamPrefix)
 }
@@ -71,7 +71,7 @@ func IsContainReservedParam(name string, param []string) string {
 }
 
 // BuildInvalidParamMess 提示不正确的参数列表,默认提示前三个,超过的用...代替
-func BuildInvalidParamMess(params meta.InputParams) string {
+func BuildInvalidParamMess(params common.InputParams) string {
 	var param string
 	var index int
 	for paramKey := range params {
@@ -89,7 +89,7 @@ func BuildInvalidParamMess(params meta.InputParams) string {
 
 // SetDefaultPathAndGlobalMode 设置本地数据路径,语言,元数据使用模式,warn模式
 func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
-	if err := meta.SetCliNameAndDefaultPath(); err != nil {
+	if err := common.SetCliNameAndDefaultPath(); err != nil {
 		return err
 	}
 	return SetGlobalModeByConfiguration(cmd, IsConfigureCommand(args))
@@ -114,7 +114,7 @@ func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 // 配置文件读取失败时，使用默认值赋值全局环境变量
 func setDefaultGlobalVars() {
 	util.SetLanguageVars(util.MsgLang)
-	meta.SetMetadataPath(config.GetOfflineByRegion())
+	common.SetMetadataPath(config.GetOfflineByRegion())
 	util.SetWarnMode(util.TrueStr)
 }
 

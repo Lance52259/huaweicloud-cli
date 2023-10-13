@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"os"
@@ -42,52 +42,6 @@ func TestParseTemplateListBody(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Contains(t, result, "HCloud CLI")
 	assert.Contains(t, result, "KooCLI")
-}
-
-func TestCheckDownloadPath(t *testing.T) {
-	currentPath, err := os.Getwd()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-
-	paramMap := meta.InputParams{}
-	path, err := checkDownloadPath(paramMap, "template")
-	assert.Nil(t, err)
-	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
-	assert.Equal(t, filepath.Dir(path), currentPath)
-
-	tempPath := filepath.Join(currentPath, "abc", "template.zip")
-	paramMap[config.DownloadPath] = &meta.InputParam{Value: tempPath, HasParsed: true}
-	path, err = checkDownloadPath(paramMap, "template")
-	assert.Nil(t, err)
-	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
-	assert.Equal(t, filepath.Dir(path), tempPath)
-
-	tempPath = filepath.Join(currentPath, "abc")
-	paramMap[config.DownloadPath] = &meta.InputParam{Value: tempPath, HasParsed: true}
-	path, err = checkDownloadPath(paramMap, "template")
-	assert.Nil(t, err)
-	assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
-	assert.Equal(t, filepath.Dir(path), tempPath)
-	util.RemovePath(tempPath)
-
-	tempPath = filepath.Join(currentPath, "template-123.zip")
-	zipFile, err := os.OpenFile(tempPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	defer func() {
-		if err = zipFile.Close(); err != nil {
-			return
-		}
-		util.RemovePath(tempPath)
-	}()
-	paramMap[config.DownloadPath] = &meta.InputParam{Value: tempPath, HasParsed: true}
-	_, err = checkDownloadPath(paramMap, "template")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
-		util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))))
 }
 
 func TestParseSamples(t *testing.T) {
@@ -140,9 +94,9 @@ func TestParseSamples(t *testing.T) {
 }
 
 func TestTemplateList(t *testing.T) {
-	testParams := meta.InputParams{config.OutputRows: &meta.InputParam{Value: "templates", HasParsed: true},
-		util.OutputNumWithCli: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
-		util.Query:            &meta.InputParam{Value: "templates[].id", HasParsed: true}}
+	testParams := common.InputParams{config.OutputRows: &common.InputParam{Value: "templates", HasParsed: true},
+		util.OutputNumWithCli: &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		util.Query:            &common.InputParam{Value: "templates[].id", HasParsed: true}}
 	err := templateList(testParams)
 	assert.Nil(t, err)
 	delete(testParams, util.Query)
@@ -157,10 +111,10 @@ func TestTemplateList(t *testing.T) {
 }
 
 func TestTemplateDownload(t *testing.T) {
-	testParams := meta.InputParams{}
+	testParams := common.InputParams{}
 	err := templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
-	testParams[config.TemplateId] = &meta.InputParam{Value: "test", HasParsed: true}
+	testParams[config.TemplateId] = &common.InputParam{Value: "test", HasParsed: true}
 	err = templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -169,6 +123,32 @@ func TestTemplateDownload(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR,
 		`Get "test": unsupported protocol scheme ""`)))
 	codelabsListCodeSamples = tempCodelabsListUrl
+}
+
+func TestGetTemplatePath(t *testing.T) {
+	paramMap := common.InputParams{}
+	dirPath, err := getTemplatePath(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.NullString, dirPath)
+
+	paramMap[config.DownloadPath] = &common.InputParam{Value: util.Asterisk, IsCustom: false, HasParsed: true}
+	dirPath, err = getTemplatePath(paramMap)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, util.NullString))
+	}
+
+	currentPath, err := os.Getwd()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	tempPath := filepath.Join(currentPath, "abc", "template.zip")
+	paramMap[config.DownloadPath] = &common.InputParam{Value: tempPath, HasParsed: true}
+	dirPath, err = getTemplatePath(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, "template.zip", filepath.Base(dirPath))
+	util.RemovePath(filepath.Join(currentPath, "abc"))
 }
 
 func TestGetTemplateName(t *testing.T) {
@@ -190,11 +170,11 @@ func prepareContextTest(profile *config.Profile) (*model.Context, error) {
 	}
 	conf.Configuration.Language = util.LangCn
 	conf.Configuration.Offline = util.FalseStr
-	return model.InitializeMiddleContext(conf, profile), nil
+	return model.NewMiddleContext(conf, profile), nil
 }
 
 func TestDoTemplate(t *testing.T) {
-	context, err := prepareContextTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	context, err := prepareContextTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -202,19 +182,19 @@ func TestDoTemplate(t *testing.T) {
 	context.Write = os.Stdout
 	context.Command = nil
 	DoTemplate(context)
-	context.Command = &model.Command{Conf: &config.Conf{}}
+	context.Command = model.NewMiddleCommand(&config.Conf{}, nil)
 	context.Command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	util.Station = "intl"
 	DoTemplate(context)
 	util.Station = "cn"
 	context.Command.Service = model.TemplateOperate
 	context.Command.Operation = config.ListOperation
-	context.Command.IsHelp = true
+	context.Command.SetHelp(true)
 	DoTemplate(context)
-	context.Command.IsHelp = false
-	context.InputParams[config.ReadTimeoutWithCli] = &meta.InputParam{Value: "xx", HasParsed: true}
+	context.Command.SetHelp(false)
+	context.InputParams[config.ReadTimeoutWithCli] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
-	context.InputParams["aa"] = &meta.InputParam{Value: "xx", HasParsed: true}
+	context.InputParams["aa"] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 	delete(context.InputParams, "aa")
 	delete(context.InputParams, config.ReadTimeoutWithCli)
@@ -285,4 +265,43 @@ func TestHandleWriteTemplateFile(t *testing.T) {
 	}
 	err = handleWriteTemplateFile(errors.New("error"), "/test/")
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "error")))
+}
+
+func TestCheckInputPath(t *testing.T) {
+	currentPath, err := os.Getwd()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	path, err := checkInputPath("r*")
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "The filename, directory name, or volume label syntax is incorrect.")
+	}
+	assert.Equal(t, util.NullString, path)
+
+	tempPath := filepath.Join(currentPath, "template-abc.zip")
+	path, err = checkInputPath(tempPath)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, tempPath, path)
+	util.RemovePath(tempPath)
+
+	zipFile, err := os.OpenFile(tempPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	defer func() {
+		if err = zipFile.Close(); err != nil {
+			return
+		}
+		util.RemovePath(tempPath)
+	}()
+	_, err = checkInputPath(tempPath)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR)))
+
 }

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
 	"testing"
@@ -13,7 +13,7 @@ import (
 
 func TestGetAllService(t *testing.T) {
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		services, err := GetAllServices(offline)
 		assert.Nil(t, err)
 		if err != nil {
@@ -25,7 +25,7 @@ func TestGetAllService(t *testing.T) {
 
 func TestGetOfflineServices(t *testing.T) {
 	setOfflineModeForTest()
-	util.RemovePath(meta.GetServicesMetaPath(false))
+	util.RemovePath(common.GetServicesMetaPath(false))
 	services, err := GetOfflineServices()
 	assert.Nil(t, err)
 	if err != nil {
@@ -41,7 +41,7 @@ func TestGetOfflineServices(t *testing.T) {
 
 func TestLoadServicesFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	fileName := meta.GetServicesMetaPath(false)
+	fileName := common.GetServicesMetaPath(false)
 	serviceDefinition, err := loadServicesFromOriginOffline(fileName)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, serviceDefinition)
@@ -50,8 +50,8 @@ func TestLoadServicesFromOriginOffline(t *testing.T) {
 
 func TestGetOnlineServices(t *testing.T) {
 	setOnlineModeForTest()
-	util.RemovePath(meta.GetMetadataPath())
-	err := util.MakeDirIfNotExist(meta.MetadataPath)
+	util.RemovePath(common.GetMetadataPath())
+	err := util.MakeDirIfNotExist(common.MetadataPath)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -66,7 +66,7 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.True(t, isLocalCache)
 	assert.Nil(t, err)
 
-	err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
+	err = setCacheExpiredForTest(common.GetServicesMetaPath(false))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -79,7 +79,7 @@ func TestGetOnlineServices(t *testing.T) {
 	tempOriginRepoUrl := system.OriginRepoUrl
 	servicesUrl = "test"
 	system.OriginRepoUrl = "test"
-	err = setCacheExpiredForTest(meta.GetServicesMetaPath(false))
+	err = setCacheExpiredForTest(common.GetServicesMetaPath(false))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -88,7 +88,7 @@ func TestGetOnlineServices(t *testing.T) {
 	assert.True(t, len(services) > 0)
 	assert.True(t, isLocalCache)
 	assert.Nil(t, err)
-	util.RemovePath(meta.GetServicesMetaPath(false))
+	util.RemovePath(common.GetServicesMetaPath(false))
 
 	servicesUrl = ApiExplorerDomain + "/v4/products?online_cli=true"
 	system.OriginRepoUrl = tempOriginRepoUrl
@@ -134,7 +134,7 @@ func TestParseServicesDate(t *testing.T) {
 {"name":"Elastic Volume Service","productshort":"ECS","has_data":true,"api_count":1,"is_global":false}]}]}`
 	serviceDefinitions, err := parseServicesDate([]byte(responseBody))
 	assert.Nil(t, err)
-	except := []meta.ServiceDefinition{
+	except := []ServiceDefinition{
 		{Service: prompt.Suggest{Text: "ECS", Description: "Elastic Cloud Server"}, Category: "Compute", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "GACS", Description: "GPU-accelerated Cloud Server "}, Category: "Compute", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "IAM", Description: "Object Storage Service"}, Category: "Storage", IsGlobal: true},
@@ -151,7 +151,7 @@ func TestParseServices(t *testing.T) {
 			map[string]interface{}{tagName: "test02", "productshort": "service02", "is_global": true, "has_data": true, "api_count": float64(1)},
 		},
 	}
-	expect := []meta.ServiceDefinition{
+	expect := []ServiceDefinition{
 		{Service: prompt.Suggest{Text: "service01", Description: "test01"}, Category: util.NullString, IsGlobal: false},
 		{Service: prompt.Suggest{Text: "service02", Description: "test02"}, Category: util.NullString, IsGlobal: true},
 	}
@@ -167,7 +167,7 @@ func TestParseServices(t *testing.T) {
 		},
 		"name": "test",
 	}
-	expect = []meta.ServiceDefinition{
+	expect = []ServiceDefinition{
 		{Service: prompt.Suggest{Text: "service04", Description: "service04"}, Category: "test", IsGlobal: false},
 	}
 	result = parseServices(resultMap)

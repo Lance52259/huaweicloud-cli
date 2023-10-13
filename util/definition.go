@@ -77,7 +77,6 @@ const (
 	TableNum            = "No."
 	EqualSign           = "="
 	ParamPrefix         = "--"
-	ArraySuffix         = ".[N]"
 	AnonymousString     = "****"
 	Asterisk            = "*"
 	ParamArray          = "[N]"
@@ -91,6 +90,8 @@ const (
 	RefSeparator        = "/"
 	ParamOnePrefix      = "-"
 	ParamTypeNonFlag    = "!"
+	Underscore          = "_"
+	QuestionMark        = "?"
 	NullString          = ""
 	OneSpaceStr         = " "
 	SpaceStr            = "  "
@@ -99,7 +100,7 @@ const (
 	VerticalLine        = "|"
 	LeftBracket         = "["
 	RightBracket        = "]"
-	Yes                 = "-y"
+	ParamYes            = "-y"
 	MaxUploadFileSize   = int64(5 << 22) // 20MB
 	MaxMetadataFileSize = int64(5 << 20) // 5MB
 	maxInputCommandLen  = int(1 << 14)   // 16KB
@@ -113,6 +114,7 @@ const (
 	Help                = "help"
 	DryRun              = "dryrun"
 	Debug               = "debug"
+	Skeleton            = "skeleton"
 	Query               = "cli-query"
 	OutputNumWithCli    = "cli-output-num"
 	HtmlContentType     = "text/html"
@@ -134,34 +136,44 @@ const (
 )
 
 const (
-	HeaderContentType       = "Content-Type"
-	HeaderHost              = "Host"
-	HeaderAuth              = "Authorization"
-	HeaderSecurityToken     = "X-Security-Token"
-	HeaderContentSha256     = "X-Sdk-Content-Sha256"
-	DerivedBasicDateFormat  = "20060102T150405Z"
-	BasicDateFormat         = "20060102150405"
-	DerivationAlgorithm     = "V11-HMAC-SHA256"
-	DerivedDateFormat       = "20060102"
-	InfoLevel               = "info"
-	WarningLevel            = "warning"
-	ErrorLevel              = "error"
-	CliLogConfigName        = "logConfig.json"
-	SwaggerThreeSimpleStyle = "simple"
-	SwaggerThreeLabelStyle  = "label"
-	SwaggerThreeMatrixStyle = "matrix"
-	SwaggerThreeFormStyle   = "form"
-	cloudShellValue         = "cloudshell"
-	hcloudToolkitValue      = "hcloud-toolkit"
-	DefaultFileSizeValue    = 20
-	DefaultFileNumValue     = 3
-	singleRunePrintLen      = 1
-	hanSingleRunePrintLen   = 2
-	DotCom                  = ".com"
-	dotCn                   = ".cn"
-	SpaceUrlEncodeStr       = "%20"
-	EmptyMap                = "{}"
-	EmptyArray              = "[]"
+	HeaderContentType      = "Content-Type"
+	HeaderHost             = "Host"
+	HeaderAuth             = "Authorization"
+	HeaderSecurityToken    = "X-Security-Token"
+	HeaderContentSha256    = "X-Sdk-Content-Sha256"
+	DerivedBasicDateFormat = "20060102T150405Z"
+	BasicDateFormat        = "20060102150405"
+	DerivationAlgorithm    = "V11-HMAC-SHA256"
+	DerivedDateFormat      = "20060102"
+	InfoLevel              = "info"
+	WarningLevel           = "warning"
+	ErrorLevel             = "error"
+	CliLogConfigName       = "logConfig.json"
+	cloudShellValue        = "cloudshell"
+	hcloudToolkitValue     = "hcloud-toolkit"
+	DefaultFileSizeValue   = 20
+	DefaultFileNumValue    = 3
+	singleRunePrintLen     = 1
+	hanSingleRunePrintLen  = 2
+	DotCom                 = ".com"
+	dotCn                  = ".cn"
+	SpaceUrlEncodeStr      = "%20"
+	EmptyMap               = "{}"
+	EmptyArray             = "[]"
+)
+
+const (
+	Swag2CollectionFormatCSV   = "csv"
+	Swag2CollectionFormatSSV   = "ssv"
+	Swag2CollectionFormatTSV   = "tsv"
+	Swag2CollectionFormatPipes = "pipes"
+	Swag2CollectionFormatMulti = "multi"
+	Swag3StyleSimple           = "simple"
+	Swag3StyleLabel            = "label"
+	Swag3StyleMatrix           = "matrix"
+	Swag3StyleForm             = "form"
+	Swag3StyleSpaceDelimited   = "spaceDelimited"
+	Swag3StylePipeDelimited    = "pipeDelimited"
 )
 
 type responseError struct {
@@ -198,13 +210,6 @@ var (
 	}
 )
 
-const (
-	CollectionFormatCSV   string = "csv"
-	collectionFormatSSV   string = "ssv"
-	collectionFormatTSV   string = "tsv"
-	collectionFormatPipes string = "pipes"
-)
-
 type supportDocument map[string]string
 
 type supportDocUsage int
@@ -214,19 +219,6 @@ const (
 	DownloadSupport
 	JsonInputSupport
 	AuthSupport
-)
-
-var (
-	CollectionFormat = map[string]string{
-		CollectionFormatCSV:   Comma,
-		collectionFormatSSV:   OneSpaceStr,
-		collectionFormatTSV:   Tabs,
-		collectionFormatPipes: VerticalLine,
-	}
-	StyleMap = map[string]string{
-		SwaggerThreeSimpleStyle: Comma,
-		SwaggerThreeLabelStyle:  Separator,
-	}
 )
 
 const (

@@ -4,7 +4,7 @@ package cli
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -17,13 +17,13 @@ func TestCheckAndSetValueForTotalMatched_Map_ObjectType(t *testing.T) {
 	params := []string{`--external_fields.paramJson={"id":"123","name":"test"}`, "--external_fields.timestamps=7", `--external_fields.id="home"`}
 	var upItem interface{}
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.EmptyMap}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
 		Position: model.ParamPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{}
 	var ok bool
 	for _, param := range params {
 		inputKey, inputValue := model.GetParamDetail(param)
-		mbp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
+		mbp.paramValue = &common.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}
 		mbp.paramKey = inputKey
 		mbp.setParamNameSplit()
 		upItem, ok = upItemMap["body"].(map[string]interface{})["external_fields"].(map[string]interface{})
@@ -52,10 +52,10 @@ func TestCheckAndSetValueForTotalMatched_Map_ObjectType(t *testing.T) {
 
 func TestCheckAndSetValueForTotalMatched_Map_BaseType(t *testing.T) {
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: false}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
 		Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{paramKey: "external_fields.testKey",
-		paramValue: &meta.InputParam{Value: util.FalseStr, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+		paramValue: &common.InputParam{Value: util.FalseStr, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}}
 	mbp.setParamNameSplit()
 	var upItem interface{}
 	var ok bool
@@ -71,10 +71,10 @@ func TestCheckAndSetValueForTotalMatched_Map_BaseType(t *testing.T) {
 
 func TestCheckAndSetValueForTotalMatched_Map_NonSpecifyType(t *testing.T) {
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: util.NullString}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
 		Position: model.ParamPositionBody, ParamType: util.ParamTypeNonFlag + string(model.BooleanType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{paramKey: "external_fields.testKey",
-		paramValue: &meta.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+		paramValue: &common.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}}
 	mbp.setParamNameSplit()
 	var upItem interface{}
 	var ok bool
@@ -90,10 +90,10 @@ func TestCheckAndSetValueForTotalMatched_Map_NonSpecifyType(t *testing.T) {
 
 func TestCheckAndSetValueForTotalMatched_Array_ItemType(t *testing.T) {
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{util.NullString}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamArray, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields." + util.ParamArray, Required: false,
 		Position: model.ParamPositionBody, ParamType: string(model.ArrayStringType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{paramKey: "external_fields.1",
-		paramValue: &meta.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}}
+		paramValue: &common.InputParam{Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}}
 	mbp.setParamNameSplit()
 	var upItem interface{}
 	var ok bool
@@ -109,10 +109,10 @@ func TestCheckAndSetValueForTotalMatched_Array_ItemType(t *testing.T) {
 
 func TestCheckAndSetValueForPartialMatched_EmptyArray(t *testing.T) {
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": []interface{}{[]interface{}{util.NullString}, []interface{}{util.NullString}}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields" + util.ParamArray, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields" + util.ParamArray, Required: false,
 		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{paramKey: "external_fields.1",
-		paramValue: &meta.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.PartialMatched}}
+		paramValue: &common.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.PartialMatched}}
 	mbp.setParamNameSplit()
 	var upItem interface{}
 	var ok bool
@@ -131,10 +131,10 @@ func TestCheckAndSetValueForPartialMatched_EmptyArray(t *testing.T) {
 
 func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
 	upItemMap := map[string]interface{}{"body": map[string]interface{}{"external_fields": map[string]interface{}{util.NullString: false}}}
-	apiParam := meta.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
+	apiParam := common.InnerParam{ParamName: "external_fields." + util.ParamObject, Required: false,
 		Position: model.ParamPositionBody, ParamType: string(model.StringType), Usage: "根据用户自定义数据类型,填入相应的数值。"}
 	mbp := &matchBodyParser{paramKey: "external_fields",
-		paramValue: &meta.InputParam{Value: util.EmptyMap, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.PartialMatched}}
+		paramValue: &common.InputParam{Value: util.EmptyMap, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.PartialMatched}}
 	mbp.setParamNameSplit()
 	var upItem interface{}
 	var ok bool
@@ -153,17 +153,17 @@ func TestCheckAndSetValueForPartialMatched_EmptyMap(t *testing.T) {
 }
 
 func TestBuildBodyInner(t *testing.T) {
-	apiParam := meta.InnerParam{ParamName: "test.[N].[N].[N]", Position: resource.TagBody, ParamType: "array<array<array<string>>>", Format: meta.CommonFormat}
-	apiObjParam := meta.InnerParam{ParamName: "ref.{*}.test", Position: resource.TagBody, ParamType: string(model.BooleanType), Format: meta.CommonFormat}
-	bodyParams := meta.InputParams{
-		"ref.test.test": &meta.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam},
-		"test.1.1.1":    &meta.InputParam{Value: "first", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.1.2.1":    &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.1.2.2":    &meta.InputParam{Value: "third", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.1.3.1":    &meta.InputParam{Value: "fourth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.2.1.1":    &meta.InputParam{Value: "fifth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.3.1.1":    &meta.InputParam{Value: "sixth", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiParam},
-		"test.3.2":      &meta.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiType: meta.PartialMatched, MatchedApiParam: apiParam},
+	apiParam := common.InnerParam{ParamName: "test.[N].[N].[N]", Position: resource.TagBody, ParamType: "array<array<array<string>>>", Format: common.CommonFormat}
+	apiObjParam := common.InnerParam{ParamName: "ref.{*}.test", Position: resource.TagBody, ParamType: string(model.BooleanType), Format: common.CommonFormat}
+	bodyParams := common.InputParams{
+		"ref.test.test": &common.InputParam{Value: util.TrueStr, HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiObjParam},
+		"test.1.1.1":    &common.InputParam{Value: "first", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.2.1":    &common.InputParam{Value: "second", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.2.2":    &common.InputParam{Value: "third", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.1.3.1":    &common.InputParam{Value: "fourth", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.2.1.1":    &common.InputParam{Value: "fifth", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.3.1.1":    &common.InputParam{Value: "sixth", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam},
+		"test.3.2":      &common.InputParam{Value: util.EmptyArray, HasParsed: true, MatchedApiType: common.PartialMatched, MatchedApiParam: apiParam},
 	}
 	bodyMap := map[string]interface{}{
 		"body": map[string]interface{}{
@@ -189,12 +189,12 @@ func TestBuildBodyInner(t *testing.T) {
 	assert.Nil(t, err)
 	assert.EqualValues(t, except, bodyInner)
 
-	bodyParams["test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.NotMatched, MatchedApiParam: apiParam}
+	bodyParams["test"] = &common.InputParam{Value: "second", HasParsed: true, MatchedApiType: common.NotMatched, MatchedApiParam: apiParam}
 	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, "test")))
 	delete(bodyParams, "test")
 
-	bodyParams["ref.test.test"] = &meta.InputParam{Value: "second", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: apiObjParam}
+	bodyParams["ref.test.test"] = &common.InputParam{Value: "second", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiObjParam}
 	bodyInner, err = buildBodyInner(bodyParams, sortedBodyParams, bodyMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiObjParam.ParamType, "ref.test.test")))
 }
@@ -249,7 +249,7 @@ func TestCleanupBodyItem(t *testing.T) {
 
 func TestCheckAndSetArrBlankValue(t *testing.T) {
 	parentArr := []interface{}{[]interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &common.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetArrBlankValue(&parentArr, mbp, 1)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -283,7 +283,7 @@ func TestBuildTotalMatchedBodyValue(t *testing.T) {
 
 func TestCheckAndSetMapBlankValue(t *testing.T) {
 	parentArr := map[string]interface{}{"test": []interface{}{util.NullString}}
-	mbp := &matchBodyParser{paramKey: "test", paramValue: &meta.InputParam{Value: "testValue", HasParsed: true}}
+	mbp := &matchBodyParser{paramKey: "test", paramValue: &common.InputParam{Value: "testValue", HasParsed: true}}
 	err := checkAndSetMapBlankValue(parentArr, mbp, "test")
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, string(model.ArrayType), "test"))
 
@@ -318,7 +318,7 @@ func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 	params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
 	upItemArray := []interface{}{[]interface{}{util.NullString, util.NullString, util.NullString, util.NullString},
 		[]interface{}{util.NullString, util.NullString}}
-	apiParam := meta.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
+	apiParam := common.InnerParam{ParamName: util.ParamArray + util.Separator + util.ParamArray, Required: false,
 		Position: model.ParamPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
 	bp := &matchBodyParser{}
 	var lastIndex int
@@ -328,7 +328,7 @@ func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 	for _, input := range params {
 		inputKey, inputValue := model.GetParamDetail(input)
 		bp.paramKey = inputKey
-		bp.paramValue = &meta.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}
+		bp.paramValue = &common.InputParam{Value: inputValue, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}
 		bp.setParamNameSplit()
 		lastKey = getTotalMatchKeyFromKeysForTest(bp.inputSpt, bp.apiParamSpt)
 		lastIndex, err = strconv.Atoi(lastKey)
@@ -356,7 +356,7 @@ func TestCheckAndSetValueForTotalMatched_ArrayInArray(t *testing.T) {
 
 func TestSetObjectParamValue(t *testing.T) {
 	var aa interface{}
-	value := &meta.InputParam{
+	value := &common.InputParam{
 		Value:     `["test"]`,
 		IsEncrypt: false,
 	}
@@ -366,7 +366,7 @@ func TestSetObjectParamValue(t *testing.T) {
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.Equal(t, wrapper{value: []interface{}{"test"}}, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParam{
+	value = &common.InputParam{
 		Value:     `{"testKey":"testValue"}`,
 		IsEncrypt: false,
 	}
@@ -376,14 +376,14 @@ func TestSetObjectParamValue(t *testing.T) {
 	}}
 	assert.EqualValues(t, actual, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParam{
+	value = &common.InputParam{
 		Value:     "123",
 		IsEncrypt: false,
 	}
 	setObjectParamValue("testSetObjectParamValue", value, upItem)
 	assert.Equal(t, wrapper{value: float64(123)}, upItem["testSetObjectParamValue"])
 
-	value = &meta.InputParam{
+	value = &common.InputParam{
 		Value:     "testB",
 		IsEncrypt: false,
 	}
@@ -392,7 +392,7 @@ func TestSetObjectParamValue(t *testing.T) {
 
 	mode := util.DryRunMode
 	util.DryRunMode = true
-	value = &meta.InputParam{
+	value = &common.InputParam{
 		Value:     "test",
 		IsEncrypt: true,
 	}
@@ -403,8 +403,8 @@ func TestSetObjectParamValue(t *testing.T) {
 
 func TestParseSliceArrayLike(t *testing.T) {
 	item := &[]interface{}{util.NullString}
-	apiParam := meta.InnerParam{ParamName: "test." + util.ParamArray, ParamType: "array<string>", MinItems: 1, MaxItems: 2}
-	bp := &matchBodyParser{paramValue: &meta.InputParam{Value: "test1", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: meta.TotalMatched}, paramKey: "test.1"}
+	apiParam := common.InnerParam{ParamName: "test." + util.ParamArray, ParamType: string(model.ArrayStringType), MinItems: 1, MaxItems: 2}
+	bp := &matchBodyParser{paramValue: &common.InputParam{Value: "test1", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched}, paramKey: "test.1"}
 	err := parseSliceArrayLike(item, bp, 1)
 	assert.Nil(t, err)
 	if err != nil {
@@ -428,7 +428,7 @@ func TestParseSliceArrayLike(t *testing.T) {
 func TestIsArrayIndexValid(t *testing.T) {
 	upItem := make(map[string]interface{}, 2)
 	upItem["testKey"] = []interface{}{"test1", "test2"}
-	tmpParam := meta.InnerParam{ParamType: "array<string>"}
+	tmpParam := common.InnerParam{ParamType: string(model.ArrayStringType)}
 	err := IsArrayIndexValid(tmpParam, upItem["testKey"].([]interface{}), 1, "testKey")
 	assert.Nil(t, err)
 	tmpParam.MinItems = 1
@@ -441,8 +441,8 @@ func TestIsArrayIndexValid(t *testing.T) {
 }
 
 func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
-	testApiParam := meta.InnerParam{ParamName: "aa.bb.cc.dd/ee", ParamType: string(model.StringType), Position: model.ParamPositionBody}
-	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	testApiParam := common.InnerParam{ParamName: "aa.bb.cc.dd/ee", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &common.InputParam{Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
 	bp := &matchBodyParser{paramKey: testApiParam.ParamName, paramValue: testInputParam}
 	bodyMap := map[string]interface{}{
 		"body": map[string]interface{}{"aa": map[string]interface{}{"bb": map[string]interface{}{"dd.cc/ee": util.NullString}}}}
@@ -457,8 +457,8 @@ func TestSetBodyParamValue_map_nameContainsDot(t *testing.T) {
 }
 
 func TestSetBodyParamValue_map_nameContainsCustom(t *testing.T) {
-	testApiParam := meta.InnerParam{ParamName: "aa.{*}", ParamType: string(model.StringType), Position: model.ParamPositionBody}
-	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	testApiParam := common.InnerParam{ParamName: "aa.{*}", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &common.InputParam{Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
 	bp := &matchBodyParser{paramKey: "aa.bb/cc", paramValue: testInputParam}
 	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": map[string]interface{}{util.NullString: util.NullString}}}
 	err := setBodyParamValue(bp, bodyMap)
@@ -475,8 +475,8 @@ func TestSetBodyParamValue_map_nameContainsCustom(t *testing.T) {
 }
 
 func TestSetBodyParamValue_array(t *testing.T) {
-	testApiParam := meta.InnerParam{ParamName: "aa.[N]", ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody}
-	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	testApiParam := common.InnerParam{ParamName: "aa.[N]", ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody}
+	testInputParam := &common.InputParam{Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
 	bp := &matchBodyParser{paramKey: "aa.1", paramValue: testInputParam}
 	bodyMap := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{util.NullString}}}
 	err := setBodyParamValue(bp, bodyMap)
@@ -484,7 +484,7 @@ func TestSetBodyParamValue_array(t *testing.T) {
 	except := map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{wrapper{value: "test"}, util.NullString}}}
 	assert.EqualValues(t, except, bodyMap)
 
-	testApiParam = meta.InnerParam{ParamName: "aa.[N].[N]", ParamType: "array<array<string>>", Position: model.ParamPositionBody}
+	testApiParam = common.InnerParam{ParamName: "aa.[N].[N]", ParamType: "array<array<string>>", Position: model.ParamPositionBody}
 	testInputParam.MatchedApiParam = testApiParam
 	bp = &matchBodyParser{paramKey: "aa.2.1", paramValue: testInputParam}
 	bodyMap = map[string]interface{}{"body": map[string]interface{}{"aa": []interface{}{
@@ -497,8 +497,8 @@ func TestSetBodyParamValue_array(t *testing.T) {
 }
 
 func TestSetBodyParamValue_bodyMapIsNil(t *testing.T) {
-	testApiParam := meta.InnerParam{ParamName: "aa.bb", ParamType: string(model.StringType), Position: model.ParamPositionBody}
-	testInputParam := &meta.InputParam{Value: "test", HasParsed: true, MatchedApiType: meta.TotalMatched, MatchedApiParam: testApiParam}
+	testApiParam := common.InnerParam{ParamName: "aa.bb", ParamType: string(model.StringType), Position: model.ParamPositionBody}
+	testInputParam := &common.InputParam{Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
 	bp := &matchBodyParser{paramKey: "aa.bb", paramValue: testInputParam}
 	var bodyMap map[string]interface{}
 	err := setBodyParamValue(bp, bodyMap)
@@ -532,10 +532,10 @@ func TestGetInputKey(t *testing.T) {
 
 func TestSetParamNameSplit(t *testing.T) {
 	mbp := &matchBodyParser{paramKey: "testA.testB.testC",
-		paramValue: &meta.InputParam{Value: "test",
+		paramValue: &common.InputParam{Value: "test",
 			HasParsed:       true,
-			MatchedApiType:  meta.TotalMatched,
-			MatchedApiParam: meta.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: resource.TagBody}}}
+			MatchedApiType:  common.TotalMatched,
+			MatchedApiParam: common.InnerParam{ParamName: "{*}.{*}.testC", ParamType: string(model.StringType), Position: resource.TagBody}}}
 	mbp.setParamNameSplit()
 	assert.Equal(t, []string{"body", "testA", "testB", "testC"}, mbp.inputSpt)
 	assert.Equal(t, []string{"body", "{*}", "{*}", "testC"}, mbp.apiParamSpt)
@@ -554,10 +554,10 @@ func TestIsBaseParamType(t *testing.T) {
 
 func TestBuildBashTypeParam(t *testing.T) {
 	mbp := &matchBodyParser{paramKey: "test.numberParam",
-		paramValue: &meta.InputParam{Value: "1.1",
+		paramValue: &common.InputParam{Value: "1.1",
 			HasParsed:       true,
-			MatchedApiType:  meta.TotalMatched,
-			MatchedApiParam: meta.InnerParam{ParamName: util.ParamObject + "numberParam", ParamType: string(model.NumberType), Minimum: 1, Maximum: 2}}}
+			MatchedApiType:  common.TotalMatched,
+			MatchedApiParam: common.InnerParam{ParamName: util.ParamObject + "numberParam", ParamType: string(model.NumberType), Minimum: 1, Maximum: 2}}}
 	item := map[string]interface{}{"booleanParam": 1}
 	assert.Nil(t, buildBashTypeParam(item, mbp, "booleanParam"))
 	assert.Equal(t, map[string]interface{}{"booleanParam": wrapper{value: 1.1}}, item)

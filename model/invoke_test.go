@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"net/http"
@@ -100,7 +100,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
 	}
-	servicesUrl := fmt.Sprintf("%slatest/%s/%s", os.Getenv("Depository")+"/openapi-metadata/", meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	servicesUrl := fmt.Sprintf("%slatest/%s/%s", os.Getenv("Depository")+"/openapi-metadata/", common.OfflineMetaRepo, common.ServiceListOriginCnFile)
 	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	if err != nil {

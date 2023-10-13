@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
@@ -14,17 +14,17 @@ import (
 )
 
 func TestSaveTimeRecord(t *testing.T) {
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 	SaveTimeRecord()
 	timeMessage, err := getTimeRecordMessage()
 	assert.Nil(t, err)
 	assert.False(t, timeMessage.PromptUpdate.IsZero())
 	assert.True(t, timeMessage.PromptNetwork.IsZero())
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 }
 
 func TestIsAlreadyTimeOut(t *testing.T) {
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 	result := IsAlreadyTimeOut()
 	assert.True(t, result)
 	err := createTimeRecordForTest("update")
@@ -34,12 +34,12 @@ func TestIsAlreadyTimeOut(t *testing.T) {
 	}
 	result = IsAlreadyTimeOut()
 	assert.False(t, result)
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 }
 
 func TestConfirmAccessToNetwork(t *testing.T) {
 	assert.True(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.TrueStr}}))
-	file := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+	file := filepath.Join(common.RootPath, common.TimeRecordFile)
 	util.RemovePath(file)
 	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
 	util.Station = "intl"
@@ -75,7 +75,7 @@ func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.True(t, hasAgreePrivacy())
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile), meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile), common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
 }
 
 func createTimeRecordForTest(flag string) error {
@@ -90,7 +90,7 @@ func createTimeRecordForTest(flag string) error {
 	if err != nil {
 		return err
 	}
-	timeRecordFilePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+	timeRecordFilePath := filepath.Join(common.RootPath, common.TimeRecordFile)
 	return os.WriteFile(timeRecordFilePath, reportBytes, 0600)
 }
 
@@ -114,5 +114,5 @@ func TestResetPromptNetwork(t *testing.T) {
 		return
 	}
 	assert.True(t, timeRecordFile.PromptNetwork.IsZero())
-	util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 }

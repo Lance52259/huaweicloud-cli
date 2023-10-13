@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -16,11 +16,11 @@ import (
 )
 
 func setOnlineModeForTest() {
-	meta.SetMetadataPath(util.FalseStr)
+	common.SetMetadataPath(util.FalseStr)
 }
 
 func setOfflineModeForTest() {
-	meta.SetMetadataPath(util.TrueStr)
+	common.SetMetadataPath(util.TrueStr)
 }
 
 func TestIsServiceValid(t *testing.T) {
@@ -32,7 +32,7 @@ func TestIsServiceValid(t *testing.T) {
 	ctx.Command.Service = "hwcloudclitest"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		ctx.Command.Conf.Configuration.Offline = offline
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		err = isServiceValid(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
@@ -44,62 +44,66 @@ func TestIsServiceValid(t *testing.T) {
 }
 
 func TestIsServiceValidForOffline(t *testing.T) {
-	command := &model.Command{IsAutoComplete: false, Service: "hwcloudclitest"}
+	cmd := model.NewCommand()
+	cmd.Service = "hwcloudclitest"
 	setOfflineModeForTest()
-	err := isServiceValidForOffline(command)
+	err := isServiceValidForOffline(cmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "HWCloudCliTest", command.Service)
-	assert.Contains(t, command.ServiceCategory, "测试")
-	command.Service = "testNotExistService"
-	err = isServiceValidForOffline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
+	assert.Equal(t, "HWCloudCliTest", cmd.Service)
+	assert.Contains(t, cmd.ServiceCategory, "测试")
+	cmd.Service = "testNotExistService"
+	err = isServiceValidForOffline(cmd)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, cmd.Service)))
 	setOnlineModeForTest()
 }
 
 func TestIsServiceValidForOnline(t *testing.T) {
 	setOnlineModeForTest()
-	util.RemovePath(meta.GetServicesMetaPath(false))
-	command := &model.Command{IsAutoComplete: false}
+	util.RemovePath(common.GetServicesMetaPath(false))
+	cmd := model.NewCommand()
 	var err error
 	for _, service := range []string{"hwcloudclitest", "HWCloudCliTest"} {
-		command.Service = service
-		err = isServiceValidForOnline(command)
+		cmd.Service = service
+		err = isServiceValidForOnline(cmd)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.Equal(t, "HWCloudCliTest", command.Service)
-		assert.Contains(t, command.ServiceCategory, "测试")
+		assert.Equal(t, "HWCloudCliTest", cmd.Service)
+		assert.Contains(t, cmd.ServiceCategory, "测试")
 	}
-	command.Service = "testNotExistService"
-	err = isServiceValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
+	cmd.Service = "testNotExistService"
+	err = isServiceValidForOnline(cmd)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, cmd.Service)))
 }
 
 func TestMatchService(t *testing.T) {
-	serviceDefinition := []meta.ServiceDefinition{
+	serviceDefinition := []resource.ServiceDefinition{
 		{Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
 		{Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true}}
-	command := &model.Command{Service: "hwcloudclitest"}
-	err := matchService(command, serviceDefinition)
-	assert.Equal(t, "HWCloudCliTest", command.Service)
-	assert.Equal(t, "Test", command.ServiceCategory)
+	cmd := model.NewCommand()
+	cmd.Service = "hwcloudclitest"
+	err := matchService(cmd, serviceDefinition)
+	assert.Equal(t, "HWCloudCliTest", cmd.Service)
+	assert.Equal(t, "Test", cmd.ServiceCategory)
 	assert.Nil(t, err)
 	assert.False(t, config.IsGlobalService)
-	command = &model.Command{Service: "hwcloud"}
-	err = matchService(command, serviceDefinition)
-	assert.Equal(t, "hwcloud", command.Service)
-	assert.Equal(t, util.NullString, command.ServiceCategory)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.Service)))
+	cmd = model.NewCommand()
+	cmd.Service = "hwcloud"
+	err = matchService(cmd, serviceDefinition)
+	assert.Equal(t, "hwcloud", cmd.Service)
+	assert.Equal(t, util.NullString, cmd.ServiceCategory)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, cmd.Service)))
 	assert.False(t, config.IsGlobalService)
-	command = &model.Command{Service: "IAM"}
-	err = matchService(command, serviceDefinition)
-	assert.Equal(t, "IAM", command.Service)
-	assert.Equal(t, "管理与部署", command.ServiceCategory)
+	cmd = model.NewCommand()
+	cmd.Service = "IAM"
+	err = matchService(cmd, serviceDefinition)
+	assert.Equal(t, "IAM", cmd.Service)
+	assert.Equal(t, "管理与部署", cmd.ServiceCategory)
 	assert.Nil(t, err)
 	assert.True(t, config.IsGlobalService)
 	config.IsGlobalService = false
@@ -114,7 +118,7 @@ func TestIsOperationValid(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		ctx.Command.Conf.Configuration.Offline = offline
 		_, err = isOperationValid(ctx.Command)
 		assert.Nil(t, err)
@@ -127,40 +131,44 @@ func TestIsOperationValid(t *testing.T) {
 }
 
 func TestIsOperationValidForOffline(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateDCSInstance"}
+	cmd := model.NewCommand()
+	cmd.Service = "HWCloudCliTest"
+	cmd.Operation = "CreateDCSInstance"
 	setOfflineModeForTest()
-	_, err := isOperationValidForOffline(command)
+	_, err := isOperationValidForOffline(cmd)
 	assert.Nil(t, err)
-	command.Operation = "CreatedCS"
-	_, err = isOperationValidForOffline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
+	cmd.Operation = "CreatedCS"
+	_, err = isOperationValidForOffline(cmd)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation)))
 	setOnlineModeForTest()
 }
 
 func TestIsOperationValidForOnline(t *testing.T) {
-	apisName := meta.GetOperationsMetaPath("hwcloudclitesttriple", false)
+	apisName := common.GetOperationsMetaPath("hwcloudclitesttriple", false)
 	util.RemovePath(apisName)
-	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "createfile"}
-	_, err := isOperationValidForOnline(command)
+	cmd := model.NewCommand()
+	cmd.Service = "HWCloudCliTestTriple"
+	cmd.Operation = "createfile"
+	_, err := isOperationValidForOnline(cmd)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateFile", command.Operation)
-	assert.False(t, command.IsMultipleVersion)
-	command.Operation = "createfile/v1"
-	_, err = isOperationValidForOnline(command)
+	assert.Equal(t, "CreateFile", cmd.Operation)
+	assert.False(t, cmd.IsMultipleVersion)
+	cmd.Operation = "createfile/v1"
+	_, err = isOperationValidForOnline(cmd)
 	assert.Nil(t, err)
-	assert.Equal(t, "CreateFile", strings.Split(command.Operation, util.RefSeparator)[0])
-	assert.False(t, command.IsMultipleVersion)
+	assert.Equal(t, "CreateFile", strings.Split(cmd.Operation, util.RefSeparator)[0])
+	assert.False(t, cmd.IsMultipleVersion)
 
-	command.Operation = "CreateFi"
-	_, err = isOperationValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.False(t, command.IsMultipleVersion)
+	cmd.Operation = "CreateFi"
+	_, err = isOperationValidForOnline(cmd)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation)))
+	assert.False(t, cmd.IsMultipleVersion)
 
 	util.RemovePath(apisName)
-	command.Operation = "CreateFi"
-	_, err = isOperationValidForOnline(command)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.Operation)))
-	assert.False(t, command.IsMultipleVersion)
+	cmd.Operation = "CreateFi"
+	_, err = isOperationValidForOnline(cmd)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, cmd.Operation)))
+	assert.False(t, cmd.IsMultipleVersion)
 }
 
 func buildCommandForTest() (*model.Command, error) {
@@ -211,7 +219,7 @@ func TestMatchOperation(t *testing.T) {
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewCLIContext()
 	ctx.Write = write
 	flag := checkServiceAndOperation(ctx)
 	assert.False(t, flag)
@@ -229,11 +237,11 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	assert.False(t, flag)
 	assert.True(t, ctx.Command.IsMultipleVersion)
 
-	ctx.InputParams = meta.InputParams{"limit": &meta.InputParam{Value: "10"}}
+	ctx.InputParams = common.InputParams{"limit": &common.InputParam{Value: "10"}}
 	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
 
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	ctx.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
@@ -252,7 +260,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
 	assert.True(t, ctx.Command.IsMultipleVersion)
 
 	ctx.Command.Operation = util.NullString
-	ctx.InputParams = meta.InputParams{"output": &meta.InputParam{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	ctx.InputParams = common.InputParams{"output": &common.InputParam{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	ctx.Command.IsMultipleVersion = false
 	flag = checkServiceAndOperation(ctx)
 	assert.False(t, flag)
@@ -273,10 +281,10 @@ func TestIsRegionValid(t *testing.T) {
 	err = isRegionValid(ctx.Command, "test", util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	assert.Nil(t, err)
-	ctx.Command.IsHelp = false
+	ctx.Command.SetHelp(false)
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS)))
 	ctx.Command.Service = "HWCloudCliTest123"
@@ -289,7 +297,7 @@ func TestIsRegionValid(t *testing.T) {
 }
 
 func TestIsRegionValidForOnline(t *testing.T) {
-	meta.SetMetadataPath(util.FalseStr)
+	common.SetMetadataPath(util.FalseStr)
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
@@ -308,7 +316,7 @@ func TestIsRegionValidForOnline(t *testing.T) {
 }
 
 func TestIsRegionValidForOffline(t *testing.T) {
-	meta.SetMetadataPath(util.TrueStr)
+	common.SetMetadataPath(util.TrueStr)
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
@@ -330,8 +338,8 @@ func TestIsRegionValidForOffline(t *testing.T) {
 }
 
 func TestCheckRegionAndAssignHost(t *testing.T) {
-	command := &model.Command{}
-	endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
+	command := model.NewCommand()
+	endpoints := &resource.EndpointList{GroupList: []resource.EndpointDefinition{
 		{Region: "test1", Endpoints: []string{"test1.endpoint.xx"}, GroupId: "testGroupId1"},
 		{Region: "test2", Endpoints: []string{"test2.endpoint.xx"}, GroupId: "testGroupId2"}}}
 	err := checkRegionAndAssignHost(command, endpoints, "test1", config.RegionWithCli)
@@ -347,7 +355,7 @@ func TestCheckRegionAndAssignHost(t *testing.T) {
 }
 
 func TestRegionErrorMessage(t *testing.T) {
-	endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
+	endpoints := &resource.EndpointList{GroupList: []resource.EndpointDefinition{
 		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
 		{Region: "test2", GroupId: "testGroupId1", Endpoints: []string{"test2.endpoint.xx"}}}}
 	err := regionErrorMessage(endpoints, config.Region)
@@ -362,10 +370,10 @@ func TestRegionErrorMessage(t *testing.T) {
 }
 
 func TestGetRegionsFromEndpoints(t *testing.T) {
-	endpoints := &meta.EndpointList{}
+	endpoints := &resource.EndpointList{}
 	regions := getRegionsFromEndpoints(endpoints)
 	assert.True(t, len(regions) == 0)
-	endpoints.GroupList = []meta.EndpointDefinition{
+	endpoints.GroupList = []resource.EndpointDefinition{
 		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
 		{Region: "test1", GroupId: "testGroupId2", Endpoints: []string{"test2.endpoint.xx"}},
 		{Region: "test2", GroupId: "testGroupId2", Endpoints: []string{"test3.endpoint.xx"}},

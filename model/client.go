@@ -3,8 +3,8 @@ package model
 
 import (
 	"crypto/tls"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net"
 	"net/http"
@@ -104,8 +104,8 @@ func recordSkipLog() {
 // 通过profile以及cli-profile参数给command的customProfile属性赋值
 func setProfileForCommandByParam() (bool, error) {
 	var profileKey string
-	var profileValue *meta.InputParam
-	if !ClientSkipSecureVerify.command.IsAutoComplete {
+	var profileValue *common.InputParam
+	if !ClientSkipSecureVerify.command.GetAutoComplete() {
 		promptProfilePriority()
 	}
 	if ClientSkipSecureVerify.cliProfileParam != nil {
@@ -133,16 +133,16 @@ func setProfileForCommandByParam() (bool, error) {
 // 判断是否需要提示cli-profile优先
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
-		ClientSkipSecureVerify.profileParam.ParamPosition != meta.ApiPosParam {
+		ClientSkipSecureVerify.profileParam.ParamPosition != common.ApiPosParam {
 		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
-		ClientSkipSecureVerify.profileParam.ParamPosition = meta.ApiPosParam
+		ClientSkipSecureVerify.profileParam.ParamPosition = common.ApiPosParam
 	}
 }
 
-func BuildSkpSecureVerify(cmd *Command, params meta.InputParams) error {
+func BuildSkpSecureVerify(cmd *Command, params common.InputParams) error {
 	var err error
 	ClientSkipSecureVerify = &SkipSecureVerify{command: cmd}
-	if !cmd.IsAutoComplete {
+	if !cmd.GetAutoComplete() {
 		if skpSecureVerifyValue, ok := params[config.SkipSecureVerify]; ok {
 			ClientSkipSecureVerify.skipSecureVerifyParam = skpSecureVerifyValue
 		}

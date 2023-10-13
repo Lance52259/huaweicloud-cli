@@ -2,7 +2,7 @@
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"strings"
@@ -70,7 +70,7 @@ func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 }
 
 // config命令格式化输出
-func configCmdOutput(params meta.InputParams, write io.Writer, originStr string) {
+func configCmdOutput(params common.InputParams, write io.Writer, originStr string) {
 	opi := BuildInitOutputInfo()
 	err := CheckAndSetOutputParams(opi, params)
 	if err != nil {
@@ -81,7 +81,7 @@ func configCmdOutput(params meta.InputParams, write io.Writer, originStr string)
 }
 
 // 校验输入的output参数
-func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams meta.InputParams) error {
+func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputParams) error {
 	if len(optionParams) == 0 {
 		return nil
 	}

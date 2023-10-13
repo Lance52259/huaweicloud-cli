@@ -4,8 +4,8 @@ package resource
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -21,20 +21,20 @@ func TestMain(m *testing.M) {
 	system.DepositoryUrl = os.Getenv("Depository")
 	ApiExplorerDomain = os.Getenv("Api_Url")
 	_ = SetDependencyRequestUrl()
-	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
+	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
-	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
+	util.RemovePath(filepath.Join(common.RootPath, common.OfflineMetaRepo), filepath.Join(common.RootPath, common.OnlineMetaRepo))
 	config.SaveTimeRecord()
 	_ = m.Run()
 }
 
 func setOnlineModeForTest() {
-	meta.SetMetadataPath(util.FalseStr)
+	common.SetMetadataPath(util.FalseStr)
 }
 
 func setOfflineModeForTest() {
-	meta.SetMetadataPath(util.TrueStr)
+	common.SetMetadataPath(util.TrueStr)
 }
 
 func buildCommandForTest() (*model.Command, error) {
@@ -55,7 +55,7 @@ func setCacheExpiredForTest(fileName string) error {
 }
 
 func TestIsOffline(t *testing.T) {
-	cmd := &model.Command{Conf: &config.Conf{}}
+	cmd := model.NewMiddleCommand(&config.Conf{}, nil)
 	assert.False(t, IsOffline(cmd))
 	cmd.Conf.CreateConfiguration()
 	assert.Nil(t, cmd.Conf.GetErr)
@@ -70,7 +70,7 @@ func TestSendRequestAndParseForMetaData(t *testing.T) {
 	_, err = sendRequestAndParseForMetaData(system.OriginRepoUrl)
 	assert.NotNil(t, err)
 	assert.Contains(t, err.Error(), "API response body")
-	servicesOriginUrl := fmt.Sprintf("%slatest/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, meta.ServiceListOriginCnFile)
+	servicesOriginUrl := fmt.Sprintf("%slatest/%s/%s", system.OriginRepoUrl, common.OfflineMetaRepo, common.ServiceListOriginCnFile)
 	_, err = sendRequestAndParseForMetaData(servicesOriginUrl)
 	assert.Nil(t, err)
 	_, err = sendRequestAndParseForMetaData(strings.ReplaceAll(servicesUrl, model.HttpsScheme, "test"))

@@ -3,7 +3,7 @@
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -60,7 +60,7 @@ func (conf *Conf) LoadCurrentProfile() error {
 }
 
 // BuildSsoProfile 根据用户输入信息获取SSO Profile，并赋值SSO相关参数值
-func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
+func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error) {
 	var err error
 	var p Profile
 	var isProfileExit bool
@@ -76,7 +76,7 @@ func (conf *Conf) BuildSsoProfile(paramMap meta.InputParams) (*Profile, error) {
 		if !isProfileExit {
 			return nil, util.UseTagError(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 		}
-		if p.AuthMode != meta.Sso {
+		if p.AuthMode != common.Sso {
 			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileName.Value, string(p.AuthMode)))
 		}
 		if p.SsoAuth == nil {
@@ -109,7 +109,7 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 	}
 	p, isProfileExit = conf.Configuration.GetProfile(name)
 	// 校验配置项的模式是否为SSO
-	if isProfileExit && p.AuthMode == meta.Sso {
+	if isProfileExit && p.AuthMode == common.Sso {
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_PROFILE_MODE_WRONG_TIPS, name))
 		var isReWrite bool
 		if isReWrite, err = util.ReadUserConfirm(); err != nil {
@@ -120,7 +120,7 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 		}
 	}
 
-	p.AuthMode = meta.Sso
+	p.AuthMode = common.Sso
 	var url string
 	url, err = getSsoParam("SSO start URL", "Input SSO start URL [required]:  ", true)
 	if err != nil {
@@ -164,7 +164,7 @@ func getSsoParam(paramKey, paramMsg string, required bool) (string, error) {
 }
 
 // SetConfigure 增加或修改配置信息
-func (conf *Conf) SetConfigure(paramMap meta.InputParams) {
+func (conf *Conf) SetConfigure(paramMap common.InputParams) {
 	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
@@ -180,7 +180,7 @@ func (conf *Conf) SetConfigure(paramMap meta.InputParams) {
 }
 
 // 分为新建profile和修改profile
-func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
+func (conf *Conf) setProfileContent(paramMap common.InputParams) error {
 	if conf.GetErr != nil {
 		if NoConfigExistError(conf.GetErr.Error()) {
 			if conf.Configuration, conf.GetErr = createConfigureByParam(paramMap); conf.GetErr != nil {
@@ -211,7 +211,7 @@ func (conf *Conf) setProfileContent(paramMap meta.InputParams) error {
 	return nil
 }
 
-func needSsoLogin(c *configuration, paramMap meta.InputParams) bool {
+func needSsoLogin(c *configuration, paramMap common.InputParams) bool {
 	if !AnyTargetParamExist(SsoAuthentication, paramMap) {
 		return false
 	}
@@ -225,7 +225,7 @@ func needSsoLogin(c *configuration, paramMap meta.InputParams) bool {
 }
 
 // DeleteConfigure 删除指定配置项或其custom参数
-func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
+func (conf *Conf) DeleteConfigure(paramMap common.InputParams) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
 		return
@@ -264,7 +264,7 @@ func (conf *Conf) DeleteConfigure(paramMap meta.InputParams) {
 }
 
 // ShowConfigure 查看配置项
-func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
+func (conf *Conf) ShowConfigure(paramMap common.InputParams, write io.Writer) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
 		return
@@ -314,7 +314,7 @@ func (conf *Conf) ShowConfigure(paramMap meta.InputParams, write io.Writer) {
 }
 
 // ListConfigure 配置项列表查询
-func (conf *Conf) ListConfigure(paramMap meta.InputParams, write io.Writer) {
+func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 	if conf.GetErr != nil {
 		util.Errorln(conf.GetErr)
 		return
@@ -374,13 +374,13 @@ func (conf *Conf) GetLocalConfiguration() {
 	if conf.Configuration == nil {
 		conf.Configuration = &configuration{}
 	}
-	err := readConfigureFile(meta.ConfigPath, conf.Configuration)
+	err := readConfigureFile(common.ConfigPath, conf.Configuration)
 	if err != nil {
 		conf.GetErr = util.UseTagError(err)
 		return
 	}
 	saveFlag := conf.Configuration.assignDefaultValue()
-	_, conf.GetErr = os.Stat(meta.CipherFilePath)
+	_, conf.GetErr = os.Stat(common.CipherFilePath)
 
 	// 给盐值赋值安全随机数
 	nonceStr := conf.Configuration.Nonce
@@ -395,7 +395,7 @@ func (conf *Conf) GetLocalConfiguration() {
 		return
 	}
 	var ck CipherKey
-	if err = getCipherKeyRoots(meta.CipherFilePath, &ck); err != nil {
+	if err = getCipherKeyRoots(common.CipherFilePath, &ck); err != nil {
 		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
 		return
 	}

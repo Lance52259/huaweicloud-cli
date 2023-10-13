@@ -3,15 +3,15 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -24,12 +24,12 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	setProjectIdByRemote(ctx, regionValue)
 	assert.Equal(t, util.NullString, ctx.Command.Profile.ProjectId)
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testDomainIdValueForNormalLength"}
@@ -38,12 +38,12 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	regionValue := &meta.InputParam{Value: util.NullString, HasParsed: true}
+	regionValue := &common.InputParam{Value: util.NullString, HasParsed: true}
 	projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(ctx, regionValue)
 	util.EqualError(t, err, "region parameter is empty")
 
@@ -51,7 +51,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 	assert.Nil(t, projectIdContext)
 
 	ctx.Command.Profile.Region = "cn-north-7"
-	regionValue = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	projectIdFromRemote, projectIdContext, err = getParentProjectIdFromRemote(ctx, regionValue)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, projectIdFromRemote)
@@ -59,18 +59,18 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	regionValue := &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	projectIdsFromRemote := GetProjectIdsFromRemote(ctx, regionValue)
 	assert.Len(t, projectIdsFromRemote, 0)
 }
 
 func TestCreateProjectId(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -81,7 +81,7 @@ func TestCreateProjectId(t *testing.T) {
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: meta.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -92,7 +92,9 @@ func TestGetPublicRegionList(t *testing.T) {
 }
 
 func TestSendRequestForId(t *testing.T) {
-	response, err := sendRequestForId(&model.Context{})
+	ctx := model.NewCLIContext()
+	ctx.Command = nil
+	response, err := sendRequestForId(ctx)
 	assert.Empty(t, response)
 	util.EqualError(t, err, "failed to obtain API details")
 }

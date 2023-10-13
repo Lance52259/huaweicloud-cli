@@ -5,8 +5,8 @@ import (
 	"encoding/xml"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -125,7 +125,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 		return
 	}
 
-	testParams := meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true}}
+	testParams := common.InputParams{config.ProfileFieldWithCli: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
@@ -133,7 +133,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 	}
 	assert.Equal(t, "testTime01", ctx.Command.Conf.CustomProfile.ProfileName)
 
-	testParams = meta.InputParams{config.ProfileField: &meta.InputParam{Value: "testTime02", HasParsed: true}}
+	testParams = common.InputParams{config.ProfileField: &common.InputParam{Value: "testTime02", HasParsed: true}}
 	ctx.Command.Conf.CustomProfile = nil
 	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
@@ -171,13 +171,13 @@ func TestParseCustomParamValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = meta.InputParams{config.ProfileFieldWithCli: &meta.InputParam{Value: "testTime01", HasParsed: true}}
-	paramValue := &meta.InputParam{Value: "aa"}
+	ctx.InputParams = common.InputParams{config.ProfileFieldWithCli: &common.InputParam{Value: "testTime01", HasParsed: true}}
+	paramValue := &common.InputParam{Value: "aa"}
 	err = ctx.ParseCustomParamValue(paramValue, "test")
 	assert.Nil(t, err)
 	assert.Equal(t, "aa", paramValue.Value)
 
-	paramValue = &meta.InputParam{Value: "custom.aa", IsCustom: true}
+	paramValue = &common.InputParam{Value: "custom.aa", IsCustom: true}
 	err = ctx.ParseCustomParamValue(paramValue, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR,
 		"testTime01", "test", util.CliShortName, "testTime01")))
@@ -185,7 +185,7 @@ func TestParseCustomParamValue(t *testing.T) {
 }
 
 func TestIsInCustomizeBody(t *testing.T) {
-	testValue := &meta.InputParam{Value: "testValue"}
+	testValue := &common.InputParam{Value: "testValue"}
 	err := IsInCustomizeBody(testValue, "testKey", false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "EOF"))
 
@@ -194,16 +194,16 @@ func TestIsInCustomizeBody(t *testing.T) {
 }
 
 func TestHandleParamType(t *testing.T) {
-	testValue := &meta.InputParam{Value: "testValue"}
+	testValue := &common.InputParam{Value: "testValue"}
 	err := handleParamType(testValue, "a", config.Region)
 	assert.Nil(t, err)
-	assert.True(t, testValue.ParamPosition == meta.SystemPosParam)
+	assert.True(t, testValue.ParamPosition == common.SystemPosParam)
 	err = handleParamType(testValue, "B", config.Region)
 	assert.Nil(t, err)
-	assert.True(t, testValue.ParamPosition == meta.ApiPosParam)
+	assert.True(t, testValue.ParamPosition == common.ApiPosParam)
 	err = handleParamType(testValue, "c", config.Region)
 	assert.Nil(t, err)
-	assert.True(t, testValue.ParamPosition == meta.SysAndApiPosParam)
+	assert.True(t, testValue.ParamPosition == common.SysAndApiPosParam)
 	testValue.ParamPosition = util.NullString
 	err = handleParamType(testValue, "d", config.Region)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))

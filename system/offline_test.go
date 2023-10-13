@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
@@ -46,7 +46,7 @@ func TestCheckOfflinePackageShaValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
 		util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR, "http: no Host in request URL")))
 	_, fileType, contentType := GetDownloadParam()
-	downloadUrl := OriginRepoUrl + "latest/" + meta.OfflineMetaRepo + util.Separator + fileType
+	downloadUrl := OriginRepoUrl + "latest/" + common.OfflineMetaRepo + util.Separator + fileType
 	checkUrl := downloadUrl + ".sha256"
 	err = checkOfflinePackageShaValue([]byte("test"), checkUrl)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_CHECK_INTEGRITY_VALUE_ERROR)))
@@ -93,17 +93,17 @@ func TestUnGzip(t *testing.T) {
 			return
 		}
 	}()
-	mtZip := metadataZip{dstPath: meta.RootPath}
+	mtZip := metadataZip{dstPath: common.RootPath}
 	mtZip.setGReader(gr)
 	err = mtZip.unGzip()
 	assert.Nil(t, err)
-	_, err = os.Stat(meta.GetServicesMetaPath(true))
+	_, err = os.Stat(common.GetServicesMetaPath(true))
 	assert.Nil(t, err)
 	onlineModeForTest()
 }
 
 func getZipOrTarGzForMetadataTest(fileType string) (string, error) {
-	fileName := meta.OfflineMetaRepo + util.Separator + fileType
+	fileName := common.OfflineMetaRepo + util.Separator + fileType
 	downloadUrl := OriginRepoUrl + model.LatestVersion + fileName
 	var contentType string
 	if fileType == "zip" {
@@ -152,18 +152,18 @@ func TestUnZip(t *testing.T) {
 		RemoveTempCompressedPackage(tempPath)
 	}()
 
-	mtZip := metadataZip{dstPath: meta.RootPath}
+	mtZip := metadataZip{dstPath: common.RootPath}
 	mtZip.setZReader(reader)
 	err = mtZip.unZip()
 	assert.Nil(t, err)
-	_, err = os.Stat(meta.GetServicesMetaPath(true))
+	_, err = os.Stat(common.GetServicesMetaPath(true))
 	assert.Nil(t, err)
 	onlineModeForTest()
 }
 
 func TestCopyGzipFile(t *testing.T) {
-	dstPath := filepath.Join(meta.RootPath, "writeFile.txt")
-	srcPath := filepath.Join(meta.RootPath, "writeFile.json")
+	dstPath := filepath.Join(common.RootPath, "writeFile.txt")
+	srcPath := filepath.Join(common.RootPath, "writeFile.json")
 	content := []byte("test")
 	err := os.WriteFile(srcPath, content, 0600)
 	assert.Nil(t, err)
@@ -209,11 +209,11 @@ func TestMakeTempPath(t *testing.T) {
 }
 
 func TestGetOriginFileAndCheckSha(t *testing.T) {
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), meta.ApiListOriginCnFile)
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, common.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), common.ApiListOriginCnFile)
 	operations, err := GetOriginFileAndCheckSha(operationsUrl)
 	assert.Nil(t, err)
 	assert.True(t, len(operations) > 0)
-	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
+	operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", OriginRepoUrl, common.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(model.IamServer)), "apis_v00_origin_cn.json")
 	operations, err = GetOriginFileAndCheckSha(operationsUrl)
 	assert.NotNil(t, err)
 	assert.Nil(t, operations)
@@ -223,7 +223,7 @@ func TestCheckOriginFileShaValue(t *testing.T) {
 	err := checkOriginFileShaValue([]byte("123"), "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
 		util.GetMessageWithOneParam(util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR, "http: no Host in request URL")))
-	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), meta.EndpointsOriginCnFile)
+	endpointsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", OriginRepoUrl, util.EscapeQueryParam(model.IamServer), common.EndpointsOriginCnFile)
 	err = checkOriginFileShaValue([]byte("123"), endpointsUrl+model.ShaSuffix)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_ORIGIN_META_FILE_CHECK_INTEGRITY_VALUE_ERROR)))
 	request, err := http.NewRequest(util.GetMethod, endpointsUrl, bytes.NewBuffer([]byte(util.NullString)))
@@ -246,17 +246,17 @@ func TestCheckOriginFileShaValue(t *testing.T) {
 }
 
 func onlineModeForTest() {
-	meta.SetMetadataPath(util.FalseStr)
+	common.SetMetadataPath(util.FalseStr)
 }
 
 func offlineModeForTest() {
-	meta.SetMetadataPath(util.TrueStr)
+	common.SetMetadataPath(util.TrueStr)
 }
 
 func TestGetOriginOfflineFile(t *testing.T) {
 	offlineModeForTest()
-	util.RemovePath(meta.GetMetadataPath())
-	servicesMetaPath := meta.GetServicesMetaPath(true)
+	util.RemovePath(common.GetMetadataPath())
+	servicesMetaPath := common.GetServicesMetaPath(true)
 	offlineFile, err := GetOriginOfflineFile(servicesMetaPath, true)
 	assert.NotNil(t, err)
 	assert.Nil(t, offlineFile)
@@ -284,7 +284,7 @@ func TestHandleOsStatErrForGetOfflineFile(t *testing.T) {
 }
 
 func TestCheckZipSizeAndPath(t *testing.T) {
-	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
+	mtZip := metadataZip{dstPath: common.RootPath, totalSize: tooBigTotalSize}
 	testZipPath := filepath.Join(mtZip.dstPath, "test")
 	err := mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
 	assert.Nil(t, err)
@@ -298,7 +298,7 @@ func TestCheckZipSizeAndPath(t *testing.T) {
 }
 
 func TestCheckGzipSizeAndPath(t *testing.T) {
-	mtZip := metadataZip{dstPath: meta.RootPath, totalSize: tooBigTotalSize}
+	mtZip := metadataZip{dstPath: common.RootPath, totalSize: tooBigTotalSize}
 	testZipPath := filepath.Join(mtZip.dstPath, "test")
 	err := mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	assert.Nil(t, err)

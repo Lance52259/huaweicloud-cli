@@ -10,8 +10,8 @@ import (
 	"fmt"
 	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"golang.org/x/crypto/hkdf"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"net/http"
@@ -31,7 +31,7 @@ type derivedAKSKAuth struct {
 // 衍生AKSK方式
 func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 	if len(derivedAKSKAuth.ak) == 0 || len(derivedAKSKAuth.sk) == 0 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
 	}
 	if len(derivedAKSKAuth.st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用

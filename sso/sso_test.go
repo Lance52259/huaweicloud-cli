@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"github.com/AlecAivazis/survey/v2"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"testing"
 	"time"
@@ -111,11 +111,11 @@ func TestGetStsTokenBySso(t *testing.T) {
 	}
 
 	p, _ := conf.Configuration.GetProfile("test")
-	p.AuthMode = meta.AkSk
+	p.AuthMode = common.AkSk
 	err := GetStsTokenBySso(conf, &p)
 	assert.Nil(t, err)
 
-	p.AuthMode = meta.Sso
+	p.AuthMode = common.Sso
 	err = GetStsTokenBySso(conf, &p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName)))
 

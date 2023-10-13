@@ -4,15 +4,15 @@ package cli
 
 import (
 	"github.com/c-bata/go-prompt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strconv"
 	"strings"
 )
 
-func dontContainsRegion(options meta.InputParams) bool {
+func dontContainsRegion(options common.InputParams) bool {
 	_, containsRegion := options[config.Region]
 	_, containsRegionWithCli := options[config.RegionWithCli]
 	return containsRegion || containsRegionWithCli
@@ -29,8 +29,8 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
 	}
 	var description string
-	for _, apiParam := range compCtx.Command.Definition.Params {
-		if apiParam.ParamName == util.NullString || isHiddenParams(apiParam, compCtx.Command.Service) {
+	for _, apiParam := range compCtx.Command.Params {
+		if apiParam.ParamName == util.NullString || model.IsHiddenParams(apiParam, compCtx.Command.Service) {
 			continue
 		}
 		promptParamName := buildPromptParamName(apiParam)
@@ -49,11 +49,11 @@ func isPureArrayParam(apiParamName string) bool {
 	return strings.Contains(apiParamName, util.ParamArray) && !strings.Contains(apiParamName, util.ParamObject)
 }
 
-func isNotInputted(matched meta.LastMatched) bool {
+func isNotInputted(matched common.LastMatched) bool {
 	return matched.Partial == util.NullString && matched.Total == util.NullString
 }
 
-func buildPromptParamName(apiParam meta.InnerParam) []string {
+func buildPromptParamName(apiParam common.InnerParam) []string {
 	if isNotInputted(apiParam.LastMatched) {
 		return buildNotInputtedParamName(apiParam)
 	}
@@ -80,7 +80,7 @@ func getPartialMatchPart(partial, paramName string) string {
 }
 
 // 构造待提示参数的描述信息
-func buildPromptParamDesc(apiParam meta.InnerParam, category string) string {
+func buildPromptParamDesc(apiParam common.InnerParam, category string) string {
 	description := replaceSpecialCharacters(apiParam.Usage)
 	if isNeedChangeDescription(apiParam, category) {
 		description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
@@ -106,7 +106,7 @@ func replaceSpecialCharacters(desc string) string {
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
-func buildNotInputtedParamName(apiParam meta.InnerParam) []string {
+func buildNotInputtedParamName(apiParam common.InnerParam) []string {
 	if isPureArrayParam(apiParam.ParamName) {
 		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
 	}
@@ -114,7 +114,7 @@ func buildNotInputtedParamName(apiParam meta.InnerParam) []string {
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
-func buildArrayPrompt(apiParam meta.InnerParam) []string {
+func buildArrayPrompt(apiParam common.InnerParam) []string {
 	apiKeys := strings.Split(apiParam.ParamName, util.Separator)
 	lastInputParamKeys := strings.Split(model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial), util.Separator)
 	if len(lastInputParamKeys) == 0 {
@@ -127,7 +127,7 @@ func buildArrayPrompt(apiParam meta.InnerParam) []string {
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘部分匹配’参数，构造该参数的下一个提示名称
-func buildPartialMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+func buildPartialMatchArrayPrompt(apiParam common.InnerParam, apiKeys, inputParamKeys []string) []string {
 	var prompts []string
 	suffix := util.Separator + strings.ReplaceAll(strings.Join(apiKeys[len(inputParamKeys):], util.Separator), util.ParamArray, itemInitIndex)
 	for i := len(inputParamKeys) - 1; i >= 0; i-- {
@@ -145,7 +145,7 @@ func buildPartialMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamK
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘完全匹配’参数，构造该参数的下一个提示名称
-func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+func buildTotalMatchArrayPrompt(apiParam common.InnerParam, apiKeys, inputParamKeys []string) []string {
 	var prompts []string
 	acrossNTime := 0
 	for i := len(apiKeys) - 1; i >= 0; i-- {
@@ -172,7 +172,7 @@ func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKey
 func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
 	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
-		ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		ctx.InputParams[paramKey] = &common.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
 	for inputParamKey := range ctx.InputParams {

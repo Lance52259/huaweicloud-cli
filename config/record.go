@@ -4,7 +4,7 @@ package config
 
 import (
 	"encoding/json"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
@@ -29,7 +29,7 @@ func IsAlreadyTimeOut() bool {
 
 func getTimeRecordMessage() (TimeRecordFile, error) {
 	var timeRecordFile TimeRecordFile
-	filePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+	filePath := filepath.Join(common.RootPath, common.TimeRecordFile)
 	b, err := os.ReadFile(filePath)
 	if err != nil {
 		return timeRecordFile, err
@@ -48,7 +48,7 @@ func SaveTimeRecord() {
 	if timeBytes, err = json.Marshal(timeRecordFile); err != nil {
 		return
 	}
-	if err = os.WriteFile(filepath.Join(meta.RootPath, meta.TimeRecordFile), timeBytes, 0600); err != nil {
+	if err = os.WriteFile(filepath.Join(common.RootPath, common.TimeRecordFile), timeBytes, 0600); err != nil {
 		return
 	}
 }
@@ -150,7 +150,7 @@ func resetPromptNetwork() {
 	if timeBytes, err = json.Marshal(newTimeRecordFile); err != nil {
 		return
 	}
-	if err = os.WriteFile(filepath.Join(meta.RootPath, meta.TimeRecordFile), timeBytes, 0600); err != nil {
+	if err = os.WriteFile(filepath.Join(common.RootPath, common.TimeRecordFile), timeBytes, 0600); err != nil {
 		return
 	}
 }

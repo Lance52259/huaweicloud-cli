@@ -3,8 +3,8 @@ package system
 
 import (
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"os"
@@ -54,7 +54,7 @@ func checkSystemParamValue(ctx *model.Context, allowParams []string) error {
 }
 
 // 校验成组使用的认证参数是否成组传入
-func checkGroupedAuthParams(params meta.InputParams) error {
+func checkGroupedAuthParams(params common.InputParams) error {
 	// AK/SK必须同时传入
 	if config.AnyTargetParamExist(config.AkSkAuthentication, params) {
 		if err := config.AllParamForAkSkExist(params); err != nil {
@@ -76,7 +76,7 @@ func checkGroupedAuthParams(params meta.InputParams) error {
 }
 
 // 校验--cli-custom参数存在的场景，是否有冲突参数
-func checkConflictCustomFlag(params meta.InputParams, isSetOperate bool) error {
+func checkConflictCustomFlag(params common.InputParams, isSetOperate bool) error {
 	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomFlag)
 	if isSetOperate && flagValue.Value == util.TrueStr {
 		// 当已输入--cli-custom=true时，不能传入除--cli-profile之外的参数
@@ -97,7 +97,7 @@ func checkConflictCustomFlag(params meta.InputParams, isSetOperate bool) error {
 	return nil
 }
 
-func checkParams(command *model.Command, inputParams meta.InputParams, allowParams []string) error {
+func checkParams(command *model.Command, inputParams common.InputParams, allowParams []string) error {
 	var err error
 	for _, standardParam := range allowParams {
 		paramKey, paramValue := config.GetReservedParamAndDeleteRedundant(inputParams, standardParam)
@@ -126,7 +126,7 @@ func checkParams(command *model.Command, inputParams meta.InputParams, allowPara
 }
 
 // 校验系统参数的值是否合法
-func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.InputParam) error {
+func checkSysParamValueValid(standardParam, paramKey string, paramValue *common.InputParam) error {
 	param := standardParam
 	if standardParamWithCli, ok := config.ReservedParamLib[standardParam]; ok {
 		param = standardParamWithCli
@@ -167,7 +167,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *meta.In
 	return nil
 }
 
-func checkTimeout(standardParam, paramKey string, paramValue *meta.InputParam) error {
+func checkTimeout(standardParam, paramKey string, paramValue *common.InputParam) error {
 	if standardParam == config.ReadTimeout || standardParam == config.ConnectTimeout {
 		timeout, err := strconv.Atoi(paramValue.Value)
 		if err != nil || timeout <= 0 {
