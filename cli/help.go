@@ -158,10 +158,11 @@ func getUsage(param common.InnerParam, serviceCategory, symbol string) string {
 // 给参数的描述信息添加附加信息:以 [ax|bx|cx] 格式列举参数的枚举取值;当参数名称中有数组占位符或自定义参数的占位符时,提示参数的输入格式
 func additionalInfoForUsage(param common.InnerParam) string {
 	message := util.NullString
+	name := param.GetParamName()
 	if len(param.EnumValue) > 0 {
 		message += util.LeftBracket
 		for index, enum := range param.EnumValue {
-			enum, err := util.InterfaceToString(param.ParamName, enum)
+			enum, err := util.InterfaceToString(name, enum)
 			if err != nil {
 				continue
 			}
@@ -172,20 +173,19 @@ func additionalInfoForUsage(param common.InnerParam) string {
 		}
 		message += util.RightBracket
 	}
-	if strings.Contains(param.ParamName, util.ParamObject) || strings.Contains(param.ParamName, util.ParamArray) {
+	if util.IsElemInSlice(util.ParamObject, param.Name) || util.IsElemInSlice(util.ParamArray, param.Name) {
 		formatStr := util.NullString
-		splits := strings.Split(param.ParamName, util.Separator)
 		objectIndex := 1
-		for index, split := range splits {
+		for index, split := range param.Name {
 			if split == util.ParamObject {
 				formatStr += objectParamPlaceholder + strconv.Itoa(objectIndex)
 				objectIndex++
 			} else if split == util.ParamArray {
-				formatStr += "1"
+				formatStr += itemInitIndex
 			} else {
 				formatStr += split
 			}
-			if index < len(splits)-1 {
+			if index < len(param.Name)-1 {
 				formatStr += util.Separator
 			}
 		}

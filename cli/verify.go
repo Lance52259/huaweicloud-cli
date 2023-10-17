@@ -33,9 +33,9 @@ func getRequiredParams(command *model.Command) []common.InnerParam {
 	}
 	for _, innerParam := range command.Params {
 		if innerParam.Position == string(model.Path) {
-			if innerParam.ParamName == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
+			if innerParam.GetParamName() == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
 				command.HasProjectIdParam = true
-			} else if innerParam.ParamName == apiParamDomainId && config.IsGlobalService {
+			} else if innerParam.GetParamName() == apiParamDomainId && config.IsGlobalService {
 				command.HasDomainIdParam = true
 			}
 		}
@@ -54,12 +54,13 @@ func isSpecialCategory(category string) bool {
 
 // 判断当前参数是否是白名单参数
 func isInParamWhitelist(param common.InnerParam, serviceCategory string) bool {
+	name := param.GetParamName()
 	if param.Position == string(model.Path) {
-		return (param.ParamName == model.ApiParamProjectId && !isSpecialCategory(serviceCategory)) ||
-			(param.ParamName == apiParamDomainId && config.IsGlobalService)
+		return (name == model.ApiParamProjectId && !isSpecialCategory(serviceCategory)) ||
+			(name == apiParamDomainId && config.IsGlobalService)
 	}
 	return param.Position == string(model.Header) &&
-		util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
+		util.IsElemInSliceIgnoreCase(name, []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
 }
 
 // 判断是否缺少此必填参数
@@ -115,19 +116,21 @@ func checkRequiredParam(ctx *model.Context) error {
 	}
 	var containsRequire bool
 	var missedRequiredParam []string
+	var requiredName string
 	for _, requireParam := range requiredParams {
 		containsRequire = false
+		requiredName = requireParam.GetParamName()
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
-		for paramKey := range ctx.InputParams {
-			if model.IsMatch(model.GetMatchType(requireParam, paramKey)) {
+		for _, paramValue := range ctx.InputParams {
+			if paramValue.MatchedApiParam.GetParamName() == requiredName {
 				containsRequire = true
 				break
 			}
 		}
 		if !containsRequire {
-			missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
+			missedRequiredParam = append(missedRequiredParam, requiredName)
 		}
 	}
 
@@ -144,7 +147,7 @@ func checkRequiredParam(ctx *model.Context) error {
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
-// 将参数名中的字符串类型的数字转成数字，作为索引
+// 将参数名中的字符串类型的数字转成数字,作为索引
 func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	arrayIdx, err := strconv.Atoi(index)
 	if err != nil || arrayIdx < 0 {
@@ -154,8 +157,8 @@ func getAndCheckArrayIdx(paraName, index string) (int, error) {
 	if arrayIdx == 0 {
 		return arrayIdx, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, paraName))
 	}
-
-	return arrayIdx, nil
+	// 入参索引位从1开始,故此处获取实际索引位时减1
+	return arrayIdx - 1, nil
 }
 
 func getContentTypeParam(headers common.InputParams) bool {

@@ -174,12 +174,12 @@ func TestHasEndSymbol(t *testing.T) {
 }
 
 func TestGetUsage(t *testing.T) {
-	param := common.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
+	param := common.InnerParam{Usage: "校验query中枚举适配的参数", Name: []string{"mountain"}, ParamType: "string"}
 	symbol := "。"
 	result := getUsage(param, "Test", symbol)
 	assert.Equal(t, "校验query中枚举适配的参数。", result)
 
-	param = common.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目ID", Name: []string{model.ApiParamProjectId}, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
@@ -187,22 +187,22 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	param = common.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目ID", Name: []string{model.ApiParamProjectId}, ParamType: "string"}
 	result = getUsage(param, "CodeArts", symbol)
 	assert.Equal(t, "项目ID。", result)
 
 	param = common.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name." + util.ParamObject, ParamType: "object"}
+		Name: []string{"restore_point.database_name", util.ParamObject}, ParamType: "object"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIPS, "restore_point.database_name."+objectParamPlaceholder+"1"), result)
 
 	param = common.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
+		Name: []string{"charge_info", "charge_mode"}, ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
 	result = getUsage(param, "Test", symbol)
 	expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
 	assert.Equal(t, expect, result)
 
-	param = common.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", Name: []string{config.SystemProjectId}, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	expect = "项目Id。\n    32位\n    必填参数。\n    -。" + util.GetMessage(util.MSG_PROJECT_ID_TIPS)
 	assert.Equal(t, expect, result)
@@ -211,7 +211,7 @@ func TestGetUsage(t *testing.T) {
 func TestAdditionalInfoForUsage(t *testing.T) {
 	param := common.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode." + util.ParamArray,
+		Name:      []string{"charge_info.charge_mode", util.ParamArray},
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}

@@ -67,8 +67,9 @@ func TestBuildBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	objMap, _ := buildBody(testParams, templateMap)
-	objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
+	cliReq := model.GetCliRequestFromCtx(ctx)
+	err = buildBody(testParams, &cliReq)
+	objBodyStr, _ := util.ConvertMapToJsonStr(cliReq.Body)
 
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
 	buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
@@ -77,25 +78,25 @@ func TestBuildBody(t *testing.T) {
 
 func TestGetRequestQuery(t *testing.T) {
 	ctx := model.NewCLIContext()
-	innerParam1 := common.InnerParam{ParamName: "a." + util.ParamObject + ".b", Required: true, Position: model.ParamPositionBody, ParamType: string(model.StringType)}
+	innerParam1 := common.InnerParam{Name: []string{"a", util.ParamObject, "b"}, Required: true, Position: model.ParamPositionBody, ParamType: string(model.StringType)}
 	ctx.Command.Params = []common.InnerParam{innerParam1}
 	result, debugResult, err := buildQueryParams(ctx)
 	assert.Equal(t, util.NullString, result)
 	assert.Equal(t, util.NullString, debugResult)
 	assert.Nil(t, err)
 
-	innerParam2 := common.InnerParam{ParamName: "test", Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
+	innerParam2 := common.InnerParam{Name: []string{"test"}, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)}
 	ctx.Command.Params = append(ctx.Command.Params, innerParam2)
 	result, debugResult, err = buildQueryParams(ctx)
 	assert.Equal(t, util.NullString, result)
 	assert.Equal(t, util.NullString, debugResult)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, innerParam2.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, innerParam2.GetParamName())))
 
 	ctx.QueryParams = common.InputParams{config.XAuthTokenWithCli: &common.InputParam{Value: "token", HasParsed: true}}
 	result, debugResult, err = buildQueryParams(ctx)
 	assert.Equal(t, util.NullString, result)
 	assert.Equal(t, util.NullString, debugResult)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, innerParam2.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, innerParam2.GetParamName())))
 
 	ctx.QueryParams["test"] = &common.InputParam{Value: "testValue", HasParsed: true, IsEncrypt: true}
 	result, debugResult, err = buildQueryParams(ctx)
@@ -106,7 +107,7 @@ func TestGetRequestQuery(t *testing.T) {
 
 func TestBuildHeader_jsonInput(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
 		JsonKey: config.JsonInput, JsonValue: "testFormData.json",
@@ -118,11 +119,11 @@ func TestBuildHeader_jsonInput(t *testing.T) {
 
 	ctx.Command.JsonInputInfo.Content.Header = map[string]interface{}{"test1": "test1Value", "test2": util.FalseStr}
 	err = buildHeader(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", ParamType: string(model.StringType), Position: model.ParamPositionHeader},
-		{ParamName: "test2", ParamType: string(model.BooleanType), Position: model.ParamPositionHeader},
+		{Name: []string{"test1"}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
+		{Name: []string{"test2"}, ParamType: string(model.BooleanType), Position: model.ParamPositionHeader},
 	}
 	err = buildHeader(ctx, &cliReq)
 	assert.Nil(t, err)
@@ -137,19 +138,19 @@ func TestBuildHeader_jsonInput(t *testing.T) {
 
 func TestBuildHeaderParams_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	ctx.HeaderParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	err := buildHeaderParams(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Headers, 0)
 }
 
 func TestBuildHeaderParams_NonHeaderParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
 	}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	ctx.HeaderParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
@@ -161,8 +162,8 @@ func TestBuildHeaderParams_NonHeaderParam(t *testing.T) {
 func TestBuildHeaderParams_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1" + util.Separator + util.ParamArray, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader},
-		{ParamName: "test2", Required: true, ParamType: string(model.FileType), Position: model.ParamPositionHeader},
+		{Name: []string{"test1", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader},
+		{Name: []string{"test2"}, Required: true, ParamType: string(model.FileType), Position: model.ParamPositionHeader},
 	}
 	ctx.HeaderParams = common.InputParams{
 		"test1.1": &common.InputParam{Value: "testValue11", HasParsed: true},
@@ -185,7 +186,7 @@ func TestBuildHeaderParams_Success(t *testing.T) {
 
 func TestAssignHeaderArrayParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray}, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	err := assignHeaderArrayParam(ctx, apiParam, &cliReq)
@@ -196,13 +197,13 @@ func TestAssignHeaderArrayParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	err = assignHeaderArrayParam(ctx, apiParam, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Headers, 0)
 }
 
 func TestAssignHeaderArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.HeaderParams = common.InputParams{
 		"test.1": &common.InputParam{Value: "testValue1", HasParsed: true},
@@ -243,7 +244,7 @@ func TestAssignHeaderArrayParam_StyleOrCollectionFormat(t *testing.T) {
 
 func TestAssignHeaderBasicParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	ctx.HeaderParams = common.InputParams{"testA": &common.InputParam{Value: "testValue", HasParsed: true}}
@@ -253,19 +254,19 @@ func TestAssignHeaderBasicParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	err = assignHeaderBasicParam(ctx, apiParam, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Headers, 0)
 }
 
 func TestAssignHeaderBasicParam_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionHeader}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	ctx.HeaderParams = common.InputParams{"test": &common.InputParam{Value: "testValue", HasParsed: true}}
 	err := assignHeaderBasicParam(ctx, apiParam, &cliReq)
 	assert.Nil(t, err)
-	assert.Equal(t, "testValue", cliReq.Headers[apiParam.ParamName].Value)
+	assert.Equal(t, "testValue", cliReq.Headers[apiParam.GetParamName()].Value)
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -276,8 +277,8 @@ func TestBuildQuery(t *testing.T) {
 	assert.Nil(t, err)
 
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)},
-		{ParamName: "test2" + util.Separator + util.ParamArray, Required: true, Position: model.ParamPositionQuery,
+		{Name: []string{"test1"}, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)},
+		{Name: []string{"test2", util.ParamArray}, Required: true, Position: model.ParamPositionQuery,
 			ParamType: string(model.ArrayStringType), CollectionFormat: util.Swag2CollectionFormatCSV},
 	}
 	ctx.QueryParams = common.InputParams{
@@ -306,13 +307,13 @@ func TestBuildQuery_JsonInput(t *testing.T) {
 			"test5": []interface{}{"test", " a b "},
 		}}}
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)},
-		{ParamName: "test3" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test1"}, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.StringType)},
+		{Name: []string{"test3", util.ParamArray}, Required: true,
 			Position: model.ParamPositionQuery, ParamType: string(model.ArrayStringType), Style: util.Swag3StyleForm},
-		{ParamName: "test2", Required: true, Position: model.ParamPositionQuery, ParamType: string(model.BooleanType)},
-		{ParamName: "test4" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test2"}, Required: true, Position: model.ParamPositionQuery, ParamType: string(model.BooleanType)},
+		{Name: []string{"test4", util.ParamArray}, Required: true,
 			Position: model.ParamPositionQuery, ParamType: string(model.ArrayStringType), Style: util.Swag3StyleForm, Explode: true},
-		{ParamName: "test5" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test5", util.ParamArray}, Required: true,
 			Position: model.ParamPositionQuery, ParamType: string(model.ArrayStringType), Style: util.Swag3StyleForm},
 	}
 	cliReq := model.GetCliRequestFromCtx(ctx)
@@ -346,11 +347,11 @@ func TestBuildQuery_JsonInput(t *testing.T) {
 
 func TestBuildQueryParams_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionQuery}
+	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionQuery}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.QueryParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	r, dr, err := buildQueryParams(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Equal(t, util.NullString, r)
 	assert.Equal(t, util.NullString, dr)
 }
@@ -358,7 +359,7 @@ func TestBuildQueryParams_MissRequiredParam(t *testing.T) {
 func TestBuildQueryParams_NonQueryParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
 	}
 	ctx.QueryParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	r, dr, err := buildQueryParams(ctx)
@@ -370,9 +371,9 @@ func TestBuildQueryParams_NonQueryParam(t *testing.T) {
 func TestBuildQueryParams_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test1", util.ParamArray}, Required: true,
 			ParamType: string(model.ArrayStringType), Position: model.ParamPositionQuery},
-		{ParamName: "test2", Required: true, ParamType: string(model.FileType), Position: model.ParamPositionQuery},
+		{Name: []string{"test2"}, Required: true, ParamType: string(model.FileType), Position: model.ParamPositionQuery},
 	}
 	ctx.QueryParams = common.InputParams{
 		"test1.1": &common.InputParam{Value: "testValue11", HasParsed: true},
@@ -387,7 +388,7 @@ func TestBuildQueryParams_Success(t *testing.T) {
 
 func TestAssignQueryArrayParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		ParamType: string(model.ArrayStringType), Position: model.ParamPositionQuery}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	r, dr, err := assignQueryArrayParam(ctx, apiParam)
@@ -400,14 +401,14 @@ func TestAssignQueryArrayParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	r, dr, err = assignQueryArrayParam(ctx, apiParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Equal(t, util.NullString, r)
 	assert.Equal(t, util.NullString, dr)
 }
 
 func TestAssignQueryArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionQuery}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.QueryParams = common.InputParams{
@@ -450,7 +451,7 @@ func TestAssignQueryArrayParam_StyleOrCollectionFormat(t *testing.T) {
 
 func TestAssignQueryBasicParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionQuery}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionQuery}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.QueryParams = common.InputParams{"testA": &common.InputParam{Value: "testValue", HasParsed: true}}
 	r, dr, err := assignQueryBasicParam(ctx, apiParam)
@@ -460,14 +461,14 @@ func TestAssignQueryBasicParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	r, dr, err = assignQueryBasicParam(ctx, apiParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Equal(t, util.NullString, r)
 	assert.Equal(t, util.NullString, dr)
 }
 
 func TestAssignQueryBasicParam_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionQuery}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionQuery}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.QueryParams = common.InputParams{"test": &common.InputParam{Value: "testValue", HasParsed: true, IsEncrypt: true}}
 	r, dr, err := assignQueryBasicParam(ctx, apiParam)
@@ -530,8 +531,8 @@ func TestBuildPath(t *testing.T) {
 
 	cliReq.Path = "v1/path/{{domain_id}}/{{test1}}/aa/{{test2}}"
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", Required: true, Position: model.ParamPositionPath, ParamType: string(model.StringType)},
-		{ParamName: "test2" + util.Separator + util.ParamArray, Required: true, Position: model.ParamPositionPath,
+		{Name: []string{"test1"}, Required: true, Position: model.ParamPositionPath, ParamType: string(model.StringType)},
+		{Name: []string{"test2", util.ParamArray}, Required: true, Position: model.ParamPositionPath,
 			ParamType: string(model.ArrayStringType), CollectionFormat: util.Swag2CollectionFormatCSV},
 	}
 	ctx.PathParams = common.InputParams{
@@ -580,7 +581,7 @@ func TestBuildPath_JsonInput(t *testing.T) {
 				"tsvMod":                []interface{}{"blue", "red"},
 			}}}
 	cliReq.Path = "v1/path/{{tsvMod}}"
-	ctx.Command.Params = []common.InnerParam{{ParamName: "tsvMod" + util.Separator + util.ParamArray, Required: true,
+	ctx.Command.Params = []common.InnerParam{{Name: []string{"tsvMod", util.ParamArray}, Required: true,
 		Position: model.ParamPositionPath, ParamType: string(model.ArrayStringType), Style: util.Swag3StyleLabel, Explode: true}}
 	err := buildPath(ctx, &cliReq, regionValue)
 	assert.Nil(t, err)
@@ -592,7 +593,7 @@ func TestBuildPath_JsonInput(t *testing.T) {
 
 	cliReq.Path = "v1/path/{{project_id}}/{{csvMod}}"
 	ctx.Command.Params = append(ctx.Command.Params,
-		common.InnerParam{ParamName: "csvMod" + util.Separator + util.ParamArray, Required: true,
+		common.InnerParam{Name: []string{"csvMod", util.ParamArray}, Required: true,
 			Position: model.ParamPositionPath, ParamType: string(model.ArrayStringType), CollectionFormat: util.Swag2CollectionFormatPipes})
 	err = buildPath(ctx, &cliReq, regionValue)
 	assert.Nil(t, err)
@@ -608,7 +609,7 @@ func TestBuildPath_JsonInput(t *testing.T) {
 func TestBuildPathParams_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
 	}
 	ctx.PathParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	pathParams := make(map[string]string)
@@ -622,7 +623,7 @@ func TestBuildPathParams_MissRequiredParam(t *testing.T) {
 func TestBuildPathParams_NonPathParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionQuery},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionQuery},
 	}
 	ctx.PathParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	pathParams := make(map[string]string)
@@ -636,9 +637,9 @@ func TestBuildPathParams_NonPathParam(t *testing.T) {
 func TestBuildPathParams_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test1", util.ParamArray}, Required: true,
 			ParamType: string(model.ArrayStringType), Position: model.ParamPositionPath},
-		{ParamName: "test2", Required: true, ParamType: string(model.FileType), Position: model.ParamPositionPath},
+		{Name: []string{"test2"}, Required: true, ParamType: string(model.FileType), Position: model.ParamPositionPath},
 	}
 	ctx.PathParams = common.InputParams{
 		"test1.1": &common.InputParam{Value: "testValue11", HasParsed: true},
@@ -655,7 +656,7 @@ func TestBuildPathParams_Success(t *testing.T) {
 
 func TestAssignPathArrayParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		ParamType: string(model.ArrayStringType), Position: model.ParamPositionPath}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	pathParams := make(map[string]string)
@@ -671,14 +672,14 @@ func TestAssignPathArrayParam_MissRequiredParam(t *testing.T) {
 	apiParam.Required = true
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	err = buildPathParams(ctx, pathParams, debugPathParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, pathParams, 0)
 	assert.Len(t, debugPathParams, 0)
 }
 
 func TestAssignPathArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionPath}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.PathParams = common.InputParams{
@@ -726,7 +727,7 @@ func TestAssignPathArrayParam_StyleOrCollectionFormat(t *testing.T) {
 
 func TestAssignPathBasicParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionPath}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionPath}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.PathParams = common.InputParams{"testA": &common.InputParam{Value: "testValue", HasParsed: true}}
 	pathParams := make(map[string]string)
@@ -738,14 +739,14 @@ func TestAssignPathBasicParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	err = assignPathBasicParam(ctx, apiParam, pathParams, debugPathParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, pathParams, 0)
 	assert.Len(t, debugPathParams, 0)
 }
 
 func TestAssignPathBasicParam_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionPath}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionPath}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.PathParams = common.InputParams{"test": &common.InputParam{Value: "testValue", HasParsed: true, IsEncrypt: true}}
 	pathParams := make(map[string]string)
@@ -793,8 +794,8 @@ func TestBuildCookie(t *testing.T) {
 	assert.Nil(t, err)
 
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", Required: true, Position: model.ParamPositionCookie, ParamType: string(model.StringType)},
-		{ParamName: "test2" + util.Separator + util.ParamArray, Required: true, Position: model.ParamPositionCookie,
+		{Name: []string{"test1"}, Required: true, Position: model.ParamPositionCookie, ParamType: string(model.StringType)},
+		{Name: []string{"test2", util.ParamArray}, Required: true, Position: model.ParamPositionCookie,
 			ParamType: string(model.ArrayStringType), Style: util.Swag3StyleForm},
 	}
 	ctx.CookieParams = common.InputParams{
@@ -816,11 +817,11 @@ func TestBuildCookie(t *testing.T) {
 func TestBuildCookie_JsonInput(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "testString", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionCookie},
-		{ParamName: "testBoolean", Required: true, ParamType: string(model.BooleanType), Position: model.ParamPositionCookie},
-		{ParamName: "testInt", Required: true, ParamType: string(model.IntegerType), Position: model.ParamPositionCookie},
-		{ParamName: "testNumber", Required: true, ParamType: string(model.NumberType), Position: model.ParamPositionCookie},
-		{ParamName: "testArray" + util.Separator + util.ParamArray, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie},
+		{Name: []string{"testString"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionCookie},
+		{Name: []string{"testBoolean"}, Required: true, ParamType: string(model.BooleanType), Position: model.ParamPositionCookie},
+		{Name: []string{"testInt"}, Required: true, ParamType: string(model.IntegerType), Position: model.ParamPositionCookie},
+		{Name: []string{"testNumber"}, Required: true, ParamType: string(model.NumberType), Position: model.ParamPositionCookie},
+		{Name: []string{"testArray", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie},
 	}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
 		JsonKey: config.JsonInput, JsonValue: "testJsonValue",
@@ -851,19 +852,19 @@ func TestBuildCookie_JsonInput(t *testing.T) {
 
 func TestBuildCookieParams_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionCookie}
+	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionCookie}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.CookieParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	err := buildCookieParams(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Cookie, 0)
 }
 
 func TestBuildCookieParams_NonCookieParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
 	}
 	ctx.CookieParams = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
 	cliReq := model.GetCliRequestFromCtx(ctx)
@@ -875,9 +876,9 @@ func TestBuildCookieParams_NonCookieParam(t *testing.T) {
 func TestBuildCookieParams_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1" + util.Separator + util.ParamArray, Required: true,
+		{Name: []string{"test1", util.ParamArray}, Required: true,
 			ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie},
-		{ParamName: "test2", Required: true, ParamType: string(model.FileType), Position: model.ParamPositionCookie},
+		{Name: []string{"test2"}, Required: true, ParamType: string(model.FileType), Position: model.ParamPositionCookie},
 	}
 	ctx.CookieParams = common.InputParams{
 		"test1.1": &common.InputParam{Value: "testValue11", HasParsed: true},
@@ -902,7 +903,7 @@ func TestBuildCookieParams_Success(t *testing.T) {
 
 func TestAssignCookieArrayParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	cliReq := model.GetCliRequestFromCtx(ctx)
@@ -916,13 +917,13 @@ func TestAssignCookieArrayParam_MissRequiredParam(t *testing.T) {
 	apiParam.Required = true
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	err = buildCookieParams(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Cookie, 0)
 }
 
 func TestAssignCookieArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray},
 		Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.CookieParams = common.InputParams{
@@ -968,7 +969,7 @@ func TestAssignCookieArrayParam_StyleOrCollectionFormat(t *testing.T) {
 
 func TestAssignCookieBasicParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionCookie}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionCookie}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.CookieParams = common.InputParams{"testA": &common.InputParam{Value: "testValue", HasParsed: true}}
 	cliReq := model.GetCliRequestFromCtx(ctx)
@@ -979,13 +980,13 @@ func TestAssignCookieBasicParam_MissRequiredParam(t *testing.T) {
 	apiParam.Required = true
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	err = buildCookieParams(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Len(t, cliReq.Cookie, 0)
 }
 
 func TestAssignCookieBasicParam_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionCookie}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionCookie}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.CookieParams = common.InputParams{"test": &common.InputParam{Value: "testValue", HasParsed: true, IsEncrypt: true}}
 	util.DryRunMode = true
@@ -1117,7 +1118,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 func TestBuildFormDataParams_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionFormData},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionFormData},
 	}
 	formDataBuff := &bytes.Buffer{}
 	ctx.FormData = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
@@ -1129,7 +1130,7 @@ func TestBuildFormDataParams_MissRequiredParam(t *testing.T) {
 func TestBuildFormDataParams_NonFormDataParam(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
+		{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionPath},
 	}
 	formDataBuff := &bytes.Buffer{}
 	ctx.FormData = common.InputParams{"test1": &common.InputParam{Value: "testValue1", HasParsed: true}}
@@ -1141,8 +1142,8 @@ func TestBuildFormDataParams_NonFormDataParam(t *testing.T) {
 func TestBuildFormDataParams_Success(t *testing.T) {
 	ctx := model.NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1" + util.Separator + util.ParamArray, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData},
-		{ParamName: "test2", Required: true, ParamType: string(model.FileType), Position: model.ParamPositionFormData},
+		{Name: []string{"test1", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData},
+		{Name: []string{"test2"}, Required: true, ParamType: string(model.FileType), Position: model.ParamPositionFormData},
 	}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1179,7 +1180,7 @@ func TestBuildFormDataParams_Success(t *testing.T) {
 
 func TestAssignFormDataArrayParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray}, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1192,13 +1193,13 @@ func TestAssignFormDataArrayParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	err = assignFormDataArrayParam(ctx, mpWriter, apiParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Equal(t, util.NullString, formDataBuff.String())
 }
 
 func TestAssignFormDataArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1241,7 +1242,7 @@ func TestAssignFormDataArrayParam_StyleOrCollectionFormat(t *testing.T) {
 
 func TestAssignFormDataArrayParam_FileArray(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test" + util.Separator + util.ParamArray, Required: true, ParamType: "array<file>", Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray}, Required: true, ParamType: "array<file>", Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1256,7 +1257,7 @@ func TestAssignFormDataArrayParam_FileArray(t *testing.T) {
 
 func TestAssignFormDataBasicParam_MissRequiredParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1267,13 +1268,13 @@ func TestAssignFormDataBasicParam_MissRequiredParam(t *testing.T) {
 
 	apiParam.Required = true
 	err = assignFormDataBasicParam(ctx, mpWriter, apiParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 	assert.Equal(t, util.NullString, formDataBuff.String())
 }
 
 func TestAssignFormDataBasicParam_BaseParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1289,7 +1290,7 @@ func TestAssignFormDataBasicParam_BaseParam(t *testing.T) {
 
 func TestAssignFormDataBasicParam_FileParam(t *testing.T) {
 	ctx := model.NewCLIContext()
-	apiParam := common.InnerParam{ParamName: "test", ParamType: string(model.FileType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.FileType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
@@ -1379,7 +1380,7 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	apiParam := common.InnerParam{ParamName: "test", Required: true, ParamType: string(model.StringType), Position: model.ParamPositionFormData}
+	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
 		JsonKey: config.JsonInput, JsonValue: "testFormData.json",
@@ -1397,14 +1398,14 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 
 	ctx.Command.JsonInputInfo.Content.FormData = map[string]interface{}{"test1": "test1Value", "test2": "testBuildFormData.txt"}
 	err = buildFormData(ctx, &cliReq)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.ParamName)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, apiParam.GetParamName())))
 
 	err = createFileForTest("testBuildFormData.txt", "testBuildFormData")
 	assert.Nil(t, err)
 	defer util.RemovePath("testBuildFormData.txt")
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "test1", ParamType: string(model.StringType), Position: model.ParamPositionFormData},
-		{ParamName: "test2", ParamType: string(model.FileType), Position: model.ParamPositionFormData},
+		{Name: []string{"test1"}, ParamType: string(model.StringType), Position: model.ParamPositionFormData},
+		{Name: []string{"test2"}, ParamType: string(model.FileType), Position: model.ParamPositionFormData},
 	}
 	err = buildFormData(ctx, &cliReq)
 	assert.Nil(t, err)
@@ -1461,7 +1462,7 @@ func TestSwag3StyleArrayRender(t *testing.T) {
 }
 
 func TestIsMatchedNonBodyParam(t *testing.T) {
-	target := common.InnerParam{ParamName: "testA.[N]", Name: []string{"testA", "[N]"}}
+	target := common.InnerParam{Name: []string{"testA", "[N]"}}
 	paramKey := "testA.1"
 	paramValue := &common.InputParam{
 		Value:           "testValue",
@@ -1470,7 +1471,7 @@ func TestIsMatchedNonBodyParam(t *testing.T) {
 	}
 	assert.True(t, isMatchedNonBodyParam(target, paramValue, paramKey))
 
-	paramValue.MatchedApiParam = common.InnerParam{ParamName: "testB.[N]", Name: []string{"testB", "[N]"}}
+	paramValue.MatchedApiParam = common.InnerParam{Name: []string{"testB", "[N]"}}
 	assert.False(t, isMatchedNonBodyParam(target, paramValue, paramKey))
 
 	paramKey = "testB.1"

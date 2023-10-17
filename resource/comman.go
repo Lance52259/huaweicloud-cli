@@ -90,7 +90,7 @@ func (p ParamSlice) Swap(i, j int) {
 // Less 重写排序方法
 func (p ParamSlice) Less(i, j int) bool {
 	if p[i].Required && p[j].Required {
-		return p[i].ParamName < p[j].ParamName
+		return p[i].GetParamName() < p[j].GetParamName()
 	}
 
 	if p[i].Required {
@@ -101,5 +101,5 @@ func (p ParamSlice) Less(i, j int) bool {
 		return false
 	}
 
-	return p[i].ParamName < p[j].ParamName
+	return p[i].GetParamName() < p[j].GetParamName()
 }

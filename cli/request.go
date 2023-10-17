@@ -116,11 +116,11 @@ func assignPathArrayParam(ctx *model.Context, p common.InnerParam, pathParams, d
 	}
 	if len(paths) == 0 {
 		if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.GetParamName()))
 		}
 		return nil
 	}
-	name := strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+	name := p.Name[0]
 	if supportSwag3StyleArrayRender(p) {
 		if pathStr := swag3StyleArrayRender(paths, name, p.Style, p.Explode); pathStr != util.NullString {
 			pathParams[name] = pathStr
@@ -176,11 +176,12 @@ func supportSwag2CollectionFormatArrayRender(p common.InnerParam) bool {
 }
 
 func assignPathBasicParam(ctx *model.Context, p common.InnerParam, pathParams, debugPathParams map[string]string) error {
-	if paramValue, ok := ctx.PathParams[p.ParamName]; ok {
-		pathParams[p.ParamName] = paramValue.Value
-		debugPathParams[p.ParamName] = model.ValueForDebug(paramValue)
+	name := p.GetParamName()
+	if paramValue, ok := ctx.PathParams[name]; ok {
+		pathParams[name] = paramValue.Value
+		debugPathParams[name] = model.ValueForDebug(paramValue)
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
 	return nil
 }
@@ -310,11 +311,11 @@ func assignQueryArrayParam(ctx *model.Context, p common.InnerParam) (queryStr st
 	}
 	if len(queries) == 0 {
 		if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.GetParamName()))
 		}
 		return
 	}
-	name := strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+	name := p.Name[0]
 	if supportSwag3StyleArrayRender(p) {
 		if queryStr = swag3QueryStyleArrayRender(queries, name, p.Style, p.Explode); queryStr != util.NullString {
 			return queryStr, swag3QueryStyleArrayRender(debugQueries, name, p.Style, p.Explode), nil
@@ -382,11 +383,12 @@ func swag2QueryCollectionFormatArrayRender(values []string, name, collectionForm
 }
 
 func assignQueryBasicParam(ctx *model.Context, p common.InnerParam) (queryStr string, debugQueryStr string, err error) {
-	if paramValue, ok := ctx.QueryParams[p.ParamName]; ok {
-		queryStr = resource.AddSign + p.ParamName + util.EqualSign + paramValue.Value
-		debugQueryStr = resource.AddSign + p.ParamName + util.EqualSign + model.ValueForDebug(paramValue)
+	name := p.GetParamName()
+	if paramValue, ok := ctx.QueryParams[name]; ok {
+		queryStr = resource.AddSign + name + util.EqualSign + paramValue.Value
+		debugQueryStr = resource.AddSign + name + util.EqualSign + model.ValueForDebug(paramValue)
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-		err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+		err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
 	return
 }
@@ -408,25 +410,14 @@ func buildReqContentType(preRequest *model.CLIRequest, request *http.Request) {
 	}
 }
 
-func buildBody(bodyParams common.InputParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
-	if len(bodyParams) == 0 {
-		return map[string]interface{}{}, nil
-	}
-	var sortBodyParams []string
-	for paramKey := range bodyParams {
-		sortBodyParams = append(sortBodyParams, paramKey)
+func buildBody(bodyParams common.InputParams, cliRequest *model.CLIRequest) error {
+	var sortBodyParams [][]string
+	for _, paramValue := range bodyParams {
+		sortBodyParams = append(sortBodyParams, paramValue.InputKey)
 	}
 	// 排序
 	sort.Sort(model.ParamNames(sortBodyParams))
-	targetBody, err := buildBodyInner(bodyParams, sortBodyParams, bodyTemplate)
-	if err != nil {
-		return nil, err
-	}
-	if bodyMap, ok := targetBody.(map[string]interface{}); ok {
-		return bodyMap, nil
-	}
-	util.CLIDebug("The target request body is not a map.")
-	return nil, util.CliTagError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
+	return buildBodyInner(cliRequest, bodyParams, sortBodyParams)
 }
 
 // swagger3根据Style属性渲染array类型的数据
@@ -495,11 +486,11 @@ func swag2CollectionFormatArrayRender(values []string, name, collectionFormat st
 }
 
 // 判断当前参数是否匹配目标参数,非body参数只允许完全匹配
-func isMatchedNonBodyParam(targetParam common.InnerParam, paramValue *common.InputParam, paramKey string) bool {
+func isMatchedNonBodyParam(apiParam common.InnerParam, paramValue *common.InputParam, paramKey string) bool {
 	if model.IsTotalMatch(paramValue.MatchedApiType) {
-		return paramValue.MatchedApiParam.ParamName == targetParam.ParamName
+		return paramValue.MatchedApiParam.GetParamName() == apiParam.GetParamName()
 	}
-	return model.IsTotalMatch(model.GetMatchTypeBySplits(targetParam, paramKey))
+	return model.IsTotalMatch(model.GetMatchTypeBySplits(apiParam, paramValue, paramKey))
 }
 
 func buildRequestBody(ctx *model.Context, cliRequest *model.CLIRequest) error {
@@ -517,45 +508,25 @@ func buildRequestBody(ctx *model.Context, cliRequest *model.CLIRequest) error {
 		return nil
 	}
 
-	requestBody, err := getRequestTemplateBody(ctx.Command.Request)
-	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
-	}
-
-	if requestBody == nil {
-		return err
-	}
-
-	cliRequest.BodyMap, err = buildBody(ctx.BodyParams, requestBody)
+	err := buildBody(ctx.BodyParams, cliRequest)
 	if err != nil {
 		return err
 	}
 	if strings.Contains(cliRequest.ContentType, resource.XmlContentType) {
-		if bodyMap, ok := cliRequest.BodyMap[model.ParamPositionBody].(map[string]interface{}); ok {
+		if bodyMap, ok := cliRequest.Body.(map[string]interface{}); ok {
 			cliRequest.Body, err = xml.MarshalIndent(model.ApiRequestBodyMap(bodyMap), util.NullString, util.Tabs)
-		} else if bodyMap, ok := cliRequest.BodyMap[model.ParamPositionBody].([]interface{}); ok {
-			cliRequest.Body, err = xml.MarshalIndent(model.ApiRequestBodyItem(bodyMap), util.NullString, util.Tabs)
+		} else if bodyArray, ok := cliRequest.Body.([]interface{}); ok {
+			cliRequest.Body, err = xml.MarshalIndent(model.ApiRequestBodyItem(bodyArray), util.NullString, util.Tabs)
 		} else {
 			return util.CliTagError(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
 		}
 	} else {
-		cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[model.ParamPositionBody])
+		cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Body)
 	}
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
 	}
 	return nil
-}
-
-func getRequestTemplateBody(cliReq model.CLIRequest) (map[string]interface{}, error) {
-	body, err := model.GetRequestTemplateBody(cliReq)
-	if err != nil {
-		return nil, err
-	}
-	if body == nil {
-		return nil, nil
-	}
-	return map[string]interface{}{resource.TagBody: body}, nil
 }
 
 func buildFormData(ctx *model.Context, cliRequest *model.CLIRequest) error {
@@ -612,7 +583,7 @@ func assignFormDataArrayParam(ctx *model.Context, mpWriter *multipart.Writer, p 
 	}
 	if len(formData) == 0 {
 		if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.GetParamName()))
 		}
 		return nil
 	}
@@ -620,7 +591,7 @@ func assignFormDataArrayParam(ctx *model.Context, mpWriter *multipart.Writer, p 
 		// swagger2规范:array数组中不允许定义file类型的参数
 		return nil
 	}
-	name := strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+	name := p.Name[0]
 	var formDataStr string
 	// 仅Swagger2支持参数位置为formData
 	if supportSwag2CollectionFormatArrayRender(p) {
@@ -637,15 +608,16 @@ func assignFormDataArrayParam(ctx *model.Context, mpWriter *multipart.Writer, p 
 }
 
 func assignFormDataBasicParam(ctx *model.Context, mpWriter *multipart.Writer, p common.InnerParam) error {
-	if paramValue, ok := ctx.FormData[p.ParamName]; ok {
+	name := p.GetParamName()
+	if paramValue, ok := ctx.FormData[name]; ok {
 		if p.ParamType == string(model.FileType) {
-			return buildFileFormDataParams(mpWriter, p.ParamName, paramValue)
+			return buildFileFormDataParams(mpWriter, name, paramValue)
 		}
-		if err := mpWriter.WriteField(p.ParamName, valueForDryRun(paramValue)); err != nil {
-			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, p.ParamName, err.Error()))
+		if err := mpWriter.WriteField(name, valueForDryRun(paramValue)); err != nil {
+			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, name, err.Error()))
 		}
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
 	return nil
 }
@@ -732,11 +704,11 @@ func assignHeaderArrayParam(ctx *model.Context, p common.InnerParam, cliReq *mod
 	}
 	if len(headers) == 0 {
 		if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.GetParamName()))
 		}
 		return nil
 	}
-	name := strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+	name := p.Name[0]
 	var headerStr string
 	if supportSwag3StyleArrayRender(p) {
 		headerStr = swag3StyleArrayRender(headers, name, p.Style, p.Explode)
@@ -752,10 +724,11 @@ func assignHeaderArrayParam(ctx *model.Context, p common.InnerParam, cliReq *mod
 }
 
 func assignHeaderBasicParam(ctx *model.Context, p common.InnerParam, cliRequest *model.CLIRequest) error {
-	if paramValue, ok := ctx.HeaderParams[p.ParamName]; ok {
-		cliRequest.Headers[p.ParamName] = paramValue
+	name := p.GetParamName()
+	if paramValue, ok := ctx.HeaderParams[name]; ok {
+		cliRequest.Headers[name] = paramValue
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
 	return nil
 }
@@ -798,11 +771,11 @@ func assignCookieArrayParam(ctx *model.Context, p common.InnerParam, cliRequest 
 	}
 	if len(cookies) == 0 {
 		if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.GetParamName()))
 		}
 		return nil
 	}
-	name := strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+	name := p.Name[0]
 	// 仅Swagger3支持参数位置为cookie
 	if supportSwag3StyleArrayRender(p) {
 		if cookieStr := swag3StyleArrayRender(cookies, name, p.Style, p.Explode); cookieStr != util.NullString {
@@ -816,10 +789,11 @@ func assignCookieArrayParam(ctx *model.Context, p common.InnerParam, cliRequest 
 }
 
 func assignCookieBasicParam(ctx *model.Context, p common.InnerParam, cliRequest *model.CLIRequest) error {
-	if paramValue, ok := ctx.CookieParams[p.ParamName]; ok {
-		cliRequest.Cookie[p.ParamName] = &common.InputParam{Value: p.ParamName + util.EqualSign + valueForDryRun(paramValue), HasParsed: true}
+	name := p.GetParamName()
+	if paramValue, ok := ctx.CookieParams[name]; ok {
+		cliRequest.Cookie[name] = &common.InputParam{Value: name + util.EqualSign + valueForDryRun(paramValue), HasParsed: true}
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, p.ParamName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
 	return nil
 }

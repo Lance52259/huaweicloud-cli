@@ -16,23 +16,6 @@ var (
 	}
 )
 
-func TestDeepCopyObjItems(t *testing.T) {
-	jsonMap := make(map[string]interface{})
-	err := ConvertStrToMap(jsonStr, &jsonMap)
-	assert.Nil(t, err)
-
-	mapStr, err := ConvertMapToJsonStr(jsonMap)
-	assert.Nil(t, err)
-	except := `{"Address":{"City":"New York","Street":"Carlton Rd"},"Age":12,"Citizenship":["China","USA","Canada"],"Name":"Barron Trump","Parents":[{"first":"Melania","last":"Trump"},{"Fist":"Donald","Last":"Trump"}]}`
-	assert.Equal(t, except, mapStr)
-
-	emptyMap := DeepCopyObjItems(jsonMap)
-	mapStr, err = ConvertMapToJsonStr(emptyMap)
-	assert.Nil(t, err)
-	except = `{"Address":{"City":"","Street":""},"Age":"","Citizenship":["","",""],"Name":"","Parents":[{"first":"","last":""},{"Fist":"","Last":""}]}`
-	assert.Equal(t, except, mapStr)
-}
-
 func TestIsEmpty(t *testing.T) {
 	assert.True(t, isEmpty(map[string]interface{}{"aa": map[string]interface{}{"test": NullString}}))
 	assert.True(t, isEmpty([]interface{}{map[string]interface{}{"aa": map[string]interface{}{"test": NullString}}}))

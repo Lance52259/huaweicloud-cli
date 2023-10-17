@@ -13,13 +13,13 @@ import (
 
 var (
 	currentInnerParams = []common.InnerParam{
-		{ParamName: "aa", Position: model.ParamPositionBody},
-		{ParamName: "id" + util.Separator + util.ParamArray, ParamType: string(model.ArrayStringType), Position: model.ParamPositionQuery},
-		{ParamName: "id" + util.Separator + util.ParamArray + util.Separator + util.ParamArray, ParamType: string(model.ArrayStringType), MaxItems: 2, Position: model.ParamPositionBody},
-		{ParamName: "id" + util.Separator + util.ParamObject, Position: model.ParamPositionBody},
-		{ParamName: "test" + util.Separator + util.ParamObject + util.Separator + util.ParamArray, ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody},
-		{ParamName: "group" + util.Separator + util.ParamArray + ".id", ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody},
-		{ParamName: "test.test1", Position: model.ParamPositionBody},
+		{Name: []string{"aa"}, Position: model.ParamPositionBody},
+		{Name: []string{"id", util.ParamArray}, ParamType: string(model.ArrayStringType), Position: model.ParamPositionQuery},
+		{Name: []string{"id", util.ParamArray, util.ParamArray}, ParamType: string(model.ArrayStringType), MaxItems: 2, Position: model.ParamPositionBody},
+		{Name: []string{"id", util.ParamObject}, Position: model.ParamPositionBody},
+		{Name: []string{"test", util.ParamObject, util.ParamArray}, ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody},
+		{Name: []string{"group", util.ParamArray, "id"}, ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody},
+		{Name: []string{"test", "test1"}, Position: model.ParamPositionBody},
 	}
 )
 
@@ -37,78 +37,78 @@ func parseCompleteParameter(params []string, ctx *model.Context) {
 
 func TestBuildPromptParamName_NormalParam(t *testing.T) {
 	param := common.InnerParam{
-		ParamName: "a.b.c",
+		Name:      []string{"a", "b", "c"},
 		ParamType: string(model.StringType), MaxLength: 3, LastMatched: common.LastMatched{}}
 	suggests := buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
-	assert.EqualValues(t, param.ParamName, suggests[0])
+	assert.EqualValues(t, param.GetParamName(), suggests[0])
 
-	param.LastMatched.Total = "a.b.c"
+	param.LastMatched.Total = []string{"a", "b", "c"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 0)
 
-	param.LastMatched.Total = util.NullString
-	param.LastMatched.Partial = "a"
+	param.LastMatched.Total = []string{util.NullString}
+	param.LastMatched.Partial = []string{"a"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 0)
 }
 
 func TestBuildPromptParamName_ObjectParam(t *testing.T) {
 	param := common.InnerParam{
-		ParamName: "a." + util.ParamObject + util.Separator + util.ParamArray,
+		Name:      []string{"a", util.ParamObject, util.ParamArray},
 		ParamType: string(model.ArrayStringType), LastMatched: common.LastMatched{}}
 	suggests := buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
-	assert.EqualValues(t, param.ParamName, suggests[0])
+	assert.EqualValues(t, param.GetParamName(), suggests[0])
 
-	param.LastMatched.Partial = "a.b"
+	param.LastMatched.Partial = []string{"a", "b"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
-	assert.EqualValues(t, param.ParamName, suggests[0])
+	assert.EqualValues(t, param.GetParamName(), suggests[0])
 
-	param.LastMatched.Total = "a.b.1"
+	param.LastMatched.Total = []string{"a", "b", "1"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
-	assert.EqualValues(t, param.ParamName, suggests[0])
+	assert.EqualValues(t, param.GetParamName(), suggests[0])
 
-	param.LastMatched.Partial = "a"
+	param.LastMatched.Partial = []string{"a"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 0)
 }
 
 func TestBuildPromptParamName_PureArrayParam(t *testing.T) {
 	param := common.InnerParam{
-		ParamName: "a." + util.ParamArray + util.Separator + util.ParamArray + ".b" + util.Separator + util.ParamArray,
+		Name:      []string{"a", util.ParamArray, util.ParamArray, "b", util.ParamArray},
 		ParamType: string(model.ArrayStringType), MaxItems: 3, LastMatched: common.LastMatched{}}
 	suggests := buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
 	assert.EqualValues(t, []string{"a.1.1.b.1"}, suggests)
 
-	param.LastMatched.Partial = "a"
+	param.LastMatched.Partial = []string{"a"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 0)
 
-	param.LastMatched.Partial = "a.2"
+	param.LastMatched.Partial = []string{"a", "2"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 1)
 	assert.Equal(t, "a.3.1.b.1", suggests[0])
 
-	param.LastMatched.Partial = "a.2.2"
+	param.LastMatched.Partial = []string{"a", "2", "2"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 2)
 	assert.EqualValues(t, []string{"a.2.3.b.1", "a.3.1.b.1"}, suggests)
 
-	param.LastMatched.Partial = "a.2.2.b"
+	param.LastMatched.Partial = []string{"a", "2", "2", "b"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 2)
 	assert.EqualValues(t, []string{"a.2.3.b.1", "a.3.1.b.1"}, suggests)
 
-	param.LastMatched.Total = "a.3.2.b.2"
+	param.LastMatched.Total = []string{"a", "3", "2", "b", "2"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 3)
 	assert.EqualValues(t, []string{"a.3.2.b.3", "a.3.3.b.1", "a.4.1.b.1"}, suggests)
 
-	param.LastMatched.Total = "a.3.2.b.3"
+	param.LastMatched.Total = []string{"a", "3", "2", "b", "3"}
 	suggests = buildPromptParamName(param)
 	assert.Len(t, suggests, 2)
 	assert.EqualValues(t, []string{"a.3.3.b.1", "a.4.1.b.1"}, suggests)
@@ -125,13 +125,13 @@ func TestGetApiParamPrompts_HiddenParams(t *testing.T) {
 	assert.Len(t, prompts, 8)
 
 	ctx.Command.Params = append(ctx.Command.Params,
-		common.InnerParam{ParamName: model.HeaderDate, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
-		common.InnerParam{ParamName: config.SystemProjectId, ParamType: string(model.StringType), Position: model.ParamPositionBody})
+		common.InnerParam{Name: []string{model.HeaderDate}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
+		common.InnerParam{Name: []string{config.SystemProjectId}, ParamType: string(model.StringType), Position: model.ParamPositionBody})
 	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
 	ctx.Command.Params = append(ctx.Command.Params,
-		common.InnerParam{ParamName: "test", ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
+		common.InnerParam{Name: []string{"test"}, ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
 	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 10)
 }
@@ -142,9 +142,9 @@ func TestGetApiParamPrompts(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Params = currentInnerParams
 	ctx.Command.Params = append(ctx.Command.Params,
-		common.InnerParam{ParamName: model.HeaderDate, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
-		common.InnerParam{ParamName: config.SystemProjectId, ParamType: string(model.StringType), Position: model.ParamPositionBody},
-		common.InnerParam{ParamName: "test", ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
+		common.InnerParam{Name: []string{model.HeaderDate}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
+		common.InnerParam{Name: []string{config.SystemProjectId}, ParamType: string(model.StringType), Position: model.ParamPositionBody},
+		common.InnerParam{Name: []string{"test"}, ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
 	ctx.Command.ServiceCategory = "category"
 	ctx.Command.SetAutoComplete(true)
 	comp.Parameter = []string{"--cli-region=aa"}
@@ -291,11 +291,11 @@ func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
 }
 
 func TestBuildNotInputtedParamName(t *testing.T) {
-	apiParam := common.InnerParam{ParamName: util.ParamObject}
+	apiParam := common.InnerParam{Name: []string{util.ParamObject}}
 	name := buildNotInputtedParamName(apiParam)
 	assert.Len(t, name, 1)
 	assert.EqualValues(t, []string{util.ParamObject}, name)
-	apiParam.ParamName = util.ParamArray
+	apiParam.Name = []string{util.ParamArray}
 	name = buildNotInputtedParamName(apiParam)
 	assert.EqualValues(t, []string{"1"}, name)
 }

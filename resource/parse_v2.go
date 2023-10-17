@@ -111,7 +111,7 @@ func parseQueryItem(itemMap map[string]interface{}, inParam common.InnerParam, o
 }
 
 func isParamValid(p common.InnerParam) bool {
-	return p.ParamName != util.NullString && p.ParamType != util.NullString && p.Position != util.NullString
+	return len(p.Name) != 0 && p.ParamType != util.NullString && p.Position != util.NullString
 }
 
 func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]common.InnerParam, isSwagger3 bool) error {
@@ -153,7 +153,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	}
 
 	if !isParamValid(paramTmpValue) {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, paramTmpValue.ParamName))
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, paramTmpValue.GetParamName()))
 	}
 
 	*outParamArr = append(*outParamArr, paramTmpValue)
@@ -191,7 +191,7 @@ func sortParams(innerParams []common.InnerParam) ([]common.InnerParam, error) {
 		case model.ParamPositionCookie:
 			cookieParams = append(cookieParams, innerParam)
 		default:
-			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, innerParam.ParamName, innerParam.Position))
+			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, innerParam.GetParamName(), innerParam.Position))
 		}
 	}
 
@@ -206,23 +206,20 @@ func sortParams(innerParams []common.InnerParam) ([]common.InnerParam, error) {
 // 给Api参数赋值placeholder
 func setParamPlaceholder(inParam *common.InnerParam, name string) {
 	if isEmptyParamName(inParam) {
-		inParam.ParamName = name
 		inParam.Name = []string{name}
 		inParam.IsPlaceholder = true
 	}
 }
 
 func isEmptyParamName(inParam *common.InnerParam) bool {
-	return inParam.IsPlaceholder || inParam.ParamName == util.NullString
+	return inParam.IsPlaceholder || len(inParam.Name) == 0
 }
 
 // 给Api参数赋值参数名
 func setParamName(inParam *common.InnerParam, name string) {
 	if isEmptyParamName(inParam) {
-		inParam.ParamName = name
 		inParam.Name = []string{name}
 	} else {
-		inParam.ParamName += util.Separator + name
 		inParam.Name = append(inParam.Name, name)
 	}
 	inParam.IsPlaceholder = false
@@ -400,7 +397,7 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *common.InnerParam)
 
 func setParamRequired(paramMap map[string]interface{}, paramTmp *common.InnerParam, paramName string, inParam common.InnerParam) {
 	paramTmp.Required = false
-	if (!inParam.Required) && (inParam.ParamName != util.NullString) {
+	if (!inParam.Required) && (len(inParam.Name) != 0) {
 		paramTmp.Required = false
 	} else if paramRequired, ok := paramMap[tagRequired].([]interface{}); ok {
 		paramTmp.Required = isParamRequired(paramRequired, paramName)
@@ -413,7 +410,7 @@ func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName s
 		return
 	}
 
-	paramTmp := common.InnerParam{ParamName: inParam.ParamName, Name: make([]string, len(inParam.Name)), SpecType: inParam.SpecType, IsPlaceholder: inParam.IsPlaceholder}
+	paramTmp := common.InnerParam{Name: make([]string, len(inParam.Name)), SpecType: inParam.SpecType, IsPlaceholder: inParam.IsPlaceholder}
 	copy(paramTmp.Name, inParam.Name) // 使用copy,避免引用传递导致多个参数的NameSplits相同
 	setParamName(&paramTmp, changeParamName(nextParam, propertyName))
 	setParamUsage(nextParam, &paramTmp)
@@ -475,7 +472,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.In
 	// 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题
 	for index := 0; index < len(*outParamArr); index++ {
 		comParam := (*outParamArr)[index]
-		if comParam.ParamName == inParam.ParamName {
+		if comParam.GetParamName() == inParam.GetParamName() {
 			*outParamArr = append((*outParamArr)[:index], (*outParamArr)[index+1:]...)
 			break
 		}
@@ -497,7 +494,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.In
 	setParamDefault(paramMap, &inParam)
 	inParam.Position = pos
 	if !isParamValid(inParam) {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.ParamName))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.GetParamName()))
 	}
 
 	*outParamArr = append(*outParamArr, inParam)

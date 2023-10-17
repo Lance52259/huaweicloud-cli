@@ -74,25 +74,6 @@ func handleStatParamFileErr(err error) string {
 	return GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)
 }
 
-// DeepCopyObjItems 如果是自定义名字的对象 先通过空字符串获取到对象
-func DeepCopyObjItems(srcObj interface{}) interface{} {
-	if objMap, ok := srcObj.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for k, v := range objMap {
-			newMap[k] = DeepCopyObjItems(v)
-		}
-		return newMap
-	} else if objSlice, ok := srcObj.([]interface{}); ok {
-		newSlice := make([]interface{}, len(objSlice))
-		for index, value := range objSlice {
-			newSlice[index] = DeepCopyObjItems(value)
-		}
-		return newSlice
-	}
-	// 普通类型
-	return NullString
-}
-
 func isEmpty(obj interface{}) bool {
 	if objMap, ok := obj.(map[string]interface{}); ok {
 		if len(objMap) == 0 {
@@ -194,16 +175,6 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 		return processedBody, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
 	return marshal, nil
-}
-
-// IsHelp 判断是否包含--help参数
-func IsHelp(paramArr []string) bool {
-	for _, param := range paramArr {
-		if strings.EqualFold(param, ParamPrefix+Help) {
-			return true
-		}
-	}
-	return false
 }
 
 // IsSelfDefHost 判断是否为自定义host

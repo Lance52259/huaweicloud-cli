@@ -53,7 +53,7 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 1)
 	assert.Equal(t, "test1", ctx.AuthParams[config.UserNameWithCli].Value)
 
-	ctx.Command.Params = []common.InnerParam{{ParamName: "test", Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}
+	ctx.Command.Params = []common.InnerParam{{Name: []string{"test"}, Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}
 	err = ctx.transformParam("test", paramValue, false)
 	assert.Nil(t, err)
 	if err != nil {
@@ -63,9 +63,9 @@ func TestTransformParam_TotalMatch(t *testing.T) {
 	assert.Equal(t, "test1", ctx.BodyParams["test"].Value)
 
 	paramValue.ParamPosition = common.SysAndApiPosParam
-	ctx.Command.Params = []common.InnerParam{{ParamName: config.UserName, Required: true, Position: ParamPositionHeader, ParamType: string(StringType)},
-		{ParamName: config.XAuthToken, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)},
-		{ParamName: config.Mode, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)}}
+	ctx.Command.Params = []common.InnerParam{{Name: []string{config.UserName}, Required: true, Position: ParamPositionHeader, ParamType: string(StringType)},
+		{Name: []string{config.XAuthToken}, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)},
+		{Name: []string{config.Mode}, Required: false, Position: ParamPositionHeader, ParamType: string(StringType)}}
 	err = ctx.transformParam(config.UserName, paramValue, true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -102,9 +102,9 @@ func TestTransformParam_PartialMatch(t *testing.T) {
 	paramValue := &common.InputParam{Value: "test1", HasParsed: true}
 	ctx := NewCLIContext()
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "a." + util.ParamObject + ".b", Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
-		{ParamName: "a." + util.ParamArray + ".b", Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
-		{ParamName: "b." + util.ParamArray + ".b", Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}
+		{Name: []string{"a", util.ParamObject, "b"}, Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"a", util.ParamArray, "b"}, Required: true, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"b", util.ParamArray, "b"}, Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}
 	err := ctx.transformParam("a", paramValue, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, "a")))
 	paramValue = &common.InputParam{Value: util.EmptyMap, HasParsed: true}
@@ -133,7 +133,7 @@ func TestTransformParam_PartialMatch(t *testing.T) {
 
 func TestTransArrayQueryParam(t *testing.T) {
 	innerParam := common.InnerParam{
-		ParamName: "a.b." + util.ParamArray,
+		Name:      []string{"a", "b", util.ParamArray},
 		Position:  ParamPositionQuery,
 		ParamType: string(ArrayStringType),
 		MinItems:  0,
@@ -146,14 +146,14 @@ func TestTransArrayQueryParam(t *testing.T) {
 	err = transArrayQueryParam("a.b.4", "Java", &innerParam)
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
-	innerParam.ParamName = "a.b." + util.ParamArray
+	innerParam.Name = []string{"a", "b", util.ParamArray}
 	innerParam.ParamType = "array<number>"
 	err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
 	assert.Nil(t, err)
 	err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
 	util.EqualError(t, err, util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, "a.b.4", "0", "3"))
 
-	innerParam.ParamName = "a." + util.ParamArray
+	innerParam.Name = []string{"a", util.ParamArray}
 	innerParam.ParamType = "array<integer>"
 	err = transArrayQueryParam("a.2", "100", &innerParam)
 	assert.Nil(t, err)
@@ -165,7 +165,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 
 func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	ctx := NewCLIContext()
-	param := common.InnerParam{ParamName: config.UserName, Required: true, ParamType: string(StringType), Position: ParamPositionQuery, Format: common.PasswordFormat}
+	param := common.InnerParam{Name: []string{config.UserName}, Required: true, ParamType: string(StringType), Position: ParamPositionQuery, Format: common.PasswordFormat}
 	paramValue := &common.InputParam{Value: "test", HasParsed: true}
 	err := ctx.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param)
 	assert.Nil(t, err)
@@ -176,12 +176,12 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
 	assert.Len(t, ctx.QueryParams, 1)
 	assert.True(t, paramValue.IsEncrypt)
 
-	param = common.InnerParam{ParamName: "params." + util.ParamObject + ".bb", Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
+	param = common.InnerParam{Name: []string{"params", util.ParamObject, "bb"}, Required: true, ParamType: string(StringType), Position: ParamPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
 	paramValue = &common.InputParam{Value: "test", HasParsed: true}
 	err = ctx.checkAndAddSysPlusApiParamToCtx("params.test1.test2", paramValue, param)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, "params.test1.test2", "[ww|yy]")))
 
-	param.ParamName = "ww"
+	param.Name = []string{"ww"}
 	paramValue = &common.InputParam{Value: "ww", HasParsed: true}
 	err = ctx.checkAndAddSysPlusApiParamToCtx("params.test1.test2", paramValue, param)
 	assert.Nil(t, err)
@@ -306,39 +306,81 @@ func TestTransformInputParams(t *testing.T) {
 }
 
 func TestIsParamMatch_Partial(t *testing.T) {
-	apiParam := common.InnerParam{ParamName: "aa", Position: ParamPositionBody}
-	matchType := GetMatchType(apiParam, "bb")
+	apiParam := common.InnerParam{Name: []string{"aa"}, Position: ParamPositionBody}
+	paramValue := common.InputParam{Value: "test"}
+	matchType := GetMatchType(apiParam, &paramValue, "bb")
 	assert.Equal(t, common.NotMatched, matchType)
-	apiParam.ParamName = "bb.cc"
-	matchType = GetMatchType(apiParam, "bb")
+	assert.Equal(t, common.NotMatched, paramValue.MatchedApiType)
+	assert.Nil(t, paramValue.InputKey)
+
+	apiParam.Name = []string{"bb", "cc"}
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "bb")
 	assert.Equal(t, common.PartialMatched, matchType)
+	assert.Equal(t, []string{"bb"}, paramValue.InputKey)
+
+	apiParam.Name = []string{"paths", util.ParamObject, util.ParamObject, "operationId"}
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "paths.test1.operationId")
+	assert.Equal(t, common.PartialMatched, matchType)
+	assert.Equal(t, []string{"paths", "test1", "operationId"}, paramValue.InputKey)
+
 	apiParam.Position = ParamPositionHeader
-	matchType = GetMatchType(apiParam, "bb")
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "bb")
 	assert.Equal(t, common.NotMatched, matchType)
+	assert.Nil(t, paramValue.InputKey)
 }
 
 func TestIsParamMatch_Total(t *testing.T) {
-	apiParam := common.InnerParam{ParamName: util.ParamObject, Position: ParamPositionBody}
-	matchType := GetMatchType(apiParam, "bb")
+	apiParam := common.InnerParam{Name: []string{"aa"}, Position: ParamPositionBody}
+	paramValue := common.InputParam{Value: "test"}
+	matchType := GetMatchType(apiParam, &paramValue, "aa")
 	assert.Equal(t, common.TotalMatched, matchType)
-	apiParam.ParamName = "aa." + util.ParamArray + util.Separator + util.ParamObject + ".bb"
-	matchType = GetMatchType(apiParam, "aa.1.aa.bb")
-	assert.Equal(t, common.TotalMatched, matchType)
-	apiParam.ParamName = "aa." + util.ParamArray + ".aa.bb"
-	matchType = GetMatchType(apiParam, "aa."+util.ParamArray+".cc.bb")
-	assert.Equal(t, common.NotMatched, matchType)
+	assert.Equal(t, []string{"aa"}, paramValue.InputKey)
 
-	apiParam.ParamName = "paths." + util.ParamObject + util.Separator + util.ParamObject + ".operationId"
-	matchType = GetMatchType(apiParam, "paths.test1.test2.operationId")
+	apiParam.Name = []string{util.ParamObject}
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "bb")
 	assert.Equal(t, common.TotalMatched, matchType)
-	matchType = GetMatchType(apiParam, "paths.test1.operationId")
-	assert.Equal(t, common.PartialMatched, matchType)
-	apiParam.ParamName = "paths." + util.ParamObject + ".operationId." + util.ParamObject
-	matchType = GetMatchType(apiParam, "paths.test1.test2.operationId")
+	assert.Equal(t, []string{"bb"}, paramValue.InputKey)
+
+	apiParam.Name = []string{util.ParamArray}
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "1")
+	assert.Equal(t, common.TotalMatched, matchType)
+	assert.Equal(t, []string{"1"}, paramValue.InputKey)
+
+	apiParam.Name = []string{util.ParamArray}
+	paramValue = common.InputParam{Value: "test"}
+	matchType = GetMatchType(apiParam, &paramValue, "test")
 	assert.Equal(t, common.NotMatched, matchType)
-	apiParam.ParamName = "paths." + util.ParamObject + util.Separator + util.ParamObject + ".operationId." + util.ParamArray
-	matchType = GetMatchType(apiParam, "paths.test1.name.operationId.1")
+	assert.Nil(t, paramValue.InputKey)
+
+	paramValue = common.InputParam{Value: "test"}
+	apiParam.Name = []string{"aa", util.ParamArray, util.ParamObject, "bb"}
+	matchType = GetMatchType(apiParam, &paramValue, "aa.1.aa.bb")
 	assert.Equal(t, common.TotalMatched, matchType)
+	assert.Equal(t, []string{"aa", "1", "aa", "bb"}, paramValue.InputKey)
+
+	paramValue = common.InputParam{Value: "test"}
+	apiParam.Name = []string{"aa", util.ParamArray, "aa", "bb"}
+	matchType = GetMatchType(apiParam, &paramValue, "aa."+util.ParamArray+".cc.bb")
+	assert.Equal(t, common.NotMatched, matchType)
+	assert.Nil(t, paramValue.InputKey)
+
+	paramValue = common.InputParam{Value: "test"}
+	apiParam.Name = []string{"paths", util.ParamObject, util.ParamObject, "operationId"}
+	matchType = GetMatchType(apiParam, &paramValue, "paths.test1.test2.operationId")
+	assert.Equal(t, common.TotalMatched, matchType)
+	assert.Equal(t, []string{"paths", "test1", "test2", "operationId"}, paramValue.InputKey)
+
+	paramValue = common.InputParam{Value: "test"}
+	apiParam.Name = []string{"paths", "test1.test2", "operationId"}
+	matchType = GetMatchType(apiParam, &paramValue, "paths.test1.test2.operationId")
+	assert.Equal(t, common.TotalMatched, matchType)
+	assert.Equal(t, []string{"paths", "test1.test2", "operationId"}, paramValue.InputKey)
+
 }
 
 func TestIsConflict(t *testing.T) {
@@ -361,36 +403,36 @@ func TestGetMinValue(t *testing.T) {
 
 func TestUserParamSliceLess(t *testing.T) {
 	testParamCmd := ParamNames{
-		"--mapping.rules.1.local.1.params.name",
-		"--mapping.rules.1.local.2.params.name",
-		"--mapping.rules.1.remote.1.type",
-		"--test.rules.1.local.3.params.name",
-		"--21.rules.1.local.5.params.name",
-		"--21.rules.1.local.5.params.name",
-		"--22.rules.1.local1.4.params.name",
-		"--mapping1.rules.1.local.7.params.name",
-		"--mapping.rules.1.remote.8.params.name",
-		"--mapping.rules.2.local.6.params.name",
-		"--mapping.rules.1.local.14.params.name",
-		"--mapping.rules.3.local.12.params.1",
-		"--mapping.rules.3.local.12.params.1.1",
-		"--mapping.rules.3.local.12.params.22"}
+		[]string{"mapping", "rules", "1", "local", "1", "params", "name"},
+		[]string{"mapping", "rules", "1", "local", "2", "params", "name"},
+		[]string{"mapping", "rules", "1", "remote", "1", "type"},
+		[]string{"test", "rules", "1", "local", "3", "params", "name"},
+		[]string{"21", "rules", "1", "local", "5", "params", "name"},
+		[]string{"21", "rules", "1", "local", "5", "params", "name"},
+		[]string{"22", "rules", "1", "local1", "4", "params", "name"},
+		[]string{"mapping1", "rules", "1", "local", "7", "params", "name"},
+		[]string{"mapping", "rules", "1", "remote", "8", "params", "name"},
+		[]string{"mapping", "rules", "2", "local", "6", "params", "name"},
+		[]string{"mapping", "rules", "1", "local", "14", "params", "name"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "1"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "1", "1"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "22"}}
 
 	expected := ParamNames{
-		"--21.rules.1.local.5.params.name",
-		"--21.rules.1.local.5.params.name",
-		"--22.rules.1.local1.4.params.name",
-		"--mapping.rules.1.local.1.params.name",
-		"--mapping.rules.1.local.2.params.name",
-		"--mapping.rules.1.local.14.params.name",
-		"--mapping.rules.1.remote.1.type",
-		"--mapping.rules.1.remote.8.params.name",
-		"--mapping.rules.2.local.6.params.name",
-		"--mapping.rules.3.local.12.params.1",
-		"--mapping.rules.3.local.12.params.1.1",
-		"--mapping.rules.3.local.12.params.22",
-		"--mapping1.rules.1.local.7.params.name",
-		"--test.rules.1.local.3.params.name"}
+		[]string{"21", "rules", "1", "local", "5", "params", "name"},
+		[]string{"21", "rules", "1", "local", "5", "params", "name"},
+		[]string{"22", "rules", "1", "local1", "4", "params", "name"},
+		[]string{"mapping", "rules", "1", "local", "1", "params", "name"},
+		[]string{"mapping", "rules", "1", "local", "2", "params", "name"},
+		[]string{"mapping", "rules", "1", "local", "14", "params", "name"},
+		[]string{"mapping", "rules", "1", "remote", "1", "type"},
+		[]string{"mapping", "rules", "1", "remote", "8", "params", "name"},
+		[]string{"mapping", "rules", "2", "local", "6", "params", "name"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "1"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "1", "1"},
+		[]string{"mapping", "rules", "3", "local", "12", "params", "22"},
+		[]string{"mapping1", "rules", "1", "local", "7", "params", "name"},
+		[]string{"test", "rules", "1", "local", "3", "params", "name"}}
 	result := testParamCmd.Len()
 	assert.Equal(t, 14, result)
 	flag := testParamCmd.Less(2, 3)
@@ -400,15 +442,70 @@ func TestUserParamSliceLess(t *testing.T) {
 }
 
 func TestGetLastParamName(t *testing.T) {
-	last := GetLastParam("a.2.b", "a.3")
-	assert.Equal(t, "a.3", last)
-	last = GetLastParam("a.2.b", util.NullString)
-	assert.Equal(t, "a.2.b", last)
-	last = GetLastParam(util.NullString, util.NullString)
-	assert.Equal(t, util.NullString, last)
+	existed := []string{"a", "2", "b"}
+	last := GetLastParam(existed, []string{"a", "3"})
+	assert.Equal(t, []string{"a", "3"}, last)
+	last = GetLastParam(existed, []string{util.NullString})
+	assert.Equal(t, []string{"a", "2", "b"}, last)
+	last = GetLastParam([]string{util.NullString}, []string{util.NullString})
+	assert.Equal(t, []string{util.NullString}, last)
 }
 
 func TestIsBlankValue(t *testing.T) {
 	assert.False(t, isBlankValue(util.NullString))
 	assert.True(t, isBlankValue(util.EmptyMap))
+}
+
+func TestGetMatchTypeBySplits_TotalMatch(t *testing.T) {
+	apiParam := common.InnerParam{Name: []string{"a", "b.c", "d", "{*}", "[N]", "e"}}
+	paramValue := common.InputParam{}
+	paramKey := "a.b.c.d.f.1.e"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.TotalMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+	assert.Equal(t, []string{"a", "b.c", "d", "f", "1", "e"}, paramValue.InputKey)
+
+	paramKey = "a.b.c.d.2.1.e"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.TotalMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+	assert.Equal(t, []string{"a", "b.c", "d", "2", "1", "e"}, paramValue.InputKey)
+
+	paramKey = "a.b.c.d.f.g.e"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.NotMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+
+	paramKey = "a.b.c.r.d.f.1.e"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.NotMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+
+	paramKey = "a.b.c.d.f.1.e."
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.NotMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+
+	apiParam.Name = []string{"a", "b", "[N]"}
+	paramKey = "a.b.3"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.TotalMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+	assert.Equal(t, []string{"a", "b", "3"}, paramValue.InputKey)
+
+	paramKey = "a.b.c"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.NotMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+}
+
+func TestGetMatchTypeBySplits_PartialMatch(t *testing.T) {
+	apiParam := common.InnerParam{Name: []string{"a", "b.c", "d", "{*}", "[N]", "e"}}
+	paramValue := common.InputParam{}
+	paramKey := "a.b.c.d.e.1"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.NotMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+
+	apiParam.Position = ParamPositionBody
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.PartialMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+	assert.Equal(t, []string{"a", "b.c", "d", "e", "1"}, paramValue.InputKey)
+
+	paramKey = "a.b.c.d"
+	GetMatchTypeBySplits(apiParam, &paramValue, paramKey)
+	assert.Equal(t, common.PartialMatched, GetMatchTypeBySplits(apiParam, &paramValue, paramKey))
+	assert.Equal(t, []string{"a", "b.c", "d"}, paramValue.InputKey)
 }

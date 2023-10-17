@@ -6,7 +6,15 @@ import (
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
+	"math"
 	"strings"
+)
+
+type BodyType int
+
+const (
+	skeletonParamBody BodyType = iota // skeleton的param的body体
+	skeletonDocBody                   // skeleton的doc的body体
 )
 
 func newSkeletonFile() *skeletonFile {
@@ -27,6 +35,128 @@ func newSkeleton() *Skeleton {
 	}
 }
 
+func buildSkeletonBody(body interface{}, p common.InnerParam, i int, assign BodyType) (interface{}, error) {
+	if i == len(p.Name) {
+		return assignSkeletonBody(p, assign), nil
+	}
+	name := p.Name[i]
+	if name == util.ParamArray {
+		if body == nil {
+			child, err := buildSkeletonBody(nil, p, i+1, assign)
+			return []interface{}{child}, err
+		}
+		parentArr, ok := body.([]interface{})
+		if !ok || len(parentArr) <= 0 {
+			return body, util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), name)))
+		}
+		child, err := buildSkeletonBody(parentArr[0], p, i+1, assign)
+		parentArr[0] = child
+		return parentArr, err
+	} else {
+		if name == util.ParamObject {
+			name = util.NullString
+		}
+		if body == nil {
+			child, err := buildSkeletonBody(nil, p, i+1, assign)
+			return map[string]interface{}{name: child}, err
+		}
+		parentMap, ok := body.(map[string]interface{})
+		if !ok {
+			return body, util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), p.Name[i])))
+		}
+		if objMap, ok := parentMap[name]; ok {
+			child, err := buildSkeletonBody(objMap, p, i+1, assign)
+			parentMap[name] = child
+			return parentMap, err
+		} else {
+			child, err := buildSkeletonBody(nil, p, i+1, assign)
+			parentMap[name] = child
+			return parentMap, err
+		}
+	}
+}
+
+func assignSkeletonBody(p common.InnerParam, bt BodyType) interface{} {
+	switch bt {
+	case skeletonParamBody:
+		return AssignDefault(p)
+	case skeletonDocBody:
+		return assignDoc(p)
+	}
+	return AssignDefault(p)
+}
+
+// AssignDefault 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
+func AssignDefault(p common.InnerParam) interface{} {
+	if DefaultValueValid(p.Default) {
+		return p.Default
+	}
+	paramType := p.ParamType
+	if IsArrayParamType(p.ParamType) {
+		paramType = GetArrayParamType(p.ParamType)
+	}
+	switch paramType {
+	case string(StringType), string(FileType):
+		return util.NullString
+	case string(IntegerType), string(NumberType):
+		return 0
+	case string(FloatType):
+		return 0.0
+	case string(BooleanType):
+		return false
+	case string(ObjectType):
+		return make(map[string]interface{})
+	}
+	return util.NullString
+}
+
+func DefaultValueValid(defaultValue interface{}) bool {
+	return defaultValue != nil && defaultValue != util.NullString && defaultValue != `""` && defaultValue != `"'`
+}
+
+// 给skeleton的doc的body参数赋值
+func assignDoc(p common.InnerParam) interface{} {
+	return common.InnerParam{
+		Required:  p.Required,
+		ParamType: getRowParamType(p),
+		Usage:     p.Usage,
+		Default:   p.Default,
+		EnumValue: p.EnumValue,
+		MinLength: getBodyDocMin(p.MinLength),
+		MaxLength: getBodyDocMax(p.MaxLength),
+		MinItems:  getBodyDocMin(p.MinItems),
+		MaxItems:  getBodyDocMax(p.MaxItems),
+		Minimum:   getBodyDocMin(p.Minimum),
+		Maximum:   getBodyDocMax(p.Maximum),
+		Pattern:   p.Pattern,
+		SpecType:  p.SpecType,
+	}
+}
+
+// 获取参数的原始类型:array类型参数只取其参数的具体类型
+func getRowParamType(p common.InnerParam) string {
+	if IsArrayParamType(p.ParamType) {
+		return GetArrayParamType(p.ParamType)
+	}
+	return p.ParamType
+}
+
+func getBodyDocMin(min float64) float64 {
+	if min == math.MinInt64 {
+		return 0
+	} else {
+		return min
+	}
+}
+
+func getBodyDocMax(max float64) float64 {
+	if max == math.MaxInt64 {
+		return 0
+	} else {
+		return max
+	}
+}
+
 // GenerateApiSkeleton 生成API参数骨架
 func (c *Command) GenerateApiSkeleton() error {
 	if len(c.Params) == 0 {
@@ -34,21 +164,14 @@ func (c *Command) GenerateApiSkeleton() error {
 		return nil
 	}
 	sf := newSkeletonFile()
-	if err := sf.generateSkeleton(c.Params, c.Request, c.Service); err != nil {
+	if err := sf.generateSkeleton(c.Params, c.Service); err != nil {
 		return err
 	}
 	return sf.saveFile(c.Service, c.Operation)
 }
 
-func (sf *skeletonFile) generateSkeleton(params []common.InnerParam, cliReq CLIRequest, service string) error {
-	reqBody, err := GetRequestTemplateBody(cliReq)
-	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
-	}
-	if reqBody != nil {
-		sf.params.Body = reqBody
-	}
-
+func (sf *skeletonFile) generateSkeleton(params []common.InnerParam, service string) error {
+	var err error
 	for _, p := range params {
 		if IsHiddenParams(p, service) {
 			continue
@@ -81,9 +204,9 @@ func (sf *skeletonFile) buildByPosition(p common.InnerParam) error {
 
 // 根据当前参数构建JSON骨架的Header参数的描述信息
 func (sf *skeletonFile) buildHeader(p common.InnerParam) {
-	name := p.ParamName
+	name := p.GetParamName()
 	if IsArrayParamType(p.ParamType) {
-		name = strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+		name = p.Name[0]
 	}
 	sf.params.Header[name] = assignNonBodyDefault(p)
 	sf.docs.Header[name] = assignDoc(p)
@@ -91,9 +214,9 @@ func (sf *skeletonFile) buildHeader(p common.InnerParam) {
 
 // 根据当前参数构建JSON骨架的Path参数的描述信息
 func (sf *skeletonFile) buildPath(p common.InnerParam) {
-	name := p.ParamName
+	name := p.GetParamName()
 	if IsArrayParamType(p.ParamType) {
-		name = strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+		name = p.Name[0]
 	}
 	sf.params.Path[name] = assignNonBodyDefault(p)
 	sf.docs.Path[name] = assignDoc(p)
@@ -101,9 +224,9 @@ func (sf *skeletonFile) buildPath(p common.InnerParam) {
 
 // 根据当前参数构建JSON骨架的Query参数的描述信息
 func (sf *skeletonFile) buildQuery(p common.InnerParam) {
-	name := p.ParamName
+	name := p.GetParamName()
 	if IsArrayParamType(p.ParamType) {
-		name = strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+		name = p.Name[0]
 	}
 	sf.params.Query[name] = assignNonBodyDefault(p)
 	sf.docs.Query[name] = assignDoc(p)
@@ -111,9 +234,9 @@ func (sf *skeletonFile) buildQuery(p common.InnerParam) {
 
 // 根据当前参数构建JSON骨架的FormData参数的描述信息
 func (sf *skeletonFile) buildFormData(p common.InnerParam) {
-	name := p.ParamName
+	name := p.GetParamName()
 	if IsArrayParamType(p.ParamType) {
-		name = strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+		name = p.Name[0]
 	}
 	sf.params.FormData[name] = assignNonBodyDefault(p)
 	sf.docs.FormData[name] = assignDoc(p)
@@ -121,9 +244,9 @@ func (sf *skeletonFile) buildFormData(p common.InnerParam) {
 
 // 根据当前参数构建JSON骨架的Cookie参数的描述信息
 func (sf *skeletonFile) buildCookie(p common.InnerParam) {
-	name := p.ParamName
+	name := p.GetParamName()
 	if IsArrayParamType(p.ParamType) {
-		name = strings.TrimSuffix(p.ParamName, util.Separator+util.ParamArray)
+		name = p.Name[0]
 	}
 	sf.params.Cookie[name] = assignNonBodyDefault(p)
 	sf.docs.Cookie[name] = assignDoc(p)
@@ -132,8 +255,8 @@ func (sf *skeletonFile) buildCookie(p common.InnerParam) {
 // 根据当前参数构建JSON骨架的Body参数的描述信息
 func (sf *skeletonFile) buildBody(p common.InnerParam) error {
 	var err error
-	// sf.params.Body, err = buildBody(sf.params.Body, p, 0, skeletonParamBody)
-	sf.docs.Body, err = buildBody(sf.docs.Body, p, 0, skeletonDocBody)
+	sf.params.Body, err = buildSkeletonBody(sf.params.Body, p, 0, skeletonParamBody)
+	sf.docs.Body, err = buildSkeletonBody(sf.docs.Body, p, 0, skeletonDocBody)
 	return err
 }
 
@@ -151,9 +274,9 @@ func IsHiddenParams(param common.InnerParam, service string) bool {
 		return false
 	}
 	if util.IsElemInSliceIgnoreCase(service, []string{meetingServer}) {
-		return util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, HeaderDate, util.HeaderContentType})
+		return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthToken, HeaderDate, util.HeaderContentType})
 	}
-	return util.IsElemInSliceIgnoreCase(param.ParamName, []string{config.XAuthToken, HeaderAuthorization, HeaderDate, util.HeaderContentType})
+	return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthToken, HeaderAuthorization, HeaderDate, util.HeaderContentType})
 }
 
 // GetRequestTemplateBody 获取API请求的模板body体,部分API可能没有body体

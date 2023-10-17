@@ -310,7 +310,6 @@ func TestParseQueryItem(t *testing.T) {
 	itemsMap[maxLength] = float64(63)
 
 	var inParam common.InnerParam
-	inParam.ParamName = "job_type"
 	inParam.Name = []string{"job_type"}
 	inParam.Position = "query"
 	inParam.Usage = "this is job_type description"
@@ -320,7 +319,7 @@ func TestParseQueryItem(t *testing.T) {
 	var outParamsArr []common.InnerParam
 	err := parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect := []common.InnerParam{{ParamName: "job_type." + util.ParamArray, Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: string(model.ArrayStringType), Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 
@@ -332,7 +331,7 @@ func TestParseQueryItem(t *testing.T) {
 	itemsMap[maximum] = float64(63)
 	err = parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect = []common.InnerParam{{ParamName: "job_type." + util.ParamArray, Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+	expect = []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
 		ParamType: "array<float>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -354,7 +353,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	var outParamsArr []common.InnerParam
 	err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
 	assert.Nil(t, err)
-	expect := []common.InnerParam{{ParamName: "job_type." + util.ParamArray, Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: string(model.ArrayStringType), Usage: "this is job_type description", CollectionFormat: "csv", Format: "common", Explode: false}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -382,7 +381,7 @@ func TestParseAndReturnApiDefinitionV2(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"ParamName":"X-Auth-Token","Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"ParamName":"project_id","Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"name","Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -407,7 +406,7 @@ func TestParseAndReturnApiDefinitionV2_emptyPathMap(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"ParamName":"project_id","Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"server_id","Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -434,7 +433,7 @@ func TestParseAndReturnApiDefinitionV2_DuplicateParameters(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"ParamName":"X-Auth-Token","Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"ParamName":"project_id","Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"ParamName":"server_id","Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"},{"ParamName":"name","Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -538,7 +537,7 @@ func TestGetBodyParam(t *testing.T) {
 	bodyParams, err = getBodyParam(paramArr, bodyMap)
 	assert.Nil(t, err)
 	assert.Len(t, bodyParams, 1)
-	except := []common.InnerParam{{ParamName: "test", Name: []string{"test"}, Required: true, Position: TagBody, Format: common.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
+	except := []common.InnerParam{{Name: []string{"test"}, Required: true, Position: TagBody, Format: common.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
 	assert.Equal(t, except, bodyParams)
 }
 
@@ -570,7 +569,7 @@ func TestGetBodyParamMap(t *testing.T) {
 	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, err)
 	assert.Equal(t, schemaMap, bodyParamMap)
-	assert.Equal(t, "test", bodyParam.ParamName)
+	assert.Equal(t, "test", bodyParam.GetParamName())
 	assert.True(t, bodyParam.IsPlaceholder)
 
 	refMap[tagName] = "testA"
@@ -578,7 +577,7 @@ func TestGetBodyParamMap(t *testing.T) {
 	bodyParamMap, err = getBodyParamMap(paramArr, &bodyParam)
 	assert.Nil(t, err)
 	assert.Equal(t, schemaMap, bodyParamMap)
-	assert.Equal(t, "testA", bodyParam.ParamName)
+	assert.Equal(t, "testA", bodyParam.GetParamName())
 	assert.True(t, bodyParam.IsPlaceholder)
 }
 
@@ -636,19 +635,19 @@ func TestSetArrayParamValue(t *testing.T) {
 }
 
 func TestSetObjectBodyParamName(t *testing.T) {
-	innerParam := common.InnerParam{ParamName: "test", ParamType: string(model.StringType), Position: TagBody, IsPlaceholder: true}
+	innerParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: TagBody, IsPlaceholder: true}
 	setParamPlaceholder(&innerParam, "testA")
-	assert.Equal(t, "testA", innerParam.ParamName)
+	assert.Equal(t, "testA", innerParam.GetParamName())
 	assert.True(t, innerParam.IsPlaceholder)
 	innerParam.IsPlaceholder = false
 	setParamPlaceholder(&innerParam, "testB")
-	assert.Equal(t, "testA", innerParam.ParamName)
+	assert.Equal(t, "testA", innerParam.GetParamName())
 	assert.False(t, innerParam.IsPlaceholder)
 }
 
 func TestSetOtherParamInBody(t *testing.T) {
 	paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(model.StringType)}
-	inParam := common.InnerParam{ParamName: "testParam", Required: true}
+	inParam := common.InnerParam{Name: []string{"testParam"}, Required: true}
 	var outParamArr []common.InnerParam
 	value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
 	assert.Nil(t, err)
@@ -659,7 +658,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	assert.Len(t, outParamArr, 1)
 
 	paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(model.StringType), tagEnum: []interface{}{"aaa", "bbb"}}
-	inParam = common.InnerParam{ParamName: "testParam2", Required: true}
+	inParam = common.InnerParam{Name: []string{"testParam2"}, Required: true}
 	value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
@@ -669,7 +668,7 @@ func TestSetOtherParamInBody(t *testing.T) {
 	assert.Len(t, outParamArr, 2)
 
 	paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(model.ArrayType)}
-	inParam = common.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(model.ObjectType)}
+	inParam = common.InnerParam{Name: []string{"testParam3"}, Required: false, ParamType: string(model.ObjectType)}
 	value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
@@ -702,7 +701,7 @@ func TestSetOtherParamInBodyOneOf(t *testing.T) {
 						tagType:     tagObject}},
 			}},
 		tagDescription: "test OneOf"}
-	inParam := common.InnerParam{ParamName: "testParam4", Required: true}
+	inParam := common.InnerParam{Name: []string{"testParam4"}, Required: true}
 	var oneOfOutParamArr []common.InnerParam
 	value, err := setOtherParamInBody(paramMap, false, inParam, &oneOfOutParamArr)
 	assert.Nil(t, err)
@@ -735,7 +734,7 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 						tagType:     tagObject}},
 			}},
 		tagDescription: "test AnyOf"}
-	inParam := common.InnerParam{ParamName: "testParam5", Required: true}
+	inParam := common.InnerParam{Name: []string{"testParam5"}, Required: true}
 	var allOfOutParamArr []common.InnerParam
 	value, err := setOtherParamInBody(paramMap, false, inParam, &allOfOutParamArr)
 	assert.Nil(t, err)
@@ -902,7 +901,7 @@ func TestSetParamInfo(t *testing.T) {
 	}
 	param := &common.InnerParam{Required: false}
 	setParamInfo(paramMap, param, false)
-	assert.Equal(t, "test", param.ParamName)
+	assert.Equal(t, "test", param.GetParamName())
 	assert.True(t, param.Required)
 	assert.Equal(t, "csv", param.CollectionFormat)
 
@@ -921,7 +920,7 @@ func TestSetParamInfo(t *testing.T) {
 	}
 	param = &common.InnerParam{Required: false}
 	setParamInfo(paramMap, param, true)
-	assert.Equal(t, "id", param.ParamName)
+	assert.Equal(t, "id", param.GetParamName())
 	assert.Equal(t, "path", param.Position)
 	assert.Equal(t, "form", param.Style)
 	assert.True(t, param.Explode)
@@ -1000,38 +999,38 @@ func TestSetParamArrayType(t *testing.T) {
 
 func TestSortParams(t *testing.T) {
 	inputParams := []common.InnerParam{
-		{Position: model.ParamPositionBody, ParamName: "testBody"},
-		{Position: model.ParamPositionPath, ParamName: "testPath"},
-		{Position: model.ParamPositionQuery, ParamName: "testQuery"},
-		{Position: model.ParamPositionHeader, ParamName: "testHeader"},
-		{Position: model.ParamPositionFormData, ParamName: "testFormData"},
-		{Position: model.ParamPositionCookie, ParamName: "testCookie"}}
+		{Position: model.ParamPositionBody, Name: []string{"testBody"}},
+		{Position: model.ParamPositionPath, Name: []string{"testPath"}},
+		{Position: model.ParamPositionQuery, Name: []string{"testQuery"}},
+		{Position: model.ParamPositionHeader, Name: []string{"testHeader"}},
+		{Position: model.ParamPositionFormData, Name: []string{"testFormData"}},
+		{Position: model.ParamPositionCookie, Name: []string{"testCookie"}}}
 	definition, err := sortParams(inputParams)
 	assert.Len(t, definition, 6)
 	assert.Nil(t, err)
-	inputParams = []common.InnerParam{{Position: "wrongParamPosition", ParamName: "testWrong"}}
+	inputParams = []common.InnerParam{{Position: "wrongParamPosition", Name: []string{"testWrong"}}}
 	definition, err = sortParams(inputParams)
 	assert.Empty(t, definition)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, "testWrong", "wrongParamPosition"))
 }
 
 func TestIsEmptyParamName(t *testing.T) {
-	param := common.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	param := common.InnerParam{Name: []string{}, IsPlaceholder: false}
 	assert.True(t, isEmptyParamName(&param))
-	param = common.InnerParam{ParamName: "test", IsPlaceholder: true}
+	param = common.InnerParam{Name: []string{"test"}, IsPlaceholder: true}
 	assert.True(t, isEmptyParamName(&param))
 }
 
 func TestSetParamName(t *testing.T) {
-	param := common.InnerParam{ParamName: util.NullString, IsPlaceholder: false}
+	param := common.InnerParam{Name: []string{}, IsPlaceholder: false}
 	setParamName(&param, "test")
-	assert.Equal(t, "test", param.ParamName)
+	assert.Equal(t, "test", param.GetParamName())
 
-	param = common.InnerParam{ParamName: "testA", IsPlaceholder: true}
+	param = common.InnerParam{Name: []string{"testA"}, IsPlaceholder: true}
 	setParamName(&param, "testB")
-	assert.Equal(t, "testB", param.ParamName)
+	assert.Equal(t, "testB", param.GetParamName())
 
-	param = common.InnerParam{ParamName: "testB", IsPlaceholder: false}
+	param = common.InnerParam{Name: []string{"testB"}, IsPlaceholder: false}
 	setParamName(&param, "testC")
-	assert.Equal(t, "testB.testC", param.ParamName)
+	assert.Equal(t, "testB.testC", param.GetParamName())
 }

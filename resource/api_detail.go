@@ -38,7 +38,7 @@ func getOfflineApiDetails(command *model.Command) (*ApiDefinition, error) {
 	apiDetailPath := common.GetFullFileName(command.Service, yamlName)
 	fileCache := NewFileCache(ParamCacheType, apiDetailPath, &ApiDefinition{}, false)
 	fileErr := fileCache.Load()
-	if fileErr == nil && fileCache.Data.(*ApiDefinition).CLIVersion >= util.NullString {
+	if fileErr == nil && fileCache.Data.(*ApiDefinition).CLIVersion > "4.3.12" {
 		return fileCache.Data.(*ApiDefinition), nil
 	}
 
@@ -135,7 +135,7 @@ func apiDefinitionValid(fileCache *FileCache) bool {
 		return false
 	}
 	// 此版本修改了yaml的body体模板，故此版本前的数据应重新刷新
-	return fileCache.Data.(*ApiDefinition).CLIVersion > "4.3.10"
+	return fileCache.Data.(*ApiDefinition).CLIVersion > "4.3.12"
 }
 
 // 在线模式下，远程获取api详情信息

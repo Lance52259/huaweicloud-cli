@@ -174,19 +174,18 @@ var (
 )
 
 type CLIRequest struct {
-	Scheme           string                 // 传输协议 HTTP HTTPS
-	Path             string                 // api 资源路径
-	Method           string                 // 请求方法
-	Query            string                 // 查询参数
-	Body             interface{}            // body 体
-	XApiExplorerAuth bool                   // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
-	ContentType      string                 // 内容格式 默认application/json
-	HostList         []string               `json:"HostList,omitempty"` // api 的终端节点 主机
-	Endpoint         string                 `json:"Endpoint,omitempty"` // 自定义请求的域名
-	AuthMode         []common.AuthMode      `json:"AuthMode,omitempty"` // 请求时的Auth模式
-	Headers          common.InputParams     `json:"Headers,omitempty"`  // 请求头参数
-	Cookie           common.InputParams     `json:"Cookie,omitempty"`   // 请求的cookie位置参数
-	BodyMap          map[string]interface{} `json:"BodyMap,omitempty"`  // body体的json map 格式
+	Scheme           string             // 传输协议 HTTP HTTPS
+	Path             string             // api 资源路径
+	Method           string             // 请求方法
+	Query            string             // 查询参数
+	Body             interface{}        // body 体
+	XApiExplorerAuth bool               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
+	ContentType      string             // 内容格式 默认application/json
+	HostList         []string           `json:"HostList,omitempty"` // api 的终端节点 主机
+	Endpoint         string             `json:"Endpoint,omitempty"` // 自定义请求的域名
+	AuthMode         []common.AuthMode  `json:"AuthMode,omitempty"` // 请求时的Auth模式
+	Headers          common.InputParams `json:"Headers,omitempty"`  // 请求头参数
+	Cookie           common.InputParams `json:"Cookie,omitempty"`   // 请求的cookie位置参数
 }
 
 type WaitDefinition struct {

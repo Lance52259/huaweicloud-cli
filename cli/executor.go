@@ -257,8 +257,7 @@ func processServiceCommand(ctx *model.Context) {
 		generateSkeletonInfo(ctx.Command)
 		return
 	}
-	// 校验必填参数
-	if err = checkRequiredParam(ctx); err != nil {
+	if err = BuildCLIContext(ctx, regionValue); err != nil {
 		util.Errorln(err)
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
 		if len(ctx.Command.Operation) >= len(originOperation) {
@@ -266,11 +265,6 @@ func processServiceCommand(ctx *model.Context) {
 			util.Infoln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIPS, util.CliShortName, ctx.Command.Service,
 				ctx.Command.Operation[:len(originOperation)]))
 		}
-		return
-	}
-
-	if err = BuildCLIContext(ctx, regionValue); err != nil {
-		util.Errorln(err)
 		return
 	}
 	execute(ctx, regionValue)

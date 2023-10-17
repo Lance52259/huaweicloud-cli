@@ -47,9 +47,10 @@ func IsStringValueValid(apiParam *common.InnerParam, paramKey, paramValue string
 
 // 校验是否符合枚举值
 func checkEnumValue(param *common.InnerParam, paramKey, paramValue string) error {
+	name := param.GetParamName()
 	enumList := make([]string, len(param.EnumValue))
 	for enumKey, enumValue := range param.EnumValue {
-		enumStr, err := util.InterfaceToString(param.ParamName, enumValue)
+		enumStr, err := util.InterfaceToString(name, enumValue)
 		if err != nil {
 			continue
 		}

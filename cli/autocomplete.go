@@ -429,7 +429,7 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 		return paramSlice
 	}
 	for _, param := range compCtx.Command.Params {
-		if model.IsTotalMatch(model.GetMatchType(param, currentParamKey)) {
+		if model.IsTotalMatch(model.GetMatchType(param, &common.InputParam{}, currentParamKey)) {
 			if completeProjectID(compCtx.Command.ServiceCategory, param) {
 				return completeProjectIDValue(compCtx, regionValue)
 			}
@@ -468,7 +468,7 @@ func projectIdIsPrompted(params common.InputParams) string {
 
 // 仅交互式模式下支持补全projectID值
 func completeProjectID(serviceCategory string, innerParam common.InnerParam) bool {
-	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.ParamName == model.ApiParamProjectId &&
+	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.GetParamName() == model.ApiParamProjectId &&
 		!isSpecialCategory(serviceCategory)
 }
 
@@ -542,7 +542,7 @@ func getParamValueFromYaml(param common.InnerParam, paramKey string) []prompt.Su
 	var paramSlice []prompt.Suggest
 	if len(param.EnumValue) > 0 {
 		for _, value := range param.EnumValue {
-			enumStr, err := util.InterfaceToString(param.ParamName, value)
+			enumStr, err := util.InterfaceToString(param.GetParamName(), value)
 			if err != nil {
 				continue
 			}
@@ -564,10 +564,9 @@ func getParamValueFromYaml(param common.InnerParam, paramKey string) []prompt.Su
 }
 
 func isNeedChangeDescription(param common.InnerParam, category string) bool {
-	if param.ParamName == config.SystemProjectId {
-		return true
-	}
-	return param.ParamName == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category)
+	name := param.GetParamName()
+	return name == config.SystemProjectId ||
+		(name == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category))
 }
 
 // ParseAutoCompletionForBash bash环境获取命令行输入信息

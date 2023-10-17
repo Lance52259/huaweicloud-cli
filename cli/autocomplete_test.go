@@ -233,16 +233,16 @@ func TestGetServiceParam(t *testing.T) {
 }
 
 func TestIsNeedChangeDescription(t *testing.T) {
-	param := common.InnerParam{ParamName: config.SystemProjectId}
+	param := common.InnerParam{Name: []string{config.SystemProjectId}}
 	result := isNeedChangeDescription(param, "测试")
 	assert.True(t, result)
-	param = common.InnerParam{ParamName: model.ApiParamProjectId}
+	param = common.InnerParam{Name: []string{model.ApiParamProjectId}}
 	result = isNeedChangeDescription(param, "测试")
 	assert.False(t, result)
-	param = common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	param = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	result = isNeedChangeDescription(param, "测试")
 	assert.True(t, result)
-	param = common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	param = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	result = isNeedChangeDescription(param, "CodeArts")
 	assert.False(t, result)
 }
@@ -577,7 +577,7 @@ func TestCompleteParamValues(t *testing.T) {
 }
 
 func TestGetParamValueFromYaml(t *testing.T) {
-	param := common.InnerParam{ParamName: "test", ParamType: string(model.BooleanType)}
+	param := common.InnerParam{Name: []string{"test"}, ParamType: string(model.BooleanType)}
 	paramValues := getParamValueFromYaml(param, "--test=")
 	assert.Equal(t, []prompt.Suggest{{Text: "--test=false"}, {Text: "--test=true"}}, paramValues)
 	param.ParamType = string(model.StringType)
@@ -801,24 +801,24 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 func TestCompleteProjectID(t *testing.T) {
 	tmpInteractiveMode := util.InteractiveMode
 	util.InteractiveMode = false
-	param := common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	param := common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	completed := completeProjectID("CodeArts", param)
 	assert.False(t, completed)
 
 	completed = completeProjectID("Test", param)
 	assert.False(t, completed)
 
-	param.ParamName = util.ParamPrefix + config.SystemProjectIdWithCli
+	param.Name = []string{util.ParamPrefix + config.SystemProjectIdWithCli}
 	completed = completeProjectID("Test", param)
 	assert.False(t, completed)
 
-	param.ParamName = model.ApiParamProjectId
+	param.Name = []string{model.ApiParamProjectId}
 	param.Position = string(model.Query)
 	completed = completeProjectID("Test", param)
 	assert.False(t, completed)
 
 	util.InteractiveMode = true
-	param.ParamName = model.ApiParamProjectId
+	param.Name = []string{model.ApiParamProjectId}
 	param.Position = string(model.Path)
 	completed = completeProjectID("CodeArts", param)
 	assert.False(t, completed)

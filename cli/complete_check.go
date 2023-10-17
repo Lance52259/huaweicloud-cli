@@ -30,7 +30,7 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 	}
 	var description string
 	for _, apiParam := range compCtx.Command.Params {
-		if apiParam.ParamName == util.NullString || model.IsHiddenParams(apiParam, compCtx.Command.Service) {
+		if len(apiParam.Name) == 0 || model.IsHiddenParams(apiParam, compCtx.Command.Service) {
 			continue
 		}
 		promptParamName := buildPromptParamName(apiParam)
@@ -45,38 +45,28 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 	return paramSlice
 }
 
-func isPureArrayParam(apiParamName string) bool {
-	return strings.Contains(apiParamName, util.ParamArray) && !strings.Contains(apiParamName, util.ParamObject)
-}
-
 func isNotInputted(matched common.LastMatched) bool {
-	return matched.Partial == util.NullString && matched.Total == util.NullString
+	return len(matched.Partial) == 0 && len(matched.Total) == 0
 }
 
 func buildPromptParamName(apiParam common.InnerParam) []string {
 	if isNotInputted(apiParam.LastMatched) {
 		return buildNotInputtedParamName(apiParam)
 	}
-	if apiParam.LastMatched.Partial != util.NullString {
-		// 部分匹配的部分，若与参数名前半部分（不含[N]或{*}）完全匹配,则此参数不再提示
-		matchedPart := getPartialMatchPart(apiParam.LastMatched.Partial, apiParam.ParamName)
-		if !strings.Contains(matchedPart, util.ParamObject) && !strings.Contains(matchedPart, util.ParamArray) {
+	if len(apiParam.LastMatched.Partial) != 0 {
+		// 部分匹配的部分,若与参数名前半部分(不含[N]或{*})完全匹配,则此参数不再提示
+		matchedPart := apiParam.Name[:len(apiParam.LastMatched.Partial)]
+		if !util.IsElemInSlice(util.ParamObject, matchedPart) && !util.IsElemInSlice(util.ParamArray, matchedPart) {
 			return []string{}
 		}
 	}
-	if strings.Contains(apiParam.ParamName, util.ParamObject) {
-		return []string{apiParam.ParamName}
+	if util.IsElemInSlice(util.ParamObject, apiParam.Name) {
+		return []string{apiParam.GetParamName()}
 	}
-	if strings.Contains(apiParam.ParamName, util.ParamArray) {
+	if util.IsElemInSlice(util.ParamArray, apiParam.Name) {
 		return buildArrayPrompt(apiParam)
 	}
 	return []string{}
-}
-
-func getPartialMatchPart(partial, paramName string) string {
-	partialSplit := strings.Split(partial, util.Separator)
-	paramSplit := strings.Split(paramName, util.Separator)
-	return strings.Join(paramSplit[:len(partialSplit)], util.Separator)
 }
 
 // 构造待提示参数的描述信息
@@ -107,23 +97,22 @@ func replaceSpecialCharacters(desc string) string {
 
 // 根据数组类型参数的名称构建提示时的参数名
 func buildNotInputtedParamName(apiParam common.InnerParam) []string {
-	if isPureArrayParam(apiParam.ParamName) {
-		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
+	if !util.IsElemInSlice(util.ParamObject, apiParam.Name) {
+		return []string{strings.ReplaceAll(apiParam.GetParamName(), util.ParamArray, itemInitIndex)}
 	}
-	return []string{apiParam.ParamName}
+	return []string{apiParam.GetParamName()}
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
 func buildArrayPrompt(apiParam common.InnerParam) []string {
-	apiKeys := strings.Split(apiParam.ParamName, util.Separator)
-	lastInputParamKeys := strings.Split(model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial), util.Separator)
+	lastInputParamKeys := model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial)
 	if len(lastInputParamKeys) == 0 {
-		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
+		return []string{strings.ReplaceAll(apiParam.GetParamName(), util.ParamArray, itemInitIndex)}
 	}
-	if len(apiKeys) == len(lastInputParamKeys) {
-		return buildTotalMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+	if len(apiParam.Name) == len(lastInputParamKeys) {
+		return buildTotalMatchArrayPrompt(apiParam, apiParam.Name, lastInputParamKeys)
 	}
-	return buildPartialMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+	return buildPartialMatchArrayPrompt(apiParam, apiParam.Name, lastInputParamKeys)
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘部分匹配’参数，构造该参数的下一个提示名称
@@ -134,7 +123,7 @@ func buildPartialMatchArrayPrompt(apiParam common.InnerParam, apiKeys, inputPara
 		if apiKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
 			value, err := strconv.Atoi(inputParamKeys[i])
 			if err != nil {
-				return []string{apiParam.ParamName}
+				return []string{apiParam.GetParamName()}
 			}
 			inputParamKeys[i] = strconv.Itoa(value + 1)
 			prompts = append(prompts, strings.Join(inputParamKeys, util.Separator)+suffix)
@@ -153,7 +142,7 @@ func buildTotalMatchArrayPrompt(apiParam common.InnerParam, apiKeys, inputParamK
 			acrossNTime++
 			value, err := strconv.Atoi(inputParamKeys[i])
 			if err != nil {
-				return []string{apiParam.ParamName}
+				return []string{apiParam.GetParamName()}
 			}
 			// 预防超出数组个数最大限制
 			if acrossNTime == 1 && apiParam.MaxItems > 0 && float64(value+1) > apiParam.MaxItems {

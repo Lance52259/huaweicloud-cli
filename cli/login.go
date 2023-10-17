@@ -177,10 +177,10 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 		iamCmd.Request.Path = "/v3/projects"
 		iamCmd.Request.Method = util.GetMethod
 		iamCmd.Params = []common.InnerParam{
-			{ParamName: "name", ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: common.CommonFormat, Explode: false},
-			{ParamName: "parent_id", ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: common.CommonFormat, Explode: false},
-			{ParamName: "per_page", ParamType: string(model.IntegerType), Position: string(model.Query), Required: false, Minimum: 1, Maximum: 5000, SpecType: common.CommonFormat, Explode: false},
-			{ParamName: "page", ParamType: string(model.IntegerType), Position: string(model.Query), Required: false, Minimum: 1, Maximum: math.MaxInt64, SpecType: common.CommonFormat, Explode: false},
+			{Name: []string{"name"}, ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: common.CommonFormat, Explode: false},
+			{Name: []string{"parent_id"}, ParamType: string(model.StringType), Position: string(model.Query), Required: false, SpecType: common.CommonFormat, Explode: false},
+			{Name: []string{"per_page"}, ParamType: string(model.IntegerType), Position: string(model.Query), Required: false, Minimum: 1, Maximum: 5000, SpecType: common.CommonFormat, Explode: false},
+			{Name: []string{"page"}, ParamType: string(model.IntegerType), Position: string(model.Query), Required: false, Minimum: 1, Maximum: math.MaxInt64, SpecType: common.CommonFormat, Explode: false},
 		}
 		return nil
 	default:

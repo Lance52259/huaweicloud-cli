@@ -200,8 +200,8 @@ func TestPrintOperationParams(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.ServiceCategory = "Test"
 	ctx.Command.Params = []common.InnerParam{
-		{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
-		{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}
+		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
+		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}
 
 	printOperationParams(ctx.Command, write)
 	except := `Params:

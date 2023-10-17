@@ -83,7 +83,7 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	command.Params = append(command.Params, common.InnerParam{Position: string(model.Path), Required: true, ParamName: apiParamDomainId})
+	command.Params = append(command.Params, common.InnerParam{Position: string(model.Path), Required: true, Name: []string{apiParamDomainId}})
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
 	assert.Len(t, params, 5)
@@ -97,49 +97,49 @@ func TestGetRequiredParams(t *testing.T) {
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
-	innerParam := common.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionHeader}
+	innerParam := common.InnerParam{Name: []string{strings.ToLower(config.XAuthToken)}, Position: model.ParamPositionHeader}
 	whitelist := isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: model.HeaderAuthorization, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.HeaderAuthorization}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: model.HeaderDate, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.HeaderDate}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: util.HeaderContentType, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{util.HeaderContentType}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{strings.ToLower(config.XAuthToken)}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "CodeArts")
 	assert.False(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = common.InnerParam{ParamName: config.SystemProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{config.SystemProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
 	config.IsGlobalService = true
-	innerParam = common.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{apiParamDomainId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 	config.IsGlobalService = false
 
-	innerParam = common.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{apiParamDomainId}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 }
@@ -200,10 +200,8 @@ func TestCheckRequiredParam(t *testing.T) {
 	ctx.Command.Service = "IAM"
 	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
 	ctx.Command.IsMultipleVersion = false
-	ctx.InputParams = common.InputParams{
-		"X-Access-Token":     &common.InputParam{Value: "v2", HasParsed: true},
-		config.RegionWithCli: &common.InputParam{Value: "cn-north-7", HasParsed: true},
-	}
+	ctx.InputParams = common.InputParams{"X-Access-Token": &common.InputParam{Value: "v2", HasParsed: true},
+		config.RegionWithCli: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -214,11 +212,11 @@ func TestCheckRequiredParam(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, util.NewlineSeparator+identityMethods+util.Separator+util.ParamArray+
 		util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
 
-	ctx.InputParams[identityMethods+".1"] = &common.InputParam{Value: passwordMethod, HasParsed: true}
-	ctx.InputParams[identityDomainName] = &common.InputParam{Value: "testDomainName", HasParsed: true}
-	ctx.InputParams[identityUserName] = &common.InputParam{Value: "testUserName", HasParsed: true}
-	ctx.InputParams[identityPassword] = &common.InputParam{Value: "testPassword", HasParsed: true}
-	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[identityMethods+".1"] = &common.InputParam{Value: passwordMethod, HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "methods", util.ParamArray}}}
+	ctx.InputParams[identityDomainName] = &common.InputParam{Value: "testDomainName", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "domain", "name"}}}
+	ctx.InputParams[identityUserName] = &common.InputParam{Value: "testUserName", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "name"}}}
+	ctx.InputParams[identityPassword] = &common.InputParam{Value: "testPassword", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "password"}}}
+	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", HasParsed: true, MatchedApiType: common.TotalMatched}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	delete(ctx.InputParams, identityUserName)
@@ -226,10 +224,10 @@ func TestCheckRequiredParam(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, identityUserName)))
 
 	ctx.InputParams = common.InputParams{}
-	ctx.Command.Params = append(ctx.Command.Params, []common.InnerParam{{Required: true, Position: model.ParamPositionBody, ParamName: "test01"},
-		{Required: true, Position: string(model.Body), ParamName: "test02"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test03"},
-		{Required: true, Position: string(model.Body), ParamName: "test04"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test05"},
-		{Required: true, Position: string(model.Body), ParamName: "test06"}, {Required: true, Position: model.ParamPositionHeader, ParamName: util.HeaderContentType}}...)
+	ctx.Command.Params = append(ctx.Command.Params, []common.InnerParam{{Required: true, Position: model.ParamPositionBody, Name: []string{"test01"}},
+		{Required: true, Position: model.ParamPositionBody, Name: []string{"test02"}}, {Required: true, Position: model.ParamPositionBody, Name: []string{"test03"}},
+		{Required: true, Position: model.ParamPositionBody, Name: []string{"test04"}}, {Required: true, Position: model.ParamPositionBody, Name: []string{"test05"}},
+		{Required: true, Position: model.ParamPositionBody, Name: []string{"test06"}}, {Required: true, Position: model.ParamPositionHeader, Name: []string{util.HeaderContentType}}}...)
 	err = checkRequiredParam(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -246,7 +244,7 @@ func TestCheckRequiredParam(t *testing.T) {
 func TestGetAndCheckArrayIdx(t *testing.T) {
 	result, err := getAndCheckArrayIdx("pathParams", "1")
 	assert.Nil(t, err)
-	assert.Equal(t, 1, result)
+	assert.Equal(t, 0, result)
 	result, err = getAndCheckArrayIdx("pathParams", "-1")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, -1, result)
@@ -255,7 +253,7 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 	assert.Equal(t, 0, result)
 	result, err = getAndCheckArrayIdx("pathParams", "010")
 	assert.Nil(t, err)
-	assert.Equal(t, 10, result)
+	assert.Equal(t, 9, result)
 	result, err = getAndCheckArrayIdx("pathParams", "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, 0, result)

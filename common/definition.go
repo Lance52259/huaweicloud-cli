@@ -62,6 +62,7 @@ const (
 )
 
 type InputParam struct {
+	InputKey        []string       // 用户入参的参数名
 	Value           string         // 用户入参的参数值
 	IsCustom        bool           // 用户入参的参数值是否使用custom
 	IsEncrypt       bool           // 用户入参的custom参数值是否加密
@@ -74,12 +75,11 @@ type InputParam struct {
 type InputParams map[string]*InputParam
 
 type LastMatched struct {
-	Total   string
-	Partial string
+	Total   []string
+	Partial []string
 }
 
 type InnerParam struct {
-	ParamName        string        `json:"ParamName,omitempty"`        // API参数名
 	Name             []string      `json:"Name,omitempty"`             // API参数名以"."分割的切片,用于区分参数名中自带的"."
 	Required         bool          `json:"Required"`                   // 是否必填
 	Position         string        `json:"Position,omitempty"`         // 参数位置 head/path/query/formData/cookie/body

@@ -17,6 +17,9 @@ func BuildCLIContext(ctx *model.Context, regionValue *common.InputParam) error {
 	if err != nil {
 		return err
 	}
+	if err = checkRequiredParam(ctx); err != nil {
+		return err
+	}
 	ctx.Command.Output = config.BuildInitOutputInfo()
 	if err = config.CheckAndSetOutputParams(ctx.Command.Output, ctx.Options); err != nil {
 		return err

@@ -107,7 +107,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *common.InputPara
 	ctx.associateMatchParam(paramValue, paramKey)
 	if IsMatch(paramValue.MatchedApiType) {
 		apiParam := paramValue.MatchedApiParam
-		if apiParam.ParamName == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
+		if apiParam.GetParamName() == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, apiParam.Format == common.PasswordFormat)
 		}
 		if !isReservedParam {
@@ -117,7 +117,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *common.InputPara
 		if paramValue.ParamPosition == util.NullString {
 			if ctx.Command.GetAutoComplete() {
 				paramValue.ParamPosition = common.SystemPosParam
-			} else if err = IsInCustomizeBody(paramValue, paramKey, apiParam.ParamName == util.ParamObject); err != nil {
+			} else if err = IsInCustomizeBody(paramValue, paramKey, apiParam.GetParamName() == util.ParamObject); err != nil {
 				return err
 			}
 		}
@@ -136,14 +136,14 @@ func (ctx *Context) transformParam(paramKey string, paramValue *common.InputPara
 func (ctx *Context) associateMatchParam(paramValue *common.InputParam, paramKey string) {
 	var partialMatchApiParamIndex []int
 	for i := 0; i < len(ctx.Command.Params); i++ {
-		matchType := GetMatchType(ctx.Command.Params[i], paramKey)
+		matchType := GetMatchType(ctx.Command.Params[i], paramValue, paramKey)
 		if !IsMatch(matchType) {
 			continue
 		}
 		if IsTotalMatch(matchType) {
 			paramValue.MatchedApiType = common.TotalMatched
 			paramValue.MatchedApiParam = ctx.Command.Params[i]
-			ctx.Command.Params[i].LastMatched.Total = GetLastParam(ctx.Command.Params[i].LastMatched.Total, paramKey)
+			ctx.Command.Params[i].LastMatched.Total = GetLastParam(ctx.Command.Params[i].LastMatched.Total, paramValue.InputKey)
 			return
 		}
 		partialMatchApiParamIndex = append(partialMatchApiParamIndex, i)
@@ -154,11 +154,11 @@ func (ctx *Context) associateMatchParam(paramValue *common.InputParam, paramKey 
 	paramValue.MatchedApiType = common.PartialMatched
 	paramValue.MatchedApiParam = ctx.Command.Params[partialMatchApiParamIndex[0]]
 	for _, index := range partialMatchApiParamIndex {
-		ctx.Command.Params[index].LastMatched.Partial = GetLastParam(ctx.Command.Params[index].LastMatched.Partial, paramKey)
+		ctx.Command.Params[index].LastMatched.Partial = GetLastParam(ctx.Command.Params[index].LastMatched.Partial, paramValue.InputKey)
 	}
 }
 
-func GetLastParam(existed, current string) string {
+func GetLastParam(existed, current []string) []string {
 	all := ParamNames{existed, current}
 	sort.Sort(all)
 	return all[1]
@@ -199,7 +199,7 @@ func (ctx *Context) checkAndAddApiParamToCtx(paramKey string, paramValue *common
 }
 
 func transArrayQueryParam(paramKey string, paramValue string, innerParam *common.InnerParam) error {
-	if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != Query {
+	if !util.IsElemInSlice(util.ParamArray, innerParam.Name) || ParamPosition(innerParam.Position) != Query {
 		return nil
 	}
 	paramKeys := strings.Split(paramKey, util.Separator)
@@ -228,7 +228,7 @@ func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *common.Input
 	if err = ctx.checkInputBodyParam(paramKey, paramValue); err != nil {
 		return err
 	}
-	if !strings.Contains(apiParam.ParamName, util.ParamObject) {
+	if !util.IsElemInSlice(util.ParamObject, apiParam.Name) {
 		if err = transArrayQueryParam(paramKey, paramValue.Value, &apiParam); err != nil {
 			return util.UseTagError(err)
 		}
@@ -367,27 +367,61 @@ func IsMatch(matchType common.ParamMatchType) bool {
 }
 
 // GetMatchType 部分匹配,校验入参是否为目标参数
-func GetMatchType(apiParam common.InnerParam, paramKey string) common.ParamMatchType {
-	if paramKey == apiParam.ParamName && !strings.Contains(apiParam.ParamName, util.ParamArray) && !strings.Contains(apiParam.ParamName, util.ParamObject) {
+func GetMatchType(apiParam common.InnerParam, paramValue *common.InputParam, paramKey string) common.ParamMatchType {
+	if paramKey == apiParam.GetParamName() && !util.IsElemInSlice(util.ParamArray, apiParam.Name) && !util.IsElemInSlice(util.ParamObject, apiParam.Name) {
+		paramValue.InputKey = apiParam.Name
 		return common.TotalMatched
 	}
-	return GetMatchTypeBySplits(apiParam, paramKey)
+	return GetMatchTypeBySplits(apiParam, paramValue, paramKey)
 }
 
 // GetMatchTypeBySplits 判断 originParamKey 匹配 apiParam 的类型
-func GetMatchTypeBySplits(apiParam common.InnerParam, paramKey string) common.ParamMatchType {
-	apiParamSpt := strings.Split(apiParam.ParamName, util.Separator)
-	inputParamSpt := strings.Split(paramKey, util.Separator)
-	if len(apiParamSpt) < len(inputParamSpt) {
-		return common.NotMatched
-	}
-	if matchParamSplits(inputParamSpt, apiParamSpt) {
-		if len(apiParamSpt) == len(inputParamSpt) {
-			return common.TotalMatched
-		}
-		// 目前只允许body位置参数部分匹配
-		if apiParam.Position == ParamPositionBody {
-			return common.PartialMatched
+func GetMatchTypeBySplits(apiParam common.InnerParam, paramValue *common.InputParam, paramKey string) common.ParamMatchType {
+	inputKeys := make([]string, 0)
+	var before string
+	var after string
+	var found bool
+	for i, s := range apiParam.Name {
+		if s == util.ParamArray || s == util.ParamObject {
+			if before, after, found = strings.Cut(paramKey, util.Separator); found {
+				if (s == util.ParamArray && !util.IsDigits(before)) || after == util.NullString {
+					return common.NotMatched
+				}
+				inputKeys = append(inputKeys, before)
+				paramKey = after
+				continue
+			}
+			if s == util.ParamArray && !util.IsDigits(paramKey) {
+				return common.NotMatched
+			}
+			inputKeys = append(inputKeys, paramKey)
+			if i == len(apiParam.Name)-1 {
+				paramValue.InputKey = inputKeys
+				return common.TotalMatched
+			}
+			// 目前只允许body位置参数部分匹配
+			if apiParam.Position == ParamPositionBody {
+				paramValue.InputKey = inputKeys
+				return common.PartialMatched
+			}
+			return common.NotMatched
+		} else if strings.HasPrefix(paramKey, s+util.Separator) {
+			inputKeys = append(inputKeys, s)
+			paramKey = strings.TrimPrefix(paramKey, s+util.Separator)
+		} else if paramKey == s {
+			inputKeys = append(inputKeys, s)
+			if i == len(apiParam.Name)-1 {
+				paramValue.InputKey = inputKeys
+				return common.TotalMatched
+			}
+			// 目前只允许body位置参数部分匹配
+			if apiParam.Position == ParamPositionBody {
+				paramValue.InputKey = inputKeys
+				return common.PartialMatched
+			}
+			return common.NotMatched
+		} else {
+			return common.NotMatched
 		}
 	}
 	return common.NotMatched
@@ -397,22 +431,7 @@ func isBlankValue(value string) bool {
 	return value == util.EmptyArray || value == util.EmptyMap
 }
 
-// 比较两者是否实为同一参数
-func matchParamSplits(inputParamArr, apiParamArr []string) bool {
-	for index, value := range inputParamArr {
-		if value != apiParamArr[index] {
-			if (apiParamArr[index] == util.ParamArray && util.IsDigits(value)) || apiParamArr[index] == util.ParamObject {
-				continue
-			}
-			return false
-		} else if apiParamArr[index] == util.ParamArray && value == util.ParamArray {
-			return false
-		}
-	}
-	return true
-}
-
-type ParamNames []string
+type ParamNames [][]string
 
 // Len 返回长度值
 func (u ParamNames) Len() int {
@@ -426,8 +445,8 @@ func (u ParamNames) Swap(i, j int) {
 
 // Less 重写排序方法
 func (u ParamNames) Less(i, j int) bool {
-	iList := strings.Split(u[i], util.Separator)
-	jList := strings.Split(u[j], util.Separator)
+	iList := u[i]
+	jList := u[j]
 	length := getMinValue(len(iList), len(jList))
 	for k := 0; k < length; k++ {
 		iValue, err := strconv.Atoi(iList[k])

@@ -57,10 +57,6 @@ var (
 	}
 )
 
-type wrapper struct {
-	value interface{} // 保留处理后的参数值，便于body结构体清洗原本用于占位的模板数据
-}
-
 type errorSolutions struct {
 	source           string
 	solName          string
