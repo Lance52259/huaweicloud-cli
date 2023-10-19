@@ -152,93 +152,131 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	ctx.Command.SetAutoComplete(false)
 	ctx.InputParams = common.InputParams{config.JsonInput: &common.InputParam{Value: "test.json", HasParsed: true}}
-	result, err := isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.True(t, result)
+	assert.Equal(t, config.JsonInput, ctx.Command.JsonInputInfo.JsonKey)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonValue)
 
+	ctx.Command.JsonInputInfo = nil
 	ctx.Command.Service = "Meeting"
 	ctx.Command.Operation = "AddToPersonalSpace"
-	_, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	util.EqualError(t, err, "[USE_ERROR]EOF")
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
 	ctx.InputParams = common.InputParams{"jsonInPut": &common.InputParam{Value: "test.json", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.False(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
 	ctx.InputParams = common.InputParams{config.JsonInputWithCli: &common.InputParam{Value: "test.json", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.True(t, result)
+	assert.Equal(t, config.JsonInputWithCli, ctx.Command.JsonInputInfo.JsonKey)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonValue)
 
+	ctx.Command.JsonInputInfo = nil
 	ctx.InputParams = common.InputParams{config.JsonInputWithCli: &common.InputParam{Value: util.NullString, HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInputWithCli)))
-	assert.True(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
 	ctx.InputParams = common.InputParams{"paramKey": &common.InputParam{Value: "paramValue", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
-	assert.False(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 }
 
-func TestCheckRequiredParam(t *testing.T) {
+func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	ctx, err := prepareContextForTest(&config.Profile{})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "IAM"
-	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
-	ctx.Command.IsMultipleVersion = false
-	ctx.InputParams = common.InputParams{"X-Access-Token": &common.InputParam{Value: "v2", HasParsed: true},
-		config.RegionWithCli: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateSFSTurbo/v1"
+	ctx.Command.IsMultipleVersion = true
+	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "cn-north-7", region.Value)
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, util.NewlineSeparator+identityMethods+util.Separator+util.ParamArray+
-		util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
+	assert.Equal(t, "br-iaas-odin1", region.Value)
+	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR,
+		"\nshare.availability_zone\nshare.name\nshare.security_group_id\nshare.share_proto\nshare.share_type\nshare.size\nshare.subnet_id\nshare.vpc_id")))
 
-	ctx.InputParams[identityMethods+".1"] = &common.InputParam{Value: passwordMethod, HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "methods", util.ParamArray}}}
-	ctx.InputParams[identityDomainName] = &common.InputParam{Value: "testDomainName", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "domain", "name"}}}
-	ctx.InputParams[identityUserName] = &common.InputParam{Value: "testUserName", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "name"}}}
-	ctx.InputParams[identityPassword] = &common.InputParam{Value: "testPassword", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: common.InnerParam{Name: []string{"auth", "identity", "password", "user", "password"}}}
-	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", HasParsed: true, MatchedApiType: common.TotalMatched}
-	assert.Nil(t, checkRequiredParam(ctx))
-
-	delete(ctx.InputParams, identityUserName)
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, identityUserName)))
-
-	ctx.InputParams = common.InputParams{}
+	tempParams := ctx.Command.Params
 	ctx.Command.Params = append(ctx.Command.Params, []common.InnerParam{{Required: true, Position: model.ParamPositionBody, Name: []string{"test01"}},
-		{Required: true, Position: model.ParamPositionBody, Name: []string{"test02"}}, {Required: true, Position: model.ParamPositionBody, Name: []string{"test03"}},
-		{Required: true, Position: model.ParamPositionBody, Name: []string{"test04"}}, {Required: true, Position: model.ParamPositionBody, Name: []string{"test05"}},
-		{Required: true, Position: model.ParamPositionBody, Name: []string{"test06"}}, {Required: true, Position: model.ParamPositionHeader, Name: []string{util.HeaderContentType}}}...)
+		{Required: true, Position: model.ParamPositionBody, Name: []string{"test02"}}}...)
 	err = checkRequiredParam(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), config.Ellipsis)
 	}
-	ctx.InputParams[config.JsonInput] = &common.InputParam{Value: "test.json"}
+
+	ctx.Command.Params = tempParams
+	ctx.InputParams["share.availability_zone"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.name"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.security_group_id"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.share_proto"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.share_type"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.size"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.subnet_id"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", ParamPosition: common.ApiPosParam, HasParsed: true}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "share.vpc_id")))
+
+	ctx.InputParams = common.InputParams{"share.vpc_id": &common.InputParam{Value: "test", HasParsed: true}}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, checkRequiredParam(ctx))
+}
+
+func TestCheckRequiredParam_JsonInput(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateSFSTurbo/v1"
+	ctx.Command.IsMultipleVersion = true
+	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	region, err := constructCommand(ctx)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "br-iaas-odin1", region.Value)
+
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
-	ctx.InputParams[config.JsonInput].Value = util.NullString
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)))
+	ctx.Command.JsonInputInfo = nil
+	ctx.InputParams["share"] = &common.InputParam{Value: util.EmptyMap, HasParsed: true}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, checkRequiredParam(ctx))
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {

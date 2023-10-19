@@ -179,6 +179,7 @@ type CLIRequest struct {
 	Method           string             // 请求方法
 	Query            string             // 查询参数
 	Body             interface{}        // body 体
+	HasBodyParams    bool               // 标识API是否有body参数
 	XApiExplorerAuth bool               // 标志当前API是否使用IAM+APIG方式构造请求头的Cert信息
 	ContentType      string             // 内容格式 默认application/json
 	HostList         []string           `json:"HostList,omitempty"` // api 的终端节点 主机

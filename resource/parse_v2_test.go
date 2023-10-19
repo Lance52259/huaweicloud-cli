@@ -233,19 +233,14 @@ func assembleDefinitions(resultMap map[string]interface{}) {
 }
 
 func TestSetApiDefinitionRequest(t *testing.T) {
-	bodyMap := make(map[string]interface{})
 	var apiDef ApiDefinition
-
 	apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
-	setApiDefinitionRequest(bodyMap, &apiDef)
+	setApiDefinitionRequest(&apiDef)
 	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
 	assert.Equal(t, "https", apiDef.Request.Scheme)
 
-	testMap := make(map[string]interface{})
-	testMap["test"] = "testValue"
-	bodyMap[model.ParamPositionBody] = testMap
 	apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
-	setApiDefinitionRequest(bodyMap, &apiDef)
+	setApiDefinitionRequest(&apiDef)
 	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
 	assert.Equal(t, "https", apiDef.Request.Scheme)
 }
@@ -381,7 +376,7 @@ func TestParseAndReturnApiDefinitionV2(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"HasBodyParams":true,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -406,7 +401,7 @@ func TestParseAndReturnApiDefinitionV2_emptyPathMap(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -433,7 +428,7 @@ func TestParseAndReturnApiDefinitionV2_DuplicateParameters(t *testing.T) {
 	if err != nil {
 		return
 	}
-	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":{"name":""},"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
+	except := `{"Params":[{"Name":["X-Auth-Token"],"Required":true,"Position":"header","ParamType":"string","Usage":"用户Token","Format":"common"},{"Name":["project_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"项目ID","Format":"common"},{"Name":["server_id"],"Required":true,"Position":"path","ParamType":"string","Usage":"弹性云服务器ID","Format":"common"},{"Name":["name"],"Required":false,"Position":"body","ParamType":"string","Usage":"安全组名称","Format":"common"}],"Description":"","Request":{"Scheme":"https","Path":"/v2.1/{{project_id}}/servers/{{server_id}}/action","Method":"POST","Query":"","Body":null,"HasBodyParams":true,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"","UpdateTime":0,"CLIVersion":""}`
 	assert.Equal(t, except, string(jsonByte))
 }
 
@@ -459,22 +454,6 @@ func TestCheckMapAllKeyIsEmpty(t *testing.T) {
 	newMap = map[string]interface{}{util.NullString: "aaa"}
 	isNotEmpty = mapAllKeyIsNullString(newMap)
 	assert.True(t, isNotEmpty)
-}
-
-func TestSetItemBody(t *testing.T) {
-	paramMap := map[string]interface{}{typeStr: string(model.ArrayType)}
-	tmpValue := setItemBody(paramMap, tagItems, "value")
-	assert.Equal(t, "value", tmpValue.([]interface{})[0])
-	mapValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
-	tmpValue = setItemBody(paramMap, tagItems, mapValue)
-	assert.Len(t, tmpValue.([]interface{})[0].(map[string]interface{}), 2)
-	mapValue = map[string]interface{}{util.NullString: "aaa"}
-	tmpValue = setItemBody(paramMap, tagItems, mapValue)
-	assert.Len(t, tmpValue.([]interface{}), 1)
-	assert.Equal(t, mapValue, tmpValue.([]interface{})[0])
-	value := []interface{}{"aaa", "bbb"}
-	tmpValue = setItemBody(paramMap, tagItems, value)
-	assert.Equal(t, []interface{}{[]interface{}{"aaa", "bbb"}}, tmpValue)
 }
 
 func TestChangeParamType(t *testing.T) {
@@ -517,24 +496,23 @@ func TestSwaggerStyle(t *testing.T) {
 
 func TestGetBodyParam(t *testing.T) {
 	paramArr := []interface{}{"test"}
-	bodyMap := make(map[string]interface{})
-	bodyParams, err := getBodyParam(paramArr, bodyMap)
+	bodyParams, err := getBodyParam(paramArr)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters)))
 	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
-	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	bodyParams, err = getBodyParam(paramArr)
 	assert.Nil(t, err)
 	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagIn: model.ParamPositionPath}, map[string]interface{}{tagIn: model.ParamPositionHeader}}
-	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	bodyParams, err = getBodyParam(paramArr)
 	assert.Nil(t, err)
 	assert.Len(t, bodyParams, 0)
 
 	paramArr = []interface{}{map[string]interface{}{tagRef: "#/parameters/test", "test": map[string]interface{}{
 		tagIn: model.ParamPositionBody, tagSchema: map[string]interface{}{tagType: string(model.ObjectType)}}}}
-	bodyParams, err = getBodyParam(paramArr, bodyMap)
+	bodyParams, err = getBodyParam(paramArr)
 	assert.Nil(t, err)
 	assert.Len(t, bodyParams, 1)
 	except := []common.InnerParam{{Name: []string{"test"}, Required: true, Position: TagBody, Format: common.CommonFormat, IsPlaceholder: true, ParamType: string(model.ObjectType)}}
@@ -598,42 +576,6 @@ func TestCheckParamExists(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestSetArrayParamValue(t *testing.T) {
-	targetValue, err := setArrayParamValue("test", "test", util.NullString)
-	assert.Nil(t, err)
-	assert.Equal(t, "test", targetValue)
-
-	tmpValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
-	targetValue, err = setArrayParamValue(tmpValue, map[string]interface{}{}, util.NullString)
-	assert.Nil(t, err)
-	assert.Equal(t, tmpValue, targetValue)
-
-	_, err = setArrayParamValue(tmpValue, []interface{}{}, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
-
-	_, err = setArrayParamValue([]interface{}{}, map[string]interface{}{}, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
-
-	targetValue1, err := setArrayParamValue([]interface{}{}, []interface{}{}, util.NullString)
-	assert.Nil(t, err)
-	assert.Len(t, targetValue1, 0)
-
-	_, err = setArrayParamValue([]interface{}{"test"}, []interface{}{}, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
-
-	tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
-	_, err = setArrayParamValue(tmpValue1, []interface{}{"test"}, util.NullString)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR)))
-
-	value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
-	targetValue1, err = setArrayParamValue(tmpValue1, value1, util.NullString)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, targetValue1.([]interface{})[0].(map[string]interface{}), 3)
-}
-
 func TestSetObjectBodyParamName(t *testing.T) {
 	innerParam := common.InnerParam{Name: []string{"test"}, ParamType: string(model.StringType), Position: TagBody, IsPlaceholder: true}
 	setParamPlaceholder(&innerParam, "testA")
@@ -649,32 +591,29 @@ func TestSetOtherParamInBody(t *testing.T) {
 	paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(model.StringType)}
 	inParam := common.InnerParam{Name: []string{"testParam"}, Required: true}
 	var outParamArr []common.InnerParam
-	value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
+	err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Empty(t, value.(string))
 	assert.Len(t, outParamArr, 1)
 
 	paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(model.StringType), tagEnum: []interface{}{"aaa", "bbb"}}
 	inParam = common.InnerParam{Name: []string{"testParam2"}, Required: true}
-	value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
+	err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Empty(t, value.(string))
 	assert.Len(t, outParamArr, 2)
 
 	paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(model.ArrayType)}
 	inParam = common.InnerParam{Name: []string{"testParam3"}, Required: false, ParamType: string(model.ObjectType)}
-	value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+	err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Empty(t, value.([]interface{})[0].(string))
 	assert.Len(t, outParamArr, 3)
 }
 
@@ -703,12 +642,11 @@ func TestSetOtherParamInBodyOneOf(t *testing.T) {
 		tagDescription: "test OneOf"}
 	inParam := common.InnerParam{Name: []string{"testParam4"}, Required: true}
 	var oneOfOutParamArr []common.InnerParam
-	value, err := setOtherParamInBody(paramMap, false, inParam, &oneOfOutParamArr)
+	err := setOtherParamInBody(paramMap, false, inParam, &oneOfOutParamArr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, value.(map[string]interface{}), 4)
 	assert.Len(t, oneOfOutParamArr, 4)
 }
 
@@ -736,12 +674,11 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 		tagDescription: "test AnyOf"}
 	inParam := common.InnerParam{Name: []string{"testParam5"}, Required: true}
 	var allOfOutParamArr []common.InnerParam
-	value, err := setOtherParamInBody(paramMap, false, inParam, &allOfOutParamArr)
+	err := setOtherParamInBody(paramMap, false, inParam, &allOfOutParamArr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, value.(map[string]interface{}), 3)
 	assert.Len(t, allOfOutParamArr, 3)
 }
 

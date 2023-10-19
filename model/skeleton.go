@@ -79,15 +79,15 @@ func buildSkeletonBody(body interface{}, p common.InnerParam, i int, assign Body
 func assignSkeletonBody(p common.InnerParam, bt BodyType) interface{} {
 	switch bt {
 	case skeletonParamBody:
-		return AssignDefault(p)
+		return assignDefault(p)
 	case skeletonDocBody:
 		return assignDoc(p)
 	}
-	return AssignDefault(p)
+	return assignDefault(p)
 }
 
-// AssignDefault 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
-func AssignDefault(p common.InnerParam) interface{} {
+// 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
+func assignDefault(p common.InnerParam) interface{} {
 	if DefaultValueValid(p.Default) {
 		return p.Default
 	}
@@ -261,7 +261,7 @@ func (sf *skeletonFile) buildBody(p common.InnerParam) error {
 }
 
 func assignNonBodyDefault(p common.InnerParam) interface{} {
-	skeletonValue := AssignDefault(p)
+	skeletonValue := assignDefault(p)
 	if IsArrayParamType(p.ParamType) {
 		return []interface{}{skeletonValue}
 	}

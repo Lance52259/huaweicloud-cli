@@ -846,8 +846,8 @@ func TestBuildCookie_JsonInput(t *testing.T) {
 	assert.Equal(t, "testBoolean=false", cliReq.Cookie["testBoolean"].Value)
 	assert.Equal(t, "testInt=11", cliReq.Cookie["testInt"].Value)
 	assert.Equal(t, "testNumber=22.55", cliReq.Cookie["testNumber"].Value)
-	assert.True(t, cliReq.Cookie["testArray"].Value == "testArray=testValue1,testValue2" ||
-		cliReq.Cookie["testArray"].Value == "testArray=testValue2,testValue1")
+	assert.True(t, cliReq.Cookie["testArray"].Value == "testArray=testValue1&testArray=testValue2" ||
+		cliReq.Cookie["testArray"].Value == "testArray=testValue2&testArray=testValue1")
 }
 
 func TestBuildCookieParams_MissRequiredParam(t *testing.T) {
@@ -889,15 +889,15 @@ func TestBuildCookieParams_Success(t *testing.T) {
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	err := buildCookieParams(ctx, &cliReq)
 	assert.Nil(t, err)
-	assert.True(t, cliReq.Cookie["test1"].Value == "test1=****,testValue11" ||
-		cliReq.Cookie["test1"].Value == "test1=testValue11,****")
+	assert.True(t, cliReq.Cookie["test1"].Value == "test1=****&test1=testValue11" ||
+		cliReq.Cookie["test1"].Value == "test1=testValue11&test1=****")
 	assert.Equal(t, "test2=testValue2", cliReq.Cookie["test2"].Value)
 
 	util.DryRunMode = false
 	err = buildCookieParams(ctx, &cliReq)
 	assert.Nil(t, err)
-	assert.True(t, cliReq.Cookie["test1"].Value == "test1=testValue12,testValue11" ||
-		cliReq.Cookie["test1"].Value == "test1=testValue11,testValue12")
+	assert.True(t, cliReq.Cookie["test1"].Value == "test1=testValue12&test1=testValue11" ||
+		cliReq.Cookie["test1"].Value == "test1=testValue11&test1=testValue12")
 	assert.Equal(t, "test2=testValue2", cliReq.Cookie["test2"].Value)
 }
 
@@ -937,7 +937,7 @@ func TestAssignCookieArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.True(t, cliReq.Cookie["test"].Value == "test=****,testValue2" || cliReq.Cookie["test"].Value == "test=testValue2,****")
+	assert.True(t, cliReq.Cookie["test"].Value == "test=****&test=testValue2" || cliReq.Cookie["test"].Value == "test=testValue2&test=****")
 
 	apiParam.Style = util.Swag3StyleForm
 	apiParam.Explode = true
@@ -963,7 +963,7 @@ func TestAssignCookieArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	err = buildCookieParams(ctx, &cliReq)
 	assert.Nil(t, err)
-	assert.True(t, cliReq.Cookie["test"].Value == "test=****,testValue2" || cliReq.Cookie["test"].Value == "test=testValue2,****")
+	assert.True(t, cliReq.Cookie["test"].Value == "test=****&test=testValue2" || cliReq.Cookie["test"].Value == "test=testValue2&test=****")
 	util.DryRunMode = false
 }
 
@@ -1203,16 +1203,18 @@ func TestAssignFormDataArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
-	ctx.FormData = common.InputParams{
-		"test.1": &common.InputParam{Value: "testValue1", HasParsed: true},
-		"test.2": &common.InputParam{Value: "testValue2", HasParsed: true},
-	}
+	ctx.FormData = common.InputParams{"test.1": &common.InputParam{Value: "testValue1", HasParsed: true},
+		"test.2": &common.InputParam{Value: "testValue2", HasParsed: true}}
 	err := assignFormDataArrayParam(ctx, mpWriter, apiParam)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	mpWriter.Close()
+	err = mpWriter.Close()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	result := formDataBuff.String()
 	assert.Contains(t, result, `Content-Disposition: form-data; name="test"`)
 	assert.True(t, strings.Contains(result, "testValue1,testValue2") || strings.Contains(result, "testValue2,testValue1"))
@@ -1224,7 +1226,11 @@ func TestAssignFormDataArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	if err != nil {
 		return
 	}
-	mpWriter.Close()
+	err = mpWriter.Close()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	result = formDataBuff.String()
 	assert.Contains(t, result, `Content-Disposition: form-data; name="test"`)
 	assert.True(t, strings.Contains(result, "testValue1,testValue2") || strings.Contains(result, "testValue2,testValue1"))
@@ -1234,7 +1240,11 @@ func TestAssignFormDataArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	formDataBuff.Reset()
 	err = assignFormDataArrayParam(ctx, mpWriter, apiParam)
 	assert.Nil(t, err)
-	mpWriter.Close()
+	err = mpWriter.Close()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	result = formDataBuff.String()
 	assert.Contains(t, result, `Content-Disposition: form-data; name="test"`)
 	assert.True(t, strings.Contains(result, "testValue1 testValue2") || strings.Contains(result, "testValue2 testValue1"))

@@ -15,7 +15,6 @@ import (
 func buildBodyInner(cliReq *model.CLIRequest, bodyParams common.InputParams, sortedBodyParams [][]string) error {
 	var err error
 	var inputName string
-	cliReq.Body = nil
 	for _, name := range sortedBodyParams {
 		// 获取参数的参数名
 		inputName = strings.Join(name, util.Separator)
@@ -26,7 +25,12 @@ func buildBodyInner(cliReq *model.CLIRequest, bodyParams common.InputParams, sor
 		if !model.IsMatch(inputParam.MatchedApiType) {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, inputName))
 		}
-		if cliReq.Body, err = buildReqBody(cliReq.Body, inputParam, 0); err != nil {
+		if inputParam.MatchedApiParam.IsPlaceholder {
+			cliReq.Body, err = assignReqBodyValue(inputParam)
+		} else {
+			cliReq.Body, err = buildReqBody(cliReq.Body, inputParam, 0)
+		}
+		if err != nil {
 			return err
 		}
 	}

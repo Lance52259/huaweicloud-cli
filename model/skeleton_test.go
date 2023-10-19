@@ -193,21 +193,21 @@ func TestBuildBody_SkeletonDoc(t *testing.T) {
 
 func TestAssignDefault(t *testing.T) {
 	innerParam := common.InnerParam{Name: []string{"test"}, Default: "testValue", ParamType: string(StringType), Position: "body"}
-	assert.Equal(t, innerParam.Default, AssignDefault(innerParam))
+	assert.Equal(t, innerParam.Default, assignDefault(innerParam))
 	innerParam.Default = util.NullString
-	assert.Equal(t, util.NullString, AssignDefault(innerParam))
+	assert.Equal(t, util.NullString, assignDefault(innerParam))
 	innerParam.ParamType = string(ObjectType)
-	assert.Equal(t, map[string]interface{}{}, AssignDefault(innerParam))
+	assert.Equal(t, map[string]interface{}{}, assignDefault(innerParam))
 	innerParam.ParamType = string(BooleanType)
-	assert.Equal(t, false, AssignDefault(innerParam))
+	assert.Equal(t, false, assignDefault(innerParam))
 	innerParam.ParamType = string(IntegerType)
-	assert.Equal(t, 0, AssignDefault(innerParam))
+	assert.Equal(t, 0, assignDefault(innerParam))
 	innerParam.ParamType = string(FloatType)
-	assert.Equal(t, float64(0), AssignDefault(innerParam))
+	assert.Equal(t, float64(0), assignDefault(innerParam))
 	innerParam.ParamType = "array<array<array<float>>>"
-	assert.Equal(t, float64(0), AssignDefault(innerParam))
+	assert.Equal(t, float64(0), assignDefault(innerParam))
 	innerParam.ParamType = util.NullString
-	assert.Equal(t, util.NullString, AssignDefault(innerParam))
+	assert.Equal(t, util.NullString, assignDefault(innerParam))
 }
 
 func TestGenerateApiSkeleton(t *testing.T) {

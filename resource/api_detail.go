@@ -190,7 +190,7 @@ func parseApiDetailsData(responseBodyByte []byte) (*ApiDefinition, error) {
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
-// 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
+// 最新的为 createInstance,旧版本分别为createInstanceV2,createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*ApiDefinition, error) {
 	if isOpenApiV3(apiDefMap) {
 		return parseAndReturnApiDefinitionV3(apiDefMap)

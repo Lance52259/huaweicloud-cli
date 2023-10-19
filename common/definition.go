@@ -100,7 +100,7 @@ type InnerParam struct {
 	Format           string        `json:"Format,omitempty"`           // 参数的特殊格式
 	Explode          bool          `json:"Explode,omitempty"`          // 3.0数组的每个值是否生成单独的参数
 	IsPlaceholder    bool          `json:"IsPlaceholder,omitempty"`    // 参数可能未命名,此处保留参数的引用对象的名称,在参数名称为空时,将其作为参数名
-	LastMatched      LastMatched   `json:"-"`                          // 获取与当前入参关联的API参数:“完全匹配”优先,多个“部分匹配”的情况下,取第一个;匹配成功后将当前入参赋值给API的LastMatched,用于自动补全逻辑
+	LastMatched      LastMatched   `json:"-"`                          // 获取与当前入参关联的API参数:“完全匹配”优先,多个“部分匹配”的情况下,取第一个;匹配成功后将当前入参赋值给API的LastMatched,用于自动补全和校验必填参数的逻辑
 }
 
 type ParamMatchType int

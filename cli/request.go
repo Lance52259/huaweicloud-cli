@@ -336,24 +336,24 @@ func swag3QueryStyleArrayRender(values []string, name, style string, explode boo
 	switch style {
 	case util.Swag3StyleForm:
 		if explode {
-			// &name=value1&name=value2&name=value3
+			// 格式为&name=value1&name=value2&name=value3
 			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 		}
-		// &name=value1,value2,value3
+		// 格式为&name=value1,value2,value3
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Comma)
 	case util.Swag3StyleSpaceDelimited:
 		if explode {
-			// &name=value1&name=value2&name=value3
+			// 格式为&name=value1&name=value2&name=value3
 			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 		}
-		// &name=value1%20value2%20value3
+		// 格式为&name=value1%20value2%20value3
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.SpaceUrlEncodeStr)
 	case util.Swag3StylePipeDelimited:
 		if explode {
-			// &name=value1&name=value2&name=value3
+			// 格式为&name=value1&name=value2&name=value3
 			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 		}
-		// &name=value1|value2|value3
+		// 格式为&name=value1|value2|value3
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.VerticalLine)
 	}
 	return util.NullString
@@ -364,19 +364,19 @@ func swag2QueryCollectionFormatArrayRender(values []string, name, collectionForm
 	// 参考:https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#fixed-fields-7
 	switch collectionFormat {
 	case util.Swag2CollectionFormatCSV:
-		// &name=value1,value2
+		// 格式为&name=value1,value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Comma)
 	case util.Swag2CollectionFormatSSV:
-		// &name=value1 value2
+		// 格式为&name=value1 value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.OneSpaceStr)
 	case util.Swag2CollectionFormatTSV:
-		// &name=value1\tvalue2
+		// 格式为&name=value1\tvalue2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Tabs)
 	case util.Swag2CollectionFormatPipes:
-		// &name=value1|value2
+		// 格式为&name=value1|value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
-		// &name=value1&name=value2
+		// 格式为&name=value1&name=value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 	}
 	return util.NullString
@@ -426,36 +426,36 @@ func swag3StyleArrayRender(values []string, name, style string, explode bool) st
 	switch style {
 	case util.Swag3StyleMatrix:
 		if explode {
-			// ;name=value1;name=value2;name=value3
+			// 格式为;name=value1;name=value2;name=value3
 			return util.Semicolon + name + util.EqualSign + strings.Join(values, util.Semicolon+name+util.EqualSign)
 		}
-		// ;name=value1,value2,value3
+		// 格式为;name=value1,value2,value3
 		return util.Semicolon + name + util.EqualSign + strings.Join(values, util.Comma)
 	case util.Swag3StyleLabel:
 		if explode {
-			// .value1.value2.value3
+			// 格式为.value1.value2.value3
 			return util.Separator + strings.Join(values, util.Separator)
 		}
-		// .value1,value2,value3
+		// 格式为.value1,value2,value3
 		return util.Separator + strings.Join(values, util.Comma)
 	case util.Swag3StyleForm:
 		if explode {
-			// name=value1&name=value2&name=value3
+			// 格式为name=value1&name=value2&name=value3
 			return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 		}
-		// name=value1,value2,value3
+		// 格式为name=value1,value2,value3
 		return name + util.EqualSign + strings.Join(values, util.Comma)
 	case util.Swag3StyleSimple:
-		// value1,value2,value3
+		// 格式为value1,value2,value3
 		return strings.Join(values, util.Comma)
 	case util.Swag3StyleSpaceDelimited:
 		if !explode {
-			// value1%20value2%20value3
+			// 格式为value1%20value2%20value3
 			return strings.Join(values, util.SpaceUrlEncodeStr)
 		}
 	case util.Swag3StylePipeDelimited:
 		if !explode {
-			// value1|value2|value3
+			// 格式为value1|value2|value3
 			return strings.Join(values, util.VerticalLine)
 		}
 	}
@@ -467,19 +467,19 @@ func swag2CollectionFormatArrayRender(values []string, name, collectionFormat st
 	// 参考:https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#fixed-fields-7
 	switch collectionFormat {
 	case util.Swag2CollectionFormatCSV:
-		// value1,value2
+		// 格式为value1,value2
 		return strings.Join(values, util.Comma)
 	case util.Swag2CollectionFormatSSV:
-		// value1 value2
+		// 格式为value1 value2
 		return strings.Join(values, util.OneSpaceStr)
 	case util.Swag2CollectionFormatTSV:
-		// value1\tvalue2
+		// 格式为value1\tvalue2
 		return strings.Join(values, util.Tabs)
 	case util.Swag2CollectionFormatPipes:
-		// value1|value2
+		// 格式为value1|value2
 		return strings.Join(values, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
-		// name=value1&name=value2
+		// 格式为name=value1&name=value2
 		return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
 	}
 	return util.NullString
@@ -507,7 +507,9 @@ func buildRequestBody(ctx *model.Context, cliRequest *model.CLIRequest) error {
 		cliRequest.Body = bodyStr
 		return nil
 	}
-
+	if !cliRequest.HasBodyParams {
+		return nil
+	}
 	err := buildBody(ctx.BodyParams, cliRequest)
 	if err != nil {
 		return err
@@ -783,8 +785,8 @@ func assignCookieArrayParam(ctx *model.Context, p common.InnerParam, cliRequest 
 			return nil
 		}
 	}
-	// 无格式要求或格式不正确时,Swag3默认:style=form,故以"key=value1,value2,value3"的格式返回
-	cliRequest.Cookie[name] = &common.InputParam{Value: name + util.EqualSign + strings.Join(cookies, util.Comma), HasParsed: true}
+	// 无格式要求或格式不正确时,Swag3默认:style=form,explode=true,故以"key=value1&key=value2&key=value3"的格式返回
+	cliRequest.Cookie[name] = &common.InputParam{Value: name + util.EqualSign + strings.Join(cookies, resource.AddSign+name+util.EqualSign), HasParsed: true}
 	return nil
 }
 

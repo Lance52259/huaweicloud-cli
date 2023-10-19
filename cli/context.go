@@ -13,8 +13,11 @@ import (
 
 // BuildCLIContext 构建Context对象：处理参数存放位置和profile信息
 func BuildCLIContext(ctx *model.Context, regionValue *common.InputParam) error {
-	err := ctx.TransformInputParams()
+	err := isJsonInput(ctx)
 	if err != nil {
+		return err
+	}
+	if err = ctx.TransformInputParams(); err != nil {
 		return err
 	}
 	if err = checkRequiredParam(ctx); err != nil {
@@ -125,10 +128,10 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 	buildEndpointAndHostList(ctx, cliRequest)
 	var err error
 	if err = buildPath(ctx, cliRequest, regionValue); err != nil {
-		return err
+		return util.UseTagError(err)
 	}
 	if err = buildQuery(ctx, cliRequest); err != nil {
-		return err
+		return util.UseTagError(err)
 	}
 	if err = buildRequestBody(ctx, cliRequest); err != nil {
 		return err
@@ -137,7 +140,7 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 		return err
 	}
 	if err = buildHeader(ctx, cliRequest); err != nil {
-		return err
+		return util.UseTagError(err)
 	}
 	if err = buildCookie(ctx, cliRequest); err != nil {
 		return util.UseTagError(err)

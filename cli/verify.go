@@ -68,28 +68,28 @@ func requiredParamMissed(param common.InnerParam, serviceCategory string) bool {
 	return param.Required && !isInParamWhitelist(param, serviceCategory)
 }
 
-func isJsonInput(ctx *model.Context) (bool, error) {
+func isJsonInput(ctx *model.Context) error {
 	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput)
 	if jsonInputKey == util.NullString {
-		return false, nil
+		return nil
 	}
 	if jsonInputKey == config.JsonInputWithCli {
-		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+		return parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 	if !customizeBodyApi {
 		jsonInputValue.ParamPosition = common.SysAndApiPosParam
 		// 非特殊接口则不询问用户参数位置归属,直接返回jsonInput的值
-		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+		return parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	if err := model.IsInCustomizeBody(jsonInputValue, jsonInputKey, customizeBodyApi); err != nil {
-		return true, err
+		return err
 	}
 	if jsonInputValue.ParamPosition == common.SystemPosParam || jsonInputValue.ParamPosition == common.SysAndApiPosParam {
 		// 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
-		return true, parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
+		return parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
-	return false, nil
+	return nil
 }
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
@@ -106,31 +106,20 @@ func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *common.InputPa
 }
 
 func checkRequiredParam(ctx *model.Context) error {
-	jsonInput, err := isJsonInput(ctx)
-	if err != nil {
-		return err
-	}
-	requiredParams := getRequiredParams(ctx.Command)
-	if len(requiredParams) == 0 || jsonInput {
+	if ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonValue != util.NullString {
 		return nil
 	}
-	var containsRequire bool
-	var missedRequiredParam []string
-	var requiredName string
+	requiredParams := getRequiredParams(ctx.Command)
+	if len(requiredParams) == 0 {
+		return nil
+	}
+	missedRequiredParam := make([]string, 0)
 	for _, requireParam := range requiredParams {
-		containsRequire = false
-		requiredName = requireParam.GetParamName()
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
-		for _, paramValue := range ctx.InputParams {
-			if paramValue.MatchedApiParam.GetParamName() == requiredName {
-				containsRequire = true
-				break
-			}
-		}
-		if !containsRequire {
-			missedRequiredParam = append(missedRequiredParam, requiredName)
+		if len(requireParam.LastMatched.Total) == 0 && len(requireParam.LastMatched.Partial) == 0 {
+			missedRequiredParam = append(missedRequiredParam, requireParam.GetParamName())
 		}
 	}
 
@@ -231,15 +220,16 @@ func handleDuplicateParamError(paramKeyCur string) error {
 
 // 校验补全时的参数格式和是否重复
 func checkCompParamFormatAndDup(params []string, currentParam string) bool {
+	allParams := params
 	if model.IsParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
-		params = append(params, currentParam)
+		allParams = append(allParams, currentParam)
 	}
 	// 校验参数是否重复
-	if CheckDuplicateParam(params) != nil {
+	if CheckDuplicateParam(allParams) != nil {
 		return false
 	}
 	result := true
-	for _, v := range params {
+	for _, v := range allParams {
 		// 判断是否包含--help参数
 		if strings.EqualFold(v, util.ParamPrefix+util.Help) {
 			return true

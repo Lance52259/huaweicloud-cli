@@ -106,8 +106,7 @@ func replaceParamArrayReference(paramArr []interface{}) {
 }
 
 func parseQueryItem(itemMap map[string]interface{}, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
-	_, err := setOtherParamInBody(itemMap, inParam.Required, inParam, outParamArr)
-	return err
+	return setOtherParamInBody(itemMap, inParam.Required, inParam, outParamArr)
 }
 
 func isParamValid(p common.InnerParam) bool {
@@ -225,10 +224,10 @@ func setParamName(inParam *common.InnerParam, name string) {
 	inParam.IsPlaceholder = false
 }
 
-func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) (interface{}, error) {
+func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	refStr, ok := paramMap[tagRef].(string)
 	if !ok {
-		return nil, nil
+		return nil
 	}
 	refTmpArr := strings.Split(refStr, util.RefSeparator)
 	refName := refTmpArr[len(refTmpArr)-1]
@@ -236,7 +235,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam commo
 	if nextTmp, ok := paramMap[refName].(map[string]interface{}); ok {
 		return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 	}
-	return nil, nil
+	return nil
 }
 
 func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
@@ -404,10 +403,10 @@ func setParamRequired(paramMap map[string]interface{}, paramTmp *common.InnerPar
 	}
 }
 
-func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName string, inParam common.InnerParam, outParamArr *[]common.InnerParam) (value interface{}, err error) {
+func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName string, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	nextParam, ok := propertyMap[propertyName].(map[string]interface{})
 	if !ok {
-		return
+		return nil
 	}
 
 	paramTmp := common.InnerParam{Name: make([]string, len(inParam.Name)), SpecType: inParam.SpecType, IsPlaceholder: inParam.IsPlaceholder}
@@ -426,25 +425,18 @@ func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName s
 	return setBodyParams(nextParam, paramTmp.Required, paramTmp, outParamArr)
 }
 
-func parseProperties(paramMap map[string]interface{}, inParam common.InnerParam, propertyName string, outParamArr *[]common.InnerParam) (value interface{}, err error) {
+func parseProperties(paramMap map[string]interface{}, inParam common.InnerParam, propertyName string, outParamArr *[]common.InnerParam) error {
 	propertyMap, ok := paramMap[propertyName].(map[string]interface{})
 	if !ok {
-		return
+		return nil
 	}
-	valueArr := make(map[string]interface{}, len(propertyMap))
-	value = valueArr
+	var err error
 	for propertyKey := range propertyMap {
-		nextParam, ok := propertyMap[propertyKey].(map[string]interface{})
-		if !ok {
-			return
-		}
-		tmpKey := changeParamName(nextParam, propertyKey)
-		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr)
-		if err != nil {
-			return nil, err
+		if err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr); err != nil {
+			return err
 		}
 	}
-	return
+	return nil
 }
 
 func setParamArrayType(inParam *common.InnerParam, paramType string) {
@@ -468,7 +460,7 @@ func setParamArrayType(inParam *common.InnerParam, paramType string) {
 	inParam.ParamType = string(model.ArrayType)
 }
 
-func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.InnerParam, outParamArr *[]common.InnerParam) (interface{}, error) {
+func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	// 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题
 	for index := 0; index < len(*outParamArr); index++ {
 		comParam := (*outParamArr)[index]
@@ -494,65 +486,17 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.In
 	setParamDefault(paramMap, &inParam)
 	inParam.Position = pos
 	if !isParamValid(inParam) {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.GetParamName()))
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.GetParamName()))
 	}
 
 	*outParamArr = append(*outParamArr, inParam)
-	return model.AssignDefault(inParam), nil
+	return nil
 }
 
 func setItemType(paramMap map[string]interface{}, inParam *common.InnerParam) {
 	if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
 		setParamType(paramMap, inParam, false)
 	}
-}
-
-// 合并参数：把tmpValue的属性合并进value中
-func setArrayParamValue(tmpValue, value interface{}, paramName string) (interface{}, error) {
-	if tmpValueArr, ok := tmpValue.([]interface{}); ok {
-		// 合并array类型参数的allOf标签下的参数，构造数据时是长度为1的数组,参见parseProperties()，故只处理层级0；若allOf ref的参数为array，则allOf properties的必定为array
-		valueArr, isExist := value.([]interface{})
-		if !isExist {
-			util.CLIDebug(fmt.Sprintf("Failed to merge %s parameter. Cause: Parameter is not an array.", paramName))
-			return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-		}
-		if len(tmpValueArr) == 0 {
-			return value, nil
-		}
-		tmpValueMap, ok := tmpValueArr[0].(map[string]interface{})
-
-		if !ok {
-			util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", paramName))
-			return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-		}
-		for tmpKey := range tmpValueMap {
-			if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
-				tmpV[tmpKey] = tmpValueMap[tmpKey]
-			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: Target parameter is not a map.", tmpKey))
-				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-			}
-		}
-	} else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
-		// 合并OneOf，AnyOf参数，同层级合并
-		for tmpKey := range tmpValueMap {
-			if tmpV, isExist := value.(map[string]interface{}); isExist {
-				tmpV[tmpKey] = tmpValueMap[tmpKey]
-			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", tmpKey))
-				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-			}
-		}
-	}
-	return value, nil
-}
-
-// 当参数是数组类型是，用数组封装其body模板
-func setItemBody(paramMap map[string]interface{}, tagName string, value interface{}) interface{} {
-	if paramType, ok := paramMap[typeStr].(string); ok && tagName == tagItems && paramType == string(model.ArrayType) {
-		value = []interface{}{value}
-	}
-	return value
 }
 
 func mapAllKeyIsNullString(newMap map[string]interface{}) bool {
@@ -564,21 +508,20 @@ func mapAllKeyIsNullString(newMap map[string]interface{}) bool {
 	return true
 }
 
-func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) (value interface{}, err error) {
+func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	isHasNextParam := false
 	setItemType(paramMap, &inParam)
-
+	var err error
 	for tagName := range paramMap {
 		if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
 			if tagName == TagXml || tagName == "example" {
 				continue
 			}
 			changeParamType(tagName, tmp)
-			value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
+			err = setBodyParams(tmp, isRequired, inParam, outParamArr)
 			if err != nil {
-				return nil, err
+				return err
 			}
-			value = setItemBody(paramMap, tagName, value)
 			isHasNextParam = true
 			continue
 		}
@@ -593,19 +536,11 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 				continue
 			}
 			setParamType(paramMap, &inParam, false)
-			tmpValue, err := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
+			err = setBodyParams(tmpMap, isRequired, inParam, outParamArr)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			isHasNextParam = true
-			if value == nil {
-				value = tmpValue
-				continue
-			}
-			value, err = setArrayParamValue(tmpValue, value, inParam.SpecType)
-			if err != nil {
-				return nil, err
-			}
 		}
 	}
 
@@ -613,7 +548,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 		setParamName(&inParam, name)
 	}
 	if isHasNextParam {
-		return value, nil
+		return nil
 	}
 
 	return setOtherParamValueInBody(paramMap, inParam, outParamArr)
@@ -639,53 +574,36 @@ func changeParamName(paramMap map[string]interface{}, paramName string) string {
 	return paramName
 }
 
-func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) (interface{}, error) {
+func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	additionalMap, ok := paramMap[tagAdditionalProperties].(map[string]interface{})
 	if !ok {
 		util.CLIDebug("Failed to obtain additional properties parameter. Cause: Parameter does not exist.")
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
 	}
 
 	if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
-		tmpMap := make(map[string]interface{})
 		setParamName(&inParam, util.ParamObject)
 		inParam.ParamType = paramType
-		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
-		if err != nil {
-			return nil, err
-		}
-
-		tmpMap[util.NullString] = value
-
-		return tmpMap, nil
+		return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 	}
 
 	return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 }
 
-func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) (interface{}, error) {
+func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
-		tmpMap := make(map[string]interface{})
 		additionalMap := make(map[string]interface{})
-
-		// additionalProperties true  自定义格式
+		// additionalProperties true 自定义格式
 		setParamName(&inParam, util.ParamObject)
 		inParam.ParamType = paramType
 		additionalMap[tagType] = tagObject
-		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
-		if err != nil {
-			return nil, err
-		}
-
-		tmpMap[util.NullString] = value
-
-		return tmpMap, nil
+		return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 	}
 
-	return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
+	return util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
 }
 
-func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) (interface{}, error) {
+func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	if _, ok := paramMap[tagRef]; ok {
 		return setRefParam(paramMap, isRequired, inParam, outParamArr)
 	} else if propertiesMap, ok := paramMap[tagProperties].(map[string]interface{}); ok && len(propertiesMap) > 0 {
@@ -718,7 +636,7 @@ func getOtherParam(paramArr []interface{}, isSwagger3 bool) ([]common.InnerParam
 	return sortParams(otherParams)
 }
 
-func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]common.InnerParam, error) {
+func getBodyParam(paramArr []interface{}) ([]common.InnerParam, error) {
 	var bodyParams []common.InnerParam
 	// 拿到body参数对应的schema的map内容
 	bodyParam := common.InnerParam{Required: true}
@@ -735,7 +653,7 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]com
 			setParamPlaceholder(&bodyParam, apiName+"Body")
 		}
 	}
-	bodyMap[TagBody], err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams)
+	err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams)
 	if err != nil {
 		return nil, err
 	}
@@ -744,30 +662,28 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]com
 	return bodyParams, nil
 }
 
-func setApiDefinitionParam(paramArr []interface{}, apiDef *ApiDefinition, isSwagger3 bool) (map[string]interface{}, error) {
+func setApiDefinitionParam(paramArr []interface{}, apiDef *ApiDefinition, isSwagger3 bool) error {
 	// bodyMap是未来的request的body体模板
-	bodyMap := make(map[string]interface{})
+	var err error
 	// 构造非body体参数
-	otherParams, err := getOtherParam(paramArr, isSwagger3)
+	apiDef.Params, err = getOtherParam(paramArr, isSwagger3)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	// 构造body体参数，解析复杂的参数引用关系；并构建request的body体模板
-	bodyParams, err := getBodyParam(paramArr, bodyMap)
+	bodyParams, err := getBodyParam(paramArr)
 	if err != nil {
-		return nil, err
+		return err
+	}
+	if len(bodyParams) > 0 {
+		apiDef.Request.HasBodyParams = true
+		apiDef.Params = append(apiDef.Params, bodyParams...)
 	}
 
-	apiDef.Params = append(otherParams, bodyParams...)
-
-	return bodyMap, nil
+	return nil
 }
 
-func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *ApiDefinition) {
-	if bodyMap[TagBody] != nil {
-		apiDef.Request.Body = bodyMap[TagBody]
-	}
-
+func setApiDefinitionRequest(apiDef *ApiDefinition) {
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "{", "{{")
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "}", "}}")
 
@@ -789,12 +705,11 @@ func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, ap
 }
 
 func setApiDefinition(paramArr []interface{}, apiDef *ApiDefinition, isSwagger3 bool) error {
-	bodyMap, err := setApiDefinitionParam(paramArr, apiDef, isSwagger3)
-	if err != nil {
+	if err := setApiDefinitionParam(paramArr, apiDef, isSwagger3); err != nil {
 		return err
 	}
 
-	setApiDefinitionRequest(bodyMap, apiDef)
+	setApiDefinitionRequest(apiDef)
 
 	return nil
 }

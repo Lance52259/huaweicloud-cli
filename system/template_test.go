@@ -131,19 +131,29 @@ func TestGetTemplatePath(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, dirPath)
 
-	paramMap[config.DownloadPath] = &common.InputParam{Value: util.Asterisk, IsCustom: false, HasParsed: true}
-	dirPath, err = getTemplatePath(paramMap)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, util.NullString))
-	}
-
 	currentPath, err := os.Getwd()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	tempPath := filepath.Join(currentPath, "abc", "template.zip")
+
+	tempPath := filepath.Join(currentPath, "/>")
+	paramMap[config.DownloadPath] = &common.InputParam{Value: tempPath, IsCustom: false, HasParsed: true}
+	dirPath, err = getTemplatePath(paramMap)
+	if util.IsWindows() {
+		assert.NotNil(t, err)
+		if err != nil {
+			assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, util.NullString))
+		}
+	} else {
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		assert.Equal(t, tempPath, dirPath)
+		util.RemovePath(tempPath)
+	}
+	tempPath = filepath.Join(currentPath, "abc", "template.zip")
 	paramMap[config.DownloadPath] = &common.InputParam{Value: tempPath, HasParsed: true}
 	dirPath, err = getTemplatePath(paramMap)
 	assert.Nil(t, err)
@@ -274,14 +284,24 @@ func TestCheckInputPath(t *testing.T) {
 		return
 	}
 
-	path, err := checkInputPath("r*")
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "The filename, directory name, or volume label syntax is incorrect.")
+	tempPath := filepath.Join(currentPath, "r/>")
+	path, err := checkInputPath(tempPath)
+	if util.IsWindows() {
+		assert.NotNil(t, err)
+		if err != nil {
+			assert.Contains(t, err.Error(), "The filename, directory name, or volume label syntax is incorrect.")
+		}
+		assert.Equal(t, util.NullString, path)
+	} else {
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		assert.Equal(t, tempPath, path)
+		util.RemovePath(tempPath)
 	}
-	assert.Equal(t, util.NullString, path)
 
-	tempPath := filepath.Join(currentPath, "template-abc.zip")
+	tempPath = filepath.Join(currentPath, "template-abc.zip")
 	path, err = checkInputPath(tempPath)
 	assert.Nil(t, err)
 	if err != nil {
