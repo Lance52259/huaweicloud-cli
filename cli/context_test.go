@@ -23,7 +23,7 @@ var (
 	}, paramsForTestBuildBody...)
 )
 
-func TestNewCLIContext(t *testing.T) {
+func TestNewContext(t *testing.T) {
 	serviceCmd := append(commonServiceCmd, "--retry-count=a")
 	ctx, _, err := getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.RetryCount, "Min.: 0; max.: 5")))
@@ -76,7 +76,7 @@ func TestAccountAnonymousProfile(t *testing.T) {
 }
 
 func TestGetInputProjectId(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.HasProjectIdParam = true
 	ctx.AuthParams = common.InputParams{config.SystemProjectId: &common.InputParam{Value: "testProjectId", HasParsed: true}}
 
@@ -116,7 +116,7 @@ func TestGetInputProjectId(t *testing.T) {
 	assert.Equal(t, "test01", projectValue)
 	assert.Equal(t, model.ApiParamProjectId, projectKey)
 
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "xx", Content: &model.Skeleton{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "xx", Content: &model.Skeleton{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
 	ctx.AuthParams = common.InputParams{}
 	projectKey, projectValue, err = getInputProjectId(ctx)
 	assert.Nil(t, err)
@@ -131,13 +131,13 @@ func TestGetInputProjectId(t *testing.T) {
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	projectKey, projectValue := getJsonInputProjectId(ctx)
 	assert.Empty(t, projectKey)
 	assert.Empty(t, projectValue)
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonValue: "xx", Content: &model.Skeleton{Path: map[string]interface{}{config.SystemProjectId: "test01"}}}
+		JsonKey: config.JsonInput, JsonFile: "xx", Content: &model.Skeleton{Path: map[string]interface{}{config.SystemProjectId: "test01"}}}
 	projectKey, projectValue = getJsonInputProjectId(ctx)
 	assert.Equal(t, "project-id", projectKey)
 	assert.Equal(t, "test01", projectValue)

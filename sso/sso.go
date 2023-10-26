@@ -206,7 +206,7 @@ func visitBrowser(url string) string {
 	if err != nil {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
-		util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
+		return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
 	return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS)
 }

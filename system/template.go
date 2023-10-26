@@ -159,7 +159,7 @@ func templateDownload(paramMap common.InputParams) error {
 		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 		return nil
 	}
-	if err := getTemplateZipFromRemote(templateIdValue.Value, filePath); err != nil {
+	if err = getTemplateZipFromRemote(templateIdValue.Value, filePath); err != nil {
 		return err
 	}
 	util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS, filePath))
@@ -250,20 +250,11 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
 	if err != nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 	}
-	return handleWriteTemplateFile(os.WriteFile(dirPath, fileByte, 0600), dirPath)
-}
-
-func handleWriteTemplateFile(err error, dirPath string) error {
-	if err == nil {
-		return nil
+	if err = os.WriteFile(dirPath, fileByte, 0600); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
+			util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, dirPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	if os.IsPermission(err) {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
-	}
-	if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
-	}
-	return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+	return nil
 }
 
 func DoTemplate(ctx *model.Context) {

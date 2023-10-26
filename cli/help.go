@@ -43,13 +43,13 @@ func optionHelp(write io.Writer, flag bool) {
 func getSysParams() []string {
 	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		// 移动云不支持account认证相关参数
-		return []string{util.Help, util.Debug, util.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
+		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 			config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 			config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
 			config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
 			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
 	}
-	return []string{util.Help, util.Debug, util.DryRun, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
+	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
 		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
 		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
 		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,

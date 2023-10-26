@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package config
 
@@ -8,7 +9,7 @@ import (
 	"strings"
 )
 
-// 构造初始的outputInfo对象
+// BuildInitOutputInfo 构造初始的outputInfo对象
 func BuildInitOutputInfo() *util.OutputInfo {
 	return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsWithCli, TableRowsKey: OutputRowsWithCli, JsonFilterKey: JsonFilterWithCli}
 }
@@ -52,7 +53,7 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 	return nil
 }
 
-// 从入参中获取表格打印的字段和层级数据
+// GetColAndRowValues 从入参中获取表格打印的字段和层级数据
 func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 	var cols []string
 	if !strings.EqualFold(tableParam[OutputNum], util.FalseStr) {
@@ -80,7 +81,7 @@ func configCmdOutput(params common.InputParams, write io.Writer, originStr strin
 	util.ProcessOutput(originStr, opi, write)
 }
 
-// 校验输入的output参数
+// CheckAndSetOutputParams 校验输入的output参数
 func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputParams) error {
 	if len(optionParams) == 0 {
 		return nil

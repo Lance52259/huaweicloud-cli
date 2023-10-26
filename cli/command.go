@@ -72,6 +72,7 @@ func getParamSuggests(operations *resource.OperationList) []prompt.Suggest {
 		for _, opeDef := range operations.ApiList {
 			operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
 		}
+		sortPromptSuggest(operationList)
 		return operationList
 	}
 	for _, opeDef := range operations.ApiList {
@@ -89,6 +90,7 @@ func getParamSuggests(operations *resource.OperationList) []prompt.Suggest {
 
 		}
 	}
+	sortPromptSuggest(operationList)
 	return operationList
 }
 

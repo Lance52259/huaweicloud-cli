@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-// NewCLIContext 初始化空Context和其各参数集合
-func NewCLIContext() *Context {
+// NewContext 初始化空Context和其各参数集合
+func NewContext() *Context {
 	return &Context{
 		InputParams:    make(common.InputParams),
 		Options:        make(common.InputParams),

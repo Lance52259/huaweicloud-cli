@@ -34,7 +34,7 @@ func TestCheckMultiCmdInput(t *testing.T) {
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Service = "test"
 	err := getParamMapAndCheck(ctx)
 	assert.Nil(t, err)

@@ -15,7 +15,7 @@ import (
 )
 
 func TestOperatorMetaHelp(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	ctx.Command.Service = model.MetaOperate
 	ctx.Command.Operation = config.ClearOperation
@@ -39,14 +39,18 @@ func TestOperatorMetaHelp(t *testing.T) {
 }
 
 func TestOperatorMetaNoOperation(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	ctx.Command.Service = model.MetaOperate
-	inputParams := []common.InputParams{{},
+	inputParams := []common.InputParams{
+		{},
 		{"a": &common.InputParam{Value: util.NullString, HasParsed: true},
-			model.ParamClear: &common.InputParam{Value: util.NullString, HasParsed: true}},
+			model.ParamClear: &common.InputParam{Value: util.NullString, HasParsed: true},
+		},
 		{util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true},
-			model.ParamClear: &common.InputParam{Value: util.NullString, HasParsed: true}}}
+			model.ParamClear: &common.InputParam{Value: util.NullString, HasParsed: true},
+		},
+	}
 	for _, params := range inputParams {
 		ctx.InputParams = params
 		OperatorMeta(ctx)
@@ -62,7 +66,7 @@ func TestOperatorMetaNoOperation(t *testing.T) {
 }
 
 func TestOperatorMetaDownload(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	ctx.Command.Service = model.MetaOperate
 	ctx.Command.Operation = config.DownloadOperation

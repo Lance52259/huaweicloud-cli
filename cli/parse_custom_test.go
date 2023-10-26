@@ -27,7 +27,7 @@ func TestValueForDryRun(t *testing.T) {
 }
 
 func TestExecutionWhenCustomInJsonInput(t *testing.T) {
-	context := model.NewCLIContext()
+	context := model.NewContext()
 	err := executionWhenCustomInJsonInput(context, "xx", false)
 	assert.Nil(t, err)
 	if err != nil {

@@ -26,7 +26,7 @@ func (ctx *Context) TransformInputParams() error {
 			if nonCliReservedParam {
 				checkHasCliReservedParam(ctx.InputParams, paramKey, paramValue)
 			}
-			// 只存在旧系统参数时,旧系统参数为region时默认为接口参数(此时如果接口中确实有region,参数会放入接口中;如接口无region，参数会轮空),其他参数(如用户名...)默认为系统参数
+			// 只存在旧系统参数时,旧系统参数为region时默认为接口参数(此时如果接口中确实有region,参数会放入接口中;如接口无region,参数会轮空),其他参数(如用户名...)默认为系统参数
 			if err := ctx.transformParam(paramKey, paramValue, nonCliReservedParam); err != nil {
 				return err
 			}
@@ -208,7 +208,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *common
 		return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 	}
 	// 数组元素校验
-	if _, err = IsBaseTypeValueValid(innerParam, GetArrayParamType(innerParam.ParamType), paramKey, paramValue); err != nil {
+	if _, err = IsBaseTypeValueValid(innerParam, GetRowParamType(innerParam.ParamType), paramKey, paramValue); err != nil {
 		return err
 	}
 	// 数组元素个数校验
@@ -383,18 +383,15 @@ func GetMatchTypeBySplits(apiParam common.InnerParam, paramValue *common.InputPa
 	var found bool
 	for i, s := range apiParam.Name {
 		if s == util.ParamArray || s == util.ParamObject {
-			if before, after, found = strings.Cut(paramKey, util.Separator); found {
-				if (s == util.ParamArray && !util.IsDigits(before)) || after == util.NullString {
-					return common.NotMatched
-				}
-				inputKeys = append(inputKeys, before)
+			before, after, found = strings.Cut(paramKey, util.Separator)
+			if s == util.ParamArray && !util.IsDigits(before) || (found && after == util.NullString) {
+				return common.NotMatched
+			}
+			inputKeys = append(inputKeys, before)
+			if after != util.NullString {
 				paramKey = after
 				continue
 			}
-			if s == util.ParamArray && !util.IsDigits(paramKey) {
-				return common.NotMatched
-			}
-			inputKeys = append(inputKeys, paramKey)
 			if i == len(apiParam.Name)-1 {
 				paramValue.InputKey = inputKeys
 				return common.TotalMatched

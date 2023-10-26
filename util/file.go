@@ -89,7 +89,7 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	}
 	targetPath := filepath.Join(dir, objectName)
 	if IsPathExist(targetPath) && !IsMutual {
-		ConfirmationWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, objectName))
+		ConfirmationWithOutLineWrap(GetMessageWithTwoParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, dir, objectName))
 		var inputFlag bool
 		if inputFlag, err = ReadUserConfirm(); err != nil {
 			return err
@@ -102,10 +102,12 @@ func DownloadRspFileToLocal(fileName string, reader io.Reader) error {
 	IsMutual = false
 	var bodyByte []byte
 	if bodyByte, err = io.ReadAll(reader); err != nil {
-		return CliTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, fileName, GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error())))
+		return CliTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, fileName,
+			GetMessageWithOneParam(MSG_READ_RESPONSE_FAILED, err.Error())))
 	}
 	if err = os.WriteFile(targetPath, bodyByte, 0600); err != nil {
-		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, objectName, GetMessageWithTwoParam(MSG_WRITE_FILE_ERROR, targetPath, HandleOpenFileOrWriteFileByNoStatError(err))))
+		return UseTagError(GetMessageWithTwoParam(MSG_RESPONSE_FILE_DOWNLOAD_FAILED, objectName,
+			GetMessageWithTwoParam(MSG_WRITE_FILE_ERROR, targetPath, HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
 	Infoln(GetMessageWithOneParam(MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS, targetPath))
 	return nil
@@ -306,18 +308,14 @@ func GetDownloadPath(dirPath, fileName, fileSuffix string) (string, error) {
 			return NullString, err
 		}
 	}
-	dirPath = joinDirAndFileName(dirPath, fileName, fileSuffix)
-	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-		ConfirmationWithOutLineWrap(GetMessageWithOneParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
-		inputStr, err := ReadUserConfirm()
-		if err != nil {
+	filePath := joinDirAndFileName(dirPath, fileName, fileSuffix)
+	if _, err := os.Stat(filePath); !os.IsNotExist(err) {
+		ConfirmationWithOutLineWrap(GetMessageWithTwoParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, dirPath, filepath.Base(filePath)))
+		if inputStr, err := ReadUserConfirm(); err != nil || !inputStr {
 			return NullString, err
 		}
-		if !inputStr {
-			return NullString, nil
-		}
 	}
-	return dirPath, nil
+	return filePath, nil
 }
 
 func joinDirAndFileName(dirPath, fileName, fileSuffix string) string {

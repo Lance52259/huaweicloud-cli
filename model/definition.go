@@ -56,9 +56,9 @@ type Command struct {
 
 type (
 	JsonInputInfo struct {
-		JsonKey   string    // jsonInput参数的参数名
-		JsonValue string    // jsonInput参数的值，即文件名称
-		Content   *Skeleton // jsonInput参数解析后的结构体
+		JsonKey  string    // jsonInput参数的参数名
+		JsonFile string    // jsonInput参数的值，即文件名称
+		Content  *Skeleton // jsonInput参数解析后的结构体
 	}
 
 	skeletonFile struct {

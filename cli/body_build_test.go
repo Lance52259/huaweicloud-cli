@@ -19,8 +19,7 @@ func TestBuildBodyInner_Map_BaseType(t *testing.T) {
 		"external_fields.testKey": &common.InputParam{InputKey: []string{"external_fields", "testKey"},
 			Value: util.FalseStr, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched},
 	}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	sortedBodyParams := [][]string{{"external_fields", "testKey"}}
 	err := buildBodyInner(&cliReq, bodyParams, sortedBodyParams)
 	assert.Nil(t, err)
@@ -35,8 +34,7 @@ func TestBuildBodyInner_Map_NonSpecifyType(t *testing.T) {
 		"external_fields.testKey": &common.InputParam{InputKey: []string{"external_fields", "testKey"},
 			Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched},
 	}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	sortedBodyParams := [][]string{{"external_fields", "testKey"}}
 	err := buildBodyInner(&cliReq, bodyParams, sortedBodyParams)
 	assert.Nil(t, err)
@@ -51,8 +49,7 @@ func TestBuildBodyInner_Array_ItemType(t *testing.T) {
 		"external_fields.1": &common.InputParam{InputKey: []string{"external_fields", "1"},
 			Value: "testValue", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched},
 	}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	sortedBodyParams := [][]string{{"external_fields", "1"}}
 	err := buildBodyInner(&cliReq, bodyParams, sortedBodyParams)
 	assert.Nil(t, err)
@@ -67,8 +64,7 @@ func TestBuildBodyInner_EmptyMap(t *testing.T) {
 		"external_fields": &common.InputParam{InputKey: []string{"external_fields"},
 			Value: util.EmptyMap, HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.PartialMatched},
 	}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	sortedBodyParams := [][]string{{"external_fields"}}
 	err := buildBodyInner(&cliReq, bodyParams, sortedBodyParams)
 	assert.Nil(t, err)
@@ -100,8 +96,7 @@ func TestBuildBodyInner(t *testing.T) {
 			Value: util.EmptyArray, HasParsed: true, MatchedApiType: common.PartialMatched, MatchedApiParam: apiParam}}
 	sortedBodyParams := [][]string{{"ref", "test", "test"}, {"test", "1", "1", "1"}, {"test", "1", "2", "1"},
 		{"test", "1", "2", "2"}, {"test", "1", "3", "1"}, {"test", "2", "1", "1"}, {"test", "3", "1", "1"}, {"test", "3", "2"}}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	err := buildBodyInner(&cliReq, bodyParams, sortedBodyParams)
 	assert.Nil(t, err)
 	except := map[string]interface{}{"ref": map[string]interface{}{"test": map[string]interface{}{"test": true}},
@@ -129,8 +124,7 @@ func TestBuildBodyInner(t *testing.T) {
 }
 
 func TestBuildReqBody_ArrayOutOfRange(t *testing.T) {
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	apiParam := common.InnerParam{Name: []string{"rr", util.ParamArray}, ParamType: "array<boolean>", MaxItems: 2}
 	bodyParam := &common.InputParam{InputKey: []string{"rr", "1"},
 		Value: util.FalseStr, HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam}
@@ -162,8 +156,7 @@ func TestBuildReqBody_ArrayOutOfRange(t *testing.T) {
 }
 
 func TestBuildReqBody_Error(t *testing.T) {
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	apiParam := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(model.StringType)}
 	// 数组索引错误
 	bodyParam := &common.InputParam{InputKey: []string{"rr", "0", "test", "2", "cc"},
@@ -208,8 +201,7 @@ func TestBuildReqBody_Error(t *testing.T) {
 }
 
 func TestBuildReqBody_Success(t *testing.T) {
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	apiParam := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(model.StringType)}
 	// 数组索引错误
 	bodyParam := &common.InputParam{InputKey: []string{"rr", "1", "test", "1", "cc"},
@@ -256,8 +248,7 @@ func TestBuildReqBody_ArrayInArray(t *testing.T) {
 		{InputKey: []string{"1", "3"}, Value: "数组嵌套测试01", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched},
 		{InputKey: []string{"2", "1"}, Value: "数组嵌套测试02", HasParsed: true, MatchedApiParam: apiParam, MatchedApiType: common.TotalMatched},
 	}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	var err error
 	for _, param := range bodyParams {
 		(&cliReq).Body, err = buildReqBody((&cliReq).Body, &param, 0)
@@ -276,8 +267,7 @@ func TestBuildReqBody_Map_NameContainsDot(t *testing.T) {
 	testApiParam := common.InnerParam{Name: []string{"aa", "bb", "cc.dd/ee"}, ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	inputParam := &common.InputParam{InputKey: []string{"aa", "bb", "cc", "dd/ee"},
 		Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	var err error
 	inputParam.InputKey = []string{"aa", "bb", "cc.dd/ee"}
 	(&cliReq).Body, err = buildReqBody((&cliReq).Body, inputParam, 0)
@@ -291,8 +281,7 @@ func TestBuildReqBody_Map_NameContainsCustom(t *testing.T) {
 	testApiParam := common.InnerParam{Name: []string{"aa", util.ParamObject}, ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	inputParam := &common.InputParam{InputKey: []string{"aa", "bb/ee"},
 		Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	var err error
 	(&cliReq).Body, err = buildReqBody((&cliReq).Body, inputParam, 0)
 	assert.Nil(t, err)
@@ -311,8 +300,7 @@ func TestBuildReqBody_Array(t *testing.T) {
 		ParamType: string(model.ArrayStringType), Position: model.ParamPositionBody}
 	inputParam := &common.InputParam{InputKey: []string{"aa", "1"},
 		Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	var err error
 	(&cliReq).Body, err = buildReqBody((&cliReq).Body, inputParam, 0)
 	assert.Nil(t, err)
@@ -334,8 +322,7 @@ func TestBuildReqBody_BodyLevelIsNotArray(t *testing.T) {
 	testApiParam := common.InnerParam{Name: []string{"aa", "bb"}, ParamType: string(model.StringType), Position: model.ParamPositionBody}
 	inputParam := &common.InputParam{InputKey: []string{"aa", "bb"},
 		Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: testApiParam}
-	ctx := model.NewCLIContext()
-	cliReq := model.GetCliRequestFromCtx(ctx)
+	cliReq := model.GetCliRequestFromCtx(model.NewContext())
 	var err error
 	(&cliReq).Body, err = buildReqBody((&cliReq).Body, inputParam, 0)
 	assert.Nil(t, err)
@@ -377,8 +364,7 @@ func TestAssignReqBodyValue_TotalMatchNonType(t *testing.T) {
 		Value: "3", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam}
 	bodyValue, err := assignReqBodyValue(bodyParam)
 	assert.Nil(t, err)
-	except := "3"
-	assert.Equal(t, except, bodyValue)
+	assert.Equal(t, "3", bodyValue)
 }
 
 func TestAssignReqBodyValue_TotalMatchBase(t *testing.T) {
@@ -388,8 +374,7 @@ func TestAssignReqBodyValue_TotalMatchBase(t *testing.T) {
 		Value: "test", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam}
 	bodyValue, err := assignReqBodyValue(bodyParam)
 	assert.Nil(t, err)
-	except := "test"
-	assert.Equal(t, except, bodyValue)
+	assert.Equal(t, "test", bodyValue)
 
 	bodyParam.Value = "testValue"
 	bodyValue, err = assignReqBodyValue(bodyParam)
@@ -420,8 +405,7 @@ func TestAssignReqBodyValue_TotalMatchArray(t *testing.T) {
 		Value: "testValue", HasParsed: true, MatchedApiType: common.TotalMatched, MatchedApiParam: apiParam}
 	bodyValue, err := assignReqBodyValue(bodyParam)
 	assert.Nil(t, err)
-	except := "testValue"
-	assert.Equal(t, except, bodyValue)
+	assert.Equal(t, "testValue", bodyValue)
 
 	bodyParam.Value = "testValue1"
 	bodyValue, err = assignReqBodyValue(bodyParam)

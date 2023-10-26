@@ -1,4 +1,3 @@
-// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package model
 
@@ -14,16 +13,16 @@ import (
 )
 
 func TestUnmarshalJsonInput(t *testing.T) {
-	ctx := NewCLIContext()
+	ctx := NewContext()
 	err := ctx.UnmarshalJsonInput()
 	assert.Nil(t, err)
 
-	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInputWithCli, JsonValue: "test.txt", Content: &Skeleton{}}
+	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInputWithCli, JsonFile: "test.txt", Content: &Skeleton{}}
 	err = ctx.UnmarshalJsonInput()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.JsonKey, common.JsonSuffix)))
 
 	filePath := filepath.Join(common.RootPath, "test.json")
-	ctx.Command.JsonInputInfo.JsonValue = filePath
+	ctx.Command.JsonInputInfo.JsonFile = filePath
 	err = ctx.UnmarshalJsonInput()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, config.JsonInputWithCli, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 

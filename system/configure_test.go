@@ -91,7 +91,7 @@ Params:
 `
 
 func TestDoConfigureCmdHelp(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
 	DoConfigureCmd(ctx)

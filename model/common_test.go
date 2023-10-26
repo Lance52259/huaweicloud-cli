@@ -107,11 +107,11 @@ func TestBuildInvalidParamMess(t *testing.T) {
 	}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
-	assert.NotContains(t, mess, "...")
+	assert.NotContains(t, mess, config.Ellipsis)
 	inputParams["test4"] = &common.InputParam{Value: "test4", HasParsed: true}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
-	assert.Contains(t, mess, "...")
+	assert.Contains(t, mess, config.Ellipsis)
 }
 
 func TestSetGlobalModeFromConfiguration(t *testing.T) {

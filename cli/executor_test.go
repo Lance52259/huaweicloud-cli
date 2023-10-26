@@ -346,7 +346,7 @@ func TestNeedSkpParam(t *testing.T) {
 }
 
 func TestProcessResponse(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Output = &util.OutputInfo{}
 	processResponse(nil, ctx)
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}

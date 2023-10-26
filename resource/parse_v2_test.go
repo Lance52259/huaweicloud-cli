@@ -314,7 +314,7 @@ func TestParseQueryItem(t *testing.T) {
 	var outParamsArr []common.InnerParam
 	err := parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect := []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []common.InnerParam{{Name: []string{"job_type", util.ParamArray}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: string(model.ArrayStringType), Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 
@@ -326,7 +326,7 @@ func TestParseQueryItem(t *testing.T) {
 	itemsMap[maximum] = float64(63)
 	err = parseQueryItem(paramMap, inParam, &outParamsArr)
 	assert.Nil(t, err)
-	expect = []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+	expect = []common.InnerParam{{Name: []string{"job_type", util.ParamArray}, Position: model.ParamPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
 		ParamType: "array<float>", Format: "common", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
@@ -348,7 +348,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	var outParamsArr []common.InnerParam
 	err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
 	assert.Nil(t, err)
-	expect := []common.InnerParam{{Name: []string{"job_type", "[N]"}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []common.InnerParam{{Name: []string{"job_type", util.ParamArray}, Position: model.ParamPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: string(model.ArrayStringType), Usage: "this is job_type description", CollectionFormat: "csv", Format: "common", Explode: false}}
 	assert.Equal(t, expect, outParamsArr)
 }

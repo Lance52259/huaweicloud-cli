@@ -17,7 +17,7 @@ func TestShowVersion(t *testing.T) {
 		"\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []common.InputParams{{util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true}},
 		{"XXX": &common.InputParam{Value: util.NullString, HasParsed: true}}}
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Service = model.VersionOperate
 	ctx.Command.Operation = "XXX"
 	ctx.Write = write
@@ -47,7 +47,7 @@ func TestShowVersion(t *testing.T) {
 }
 
 func TestVersionCmdParamValid(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Service = "version"
 	ctx.Command.Operation = "test"
 	ctx.Write = write
@@ -66,7 +66,7 @@ func TestVersionCmdParamValid(t *testing.T) {
 }
 
 func TestVersionOperationHelp(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	versionOperationHelp(ctx)

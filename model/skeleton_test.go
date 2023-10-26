@@ -1,4 +1,3 @@
-// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package model
 
@@ -42,32 +41,32 @@ var (
 		{Name: []string{"server", "flavor"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType)},
 		{Name: []string{"server", "image"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType)},
 		{Name: []string{"server", "name"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType), MinLength: 1, MaxLength: 64},
-		{Name: []string{"server", "nics", "[N]", "subnet_id"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType)},
+		{Name: []string{"server", "nics", util.ParamArray, "subnet_id"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType)},
 		{Name: []string{"server", "root_volume", "volumetype"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType), EnumValue: []interface{}{"SATA", "SAS", "SSD", "GPSSD", "co-p1", "uh-l1", "ESSD", "GPSSD2", "ESSD2"}},
 		{Name: []string{"server", "vpcid"}, Position: ParamPositionBody, Required: true, ParamType: string(StringType), Pattern: "testPattern", MaxLength: math.MaxInt64},
 		{Name: []string{"dry_run"}, Position: ParamPositionBody, ParamType: string(BooleanType)},
 		{Name: []string{"server", "auto_terminate_time"}, Position: ParamPositionBody, ParamType: string(StringType), MinLength: 8, MaxLength: 26},
-		{Name: []string{"server", "data_volumes", "[N]", "cluster_id"}, Position: ParamPositionBody, ParamType: string(StringType), SpecType: "oneOf"},
+		{Name: []string{"server", "data_volumes", util.ParamArray, "cluster_id"}, Position: ParamPositionBody, ParamType: string(StringType), SpecType: "oneOf"},
 		{Name: []string{"server", "count"}, Position: ParamPositionBody, ParamType: string(IntegerType), Default: 1, Minimum: 1, Maximum: 500},
-		{Name: []string{"server", "data_volumes", "[N]", "cluster_type"}, Position: ParamPositionBody, ParamType: string(StringType), EnumValue: []interface{}{"DSS"}},
-		{Name: []string{"server", "data_volumes", "[N]", "extend", "specCode"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "data_volumes", "[N]", "extend", "type"}, Position: ParamPositionBody, ParamType: string(NumberType)},
+		{Name: []string{"server", "data_volumes", util.ParamArray, "cluster_type"}, Position: ParamPositionBody, ParamType: string(StringType), EnumValue: []interface{}{"DSS"}},
+		{Name: []string{"server", "data_volumes", util.ParamArray, "extend", "specCode"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "data_volumes", util.ParamArray, "extend", "type"}, Position: ParamPositionBody, ParamType: string(NumberType)},
 		{Name: []string{"server", "description"}, Position: ParamPositionBody, ParamType: string(StringType), MaxLength: 85},
 		{Name: []string{"server", "extend", "CB_CSBS_BACKUP"}, Position: ParamPositionBody, ParamType: string(FloatType), Default: 6.6, Minimum: 5.5, Maximum: 8.8},
 		{Name: []string{"server", "extend", "chargingMode"}, Position: ParamPositionBody, ParamType: string(StringType), EnumValue: []interface{}{"prePaid", "postPaid"}},
-		{Name: []string{"server", "data_volumes", "[N]", "extend", "resourceType"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "metadata", "{*}"}, Position: ParamPositionBody, ParamType: string(StringType), MaxLength: 255},
-		{Name: []string{"server", "nics", "[N]", "allowed_pairs", "[N]", "ii_address"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "nics", "[N]", "allowed_pairs", "[N]", "mc_address"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "nics", "[N]", "ii_address"}, Position: ParamPositionBody, ParamType: string(ObjectType)},
-		{Name: []string{"server", "nics", "[N]", "iiv6_bandwidth", "id"}, Position: ParamPositionBody, ParamType: string(FileType)},
-		{Name: []string{"server", "nics", "[N]", "iiv6_enable"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "data_volumes", util.ParamArray, "extend", "resourceType"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "metadata", util.ParamObject}, Position: ParamPositionBody, ParamType: string(StringType), MaxLength: 255},
+		{Name: []string{"server", "nics", util.ParamArray, "allowed_pairs", util.ParamArray, "ii_address"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "nics", util.ParamArray, "allowed_pairs", util.ParamArray, "mc_address"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "nics", util.ParamArray, "ii_address"}, Position: ParamPositionBody, ParamType: string(ObjectType)},
+		{Name: []string{"server", "nics", util.ParamArray, "iiv6_bandwidth", "id"}, Position: ParamPositionBody, ParamType: string(FileType)},
+		{Name: []string{"server", "nics", util.ParamArray, "iiv6_enable"}, Position: ParamPositionBody, ParamType: string(StringType)},
 		{Name: []string{"server", "as.scheduler_hints", "dedicated_host_id"}, Position: ParamPositionBody, ParamType: string(StringType)},
 		{Name: []string{"server", "as.scheduler_hints", "group"}, Position: ParamPositionBody, ParamType: string(StringType)},
 		{Name: []string{"server", "root_volume", "extend", "specCode"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "s_groups", "[N]", "id"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "server_tags", "[N]", "key"}, Position: ParamPositionBody, ParamType: string(StringType)},
-		{Name: []string{"server", "tags", "[N]"}, Position: ParamPositionBody, ParamType: string(ArrayStringType), MinItems: 2, MaxItems: 4},
+		{Name: []string{"server", "s_groups", util.ParamArray, "id"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "server_tags", util.ParamArray, "key"}, Position: ParamPositionBody, ParamType: string(StringType)},
+		{Name: []string{"server", "tags", util.ParamArray}, Position: ParamPositionBody, ParamType: string(ArrayStringType), MinItems: 2, MaxItems: 4},
 	}
 
 	apiSkeletonBodyParam = map[string]interface{}{
@@ -84,7 +83,7 @@ var (
 				"extend": map[string]interface{}{
 					"resourceType": util.NullString,
 					"specCode":     util.NullString,
-					"type":         0}}},
+					"type":         float64(0)}}},
 			"description": util.NullString,
 			"extend": map[string]interface{}{
 				"CB_CSBS_BACKUP": 6.6,
@@ -158,9 +157,9 @@ var (
 func TestBuildBody_SkeletonDoc(t *testing.T) {
 	// 新建SkeletonBodyDoc
 	s := newSkeletonFile()
-	p := common.InnerParam{Name: []string{"rr", "[N]", "{*}", "[N]", "cc"}, ParamType: string(StringType)}
+	p := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(StringType)}
 	var err error
-	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDocBody)
+	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDoc)
 	assert.Nil(t, err)
 	except := map[string]interface{}{
 		"rr": []interface{}{map[string]interface{}{
@@ -168,8 +167,8 @@ func TestBuildBody_SkeletonDoc(t *testing.T) {
 	assert.Equal(t, except, s.docs.Body)
 
 	// 追加SkeletonBodyDoc
-	p = common.InnerParam{Name: []string{"rr", "[N]", "ee", "pp", "{*}"}, ParamType: string(StringType)}
-	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDocBody)
+	p = common.InnerParam{Name: []string{"rr", util.ParamArray, "ee", "pp", util.ParamObject}, ParamType: string(StringType)}
+	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDoc)
 	assert.Nil(t, err)
 	except = map[string]interface{}{
 		"rr": []interface{}{map[string]interface{}{
@@ -179,15 +178,15 @@ func TestBuildBody_SkeletonDoc(t *testing.T) {
 	assert.Equal(t, except, s.docs.Body)
 
 	// 追加SkeletonBodyDoc时错误:array层级追加的不是array
-	p = common.InnerParam{Name: []string{"rr", "uu", "ee", "pp", "{*}"}, ParamType: string(StringType)}
-	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDocBody)
+	p = common.InnerParam{Name: []string{"rr", "uu", "ee", "pp", util.ParamObject}, ParamType: string(StringType)}
+	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDoc)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), "uu"))))
 	assert.Equal(t, except, s.docs.Body)
 
 	// 追加SkeletonBodyDoc时错误:map层级追加的不是map
-	p = common.InnerParam{Name: []string{"rr", "[N]", "[N]", "pp", "{*}"}, ParamType: string(StringType)}
-	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDocBody)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), "[N]"))))
+	p = common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamArray, "pp", util.ParamObject}, ParamType: string(StringType)}
+	s.docs.Body, err = buildSkeletonBody(s.docs.Body, p, 0, skeletonDoc)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), util.ParamArray))))
 	assert.Equal(t, except, s.docs.Body)
 }
 
@@ -204,7 +203,7 @@ func TestAssignDefault(t *testing.T) {
 	assert.Equal(t, 0, assignDefault(innerParam))
 	innerParam.ParamType = string(FloatType)
 	assert.Equal(t, float64(0), assignDefault(innerParam))
-	innerParam.ParamType = "array<array<array<float>>>"
+	innerParam.ParamType = "array<array<array<number>>>"
 	assert.Equal(t, float64(0), assignDefault(innerParam))
 	innerParam.ParamType = util.NullString
 	assert.Equal(t, util.NullString, assignDefault(innerParam))
@@ -219,8 +218,6 @@ func TestGenerateApiSkeleton(t *testing.T) {
 	if util.IsPathExist(fileName) {
 		util.RemovePath(fileName)
 	}
-	assert.False(t, util.IsPathExist(fileName))
-
 	assert.Nil(t, cmd.GenerateApiSkeleton())
 	assert.False(t, util.IsPathExist(fileName))
 
@@ -234,7 +231,6 @@ func TestGenerateSkeleton(t *testing.T) {
 	cmd := NewCommand()
 	cmd.Service = "testService"
 	cmd.Operation = "testOperation"
-
 	sf := newSkeletonFile()
 	cmd.Params = apiParam
 	cmd.Params = append(cmd.Params,
@@ -265,7 +261,7 @@ func TestSkeletonFile_BuildByPosition(t *testing.T) {
 	exceptParams := &Skeleton{Header: map[string]interface{}{"testHeader": []interface{}{util.NullString}},
 		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc := &Skeleton{Header: map[string]interface{}{"testHeader": common.InnerParam{Required: true, ParamType: "string"}},
+	exceptDoc := &Skeleton{Header: map[string]interface{}{"testHeader": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
 		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
@@ -273,14 +269,14 @@ func TestSkeletonFile_BuildByPosition(t *testing.T) {
 	assert.Nil(t, sf.buildByPosition(p))
 	exceptParams.Path = map[string]interface{}{"testPath": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc.Path = map[string]interface{}{"testPath": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Path = map[string]interface{}{"testPath": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
 
 	p = common.InnerParam{Name: []string{"testQuery", util.ParamArray}, Position: ParamPositionQuery, Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
 	exceptParams.Query = map[string]interface{}{"testQuery": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc.Query = map[string]interface{}{"testQuery": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Query = map[string]interface{}{"testQuery": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
 
 	p = common.InnerParam{
@@ -288,7 +284,7 @@ func TestSkeletonFile_BuildByPosition(t *testing.T) {
 	assert.Nil(t, sf.buildByPosition(p))
 	exceptParams.Cookie = map[string]interface{}{"testCookie": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc.Cookie = map[string]interface{}{"testCookie": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Cookie = map[string]interface{}{"testCookie": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
 
 	p = common.InnerParam{
@@ -296,7 +292,7 @@ func TestSkeletonFile_BuildByPosition(t *testing.T) {
 	assert.Nil(t, sf.buildByPosition(p))
 	exceptParams.FormData = map[string]interface{}{"testFormData": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc.FormData = map[string]interface{}{"testFormData": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.FormData = map[string]interface{}{"testFormData": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
 
 	p = common.InnerParam{
@@ -316,7 +312,7 @@ func TestSkeletonFile_BuildHeader(t *testing.T) {
 	exceptParams := &Skeleton{Header: map[string]interface{}{"testHeaderArray": []interface{}{util.NullString}},
 		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc := &Skeleton{Header: map[string]interface{}{"testHeaderArray": common.InnerParam{Required: true, ParamType: "string"}},
+	exceptDoc := &Skeleton{Header: map[string]interface{}{"testHeaderArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
 		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
@@ -324,7 +320,7 @@ func TestSkeletonFile_BuildHeader(t *testing.T) {
 	sf.buildHeader(p)
 	exceptParams.Header = map[string]interface{}{"testHeaderArray": []interface{}{util.NullString}, "testHeader": util.NullString}
 	assert.EqualValues(t, exceptParams, sf.params)
-	exceptDoc.Header = map[string]interface{}{"testHeaderArray": common.InnerParam{Required: true, ParamType: "string"}, "testHeader": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Header = map[string]interface{}{"testHeaderArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}, "testHeader": common.InnerParam{Required: true, ParamType: "string"}}
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
@@ -337,7 +333,7 @@ func TestSkeletonFile_BuildPath(t *testing.T) {
 		Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptParams, sf.params)
 	exceptDoc := &Skeleton{Header: map[string]interface{}{},
-		Path:  map[string]interface{}{"testPathArray": common.InnerParam{Required: true, ParamType: "string"}},
+		Path:  map[string]interface{}{"testPathArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
 		Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
@@ -345,7 +341,7 @@ func TestSkeletonFile_BuildPath(t *testing.T) {
 	sf.buildPath(p)
 	exceptParams.Path = map[string]interface{}{"testPathArray": []interface{}{util.NullString}, "testPath": util.NullString}
 	assert.EqualValues(t, exceptParams, sf.params)
-	exceptDoc.Path = map[string]interface{}{"testPathArray": common.InnerParam{Required: true, ParamType: "string"}, "testPath": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Path = map[string]interface{}{"testPathArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}, "testPath": common.InnerParam{Required: true, ParamType: "string"}}
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
@@ -358,7 +354,7 @@ func TestSkeletonFile_BuildQuery(t *testing.T) {
 		FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptParams, sf.params)
 	exceptDoc := &Skeleton{Header: map[string]interface{}{}, Path: map[string]interface{}{},
-		Query:    map[string]interface{}{"testQueryArray": common.InnerParam{Required: true, ParamType: "string"}},
+		Query:    map[string]interface{}{"testQueryArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
 		FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
@@ -366,7 +362,7 @@ func TestSkeletonFile_BuildQuery(t *testing.T) {
 	sf.buildQuery(p)
 	exceptParams.Query = map[string]interface{}{"testQueryArray": []interface{}{util.NullString}, "testQuery": util.NullString}
 	assert.EqualValues(t, exceptParams, sf.params)
-	exceptDoc.Query = map[string]interface{}{"testQueryArray": common.InnerParam{Required: true, ParamType: "string"}, "testQuery": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Query = map[string]interface{}{"testQueryArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}, "testQuery": common.InnerParam{Required: true, ParamType: "string"}}
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
@@ -379,7 +375,7 @@ func TestSkeletonFile_BuildFormData(t *testing.T) {
 		Cookie:   map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptParams, sf.params)
 	exceptDoc := &Skeleton{Header: map[string]interface{}{}, Path: map[string]interface{}{}, Query: map[string]interface{}{},
-		FormData: map[string]interface{}{"testFormDataArray": common.InnerParam{Required: true, ParamType: "string"}},
+		FormData: map[string]interface{}{"testFormDataArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
 		Cookie:   map[string]interface{}{}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
@@ -387,7 +383,7 @@ func TestSkeletonFile_BuildFormData(t *testing.T) {
 	sf.buildFormData(p)
 	exceptParams.FormData = map[string]interface{}{"testFormDataArray": []interface{}{util.NullString}, "testFormData": util.NullString}
 	assert.EqualValues(t, exceptParams, sf.params)
-	exceptDoc.FormData = map[string]interface{}{"testFormDataArray": common.InnerParam{Required: true, ParamType: "string"}, "testFormData": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.FormData = map[string]interface{}{"testFormDataArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}, "testFormData": common.InnerParam{Required: true, ParamType: "string"}}
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
@@ -401,52 +397,54 @@ func TestSkeletonFile_BuildCookie(t *testing.T) {
 	assert.Equal(t, exceptParams, sf.params)
 	exceptDoc := &Skeleton{Header: map[string]interface{}{}, Path: map[string]interface{}{},
 		Query: map[string]interface{}{}, FormData: map[string]interface{}{},
-		Cookie: map[string]interface{}{"testCookieArray": common.InnerParam{Required: true, ParamType: "string"}}, Body: nil}
+		Cookie: map[string]interface{}{"testCookieArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}, Body: nil}
 	assert.Equal(t, exceptDoc, sf.docs)
 
 	p = common.InnerParam{Name: []string{"testCookie"}, Position: ParamPositionCookie, Required: true, ParamType: string(StringType)}
 	sf.buildCookie(p)
 	exceptParams.Cookie = map[string]interface{}{"testCookieArray": []interface{}{util.NullString}, "testCookie": util.NullString}
 	assert.EqualValues(t, exceptParams, sf.params)
-	exceptDoc.Cookie = map[string]interface{}{"testCookieArray": common.InnerParam{Required: true, ParamType: "string"}, "testCookie": common.InnerParam{Required: true, ParamType: "string"}}
+	exceptDoc.Cookie = map[string]interface{}{"testCookieArray": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}, "testCookie": common.InnerParam{Required: true, ParamType: "string"}}
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
 func TestSkeletonFile_BuildBody(t *testing.T) {
 	s := newSkeletonFile()
-	p := common.InnerParam{Name: []string{"rr", "[N]", "{*}", "[N]", "cc"}, ParamType: string(StringType)}
+	p := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(StringType)}
 	err := s.buildBody(p)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	exceptParams := map[string]interface{}{
-		"rr": []interface{}{map[string]interface{}{
-			util.NullString: []interface{}{map[string]interface{}{"cc": ""}}}}}
+		"rr": []interface{}{map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": ""}}}}}
 	assert.Equal(t, exceptParams, s.params.Body)
 	exceptDocs := map[string]interface{}{
-		"rr": []interface{}{map[string]interface{}{
-			util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}}}}}
+		"rr": []interface{}{map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}}}}}
 	assert.Equal(t, exceptDocs, s.docs.Body)
 
-	p = common.InnerParam{Name: []string{"rr", "[N]", "test", "aa", "bb"}, ParamType: string(StringType)}
+	p = common.InnerParam{Name: []string{"rr", util.ParamArray, "test", "aa", "bb"}, ParamType: string(StringType)}
 	err = s.buildBody(p)
 	assert.Nil(t, err)
-	exceptParams = map[string]interface{}{
-		"rr": []interface{}{map[string]interface{}{
-			util.NullString: []interface{}{map[string]interface{}{"cc": ""}},
-			"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": ""}}}}}
+	exceptParams = map[string]interface{}{"rr": []interface{}{map[string]interface{}{
+		util.NullString: []interface{}{map[string]interface{}{"cc": ""}},
+		"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": ""}}}}}
 	assert.Equal(t, exceptParams, s.params.Body)
-	exceptDocs = map[string]interface{}{
-		"rr": []interface{}{map[string]interface{}{
-			util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}},
-			"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": assignDoc(p)}}}}}
+	exceptDocs = map[string]interface{}{"rr": []interface{}{map[string]interface{}{
+		util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}},
+		"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": assignDoc(p)}}}}}
 	assert.Equal(t, exceptDocs, s.docs.Body)
 
-	p = common.InnerParam{Name: []string{"rr", "vv", "{*}", "[N]", "cc"}, ParamType: string(StringType)}
+	p = common.InnerParam{Name: []string{"rr", "vv", util.ParamObject, util.ParamArray, "cc"}, ParamType: string(StringType)}
 	err = s.buildBody(p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), "vv"))))
 
 	s = newSkeletonFile()
 	err = s.buildBody(p)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	exceptParams = map[string]interface{}{
 		"rr": map[string]interface{}{
 			"vv": map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": ""}}}}}
@@ -455,52 +453,18 @@ func TestSkeletonFile_BuildBody(t *testing.T) {
 		"rr": map[string]interface{}{
 			"vv": map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}}}}}
 	assert.Equal(t, exceptDocs, s.docs.Body)
-	p = common.InnerParam{Name: []string{"rr", "[N]", "{*}", "[N]", "cc"}, ParamType: string(StringType)}
+
+	p = common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(StringType)}
 	err = s.buildBody(p)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), "[N]"))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, util.GetMessageWithTwoParam(util.MSG_JSON_SKELETON_PARAM_LEVEL_ERROR, p.GetParamName(), util.ParamArray))))
 }
 
 func TestIsHiddenParams(t *testing.T) {
-	p := common.InnerParam{Name: []string{"rr", "[N]"}, Position: ParamPositionQuery, ParamType: string(StringType)}
+	p := common.InnerParam{Name: []string{"rr", util.ParamArray}, Position: ParamPositionQuery, ParamType: string(StringType)}
 	assert.False(t, IsHiddenParams(p, meetingServer))
 	p = common.InnerParam{Name: []string{HeaderAuthorization}, Position: ParamPositionHeader, ParamType: string(StringType)}
 	assert.False(t, IsHiddenParams(p, meetingServer))
 	assert.True(t, IsHiddenParams(p, "test"))
-}
-
-func TestGetRequestTemplateBody(t *testing.T) {
-	req := CLIRequest{}
-	mapBody, err := GetRequestTemplateBody(req)
-	assert.Nil(t, err)
-	assert.Nil(t, mapBody)
-
-	req.Body = util.NullString
-	mapBody, err = GetRequestTemplateBody(req)
-	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, mapBody)
-
-	req.Body = "test"
-	mapBody, err = GetRequestTemplateBody(req)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "invalid character")
-	}
-	assert.Nil(t, mapBody)
-
-	req.Body = `{"test": "test"}`
-	mapBody, err = GetRequestTemplateBody(req)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"test": "test"}, mapBody)
-
-	req.Body = map[string]interface{}{"test": "test"}
-	mapBody, err = GetRequestTemplateBody(req)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"test": "test"}, mapBody)
-
-	req.Body = []interface{}{"test"}
-	mapBody, err = GetRequestTemplateBody(req)
-	assert.Nil(t, err)
-	assert.Equal(t, []interface{}{"test"}, mapBody)
 }
 
 func TestSaveFile(t *testing.T) {
@@ -519,7 +483,6 @@ func TestSaveFile(t *testing.T) {
 	if util.IsPathExist(fileName) {
 		util.RemovePath(fileName)
 	}
-	assert.False(t, util.IsPathExist(fileName))
 	assert.Nil(t, sf.saveFile(cmd.Service, cmd.Operation))
 	assert.True(t, util.IsPathExist(fileName))
 	util.RemovePath(fileName)

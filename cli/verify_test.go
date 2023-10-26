@@ -158,7 +158,7 @@ func TestIsJsonInput(t *testing.T) {
 		return
 	}
 	assert.Equal(t, config.JsonInput, ctx.Command.JsonInputInfo.JsonKey)
-	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonValue)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonFile)
 
 	ctx.Command.JsonInputInfo = nil
 	ctx.Command.Service = "Meeting"
@@ -182,7 +182,7 @@ func TestIsJsonInput(t *testing.T) {
 		return
 	}
 	assert.Equal(t, config.JsonInputWithCli, ctx.Command.JsonInputInfo.JsonKey)
-	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonValue)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonFile)
 
 	ctx.Command.JsonInputInfo = nil
 	ctx.InputParams = common.InputParams{config.JsonInputWithCli: &common.InputParam{Value: util.NullString, HasParsed: true}}
@@ -266,7 +266,7 @@ func TestCheckRequiredParam_JsonInput(t *testing.T) {
 	}
 	assert.Equal(t, "br-iaas-odin1", region.Value)
 
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "test.json"}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	ctx.Command.JsonInputInfo = nil
@@ -399,19 +399,19 @@ func TestIsSpecialCategory(t *testing.T) {
 
 func TestCheckCompParamFormatAndDup(t *testing.T) {
 	complete := &Complete{Parameter: []string{"--lang=", util.ParamPrefix + util.Help}, CurrentArgs: "--lang"}
-	dup := checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup := checkCompParamFormatAndDup(complete)
 	assert.True(t, dup)
 
 	complete.CurrentArgs = "--lang="
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.False(t, dup)
 
 	complete.Parameter = []string{"--lang=en", "--help=rr"}
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.False(t, dup)
 
 	complete.Parameter = []string{"--lang=en", "--debuG", "--mode=AKSK"}
 	complete.CurrentArgs = "--profile="
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.True(t, dup)
 }

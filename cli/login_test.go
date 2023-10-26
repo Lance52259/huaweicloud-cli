@@ -167,7 +167,10 @@ func TestPrepareObtainAccountTokenParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	input := []string{"--offset=1", util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUsername", util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword", util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomain", util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"}
+	input := []string{"--offset=1", util.ParamPrefix + config.UserNameWithCli + util.EqualSign + "testUsername",
+		util.ParamPrefix + config.PasswordWithCli + util.EqualSign + "testPassword",
+		util.ParamPrefix + config.DomainWithCli + util.EqualSign + "testDomain",
+		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"}
 	params := parseInputUserParamToMapForTest(input)
 	err = prepareObtainAccountTokenParam(ctx, params, true, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli)))
@@ -249,7 +252,7 @@ func TestObtainTokenFromRsp(t *testing.T) {
 }
 
 func TestObtainTokenFromRemote(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	result, err := obtainAccountTokenFromRemote(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
 		"build request host failed"))))
@@ -257,17 +260,29 @@ func TestObtainTokenFromRemote(t *testing.T) {
 
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "AddResource"
-	ctx.InputParams = common.InputParams{"offset": &common.InputParam{Value: "1", HasParsed: true},
-		config.UserNameWithCli: &common.InputParam{Value: "testUserName", HasParsed: true},
-		config.PasswordWithCli: &common.InputParam{Value: "testPassword", HasParsed: true},
-		config.DomainWithCli:   &common.InputParam{Value: "testDomain", HasParsed: true},
-		config.RegionWithCli:   &common.InputParam{Value: "testRegion", HasParsed: true},
-	}
 	ctx.Command.Request = model.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}
 	result, err = obtainAccountTokenFromRemote(ctx)
 	assert.Len(t, result, 0)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
 		`parse "://testHost": missing protocol scheme`)))
+
+	ctx.AuthParams = common.InputParams{"offset": &common.InputParam{Value: "1", HasParsed: true},
+		config.UserNameWithCli: &common.InputParam{Value: "testUserName", HasParsed: true},
+		config.PasswordWithCli: &common.InputParam{Value: "testPassword", HasParsed: true},
+		config.DomainWithCli:   &common.InputParam{Value: "testDomain", HasParsed: true},
+		config.RegionWithCli:   &common.InputParam{Value: "testRegion", HasParsed: true},
+	}
+	ctx.Command.Profile = &config.Profile{Region: "cn-north-7"}
+	if err = prepareObtainAccountTokenParam(ctx, ctx.AuthParams, ctx.Command.HasProjectIdParam, false); err != nil {
+		return
+	}
+	result, err = obtainAccountTokenFromRemote(ctx)
+	assert.Len(t, result, 0)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+	}
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
@@ -376,7 +391,7 @@ func TestBuildProfileByToken(t *testing.T) {
 }
 
 func TestBuildTempInputTokenProfile(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.AuthParams = common.InputParams{config.XAuthToken: &common.InputParam{Value: "token", HasParsed: true}}
 	ctx.Command.HasProjectIdParam = true
 	profile := &config.Profile{}
@@ -403,7 +418,7 @@ func TestBuildTempInputTokenProfile(t *testing.T) {
 }
 
 func TestBuildTempAKSKProfile(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.AuthParams = common.InputParams{
 		config.SecurityTokenWithCli: &common.InputParam{Value: "Eugxxos", HasParsed: true},
 	}

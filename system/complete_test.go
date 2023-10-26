@@ -175,7 +175,7 @@ func TestAutoCompleteHelp(t *testing.T) {
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	DoAutoCompleteCmd(ctx)
 	ctx.Command.Service = model.AutoCompleteOperate

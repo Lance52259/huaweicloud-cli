@@ -146,8 +146,8 @@ func IsBaseTypeValueValid(innerParam *common.InnerParam, paramType, paramKey, pa
 	return paramValue, nil
 }
 
-// GetArrayParamType 获取数组类型参数的最里层的参数类型
-func GetArrayParamType(paramType string) string {
+// GetRowParamType 获取参数的原始类型:数组类型参数的最里层的参数类型
+func GetRowParamType(paramType string) string {
 	if !IsArrayParamType(paramType) {
 		return paramType
 	}

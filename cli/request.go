@@ -52,12 +52,13 @@ func buildEndpointAndHostList(ctx *model.Context, cliRequest *model.CLIRequest) 
 }
 
 func buildPath(ctx *model.Context, cliRequest *model.CLIRequest, regionValue *common.InputParam) error {
-	if !strings.Contains(cliRequest.Path, "{{") {
+	count := strings.Count(cliRequest.Path, "{{")
+	if count == 0 {
 		ctx.DebugRequest.Path = cliRequest.Path
 		return nil
 	}
-	pathParams := make(map[string]string, strings.Count(cliRequest.Path, "{{"))
-	debugPathParams := make(map[string]string, strings.Count(cliRequest.Path, "{{"))
+	pathParams := make(map[string]string, count)
+	debugPathParams := make(map[string]string, count)
 	if ctx.HaveParsedJsonInput() && ctx.Command.JsonInputInfo.Content.Path != nil {
 		result, err := assembleJsonInputParams(ctx, ctx.Command.JsonInputInfo.Content.Path)
 		if err != nil {
@@ -120,7 +121,7 @@ func assignPathArrayParam(ctx *model.Context, p common.InnerParam, pathParams, d
 		}
 		return nil
 	}
-	name := p.Name[0]
+	name := model.GetNonBodyParamName(p)
 	if supportSwag3StyleArrayRender(p) {
 		if pathStr := swag3StyleArrayRender(paths, name, p.Style, p.Explode); pathStr != util.NullString {
 			pathParams[name] = pathStr
@@ -315,7 +316,7 @@ func assignQueryArrayParam(ctx *model.Context, p common.InnerParam) (queryStr st
 		}
 		return
 	}
-	name := p.Name[0]
+	name := model.GetNonBodyParamName(p)
 	if supportSwag3StyleArrayRender(p) {
 		if queryStr = swag3QueryStyleArrayRender(queries, name, p.Style, p.Explode); queryStr != util.NullString {
 			return queryStr, swag3QueryStyleArrayRender(debugQueries, name, p.Style, p.Explode), nil
@@ -367,8 +368,8 @@ func swag2QueryCollectionFormatArrayRender(values []string, name, collectionForm
 		// 格式为&name=value1,value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Comma)
 	case util.Swag2CollectionFormatSSV:
-		// 格式为&name=value1 value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.OneSpaceStr)
+		// 格式为&name=value1%20value2
+		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.SpaceUrlEncodeStr)
 	case util.Swag2CollectionFormatTSV:
 		// 格式为&name=value1\tvalue2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Tabs)
@@ -589,11 +590,11 @@ func assignFormDataArrayParam(ctx *model.Context, mpWriter *multipart.Writer, p 
 		}
 		return nil
 	}
-	if model.GetArrayParamType(p.ParamType) == string(model.FileType) {
+	if model.GetRowParamType(p.ParamType) == string(model.FileType) {
 		// swagger2规范:array数组中不允许定义file类型的参数
 		return nil
 	}
-	name := p.Name[0]
+	name := model.GetNonBodyParamName(p)
 	var formDataStr string
 	// 仅Swagger2支持参数位置为formData
 	if supportSwag2CollectionFormatArrayRender(p) {
@@ -710,7 +711,7 @@ func assignHeaderArrayParam(ctx *model.Context, p common.InnerParam, cliReq *mod
 		}
 		return nil
 	}
-	name := p.Name[0]
+	name := model.GetNonBodyParamName(p)
 	var headerStr string
 	if supportSwag3StyleArrayRender(p) {
 		headerStr = swag3StyleArrayRender(headers, name, p.Style, p.Explode)
@@ -777,7 +778,7 @@ func assignCookieArrayParam(ctx *model.Context, p common.InnerParam, cliRequest 
 		}
 		return nil
 	}
-	name := p.Name[0]
+	name := model.GetNonBodyParamName(p)
 	// 仅Swagger3支持参数位置为cookie
 	if supportSwag3StyleArrayRender(p) {
 		if cookieStr := swag3StyleArrayRender(cookies, name, p.Style, p.Explode); cookieStr != util.NullString {

@@ -237,7 +237,7 @@ func doOutput(result string, response *http.Response, ctx *model.Context) {
 }
 
 func processServiceCommand(ctx *model.Context) {
-	// 入参中移除某些参数(--dryrun)
+	// 入参中移除某些参数(--dryrun,--skeleton)
 	removeSystemParam(ctx.InputParams, util.ParamPrefix+util.DryRun, util.ParamPrefix+util.Skeleton)
 	originOperation := ctx.Command.Operation
 	if !checkServiceAndOperation(ctx) {
@@ -271,6 +271,10 @@ func processServiceCommand(ctx *model.Context) {
 }
 
 func interactiveCommand(write io.Writer) {
+	if util.InteractiveMode {
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
+		return
+	}
 	util.InteractiveMode = true
 	execPrompt(write)
 }

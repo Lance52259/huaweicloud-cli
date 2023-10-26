@@ -26,7 +26,7 @@ func TestSetServiceCustomOperation(t *testing.T) {
 }
 
 func TestIamPrintToken(t *testing.T) {
-	ctx := NewCLIContext()
+	ctx := NewContext()
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilter, FilterExpression: "response_body.error_code"}
 	result := `{"error_msg":"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second","error_code":"APIGW.03test","request_id":"test"}`
 	response := &http.Response{Header: map[string][]string{config.XAuthToken: {"test"}}}
@@ -38,7 +38,7 @@ func TestIamPrintToken(t *testing.T) {
 }
 
 func TestSetTimeoutByCondition(t *testing.T) {
-	ctx := NewCLIContext()
+	ctx := NewContext()
 	isConnectTimeoutFromCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
@@ -86,7 +86,7 @@ func prepareAkSkProfilesForTest() (*Context, error) {
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
-	ctx := NewCLIContext()
+	ctx := NewContext()
 	ctx.InputParams = parseInputParamToMapForTest([]string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"})
 	err := CheckTimeoutParams(ctx)
 	assert.Nil(t, err)

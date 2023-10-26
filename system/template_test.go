@@ -2,7 +2,6 @@
 package system
 
 import (
-	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/common"
@@ -192,8 +191,8 @@ func TestDoTemplate(t *testing.T) {
 	context.Write = os.Stdout
 	context.Command = nil
 	DoTemplate(context)
-	context.Command = model.NewMiddleCommand(&config.Conf{}, nil)
-	context.Command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+	context.Command = model.NewMiddleCommand(
+		&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	util.Station = "intl"
 	DoTemplate(context)
 	util.Station = "cn"
@@ -255,26 +254,6 @@ func TestGetTemplateZipFromRemote(t *testing.T) {
 	err := getTemplateZipFromRemote("test", "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
 		`Get "/v1/templates/test/zip/download": unsupported protocol scheme ""`)))
-}
-
-func TestHandleWriteTemplateFile(t *testing.T) {
-	err := handleWriteTemplateFile(nil, "/test/")
-	assert.Nil(t, err)
-	err = handleWriteTemplateFile(os.ErrPermission, "/test/")
-	if util.IsWindows() {
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "\\test")))
-	} else {
-		util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, "/test")))
-	}
-
-	err = handleWriteTemplateFile(errors.New(util.NoSpaceToWritStr), "/test/")
-	if util.IsWindows() {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "\\test")))
-	} else {
-		util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, "/test")))
-	}
-	err = handleWriteTemplateFile(errors.New("error"), "/test/")
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, "error")))
 }
 
 func TestCheckInputPath(t *testing.T) {

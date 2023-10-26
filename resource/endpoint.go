@@ -39,8 +39,7 @@ func loadEndpointsFromOriginOffline(command *model.Command) (*EndpointList, erro
 	if err != nil {
 		return endpointList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
 	}
-	err = parseOriginEndpoints(offlineFileBytes, endpointList)
-	if err == nil {
+	if err = parseOriginEndpoints(offlineFileBytes, endpointList); err == nil {
 		RefreshLocalCache(command.Service, EndpointCacheType, endpointList)
 	}
 	return endpointList, err

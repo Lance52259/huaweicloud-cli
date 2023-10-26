@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"hwcloudcli/common"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"strings"
 	"time"
 )
 
@@ -140,6 +142,12 @@ func (paramList *ApiDefinition) Parse(dataByte []byte) (updateTime int64, err er
 		updateTime = paramList.UpdateTime
 	}
 	return updateTime, err
+}
+
+// 判断当前本地的metadata文件是否足够新:若某版本CLI修改了ApiDefinition文件的内容,则需要更新metadata文件,不能直接返回本地读到的内容
+func (paramList *ApiDefinition) isNewEnough() bool {
+	versions := model.ParamNames{strings.Split(paramList.CLIVersion, util.Separator), strings.Split("4.3.12", util.Separator)}
+	return versions.Less(1, 0)
 }
 
 // RefreshLocalCache 更新本地operation/endpoint列表文件内容

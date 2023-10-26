@@ -219,7 +219,7 @@ func TestMatchOperation(t *testing.T) {
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	flag := checkServiceAndOperation(ctx)
 	assert.False(t, flag)

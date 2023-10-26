@@ -110,7 +110,7 @@ func TestDecompressCli(t *testing.T) {
 }
 
 func TestCheckUpdateCmdParam(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = new(bytes.Buffer)
 	ctx.Command.SetHelp(true)
 	result := checkUpdateCmdParam(ctx)

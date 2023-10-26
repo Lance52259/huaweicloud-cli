@@ -119,7 +119,7 @@ func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	assert.True(t, flag)
 
 	ClientSkipSecureVerify.command = NewMiddleCommand(&config.Conf{}, nil)
-	ClientSkipSecureVerify.command.SetAutoComplete(false)
+	ClientSkipSecureVerify.command.SetAutoComplete(true)
 	ClientSkipSecureVerify.command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 	ClientSkipSecureVerify.isHandled = true
 	flag, err = verificationSkpSecureVerify(true)

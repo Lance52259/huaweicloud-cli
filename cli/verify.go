@@ -27,15 +27,17 @@ func checkParamFormat(param string) bool {
 }
 
 func getRequiredParams(command *model.Command) []common.InnerParam {
-	var requiredParams []common.InnerParam
+	requiredParams := make([]common.InnerParam, 0)
 	if len(command.Params) == 0 {
 		return requiredParams
 	}
+	var name string
 	for _, innerParam := range command.Params {
 		if innerParam.Position == string(model.Path) {
-			if innerParam.GetParamName() == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
+			name = innerParam.GetParamName()
+			if name == model.ApiParamProjectId && !isSpecialCategory(command.ServiceCategory) {
 				command.HasProjectIdParam = true
-			} else if innerParam.GetParamName() == apiParamDomainId && config.IsGlobalService {
+			} else if name == apiParamDomainId && config.IsGlobalService {
 				command.HasDomainIdParam = true
 			}
 		}
@@ -101,12 +103,12 @@ func parseJsonInputParamValue(ctx *model.Context, jsonInputValue *common.InputPa
 	if err := ctx.ParseCustomParamValue(jsonInputValue, jsonInputKey); err != nil {
 		return err
 	}
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: jsonInputKey, JsonValue: jsonInputValue.Value}
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: jsonInputKey, JsonFile: jsonInputValue.Value}
 	return nil
 }
 
 func checkRequiredParam(ctx *model.Context) error {
-	if ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonValue != util.NullString {
+	if ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonFile != util.NullString {
 		return nil
 	}
 	requiredParams := getRequiredParams(ctx.Command)
@@ -118,7 +120,7 @@ func checkRequiredParam(ctx *model.Context) error {
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
-		if len(requireParam.LastMatched.Total) == 0 && len(requireParam.LastMatched.Partial) == 0 {
+		if isNotInputted(requireParam.LastMatched) {
 			missedRequiredParam = append(missedRequiredParam, requireParam.GetParamName())
 		}
 	}
@@ -219,10 +221,10 @@ func handleDuplicateParamError(paramKeyCur string) error {
 }
 
 // 校验补全时的参数格式和是否重复
-func checkCompParamFormatAndDup(params []string, currentParam string) bool {
-	allParams := params
-	if model.IsParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
-		allParams = append(allParams, currentParam)
+func checkCompParamFormatAndDup(complete *Complete) bool {
+	allParams := complete.Parameter
+	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
+		allParams = append(allParams, complete.CurrentArgs)
 	}
 	// 校验参数是否重复
 	if CheckDuplicateParam(allParams) != nil {

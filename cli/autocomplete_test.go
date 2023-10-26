@@ -81,7 +81,7 @@ func TestAutoCompletion(t *testing.T) {
 	commandLind = util.CliShortName + " --cli-mode="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
-	assert.Len(t, suggests, len(config.GetShowModeList()))
+	assert.Len(t, suggests, 0)
 	config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
 	config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
@@ -123,13 +123,12 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 	paramList := []string{config.ProfileFieldWithCli, config.Interactive}
 	complete := &Complete{}
 	result := complete.getSysCommandPromptSuggest(ctx, paramList)
-	expectedResult := []prompt.Suggest{{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.Interactive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS)}}
+	expectedResult := []prompt.Suggest{{Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)}}
 	assert.Equal(t, expectedResult, result)
 
 	ctx.InputParams = common.InputParams{"--deBug": &common.InputParam{Value: util.NullString, IsCustom: false}, config.RegionWithCli: &common.InputParam{Value: "xx", IsCustom: false}}
 	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-10)
+	assert.Len(t, result, len(getSysParams())-11)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + util.Debug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.RegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.UserNameWithCli, Description: util.GetMessage(util.MSG_USERNAME_USAGE_TIPS)})
@@ -151,7 +150,7 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 	}
 	ctx.InputParams = params
 	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-10)
+	assert.Len(t, result, len(getSysParams())-11)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AccessKeyWithCli, Description: util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName)})
 	util.InteractiveMode = tempInteractive
 }
@@ -503,8 +502,7 @@ func buildContextForTest() (*model.Context, error) {
 	if len(ctx.Command.HostList) == 0 {
 		return nil, err
 	}
-	err = resource.GetApiDetails(ctx.Command)
-	if err != nil {
+	if err = resource.GetApiDetails(ctx.Command); err != nil {
 		return nil, err
 	}
 	ctx.Command.Request.HostList = ctx.Command.HostList
@@ -644,7 +642,7 @@ func TestCompleteRegionValue(t *testing.T) {
 	complete.Parameter = []string{"--r", "--cli-region=cn-xx-2"}
 	regionList = []string{"cn-xx-7", "cn-xx-1"}
 	suggests = complete.completeRegionValue(config.RegionWithCli, "cn-xx-2", regionList)
-	assert.Nil(t, suggests)
+	assert.Len(t, suggests, 0)
 }
 
 func TestCompleteSysParamValues(t *testing.T) {
@@ -880,8 +878,8 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
 }
 
 func TestBuildCtxParam(t *testing.T) {
-	getProjectIdCtx := model.NewCLIContext()
-	ctx := model.NewCLIContext()
+	getProjectIdCtx := model.NewContext()
+	ctx := model.NewContext()
 	ctx.InputParams = common.InputParams{
 		config.AccessKey:        &common.InputParam{Value: "testAK1", HasParsed: true},
 		config.AccessKeyWithCli: &common.InputParam{Value: "testAK2", HasParsed: true},

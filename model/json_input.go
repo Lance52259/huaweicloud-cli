@@ -15,10 +15,10 @@ func (ctx *Context) UnmarshalJsonInput() error {
 		return nil
 	}
 	// cli-jsonInput仅支持json文件
-	if !strings.EqualFold(filepath.Ext(ctx.Command.JsonInputInfo.JsonValue), common.JsonSuffix) {
+	if !strings.EqualFold(filepath.Ext(ctx.Command.JsonInputInfo.JsonFile), common.JsonSuffix) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.Command.JsonInputInfo.JsonKey, common.JsonSuffix))
 	}
-	realPath, err := util.CheckInputFileSize(ctx.Command.JsonInputInfo.JsonValue, util.MaxMetadataFileSize)
+	realPath, err := util.CheckInputFileSize(ctx.Command.JsonInputInfo.JsonFile, util.MaxMetadataFileSize)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.JsonKey, err.Error()))
 	}
@@ -26,9 +26,7 @@ func (ctx *Context) UnmarshalJsonInput() error {
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, ctx.Command.JsonInputInfo.JsonKey, err.Error()))
 	}
-
-	err = json.Unmarshal(jsonBytes, &ctx.Command.JsonInputInfo.Content)
-	if err != nil {
+	if err = json.Unmarshal(jsonBytes, &ctx.Command.JsonInputInfo.Content); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.Command.JsonInputInfo.JsonKey))
 	}
 	// 校验jsonInput文件的格式是否正确

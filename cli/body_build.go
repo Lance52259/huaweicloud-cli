@@ -49,7 +49,7 @@ func currentIsDigits(p *common.InputParam, i int) bool {
 
 // 根据用户入参构建request请求体
 func buildReqBody(body interface{}, p *common.InputParam, i int) (interface{}, error) {
-	if i == len(p.InputKey) {
+	if i >= len(p.InputKey) {
 		return assignReqBodyValue(p)
 	}
 	name := p.InputKey[i]
@@ -79,24 +79,23 @@ func buildReqBody(body interface{}, p *common.InputParam, i int) (interface{}, e
 		child, err := buildReqBody(parentArr[idx], p, i+1)
 		parentArr[idx] = child
 		return parentArr, err
-	} else {
-		if body == nil {
-			child, err := buildReqBody(nil, p, i+1)
-			return map[string]interface{}{name: child}, err
-		}
-		parentMap, ok := body.(map[string]interface{})
-		if !ok {
-			return body, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.Join(p.InputKey, util.Separator), name))
-		}
-		if objMap, ok := parentMap[name]; ok {
-			child, err := buildReqBody(objMap, p, i+1)
-			parentMap[name] = child
-			return parentMap, err
-		}
+	}
+	if body == nil {
 		child, err := buildReqBody(nil, p, i+1)
+		return map[string]interface{}{name: child}, err
+	}
+	parentMap, ok := body.(map[string]interface{})
+	if !ok {
+		return body, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.Join(p.InputKey, util.Separator), name))
+	}
+	if objMap, ok := parentMap[name]; ok {
+		child, err := buildReqBody(objMap, p, i+1)
 		parentMap[name] = child
 		return parentMap, err
 	}
+	child, err := buildReqBody(nil, p, i+1)
+	parentMap[name] = child
+	return parentMap, err
 }
 
 func getArrayIndex(p *common.InputParam, name string, i int) (int, error) {
@@ -151,7 +150,7 @@ func parseBaseParamValue(p *common.InputParam) (interface{}, error) {
 
 func parseSliceParamValue(p *common.InputParam) (interface{}, error) {
 	parsedValue, err := model.IsBaseTypeValueValid(&(p.MatchedApiParam),
-		model.GetArrayParamType(p.MatchedApiParam.ParamType), strings.Join(p.InputKey, util.Separator), p.Value)
+		model.GetRowParamType(p.MatchedApiParam.ParamType), strings.Join(p.InputKey, util.Separator), p.Value)
 	if err != nil {
 		return nil, util.UseTagError(err)
 	}

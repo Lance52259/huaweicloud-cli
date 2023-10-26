@@ -59,8 +59,7 @@ func GetLangList() []string {
 
 // GetSysParamDescTip 返回CLI系统参数的描述信息列表
 func GetSysParamDescTip() map[string]string {
-	return map[string]string{
-		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
+	return map[string]string{ProfileFieldWithCli: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
 		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
 		util.Debug:             util.GetMessage(util.MSG_DEBUG_USAGE_TIPS),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
@@ -106,7 +105,8 @@ func GetSysParamDescTip() map[string]string {
 		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		LocalDea:               util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:            util.GetMessage(util.MSG_SSO_START_URL_TIPS),
-		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS)}
+		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS),
+		util.Skeleton:          util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
 }
 
 // IsKeyEmpty 判断map中某个键是否存在及它的值是否为空

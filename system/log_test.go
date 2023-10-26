@@ -16,7 +16,7 @@ import (
 func TestDoLogCmd(t *testing.T) {
 	logConfigPath := filepath.Join(common.RootPath, util.CliLogConfigName)
 	util.RemovePath(logConfigPath)
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Write = write
 	ctx.Command = nil
 	DoLogCmd(ctx)

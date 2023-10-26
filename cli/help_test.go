@@ -192,7 +192,7 @@ func TestGetUsage(t *testing.T) {
 	assert.Equal(t, "项目ID。", result)
 
 	param = common.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		Name: []string{"restore_point.database_name", util.ParamObject}, ParamType: "object"}
+		Name: []string{"restore_point", "database_name", util.ParamObject}, ParamType: "object"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIPS, "restore_point.database_name."+objectParamPlaceholder+"1"), result)
 
@@ -211,7 +211,7 @@ func TestGetUsage(t *testing.T) {
 func TestAdditionalInfoForUsage(t *testing.T) {
 	param := common.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		Name:      []string{"charge_info.charge_mode", util.ParamArray},
+		Name:      []string{"charge_info", "charge_mode", util.ParamArray},
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
@@ -224,9 +224,7 @@ func TestAdditionalInfoForUsage(t *testing.T) {
 }
 
 func TestGetRequired(t *testing.T) {
-	param := common.InnerParam{
-		Required: false,
-	}
+	param := common.InnerParam{Required: false}
 	result := getRequired(&param)
 	assert.Equal(t, "optional", result)
 

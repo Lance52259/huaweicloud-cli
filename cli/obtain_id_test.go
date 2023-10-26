@@ -92,7 +92,7 @@ func TestGetPublicRegionList(t *testing.T) {
 }
 
 func TestSendRequestForId(t *testing.T) {
-	ctx := model.NewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command = nil
 	response, err := sendRequestForId(ctx)
 	assert.Empty(t, response)

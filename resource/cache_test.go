@@ -335,3 +335,18 @@ func TestRefreshServiceLocalCache(t *testing.T) {
 	assert.Nil(t, err)
 	util.RemovePath(fileName)
 }
+
+func TestApiDefinition_IsNewVersionMetadata(t *testing.T) {
+	ad := &ApiDefinition{}
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.6"
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.12"
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.4"
+	assert.True(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.13"
+	assert.True(t, ad.isNewEnough())
+	ad.CLIVersion = "10.1.1"
+	assert.True(t, ad.isNewEnough())
+}
