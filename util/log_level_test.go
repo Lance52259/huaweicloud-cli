@@ -206,7 +206,7 @@ func TestSetCLIWorkMode(t *testing.T) {
 	assert.True(t, DryRunMode)
 	DryRunMode = false
 	IsMutual = false
-	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", Yes})
+	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", ParamYes})
 	assert.True(t, IsMutual)
 	IsMutual = false
 	SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y", "--DEBUG", "--DRYRUN", "--test=value"})

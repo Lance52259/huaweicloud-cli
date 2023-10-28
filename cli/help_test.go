@@ -4,9 +4,10 @@ package cli
 import (
 	"bytes"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strconv"
 	"testing"
@@ -81,9 +82,9 @@ func TestDisplayAvailableServices(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = meta.InputParams{
-		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
+	ctx.InputParams = common.InputParams{
+		config.ReadTimeoutWithCli:    &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &common.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
 	displayAvailableServices(ctx)
@@ -98,11 +99,11 @@ func TestSystemHelp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = meta.InputParams{
-		config.ReadTimeoutWithCli:    &meta.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &meta.InputParam{Value: "2", HasParsed: true},
+	ctx.InputParams = common.InputParams{
+		config.ReadTimeoutWithCli:    &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutWithCli: &common.InputParam{Value: "2", HasParsed: true},
 	}
-	ctx.Command.IsHelp = false
+	ctx.Command.SetHelp(false)
 	ctx.Write = write
 	for _, env := range []string{"g42", "ecloud", "cn"} {
 		util.Station = env
@@ -126,7 +127,7 @@ func TestSystemHelp(t *testing.T) {
 		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	SystemHelp(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "IAM")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIG")
@@ -173,12 +174,12 @@ func TestHasEndSymbol(t *testing.T) {
 }
 
 func TestGetUsage(t *testing.T) {
-	param := meta.InnerParam{Usage: "校验query中枚举适配的参数", ParamName: "mountain", ParamType: "string"}
+	param := common.InnerParam{Usage: "校验query中枚举适配的参数", Name: []string{"mountain"}, ParamType: "string"}
 	symbol := "。"
 	result := getUsage(param, "Test", symbol)
 	assert.Equal(t, "校验query中枚举适配的参数。", result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目ID", Name: []string{model.ApiParamProjectId}, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。", result)
 
@@ -186,31 +187,31 @@ func TestGetUsage(t *testing.T) {
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, "项目ID。"+util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	param = meta.InnerParam{Usage: "项目ID", ParamName: model.ApiParamProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目ID", Name: []string{model.ApiParamProjectId}, ParamType: "string"}
 	result = getUsage(param, "CodeArts", symbol)
 	assert.Equal(t, "项目ID。", result)
 
-	param = meta.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
-		ParamName: "restore_point.database_name." + util.ParamObject, ParamType: "object"}
+	param = common.InnerParam{Usage: "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
+		Name: []string{"restore_point", "database_name", util.ParamObject}, ParamType: "object"}
 	result = getUsage(param, "Test", symbol)
 	assert.Equal(t, param.Usage+"。"+util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIPS, "restore_point.database_name."+objectParamPlaceholder+"1"), result)
 
-	param = meta.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode", ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
+	param = common.InnerParam{Usage: "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
+		Name: []string{"charge_info", "charge_mode"}, ParamType: "string", EnumValue: []interface{}{"prePaid", "postPaid"}}
 	result = getUsage(param, "Test", symbol)
 	expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
 	assert.Equal(t, expect, result)
 
-	param = meta.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", ParamName: config.SystemProjectId, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", Name: []string{config.SystemProjectId}, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	expect = "项目Id。\n    32位\n    必填参数。\n    -。" + util.GetMessage(util.MSG_PROJECT_ID_TIPS)
 	assert.Equal(t, expect, result)
 }
 
 func TestAdditionalInfoForUsage(t *testing.T) {
-	param := meta.InnerParam{
+	param := common.InnerParam{
 		Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
-		ParamName: "charge_info.charge_mode." + util.ParamArray,
+		Name:      []string{"charge_info", "charge_mode", util.ParamArray},
 		ParamType: "string",
 		EnumValue: []interface{}{"prePaid", "postPaid"},
 	}
@@ -223,9 +224,7 @@ func TestAdditionalInfoForUsage(t *testing.T) {
 }
 
 func TestGetRequired(t *testing.T) {
-	param := meta.InnerParam{
-		Required: false,
-	}
+	param := common.InnerParam{Required: false}
 	result := getRequired(&param)
 	assert.Equal(t, "optional", result)
 
@@ -243,11 +242,14 @@ func TestGetRegionOrProjectUsage(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-	operationList := &meta.OperationList{
-		ApiList: map[string]meta.OperationDefinition{
+	operationList := &resource.OperationList{
+		ApiList: map[string]resource.OperationDefinition{
 			"addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
 			"addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: true}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
+	command.Operation = "Add"
+	command.IsMultipleVersion = true
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")
@@ -255,7 +257,7 @@ func TestAssociationService(t *testing.T) {
 	}
 	write.Reset()
 
-	command = &model.Command{Service: "HWCloudCliTest", Operation: "Add", IsMultipleVersion: false}
+	command.IsMultipleVersion = false
 	AssociationService(write, command, operationList)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "AddCorpPattern")
@@ -263,7 +265,7 @@ func TestAssociationService(t *testing.T) {
 	}
 	write.Reset()
 
-	operationList.ApiList = map[string]meta.OperationDefinition{
+	operationList.ApiList = map[string]resource.OperationDefinition{
 		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
 	command.Operation = "ShowStone"
 	command.IsMultipleVersion = true

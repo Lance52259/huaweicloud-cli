@@ -4,8 +4,8 @@ package model
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"os"
 	"strings"
@@ -13,15 +13,15 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	_ = meta.SetCliNameAndDefaultPath()
+	_ = common.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }
 
 func TestValueForDebug(t *testing.T) {
-	result := ValueForDebug(&meta.InputParam{Value: "xx", IsEncrypt: true})
+	result := ValueForDebug(&common.InputParam{Value: "xx", IsEncrypt: true})
 	assert.Equal(t, util.AnonymousString, result)
 
-	result = ValueForDebug(&meta.InputParam{Value: "xx", IsEncrypt: false})
+	result = ValueForDebug(&common.InputParam{Value: "xx", IsEncrypt: false})
 	assert.Equal(t, "xx", result)
 }
 
@@ -29,8 +29,8 @@ func TestGetParamDetail(t *testing.T) {
 	paramKey, paramValue := GetParamDetail("--HELP")
 	assert.Equal(t, "--HELP", paramKey)
 	assert.Equal(t, util.NullString, paramValue)
-	paramKey, paramValue = GetParamDetail(util.Yes)
-	assert.Equal(t, util.Yes, paramKey)
+	paramKey, paramValue = GetParamDetail(util.ParamYes)
+	assert.Equal(t, util.ParamYes, paramKey)
 	assert.Equal(t, util.NullString, paramValue)
 	paramKey, paramValue = GetParamDetail("--paramKey=")
 	assert.Equal(t, paramValue, util.NullString)
@@ -64,7 +64,7 @@ func TestIsParam(t *testing.T) {
 func TestIsNoValueParam(t *testing.T) {
 	result := IsNoValueParam("--HELP")
 	assert.True(t, result)
-	result = IsNoValueParam(util.Yes)
+	result = IsNoValueParam(util.ParamYes)
 	assert.True(t, result)
 	result = IsNoValueParam("--Clear")
 	assert.True(t, result)
@@ -97,26 +97,26 @@ func TestIsContainReservedParam(t *testing.T) {
 }
 
 func TestBuildInvalidParamMess(t *testing.T) {
-	inputParams := meta.InputParams{}
+	inputParams := common.InputParams{}
 	mess := BuildInvalidParamMess(inputParams)
 	assert.Equal(t, util.NullString, mess)
-	inputParams = meta.InputParams{
-		"test1": &meta.InputParam{Value: "test1", HasParsed: true},
-		"test2": &meta.InputParam{Value: "test2", HasParsed: true},
-		"test3": &meta.InputParam{Value: "test3", HasParsed: true},
+	inputParams = common.InputParams{
+		"test1": &common.InputParam{Value: "test1", HasParsed: true},
+		"test2": &common.InputParam{Value: "test2", HasParsed: true},
+		"test3": &common.InputParam{Value: "test3", HasParsed: true},
 	}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
-	assert.NotContains(t, mess, "...")
-	inputParams["test4"] = &meta.InputParam{Value: "test4", HasParsed: true}
+	assert.NotContains(t, mess, config.Ellipsis)
+	inputParams["test4"] = &common.InputParam{Value: "test4", HasParsed: true}
 	mess = BuildInvalidParamMess(inputParams)
 	assert.Equal(t, 3, strings.Count(mess, "test"))
-	assert.Contains(t, mess, "...")
+	assert.Contains(t, mess, config.Ellipsis)
 }
 
 func TestSetGlobalModeFromConfiguration(t *testing.T) {
-	util.RemovePath(meta.ConfigPath)
-	cmd := &Command{}
+	util.RemovePath(common.ConfigPath)
+	cmd := NewCommand()
 	err := SetGlobalModeByConfiguration(cmd, false)
 	assert.Nil(t, err)
 	if err != nil {
@@ -135,7 +135,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 		return
 	}
 	assert.Equal(t, util.GetOsLang(), util.MsgLang)
-	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
+	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 	if err != nil {
@@ -147,8 +147,8 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	if cmd.Conf.GetErr != nil {
 		return
 	}
-	paramMap := meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.Warning: &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
+	paramMap := common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		config.Warning: &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(cmd.Conf.Configuration, util.NullString, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -162,12 +162,12 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	assert.Equal(t, util.FalseStr, cmd.Conf.Configuration.Warning)
 	assert.Equal(t, util.FalseStr, cmd.Conf.Configuration.AgreePrivacy)
 	assert.Nil(t, err)
-	util.RemovePath(meta.ConfigPath)
+	util.RemovePath(common.ConfigPath)
 	util.SetLanguageVars(util.LangCn)
 }
 
 func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
-	util.RemovePath(meta.ConfigPath)
+	util.RemovePath(common.ConfigPath)
 	conf := &config.Conf{}
 	conf.CreateConfiguration()
 	assert.Nil(t, conf.GetErr)
@@ -175,34 +175,34 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 		return
 	}
 	c := conf.Configuration
-	paramMap := meta.InputParams{config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true}}
+	paramMap := common.InputParams{config.LangWithCli: &common.InputParam{Value: "test", HasParsed: true}}
 	err := config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
-	cmd := &Command{}
+	cmd := NewCommand()
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	c.Language = util.LangCn
-	paramMap = meta.InputParams{config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.Offline: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"offline", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Offline)))
 	c.Offline = util.TrueStr
-	paramMap = meta.InputParams{config.Warning: &meta.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.Warning: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Warning)))
 	c.Warning = util.TrueStr
-	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
-	paramMap = meta.InputParams{config.AgreePrivacyStatement: &meta.InputParam{Value: "test", HasParsed: true}, config.LangWithCli: &meta.InputParam{Value: "test", HasParsed: true},
-		config.Warning: &meta.InputParam{Value: "test", HasParsed: true}, config.Offline: &meta.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true}, config.LangWithCli: &common.InputParam{Value: "test", HasParsed: true},
+		config.Warning: &common.InputParam{Value: "test", HasParsed: true}, config.Offline: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
@@ -211,17 +211,17 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
 	err = SetGlobalModeByConfiguration(cmd, true)
 	assert.Nil(t, err)
-	util.RemovePath(meta.ConfigPath)
+	util.RemovePath(common.ConfigPath)
 	util.SetLanguageVars(util.LangCn)
 }
 
 func TestSetDefaultPathAndGlobalMode(t *testing.T) {
-	command := &Command{}
+	command := NewCommand()
 	inputs := []string{util.CliShortName, VersionOperate}
 	err := SetDefaultPathAndGlobalMode(command, inputs)
 	assert.Nil(t, err)
 	assert.Equal(t, util.LangCn, util.MsgLang)
-	assert.Contains(t, meta.MetadataPath, meta.OnlineMetaRepo)
+	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
 	conf := &config.Conf{}
 	conf.CreateConfiguration()
 	assert.Nil(t, conf.GetErr)
@@ -230,18 +230,18 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	}
 	c := conf.Configuration
 	c.Language = util.LangCn
-	paramMap := meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
-		config.LangWithCli:         &meta.InputParam{Value: util.LangEn, HasParsed: true},
-		config.Offline:             &meta.InputParam{Value: util.TrueStr, HasParsed: true},
-		config.Warning:             &meta.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.ModeWithCli:         &meta.InputParam{Value: "ecsAgency", HasParsed: true}}
+	paramMap := common.InputParams{
+		config.ProfileFieldWithCli: &common.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
+		config.LangWithCli:         &common.InputParam{Value: util.LangEn, HasParsed: true},
+		config.Offline:             &common.InputParam{Value: util.TrueStr, HasParsed: true},
+		config.Warning:             &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		config.ModeWithCli:         &common.InputParam{Value: "ecsAgency", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetDefaultPathAndGlobalMode", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
+	defer util.RemovePath(common.CipherFilePath, common.RootFolderPath, common.ConfigPath)
 	err = SetDefaultPathAndGlobalMode(command, inputs)
 	assert.Nil(t, err)
 	if err != nil {

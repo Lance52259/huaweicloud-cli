@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	meetingServer          = "Meeting"
 	getAccountTokenApi     = "KeystoneCreateUserTokenByPassword/v3"
 	exchangeTokenApi       = "KeystoneCreateScopedToken/v3"
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
@@ -33,14 +32,7 @@ var (
 	consoleUrl       string
 )
 
-const (
-	service model.CmdType = "SERVICE"
-)
-
 var (
-	hiddenParams         = []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType}
-	denyAkSkHiddenParams = []string{config.XAuthToken, model.HeaderDate, util.HeaderContentType}
-	denyAkSkService      = []string{meetingServer}
 	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
 )
@@ -64,10 +56,6 @@ var (
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
 )
-
-type wrapper struct {
-	value interface{} // 保留处理后的参数值，便于body结构体清洗原本用于占位的模板数据
-}
 
 type errorSolutions struct {
 	source           string

@@ -3,7 +3,7 @@ package resource
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"testing"
@@ -229,7 +229,7 @@ func TestGetParametersDuplicate(t *testing.T) {
 }
 
 func TestGetTypeFromRef(t *testing.T) {
-	paramTmp := &meta.InnerParam{
+	paramTmp := &common.InnerParam{
 		ParamType: "string",
 	}
 	schemaMap := map[string]interface{}{}

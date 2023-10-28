@@ -4,7 +4,7 @@ package config
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"strconv"
@@ -16,23 +16,23 @@ func GetShowModeList() []string {
 	var showModeList []string
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
 		// 华为云、G42云不展示token、委托认证模式
-		showModeList = []string{string(meta.AkSk), string(meta.EcsAgency)}
+		showModeList = []string{string(common.AkSk), string(common.EcsAgency)}
 	} else {
-		showModeList = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
+		showModeList = []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
 	}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		// G42云支持SSO模式
-		showModeList = append(showModeList, string(meta.Sso))
+		showModeList = append(showModeList, string(common.Sso))
 	}
 	return showModeList
 }
 
 func GetCheckModeList() []string {
 	var checkModeList []string
-	checkModeList = []string{string(meta.AkSk), string(meta.XAuthToken), string(meta.Agency), string(meta.EcsAgency)}
+	checkModeList = []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		// G42云支持SSO模式
-		checkModeList = append(checkModeList, string(meta.Sso))
+		checkModeList = append(checkModeList, string(common.Sso))
 	}
 	return checkModeList
 }
@@ -59,8 +59,7 @@ func GetLangList() []string {
 
 // GetSysParamDescTip 返回CLI系统参数的描述信息列表
 func GetSysParamDescTip() map[string]string {
-	return map[string]string{
-		ProfileFieldWithCli:    util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
+	return map[string]string{ProfileFieldWithCli: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
 		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
 		util.Debug:             util.GetMessage(util.MSG_DEBUG_USAGE_TIPS),
 		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
@@ -106,7 +105,8 @@ func GetSysParamDescTip() map[string]string {
 		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		LocalDea:               util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:            util.GetMessage(util.MSG_SSO_START_URL_TIPS),
-		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS)}
+		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS),
+		util.Skeleton:          util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
 }
 
 // IsKeyEmpty 判断map中某个键是否存在及它的值是否为空
@@ -116,7 +116,7 @@ func IsKeyEmpty(paramMap map[string]string, targetParam string) bool {
 }
 
 // AnyTargetParamExist 查看传入的参数中是否有目标参数中的任何一个
-func AnyTargetParamExist(targetParam []string, certParams meta.InputParams) bool {
+func AnyTargetParamExist(targetParam []string, certParams common.InputParams) bool {
 	for _, v := range targetParam {
 		reservedParamKey, _ := GetReservedParamValue(certParams, v)
 		if reservedParamKey != util.NullString {
@@ -127,7 +127,7 @@ func AnyTargetParamExist(targetParam []string, certParams meta.InputParams) bool
 }
 
 // GetReservedParamValueAndWarning 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
-func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
+func GetReservedParamValueAndWarning(paramMap common.InputParams, param string) (string, *common.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
@@ -137,21 +137,21 @@ func GetReservedParamValueAndWarning(paramMap meta.InputParams, param string) (s
 				return paramWithCli, cliUserParamValue
 			}
 
-			if paramValue.ParamPosition != meta.ApiPosParam {
+			if paramValue.ParamPosition != common.ApiPosParam {
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
 			}
-			paramValue.ParamPosition = meta.ApiPosParam
+			paramValue.ParamPosition = common.ApiPosParam
 			return paramWithCli, cliUserParamValue
 		}
 	}
 	if hasParam {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParam{}
+	return util.NullString, &common.InputParam{}
 }
 
 // GetReservedParamValue 从map中获取cli系统参数的值,带cli-前缀的优先
-func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
+func GetReservedParamValue(paramMap common.InputParams, param string) (string, *common.InputParam) {
 	reservedParamKey, ok := ReservedParamLib[param]
 	if ok {
 		paramValue, ok := paramMap[reservedParamKey]
@@ -162,18 +162,18 @@ func GetReservedParamValue(paramMap meta.InputParams, param string) (string, *me
 	if paramValue, ok := paramMap[param]; ok {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParam{}
+	return util.NullString, &common.InputParam{}
 }
 
 // GetReservedParamAndDeleteRedundant 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
-func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string) (string, *meta.InputParam) {
+func GetReservedParamAndDeleteRedundant(paramMap common.InputParams, param string) (string, *common.InputParam) {
 	paramValue, hasParam := paramMap[param]
 	paramWithCli, ok := ReservedParamLib[param]
 	if ok {
 		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
 		if hasCliParam {
-			if hasParam && paramValue.ParamPosition != meta.ApiPosParam {
-				paramValue.ParamPosition = meta.ApiPosParam
+			if hasParam && paramValue.ParamPosition != common.ApiPosParam {
+				paramValue.ParamPosition = common.ApiPosParam
 				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
 				delete(paramMap, param)
 			}
@@ -183,7 +183,7 @@ func GetReservedParamAndDeleteRedundant(paramMap meta.InputParams, param string)
 	if hasParam {
 		return param, paramValue
 	}
-	return util.NullString, &meta.InputParam{}
+	return util.NullString, &common.InputParam{}
 }
 
 func FormatPrintWithOutParam(tip, command string) string {

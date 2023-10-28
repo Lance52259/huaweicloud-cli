@@ -4,8 +4,8 @@ package cli
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strings"
@@ -44,7 +44,7 @@ func TestCheckParamFormat(t *testing.T) {
 	assert.True(t, result)
 }
 
-func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, meta.InputParams, error) {
+func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, common.InputParams, error) {
 	ctx, err := prepareContextForTest(nil)
 	if err != nil {
 		return nil, nil, err
@@ -83,7 +83,7 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	command.Definition.Params = append(command.Definition.Params, meta.InnerParam{Position: string(model.Path), Required: true, ParamName: apiParamDomainId})
+	command.Params = append(command.Params, common.InnerParam{Position: string(model.Path), Required: true, Name: []string{apiParamDomainId}})
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
 	assert.Len(t, params, 5)
@@ -91,59 +91,55 @@ func TestGetRequiredParams(t *testing.T) {
 	assert.True(t, command.HasDomainIdParam)
 	config.IsGlobalService = false
 
-	command.Definition.Params = nil
-	params = getRequiredParams(command)
-	assert.Empty(t, params)
-
-	command.Definition = nil
+	command.Params = nil
 	params = getRequiredParams(command)
 	assert.Empty(t, params)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
-	innerParam := meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionHeader}
+	innerParam := common.InnerParam{Name: []string{strings.ToLower(config.XAuthToken)}, Position: model.ParamPositionHeader}
 	whitelist := isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.HeaderAuthorization, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.HeaderAuthorization}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.HeaderDate, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.HeaderDate}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: util.HeaderContentType, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{util.HeaderContentType}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: strings.ToLower(config.XAuthToken), Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{strings.ToLower(config.XAuthToken)}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "CodeArts")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: model.ApiParamProjectId, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{model.ApiParamProjectId}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
-	innerParam = meta.InnerParam{ParamName: config.SystemProjectId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{config.SystemProjectId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 
 	config.IsGlobalService = true
-	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionPath}
+	innerParam = common.InnerParam{Name: []string{apiParamDomainId}, Position: model.ParamPositionPath}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.True(t, whitelist)
 	config.IsGlobalService = false
 
-	innerParam = meta.InnerParam{ParamName: apiParamDomainId, Position: model.ParamPositionHeader}
+	innerParam = common.InnerParam{Name: []string{apiParamDomainId}, Position: model.ParamPositionHeader}
 	whitelist = isInParamWhitelist(innerParam, "Test")
 	assert.False(t, whitelist)
 }
@@ -154,103 +150,139 @@ func TestIsJsonInput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.IsAutoComplete = false
-	ctx.InputParams = meta.InputParams{config.JsonInput: &meta.InputParam{Value: "test.json", HasParsed: true}}
-	result, err := isJsonInput(ctx)
+	ctx.Command.SetAutoComplete(false)
+	ctx.InputParams = common.InputParams{config.JsonInput: &common.InputParam{Value: "test.json", HasParsed: true}}
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.True(t, result)
+	assert.Equal(t, config.JsonInput, ctx.Command.JsonInputInfo.JsonKey)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonFile)
 
+	ctx.Command.JsonInputInfo = nil
 	ctx.Command.Service = "Meeting"
 	ctx.Command.Operation = "AddToPersonalSpace"
-	_, err = isJsonInput(ctx)
+	err = isJsonInput(ctx)
 	util.EqualError(t, err, "[USE_ERROR]EOF")
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
-	ctx.InputParams = meta.InputParams{"jsonInPut": &meta.InputParam{Value: "test.json", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	ctx.InputParams = common.InputParams{"jsonInPut": &common.InputParam{Value: "test.json", HasParsed: true}}
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.False(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
-	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParam{Value: "test.json", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	ctx.InputParams = common.InputParams{config.JsonInputWithCli: &common.InputParam{Value: "test.json", HasParsed: true}}
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.True(t, result)
+	assert.Equal(t, config.JsonInputWithCli, ctx.Command.JsonInputInfo.JsonKey)
+	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonFile)
 
-	ctx.InputParams = meta.InputParams{config.JsonInputWithCli: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	ctx.Command.JsonInputInfo = nil
+	ctx.InputParams = common.InputParams{config.JsonInputWithCli: &common.InputParam{Value: util.NullString, HasParsed: true}}
+	err = isJsonInput(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInputWithCli)))
-	assert.True(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 
-	ctx.InputParams = meta.InputParams{"paramKey": &meta.InputParam{Value: "paramValue", HasParsed: true}}
-	result, err = isJsonInput(ctx)
+	ctx.InputParams = common.InputParams{"paramKey": &common.InputParam{Value: "paramValue", HasParsed: true}}
+	err = isJsonInput(ctx)
 	assert.Nil(t, err)
-	assert.False(t, result)
+	assert.Nil(t, ctx.Command.JsonInputInfo)
 }
 
-func TestCheckRequiredParam(t *testing.T) {
+func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	ctx, err := prepareContextForTest(&config.Profile{})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "IAM"
-	ctx.Command.Operation = "KeystoneCreateUserTokenByPassword/v3"
-	ctx.Command.IsMultipleVersion = false
-	ctx.InputParams = meta.InputParams{
-		"X-Access-Token":     &meta.InputParam{Value: "v2", HasParsed: true},
-		config.RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true},
-	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateSFSTurbo/v1"
+	ctx.Command.IsMultipleVersion = true
+	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "cn-north-7", region.Value)
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, util.NewlineSeparator+identityMethods+util.Separator+util.ParamArray+
-		util.NewlineSeparator+identityDomainName+util.NewlineSeparator+identityUserName+util.NewlineSeparator+identityPassword)))
+	assert.Equal(t, "br-iaas-odin1", region.Value)
+	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR,
+		"\nshare.availability_zone\nshare.name\nshare.security_group_id\nshare.share_proto\nshare.share_type\nshare.size\nshare.subnet_id\nshare.vpc_id")))
 
-	ctx.InputParams[identityMethods+".1"] = &meta.InputParam{Value: passwordMethod, HasParsed: true}
-	ctx.InputParams[identityDomainName] = &meta.InputParam{Value: "testDomainName", HasParsed: true}
-	ctx.InputParams[identityUserName] = &meta.InputParam{Value: "testUserName", HasParsed: true}
-	ctx.InputParams[identityPassword] = &meta.InputParam{Value: "testPassword", HasParsed: true}
-	ctx.InputParams[config.Region] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
-	assert.Nil(t, checkRequiredParam(ctx))
-
-	delete(ctx.InputParams, identityUserName)
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, identityUserName)))
-
-	ctx.InputParams = meta.InputParams{}
-	ctx.Command.Definition.Params = append(ctx.Command.Definition.Params, []meta.InnerParam{{Required: true, Position: model.ParamPositionBody, ParamName: "test01"},
-		{Required: true, Position: string(model.Body), ParamName: "test02"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test03"},
-		{Required: true, Position: string(model.Body), ParamName: "test04"}, {Required: true, Position: model.ParamPositionBody, ParamName: "test05"},
-		{Required: true, Position: string(model.Body), ParamName: "test06"}, {Required: true, Position: model.ParamPositionHeader, ParamName: util.HeaderContentType}}...)
+	tempParams := ctx.Command.Params
+	ctx.Command.Params = append(ctx.Command.Params, []common.InnerParam{{Required: true, Position: model.ParamPositionBody, Name: []string{"test01"}},
+		{Required: true, Position: model.ParamPositionBody, Name: []string{"test02"}}}...)
 	err = checkRequiredParam(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), config.Ellipsis)
 	}
-	ctx.InputParams[config.JsonInput] = &meta.InputParam{Value: "test.json"}
+
+	ctx.Command.Params = tempParams
+	ctx.InputParams["share.availability_zone"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.name"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.security_group_id"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.share_proto"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.share_type"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.size"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams["share.subnet_id"] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", ParamPosition: common.ApiPosParam, HasParsed: true}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "share.vpc_id")))
+
+	ctx.InputParams = common.InputParams{"share.vpc_id": &common.InputParam{Value: "test", HasParsed: true}}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, checkRequiredParam(ctx))
+}
+
+func TestCheckRequiredParam_JsonInput(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Operation = "CreateSFSTurbo/v1"
+	ctx.Command.IsMultipleVersion = true
+	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	region, err := constructCommand(ctx)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "br-iaas-odin1", region.Value)
+
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
-	ctx.InputParams[config.JsonInput].Value = util.NullString
-	err = checkRequiredParam(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInput)))
+	ctx.Command.JsonInputInfo = nil
+	ctx.InputParams["share"] = &common.InputParam{Value: util.EmptyMap, HasParsed: true}
+	err = ctx.TransformInputParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, checkRequiredParam(ctx))
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {
 	result, err := getAndCheckArrayIdx("pathParams", "1")
 	assert.Nil(t, err)
-	assert.Equal(t, 1, result)
+	assert.Equal(t, 0, result)
 	result, err = getAndCheckArrayIdx("pathParams", "-1")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, -1, result)
@@ -259,16 +291,16 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 	assert.Equal(t, 0, result)
 	result, err = getAndCheckArrayIdx("pathParams", "010")
 	assert.Nil(t, err)
-	assert.Equal(t, 10, result)
+	assert.Equal(t, 9, result)
 	result, err = getAndCheckArrayIdx("pathParams", "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, "pathParams")))
 	assert.Equal(t, 0, result)
 }
 
 func TestGetContentTypeParam(t *testing.T) {
-	headersParams := meta.InputParams{
-		util.HeaderContentType: &meta.InputParam{Value: `"application/json"`, HasParsed: true},
-		HeaderXDomainId:        &meta.InputParam{Value: "testDomainId", HasParsed: true},
+	headersParams := common.InputParams{
+		util.HeaderContentType: &common.InputParam{Value: `"application/json"`, HasParsed: true},
+		HeaderXDomainId:        &common.InputParam{Value: "testDomainId", HasParsed: true},
 	}
 
 	ok := getContentTypeParam(headersParams)
@@ -290,7 +322,7 @@ func TestCheckDuplicateParam(t *testing.T) {
 	err := CheckDuplicateParam([]string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test"})
 	assert.Nil(t, err)
 
-	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.Yes, util.ParamPrefix + util.Debug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
+	inputs := []string{util.ParamPrefix + config.RegionWithCli + util.EqualSign + "test", util.ParamYes, util.ParamPrefix + util.Debug, util.ParamPrefix + config.SystemProjectIdWithCli + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	assert.Nil(t, err)
 
@@ -335,24 +367,24 @@ func TestHandleDuplicateParamError(t *testing.T) {
 }
 
 func TestRemoveSystemParam(t *testing.T) {
-	inputs := meta.InputParams{util.ParamPrefix + util.Debug: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	inputs := common.InputParams{util.ParamPrefix + util.Debug: &common.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputs, util.ParamPrefix+util.Debug)
 	assert.Len(t, inputs, 0)
 
-	inputs = meta.InputParams{util.Yes: &meta.InputParam{Value: util.NullString, HasParsed: true}}
-	removeSystemParam(inputs, util.Yes)
+	inputs = common.InputParams{util.ParamYes: &common.InputParam{Value: util.NullString, HasParsed: true}}
+	removeSystemParam(inputs, util.ParamYes)
 	assert.Len(t, inputs, 0)
 
-	inputs = meta.InputParams{util.ParamPrefix + util.DryRun: &meta.InputParam{Value: util.NullString, HasParsed: true}}
+	inputs = common.InputParams{util.ParamPrefix + util.DryRun: &common.InputParam{Value: util.NullString, HasParsed: true}}
 	removeSystemParam(inputs, util.ParamPrefix+util.DryRun)
 	assert.Len(t, inputs, 0)
 
-	inputs = meta.InputParams{
-		util.Yes:                       &meta.InputParam{Value: util.NullString, HasParsed: true},
-		util.ParamPrefix + util.DryRun: &meta.InputParam{Value: util.NullString, HasParsed: true},
-		util.ParamPrefix + util.Debug:  &meta.InputParam{Value: util.NullString, HasParsed: true},
+	inputs = common.InputParams{
+		util.ParamYes:                  &common.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.DryRun: &common.InputParam{Value: util.NullString, HasParsed: true},
+		util.ParamPrefix + util.Debug:  &common.InputParam{Value: util.NullString, HasParsed: true},
 	}
-	removeSystemParam(inputs, util.Yes, util.ParamPrefix+util.DryRun, util.ParamPrefix+util.Debug)
+	removeSystemParam(inputs, util.ParamYes, util.ParamPrefix+util.DryRun, util.ParamPrefix+util.Debug)
 	assert.Len(t, inputs, 0)
 }
 
@@ -367,19 +399,19 @@ func TestIsSpecialCategory(t *testing.T) {
 
 func TestCheckCompParamFormatAndDup(t *testing.T) {
 	complete := &Complete{Parameter: []string{"--lang=", util.ParamPrefix + util.Help}, CurrentArgs: "--lang"}
-	dup := checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup := checkCompParamFormatAndDup(complete)
 	assert.True(t, dup)
 
 	complete.CurrentArgs = "--lang="
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.False(t, dup)
 
 	complete.Parameter = []string{"--lang=en", "--help=rr"}
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.False(t, dup)
 
 	complete.Parameter = []string{"--lang=en", "--debuG", "--mode=AKSK"}
 	complete.CurrentArgs = "--profile="
-	dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+	dup = checkCompParamFormatAndDup(complete)
 	assert.True(t, dup)
 }

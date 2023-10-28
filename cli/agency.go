@@ -3,15 +3,15 @@ package cli
 
 import (
 	"bytes"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 )
 
 func buildEcsAgProfile(localDea util.Dea) (*config.Profile, error) {
-	agProfile := &config.Profile{AuthMode: meta.AkSk}
+	agProfile := &config.Profile{AuthMode: common.AkSk}
 	err := buildProfileByEcsAgency(agProfile, localDea)
 	return agProfile, err
 }
@@ -60,7 +60,7 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 		}
 		credParams[index] = paramStr
 	}
-	agProfile.AuthMode = meta.AkSk
+	agProfile.AuthMode = common.AkSk
 	err := agProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credParams[0]), []byte(credParams[1]))
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
@@ -97,10 +97,10 @@ func buildTempAgProfile(ctx *model.Context) error {
 			return err
 		}
 	}
-	if err = checkModeByAuthParams(ctx.Options, meta.Agency); err != nil {
+	if err = checkModeByAuthParams(ctx.Options, common.Agency); err != nil {
 		return err
 	}
-	ctx.Command.Profile.AuthMode = meta.XAuthToken
+	ctx.Command.Profile.AuthMode = common.XAuthToken
 	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx))
 }
 
@@ -138,18 +138,18 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 		}
 		customProfile := ctx.Command.Conf.CustomProfile
 		if customProfile.AgencyDomainId == util.NullString && customProfile.AgencyDomainName == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
 		}
 		if customProfile.AgencyName == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), customProfile.ProfileName, config.AgName))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), customProfile.ProfileName, config.AgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
-			ctx.AuthParams[config.AgDomainId] = &meta.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.AuthParams[config.AgDomainId] = &common.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		if customProfile.AgencyDomainName != util.NullString {
-			ctx.AuthParams[config.AgDomainName] = &meta.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
-		ctx.AuthParams[config.AgName] = &meta.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.AgName] = &common.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
@@ -210,7 +210,7 @@ func getAgTokenByProfile(ctx *model.Context) error {
 	}
 	sourceProfileName := ctx.Command.Conf.CustomProfile.SourceProfile
 	if sourceProfileName == util.NullString {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(meta.Agency), ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
 	}
 	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, sourceProfileName)
 	if err != nil {
@@ -224,7 +224,7 @@ func getAgTokenByProfile(ctx *model.Context) error {
 
 // 命令中Auth参数只有cli-profile/默认profile,且当前配置项为委托模式时,根据其委托参数获取委托方的Token,将该Token设置到当前配置项中,并切换当前配置项的模式
 func convertAgProfileToTokenProfile(ctx *model.Context) error {
-	if ctx.Command.Profile.AuthMode != meta.Agency {
+	if ctx.Command.Profile.AuthMode != common.Agency {
 		return nil
 	}
 	if err := ctx.Command.Profile.IsValid(); err != nil {
@@ -235,12 +235,12 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 		return err
 	}
 	if ctx.Command.Profile.AgencyDomainId != util.NullString {
-		ctx.AuthParams[config.AgDomainId] = &meta.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.AgDomainId] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if ctx.Command.Profile.AgencyDomainName != util.NullString {
-		ctx.AuthParams[config.AgDomainName] = &meta.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
-	ctx.AuthParams[config.AgName] = &meta.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.AuthParams[config.AgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 		return err
@@ -250,7 +250,7 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 
 // 根据入参，获取委托方的Token
 func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
-	getAgTokenCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	getAgTokenCtx := model.NewMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	err := prepareObtainAgTokenParam(getAgTokenCtx, ctx.AuthParams, ctx.Command.HasProjectIdParam)
 	if err != nil {
 		return err
@@ -259,7 +259,7 @@ func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
 	if err != nil {
 		return err
 	}
-	ctx.Command.Profile.AuthMode = meta.XAuthToken
+	ctx.Command.Profile.AuthMode = common.XAuthToken
 	if err = ctx.Command.Profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
 		return util.CliTagError(err)
 	}
@@ -269,7 +269,7 @@ func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
 }
 
 // 构造获取委托方Token所需的参数
-func prepareObtainAgTokenParam(getAgTokenCtx *model.Context, certParam meta.InputParams, hasProjectId bool) error {
+func prepareObtainAgTokenParam(getAgTokenCtx *model.Context, certParam common.InputParams, hasProjectId bool) error {
 	bodyParams, err := replaceObtainAgTokenParam(certParam, hasProjectId, getAgTokenCtx.Command.Profile)
 	if err != nil {
 		return util.UseTagError(err)
@@ -279,9 +279,9 @@ func prepareObtainAgTokenParam(getAgTokenCtx *model.Context, certParam meta.Inpu
 }
 
 // 构造获取委托方Token的request参数
-func replaceObtainAgTokenParam(certParam meta.InputParams, hasProjectId bool, tempProfile *config.Profile) (meta.InputParams, error) {
+func replaceObtainAgTokenParam(certParam common.InputParams, hasProjectId bool, tempProfile *config.Profile) (common.InputParams, error) {
 	paramMap := make(map[string]string)
-	params := meta.InputParams{identityMethods: &meta.InputParam{Value: "assume_role", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	params := common.InputParams{identityMethods: &common.InputParam{Value: "assume_role", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 
 	buildAgTokenMap(paramMap)
 	for paramKey, paramValue := range certParam {
@@ -298,7 +298,7 @@ func replaceObtainAgTokenParam(certParam meta.InputParams, hasProjectId bool, te
 }
 
 // Auth模式为委托,且为全局服务时,选择cli-agency-domain-id和cli-agency-domain-name作为获取委托方Token时的scope参数
-func buildGlobalScopeForAgToken(certParam meta.InputParams, targetParams meta.InputParams) {
+func buildGlobalScopeForAgToken(certParam common.InputParams, targetParams common.InputParams) {
 	agDomainIdKey, agDomainIdValue := config.GetReservedParamValue(certParam, config.AgDomainId)
 	if agDomainIdKey != util.NullString {
 		targetParams[domainIdScope] = agDomainIdValue
@@ -310,7 +310,7 @@ func buildGlobalScopeForAgToken(certParam meta.InputParams, targetParams meta.In
 }
 
 func processObtainAgToken(getAgTokenCtx *model.Context, sourceProfile config.Profile) ([]byte, error) {
-	if sourceProfile.AuthMode == meta.EcsAgency {
+	if sourceProfile.AuthMode == common.EcsAgency {
 		if err := getEcsAgTempAKSK(&sourceProfile); err != nil {
 			return nil, err
 		}

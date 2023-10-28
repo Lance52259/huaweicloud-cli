@@ -74,25 +74,6 @@ func handleStatParamFileErr(err error) string {
 	return GetMessage(MSG_PARAM_FILE_CANNOT_FIND_ERROR)
 }
 
-// DeepCopyObjItems 如果是自定义名字的对象 先通过空字符串获取到对象
-func DeepCopyObjItems(srcObj interface{}) interface{} {
-	if objMap, ok := srcObj.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for k, v := range objMap {
-			newMap[k] = DeepCopyObjItems(v)
-		}
-		return newMap
-	} else if objSlice, ok := srcObj.([]interface{}); ok {
-		newSlice := make([]interface{}, len(objSlice))
-		for index, value := range objSlice {
-			newSlice[index] = DeepCopyObjItems(value)
-		}
-		return newSlice
-	}
-	// 普通类型
-	return NullString
-}
-
 func isEmpty(obj interface{}) bool {
 	if objMap, ok := obj.(map[string]interface{}); ok {
 		if len(objMap) == 0 {
@@ -155,7 +136,7 @@ func PrettyJsonStr(jsonStr string) string {
 	var formatJsonStr bytes.Buffer
 	if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
 		CLIDebug("Failed to indent bytes. Cause: " + err.Error())
-		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+		Warnln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, JsonFormat, err.Error()))
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
@@ -181,7 +162,7 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 	err := ConvertStrToMap(processedBody, &dateMap)
 	if err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
-		return processedBody, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, "json", err.Error()))
+		return processedBody, UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, JsonFormat, err.Error()))
 	}
 	result, err := getSpecifiedValueForJson(opi.FilterExpression, dateMap, opi.JsonFilterKey)
 	if err != nil {
@@ -194,16 +175,6 @@ func GetFilteredJsonResult(opi *OutputInfo, processedBody string) (string, error
 		return processedBody, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
 	}
 	return marshal, nil
-}
-
-// IsHelp 判断是否包含--help参数
-func IsHelp(paramArr []string) bool {
-	for _, param := range paramArr {
-		if strings.EqualFold(param, ParamPrefix+Help) {
-			return true
-		}
-	}
-	return false
 }
 
 // IsSelfDefHost 判断是否为自定义host
@@ -308,4 +279,11 @@ func SpinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 			}
 		}
 	}
+}
+
+func GetLangFormHeaderLang() string {
+	if RequestHeaderLang == RequestHeaderEn {
+		return LangEn
+	}
+	return LangCn
 }

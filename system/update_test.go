@@ -5,8 +5,8 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"os"
@@ -20,7 +20,7 @@ func TestMain(m *testing.M) {
 	OriginRepoUrl = DepositoryUrl + "/openapi-metadata/"
 	codelabsDomain = os.Getenv("codelabsDomain")
 	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI"
-	_ = meta.SetCliNameAndDefaultPath()
+	_ = common.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }
 
@@ -47,8 +47,8 @@ func TestUpdateCli(t *testing.T) {
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 		assert.False(t, util.IsMutual)
-		ctx.InputParams = meta.InputParams{config.ReadTimeoutWithCli: &meta.InputParam{Value: "5", HasParsed: true},
-			config.ConnectTimeoutWithCli: &meta.InputParam{Value: "6", HasParsed: true}}
+		ctx.InputParams = common.InputParams{config.ReadTimeoutWithCli: &common.InputParam{Value: "5", HasParsed: true},
+			config.ConnectTimeoutWithCli: &common.InputParam{Value: "6", HasParsed: true}}
 		ctx.Command.Service = model.UpdateOperate
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
@@ -110,27 +110,29 @@ func TestDecompressCli(t *testing.T) {
 }
 
 func TestCheckUpdateCmdParam(t *testing.T) {
-	ctx := model.Context{Command: &model.Command{IsHelp: true}, Write: new(bytes.Buffer)}
-	result := checkUpdateCmdParam(&ctx)
+	ctx := model.NewContext()
+	ctx.Write = new(bytes.Buffer)
+	ctx.Command.SetHelp(true)
+	result := checkUpdateCmdParam(ctx)
 	assert.True(t, result)
 
-	ctx.Command.IsHelp = false
+	ctx.Command.SetHelp(false)
 	ctx.Command.Operation = config.SetOperation
-	result = checkUpdateCmdParam(&ctx)
+	result = checkUpdateCmdParam(ctx)
 	assert.True(t, result)
 
-	ctx.Command.Operation = util.NullString
 	ctx.Command.Service = model.UpdateOperate
-	ctx.InputParams = meta.InputParams{
-		config.Lang: &meta.InputParam{Value: util.FalseStr, HasParsed: true},
+	ctx.Command.Operation = util.NullString
+	ctx.InputParams = common.InputParams{
+		config.Lang: &common.InputParam{Value: util.FalseStr, HasParsed: true},
 	}
-	result = checkUpdateCmdParam(&ctx)
+	result = checkUpdateCmdParam(ctx)
 	assert.True(t, result)
 
-	ctx.InputParams = meta.InputParams{
-		config.ReadTimeout: &meta.InputParam{Value: "5", HasParsed: true},
+	ctx.InputParams = common.InputParams{
+		config.ReadTimeout: &common.InputParam{Value: "5", HasParsed: true},
 	}
-	result = checkUpdateCmdParam(&ctx)
+	result = checkUpdateCmdParam(ctx)
 	assert.False(t, result)
 }
 

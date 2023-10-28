@@ -4,16 +4,16 @@ package config
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"testing"
 )
 
 func TestConfigCmdOutput(t *testing.T) {
-	inputMap := meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey1", HasParsed: true},
-		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true},
-		OutputCols: &meta.InputParam{Value: "testKey2", HasParsed: true},
-		OutputNum:  &meta.InputParam{Value: util.FalseStr, HasParsed: true}}
+	inputMap := common.InputParams{JsonFilterWithCli: &common.InputParam{Value: "testKey1", HasParsed: true},
+		JsonFilter: &common.InputParam{Value: "aa.cc", HasParsed: true},
+		OutputCols: &common.InputParam{Value: "testKey2", HasParsed: true},
+		OutputNum:  &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	testMap := map[string]string{"testKey1": "testValue1", "testKey2": "testValue2", "testKey3": "testValue3", "testKey4": "testValue4"}
 	jsonStr, err := util.ConvertMapToJsonStr(testMap)
 	assert.Nil(t, err)
@@ -23,8 +23,8 @@ func TestConfigCmdOutput(t *testing.T) {
 	configCmdOutput(inputMap, write, jsonStr)
 	assert.Equal(t, util.NullString, write.String())
 
-	inputMap = meta.InputParams{JsonFilterWithCli: &meta.InputParam{Value: "testKey2", HasParsed: true},
-		JsonFilter: &meta.InputParam{Value: "aa.cc", HasParsed: true}}
+	inputMap = common.InputParams{JsonFilterWithCli: &common.InputParam{Value: "testKey2", HasParsed: true},
+		JsonFilter: &common.InputParam{Value: "aa.cc", HasParsed: true}}
 	write.Reset()
 	configCmdOutput(inputMap, write, string(jsonStr))
 	assert.Equal(t, "\"testValue2\"\n", write.String())
@@ -95,16 +95,16 @@ func TestGetColAndRowValues(t *testing.T) {
 }
 
 func TestCheckAndSetOutputParams(t *testing.T) {
-	params := meta.InputParams{}
+	params := common.InputParams{}
 	opi := BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 
-	params[Region] = &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}
+	params[Region] = &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 
-	params[OutputColsWithCli] = &meta.InputParam{Value: util.NullString, HasParsed: true}
-	params[OutputRowsWithCli] = &meta.InputParam{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+	params[OutputColsWithCli] = &common.InputParam{Value: util.NullString, HasParsed: true}
+	params[OutputRowsWithCli] = &common.InputParam{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(
 		util.MSG_PARAM_INVALID_ERROR, OutputColsWithCli)))
@@ -113,7 +113,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	opi = BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 
-	params[OutputNum] = &meta.InputParam{Value: "test", HasParsed: true}
+	params[OutputNum] = &common.InputParam{Value: "test", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
 		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList))))
@@ -125,7 +125,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, params[OutputRowsWithCli].Value, opi.FilterExpression)
 	assert.Equal(t, []string{util.TableNum, "Name", "CreationDate"}, opi.Fields)
 
-	params[JsonFilter] = &meta.InputParam{Value: "vpcs[0].id", HasParsed: true}
+	params[JsonFilter] = &common.InputParam{Value: "vpcs[0].id", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR)))
 
@@ -137,14 +137,14 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, util.RawFormat, opi.OutputFormat)
 	assert.Equal(t, params[JsonFilter].Value, opi.FilterExpression)
 
-	params[util.Query] = &meta.InputParam{Value: "vpcs[]", HasParsed: true}
+	params[util.Query] = &common.InputParam{Value: "vpcs[]", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	assert.Nil(t, CheckAndSetOutputParams(opi, params))
 	assert.Equal(t, util.JsonFormat, opi.QueryOutput.Format)
 	assert.Equal(t, params[util.Query].Value, opi.QueryOutput.Query)
 
-	params[Output] = &meta.InputParam{Value: "test", HasParsed: true}
-	params[OutputColsWithCli] = &meta.InputParam{Value: "vpcs[0].name", HasParsed: true}
+	params[Output] = &common.InputParam{Value: "test", HasParsed: true}
+	params[OutputColsWithCli] = &common.InputParam{Value: "vpcs[0].name", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
 		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(GetOutputFormatList()))))

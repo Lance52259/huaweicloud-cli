@@ -5,7 +5,7 @@ package resource
 import (
 	"bytes"
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -75,7 +75,7 @@ func isAllowReqUrl(reqUrl string) bool {
 		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))
 }
 
-type ParamSlice []meta.InnerParam
+type ParamSlice []common.InnerParam
 
 // Len 返回长度值
 func (p ParamSlice) Len() int {
@@ -90,7 +90,7 @@ func (p ParamSlice) Swap(i, j int) {
 // Less 重写排序方法
 func (p ParamSlice) Less(i, j int) bool {
 	if p[i].Required && p[j].Required {
-		return p[i].ParamName < p[j].ParamName
+		return p[i].GetParamName() < p[j].GetParamName()
 	}
 
 	if p[i].Required {
@@ -101,5 +101,5 @@ func (p ParamSlice) Less(i, j int) bool {
 		return false
 	}
 
-	return p[i].ParamName < p[j].ParamName
+	return p[i].GetParamName() < p[j].GetParamName()
 }

@@ -5,7 +5,7 @@ package model
 import (
 	"errors"
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"math"
 	"regexp"
@@ -14,7 +14,7 @@ import (
 )
 
 // 非body体参数校验
-func checkNotBodyParam(innerParam meta.InnerParam, paramKey, paramValue string) error {
+func checkNotBodyParam(innerParam common.InnerParam, paramKey, paramValue string) error {
 	if ParamPosition(innerParam.Position) == Body || strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
 		return nil
 	}
@@ -23,7 +23,7 @@ func checkNotBodyParam(innerParam meta.InnerParam, paramKey, paramValue string) 
 }
 
 // IsStringValueValid 校验string类型的参数的枚举值和长度
-func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) error {
+func IsStringValueValid(apiParam *common.InnerParam, paramKey, paramValue string) error {
 	if len(apiParam.EnumValue) > 0 {
 		return checkEnumValue(apiParam, paramKey, paramValue)
 	}
@@ -46,10 +46,11 @@ func IsStringValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) 
 }
 
 // 校验是否符合枚举值
-func checkEnumValue(param *meta.InnerParam, paramKey, paramValue string) error {
+func checkEnumValue(param *common.InnerParam, paramKey, paramValue string) error {
+	name := param.GetParamName()
 	enumList := make([]string, len(param.EnumValue))
 	for enumKey, enumValue := range param.EnumValue {
-		enumStr, err := util.InterfaceToString(param.ParamName, enumValue)
+		enumStr, err := util.InterfaceToString(name, enumValue)
 		if err != nil {
 			continue
 		}
@@ -62,7 +63,7 @@ func checkEnumValue(param *meta.InnerParam, paramKey, paramValue string) error {
 }
 
 // IsFloatValueValid 校验float类型参数的最大和最小值
-func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (float64, error) {
+func IsFloatValueValid(apiParam *common.InnerParam, paramKey, paramValue string) (float64, error) {
 	value, err := strconv.ParseFloat(paramValue, 64)
 	if err != nil {
 		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
@@ -86,7 +87,7 @@ func IsFloatValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (
 }
 
 // IsIntegerValueValid 校验Integer类型参数的最大和最小值
-func IsIntegerValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (int, error) {
+func IsIntegerValueValid(apiParam *common.InnerParam, paramKey, paramValue string) (int, error) {
 	value, err := strconv.Atoi(paramValue)
 	if err != nil {
 		return 0, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
@@ -122,7 +123,7 @@ func convertMinAndMaxValue(min, max float64) string {
 }
 
 // IsBoolValueValid 校验bool类型的参数值是否合法
-func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (bool, error) {
+func IsBoolValueValid(apiParam *common.InnerParam, paramKey, paramValue string) (bool, error) {
 	boolValue, err := strconv.ParseBool(paramValue)
 	if err != nil {
 		return boolValue, errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, paramKey))
@@ -131,9 +132,9 @@ func IsBoolValueValid(apiParam *meta.InnerParam, paramKey, paramValue string) (b
 }
 
 // IsBaseTypeValueValid 校验基础类型的参数值是否合法
-func IsBaseTypeValueValid(innerParam *meta.InnerParam, paramType, paramKey, paramValue string) (interface{}, error) {
+func IsBaseTypeValueValid(innerParam *common.InnerParam, paramType, paramKey, paramValue string) (interface{}, error) {
 	switch paramType {
-	case string(StringType), string(FileParamType):
+	case string(StringType), string(FileType):
 		return paramValue, IsStringValueValid(innerParam, paramKey, paramValue)
 	case string(IntegerType):
 		return IsIntegerValueValid(innerParam, paramKey, paramValue)
@@ -145,8 +146,8 @@ func IsBaseTypeValueValid(innerParam *meta.InnerParam, paramType, paramKey, para
 	return paramValue, nil
 }
 
-// GetArrayParamType 获取数组类型参数的最里层的参数类型
-func GetArrayParamType(paramType string) string {
+// GetRowParamType 获取参数的原始类型:数组类型参数的最里层的参数类型
+func GetRowParamType(paramType string) string {
 	if !IsArrayParamType(paramType) {
 		return paramType
 	}

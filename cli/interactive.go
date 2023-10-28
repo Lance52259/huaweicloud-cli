@@ -23,7 +23,6 @@ var (
 	promptProjectIDs       map[string]string
 )
 
-
 // 进入交互式模式
 func execPrompt(write io.Writer) {
 	util.InfoWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
@@ -60,7 +59,7 @@ func Executor(s string) {
 	}
 	ShuffleInputParams(args)
 	util.SetCLIWorkMode(args)
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewContext()
 	if err = model.SetGlobalModeByConfiguration(ctx.Command, model.IsConfigureCommand(args)); err != nil {
 		util.Errorln(err)
 		return
@@ -141,7 +140,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	}
 
 	if complete := ParseCompletion(text, strconv.Itoa(len(util.CliShortName)+currentBeforeCursorLen+1)); complete != nil {
-		ctx := model.InitializeNewCLIContext()
+		ctx := model.NewContext()
 		if err := model.SetGlobalModeByConfiguration(ctx.Command, model.IsConfigureCommand(complete.Args)); err != nil {
 			return result
 		}

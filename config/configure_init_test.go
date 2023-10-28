@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -15,7 +15,7 @@ import (
 func TestInitConfigure(t *testing.T) {
 	util.InteractiveMode = true
 	InitConfigure()
-	assert.False(t, util.IsPathExist(meta.ConfigPath))
+	assert.False(t, util.IsPathExist(common.ConfigPath))
 	util.InteractiveMode = false
 
 	err := createAndSaveConfigureForTest(defaultParamMap)
@@ -24,38 +24,38 @@ func TestInitConfigure(t *testing.T) {
 		return
 	}
 	InitConfigure()
-	assert.True(t, util.IsPathExist(meta.ConfigPath))
+	assert.True(t, util.IsPathExist(common.ConfigPath))
 
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	InitConfigure()
-	assert.True(t, util.IsPathExist(meta.ConfigPath))
+	assert.True(t, util.IsPathExist(common.ConfigPath))
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 
 	util.IsMutual = true
 	InitConfigure()
-	assert.False(t, util.IsPathExist(meta.ConfigPath))
+	assert.False(t, util.IsPathExist(common.ConfigPath))
 	assert.False(t, util.IsMutual)
 }
 
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
-	paramMap := meta.InputParams{ProfileField: &meta.InputParam{Value: DefaultStr, HasParsed: true},
-		AccessKey: &meta.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
-		SecretKey: &meta.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
+	paramMap := common.InputParams{ProfileField: &common.InputParam{Value: DefaultStr, HasParsed: true},
+		AccessKey: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		SecretKey: &common.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	isPathExist := util.IsPathExist(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
+	isPathExist := util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
 	if isPathExist {
-		util.RemovePath(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath)
+		util.RemovePath(common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
 	}
 	// 初始化一个含有default profile的configuration
 	normalInit(paramMap)
-	defer util.RemovePath(meta.ConfigPath, meta.RootFolderPath, meta.CipherFilePath)
+	defer util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
 
 	conf := &Conf{}
 	conf.GetLocalConfiguration()
@@ -89,7 +89,7 @@ func TestGetInitParam(t *testing.T) {
 	profile.SetConfiguration(c)
 	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	paramMap := meta.InputParams{}
+	paramMap := common.InputParams{}
 	assert.Nil(t, getInitParam(paramMap, XAuthToken))
 	util.EqualError(t, getInitParam(paramMap, AccessKey), fmt.Sprint(util.UseError, io.EOF.Error()))
 	if util.IsWindows() {
@@ -132,12 +132,12 @@ func TestCheckInitSk(t *testing.T) {
 }
 
 func TestHandleClearConfigureError(t *testing.T) {
-	errMsg := handleClearConfigureError(os.ErrPermission, meta.RootFolderPath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
-	errMsg = handleClearConfigureError(os.ErrPermission, meta.CipherFilePath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
-	errMsg = handleClearConfigureError(os.ErrPermission, meta.ConfigPath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
-	errMsg = handleClearConfigureError(errors.New("test"), meta.ConfigPath)
+	errMsg := handleClearConfigureError(os.ErrPermission, common.RootFolderPath)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, common.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	errMsg = handleClearConfigureError(os.ErrPermission, common.CipherFilePath)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	errMsg = handleClearConfigureError(os.ErrPermission, common.ConfigPath)
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
+	errMsg = handleClearConfigureError(errors.New("test"), common.ConfigPath)
 	assert.Equal(t, "test", errMsg)
 }

@@ -4,7 +4,7 @@ package system
 import (
 	"bytes"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strconv"
@@ -15,10 +15,11 @@ import (
 func TestShowVersion(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com" +
 		"\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
-	params := []meta.InputParams{{util.ParamPrefix + util.Help: &meta.InputParam{Value: util.NullString, HasParsed: true}},
-		{"XXX": &meta.InputParam{Value: util.NullString, HasParsed: true}}}
-	ctx := model.InitializeNewCLIContext()
-	ctx.Command = &model.Command{Service: model.VersionOperate, Operation: "XXX"}
+	params := []common.InputParams{{util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true}},
+		{"XXX": &common.InputParam{Value: util.NullString, HasParsed: true}}}
+	ctx := model.NewContext()
+	ctx.Command.Service = model.VersionOperate
+	ctx.Command.Operation = "XXX"
 	ctx.Write = write
 	ShowVersion(ctx)
 	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
@@ -32,7 +33,7 @@ func TestShowVersion(t *testing.T) {
 		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
-	ctx.InputParams = meta.InputParams{}
+	ctx.InputParams = common.InputParams{}
 	ShowVersion(ctx)
 	if !util.IsWindows() {
 		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIPS, util.CliName,
@@ -46,10 +47,11 @@ func TestShowVersion(t *testing.T) {
 }
 
 func TestVersionCmdParamValid(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
-	ctx.Command = &model.Command{Service: "version", Operation: "test"}
+	ctx := model.NewContext()
+	ctx.Command.Service = "version"
+	ctx.Command.Operation = "test"
 	ctx.Write = write
-	ctx.InputParams = meta.InputParams{}
+	ctx.InputParams = common.InputParams{}
 	isRight := versionCmdParamValid(ctx)
 	assert.False(t, isRight)
 
@@ -57,14 +59,14 @@ func TestVersionCmdParamValid(t *testing.T) {
 	isRight = versionCmdParamValid(ctx)
 	assert.True(t, isRight)
 
-	ctx.InputParams = meta.InputParams{"a": &meta.InputParam{Value: "test", HasParsed: true}}
+	ctx.InputParams = common.InputParams{"a": &common.InputParam{Value: "test", HasParsed: true}}
 	isRight = versionCmdParamValid(ctx)
 	assert.False(t, isRight)
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestVersionOperationHelp(t *testing.T) {
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewContext()
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	versionOperationHelp(ctx)

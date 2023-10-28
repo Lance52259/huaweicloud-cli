@@ -4,15 +4,14 @@ package sso
 
 import (
 	"bytes"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 )
 
 // 为获取accountId列表构造cliRequest
-func prepareForAccountId() *meta.CLIRequest {
-	return &meta.CLIRequest{
+func prepareForAccountId() *model.CLIRequest {
+	return &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/assigned-accounts",
 		Method:           "GET",

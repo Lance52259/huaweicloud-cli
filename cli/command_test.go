@@ -5,9 +5,10 @@ import (
 	"bytes"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
+	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -15,7 +16,7 @@ import (
 var write = new(bytes.Buffer)
 
 func TestCommand(t *testing.T) {
-	logConfig := util.NewDefaultLogger(meta.GetLogPath())
+	logConfig := util.NewDefaultLogger(common.GetLogPath())
 	util.NewCliLogger(logConfig)
 	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", util.ParamPrefix + util.Help}
 	command, _, err := getAndConstructCommandForTest(serviceCmd)
@@ -52,12 +53,12 @@ func TestCommand(t *testing.T) {
 	assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", context.DebugRequest.Path)
 }
 
-func getContextForTest(serviceCmd []string) (*model.Context, *meta.InputParam, error) {
-	ctx := model.InitializeMiddleContext(&config.Conf{
+func getContextForTest(serviceCmd []string) (*model.Context, *common.InputParam, error) {
+	ctx := model.NewMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	testParams, err := buildInputParamMapAndCommand(ctx.Command, serviceCmd)
 	if err != nil {
-		return ctx, &meta.InputParam{}, err
+		return ctx, &common.InputParam{}, err
 	}
 	ctx.InputParams = testParams
 	region, err := constructCommand(ctx)
@@ -97,9 +98,9 @@ func TestPrintServiceOperations(t *testing.T) {
 }
 
 func TestGetParamMessage(t *testing.T) {
-	operationList := &meta.OperationList{
+	operationList := &resource.OperationList{
 		IsMultiple: true,
-		ApiList: map[string]meta.OperationDefinition{
+		ApiList: map[string]resource.OperationDefinition{
 			"get":    {Name: "get", Versions: []string{"v1", "v2"}},
 			"delete": {Name: "delete", Versions: []string{"v2", "v1"}},
 			"post":   {Name: "post", Versions: []string{"v1"}}}}
@@ -121,9 +122,9 @@ func TestGetParamMessage(t *testing.T) {
 }
 
 func TestGetParamSuggests(t *testing.T) {
-	operationList := &meta.OperationList{
+	operationList := &resource.OperationList{
 		IsMultiple: true,
-		ApiList: map[string]meta.OperationDefinition{
+		ApiList: map[string]resource.OperationDefinition{
 			"get": {
 				Name:     "get",
 				Versions: []string{"v1", "v2"},
@@ -162,13 +163,13 @@ func TestGetParamSuggests(t *testing.T) {
 }
 
 func TestGetParamDescription(t *testing.T) {
-	operationList := meta.OperationDefinition{Name: "delete"}
+	operationList := resource.OperationDefinition{Name: "delete"}
 	result := getParamDescription(operationList)
 	assert.Equal(t, "delete", result)
-	operationList = meta.OperationDefinition{Name: "delete", Versions: []string{"v2", "v1"}}
+	operationList = resource.OperationDefinition{Name: "delete", Versions: []string{"v2", "v1"}}
 	result = getParamDescription(operationList)
 	assert.Equal(t, "delete", result)
-	operationList = meta.OperationDefinition{
+	operationList = resource.OperationDefinition{
 		Name:     "delete",
 		Versions: []string{"v2", "v1"},
 		Suggests: map[string]string{"v2": "delete v2 function", "v1": "delete v1 function"},
@@ -198,9 +199,9 @@ func TestPrintOperationParams(t *testing.T) {
 	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.ServiceCategory = "Test"
-	ctx.Command.Definition = &meta.ApiDefinition{Params: []meta.InnerParam{
-		{ParamName: "limit", Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
-		{ParamName: "availability_zone", Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}}
+	ctx.Command.Params = []common.InnerParam{
+		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
+		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}
 
 	printOperationParams(ctx.Command, write)
 	except := `Params:
@@ -229,7 +230,7 @@ func TestGetSliceElemMaxLen(t *testing.T) {
 }
 
 func TestRemoveDuplicateParams(t *testing.T) {
-	serviceCmd := []meta.ServiceDefinition{
+	serviceCmd := []resource.ServiceDefinition{
 		{Service: prompt.Suggest{Text: "vpc", Description: "vpc v1"}},
 		{Service: prompt.Suggest{Text: "vpc", Description: "vpc v2"}},
 		{Service: prompt.Suggest{Text: "iam"}},
@@ -237,13 +238,13 @@ func TestRemoveDuplicateParams(t *testing.T) {
 	result := removeDupService(serviceCmd)
 	expectedResult := []string{"vpc", "iam"}
 	assert.Equal(t, expectedResult, result)
-	serviceCmd = append(serviceCmd, meta.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
+	serviceCmd = append(serviceCmd, resource.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
 	result = removeDupService(serviceCmd)
 	assert.Equal(t, expectedResult, result)
 }
 
 func TestRemoveDupServiceSuggest(t *testing.T) {
-	serviceCmd := []meta.ServiceDefinition{
+	serviceCmd := []resource.ServiceDefinition{
 		{Service: prompt.Suggest{Text: "vpc", Description: "vpc v1"}},
 		{Service: prompt.Suggest{Text: "vpc", Description: "vpc v2"}},
 		{Service: prompt.Suggest{Text: "iam"}},
@@ -254,7 +255,7 @@ func TestRemoveDupServiceSuggest(t *testing.T) {
 		{Text: "iam"},
 	}
 	assert.Equal(t, expectedResult, result)
-	serviceCmd = append(serviceCmd, meta.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
+	serviceCmd = append(serviceCmd, resource.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
 	result = removeDupServiceSuggest(serviceCmd)
 	assert.Equal(t, expectedResult, result)
 }

@@ -5,8 +5,8 @@ package cli
 import (
 	"bytes"
 	"errors"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
@@ -22,7 +22,7 @@ const (
 
 func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 	dataMap := make(map[string]interface{})
-	if ctx == nil || ctx.Command == nil || ctx.Command.Definition == nil {
+	if ctx == nil || ctx.Command == nil {
 		return dataMap, errors.New("failed to obtain API details")
 	}
 	var err error
@@ -64,7 +64,7 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 }
 
 func getDomainIdFromRemote(ctx *model.Context) (string, error) {
-	getDomainIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	getDomainIdCtx := model.NewMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	if err := buildIamCommand(getDomainIdCtx, getDomainIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
 		return util.NullString, err
@@ -107,12 +107,12 @@ func setDomainIdByRemote(ctx *model.Context) {
 }
 
 // 根据profile中的Auth信息获取父级project
-func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputParam) (string, *model.Context, error) {
+func getParentProjectIdFromRemote(ctx *model.Context, regionValue *common.InputParam) (string, *model.Context, error) {
 	if regionValue.Value == util.NullString {
 		util.DebugAndLog("Failed to obtain project ID. Cause: Region parameter is empty.")
 		return util.NullString, nil, errors.New("region parameter is empty")
 	}
-	getProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	getProjectIdCtx := model.NewMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	getProjectIdCtx.QueryParams["name"] = regionValue
 	if err := buildIamCommand(getProjectIdCtx, getProjectIdApi); err != nil {
 		util.DebugAndLog("Failed to obtain project ID. Cause: " + err.Error())
@@ -125,7 +125,7 @@ func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputPar
 	}
 	projectId, isNeedCreateProject, err := parseParentProjectId(response)
 	if err != nil {
-		if isNeedCreateProject && ctx.Command.Profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
+		if isNeedCreateProject && ctx.Command.Profile.AuthMode == common.XAuthToken && config.IsGlobalService {
 			util.DebugAndLog("No project ID is available. Create one.")
 			projectId, err = createProjectId(ctx)
 			if err != nil {
@@ -144,7 +144,7 @@ func getParentProjectIdFromRemote(ctx *model.Context, regionValue *meta.InputPar
 }
 
 // GetProjectIdsFromRemote 获取父级project_id,再根据父级project_id获取子project_id
-func GetProjectIdsFromRemote(ctx *model.Context, regionValue *meta.InputParam) map[string]string {
+func GetProjectIdsFromRemote(ctx *model.Context, regionValue *common.InputParam) map[string]string {
 	projectIds := make(map[string]string)
 	parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(ctx, regionValue)
 	if err != nil {
@@ -153,15 +153,15 @@ func GetProjectIdsFromRemote(ctx *model.Context, regionValue *meta.InputParam) m
 	if parentProjectId != util.NullString {
 		projectIds[parentProjectId] = regionValue.Value
 	}
-	if parentProjectIdCtx == nil || parentProjectIdCtx.Command == nil || parentProjectIdCtx.Command.Definition == nil {
+	if parentProjectIdCtx == nil || parentProjectIdCtx.Command == nil {
 		return projectIds
 	}
-	parentProjectIdCtx.QueryParams = meta.InputParams{
-		"parent_id": &meta.InputParam{Value: parentProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true},
-		"per_page":  &meta.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
-		"page":      &meta.InputParam{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+	parentProjectIdCtx.QueryParams = common.InputParams{
+		"parent_id": &common.InputParam{Value: parentProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true},
+		"per_page":  &common.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
+		"page":      &common.InputParam{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 	if len(parentProjectIdCtx.BodyParams) > 0 {
-		parentProjectIdCtx.Command.Definition.Request.Body = getAuthBody(parentProjectIdCtx.BodyParams)
+		parentProjectIdCtx.Command.Request.Body = getAuthBody(parentProjectIdCtx.BodyParams)
 	}
 	responseBody, err := sendRequestForId(parentProjectIdCtx)
 	if err != nil {
@@ -172,7 +172,7 @@ func GetProjectIdsFromRemote(ctx *model.Context, regionValue *meta.InputParam) m
 	return projectIds
 }
 
-func setProjectIdByRemote(ctx *model.Context, regionValue *meta.InputParam) {
+func setProjectIdByRemote(ctx *model.Context, regionValue *common.InputParam) {
 	projectId, _, err := getParentProjectIdFromRemote(ctx, regionValue)
 	if err != nil {
 		setErr := ctx.Command.SetCustomProfile(ctx.Options)
@@ -208,9 +208,9 @@ func createProjectId(ctx *model.Context) (string, error) {
 		setDomainIdByRemote(ctx)
 	}
 
-	createProjectIdCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
-	createProjectIdCtx.BodyParams["project.name"] = &meta.InputParam{Value: ctx.Command.Profile.Region}
-	createProjectIdCtx.BodyParams["project.parent_id"] = &meta.InputParam{Value: ctx.Command.Profile.DomainId}
+	createProjectIdCtx := model.NewMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	createProjectIdCtx.BodyParams["project.name"] = &common.InputParam{Value: ctx.Command.Profile.Region}
+	createProjectIdCtx.BodyParams["project.parent_id"] = &common.InputParam{Value: ctx.Command.Profile.DomainId}
 	if err := buildIamCommand(createProjectIdCtx, createProjectIdApi); err != nil {
 		return util.NullString, errors.New("failed to create project ID. Cause: " + err.Error())
 	}
@@ -226,7 +226,7 @@ func createProjectId(ctx *model.Context) (string, error) {
 }
 
 func getPublicRegionList(ctx *model.Context) ([]string, error) {
-	listRegionCtx := model.InitializeMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
+	listRegionCtx := model.NewMiddleContext(ctx.Command.Conf, ctx.Command.Profile)
 	if err := buildIamCommand(listRegionCtx, listRegionsApi); err != nil {
 		return nil, errors.New("failed to obtain public region. Cause: " + err.Error())
 	}

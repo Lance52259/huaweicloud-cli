@@ -3,7 +3,7 @@
 package cli
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
@@ -12,10 +12,10 @@ import (
 
 func Compatible() {
 	// 下线记录用户历史命令功能，删除history.log文件
-	util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
+	util.RemovePath(filepath.Join(common.RootPath, "history.log"), filepath.Join(common.GetMetadataPath(), "custom")+string(os.PathSeparator))
 
 	// 修改XXX.log.XXX名称为XXX.XXX.log
-	logFile, err := os.ReadDir(meta.GetLogPath())
+	logFile, err := os.ReadDir(common.GetLogPath())
 	if err == nil {
 		for _, fi := range logFile {
 			if fi.IsDir() || !strings.HasPrefix(fi.Name(), util.CliShortName+util.CliLogFileSuffix) {
@@ -24,7 +24,7 @@ func Compatible() {
 			nameList := strings.Split(fi.Name(), util.Separator)
 			if len(nameList) == 3 {
 				newLogName := util.CliShortName + util.Separator + nameList[2] + util.CliLogFileSuffix
-				_ = util.RenamePath(filepath.Join(meta.GetLogPath(), fi.Name()), filepath.Join(meta.GetLogPath(), newLogName))
+				_ = util.RenamePath(filepath.Join(common.GetLogPath(), fi.Name()), filepath.Join(common.GetLogPath(), newLogName))
 			}
 		}
 	}

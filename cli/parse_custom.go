@@ -2,8 +2,8 @@
 package cli
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strings"
@@ -36,7 +36,7 @@ func executionWhenCustomInJsonInput(ctx *model.Context, val string, isBodyParam 
 }
 
 // dryRun模式下构造请求体时，对敏感/加密custom参数匿名处理
-func valueForDryRun(param *meta.InputParam) string {
+func valueForDryRun(param *common.InputParam) string {
 	if isDryRun() && param.IsEncrypt {
 		return util.AnonymizeAll()
 	}

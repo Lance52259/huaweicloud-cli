@@ -14,7 +14,7 @@ import (
 
 func initCli() (*model.Context, error) {
 	var err error
-	ctx := model.InitializeNewCLIContext()
+	ctx := model.NewContext()
 	util.SetCLIWorkMode(os.Args)
 	// 先对入参排序，以便判断是否是configure命令
 	cli.ShuffleInputParams(os.Args)

@@ -3,8 +3,8 @@ package model
 
 import (
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 	"strconv"
@@ -23,6 +23,16 @@ func (c *Command) SetServiceCustomOperation() {
 	}
 }
 
+// NewCommand 初始化空Command和其各参数集合
+func NewCommand() *Command {
+	return &Command{cmdScenarios: &cmdScenarios{}}
+}
+
+// NewMiddleCommand 构建调用中间服务的API时专用的Command
+func NewMiddleCommand(conf *config.Conf, profile *config.Profile) *Command {
+	return &Command{cmdScenarios: &cmdScenarios{}, Conf: conf, Profile: profile}
+}
+
 func IamPrintToken(result string, response *http.Response, cliCtx *Context) {
 	headerByte, err := util.ToEscapeByte(response.Header)
 	if err != nil {
@@ -38,21 +48,21 @@ func IamPrintToken(result string, response *http.Response, cliCtx *Context) {
 }
 
 // true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(ctx *Context, standardTimeoutParam string) (*meta.InputParam, error) {
+func setTimeoutByCondition(ctx *Context, standardTimeoutParam string) (*common.InputParam, error) {
 	timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(ctx.InputParams, standardTimeoutParam)
 	if timeoutKey == util.NullString {
-		return &meta.InputParam{}, nil
+		return &common.InputParam{}, nil
 	}
-	timeoutValue.ParamPosition = meta.SysAndApiPosParam
+	timeoutValue.ParamPosition = common.SysAndApiPosParam
 	err := ctx.ParseCustomParamValue(timeoutValue, timeoutKey)
 	if err != nil {
-		return &meta.InputParam{}, err
+		return &common.InputParam{}, err
 	}
 	err = setTimeout(timeoutKey, standardTimeoutParam, timeoutValue)
 	return timeoutValue, err
 }
 
-func setTimeout(paramName, standardTimeoutParam string, value *meta.InputParam) error {
+func setTimeout(paramName, standardTimeoutParam string, value *common.InputParam) error {
 	timeout, err := strconv.Atoi(value.Value)
 	if err != nil || timeout <= 0 {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
@@ -81,7 +91,7 @@ func CheckTimeoutParams(ctx *Context) error {
 	return getTimeoutFromConfigure(ctx, readTimeoutInCommand, connectTimeoutInCommand)
 }
 
-func getTimeoutFromConfigure(ctx *Context, readTimeoutInCommand, connectTimeoutInCommand *meta.InputParam) error {
+func getTimeoutFromConfigure(ctx *Context, readTimeoutInCommand, connectTimeoutInCommand *common.InputParam) error {
 	err := ctx.Command.SetApiCustomProfile(ctx.InputParams, config.ReadTimeout)
 	if err != nil {
 		profileKey, _ := config.GetReservedParamValue(ctx.InputParams, config.ProfileField)
@@ -102,4 +112,28 @@ func getTimeoutFromConfigure(ctx *Context, readTimeoutInCommand, connectTimeoutI
 	}
 	util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", ValueForDebug(readTimeoutInCommand), ValueForDebug(connectTimeoutInCommand)))
 	return nil
+}
+
+func (c *Command) SetHelp(flag bool) {
+	c.cmdScenarios.Help = flag
+}
+
+func (c *Command) SetAutoComplete(flag bool) {
+	c.cmdScenarios.Autocomplete = flag
+}
+
+func (c *Command) SetSkeleton(flag bool) {
+	c.cmdScenarios.Skeleton = flag
+}
+
+func (c *Command) GetHelp() bool {
+	return c.cmdScenarios.Help
+}
+
+func (c *Command) GetAutoComplete() bool {
+	return c.cmdScenarios.Autocomplete
+}
+
+func (c *Command) GetSkeleton() bool {
+	return c.cmdScenarios.Skeleton
 }

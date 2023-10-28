@@ -55,14 +55,14 @@ func getResponseFileName(header http.Header) string {
 
 // 对要下载的文件的名称格式化处理
 func standardDownloadFileName(fileName string) string {
-	for _, char := range []string{"\\", RefSeparator, "<", Colon, Asterisk, "?", ">", VerticalLine} {
-		fileName = strings.ReplaceAll(fileName, char, "_")
+	for _, char := range []string{"\\", RefSeparator, "<", Colon, Asterisk, QuestionMark, ">", VerticalLine} {
+		fileName = strings.ReplaceAll(fileName, char, Underscore)
 	}
 	fileName = UnquoteValue(fileName)
 	// 当引号不成对出现时，UnquoteValue方法无效，此时手工删除名称中的双引号
 	fileName = strings.ReplaceAll(fileName, "\"", NullString)
 	if strings.HasPrefix(fileName, ParamOnePrefix) {
-		fileName = strings.Replace(fileName, ParamOnePrefix, "_", 1)
+		fileName = strings.Replace(fileName, ParamOnePrefix, Underscore, 1)
 	}
 	return fileName
 }

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"path/filepath"
 	"testing"
@@ -14,7 +14,7 @@ import (
 )
 
 func TestPromptComplete(t *testing.T) {
-	fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
+	fileName := filepath.Join(common.GetMetadataPath(), common.ServiceListCnFile)
 	util.RemovePath(fileName)
 	document := prompt.Document{Text: util.NullString}
 	isNeedPrint := prompt.IsNeedPrint

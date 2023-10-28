@@ -4,16 +4,16 @@ package config
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"testing"
 )
 
 func TestGetToken(t *testing.T) {
-	paramMap := meta.InputParams{
-		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-		XAuthToken:   &meta.InputParam{Value: "test_token", HasParsed: true},
-		Mode:         &meta.InputParam{Value: string(meta.XAuthToken), HasParsed: true},
+	paramMap := common.InputParams{
+		ProfileField: &common.InputParam{Value: "test", HasParsed: true},
+		XAuthToken:   &common.InputParam{Value: "test_token", HasParsed: true},
+		Mode:         &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
 	}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -26,10 +26,10 @@ func TestGetToken(t *testing.T) {
 }
 
 func TestSetToken(t *testing.T) {
-	paramMap := meta.InputParams{
-		ProfileField: &meta.InputParam{Value: "test", HasParsed: true},
-		Mode:         &meta.InputParam{Value: string(meta.XAuthToken), HasParsed: true},
-		XAuthToken:   &meta.InputParam{Value: "token", HasParsed: true},
+	paramMap := common.InputParams{
+		ProfileField: &common.InputParam{Value: "test", HasParsed: true},
+		Mode:         &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		XAuthToken:   &common.InputParam{Value: "token", HasParsed: true},
 	}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -100,7 +100,7 @@ func TestSetSk(t *testing.T) {
 
 func TestSetSecToken(t *testing.T) {
 	paramMap := buildConfigParamMap()
-	paramMap[SecurityToken] = &meta.InputParam{Value: "testSecurityToken", HasParsed: true}
+	paramMap[SecurityToken] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -124,7 +124,7 @@ func TestSetSecToken(t *testing.T) {
 
 func TestGetAKSKSecToken(t *testing.T) {
 	inputParams := buildConfigParamMap()
-	inputParams[SecurityToken] = &meta.InputParam{Value: "testtesttesttesttest", HasParsed: true}
+	inputParams[SecurityToken] = &common.InputParam{Value: "testtesttesttesttest", HasParsed: true}
 	p, err := createProfileForTest(inputParams)
 	assert.Nil(t, err)
 	if err != nil {
@@ -159,7 +159,7 @@ func TestGetAK(t *testing.T) {
 	ak, err := p.getAK()
 	assert.Nil(t, err)
 	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
-	util.RemovePath(meta.ConfigPath)
+	util.RemovePath(common.ConfigPath)
 	p.AccessKeyId = util.NullString
 	ak, err = p.getAK()
 	assert.Nil(t, err)
@@ -188,13 +188,13 @@ func TestGetSK(t *testing.T) {
 }
 
 func TestGetSecToken(t *testing.T) {
-	paramMap := meta.InputParams{
-		ProfileFieldWithCli:    &meta.InputParam{Value: "test", HasParsed: true},
-		ModeWithCli:            &meta.InputParam{Value: string(meta.XAuthToken), HasParsed: true},
-		SecurityTokenWithCli:   &meta.InputParam{Value: "testSecurityToken", HasParsed: true},
-		XAuthTokenWithCli:      &meta.InputParam{Value: "XAuthToken", HasParsed: true},
-		RegionWithCli:          &meta.InputParam{Value: "cn-north-1", HasParsed: true},
-		SystemProjectIdWithCli: &meta.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+	paramMap := common.InputParams{
+		ProfileFieldWithCli:    &common.InputParam{Value: "test", HasParsed: true},
+		ModeWithCli:            &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		SecurityTokenWithCli:   &common.InputParam{Value: "testSecurityToken", HasParsed: true},
+		XAuthTokenWithCli:      &common.InputParam{Value: "XAuthToken", HasParsed: true},
+		RegionWithCli:          &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
@@ -205,8 +205,8 @@ func TestGetSecToken(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
 
-	paramMap[AccessKeyWithCli] = &meta.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
-	paramMap[SecretKeyWithCli] = &meta.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
+	paramMap[AccessKeyWithCli] = &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
+	paramMap[SecretKeyWithCli] = &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
 	err = ModifyProfile(c, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {

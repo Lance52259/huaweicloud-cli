@@ -10,7 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -23,10 +23,10 @@ import (
 
 // DoDownload 下载离线元数据包:校验sha256文件,解压到“.${cliToolName}/metaOrigin/”目录下
 func DoDownload() error {
-	metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
+	metaOriginPath := filepath.Join(common.RootPath, common.OfflineMetaRepo)
 	util.CLIDebug("OriginRepoUrl is " + OriginRepoUrl)
 	_, fileType, contentType := GetDownloadParam()
-	fileName := meta.OfflineMetaRepo + util.Separator + fileType
+	fileName := common.OfflineMetaRepo + util.Separator + fileType
 	url := OriginRepoUrl + model.LatestVersion + fileName
 	util.CLIDebug("Downloading offline metadata package…")
 	body, err := SendRequestToRemoteRepo(url, contentType)
@@ -41,7 +41,7 @@ func DoDownload() error {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
 	// 解压前,备份原文件
-	metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
+	metaOriginPathBak := filepath.Join(common.RootPath, "metaOrigin_bak")
 	if err = util.RenamePath(metaOriginPath, metaOriginPathBak); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
@@ -64,7 +64,7 @@ func DoDownload() error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
 	}
 	// 原metaOrigin目录下有文件时，提示移除原备份；否则不提示
-	if meta.IsAnyFileExistInDir(meta.RootPath, "metaOrigin_bak") {
+	if common.IsAnyFileExistInDir(common.RootPath, "metaOrigin_bak") {
 		util.CLIDebug("Removing original metadata package…")
 	}
 	util.RemovePath(metaOriginPathBak)
@@ -127,7 +127,7 @@ func checkOfflinePackageShaValue(body []byte, url string) error {
 }
 
 func unZipMetadataPkg(fileType, tempPath string) error {
-	mtZip := &metadataZip{dstPath: meta.RootPath}
+	mtZip := &metadataZip{dstPath: common.RootPath}
 	if fileType == "zip" {
 		return unZipPkg(mtZip, tempPath)
 	} else if fileType == "tar.gz" {
@@ -383,7 +383,7 @@ func handleStatOfflineFileErr(filePath string, downloaded bool, err error) ([]by
 	if os.IsPermission(err) {
 		return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)))
 	} else if os.IsNotExist(err) {
-		if downloaded || meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+		if downloaded || common.IsAnyFileExistInDir(common.RootPath, common.OfflineMetaRepo) {
 			return result, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, filePath, util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))
 		}
 		util.Warnln(util.GetMessage(util.MSG_OFFLINE_META_ORIGIN_FILE_NOT_EXIST_TIPS))

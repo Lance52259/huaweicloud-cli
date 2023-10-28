@@ -1,72 +1,73 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"strings"
 )
 
-// 初始化空context和其各参数集合
-func InitializeNewCLIContext() *Context {
+// NewContext 初始化空Context和其各参数集合
+func NewContext() *Context {
 	return &Context{
-		InputParams:    make(meta.InputParams),
-		Options:        make(meta.InputParams),
-		PathParams:     make(meta.InputParams),
-		QueryParams:    make(meta.InputParams),
-		HeaderParams:   make(meta.InputParams),
-		FormData:       make(meta.InputParams),
-		CookieParams:   make(meta.InputParams),
-		AuthParams:     make(meta.InputParams),
-		BodyParams:     make(meta.InputParams),
-		Command:        &Command{},
-		DebugRequest:   meta.CLIDebugRequest{HostList: make([]string, 0)},
-		ProjectIdParam: &meta.InputParam{},
-		DomainIdParam:  &meta.InputParam{},
+		InputParams:    make(common.InputParams),
+		Options:        make(common.InputParams),
+		PathParams:     make(common.InputParams),
+		QueryParams:    make(common.InputParams),
+		HeaderParams:   make(common.InputParams),
+		FormData:       make(common.InputParams),
+		CookieParams:   make(common.InputParams),
+		AuthParams:     make(common.InputParams),
+		BodyParams:     make(common.InputParams),
+		Command:        NewCommand(),
+		DebugRequest:   CLIDebugRequest{HostList: make([]string, 0)},
+		ProjectIdParam: &common.InputParam{},
+		DomainIdParam:  &common.InputParam{},
 	}
 }
 
-// 构建调用中间服务的API时专用的Context
-func InitializeMiddleContext(conf *config.Conf, profile *config.Profile) *Context {
+// NewMiddleContext 构建调用中间服务的API时专用的Context
+func NewMiddleContext(conf *config.Conf, profile *config.Profile) *Context {
 	return &Context{
-		InputParams:    make(meta.InputParams),
-		FormData:       make(meta.InputParams),
-		CookieParams:   make(meta.InputParams),
-		AuthParams:     make(meta.InputParams),
-		BodyParams:     make(meta.InputParams),
-		Options:        make(meta.InputParams),
-		PathParams:     make(meta.InputParams),
-		QueryParams:    make(meta.InputParams),
-		HeaderParams:   make(meta.InputParams),
-		Command:        &Command{Conf: conf, Profile: profile},
-		DebugRequest:   meta.CLIDebugRequest{HostList: []string{}},
-		ProjectIdParam: &meta.InputParam{},
-		DomainIdParam:  &meta.InputParam{}}
+		InputParams:    make(common.InputParams),
+		FormData:       make(common.InputParams),
+		CookieParams:   make(common.InputParams),
+		AuthParams:     make(common.InputParams),
+		BodyParams:     make(common.InputParams),
+		Options:        make(common.InputParams),
+		PathParams:     make(common.InputParams),
+		QueryParams:    make(common.InputParams),
+		HeaderParams:   make(common.InputParams),
+		Command:        NewMiddleCommand(conf, profile),
+		DebugRequest:   CLIDebugRequest{HostList: []string{}},
+		ProjectIdParam: &common.InputParam{},
+		DomainIdParam:  &common.InputParam{}}
 }
 
-func GetCliRequestFromCtx(ctx *Context) meta.CLIRequest {
-	cliRequest := ctx.Command.Definition.Request
+func GetCliRequestFromCtx(ctx *Context) CLIRequest {
+	cliRequest := ctx.Command.Request
 	if cliRequest.Headers == nil {
-		cliRequest.Headers = make(meta.InputParams)
+		cliRequest.Headers = make(common.InputParams)
 	}
 	if cliRequest.Cookie == nil {
-		cliRequest.Cookie = make(meta.InputParams)
+		cliRequest.Cookie = make(common.InputParams)
 	}
 	return cliRequest
 }
 
-// 校验用户是否已经使用jsonInput传入参数
+// HaveParsedJsonInput 校验用户是否已经使用jsonInput传入参数
 func (ctx *Context) HaveParsedJsonInput() bool {
-	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.JsonContent != nil
+	return ctx.Command != nil && ctx.Command.JsonInputInfo != nil && ctx.Command.JsonInputInfo.Content != nil
 }
 
-// 判断当前参数是否是数组类型的参数
+// IsArrayParamType 判断当前参数是否是数组类型的参数
 func IsArrayParamType(paramType string) bool {
 	return strings.HasPrefix(paramType, string(ArrayType))
 }
 
-// 将参数中最后一个字段为数组的索引转为模板中的N
+// ReplaceLastDigits 将参数中最后一个字段为数组的索引转为模板中的N
 func ReplaceLastDigits(srcString string) string {
 	lastField := srcString[strings.LastIndex(srcString, util.Separator)+1:]
 	if util.IsDigits(lastField) {
@@ -75,8 +76,8 @@ func ReplaceLastDigits(srcString string) string {
 	return srcString
 }
 
-// 若command的customProfile属性为空，则向其设置
-func (c *Command) SetCustomProfile(options meta.InputParams) error {
+// SetCustomProfile 若command的customProfile属性为空，则向其设置
+func (c *Command) SetCustomProfile(options common.InputParams) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
@@ -87,13 +88,13 @@ func (c *Command) SetCustomProfile(options meta.InputParams) error {
 	return c.Conf.LoadCurrentProfile()
 }
 
-// 在transformInputParam方法之前根据当前命令行的参数获取profile
-func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) error {
+// SetApiCustomProfile 在transformInputParam方法之前根据当前命令行的参数获取profile
+func (c *Command) SetApiCustomProfile(params common.InputParams, paramKey string) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
 	var profileKey string
-	var profileName *meta.InputParam
+	var profileName *common.InputParam
 	if paramKey == config.ProfileFieldWithCli || paramKey == config.ProfileField {
 		// 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
 		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileField)
@@ -106,18 +107,18 @@ func (c *Command) SetApiCustomProfile(params meta.InputParams, paramKey string) 
 	return c.Conf.LoadCurrentProfile()
 }
 
-func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam, profileKey string) error {
+func (c *Command) GetApiCommandCustomProfileByParam(profileName *common.InputParam, profileKey string) error {
 	if profileKey == config.ProfileFieldWithCli {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
 	if profileName.ParamPosition == util.NullString {
-		if c.IsAutoComplete || c.IsHelp {
+		if c.GetAutoComplete() || c.GetHelp() {
 			// 自动补全时,无cli-profile参数的情况下,直接返回当前接口中的profile值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
 		_, customizeBodyApi := IsSpecialServiceApi(c.Service, c.Operation)
 		if !customizeBodyApi {
-			profileName.ParamPosition = meta.SysAndApiPosParam
+			profileName.ParamPosition = common.SysAndApiPosParam
 			// 非特殊接口则不询问用户参数位置归属,直接根据profile的名称返回profile的值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
@@ -125,15 +126,15 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *meta.InputParam
 			return err
 		}
 	}
-	if profileName.ParamPosition == meta.SystemPosParam || profileName.ParamPosition == meta.SysAndApiPosParam {
+	if profileName.ParamPosition == common.SystemPosParam || profileName.ParamPosition == common.SysAndApiPosParam {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	} else {
 		return c.Conf.LoadCurrentProfile()
 	}
 }
 
-// 执行系统命令时，获取用于解析用户custom参数的配置项
-func (c *Command) GetSystemCommandCustomProfile(inputParams meta.InputParams) error {
+// GetSystemCommandCustomProfile 执行系统命令时，获取用于解析用户custom参数的配置项
+func (c *Command) GetSystemCommandCustomProfile(inputParams common.InputParams) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}

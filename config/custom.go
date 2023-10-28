@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"golang.org/x/term"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"strconv"
@@ -32,7 +32,7 @@ type CustomList struct {
 }
 
 // 向指定profile中设置用户自定义参数列表
-func setCustomParam(conf *Conf, inputParams meta.InputParams) {
+func setCustomParam(conf *Conf, inputParams common.InputParams) {
 	if conf.GetErr != nil {
 		if NoConfigExistError(conf.GetErr.Error()) {
 			util.Errorln(conf.GetErr)
@@ -202,7 +202,7 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 }
 
 // 根据profile名称和用户自定义参数名获取参数值
-func GetCustomParamValue(p Profile, paramKey string, customParam *meta.InputParam) error {
+func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputParam) error {
 	customs := p.CustomParam
 	if customs == nil {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, p.ProfileName, paramKey, util.CliShortName, p.ProfileName))
@@ -246,7 +246,7 @@ func IsCustom(paramValue string) bool {
 }
 
 // 当命令中的profile为系统参数时，根据profile的值获取当前的profile
-func GetCustomProfileByProfileName(conf *Conf, profileName *meta.InputParam, profileKey string) error {
+func GetCustomProfileByProfileName(conf *Conf, profileName *common.InputParam, profileKey string) error {
 	if profileName.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
 	}

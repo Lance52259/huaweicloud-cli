@@ -5,8 +5,8 @@ package resource
 import (
 	"errors"
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"math"
@@ -105,20 +105,16 @@ func replaceParamArrayReference(paramArr []interface{}) {
 	}
 }
 
-func parseQueryItem(itemMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) error {
-	_, err := setOtherParamInBody(itemMap, inParam.Required, inParam, outParamArr)
-	if err != nil {
-		return err
-	}
-	return nil
+func parseQueryItem(itemMap map[string]interface{}, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
+	return setOtherParamInBody(itemMap, inParam.Required, inParam, outParamArr)
 }
 
-func isParamValid(p meta.InnerParam) bool {
-	return p.ParamName != util.NullString && p.ParamType != util.NullString && p.Position != util.NullString
+func isParamValid(p common.InnerParam) bool {
+	return len(p.Name) != 0 && p.ParamType != util.NullString && p.Position != util.NullString
 }
 
-func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam, isSwaggerThree bool) error {
-	var paramTmpValue meta.InnerParam
+func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]common.InnerParam, isSwagger3 bool) error {
+	var param common.InnerParam
 
 	// 非body参数当前认为只有一层$ref
 	if refStr, ok := paramMapTmp[tagRef].(string); ok {
@@ -129,10 +125,10 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 			util.CLIDebug(fmt.Sprintf("Failed to obtain $ref parameter. Cause: %s does not exist.", refStr))
 			return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
 		}
-		return setSingleLevelParamValue(refMap, outParamArr, isSwaggerThree)
+		return setSingleLevelParamValue(refMap, outParamArr, isSwagger3)
 	}
 
-	pos, ok := paramMapTmp[inStr].(string)
+	pos, ok := paramMapTmp[tagIn].(string)
 	if !ok {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, "position"))
 	}
@@ -142,45 +138,42 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 		return nil
 	}
 
-	setParamInfo(paramMapTmp, &paramTmpValue, isSwaggerThree)
+	setParamInfo(paramMapTmp, &param, isSwagger3)
 
-	if pos == model.ParamPositionQuery || pos == model.ParamPositionPath || pos == model.ParamPositionHeader || pos == model.ParamPositionFormData {
-		// swagger v2
-		if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
-			return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
-		}
-		// swagger v3 query 数组
-		v3schemaMap, ok := paramMapTmp[tagSchema].(map[string]interface{})
-		if ok {
-			if _, ok := v3schemaMap[tagItems].(map[string]interface{}); ok {
-				return parseQueryItem(v3schemaMap, paramTmpValue, outParamArr)
-			}
+	// swagger v2数组
+	if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
+		return parseQueryItem(paramMapTmp, param, outParamArr)
+	}
+	// swagger v3数组
+	if v3schemaMap, ok := paramMapTmp[tagSchema].(map[string]interface{}); ok {
+		if _, ok := v3schemaMap[tagItems].(map[string]interface{}); ok {
+			return parseQueryItem(v3schemaMap, param, outParamArr)
 		}
 	}
 
-	if !isParamValid(paramTmpValue) {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, paramTmpValue.ParamName))
+	if !isParamValid(param) {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, param.GetParamName()))
 	}
 
-	*outParamArr = append(*outParamArr, paramTmpValue)
+	*outParamArr = append(*outParamArr, param)
 
 	return nil
 }
 
-func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
+func sortByPosition(params []common.InnerParam, inputParams []common.InnerParam) []common.InnerParam {
 	sort.Sort(ParamSlice(inputParams))
 	params = append(params, inputParams...)
 	return params
 }
 
-func sortParams(innerParams []meta.InnerParam) ([]meta.InnerParam, error) {
-	outputParams := make([]meta.InnerParam, 0)
-	headerParams := make([]meta.InnerParam, 0)
-	pathParams := make([]meta.InnerParam, 0)
-	queryParams := make([]meta.InnerParam, 0)
-	bodyParams := make([]meta.InnerParam, 0)
-	formParams := make([]meta.InnerParam, 0)
-	cookieParams := make([]meta.InnerParam, 0)
+func sortParams(innerParams []common.InnerParam) ([]common.InnerParam, error) {
+	outputParams := make([]common.InnerParam, 0)
+	headerParams := make([]common.InnerParam, 0)
+	pathParams := make([]common.InnerParam, 0)
+	queryParams := make([]common.InnerParam, 0)
+	bodyParams := make([]common.InnerParam, 0)
+	formParams := make([]common.InnerParam, 0)
+	cookieParams := make([]common.InnerParam, 0)
 
 	for _, innerParam := range innerParams {
 		switch innerParam.Position {
@@ -197,11 +190,11 @@ func sortParams(innerParams []meta.InnerParam) ([]meta.InnerParam, error) {
 		case model.ParamPositionCookie:
 			cookieParams = append(cookieParams, innerParam)
 		default:
-			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, innerParam.ParamName, innerParam.Position))
+			return nil, errors.New(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, innerParam.GetParamName(), innerParam.Position))
 		}
 	}
 
-	for _, params := range [][]meta.InnerParam{headerParams, pathParams, queryParams, formParams, bodyParams, cookieParams} {
+	for _, params := range [][]common.InnerParam{headerParams, pathParams, queryParams, formParams, bodyParams, cookieParams} {
 		if len(params) > 0 {
 			outputParams = sortByPosition(outputParams, params)
 		}
@@ -210,31 +203,31 @@ func sortParams(innerParams []meta.InnerParam) ([]meta.InnerParam, error) {
 }
 
 // 给Api参数赋值placeholder
-func setParamPlaceholder(inParam *meta.InnerParam, name string) {
+func setParamPlaceholder(inParam *common.InnerParam, name string) {
 	if isEmptyParamName(inParam) {
-		inParam.ParamName = name
+		inParam.Name = []string{name}
 		inParam.IsPlaceholder = true
 	}
 }
 
-func isEmptyParamName(inParam *meta.InnerParam) bool {
-	return inParam.IsPlaceholder || inParam.ParamName == util.NullString
+func isEmptyParamName(inParam *common.InnerParam) bool {
+	return inParam.IsPlaceholder || len(inParam.Name) == 0
 }
 
 // 给Api参数赋值参数名
-func setParamName(inParam *meta.InnerParam, name string) {
+func setParamName(inParam *common.InnerParam, name string) {
 	if isEmptyParamName(inParam) {
-		inParam.ParamName = name
+		inParam.Name = []string{name}
 	} else {
-		inParam.ParamName += util.Separator + name
+		inParam.Name = append(inParam.Name, name)
 	}
 	inParam.IsPlaceholder = false
 }
 
-func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	refStr, ok := paramMap[tagRef].(string)
 	if !ok {
-		return nil, nil
+		return nil
 	}
 	refTmpArr := strings.Split(refStr, util.RefSeparator)
 	refName := refTmpArr[len(refTmpArr)-1]
@@ -242,7 +235,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
 	if nextTmp, ok := paramMap[refName].(map[string]interface{}); ok {
 		return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 	}
-	return nil, nil
+	return nil
 }
 
 func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
@@ -254,30 +247,30 @@ func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
 	return false
 }
 
-func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamUsage(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	if usage, ok := nextParam[tagDescription].(string); ok {
 		paramTmp.Usage = usage
 	}
 }
 
 // 设置参数是否需要匿名化处理的标识
-func setParamFormat(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamFormat(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	// 如果format字段的值是password，则设置为匿名处理
-	if format, ok := nextParam[tagFormat].(string); ok && format == meta.PasswordFormat {
-		paramTmp.Format = meta.PasswordFormat
+	if format, ok := nextParam[tagFormat].(string); ok && format == common.PasswordFormat {
+		paramTmp.Format = common.PasswordFormat
 		return
 	}
 	// 如果x-obfuscated字段的值是true，则设置为匿名处理
 	if obfuscated, ok := nextParam[tagXObfuscated].(bool); ok && obfuscated {
-		paramTmp.Format = meta.PasswordFormat
+		paramTmp.Format = common.PasswordFormat
 		return
 	}
 	if paramTmp.Format == util.NullString {
-		paramTmp.Format = meta.CommonFormat
+		paramTmp.Format = common.CommonFormat
 	}
 }
 
-func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamItemRange(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	if minItems, ok := nextParam[minItems].(float64); ok {
 		paramTmp.MinItems = minItems
 	}
@@ -286,7 +279,7 @@ func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerPar
 	}
 }
 
-func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamLengthRange(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	if minLengthValue, ok := nextParam[minLength].(float64); ok {
 		paramTmp.MinLength = minLengthValue
 	}
@@ -298,7 +291,7 @@ func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerP
 	}
 }
 
-func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamNumRange(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	if minNumValue, ok := nextParam[minimum].(float64); ok {
 		paramTmp.Minimum = minNumValue
 	} else {
@@ -311,7 +304,7 @@ func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerPara
 	}
 }
 
-func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, isLastLevel bool) {
+func setParamType(paramMap map[string]interface{}, paramTmp *common.InnerParam, isLastLevel bool) {
 	inParamType := paramTmp.ParamType
 	paramType, ok := paramMap[typeStr].(string)
 	if !ok {
@@ -370,7 +363,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 }
 
 // 根据参数类型，设置其取值范围
-func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *common.InnerParam) {
 	if paramType == string(model.StringType) {
 		setParamLengthRange(paramMap, paramTmp)
 	} else if util.IsElemInSliceIgnoreCase(paramType, numberTypeList) {
@@ -378,23 +371,19 @@ func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *
 	}
 }
 
-func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-	if defaultValue, ok := nextParam[config.DefaultStr]; ok {
-		if isInvalidDefaultValue(defaultValue) {
-			return
-		}
+func setParamDefault(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
+	if defaultValue, ok := nextParam[config.DefaultStr]; ok && model.DefaultValueValid(defaultValue) {
 		paramTmp.Default = defaultValue
 	}
 }
 
-func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamEnum(nextParam map[string]interface{}, paramTmp *common.InnerParam) {
 	if enumValue, ok := nextParam[tagEnum].([]interface{}); ok {
-		paramTmp.EnumValue = nil // 防止多次append枚举值
-		paramTmp.EnumValue = append(paramTmp.EnumValue, enumValue...)
+		paramTmp.EnumValue = enumValue
 	}
 }
 
-func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
+func setParamArray(paramMap map[string]interface{}, paramTmp *common.InnerParam) {
 	if model.IsArrayParamType(paramTmp.ParamType) {
 		setParamName(paramTmp, util.ParamArray)
 		setParamItemRange(paramMap, paramTmp)
@@ -404,22 +393,23 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
 	}
 }
 
-func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam, paramName string, inParam meta.InnerParam) {
+func setParamRequired(paramMap map[string]interface{}, paramTmp *common.InnerParam, paramName string, inParam common.InnerParam) {
 	paramTmp.Required = false
-	if (!inParam.Required) && (inParam.ParamName != util.NullString) {
+	if !inParam.Required && len(inParam.Name) != 0 {
 		paramTmp.Required = false
 	} else if paramRequired, ok := paramMap[tagRequired].([]interface{}); ok {
 		paramTmp.Required = isParamRequired(paramRequired, paramName)
 	}
 }
 
-func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName string, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName string, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	nextParam, ok := propertyMap[propertyName].(map[string]interface{})
 	if !ok {
-		return
+		return nil
 	}
 
-	paramTmp := meta.InnerParam{ParamName: inParam.ParamName, SpecType: inParam.SpecType, IsPlaceholder: inParam.IsPlaceholder}
+	paramTmp := common.InnerParam{Name: make([]string, len(inParam.Name)), SpecType: inParam.SpecType, IsPlaceholder: inParam.IsPlaceholder}
+	copy(paramTmp.Name, inParam.Name) // 使用copy,避免引用传递导致同一父级的多个参数的Name相同
 	setParamName(&paramTmp, changeParamName(nextParam, propertyName))
 	setParamUsage(nextParam, &paramTmp)
 	setParamFormat(nextParam, &paramTmp)
@@ -434,56 +424,21 @@ func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName s
 	return setBodyParams(nextParam, paramTmp.Required, paramTmp, outParamArr)
 }
 
-func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, propertyName string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+func parseProperties(paramMap map[string]interface{}, inParam common.InnerParam, propertyName string, outParamArr *[]common.InnerParam) error {
 	propertyMap, ok := paramMap[propertyName].(map[string]interface{})
 	if !ok {
-		return
+		return nil
 	}
-	valueArr := make(map[string]interface{}, len(propertyMap))
-	value = valueArr
+	var err error
 	for propertyKey := range propertyMap {
-		nextParam, ok := propertyMap[propertyKey].(map[string]interface{})
-		if !ok {
-			return
-		}
-		tmpKey := changeParamName(nextParam, propertyKey)
-		valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr)
-		if err != nil {
-			return nil, err
+		if err = setSingleParam(paramMap, propertyMap, propertyKey, inParam, outParamArr); err != nil {
+			return err
 		}
 	}
-	return
+	return nil
 }
 
-func isInvalidDefaultValue(defaultValue interface{}) bool {
-	return defaultValue == nil || defaultValue == util.NullString || defaultValue == `""` || defaultValue == `"'`
-}
-
-// 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
-func getDefaultBodyValue(param meta.InnerParam) interface{} {
-	if !isInvalidDefaultValue(param.Default) {
-		return param.Default
-	}
-	paramType := param.ParamType
-	if model.IsArrayParamType(param.ParamType) {
-		paramType = model.GetArrayParamType(param.ParamType)
-	}
-	switch paramType {
-	case string(model.StringType), string(model.FileParamType):
-		return util.NullString
-	case string(model.IntegerType), string(model.NumberType):
-		return 0
-	case string(model.FloatType):
-		return 0.0
-	case string(model.BooleanType):
-		return false
-	case string(model.ObjectType):
-		return make(map[string]interface{})
-	}
-	return util.NullString
-}
-
-func setParamArrayType(inParam *meta.InnerParam, paramType string) {
+func setParamArrayType(inParam *common.InnerParam, paramType string) {
 	if inParam.ParamType == string(model.ArrayType) {
 		return
 	}
@@ -504,11 +459,11 @@ func setParamArrayType(inParam *meta.InnerParam, paramType string) {
 	inParam.ParamType = string(model.ArrayType)
 }
 
-func setOtherParamValueInBody(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	// 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题
 	for index := 0; index < len(*outParamArr); index++ {
 		comParam := (*outParamArr)[index]
-		if comParam.ParamName == inParam.ParamName {
+		if comParam.GetParamName() == inParam.GetParamName() {
 			*outParamArr = append((*outParamArr)[:index], (*outParamArr)[index+1:]...)
 			break
 		}
@@ -530,65 +485,17 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam meta.Inne
 	setParamDefault(paramMap, &inParam)
 	inParam.Position = pos
 	if !isParamValid(inParam) {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.ParamName))
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR, inParam.GetParamName()))
 	}
 
 	*outParamArr = append(*outParamArr, inParam)
-	return getDefaultBodyValue(inParam), nil
+	return nil
 }
 
-func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+func setItemType(paramMap map[string]interface{}, inParam *common.InnerParam) {
 	if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
 		setParamType(paramMap, inParam, false)
 	}
-}
-
-// 合并参数：把tmpValue的属性合并进value中
-func setArrayParamValue(tmpValue, value interface{}, paramName string) (interface{}, error) {
-	if tmpValueArr, ok := tmpValue.([]interface{}); ok {
-		// 合并array类型参数的allOf标签下的参数，构造数据时是长度为1的数组,参见parseProperties()，故只处理层级0；若allOf ref的参数为array，则allOf properties的必定为array
-		valueArr, isExist := value.([]interface{})
-		if !isExist {
-			util.CLIDebug(fmt.Sprintf("Failed to merge %s parameter. Cause: Parameter is not an array.", paramName))
-			return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-		}
-		if len(tmpValueArr) == 0 {
-			return value, nil
-		}
-		tmpValueMap, ok := tmpValueArr[0].(map[string]interface{})
-
-		if !ok {
-			util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", paramName))
-			return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-		}
-		for tmpKey := range tmpValueMap {
-			if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
-				tmpV[tmpKey] = tmpValueMap[tmpKey]
-			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: Target parameter is not a map.", tmpKey))
-				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-			}
-		}
-	} else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
-		// 合并OneOf，AnyOf参数，同层级合并
-		for tmpKey := range tmpValueMap {
-			if tmpV, isExist := value.(map[string]interface{}); isExist {
-				tmpV[tmpKey] = tmpValueMap[tmpKey]
-			} else {
-				util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", tmpKey))
-				return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
-			}
-		}
-	}
-	return value, nil
-}
-
-// 当参数是数组类型是，用数组封装其body模板
-func setItemBody(paramMap map[string]interface{}, tagName string, value interface{}) interface{} {
-	if paramType, ok := paramMap[typeStr].(string); ok && tagName == tagItems && paramType == string(model.ArrayType) {
-		value = []interface{}{value}
-	}
-	return value
 }
 
 func mapAllKeyIsNullString(newMap map[string]interface{}) bool {
@@ -600,21 +507,19 @@ func mapAllKeyIsNullString(newMap map[string]interface{}) bool {
 	return true
 }
 
-func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	isHasNextParam := false
 	setItemType(paramMap, &inParam)
-
+	var err error
 	for tagName := range paramMap {
 		if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
 			if tagName == TagXml || tagName == "example" {
 				continue
 			}
 			changeParamType(tagName, tmp)
-			value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
-			if err != nil {
-				return nil, err
+			if err = setBodyParams(tmp, isRequired, inParam, outParamArr); err != nil {
+				return err
 			}
-			value = setItemBody(paramMap, tagName, value)
 			isHasNextParam = true
 			continue
 		}
@@ -629,19 +534,10 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 				continue
 			}
 			setParamType(paramMap, &inParam, false)
-			tmpValue, err := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
-			if err != nil {
-				return nil, err
+			if err = setBodyParams(tmpMap, isRequired, inParam, outParamArr); err != nil {
+				return err
 			}
 			isHasNextParam = true
-			if value == nil {
-				value = tmpValue
-				continue
-			}
-			value, err = setArrayParamValue(tmpValue, value, inParam.SpecType)
-			if err != nil {
-				return nil, err
-			}
 		}
 	}
 
@@ -649,7 +545,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 		setParamName(&inParam, name)
 	}
 	if isHasNextParam {
-		return value, nil
+		return nil
 	}
 
 	return setOtherParamValueInBody(paramMap, inParam, outParamArr)
@@ -675,53 +571,36 @@ func changeParamName(paramMap map[string]interface{}, paramName string) string {
 	return paramName
 }
 
-func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	additionalMap, ok := paramMap[tagAdditionalProperties].(map[string]interface{})
 	if !ok {
 		util.CLIDebug("Failed to obtain additional properties parameter. Cause: Parameter does not exist.")
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
 	}
 
 	if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
-		tmpMap := make(map[string]interface{})
 		setParamName(&inParam, util.ParamObject)
 		inParam.ParamType = paramType
-		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
-		if err != nil {
-			return nil, err
-		}
-
-		tmpMap[util.NullString] = value
-
-		return tmpMap, nil
+		return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 	}
 
 	return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 }
 
-func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
-		tmpMap := make(map[string]interface{})
 		additionalMap := make(map[string]interface{})
-
-		// additionalProperties true  自定义格式
+		// additionalProperties true 自定义格式
 		setParamName(&inParam, util.ParamObject)
 		inParam.ParamType = paramType
 		additionalMap[tagType] = tagObject
-		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
-		if err != nil {
-			return nil, err
-		}
-
-		tmpMap[util.NullString] = value
-
-		return tmpMap, nil
+		return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 	}
 
-	return nil, util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
+	return util.OpenApiTagError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR))
 }
 
-func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam common.InnerParam, outParamArr *[]common.InnerParam) error {
 	if _, ok := paramMap[tagRef]; ok {
 		return setRefParam(paramMap, isRequired, inParam, outParamArr)
 	} else if propertiesMap, ok := paramMap[tagProperties].(map[string]interface{}); ok && len(propertiesMap) > 0 {
@@ -737,16 +616,16 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 	}
 }
 
-func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerParam, error) {
-	var otherParams []meta.InnerParam
-	for i := range paramArr {
-		paramMapTmp, ok := paramArr[i].(map[string]interface{})
+func getOtherParam(paramArr []interface{}, isSwagger3 bool) ([]common.InnerParam, error) {
+	var otherParams []common.InnerParam
+	for i, param := range paramArr {
+		paramMapTmp, ok := param.(map[string]interface{})
 		if !ok {
 			util.CLIDebug("Failed to convert array parameter element to map type. Index: " + strconv.Itoa(i))
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
 		}
 
-		if err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwaggerThree); err != nil {
+		if err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwagger3); err != nil {
 			return nil, err
 		}
 	}
@@ -754,56 +633,49 @@ func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerPar
 	return sortParams(otherParams)
 }
 
-func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
-	var bodyParams []meta.InnerParam
+func getBodyParam(paramArr []interface{}) ([]common.InnerParam, error) {
+	var bodyParams []common.InnerParam
 	// 拿到body参数对应的schema的map内容
-	bodyParam := meta.InnerParam{Required: true}
+	bodyParam := common.InnerParam{Required: true}
 	bodyParamMap, err := getBodyParamMap(paramArr, &bodyParam)
-	if err != nil {
+	if err != nil || len(bodyParamMap) == 0 {
 		return nil, err
 	}
-	if len(bodyParamMap) == 0 {
-		return nil, nil
-	}
 	if !bodyParam.IsPlaceholder {
-		// 若body参数解析过程中各层级均未为其命令,则将“api名+Body"作为其参数名
+		// 若body参数解析过程中各层级均未为其命令,则将"api名+Body"作为其参数名
 		if apiName, ok := apiParamMap[tagName].(string); ok {
 			setParamPlaceholder(&bodyParam, apiName+"Body")
 		}
 	}
-	bodyMap[TagBody], err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams)
-	if err != nil {
+	if err = setBodyParams(bodyParamMap, bodyParam.Required, bodyParam, &bodyParams); err != nil {
 		return nil, err
 	}
 	sort.Sort(ParamSlice(bodyParams))
-
 	return bodyParams, nil
 }
 
-func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition, isSwaggerThree bool) (map[string]interface{}, error) {
+func setApiDefinitionParam(paramArr []interface{}, apiDef *ApiDefinition, isSwagger3 bool) error {
 	// bodyMap是未来的request的body体模板
-	bodyMap := make(map[string]interface{})
+	var err error
 	// 构造非body体参数
-	otherParams, err := getOtherParam(paramArr, isSwaggerThree)
+	apiDef.Params, err = getOtherParam(paramArr, isSwagger3)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	// 构造body体参数，解析复杂的参数引用关系；并构建request的body体模板
-	bodyParams, err := getBodyParam(paramArr, bodyMap)
+	bodyParams, err := getBodyParam(paramArr)
 	if err != nil {
-		return nil, err
+		return err
+	}
+	if len(bodyParams) > 0 {
+		apiDef.Request.HasBodyParams = true
+		apiDef.Params = append(apiDef.Params, bodyParams...)
 	}
 
-	apiDef.Params = append(otherParams, bodyParams...)
-
-	return bodyMap, nil
+	return nil
 }
 
-func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDefinition) {
-	if bodyMap[TagBody] != nil {
-		apiDef.Request.Body = bodyMap[TagBody]
-	}
-
+func setApiDefinitionRequest(apiDef *ApiDefinition) {
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "{", "{{")
 	apiDef.Request.Path = strings.ReplaceAll(apiDef.Request.Path, "}", "}}")
 
@@ -812,7 +684,7 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
 	}
 }
 
-func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, apiDef *meta.ApiDefinition) {
+func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, apiDef *ApiDefinition) {
 	if desc, ok := methodValue[tagDescription].(string); ok {
 		apiDef.Description = desc
 	}
@@ -824,13 +696,12 @@ func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, ap
 	}
 }
 
-func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition, isSwaggerThree bool) error {
-	bodyMap, err := setApiDefinitionParam(paramArr, apiDef, isSwaggerThree)
-	if err != nil {
+func setApiDefinition(paramArr []interface{}, apiDef *ApiDefinition, isSwagger3 bool) error {
+	if err := setApiDefinitionParam(paramArr, apiDef, isSwagger3); err != nil {
 		return err
 	}
 
-	setApiDefinitionRequest(bodyMap, apiDef)
+	setApiDefinitionRequest(apiDef)
 
 	return nil
 }
@@ -842,7 +713,7 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
 	}
 	// v3.0不在此处处理query/path/header位置有item的参数类型组装；解决array重复添加数组参数占位符
 	if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
-		if pos, ok := paramMap[inStr].(string); !ok || (pos != model.ParamPositionQuery && pos != model.ParamPositionPath && pos != model.ParamPositionHeader) {
+		if pos, ok := paramMap[tagIn].(string); !ok || (pos != model.ParamPositionQuery && pos != model.ParamPositionPath && pos != model.ParamPositionHeader) {
 			return true
 		}
 		if _, ok := schemaMap[tagItems].(map[string]interface{}); ok {
@@ -852,9 +723,9 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
 	return true
 }
 
-func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam, isSwaggerThree bool) {
+func setParamInfo(paramMap map[string]interface{}, inParam *common.InnerParam, isSwagger3 bool) {
 	if name, ok := paramMap[tagName].(string); ok {
-		inParam.ParamName = name
+		setParamName(inParam, name)
 	}
 	setParamFormat(paramMap, inParam)
 	setParamUsage(paramMap, inParam)
@@ -871,39 +742,39 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam, isS
 		inParam.Required = required
 	}
 
-	if isSwaggerThree {
+	if isSwagger3 {
 		swaggerStyle(paramMap, inParam)
 	} else {
 		swaggerCollectionFormat(paramMap, inParam)
 	}
 }
 
-func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+func swaggerStyle(paramMap map[string]interface{}, inParam *common.InnerParam) {
 	if style, ok := paramMap[tagStyle].(string); ok {
 		inParam.Style = style
 	} else {
 		if inParam.Position == model.ParamPositionPath || inParam.Position == model.ParamPositionHeader {
-			inParam.Style = util.SwaggerThreeSimpleStyle
+			inParam.Style = util.Swag3StyleSimple
 		} else if inParam.Position == model.ParamPositionQuery || inParam.Position == model.ParamPositionCookie {
-			inParam.Style = util.SwaggerThreeFormStyle
+			inParam.Style = util.Swag3StyleForm
 		}
 	}
 	if explode, ok := paramMap[tagExplode].(bool); ok {
 		inParam.Explode = explode
 	} else {
-		inParam.Explode = inParam.Style == util.SwaggerThreeFormStyle
+		inParam.Explode = inParam.Style == util.Swag3StyleForm
 	}
 }
 
-func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *common.InnerParam) {
 	if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
 		inParam.CollectionFormat = collectionFormat
 	} else if paramType, ok := paramMap[tagType].(string); ok && model.IsArrayParamType(paramType) {
-		inParam.CollectionFormat = util.CollectionFormatCSV
+		inParam.CollectionFormat = util.Swag2CollectionFormatCSV
 	}
 }
 
-func getBodyParamMap(paramArr []interface{}, tmpParam *meta.InnerParam) (map[string]interface{}, error) {
+func getBodyParamMap(paramArr []interface{}, tmpParam *common.InnerParam) (map[string]interface{}, error) {
 	for i := range paramArr {
 		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
@@ -968,7 +839,7 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 	return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
 }
 
-func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
+func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *ApiDefinition) (methodValue map[string]interface{}, err error) {
 	methodKey, err := getMethodFromMap(pathValue)
 	if err != nil {
 		return nil, err
@@ -1008,7 +879,7 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 	return methodValue, nil
 }
 
-func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
+func getParamObject(resultMap map[string]interface{}, apiDef *ApiDefinition) ([]interface{}, error) {
 	pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
 	if !ok {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
@@ -1124,8 +995,8 @@ func checkParamExists(propertyName string, value string, paramArr []interface{})
 	return false, nil
 }
 
-func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	var apiDef meta.ApiDefinition
+func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*ApiDefinition, error) {
+	var apiDef ApiDefinition
 	// 设置consumes
 	if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 && consumers != "*/*" {
 		apiDef.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]

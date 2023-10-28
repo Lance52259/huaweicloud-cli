@@ -3,7 +3,7 @@ package config
 
 import (
 	"crypto/rand"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"os"
@@ -72,6 +72,6 @@ func safeDeleteFile(filepath string) {
 }
 
 func removeConfigFiles() {
-	safeDeleteFile(meta.ConfigPath)
-	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath)
+	safeDeleteFile(common.ConfigPath)
+	util.RemovePath(common.CipherFilePath, common.RootFolderPath)
 }

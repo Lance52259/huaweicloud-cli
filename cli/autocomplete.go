@@ -3,10 +3,9 @@
 package cli
 
 import (
-	"fmt"
 	"github.com/c-bata/go-prompt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -29,13 +28,13 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	util.WarnMode = false
 	args := complete.Args
 	currentArgs := complete.CurrentArgs
-	var resultList []prompt.Suggest
+	resultList := make([]prompt.Suggest, 0)
 
 	// 校验参数是否重复及各参数的格式是否合法
-	if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
+	if !checkCompParamFormatAndDup(complete) {
 		return resultList
 	}
-	ctx.Command.IsAutoComplete = true
+	ctx.Command.SetAutoComplete(true)
 	ctx.Write = os.Stdout
 	if len(args) == 2 {
 		ctx.Command.Service = args[0]
@@ -43,13 +42,13 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	} else if len(args) == 1 {
 		ctx.Command.Service = args[0]
 	}
-	// 构建ClientSkpSecureVerify便于后续处理
 	inputParams, err := buildInputParams(ctx.Command, complete.Parameter)
 	if err != nil {
 		return resultList
 	}
 	ctx.InputParams = inputParams
 	if cmdNeedSendReq(ctx.Command) {
+		// 构建ClientSkpSecureVerify便于后续处理
 		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
 			return resultList
 		}
@@ -61,7 +60,7 @@ func (complete *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return complete.serviceAutoComplete(ctx)
 	}
 
-	params := getSysParams()
+	params := []string{util.Help, util.Debug}
 	// 校验当前已输入系统参数的合法性
 	if !complete.checkSysParamLegal(ctx, params) {
 		return resultList
@@ -92,15 +91,16 @@ func withCliFirst(param string) string {
 
 // 补全系统命令参数时不重复提示已输入参数
 func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []prompt.Suggest {
-	var suggestList []prompt.Suggest
+	suggestList := make([]prompt.Suggest, 0)
 	var flag bool
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() {
 		return suggestList
 	}
 	needSkpCustomFlag := needSkpCustomFlagParam(ctx.Command)
 	reservedParamOptions := config.GetSysParamDescTip()
+	expiredParams := config.GetExpiredParams()
 	for _, suggestParam := range paramCommand {
-		if util.IsElemInSlice(suggestParam, config.GetExpiredParams()) {
+		if util.IsElemInSlice(suggestParam, expiredParams) || suggestParam == config.Interactive {
 			continue
 		}
 		suggestParam = withCliFirst(suggestParam)
@@ -141,7 +141,7 @@ func needSkpCustomFlagParam(autoCompleteCommand *model.Command) bool {
 
 // 判断当前参数与待补全的参数是否相等
 func isTheSameParam(inputParam, param string) bool {
-	if strings.EqualFold(param, util.Yes) {
+	if strings.EqualFold(param, util.ParamYes) {
 		return strings.EqualFold(inputParam, param)
 	}
 	if model.IsNoValueParam(util.ParamPrefix + param) {
@@ -260,7 +260,7 @@ func (complete *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Sug
 
 // 根据当前系统参数判断是否要补全参数的value值
 func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Command) []prompt.Suggest {
-	var paramSlice []prompt.Suggest
+	paramSlice := make([]prompt.Suggest, 0)
 	if !model.IsParam(complete.CurrentArgs) {
 		return paramSlice
 	}
@@ -269,10 +269,7 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 		return paramSlice
 	}
 	// configure set 命令在交互模式下不提示custom参数
-	needSkpCustomFlag := needSkpCustomFlagParam(autoCompleteCommand)
-	currentParamKey := complete.CurrentArgs[2:idx]
-	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, currentParamKey, needSkpCustomFlag)
-	sortPromptSuggest(paramSlice)
+	paramSlice, _ = buildSysParamValueSuggest(autoCompleteCommand.Conf, complete.CurrentArgs[2:idx], needSkpCustomFlagParam(autoCompleteCommand))
 	return paramSlice
 }
 
@@ -291,6 +288,7 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpC
 		for _, value := range sysParamValue {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
 		}
+		sortPromptSuggest(paramSlice)
 		return paramSlice, true
 	}
 	if currentParamKey != config.ProfileFieldWithCli {
@@ -302,6 +300,7 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpC
 	for _, pf := range conf.Configuration.Profiles {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(pf.ProfileName)})
 	}
+	sortPromptSuggest(paramSlice)
 	return paramSlice, true
 }
 
@@ -314,15 +313,12 @@ func (complete *Complete) getServiceParameter(ctx *model.Context) []prompt.Sugge
 		if isServiceValid(ctx.Command) != nil {
 			return serviceParamSlice
 		}
-		operations, err := resource.GetServiceOperations(ctx.Command)
-		if err != nil {
-			return serviceParamSlice
+		if operations, err := resource.GetServiceOperations(ctx.Command); err == nil {
+			serviceParamSlice = getParamSuggests(operations)
 		}
-		serviceParamSlice = getParamSuggests(operations)
 	} else if argsLen == 2 {
 		serviceParamSlice = complete.getServiceParam(ctx)
 	}
-	sortPromptSuggest(serviceParamSlice)
 	return serviceParamSlice
 }
 
@@ -333,7 +329,7 @@ func combApiAndVersion(apiName string, version string) string {
 
 // 获取服务参数列表
 func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
-	var paramSlice []prompt.Suggest
+	paramSlice := make([]prompt.Suggest, 0)
 	if err := isServiceValid(ctx.Command); err != nil {
 		return paramSlice
 	}
@@ -347,24 +343,23 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if model.IsParam(complete.CurrentArgs) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
 		if len(paramValue) > 0 {
-			ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+			ctx.InputParams[paramKey] = &common.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 		}
 	}
 	currentRegionValue, currentRegionKey, _ := getRegionForYaml(ctx)
 	if checkRegionAndAssignHost(ctx.Command, endpointList, currentRegionValue.Value, currentRegionKey) != nil {
 		return complete.completeRegionValue(currentRegionKey, currentRegionValue.Value, getRegionsFromEndpoints(endpointList))
 	}
-	ctx.Command.Definition, err = resource.GetApiDetails(ctx.Command)
-	if err != nil {
+	if err = resource.GetApiDetails(ctx.Command); err != nil {
 		return paramSlice
 	}
 	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.HostList
-	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
+	ctx.Command.Request.HostList = ctx.Command.HostList
 	// 输入等号时提示参数值
 	if strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		return complete.completeParamValues(ctx, currentRegionValue)
 	}
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 		return paramSlice
 	}
 	// 校验参数合法性；非必要参数不展示；纯数组类型参数直接提示数字
@@ -373,7 +368,7 @@ func (complete *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 
 // 当前region不正确时，提示正确的region值
 func (complete *Complete) completeRegionValue(regionKey, regionValue string, allowRegions []string) []prompt.Suggest {
-	var paramSlice []prompt.Suggest
+	paramSlice := make([]prompt.Suggest, 0)
 	// 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
 	// 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
 	if regionKey == config.RegionWithCli && util.ParamPrefix+config.RegionWithCli+util.EqualSign+regionValue != complete.CurrentArgs {
@@ -392,12 +387,13 @@ func (complete *Complete) completeRegionValue(regionKey, regionValue string, all
 	for _, value := range allowRegions {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: promptRegionKey + strconv.Quote(value)})
 	}
+	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 自动补全当前参数的value值
-func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *meta.InputParam) []prompt.Suggest {
-	var paramSlice []prompt.Suggest
+func (complete *Complete) completeParamValues(compCtx *model.Context, regionValue *common.InputParam) []prompt.Suggest {
+	paramSlice := make([]prompt.Suggest, 0)
 	if compCtx.Command == nil || !model.IsParam(complete.CurrentArgs) {
 		return paramSlice
 	}
@@ -415,21 +411,22 @@ func (complete *Complete) completeParamValues(compCtx *model.Context, regionValu
 			for _, value := range regionList {
 				paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
 			}
+			sortPromptSuggest(paramSlice)
 		}
 		return paramSlice
 	}
-	if compCtx.Command.IsHelp {
+	if compCtx.Command.GetHelp() || compCtx.Command.GetSkeleton() {
 		return paramSlice
 	}
 
 	if paramSlice, matched := buildSysParamValueSuggest(compCtx.Command.Conf, currentParamKey, false); matched {
 		return paramSlice
 	}
-	if compCtx.Command.Definition == nil || len(compCtx.Command.Definition.Params) == 0 {
+	if compCtx.Command == nil || len(compCtx.Command.Params) == 0 {
 		return paramSlice
 	}
-	for _, param := range compCtx.Command.Definition.Params {
-		if model.IsTotalMatch(model.GetMatchType(param, currentParamKey)) {
+	for _, param := range compCtx.Command.Params {
+		if model.IsTotalMatch(model.GetMatchType(param, &common.InputParam{}, currentParamKey)) {
 			if completeProjectID(compCtx.Command.ServiceCategory, param) {
 				return completeProjectIDValue(compCtx, regionValue)
 			}
@@ -449,7 +446,7 @@ func getServiceRegions(command *model.Command) ([]string, error) {
 }
 
 // 根据当前命令中的内容判断project_id的值是否来自于交互式提示
-func projectIdIsPrompted(params meta.InputParams) string {
+func projectIdIsPrompted(params common.InputParams) string {
 	if len(promptProjectIDs) == 0 {
 		return util.NullString
 	}
@@ -467,17 +464,16 @@ func projectIdIsPrompted(params meta.InputParams) string {
 }
 
 // 仅交互式模式下支持补全projectID值
-func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool {
-	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.ParamName == model.ApiParamProjectId &&
+func completeProjectID(serviceCategory string, innerParam common.InnerParam) bool {
+	return util.InteractiveMode && innerParam.Position == string(model.Path) && innerParam.GetParamName() == model.ApiParamProjectId &&
 		!isSpecialCategory(serviceCategory)
 }
 
 // 自动补全projectID值
-func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParam) []prompt.Suggest {
-	var paramSlice []prompt.Suggest
+func completeProjectIDValue(compCtx *model.Context, regionValue *common.InputParam) []prompt.Suggest {
+	paramSlice := make([]prompt.Suggest, 0)
 	promptProjectIDs = map[string]string{}
-	err := buildPromptProjectIdProfile(compCtx, regionValue)
-	if err != nil || compCtx.Command.Profile == nil || compCtx.Command.Profile.IsValid() != nil {
+	if err := buildPromptProjectIdProfile(compCtx, regionValue); err != nil || compCtx.Command.Profile == nil || compCtx.Command.Profile.IsValid() != nil {
 		return paramSlice
 	}
 	projectIds := GetProjectIdsFromRemote(compCtx, regionValue)
@@ -485,17 +481,18 @@ func completeProjectIDValue(compCtx *model.Context, regionValue *meta.InputParam
 		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
 		promptProjectIDs[projectId] = regionValue.Value
 	}
+	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
 // 根据用户入参构建用于获取项目id的配置项
-func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *meta.InputParam) error {
+func buildPromptProjectIdProfile(compCtx *model.Context, regionValue *common.InputParam) error {
 	if compCtx.Command.Profile != nil && compCtx.Command.Profile.IsValid() == nil {
 		return nil
 	}
-	getProjectIdCtx := model.InitializeMiddleContext(compCtx.Command.Conf, &config.Profile{Region: regionValue.Value})
+	getProjectIdCtx := model.NewMiddleContext(compCtx.Command.Conf, &config.Profile{Region: regionValue.Value})
 	getProjectIdCtx.Command.HasProjectIdParam = true
-	getProjectIdCtx.Command.IsAutoComplete = true
+	getProjectIdCtx.Command.SetAutoComplete(true)
 	if err := buildCtxParam(compCtx, getProjectIdCtx); err != nil {
 		return err
 	}
@@ -535,39 +532,33 @@ func buildCtxParam(compCtx, getProjectIdCtx *model.Context) error {
 }
 
 // 自动补全时提示参数的value值选项，包括：bool类型，枚举类型，默认值
-func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Suggest {
+func getParamValueFromYaml(param common.InnerParam, paramPrefix string) []prompt.Suggest {
+	paramSlice := make([]prompt.Suggest, 0)
 	if param.ParamType == string(model.BooleanType) {
-		return []prompt.Suggest{{Text: paramKey + util.FalseStr}, {Text: paramKey + util.TrueStr}}
-	}
-	var paramSlice []prompt.Suggest
-	if len(param.EnumValue) > 0 {
+		paramSlice = []prompt.Suggest{{Text: paramPrefix + util.FalseStr}, {Text: paramPrefix + util.TrueStr}}
+	} else if len(param.EnumValue) > 0 {
 		for _, value := range param.EnumValue {
-			enumStr, err := util.InterfaceToString(param.ParamName, value)
-			if err != nil {
-				continue
+			if enumStr, err := util.InterfaceToString(param.GetParamName(), value); err == nil {
+				paramSlice = append(paramSlice, prompt.Suggest{Text: paramPrefix + strconv.Quote(enumStr)})
 			}
-			paramSlice = append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(enumStr)})
 		}
-		sortPromptSuggest(paramSlice)
-		return paramSlice
-	}
-	if param.Default != nil {
-		if param.ParamType == string(model.StringType) || param.ParamType == string(model.ArrayStringType) {
-			if defaultStr, ok := param.Default.(string); ok {
-				return append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(defaultStr)})
+	} else if param.Default != nil {
+		if enumStr, err := util.InterfaceToString(param.GetParamName(), param.Default); err == nil {
+			if model.GetRowParamType(param.ParamType) == string(model.StringType) {
+				paramSlice = append(paramSlice, prompt.Suggest{Text: paramPrefix + strconv.Quote(enumStr)})
+			} else {
+				paramSlice = append(paramSlice, prompt.Suggest{Text: paramPrefix + enumStr})
 			}
-		} else {
-			return append(paramSlice, prompt.Suggest{Text: paramKey + fmt.Sprint(param.Default)})
 		}
 	}
+	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
-func isNeedChangeDescription(param meta.InnerParam, category string) bool {
-	if param.ParamName == config.SystemProjectId {
-		return true
-	}
-	return param.ParamName == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category)
+func isNeedChangeDescription(param common.InnerParam, category string) bool {
+	name := param.GetParamName()
+	return name == config.SystemProjectId ||
+		(name == model.ApiParamProjectId && param.Position == string(model.Path) && !isSpecialCategory(category))
 }
 
 // ParseAutoCompletionForBash bash环境获取命令行输入信息

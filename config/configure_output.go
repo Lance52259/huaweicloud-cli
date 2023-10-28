@@ -1,14 +1,15 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package config
 
 import (
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"io"
 	"strings"
 )
 
-// 构造初始的outputInfo对象
+// BuildInitOutputInfo 构造初始的outputInfo对象
 func BuildInitOutputInfo() *util.OutputInfo {
 	return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsWithCli, TableRowsKey: OutputRowsWithCli, JsonFilterKey: JsonFilterWithCli}
 }
@@ -52,7 +53,7 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 	return nil
 }
 
-// 从入参中获取表格打印的字段和层级数据
+// GetColAndRowValues 从入参中获取表格打印的字段和层级数据
 func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 	var cols []string
 	if !strings.EqualFold(tableParam[OutputNum], util.FalseStr) {
@@ -70,7 +71,7 @@ func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 }
 
 // config命令格式化输出
-func configCmdOutput(params meta.InputParams, write io.Writer, originStr string) {
+func configCmdOutput(params common.InputParams, write io.Writer, originStr string) {
 	opi := BuildInitOutputInfo()
 	err := CheckAndSetOutputParams(opi, params)
 	if err != nil {
@@ -80,8 +81,8 @@ func configCmdOutput(params meta.InputParams, write io.Writer, originStr string)
 	util.ProcessOutput(originStr, opi, write)
 }
 
-// 校验输入的output参数
-func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams meta.InputParams) error {
+// CheckAndSetOutputParams 校验输入的output参数
+func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputParams) error {
 	if len(optionParams) == 0 {
 		return nil
 	}

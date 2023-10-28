@@ -218,7 +218,7 @@ func SetCLIWorkMode(paramArr []string) {
 			DebugMode = true
 		} else if strings.EqualFold(param, ParamPrefix+DryRun) {
 			DryRunMode = true
-		} else if strings.EqualFold(param, Yes) {
+		} else if strings.EqualFold(param, ParamYes) {
 			IsMutual = true
 		}
 		if DebugMode && DryRunMode && IsMutual {

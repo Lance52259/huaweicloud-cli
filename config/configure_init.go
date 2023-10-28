@@ -6,7 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"strings"
@@ -20,7 +20,7 @@ func InitConfigure() {
 	}
 	var err error
 	var allCleared bool
-	if util.IsPathExist(meta.CipherFilePath, meta.ConfigPath, meta.RootFolderPath) {
+	if util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath) {
 		if !util.IsMutual && !isNeedInit() {
 			return
 		}
@@ -39,7 +39,7 @@ func InitConfigure() {
 	}
 	util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIPS, util.GetSupportUrl(util.AuthSupport)))
 	configureInitParams := []string{AccessKey, SecretKey, Region}
-	paramMap := make(meta.InputParams, len(configureInitParams))
+	paramMap := make(common.InputParams, len(configureInitParams))
 	for _, param := range configureInitParams {
 		for flag := 0; ; flag++ {
 			if err = getInitParam(paramMap, param); err == nil {
@@ -59,7 +59,7 @@ func InitConfigure() {
 }
 
 // 将初始化信息缓存至本地并给出操作提示
-func normalInit(paramMap meta.InputParams) {
+func normalInit(paramMap common.InputParams) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
@@ -70,7 +70,7 @@ func normalInit(paramMap meta.InputParams) {
 		skpValue = util.TrueStr
 	}
 
-	profile := Profile{config: c, AuthMode: meta.AkSk, ProfileName: DefaultStr, SkipSecureVerify: skpValue}
+	profile := Profile{config: c, AuthMode: common.AkSk, ProfileName: DefaultStr, SkipSecureVerify: skpValue}
 	if err = setProfileValue(paramMap, &profile); err != nil {
 		util.Errorln(err)
 		return
@@ -91,7 +91,7 @@ func normalInit(paramMap meta.InputParams) {
 	util.CliLogInfo(tip)
 }
 
-func getInitParam(paramMap meta.InputParams, paramKey string) error {
+func getInitParam(paramMap common.InputParams, paramKey string) error {
 	var input []byte
 	var err error
 	initParamKey, ok := AKSKConfigureParamMessage[paramKey]
@@ -109,7 +109,7 @@ func getInitParam(paramMap meta.InputParams, paramKey string) error {
 	}
 	inputByte := bytes.TrimSpace(input)
 	if err = checkInitParamValid(inputByte, paramKey, initParamKey); err == nil {
-		paramMap[paramKey] = &meta.InputParam{Value: string(inputByte)}
+		paramMap[paramKey] = &common.InputParam{Value: string(inputByte)}
 	}
 	return err
 }
@@ -182,15 +182,15 @@ func isNeedInit() bool {
 func removeAllConfigFiles() (bool, error) {
 	var err error
 	allCleared := true
-	for _, path := range []string{meta.ConfigPath, meta.CipherFilePath, meta.RootFolderPath} {
-		if path == meta.ConfigPath {
+	for _, path := range []string{common.ConfigPath, common.CipherFilePath, common.RootFolderPath} {
+		if path == common.ConfigPath {
 			writeContentToFile(fixedContentWriter{content: "0"}, path)
 			writeContentToFile(fixedContentWriter{content: "1"}, path)
 			writeContentToFile(randomContentWriter{}, path)
 		}
 		if err = os.RemoveAll(path); err != nil {
 			allCleared = false
-			if path == meta.ConfigPath {
+			if path == common.ConfigPath {
 				return allCleared, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CLEAR_ERROR, handleClearConfigureError(err, path)))
 			}
 			util.Errorln(handleClearConfigureError(err, path))
@@ -202,12 +202,12 @@ func removeAllConfigFiles() (bool, error) {
 // 处理删除配置文件的错误
 func handleClearConfigureError(err error, path string) string {
 	if os.IsPermission(err) {
-		if path == meta.RootFolderPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, meta.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
-		} else if path == meta.ConfigPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		if path == common.RootFolderPath {
+			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, common.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		} else if path == common.ConfigPath {
+			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		}
-		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, meta.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
+		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return err.Error()
 }

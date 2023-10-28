@@ -4,7 +4,7 @@ package resource
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -21,7 +21,7 @@ func TestGetServiceEndpoints(t *testing.T) {
 	}
 	ctx.Command.Service = "HWCloudCliTest"
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		ctx.Command.Conf.Configuration.Offline = offline
 		endpointList, err := GetServiceEndpoints(ctx.Command)
 		assert.Nil(t, err)
@@ -46,8 +46,9 @@ func TestGetServiceEndpoints(t *testing.T) {
 
 func TestGetOfflineEndpoints(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest"}
-	util.RemovePath(meta.GetEndpointsMetaPath(command.Service, false))
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
+	util.RemovePath(common.GetEndpointsMetaPath(command.Service, false))
 	endpointList, err := GetOfflineEndpoints(command)
 	assert.Nil(t, err)
 	if err != nil {
@@ -62,7 +63,8 @@ func TestGetOfflineEndpoints(t *testing.T) {
 
 func TestLoadEndpointsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	endpointList, err := loadEndpointsFromOriginOffline(command)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, endpointList.GroupList)
@@ -70,7 +72,7 @@ func TestLoadEndpointsFromOriginOffline(t *testing.T) {
 }
 
 func TestParseOriginEndpoints(t *testing.T) {
-	endpointList := &meta.EndpointList{}
+	endpointList := &EndpointList{}
 	err := parseOriginEndpoints([]byte("\"id\":\"123\""), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 
@@ -110,7 +112,7 @@ func TestParseEndpoints(t *testing.T) {
 			"domain_urls": []interface{}{"cli.cn-test-2.test.xx"},
 		},
 	}
-	endpointList := &meta.EndpointList{}
+	endpointList := &EndpointList{}
 	parseEndpoints(endpointGroupSlice, endpointList)
 	assert.Len(t, endpointList.GroupList, 2)
 	if len(endpointList.GroupList) == 2 {
@@ -127,30 +129,30 @@ func TestParseEndpoints(t *testing.T) {
 			"group_id":  "test",
 		},
 	}
-	endpointList = &meta.EndpointList{}
+	endpointList = &EndpointList{}
 	parseEndpoints(endpointGroupSlice, endpointList)
 	assert.Len(t, endpointList.GroupList, 0)
 }
 
 func TestIsEndpointListCorrect(t *testing.T) {
-	fCache := meta.NewFileCache(meta.EndpointCacheType, "test", &meta.EndpointList{}, false)
+	fCache := NewFileCache(EndpointCacheType, "test", &EndpointList{}, false)
 	endpoints, flag := isEndpointListCorrect(fCache)
 	assert.False(t, flag)
 
-	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{}}}}
+	fCache.Data = &EndpointList{GroupList: []EndpointDefinition{{Endpoints: []string{}}}}
 	endpoints, flag = isEndpointListCorrect(fCache)
 	assert.False(t, flag)
 
-	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoint: "testEndpoint"}}}
+	fCache.Data = &EndpointList{GroupList: []EndpointDefinition{{Endpoint: "testEndpoint"}}}
 	endpoints, flag = isEndpointListCorrect(fCache)
 	assert.False(t, flag)
 
-	fCache.Data = &meta.EndpointList{GroupList: []meta.EndpointDefinition{{Endpoints: []string{"testEndpoint"}}}}
+	fCache.Data = &EndpointList{GroupList: []EndpointDefinition{{Endpoints: []string{"testEndpoint"}}}}
 	endpoints, flag = isEndpointListCorrect(fCache)
 	assert.True(t, flag)
 	assert.Len(t, endpoints.GroupList, 1)
 	if len(endpoints.GroupList) == 1 {
-		assert.Equal(t, meta.EndpointDefinition{Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
+		assert.Equal(t, EndpointDefinition{Endpoints: []string{"testEndpoint"}}, endpoints.GroupList[0])
 	}
 }
 
@@ -164,15 +166,17 @@ func setExpiredCacheForTest(fileName string) error {
 }
 
 func TestGetOnlineEndpoints(t *testing.T) {
-	command := &model.Command{Service: model.IamServer, IsAutoComplete: true}
-	fileName := meta.GetFullFileName(command.Service, meta.EndpointsCnFile)
+	cmd := model.NewCommand()
+	cmd.Service = model.IamServer
+	cmd.SetAutoComplete(true)
+	fileName := common.GetFullFileName(cmd.Service, common.EndpointsCnFile)
 	util.RemovePath(fileName)
-	endpointList, isLocalCache, err := GetOnlineEndpoints(command)
+	endpointList, isLocalCache, err := GetOnlineEndpoints(cmd)
 	assert.Nil(t, err)
 	assert.False(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 1)
 
-	endpointList, isLocalCache, err = GetOnlineEndpoints(command)
+	endpointList, isLocalCache, err = GetOnlineEndpoints(cmd)
 	assert.Nil(t, err)
 	assert.True(t, isLocalCache)
 
@@ -181,7 +185,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	if err != nil {
 		return
 	}
-	endpointList, isLocalCache, err = GetOnlineEndpoints(command)
+	endpointList, isLocalCache, err = GetOnlineEndpoints(cmd)
 	assert.Nil(t, err)
 	assert.False(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 1)
@@ -195,7 +199,7 @@ func TestGetOnlineEndpoints(t *testing.T) {
 	if err != nil {
 		return
 	}
-	endpointList, isLocalCache, err = GetOnlineEndpoints(command)
+	endpointList, isLocalCache, err = GetOnlineEndpoints(cmd)
 	assert.Nil(t, err)
 	assert.True(t, isLocalCache)
 	assert.Len(t, endpointList.GroupList, 1)
@@ -205,7 +209,8 @@ func TestGetOnlineEndpoints(t *testing.T) {
 }
 
 func TestGetEndpointsFromRemote(t *testing.T) {
-	iamCommand := &model.Command{Service: model.IamServer}
+	iamCommand := model.NewCommand()
+	iamCommand.Service = model.IamServer
 	endpointList, err := GetEndpointsFromRemote(iamCommand)
 	assert.Nil(t, err)
 	if err != nil {
@@ -219,7 +224,8 @@ func TestGetEndpointsFromRemote(t *testing.T) {
 }
 
 func TestGetEndpointsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	endpoints, err := getEndpointsFromOriginRemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(endpoints.GroupList) > 0)
@@ -230,7 +236,8 @@ func TestGetEndpointsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetEndpointsFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
 	endpoints, err := getEndpointsFromAPIERemote(command)
 	assert.Nil(t, err)
 	assert.True(t, len(endpoints.GroupList) > 0)
@@ -241,7 +248,7 @@ func TestGetEndpointsFromAPIERemote(t *testing.T) {
 }
 
 func TestParseAPIEEndpoints(t *testing.T) {
-	endpointList := &meta.EndpointList{}
+	endpointList := &EndpointList{}
 	_, err := parseAPIEEndpoints([]byte("\"id\":\"123\""), endpointList)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, "invalid character ':' after top-level value")))
 

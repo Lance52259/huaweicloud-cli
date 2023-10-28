@@ -5,8 +5,8 @@ package sso
 import (
 	"fmt"
 	"github.com/AlecAivazis/survey/v2"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"os/exec"
@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-func GetSsoAuth(conf *config.Conf, paramMap meta.InputParams) {
+func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 	if conf.GetErr != nil {
 		if config.NoConfigExistError(conf.GetErr.Error()) {
 			if conf.CreateConfiguration(); conf.GetErr != nil {
@@ -206,14 +206,14 @@ func visitBrowser(url string) string {
 	if err != nil {
 		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
 		util.Noteln(url)
-		util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
+		return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
 	}
 	return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIPS)
 }
 
 // GetStsTokenBySso 根据accessToken获取或刷新StsToken
 func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
-	if p.AuthMode != meta.Sso {
+	if p.AuthMode != common.Sso {
 		return nil
 	}
 	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil {

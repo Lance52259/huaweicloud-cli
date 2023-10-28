@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
@@ -15,7 +14,7 @@ import (
 )
 
 // 为获取ClientId和ClientSecret构造cliRequest
-func prepareForClientIdAndSecret(clientName string) (*meta.CLIRequest, string, error) {
+func prepareForClientIdAndSecret(clientName string) (*model.CLIRequest, string, error) {
 	bodyMap := map[string]interface{}{
 		"client_name":                clientName,
 		"client_type":                "public",
@@ -23,7 +22,7 @@ func prepareForClientIdAndSecret(clientName string) (*meta.CLIRequest, string, e
 		"grant_types":                []string{"urn:ietf:params:oauth:grant-type:device_code"},
 		"response_types":             []string{"code"},
 	}
-	cliRequest := &meta.CLIRequest{
+	cliRequest := &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/clients",
 		Method:           util.PostMethod,

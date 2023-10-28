@@ -4,11 +4,10 @@ package cli
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/system"
@@ -21,8 +20,7 @@ import (
 	"time"
 )
 
-func constructCommand(ctx *model.Context) (*meta.InputParam, error) {
-	ctx.Command.CommandType = service
+func constructCommand(ctx *model.Context) (*common.InputParam, error) {
 	// 获取region的值
 	regionValue, regionKey, err := getRegionForYaml(ctx)
 	if err != nil {
@@ -31,34 +29,34 @@ func constructCommand(ctx *model.Context) (*meta.InputParam, error) {
 	if err = isRegionValid(ctx.Command, regionValue.Value, regionKey); err != nil {
 		return regionValue, err
 	}
-	if ctx.Command.Definition, err = resource.GetApiDetails(ctx.Command); err != nil {
+	if err = resource.GetApiDetails(ctx.Command); err != nil {
 		return regionValue, err
 	}
 	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
-	ctx.Command.Definition.Request.HostList = ctx.Command.HostList
+	ctx.Command.Request.HostList = ctx.Command.HostList
 	ctx.Command.SetServiceCustomOperation()
 	return regionValue, nil
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 // string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
-func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
+func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 	params := ctx.InputParams
 	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region)
-	if regionKey == config.RegionWithCli && (regionValue.Value != util.NullString || !ctx.Command.IsAutoComplete) {
+	if regionKey == config.RegionWithCli && (regionValue.Value != util.NullString || !ctx.Command.GetAutoComplete()) {
 		// 命令中有cli-region时,直接返回cli-region的值,并返回region的paramKey(cli-region),方便校验region时的错误提示
 		err := ctx.ParseCustomParamValue(regionValue, regionKey)
 		return regionValue, regionKey, err
 	}
 	if regionKey == config.Region {
-		if ctx.Command.IsAutoComplete || ctx.Command.IsHelp {
+		if ctx.Command.GetAutoComplete() || ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 			// 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
 		}
 		regionConflictApi, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)
 		if !regionConflictApi {
-			regionValue.ParamPosition = meta.SysAndApiPosParam
+			regionValue.ParamPosition = common.SysAndApiPosParam
 			// 非特殊接口则不询问用户参数位置归属,直接返回region的值,并返回region的paramKey(region),方便校验region时的错误提示
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
@@ -66,7 +64,7 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi); err != nil {
 			return regionValue, regionKey, err
 		}
-		if regionValue.ParamPosition == meta.SystemPosParam || regionValue.ParamPosition == meta.SysAndApiPosParam {
+		if regionValue.ParamPosition == common.SystemPosParam || regionValue.ParamPosition == common.SysAndApiPosParam {
 			// 特殊接口,经用户确认将region同时作为系统参数 或 系统参数和接口参数,则返回当前region,并返回region的paramKey(region/cli-region),避免transformParam()时再次询问用户,方便校验region时的错误提示
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
@@ -75,100 +73,15 @@ func getRegionForYaml(ctx *model.Context) (*meta.InputParam, string, error) {
 	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回空字符串,方便校验region时的错误提示
 	err := ctx.Command.SetApiCustomProfile(params, config.Region)
 	if err != nil {
-		if ctx.Command.IsHelp {
-			return &meta.InputParam{}, util.NullString, nil
+		if ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
+			return &common.InputParam{}, util.NullString, nil
 		}
-		return &meta.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
+		return &common.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
 	}
-	return &meta.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, util.NullString, nil
+	return &common.InputParam{Value: ctx.Command.Conf.CustomProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, util.NullString, nil
 }
 
-func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
-	if mapInterface == nil {
-		return nil
-	}
-
-	mapString := make(map[string]interface{})
-	for paramKey, paramValue := range mapInterface {
-		strKey := fmt.Sprintf("%v", paramKey)
-		if next, ok := paramValue.(map[interface{}]interface{}); ok {
-			paramValue = transformMap(next)
-			mapString[strKey] = paramValue
-			continue
-		}
-		next, ok := paramValue.([]interface{})
-		if !ok {
-			mapString[strKey] = paramValue
-			continue
-		}
-		tmpValue := make([]interface{}, 1)
-		paramValue = tmpValue
-		for nextIndex, nextValue := range next {
-			if nextMap, ok := nextValue.(map[interface{}]interface{}); ok {
-				tmpValue[nextIndex] = transformMap(nextMap)
-			}
-		}
-		mapString[strKey] = paramValue
-	}
-
-	return mapString
-}
-
-// 获取API请求的模板body体，部分API可能没有body体
-func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
-	templateBody := make(map[string]interface{})
-	var err error
-	if apiDefinition == nil || apiDefinition.Request.Body == nil {
-		return nil, nil
-	}
-	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
-		if bodyStr == util.NullString {
-			// body是空字符串时，反序列化会报错，故避免执行反序列化
-			templateBody[resource.TagBody] = util.NullString
-			return templateBody, nil
-		}
-		var body interface{}
-		if err = util.ConvertStrToMap(bodyStr, &body); err != nil {
-			util.CLIDebug("Failed to obtain request template body.")
-		} else {
-			templateBody[resource.TagBody] = body
-		}
-	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
-		templateBody[resource.TagBody] = bodyMap
-	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
-		templateBody[resource.TagBody] = transformMap(bodyMap)
-	} else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-		templateBody[resource.TagBody] = setArray(bodyMap)
-	}
-	return templateBody, err
-}
-
-func setArray(bodyMap []interface{}) interface{} {
-	res := make([]interface{}, 0)
-	for _, val := range bodyMap {
-		if valMap, ok := val.(map[interface{}]interface{}); ok {
-			res = append(res, transformMap(valMap))
-		} else if valArray, ok := val.([]interface{}); ok {
-			res = append(res, valArray)
-		}
-	}
-	if len(res) == 0 {
-		return bodyMap
-	} else {
-		return res
-	}
-}
-
-func getInnerParam(paramLib []meta.InnerParam, paramKey string) (meta.InnerParam, error) {
-	for _, innerParam := range paramLib {
-		if model.IsTotalMatch(model.GetMatchType(innerParam, paramKey)) {
-			return innerParam, nil
-		}
-	}
-	return meta.InnerParam{}, errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
-func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
+func restInvoke(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
 	if len(preRequest.HostList) != len(debugPreRequest.HostList) || len(preRequest.HostList) != len(preRequest.AuthMode) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error"))
 	}
@@ -188,8 +101,8 @@ func restInvoke(preRequest *meta.CLIRequest, debugPreRequest *meta.CLIDebugReque
 		if request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body); err != nil {
 			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, model.CutErrorUrl(err)))
 		}
-		buildCookieParams(preRequest.Cookie, request)
-		buildContentTypeParam(preRequest, request)
+		buildReqCookies(preRequest.Cookie, request)
+		buildReqContentType(preRequest, request)
 		for itemKey, itemValue := range preRequest.Headers {
 			request.Header.Add(itemKey, valueForDryRun(itemValue))
 		}
@@ -324,8 +237,8 @@ func doOutput(result string, response *http.Response, ctx *model.Context) {
 }
 
 func processServiceCommand(ctx *model.Context) {
-	// 入参中移除某些参数(--dryrun)
-	removeSystemParam(ctx.InputParams, util.ParamPrefix+util.DryRun)
+	// 入参中移除某些参数(--dryrun,--skeleton)
+	removeSystemParam(ctx.InputParams, util.ParamPrefix+util.DryRun, util.ParamPrefix+util.Skeleton)
 	originOperation := ctx.Command.Operation
 	if !checkServiceAndOperation(ctx) {
 		return
@@ -335,13 +248,16 @@ func processServiceCommand(ctx *model.Context) {
 		util.Errorln(err)
 		return
 	}
-
-	if ctx.Command.IsHelp {
+	// 存在"--help"时,help优先
+	if ctx.Command.GetHelp() {
 		printHelpInfo(ctx.Command, ctx.Write)
 		return
 	}
-	// 校验必填参数
-	if err = checkRequiredParam(ctx); err != nil {
+	if ctx.Command.GetSkeleton() {
+		generateSkeletonInfo(ctx.Command)
+		return
+	}
+	if err = BuildCLIContext(ctx, regionValue); err != nil {
 		util.Errorln(err)
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
 		if len(ctx.Command.Operation) >= len(originOperation) {
@@ -351,15 +267,14 @@ func processServiceCommand(ctx *model.Context) {
 		}
 		return
 	}
-
-	if err = BuildCLIContext(ctx, regionValue); err != nil {
-		util.Errorln(err)
-		return
-	}
 	execute(ctx, regionValue)
 }
 
 func interactiveCommand(write io.Writer) {
+	if util.InteractiveMode {
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
+		return
+	}
 	util.InteractiveMode = true
 	execPrompt(write)
 }
@@ -386,7 +301,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	}
 
 	// 移除某些参数(--debug,-y,--help)
-	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.Yes, util.ParamPrefix+util.Help)
+	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.ParamYes, util.ParamPrefix+util.Help)
 	ctx.InputParams = inputParams
 	if cmdNeedSendReq(ctx.Command) {
 		// 构建ClientSkpSecureVerify并删除参数--cli-skip-secure-verify便于后续处理
@@ -403,7 +318,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 	// 提示用户更新工具
 	promptUpdate()
 	if ctx.Command.Service == util.NullString {
-		if !ctx.Command.IsHelp && len(inputParams) > 0 {
+		if !ctx.Command.GetHelp() && len(inputParams) > 0 {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, model.BuildInvalidParamMess(inputParams))))
 		} else {
 			SystemHelp(ctx)
@@ -461,15 +376,15 @@ func cmdNeedSendReq(cmd *model.Command) bool {
 	}
 	// configure的sso且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.ConfigureOperate) {
-		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.SsoOperation)
+		return !cmd.GetHelp() && strings.EqualFold(cmd.Operation, config.SsoOperation)
 	}
 	// meta download且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.MetaOperate) {
-		return !cmd.IsHelp && strings.EqualFold(cmd.Operation, config.DownloadOperation)
+		return !cmd.GetHelp() && strings.EqualFold(cmd.Operation, config.DownloadOperation)
 	}
 	// template、update且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.TemplateOperate) || strings.EqualFold(cmd.Service, model.UpdateOperate) {
-		return !cmd.IsHelp
+		return !cmd.GetHelp()
 	}
 	return true
 }
@@ -496,7 +411,7 @@ func buildCommand(cmd *model.Command, inputCmd []string) []string {
 }
 
 // 根据入参构建command对象，并将入参转为map类型
-func buildInputParamMapAndCommand(cmd *model.Command, inputCmd []string) (meta.InputParams, error) {
+func buildInputParamMapAndCommand(cmd *model.Command, inputCmd []string) (common.InputParams, error) {
 	params := buildCommand(cmd, inputCmd)
 	inputParams, err := buildInputParams(cmd, params)
 	return inputParams, err
@@ -509,12 +424,12 @@ func SetCliLogger() error {
 		if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
 			return err
 		}
-		logConfig = util.NewDefaultLogger(meta.GetLogPath())
+		logConfig = util.NewDefaultLogger(common.GetLogPath())
 	} else {
 		if logConfig.MaxFileSize > config.MaxFileSizeValue || logConfig.MaxFileSize < config.MinFileSizeValue {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_SIZE_TOO_LARGE_ERROR, util.CliShortName))
 		}
-		logConfig.Path = meta.GetLogPath()
+		logConfig.Path = common.GetLogPath()
 	}
 	util.NewCliLogger(logConfig)
 	return nil

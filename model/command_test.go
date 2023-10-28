@@ -4,8 +4,8 @@ package model
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 	"testing"
@@ -13,18 +13,21 @@ import (
 )
 
 func TestSetServiceCustomOperation(t *testing.T) {
-	cmd := Command{Service: IamServer, Operation: "KeystoneCreateUserTokenByPassword"}
+	cmd := NewCommand()
+	cmd.Service = IamServer
+	cmd.Operation = "KeystoneCreateUserTokenByPassword"
 	cmd.SetServiceCustomOperation()
 	assert.NotNil(t, cmd.HandleAfterRequest)
 
-	cmd = Command{Operation: "KeystoneValidateToken"}
+	cmd = NewCommand()
+	cmd.Operation = "KeystoneValidateToken"
 	cmd.SetServiceCustomOperation()
 	assert.Nil(t, cmd.HandleAfterRequest)
 }
 
 func TestIamPrintToken(t *testing.T) {
-	ctx := InitializeNewCLIContext()
-	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: "response_body.error_code"}
+	ctx := NewContext()
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilter, FilterExpression: "response_body.error_code"}
 	result := `{"error_msg":"The throttling threshold has been reached: policy ip over ratelimit,limit:5,time:5 second","error_code":"APIGW.03test","request_id":"test"}`
 	response := &http.Response{Header: map[string][]string{config.XAuthToken: {"test"}}}
 	IamPrintToken(result, response, ctx)
@@ -35,24 +38,24 @@ func TestIamPrintToken(t *testing.T) {
 }
 
 func TestSetTimeoutByCondition(t *testing.T) {
-	ctx := InitializeNewCLIContext()
+	ctx := NewContext()
 	isConnectTimeoutFromCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
-	ctx.InputParams[config.ConnectTimeout] = &meta.InputParam{Value: "1", HasParsed: true}
+	ctx.InputParams[config.ConnectTimeout] = &common.InputParam{Value: "1", HasParsed: true}
 	isConnectTimeoutFromCommand, err = setTimeoutByCondition(ctx, config.ConnectTimeout)
 	assert.Nil(t, err)
 	assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
-	ctx.InputParams[config.ConnectTimeout] = &meta.InputParam{Value: "-1", HasParsed: true}
+	ctx.InputParams[config.ConnectTimeout] = &common.InputParam{Value: "-1", HasParsed: true}
 	_, err = setTimeoutByCondition(ctx, config.ConnectTimeout)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
 }
 
-func parseInputParamToMapForTest(input []string) meta.InputParams {
-	params := meta.InputParams{}
+func parseInputParamToMapForTest(input []string) common.InputParams {
+	params := common.InputParams{}
 	for _, v := range input {
 		paramKey, paramValue := GetParamDetail(v)
-		params[paramKey] = &meta.InputParam{Value: paramValue, HasParsed: true}
+		params[paramKey] = &common.InputParam{Value: paramValue, HasParsed: true}
 	}
 	return params
 }
@@ -64,11 +67,11 @@ func prepareAkSkProfilesForTest() (*Context, error) {
 	if conf.GetErr != nil {
 		return ctx, conf.GetErr
 	}
-	profileParam := meta.InputParams{
-		config.AccessKey:      &meta.InputParam{Value: "TESTAK", HasParsed: true},
-		config.SecretKey:      &meta.InputParam{Value: "testSK", HasParsed: true},
-		config.ReadTimeout:    &meta.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeout: &meta.InputParam{Value: "6", HasParsed: true},
+	profileParam := common.InputParams{
+		config.AccessKey:      &common.InputParam{Value: "TESTAK", HasParsed: true},
+		config.SecretKey:      &common.InputParam{Value: "testSK", HasParsed: true},
+		config.ReadTimeout:    &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeout: &common.InputParam{Value: "6", HasParsed: true},
 	}
 	err := config.ModifyProfile(conf.Configuration, "testTime01", profileParam)
 	if err != nil {
@@ -79,11 +82,11 @@ func prepareAkSkProfilesForTest() (*Context, error) {
 	if err = config.ModifyProfile(conf.Configuration, "testTime02", profileParam); err != nil {
 		return ctx, err
 	}
-	return InitializeMiddleContext(conf, nil), nil
+	return NewMiddleContext(conf, nil), nil
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
-	ctx := InitializeNewCLIContext()
+	ctx := NewContext()
 	ctx.InputParams = parseInputParamToMapForTest([]string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"})
 	err := CheckTimeoutParams(ctx)
 	assert.Nil(t, err)
@@ -114,7 +117,7 @@ func TestCheckTimeoutParams(t *testing.T) {
 	assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
 	assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
 
-	ctx.InputParams = meta.InputParams{config.ProfileField: &meta.InputParam{Value: "testTime01", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.ProfileField: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	ctx.Command.Conf.CustomProfile = nil
 	err = CheckTimeoutParams(ctx)
 	assert.Nil(t, err)

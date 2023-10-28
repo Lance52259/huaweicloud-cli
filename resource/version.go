@@ -4,7 +4,7 @@ package resource
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -27,9 +27,9 @@ func getVersionsFromRemote(cmd *model.Command) ([]string, error) {
 
 // 从OBS的Origin元数据文件中远程获取version列表
 func getVersionsFromOriginRemote(command *model.Command) ([]string, error) {
-	versionListName := meta.VersionsOriginCnFile
+	versionListName := common.VersionsOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
-		versionListName = meta.VersionsOriginEnFile
+		versionListName = common.VersionsOriginEnFile
 	}
 	versionsUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), versionListName)
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(versionsUrl)
@@ -45,7 +45,7 @@ func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 	var err error
 	var offset uint16 // 偏移量
 	util.CLIDebug("VersionListUrl: " + versionListUrl)
-	definition := &meta.VersionDefinition{}
+	definition := &VersionDefinition{}
 	for {
 		responseBodyBytes, err = sendRequestAndParseForMetaData(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100",
 			versionListUrl, util.EscapeQueryParam(command.Service), offset))
@@ -66,7 +66,7 @@ func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 }
 
 // 解析调用APIE接口远程获取的version列表
-func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
+func parseAPIEVersions(bodyByte []byte, versionList *VersionDefinition) (uint16, error) {
 	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
 		return 0, util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
@@ -106,11 +106,11 @@ func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (ui
 
 // 离线模式下，从离线的Origin元数据文件中读取version列表
 func loadVersionsFromOriginOffline(command *model.Command) ([]string, error) {
-	originVersionsName := meta.VersionsOriginCnFile
+	originVersionsName := common.VersionsOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
-		originVersionsName = meta.VersionsOriginEnFile
+		originVersionsName = common.VersionsOriginEnFile
 	}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, originVersionsName), false)
+	offlineFileBytes, err := system.GetOriginOfflineFile(common.GetFullFileName(command.Service, originVersionsName), false)
 	if err != nil {
 		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
 	}

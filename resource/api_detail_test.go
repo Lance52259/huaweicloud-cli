@@ -4,7 +4,7 @@ package resource
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -22,30 +22,33 @@ func TestGetApiDetails(t *testing.T) {
 	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
 	ctx.Command.IsMultipleVersion = true
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
-		meta.SetMetadataPath(offline)
+		common.SetMetadataPath(offline)
 		ctx.Command.Conf.Configuration.Offline = offline
-		apiDefinition, err := GetApiDetails(ctx.Command)
+		err := GetApiDetails(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
 			return
 		}
-		assert.NotEmpty(t, apiDefinition.Params)
+		assert.NotEmpty(t, ctx.Command.Params)
 	}
 }
 
 func TestGetOfflineApiDetails(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1", IsMultipleVersion: true}
-	operation := strings.Split(command.Operation, util.RefSeparator)
+	cmd := model.NewCommand()
+	cmd.Service = "HWCloudCliTest"
+	cmd.Operation = "CreateAppsV1NamespacedDeployment/v1"
+	cmd.IsMultipleVersion = true
+	operation := strings.Split(cmd.Operation, util.RefSeparator)
 
-	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
-	apiDefinition, err := getOfflineApiDetails(command)
+	util.RemovePath(common.GetFullFileName(cmd.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
+	apiDefinition, err := getOfflineApiDetails(cmd)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.NotEmpty(t, apiDefinition.Params)
-	apiDefinition, err = getOfflineApiDetails(command)
+	apiDefinition, err = getOfflineApiDetails(cmd)
 	assert.Nil(t, err)
 	assert.NotEmpty(t, apiDefinition.Params)
 	setOnlineModeForTest()
@@ -53,28 +56,33 @@ func TestGetOfflineApiDetails(t *testing.T) {
 
 func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 	setOfflineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment/v1", IsMultipleVersion: true}
-	operation := strings.Split(command.Operation, util.RefSeparator)
-	apiDefinition, err := loadApiDetailsFromOriginOffline(command, operation)
+	cmd := model.NewCommand()
+	cmd.Service = "HWCloudCliTest"
+	cmd.Operation = "CreateAppsV1NamespacedDeployment/v1"
+	cmd.IsMultipleVersion = true
+	operation := strings.Split(cmd.Operation, util.RefSeparator)
+	apiDefinition, err := loadApiDetailsFromOriginOffline(cmd, operation)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.NotEmpty(t, apiDefinition.Params)
-	command.Service = "HWCloudCliTestTriple"
-	yamlName, err := getYamlName(operation, command.IsMultipleVersion, true)
+	cmd.Service = "HWCloudCliTestTriple"
+	yamlName, err := getYamlName(operation, cmd.IsMultipleVersion, true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	apiDefinition, err = loadApiDetailsFromOriginOffline(command, operation)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, meta.GetFullFileName(command.Service, yamlName), util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
+	apiDefinition, err = loadApiDetailsFromOriginOffline(cmd, operation)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR,
+		util.GetMessageWithTwoParam(util.MSG_READ_OFFLINE_META_ORIGIN_FILE_ERROR, common.GetFullFileName(cmd.Service, yamlName),
+			util.GetMessageWithOneParam(util.MSG_OFFLINE_META_ORIGIN_FILE_DESTROYED_ERROR, util.CliShortName)))))
 	assert.Nil(t, apiDefinition)
 	setOnlineModeForTest()
 }
 
 func TestGetYamlName(t *testing.T) {
-	suffixLang := getLangFormHeaderLang()
+	suffixLang := util.GetLangFormHeaderLang()
 	operationSlice := []string{"test", "v1"}
 	name, err := getYamlName(operationSlice, true, false)
 	assert.Nil(t, err)
@@ -100,20 +108,14 @@ func TestGetYamlName(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }
 
-func TestGetLangFormHeaderLang(t *testing.T) {
-	util.RequestHeaderLang = util.RequestHeaderEn
-	result := getLangFormHeaderLang()
-	assert.Equal(t, util.LangEn, result)
-	util.RequestHeaderLang = util.RequestHeaderCn
-	result = getLangFormHeaderLang()
-	assert.Equal(t, util.LangCn, result)
-}
-
 func TestGetOnlineApiDetails(t *testing.T) {
 	setOnlineModeForTest()
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v2", IsMultipleVersion: true}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
+	command.Operation = "ImportApiIntoApiGroup/v2"
+	command.IsMultipleVersion = true
 	operation := strings.Split(command.Operation, util.RefSeparator)
-	util.RemovePath(meta.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
+	util.RemovePath(common.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
 	apiDefinition, err := getOnlineApiDetails(command)
 	assert.Nil(t, err)
 	if err != nil {
@@ -126,11 +128,14 @@ func TestGetOnlineApiDetails(t *testing.T) {
 }
 
 func TestApiDefinitionValid(t *testing.T) {
-	assert.False(t, apiDefinitionValid(&meta.FileCache{}))
+	assert.False(t, apiDefinitionValid(&FileCache{}))
 }
 
 func TestGetApiDetailsFromRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "ImportApiIntoApiGroup/v1", IsMultipleVersion: true}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
+	command.Operation = "ImportApiIntoApiGroup/v1"
+	command.IsMultipleVersion = true
 	result, err := getApiDetailsFromRemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Len(t, result.Params, 11)
@@ -140,7 +145,10 @@ func TestGetApiDetailsFromRemote(t *testing.T) {
 }
 
 func TestGetApiDetailsFromOriginRemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTest", Operation: "CreateAppsV1NamespacedDeployment", IsMultipleVersion: true}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTest"
+	command.Operation = "CreateAppsV1NamespacedDeployment"
+	command.IsMultipleVersion = true
 	apiDetails, err := getApiDetailsFromOriginRemote(command, []string{"CreateAppsV1NamespacedDeployment", "v1"})
 	assert.Nil(t, err)
 	assert.Empty(t, apiDetails.Request.HostList)
@@ -157,7 +165,9 @@ func TestGetApiDetailsFromOriginRemote(t *testing.T) {
 }
 
 func TestGetApiDetailFromAPIERemote(t *testing.T) {
-	command := &model.Command{Service: "HWCloudCliTestTriple", Operation: "StartInstance/v1"}
+	command := model.NewCommand()
+	command.Service = "HWCloudCliTestTriple"
+	command.Operation = "StartInstance/v1"
 	apiDetails, err := getApiDetailFromAPIERemote(command, strings.Split(command.Operation, util.RefSeparator))
 	assert.Nil(t, err)
 	assert.Empty(t, apiDetails.Request.HostList)

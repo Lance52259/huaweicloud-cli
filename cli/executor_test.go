@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/system"
@@ -26,10 +26,10 @@ func TestMain(m *testing.M) {
 	resource.ApiExplorerDomain = os.Getenv("Api_Url")
 	resource.ApiDiagnosisDomain = os.Getenv("nemoUrl")
 	_ = resource.SetDependencyRequestUrl()
-	_ = model.SetDefaultPathAndGlobalMode(&model.Command{}, []string{})
+	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
-	util.RemovePath(filepath.Join(meta.RootPath, meta.OfflineMetaRepo), filepath.Join(meta.RootPath, meta.OnlineMetaRepo))
+	util.RemovePath(filepath.Join(common.RootPath, common.OfflineMetaRepo), filepath.Join(common.RootPath, common.OnlineMetaRepo))
 	config.SaveTimeRecord()
 	_ = m.Run()
 }
@@ -84,7 +84,7 @@ var (
     }
     }`
 
-	buildBodyTargetBody = `{"body":{"paths":{"aaaPaths1":{"bbbPaths2":{"parameters":[{"ip_address":"192.xxx.x.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},{"ip_address":"192.xxx.xx.xxx","ipv6_bandwidth":"testBandWidth2","ipv6_enable":false,"subnet_id":"testSubnetId1"},{}],"responses":{"qqqResponses1":{"ip_address":"192.xxx.xxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},"qqqResponses2":{"ip_address":"192.xxx.xxxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":false,"subnet_id":"testSubnetId2"}},"schemes":["dddSchemes1","dddSchemes2"],"security":[{"fffSecurity11":[]},{"fffSecurity11":["eee","rrr"],"iiiSecurity13":["ooo"],"tttSecurity12":["yyyy","uuu"]},{"pppSecurity21":["lll"]},{},{},{"pppSecurity51":[]},{"pppSecurity61":["mmm"]}],"x_apigateway_access_control":["x-apigateway-access-control1","x-apigateway-access-control2"]}}}}}`
+	buildBodyTargetBody = `{"paths":{"aaaPaths1":{"bbbPaths2":{"parameters":[{"ip_address":"192.xxx.x.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},{"ip_address":"192.xxx.xx.xxx","ipv6_bandwidth":"testBandWidth2","ipv6_enable":false,"subnet_id":"testSubnetId1"},{}],"responses":{"qqqResponses1":{"ip_address":"192.xxx.xxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":true,"subnet_id":"testSubnetId1"},"qqqResponses2":{"ip_address":"192.xxx.xxxx.xxx","ipv6_bandwidth":"testBandWidth1","ipv6_enable":false,"subnet_id":"testSubnetId2"}},"schemes":["dddSchemes1","dddSchemes2"],"security":[{"fffSecurity11":[]},{"fffSecurity11":["eee","rrr"],"iiiSecurity13":["ooo"],"tttSecurity12":["yyyy","uuu"]},{"pppSecurity21":["lll"]},{},{},{"pppSecurity51":[]},{"pppSecurity61":["mmm"]}],"x_apigateway_access_control":["x-apigateway-access-control1","x-apigateway-access-control2"]}}}}`
 
 	paramsForTestBuildBody = []string{
 		"--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.xxx.x.xxx",
@@ -133,11 +133,11 @@ func TestIsServerError(t *testing.T) {
 }
 
 func TestGetRegionForYaml(t *testing.T) {
-	ctx := model.InitializeMiddleContext(&config.Conf{
+	ctx := model.NewMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateDCSInstance"
-	ctx.InputParams = meta.InputParams{model.ApiParamProjectId: &meta.InputParam{Value: "123", HasParsed: true}, "region": &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.InputParams = common.InputParams{model.ApiParamProjectId: &common.InputParam{Value: "123", HasParsed: true}, "region": &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
 	currentRegionValue, currentRegionKey, err := getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -146,7 +146,7 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -155,8 +155,8 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
 	assert.Equal(t, config.Region, currentRegionKey)
 
-	ctx.Command.IsHelp = false
-	ctx.InputParams[config.RegionWithCli] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.Command.SetHelp(false)
+	ctx.InputParams[config.RegionWithCli] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -167,31 +167,20 @@ func TestGetRegionForYaml(t *testing.T) {
 
 	delete(ctx.InputParams, config.RegionWithCli)
 	delete(ctx.InputParams, config.Region)
-	ctx.InputParams[config.ProfileFieldWithCli] = &meta.InputParam{Value: "notExistForRegionTest", HasParsed: true}
+	ctx.InputParams[config.ProfileFieldWithCli] = &common.InputParam{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
 	delete(ctx.InputParams, config.ProfileFieldWithCli)
-	ctx.InputParams[config.Region] = &meta.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 
 	ctx.Command.Service = "RDS"
 	ctx.Command.Operation = "CreateInstance/v3"
-	ctx.Command.IsAutoComplete = false
-	ctx.Command.IsHelp = false
+	ctx.Command.SetAutoComplete(false)
+	ctx.Command.SetHelp(false)
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
-}
-
-func TestSetArray(t *testing.T) {
-	bodyMap := make([]interface{}, 0)
-	assert.Equal(t, []interface{}{}, setArray(bodyMap))
-
-	bodyMap = append(bodyMap, map[interface{}]interface{}{"id": "11", "type": 0})
-	assert.Equal(t, []interface{}{map[string]interface{}{"id": "11", "type": 0}}, setArray(bodyMap))
-
-	bodyMap[0] = []interface{}{"id"}
-	assert.Equal(t, []interface{}{[]interface{}{"id"}}, setArray(bodyMap))
 }
 
 func TestProcessServiceCommand(t *testing.T) {
@@ -202,52 +191,52 @@ func TestProcessServiceCommand(t *testing.T) {
 	}
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "ImportApiIntoApiGroup"
-	ctx.Command.IsHelp = true
+	ctx.Command.SetHelp(true)
 	ctx.Write = write
 	processServiceCommand(ctx)
-	assert.NotNil(t, ctx.Command.Definition)
+	assert.NotNil(t, ctx.Command.Params)
 
-	ctx.Command.IsHelp = false
-	ctx.InputParams = meta.InputParams{
-		config.RegionWithCli:                    &meta.InputParam{Value: "br-iaas-odin1", HasParsed: true},
-		"paths.a.b.parameters.1.ip_address":     &meta.InputParam{Value: "Basic address", HasParsed: true},
-		"paths.a.b.parameters.1.ipv6_bandwidth": &meta.InputParam{Value: "0", HasParsed: true},
-		"paths.a.b.responses.c.ipv6_enable":     &meta.InputParam{Value: "testEnable", HasParsed: true},
-		config.ConnectTimeout:                   &meta.InputParam{Value: "5", HasParsed: true},
-		config.ReadTimeout:                      &meta.InputParam{Value: "13", HasParsed: true},
-		config.ReadTimeoutWithCli:               &meta.InputParam{Value: "13", HasParsed: true}}
+	ctx.Command.SetHelp(false)
+	ctx.InputParams = common.InputParams{
+		config.RegionWithCli:                    &common.InputParam{Value: "br-iaas-odin1", HasParsed: true},
+		"paths.a.b.parameters.1.ip_address":     &common.InputParam{Value: "Basic address", HasParsed: true},
+		"paths.a.b.parameters.1.ipv6_bandwidth": &common.InputParam{Value: "0", HasParsed: true},
+		"paths.a.b.responses.c.ipv6_enable":     &common.InputParam{Value: "testEnable", HasParsed: true},
+		config.ConnectTimeout:                   &common.InputParam{Value: "5", HasParsed: true},
+		config.ReadTimeout:                      &common.InputParam{Value: "13", HasParsed: true},
+		config.ReadTimeoutWithCli:               &common.InputParam{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
 	delete(ctx.InputParams, config.ReadTimeoutWithCli)
-	ctx.InputParams[config.ConnectTimeoutWithCli] = &meta.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.InputParams[config.ConnectTimeoutWithCli] = &common.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
 	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeout].Value)
 
 	ctx.Command.Service = "projectman"
 	ctx.Command.Operation = "listprojectsV4/V4"
-	ctx.InputParams = meta.InputParams{config.RegionWithCli: &meta.InputParam{Value: "cn-north-7", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
 func TestRestInvoke(t *testing.T) {
-	preRequest := &meta.CLIRequest{HostList: []string{"test.com"}}
-	debugPreRequest := &meta.CLIDebugRequest{HostList: []string{"test"}}
+	preRequest := &model.CLIRequest{HostList: []string{"test.com"}}
+	debugPreRequest := &model.CLIDebugRequest{HostList: []string{"test"}}
 	profile := &config.Profile{RetryCount: 0}
 	rsp, err := restInvoke(preRequest, debugPreRequest, profile, write)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error")))
 	assert.Nil(t, rsp)
 
-	preRequest.AuthMode = []meta.AuthMode{meta.AkSk}
+	preRequest.AuthMode = []common.AuthMode{common.AkSk}
 	preRequest.Body = []string{"test"}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "invalid request data")))
 	assert.Nil(t, rsp)
 
 	preRequest.Body = "test"
-	preRequest.Headers = meta.InputParams{config.XAuthTokenWithCli: &meta.InputParam{Value: "token", HasParsed: true}}
+	preRequest.Headers = common.InputParams{config.XAuthTokenWithCli: &common.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "missing protocol scheme")))
 	assert.Nil(t, rsp)
@@ -284,75 +273,6 @@ func TestRecordNonEndingError(t *testing.T) {
 	recordNonEndingError(resp)
 }
 
-func TestTransformMap(t *testing.T) {
-	outputMap := transformMap(nil)
-	assert.Nil(t, outputMap)
-
-	inputMap := map[interface{}]interface{}{}
-	outputMap = transformMap(inputMap)
-	assert.Len(t, outputMap, 0)
-	inputMap["test"] = map[interface{}]interface{}{true: "test"}
-	outputMap = transformMap(inputMap)
-	assert.Equal(t, map[string]interface{}{"test": map[string]interface{}{util.TrueStr: "test"}}, outputMap)
-
-	inputMap["test"] = []interface{}{map[interface{}]interface{}{true: "test"}}
-	outputMap = transformMap(inputMap)
-	assert.Equal(t, map[string]interface{}{"test": []interface{}{map[string]interface{}{util.TrueStr: "test"}}}, outputMap)
-	delete(inputMap, "test")
-
-	inputMap[1] = map[bool]interface{}{
-		true: "ff", false: 3.3,
-	}
-	inputMap[true] = map[float64]interface{}{
-		2.1: "ff",
-	}
-	outputMap = transformMap(inputMap)
-	except := map[string]interface{}{
-		"1":          map[bool]interface{}{true: "ff", false: 3.3},
-		util.TrueStr: map[float64]interface{}{2.1: "ff"},
-	}
-	assert.Equal(t, except, outputMap)
-}
-
-func TestGetRequestTemplateBody(t *testing.T) {
-	mapBody, err := getRequestTemplateBody(nil)
-	assert.Nil(t, err)
-	assert.Nil(t, mapBody)
-
-	apiDefinition := &meta.ApiDefinition{Request: meta.CLIRequest{Body: util.NullString}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"body": util.NullString}, mapBody)
-
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: "test"}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), "invalid character")
-	}
-	assert.Equal(t, map[string]interface{}{}, mapBody)
-
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: `{"test": "test"}`}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
-
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: map[string]interface{}{"test": "test"}}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
-
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: map[interface{}]interface{}{"test": "test"}}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"body": map[string]interface{}{"test": "test"}}, mapBody)
-
-	apiDefinition = &meta.ApiDefinition{Request: meta.CLIRequest{Body: []interface{}{"test"}}}
-	mapBody, err = getRequestTemplateBody(apiDefinition)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]interface{}{"body": []interface{}{"test"}}, mapBody)
-}
-
 func TestPromptUpdate(t *testing.T) {
 	timeRecordFile := config.TimeRecordFile{}
 	timeBytes, err := json.Marshal(timeRecordFile)
@@ -360,7 +280,7 @@ func TestPromptUpdate(t *testing.T) {
 	if err != nil {
 		return
 	}
-	path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
+	path := filepath.Join(common.RootPath, common.TimeRecordFile)
 	err = os.WriteFile(path, timeBytes, 0600)
 	assert.Nil(t, err)
 	if err != nil {
@@ -393,15 +313,15 @@ func TestHandleObsCommand(t *testing.T) {
 }
 
 func TestNeedSkpParam(t *testing.T) {
-	command := &model.Command{}
+	command := model.NewCommand()
 	assert.True(t, cmdNeedSendReq(command))
 	command.Service = model.UpdateOperate
 	assert.True(t, cmdNeedSendReq(command))
-	command.IsHelp = true
+	command.SetHelp(true)
 	assert.False(t, cmdNeedSendReq(command))
 	command.Service = model.TemplateOperate
 	assert.False(t, cmdNeedSendReq(command))
-	command.IsHelp = false
+	command.SetHelp(false)
 	assert.True(t, cmdNeedSendReq(command))
 	command.Service = model.ConfigureOperate
 	assert.False(t, cmdNeedSendReq(command))
@@ -409,9 +329,9 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.False(t, cmdNeedSendReq(command))
 	command.Operation = config.SsoOperation
 	assert.True(t, cmdNeedSendReq(command))
-	command.IsHelp = true
+	command.SetHelp(true)
 	assert.False(t, cmdNeedSendReq(command))
-	command.IsHelp = false
+	command.SetHelp(false)
 	command.Operation = config.SetOperation
 	assert.False(t, cmdNeedSendReq(command))
 
@@ -421,12 +341,13 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.False(t, cmdNeedSendReq(command))
 	command.Operation = config.DownloadOperation
 	assert.True(t, cmdNeedSendReq(command))
-	command.IsHelp = true
+	command.SetHelp(true)
 	assert.False(t, cmdNeedSendReq(command))
 }
 
 func TestProcessResponse(t *testing.T) {
-	ctx := &model.Context{Command: &model.Command{Output: &util.OutputInfo{}}}
+	ctx := model.NewContext()
+	ctx.Command.Output = &util.OutputInfo{}
 	processResponse(nil, ctx)
 	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
 	processResponse(response, ctx)
@@ -445,7 +366,7 @@ func TestProcessResponse(t *testing.T) {
 }
 
 func TestBuildCommand(t *testing.T) {
-	command := &model.Command{}
+	command := model.NewCommand()
 	params := buildCommand(command, []string{})
 	assert.Equal(t, []string{}, params)
 	params = buildCommand(command, []string{util.CliShortName, "--help"})

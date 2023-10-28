@@ -1,12 +1,14 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
-package meta
+package resource
 
 import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -32,9 +34,9 @@ var (
 
 func TestNewFileCache(t *testing.T) {
 	fcData := &ServiceList{}
-	fCache := NewFileCache(ServiceCacheType, ServiceListFile, fcData, false)
+	fCache := NewFileCache(ServiceCacheType, common.ServiceListFile, fcData, false)
 	assert.Equal(t, ServiceCacheType, fCache.FcType)
-	assert.Equal(t, ServiceListFile, fCache.filename)
+	assert.Equal(t, common.ServiceListFile, fCache.filename)
 	assert.Equal(t, fcData, fCache.Data)
 	assert.False(t, fCache.LoadFlag)
 }
@@ -280,4 +282,71 @@ func TestParse_EndpointList(t *testing.T) {
 	list = EndpointList{UpdateTime: 11}
 	_, err = list.Parse([]byte(endpointErr))
 	util.EqualError(t, err, "no endpoint available in the metadata file")
+}
+
+func TestRefreshLocalCache(t *testing.T) {
+	err := common.SetCliNameAndDefaultPath()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoints: []string{"test"}}}}
+	operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
+	dates := []CliData{operations, endpoints}
+	var fileName string
+	tempLang := util.RequestHeaderLang
+	util.RequestHeaderLang = util.RequestHeaderCn
+	for index, cacheType := range []CacheType{OperationCacheType, EndpointCacheType} {
+		RefreshLocalCache("test", cacheType, dates[index])
+		if index == 0 {
+			apiListName := common.ApiListCnFile
+			fileName = common.GetFullFileName("test", apiListName)
+		} else {
+			endpointsName := common.EndpointsCnFile
+			fileName = common.GetFullFileName("test", endpointsName)
+		}
+		_, err = os.Stat(fileName)
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		util.RemovePath(fileName)
+	}
+	util.RemovePath(filepath.Dir(fileName))
+	RefreshLocalCache("test", ParamCacheType, endpoints)
+	yamlNameSuffix := util.LangCn
+	if util.RequestHeaderLang == util.RequestHeaderEn {
+		yamlNameSuffix = util.LangEn
+	}
+	fileName = common.GetFullFileName("test", fmt.Sprintf("%s_origin_%s.yaml", "operation", yamlNameSuffix))
+	_, err = os.Stat(fileName)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.True(t, os.IsNotExist(err))
+	}
+	util.RequestHeaderLang = tempLang
+}
+
+func TestRefreshServiceLocalCache(t *testing.T) {
+	fileName := common.GetServicesMetaPath(false)
+	services := []ServiceDefinition{{Service: prompt.Suggest{Text: "test", Description: "test"}, Category: "test", IsGlobal: false}}
+	RefreshServiceLocalCache(fileName, services)
+	_, err := os.Stat(fileName)
+	assert.Nil(t, err)
+	util.RemovePath(fileName)
+}
+
+func TestApiDefinition_IsNewEnough(t *testing.T) {
+	ad := &ApiDefinition{}
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.6"
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.12"
+	assert.False(t, ad.isNewEnough())
+	ad.CLIVersion = "4.4"
+	assert.True(t, ad.isNewEnough())
+	ad.CLIVersion = "4.3.13"
+	assert.True(t, ad.isNewEnough())
+	ad.CLIVersion = "10.1.1"
+	assert.True(t, ad.isNewEnough())
 }

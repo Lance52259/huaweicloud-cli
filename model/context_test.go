@@ -4,8 +4,8 @@ package model
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -20,11 +20,11 @@ func TestIsArrayParamType(t *testing.T) {
 }
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
-	testParams := meta.InputParams{
-		config.ProfileFieldWithCli: &meta.InputParam{Value: "notExistWithCli"},
-		config.ProfileField:        &meta.InputParam{Value: "notExist"},
+	testParams := common.InputParams{
+		config.ProfileFieldWithCli: &common.InputParam{Value: "notExistWithCli"},
+		config.ProfileField:        &common.InputParam{Value: "notExist"},
 	}
-	cmd := &Command{Conf: &config.Conf{CustomProfile: &config.Profile{}}}
+	cmd := NewMiddleCommand(&config.Conf{CustomProfile: &config.Profile{}}, nil)
 	err := cmd.GetSystemCommandCustomProfile(testParams)
 	assert.Nil(t, err)
 	cmd.Conf = &config.Conf{}
@@ -40,8 +40,8 @@ func TestGetCliRequestFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Definition = &meta.ApiDefinition{Request: meta.CLIRequest{
-		Scheme: HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}}
+	ctx.Command.Request = CLIRequest{
+		Scheme: HttpsScheme, HostList: []string{"host.test.xx"}, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}
 	cliRequest := GetCliRequestFromCtx(ctx)
 	assert.NotNil(t, cliRequest.Cookie)
 }
@@ -51,7 +51,7 @@ func prepareContextTest(profile *config.Profile) (*Context, error) {
 	if err != nil {
 		return nil, err
 	}
-	return InitializeMiddleContext(cmd.Conf, cmd.Profile), nil
+	return NewMiddleContext(cmd.Conf, cmd.Profile), nil
 }
 
 func TestHaveParsedJsonInput(t *testing.T) {
@@ -62,7 +62,7 @@ func TestHaveParsedJsonInput(t *testing.T) {
 	}
 	has := ctx.HaveParsedJsonInput()
 	assert.False(t, has)
-	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInput, JsonValue: "testJsonValue", JsonContent: &JsonInputMap{
+	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "testJsonValue", Content: &Skeleton{
 		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	has = ctx.HaveParsedJsonInput()
 	assert.True(t, has)
@@ -79,7 +79,7 @@ func TestSetCustomProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	testParams := meta.InputParams{}
+	testParams := common.InputParams{}
 	err = ctx.Command.SetCustomProfile(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 	ctx.Command.Conf.CustomProfile = &config.Profile{}

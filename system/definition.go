@@ -2,8 +2,8 @@
 package system
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"io"
 )
 
@@ -40,14 +40,14 @@ var (
 		config.DownloadOperation: templateDownloadHelp,
 	}
 
-	templateOperations = map[string]func(paramMap meta.InputParams) error{
+	templateOperations = map[string]func(paramMap common.InputParams) error{
 		config.ListOperation:     templateList,
 		config.DownloadOperation: templateDownload,
 	}
 )
 
 var (
-	apiNeedClearFileList = []string{meta.ApiListFile, meta.ApiListCnFile, meta.ApiListEnFile, meta.EndpointFile,
-		meta.EndpointsCnFile, meta.EndpointsEnFile}
-	serviceNeedClearFileList = []string{meta.ServiceListFile, meta.ServiceListCnFile, meta.ServiceListEnFile}
+	apiNeedClearFileList = []string{common.ApiListFile, common.ApiListCnFile, common.ApiListEnFile, common.EndpointFile,
+		common.EndpointsCnFile, common.EndpointsEnFile}
+	serviceNeedClearFileList = []string{common.ServiceListFile, common.ServiceListCnFile, common.ServiceListEnFile}
 )

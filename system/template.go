@@ -5,19 +5,18 @@ package system
 import (
 	"bytes"
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 // 列出所有模板的信息
-func templateList(paramMap meta.InputParams) error {
+func templateList(paramMap common.InputParams) error {
 	samples, err := getTemplateListFromRemote()
 	if err != nil {
 		return err
@@ -110,7 +109,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
 	return string(templateBytes), nil
 }
 
-func templatesTableOutput(paramMap meta.InputParams, originStr string) {
+func templatesTableOutput(paramMap common.InputParams, originStr string) {
 	opi := config.BuildInitOutputInfo()
 	err := config.CheckAndSetOutputParams(opi, paramMap)
 	if err != nil {
@@ -138,28 +137,45 @@ func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
 }
 
 // 下载指定模板到指定目录下
-func templateDownload(paramMap meta.InputParams) error {
+func templateDownload(paramMap common.InputParams) error {
 	templateIdKey, templateIdValue := config.GetReservedParamValue(paramMap, config.TemplateId)
 	if templateIdKey == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId))
 	}
-	templateName, err := getTemplateName(templateIdValue.Value)
+	fileName, err := getTemplateName(templateIdValue.Value)
 	if err != nil {
 		return err
 	}
-	dirPath, err := checkDownloadPath(paramMap, templateName)
+	dirPath, err := getTemplatePath(paramMap)
 	if err != nil {
 		return err
 	}
-	if dirPath == util.NullString {
+	filePath, err := util.GetDownloadPath(dirPath, fileName, ".zip")
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
+			util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR)))
+	}
+	if filePath == util.NullString {
 		util.Infoln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCELED_TIPS))
 		return nil
 	}
-	if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
+	if err = getTemplateZipFromRemote(templateIdValue.Value, filePath); err != nil {
 		return err
 	}
-	util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS, dirPath))
+	util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS, filePath))
 	return nil
+}
+
+func getTemplatePath(paramMap common.InputParams) (string, error) {
+	pathKey, pathValue := config.GetReservedParamValue(paramMap, config.DownloadPath)
+	if pathKey == util.NullString {
+		return util.NullString, nil
+	}
+	path, err := checkInputPath(pathValue.Value)
+	if err != nil {
+		return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+	}
+	return path, nil
 }
 
 func getTemplateName(templateId string) (string, error) {
@@ -197,36 +213,6 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
 	return util.NullString, util.UseTagError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
 }
 
-func checkDownloadPath(paramMap meta.InputParams, templateName string) (string, error) {
-	var dirPath string
-	downloadPathKey, downloadPathValue := config.GetReservedParamValue(paramMap, config.DownloadPath)
-	if downloadPathKey != util.NullString {
-		path, err := checkInputPath(downloadPathValue.Value)
-		if err != nil {
-			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
-		}
-		dirPath = path
-	} else {
-		dir, err := os.Getwd()
-		if err != nil {
-			return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
-		}
-		dirPath = dir
-	}
-	dirPath = joinDirAndFileName(dirPath, templateName)
-	if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-		util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, filepath.Base(dirPath)))
-		inputStr, err := util.ReadUserConfirm()
-		if err != nil {
-			return util.NullString, util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
-		}
-		if !inputStr {
-			return util.NullString, nil
-		}
-	}
-	return dirPath, nil
-}
-
 func checkInputPath(templatePath string) (string, error) {
 	templatePath = strings.TrimSuffix(templatePath, "\"")
 	absPath, err := filepath.Abs(templatePath)
@@ -253,11 +239,6 @@ func checkInputPath(templatePath string) (string, error) {
 	return util.NullString, util.UseTagError(err.Error())
 }
 
-func joinDirAndFileName(dirPath string, templateName string) string {
-	now := time.Now().Format(util.BasicDateFormat)
-	return filepath.Join(dirPath, templateName+util.ParamOnePrefix+now+".zip")
-}
-
 func getTemplateZipFromRemote(templateId, dirPath string) error {
 	url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", templateId)
 	util.CLIDebug("Template download URL: " + url)
@@ -269,20 +250,11 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
 	if err != nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
 	}
-	return handleWriteTemplateFile(os.WriteFile(dirPath, fileByte, 0600), dirPath)
-}
-
-func handleWriteTemplateFile(err error, dirPath string) error {
-	if err == nil {
-		return nil
+	if err = os.WriteFile(dirPath, fileByte, 0600); err != nil {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
+			util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, dirPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
 	}
-	if os.IsPermission(err) {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
-	}
-	if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
-	}
-	return util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+	return nil
 }
 
 func DoTemplate(ctx *model.Context) {
@@ -302,7 +274,7 @@ func DoTemplate(ctx *model.Context) {
 	}
 
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() {
 		templateOperationHelp(ctx.Command.Operation, ctx.Write)
 		return
 	}

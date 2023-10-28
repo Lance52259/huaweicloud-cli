@@ -3,26 +3,26 @@ package model
 
 import (
 	sign "gitlab.huawei.com/go/apigw/v2/core"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 )
 
-func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.AuthMode) error {
+func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.AuthMode) error {
 	switch certMode {
-	case meta.XAuthToken:
+	case common.XAuthToken:
 		token, err := currentProfile.GetToken()
 		if err != nil {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
 		}
 		if len(token) == 0 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenWithCli))
 		}
 		req.Header.Add(config.XAuthToken, string(token))
 		util.ClearByteMemory(token)
 		return nil
-	case meta.DerivedAkSk:
+	case common.DerivedAkSk:
 		ak, sk, st, err := currentProfile.GetAKSKSecToken()
 		if err != nil {
 			return err
@@ -31,7 +31,7 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.Au
 		err = signDerivedAKSK(req, derivedAKSKAuth{ak: ak, sk: sk, st: st, derivedAuthServiceName: "iotdm", regionId: currentProfile.Region})
 		util.ClearByteMemory(ak, sk, st)
 		return err
-	case meta.Sso:
+	case common.Sso:
 		ak, sk, st, err := currentProfile.GetStsToken()
 		if err != nil {
 			return err
@@ -39,7 +39,7 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.Au
 		err = credAKSK(req, ak, sk, st)
 		util.ClearByteMemory(ak, sk, st)
 		return err
-	case meta.AkSk:
+	case common.AkSk:
 		fallthrough
 	default:
 		ak, sk, st, err := currentProfile.GetAKSKSecToken()
@@ -55,7 +55,7 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode meta.Au
 // 生成AKSK模式下凭证
 func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	if len(ak) == 0 || len(sk) == 0 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
 	}
 	if len(st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用

@@ -67,7 +67,7 @@ func TestGetBasicValueMaxLength(t *testing.T) {
 	assert.Equal(t, []string{"name"}, fields)
 
 	data = "testKeyTest"
-	outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: ""}
+	outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: NullString}
 	lenMap, fields, err = getBasicValueMaxLength(outputInfo, data)
 	assert.Nil(t, err)
 	assert.Len(t, lenMap, 3)
@@ -118,14 +118,14 @@ func TestGetColumnValueMaxLength(t *testing.T) {
 	assert.Len(t, maxLengthMap, 0)
 	assert.Len(t, fields, 0)
 
-	outputInfo = &Output{Format: TableFormat, Query: "templates[].id", RowNumber: ""}
+	outputInfo = &Output{Format: TableFormat, Query: "templates[].id", RowNumber: NullString}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
 	assert.False(t, specialPrint.isPrintTitle)
 	assert.False(t, specialPrint.isEleTypeMultiple)
 	assert.Len(t, maxLengthMap, 3)
 	assert.NotContains(t, fields, TableNum)
 
-	outputInfo = &Output{Format: TableFormat, Query: "templates[].[id,title]", RowNumber: ""}
+	outputInfo = &Output{Format: TableFormat, Query: "templates[].[id,title]", RowNumber: NullString}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
 	assert.False(t, specialPrint.isPrintTitle)
 	assert.False(t, specialPrint.isEleTypeMultiple)
@@ -140,7 +140,7 @@ func TestGetColumnValueMaxLength(t *testing.T) {
 	assert.NotContains(t, fields, TableNum)
 
 	filterData = testData
-	outputInfo = &Output{Format: TableFormat, Query: "templates[:2]", RowNumber: ""}
+	outputInfo = &Output{Format: TableFormat, Query: "templates[:2]", RowNumber: NullString}
 	maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
 	assert.True(t, specialPrint.isPrintTitle)
 	assert.False(t, specialPrint.isEleTypeMultiple)
@@ -391,7 +391,7 @@ func TestFormatTableResult(t *testing.T) {
 	assert.Equal(t, except, formatted)
 	testMap := map[string]interface{}{
 		"vpcs": map[string]interface{}{
-			"id": "testVpcId1", "name": "vpc_1", "description": "", "status": "OK"}}
+			"id": "testVpcId1", "name": "vpc_1", "description": NullString, "status": "OK"}}
 	op = &Output{Format: TableFormat, Query: "vpcs.id", RowNumber: FalseStr}
 	filterValue, err = getSpecifiedValue(op.Query, testMap, Query)
 	assert.Nil(t, err)

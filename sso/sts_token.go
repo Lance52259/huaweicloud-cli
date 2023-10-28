@@ -4,15 +4,14 @@ package sso
 
 import (
 	"bytes"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
 )
 
 // 为获取sts token列表构造cliRequest
-func prepareForStsToken(ai, au string) *meta.CLIRequest {
-	return &meta.CLIRequest{
+func prepareForStsToken(ai, au string) *model.CLIRequest {
+	return &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
 		Path:             "/v1/credentials",
 		Method:           "GET",

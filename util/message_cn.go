@@ -267,6 +267,7 @@ func usageDictCN() {
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
 	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "是否同意隐私声明%s"
+	dictCN[MSG_JSON_SKELETON_USAGE_TIPS] = "生成JSON格式API入参骨架"
 }
 
 func logDictCN() {
@@ -415,6 +416,12 @@ func otherDictCN() {
 	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIPS] = "对象存储服务"
 	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
+	dictCN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "此API无参数,无需生成入参骨架"
+	dictCN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "已生成JSON格式API入参骨架,文件存放位置:%s"
+	dictCN[MSG_JSON_SKELETON_GENERATE_ERROR] = "生成JSON格式API入参骨架失败:%s"
+	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
+	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
+	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
 }
 
 func templateDictCN() {
@@ -427,7 +434,7 @@ func templateDictCN() {
 	dictCN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "查询模板列表失败"
 	dictCN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "下载模板失败:%s"
 	dictCN[MSG_TEMPLATE_DOWNLOAD_PATH_ERROR] = "指定的下载目录不正确"
-	dictCN[MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS] = "当前/指定目录下存在同名文件'%s',下载将会覆盖原同名文件,是否继续?(y/N): "
+	dictCN[MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS] = "%s目录下存在同名文件'%s',是否覆盖该文件?(y/N): "
 	dictCN[MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS] = "下载模板成功,文件存放位置:%s"
 	dictCN[MSG_NO_PUBLISHED_TEMPLATE_TIPS] = "暂无已发布的模板"
 	dictCN[MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR] = "下载模板失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
@@ -490,7 +497,7 @@ func ssoDictCN() {
 	dictCN[MSG_CONFIG_SSO_SUCCESS] = "SSO登录成功"
 	dictCN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO登录失败:%s"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIPS] = "已打开浏览器页面,等待您完成SSO登录"
-	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "等待您完成SSO登录"
+	dictCN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "等待您完成SSO登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "SSO登录已过期,请执行`%s configure sso --cli-profile=%s`命令重新登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "SSO登录失败,若需使用如上参数重新尝试登录,请执行`%s configure sso --cli-profile=%s`命令"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "登录超时"

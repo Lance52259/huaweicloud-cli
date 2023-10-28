@@ -3,8 +3,8 @@
 package cli
 
 import (
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"regexp"
@@ -12,9 +12,15 @@ import (
 )
 
 // BuildCLIContext 构建Context对象：处理参数存放位置和profile信息
-func BuildCLIContext(ctx *model.Context, regionValue *meta.InputParam) error {
-	err := ctx.TransformInputParams()
+func BuildCLIContext(ctx *model.Context, regionValue *common.InputParam) error {
+	err := isJsonInput(ctx)
 	if err != nil {
+		return err
+	}
+	if err = ctx.TransformInputParams(); err != nil {
+		return err
+	}
+	if err = checkRequiredParam(ctx); err != nil {
 		return err
 	}
 	ctx.Command.Output = config.BuildInitOutputInfo()
@@ -53,8 +59,8 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 			err = util.UseTagError(err)
 			return
 		}
-		ctx.PathParams[model.ApiParamProjectId] = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		ctx.ProjectIdParam = &meta.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.PathParams[model.ApiParamProjectId] = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.ProjectIdParam = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
@@ -76,10 +82,10 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 }
 
 func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdValue string) {
-	if !ctx.HaveParsedJsonInput() || ctx.Command.JsonInputInfo.JsonContent.Path == nil {
+	if !ctx.HaveParsedJsonInput() || ctx.Command.JsonInputInfo.Content.Path == nil {
 		return
 	}
-	for paramKey, paramValue := range ctx.Command.JsonInputInfo.JsonContent.Path {
+	for paramKey, paramValue := range ctx.Command.JsonInputInfo.Content.Path {
 		if _, ok := paramValue.([]interface{}); ok {
 			continue
 		}
@@ -99,9 +105,9 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 	return
 }
 
-func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
-	cliRequest.AuthMode = make([]meta.AuthMode, len(cliRequest.HostList))
-	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != meta.AkSk {
+func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) {
+	cliRequest.AuthMode = make([]common.AuthMode, len(cliRequest.HostList))
+	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != common.AkSk {
 		for i := range cliRequest.AuthMode {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
@@ -110,14 +116,14 @@ func buildAuthMode(ctx *model.Context, cliRequest *meta.CLIRequest) {
 	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
 	for i, host := range cliRequest.HostList {
 		if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
-			cliRequest.AuthMode[i] = meta.DerivedAkSk
+			cliRequest.AuthMode[i] = common.DerivedAkSk
 		} else {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
 	}
 }
 
-func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) error {
+func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue *common.InputParam) error {
 	// HostList,Path,Query三个参数可能会出现在debug信息中，故同时构造ctx.debugRequest的此三部分参数；其余信息只会出现在dryRun中，故只处理dryRun的情形
 	buildEndpointAndHostList(ctx, cliRequest)
 	var err error
@@ -142,10 +148,10 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 
 	cliRequest.Scheme = model.HttpsScheme
 	buildAuthMode(ctx, cliRequest)
-	if ctx.Command.Profile.AuthMode == meta.XAuthToken {
+	if ctx.Command.Profile.AuthMode == common.XAuthToken {
 		return nil
 	}
-	if ctx.Command.Profile.AuthMode == meta.AkSk {
+	if ctx.Command.Profile.AuthMode == common.AkSk {
 		if config.IsGlobalService {
 			return addDomainIdHeader(ctx, cliRequest)
 		}
@@ -155,7 +161,7 @@ func buildRequest(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *
 }
 
 // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
-func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
+func addDomainIdHeader(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	// 当云服务API本身包含"X-Domain-Id"参数时，不再自动赋值，避免原参数值被覆盖
 	if domainHeader, ok := cliRequest.Headers[HeaderXDomainId]; ok && domainHeader != nil && domainHeader.Value != util.NullString {
 		return nil
@@ -172,14 +178,14 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest) error {
 		setDomainIdByRemote(ctx)
 	}
 	if ctx.Command.Profile.DomainId != util.NullString {
-		cliRequest.Headers[HeaderXDomainId] = &meta.InputParam{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[HeaderXDomainId] = &common.InputParam{Value: ctx.Command.Profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
-func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionValue *meta.InputParam) {
+func addProjectIdHeader(ctx *model.Context, cliRequest *model.CLIRequest, regionValue *common.InputParam) {
 	// 当云服务API本身包含"X-Project-Id"参数时，不再自动赋值，避免原参数值被覆盖
 	if projectHeader, ok := cliRequest.Headers[HeaderXProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
 		return
@@ -196,30 +202,34 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *meta.CLIRequest, regionV
 		setProjectIdByRemote(ctx, regionValue)
 	}
 	if ctx.Command.Profile.ProjectId != util.NullString {
-		cliRequest.Headers[HeaderXProjectId] = &meta.InputParam{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		cliRequest.Headers[HeaderXProjectId] = &common.InputParam{Value: ctx.Command.Profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 }
 
-func constructCLIRequest(ctx *model.Context, regionValue *meta.InputParam) (meta.CLIRequest, error) {
+func constructCLIRequest(ctx *model.Context, regionValue *common.InputParam) (model.CLIRequest, error) {
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	err := buildRequest(ctx, &cliRequest, regionValue)
 	return cliRequest, err
 }
 
-func buildInputParams(command *model.Command, inputParams []string) (meta.InputParams, error) {
-	params := make(meta.InputParams, len(inputParams))
+func buildInputParams(command *model.Command, inputParams []string) (common.InputParams, error) {
+	params := make(common.InputParams, len(inputParams))
 	for _, param := range inputParams {
 		paramKey, paramValue := getParamKeyAndValue(param)
 		if paramKey == util.NullString {
 			return params, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
 		}
-		if strings.EqualFold(paramKey, util.ParamPrefix+util.Help) && paramValue == util.NullString {
-			command.IsHelp = true
+		if paramValue == util.NullString {
+			if strings.EqualFold(paramKey, util.ParamPrefix+util.Help) {
+				command.SetHelp(true)
+			} else if strings.EqualFold(paramKey, util.ParamPrefix+util.Skeleton) {
+				command.SetSkeleton(true)
+			}
 		}
-		if command.IsAutoComplete {
+		if command.GetAutoComplete() {
 			paramValue = util.UnquoteValue(paramValue)
 		}
-		params[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		params[paramKey] = &common.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	return params, nil
 }

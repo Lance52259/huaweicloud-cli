@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"github.com/c-bata/go-prompt"
 	"golang.org/x/term"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
@@ -43,7 +43,7 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIPS, util.CliShortName, cmd.Service))
 }
 
-func getParamMessage(operations *meta.OperationList) []string {
+func getParamMessage(operations *resource.OperationList) []string {
 	var version string
 	var operationList []string
 	if !operations.IsMultiple {
@@ -65,13 +65,14 @@ func getParamMessage(operations *meta.OperationList) []string {
 	return operationList
 }
 
-func getParamSuggests(operations *meta.OperationList) []prompt.Suggest {
+func getParamSuggests(operations *resource.OperationList) []prompt.Suggest {
 	var version string
 	var operationList []prompt.Suggest
 	if !operations.IsMultiple {
 		for _, opeDef := range operations.ApiList {
 			operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
 		}
+		sortPromptSuggest(operationList)
 		return operationList
 	}
 	for _, opeDef := range operations.ApiList {
@@ -89,10 +90,11 @@ func getParamSuggests(operations *meta.OperationList) []prompt.Suggest {
 
 		}
 	}
+	sortPromptSuggest(operationList)
 	return operationList
 }
 
-func getParamDescription(definition meta.OperationDefinition) string {
+func getParamDescription(definition resource.OperationDefinition) string {
 	if len(definition.Versions) == 0 {
 		return definition.Name
 	}
@@ -124,7 +126,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 	var params []string
 	paramInfo := "--cli-region\n    required\tstring\t" + getRegionOrProjectUsage(config.RegionWithCli)
 	params = append(params, paramInfo)
-	paramsLib := cmd.Definition.Params
+	paramsLib := cmd.Params
 	sort.Sort(resource.ParamSlice(paramsLib))
 	var paramType string
 	symbol := "。"
@@ -134,7 +136,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 
 	for _, param := range paramsLib {
 		// 若为非必须用户输入的参数，则help命令不显示该参数
-		if isHiddenParams(param, cmd.Service) {
+		if model.IsHiddenParams(param, cmd.Service) {
 			continue
 		}
 		if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
@@ -142,7 +144,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 		} else {
 			paramType = param.ParamType
 		}
-		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName,
+		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.GetParamName(),
 			getRequired(&param), paramType, param.Position, getUsage(param, cmd.ServiceCategory, symbol))
 		params = append(params, paramInfo)
 	}
@@ -155,18 +157,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 	}
 }
 
-// 不需展示部分可以自动补全的参数
-func isHiddenParams(param meta.InnerParam, service string) bool {
-	if param.Position != string(model.Header) {
-		return false
-	}
-	if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
-		return util.IsElemInSliceIgnoreCase(param.ParamName, denyAkSkHiddenParams)
-	}
-	return util.IsElemInSliceIgnoreCase(param.ParamName, hiddenParams)
-}
-
-func execute(ctx *model.Context, regionValue *meta.InputParam) {
+func execute(ctx *model.Context, regionValue *common.InputParam) {
 	cliRequest, err := constructCLIRequest(ctx, regionValue)
 	if err != nil {
 		util.Errorln(err)
@@ -180,7 +171,7 @@ func execute(ctx *model.Context, regionValue *meta.InputParam) {
 	if response == nil {
 		return
 	}
-	waitOpera := ctx.Command.Definition.Wait
+	waitOpera := ctx.Command.Wait
 	if waitOpera != nil && util.IsSuccess(response.StatusCode) {
 		waitCtx, err := buildWaitContext(ctx, response)
 		if err != nil {
@@ -270,7 +261,7 @@ func getSliceElemMaxLen(services []string) (maxLen int) {
 	return
 }
 
-func removeDupService(params []meta.ServiceDefinition) (result []string) {
+func removeDupService(params []resource.ServiceDefinition) (result []string) {
 	paramMap := map[string]struct{}{}
 	for _, param := range params {
 		if param.Service.Text == util.NullString {
@@ -284,7 +275,7 @@ func removeDupService(params []meta.ServiceDefinition) (result []string) {
 	return result
 }
 
-func removeDupServiceSuggest(params []meta.ServiceDefinition) (result []prompt.Suggest) {
+func removeDupServiceSuggest(params []resource.ServiceDefinition) (result []prompt.Suggest) {
 	paramMap := map[string]struct{}{}
 	for _, param := range params {
 		if param.Service.Text == util.NullString {

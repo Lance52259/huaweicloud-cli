@@ -325,3 +325,27 @@ func TestCopyFile(t *testing.T) {
 	assert.Equal(t, "test3\n", string(result))
 	RemovePath(pathDst, pathSrc)
 }
+
+func TestGetDownloadPath(t *testing.T) {
+	currentPath, err := os.Getwd()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	path, err := GetDownloadPath(NullString, NullString, ".zip")
+	assert.Nil(t, err)
+	assert.Regexp(t, "-\\d{14}.zip", filepath.Base(path))
+	assert.Equal(t, currentPath, filepath.Dir(path))
+
+	tempPath := filepath.Join(currentPath, "abc")
+	path, err = GetDownloadPath(tempPath, "template", ".tar.gz")
+	assert.Nil(t, err)
+	assert.Regexp(t, "template-\\d{14}[.zip,.tar.gz]", filepath.Base(path))
+	assert.Equal(t, tempPath, filepath.Dir(path))
+
+	path, err = GetDownloadPath(tempPath, "download", ".json")
+	assert.Nil(t, err)
+	assert.Regexp(t, "download-[0-9]{14}.json", filepath.Base(path))
+	assert.Equal(t, tempPath, filepath.Dir(path))
+}

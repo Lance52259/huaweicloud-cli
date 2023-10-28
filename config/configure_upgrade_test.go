@@ -4,14 +4,14 @@ package config
 import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"testing"
 )
 
 func TestChangeNonce(t *testing.T) {
 	for _, dea := range util.GetSupportDea() {
-		inputParam := meta.InputParams{LocalDea: &meta.InputParam{Value: dea.String(), HasParsed: true}}
+		inputParam := common.InputParams{LocalDea: &common.InputParam{Value: dea.String(), HasParsed: true}}
 		c, err := createConfigureByParam(inputParam)
 		assert.Nil(t, err)
 		if err != nil {
@@ -29,7 +29,7 @@ func TestChangeNonce(t *testing.T) {
 		if err != nil {
 			return
 		}
-		profile := Profile{config: c, AuthMode: meta.AkSk}
+		profile := Profile{config: c, AuthMode: common.AkSk}
 		err = setProfileValue(defaultParamMap, &profile)
 		assert.Nil(t, err)
 		if err != nil {
@@ -72,14 +72,14 @@ func TestDecryptProfileProjectId(t *testing.T) {
 }
 
 func TestUpgradeOldConf(t *testing.T) {
-	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
+	util.RemovePath(common.CipherFilePath, common.RootFolderPath, common.ConfigPath)
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	err = c.upgradeOldConf()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, meta.ConfigPath, configFileBak, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR)))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithThreeParam(util.MSG_RENAME_FILE_ERROR, common.ConfigPath, configFileBak, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR)))))
 	err = ModifyProfile(c, "test", buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
@@ -102,5 +102,5 @@ func TestUpgradeOldConf(t *testing.T) {
 	err = c.upgradeOldConf()
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, c.Profiles[0].ProjectId)
-	util.RemovePath(meta.CipherFilePath, meta.RootFolderPath, meta.ConfigPath)
+	util.RemovePath(common.CipherFilePath, common.RootFolderPath, common.ConfigPath)
 }

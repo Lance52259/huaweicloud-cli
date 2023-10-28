@@ -137,18 +137,7 @@ func TestCheckInputFileSize(t *testing.T) {
 	RemovePath(fileName)
 }
 
-func TestIsHelp(t *testing.T) {
-	serviceCmd := []string{CliShortName, "HWCloudCliTest", "AddResource"}
-	assert.False(t, IsHelp(serviceCmd))
-
-	serviceCmd = []string{CliShortName, "--help"}
-	assert.True(t, IsHelp(serviceCmd))
-
-	serviceCmd = []string{CliShortName}
-	assert.False(t, IsHelp(serviceCmd))
-}
-
-func createFileForTest(path, documentContent string) error {
+func createFileForTest(path, data string) error {
 	f, err := os.Create(path)
 	if err != nil {
 		return err
@@ -158,7 +147,7 @@ func createFileForTest(path, documentContent string) error {
 	if err != nil {
 		return err
 	}
-	_, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
+	_, err = f.WriteString(fmt.Sprintf("%s\n", data))
 	return err
 }
 
@@ -342,4 +331,13 @@ func TestSpinnerDuringBusy(t *testing.T) {
 	sig <- struct{}{}
 	wg.Wait()
 	assert.True(t, true)
+}
+
+func TestGetLangFormHeaderLang(t *testing.T) {
+	RequestHeaderLang = RequestHeaderEn
+	result := GetLangFormHeaderLang()
+	assert.Equal(t, LangEn, result)
+	RequestHeaderLang = RequestHeaderCn
+	result = GetLangFormHeaderLang()
+	assert.Equal(t, LangCn, result)
 }

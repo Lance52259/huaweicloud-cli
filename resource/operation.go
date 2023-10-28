@@ -4,7 +4,7 @@ package resource
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
@@ -13,7 +13,7 @@ import (
 )
 
 // GetServiceOperations 获取服务的operation列表
-func GetServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
+func GetServiceOperations(cmd *model.Command) (*OperationList, error) {
 	if IsOffline(cmd) {
 		return GetOfflineOperations(cmd)
 	}
@@ -22,10 +22,10 @@ func GetServiceOperations(cmd *model.Command) (*meta.OperationList, error) {
 }
 
 // GetOfflineOperations 离线模式下，获取服务的operation列表
-func GetOfflineOperations(command *model.Command) (*meta.OperationList, error) {
-	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(command.Service, false), &meta.OperationList{}, false)
+func GetOfflineOperations(command *model.Command) (*OperationList, error) {
+	fileCache := NewFileCache(OperationCacheType, common.GetOperationsMetaPath(command.Service, false), &OperationList{}, false)
 	if fileCache.Load() == nil {
-		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+		if item, ok := fileCache.Data.(*OperationList); ok && item.ApiList != nil {
 			command.IsMultipleVersion = item.IsMultiple
 			return item, nil
 		}
@@ -41,22 +41,22 @@ func GetOfflineOperations(command *model.Command) (*meta.OperationList, error) {
 }
 
 // 从离线的Origin元数据文件中获取"非多版本服务"的Operation列表
-func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
-	offlineFileBytes, err := system.GetOriginOfflineFile(meta.GetOperationsMetaPath(command.Service, true), false)
+func loadNonMultiOperationsFromOriginOffline(command *model.Command) (*OperationList, error) {
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
+	offlineFileBytes, err := system.GetOriginOfflineFile(common.GetOperationsMetaPath(command.Service, true), false)
 	if err != nil {
 		return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 	}
 	err = parseOriginOperations(offlineFileBytes, operationList)
 	if err == nil {
-		meta.RefreshLocalCache(command.Service, meta.OperationCacheType, operationList)
+		RefreshLocalCache(command.Service, OperationCacheType, operationList)
 	}
 	return operationList, err
 }
 
 // 从离线的Origin元数据文件中获取"多版本服务"的Operation列表
-func loadMultiOperationsFromOriginOffline(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
+func loadMultiOperationsFromOriginOffline(command *model.Command, versions []string) (*OperationList, error) {
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
@@ -68,7 +68,7 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 		if util.RequestHeaderLang == util.RequestHeaderEn {
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
-		offlineFileBytes, err = system.GetOriginOfflineFile(meta.GetFullFileName(command.Service, apiListName), false)
+		offlineFileBytes, err = system.GetOriginOfflineFile(common.GetFullFileName(command.Service, apiListName), false)
 		if err != nil {
 			return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
 		}
@@ -76,12 +76,12 @@ func loadMultiOperationsFromOriginOffline(command *model.Command, versions []str
 			return operationList, err
 		}
 	}
-	meta.RefreshLocalCache(command.Service, meta.OperationCacheType, operationList)
+	RefreshLocalCache(command.Service, OperationCacheType, operationList)
 	return operationList, nil
 }
 
 // 把从OBS的Origin元数据中拿到的Operation列表保存在入参operationList中
-func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) error {
+func parseOriginOperations(bodyByte []byte, operationList *OperationList) error {
 	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
 		return util.ApiExplorerTagError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -94,8 +94,8 @@ func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) e
 	return nil
 }
 
-func parseOperations(OperationArr []interface{}, operationList *meta.OperationList) {
-	var opeDef meta.OperationDefinition
+func parseOperations(OperationArr []interface{}, operationList *OperationList) {
+	var opeDef OperationDefinition
 	var opeToLow string
 	var desc string
 	var version string
@@ -132,7 +132,7 @@ func parseOperations(OperationArr []interface{}, operationList *meta.OperationLi
 	}
 }
 
-func compOperationDefinition(opeDef *meta.OperationDefinition, version, desc string) {
+func compOperationDefinition(opeDef *OperationDefinition, version, desc string) {
 	opeDef.Versions = addApiVersion(opeDef.Versions, version)
 	if _, ok := opeDef.Suggests[version]; !ok {
 		opeDef.Suggests[version] = desc
@@ -150,12 +150,12 @@ func addApiVersion(versionLists []string, version string) []string {
 }
 
 // GetOnlineOperations 在线模式下，获取服务的operation列表
-func GetOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) {
+func GetOnlineOperations(cmd *model.Command) (*OperationList, bool, error) {
 	isLocalCache := false
-	fileCache := meta.NewFileCache(meta.OperationCacheType, meta.GetOperationsMetaPath(cmd.Service, false), &meta.OperationList{}, false)
+	fileCache := NewFileCache(OperationCacheType, common.GetOperationsMetaPath(cmd.Service, false), &OperationList{}, false)
 	fileErr := fileCache.Load()
 	if fileErr == nil && !fileCache.IsExpired() {
-		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+		if item, ok := fileCache.Data.(*OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
 			cmd.IsMultipleVersion = item.IsMultiple
 			return item, isLocalCache, nil
@@ -164,13 +164,13 @@ func GetOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 
 	remoteOperations, err := GetVersionsAndOperationsFromRemote(cmd)
 	if err == nil {
-		meta.RefreshLocalCache(cmd.Service, meta.OperationCacheType, remoteOperations)
+		RefreshLocalCache(cmd.Service, OperationCacheType, remoteOperations)
 		return remoteOperations, isLocalCache, nil
 	}
 
 	if fileErr == nil && fileCache.IsExpired() {
 		fileCache.Write()
-		if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+		if item, ok := fileCache.Data.(*OperationList); ok && item.ApiList != nil {
 			isLocalCache = true
 			util.CLIDebug(err.Error())
 			util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIPS))
@@ -181,7 +181,7 @@ func GetOnlineOperations(cmd *model.Command) (*meta.OperationList, bool, error) 
 }
 
 // GetVersionsAndOperationsFromRemote 远程获取operation列表
-func GetVersionsAndOperationsFromRemote(cmd *model.Command) (*meta.OperationList, error) {
+func GetVersionsAndOperationsFromRemote(cmd *model.Command) (*OperationList, error) {
 	versionList, err := getVersionsFromRemote(cmd)
 	if err != nil {
 		return nil, err
@@ -190,7 +190,7 @@ func GetVersionsAndOperationsFromRemote(cmd *model.Command) (*meta.OperationList
 }
 
 // 远程获取服务operation列表
-func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.OperationList, error) {
+func getOperationsFromRemote(cmd *model.Command, versions []string) (*OperationList, error) {
 	if cmd.IsMultipleVersion {
 		apieOperations, apieErr := getMultipleOperationsFromAPIERemote(cmd, versions)
 		// 伙伴云环境暂不支持服务降级
@@ -214,8 +214,8 @@ func getOperationsFromRemote(cmd *model.Command, versions []string) (*meta.Opera
 }
 
 // 从OBS的Origin元数据文件中获取"多版本服务"的Operation列表
-func getMultipleOperationsFromOriginRemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
+func getMultipleOperationsFromOriginRemote(command *model.Command, versions []string) (*OperationList, error) {
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.OpenApiTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
@@ -228,7 +228,7 @@ func getMultipleOperationsFromOriginRemote(command *model.Command, versions []st
 		if util.RequestHeaderLang == util.RequestHeaderEn {
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
-		operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
+		operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, common.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
 		responseBodyBytes, err = system.GetOriginFileAndCheckSha(operationsUrl)
 		if err != nil {
 			return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -241,13 +241,13 @@ func getMultipleOperationsFromOriginRemote(command *model.Command, versions []st
 }
 
 // 从OBS的Origin元数据文件中获取"非多版本服务"的Operation列表
-func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.OperationList, error) {
-	apiListName := meta.ApiListOriginCnFile
+func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*OperationList, error) {
+	apiListName := common.ApiListOriginCnFile
 	if util.RequestHeaderLang == util.RequestHeaderEn {
-		apiListName = meta.ApiListOriginEnFile
+		apiListName = common.ApiListOriginEnFile
 	}
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
-	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, meta.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
+	operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, common.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(operationsUrl)
 	if err != nil {
 		return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -257,13 +257,13 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*meta.Ope
 }
 
 // 调用APIE接口，获取"非多版本服务"的Operation列表
-func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.OperationList, error) {
+func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*OperationList, error) {
 	var responseBodyBytes []byte
 	var err error
 	var offset uint16 // 偏移量
 	var apiCount uint16
 	util.CLIDebug("ApiListUrl: " + apiListUrl)
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
 	for {
 		responseBodyBytes, err = sendRequestAndParseForMetaData(fmt.Sprintf("%s?product_short=%s&offset=%v&limit=100",
 			apiListUrl, util.EscapeQueryParam(command.Service), offset))
@@ -287,8 +287,8 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*meta.Opera
 }
 
 // 调用APIE接口，获取"多版本服务"的Operation列表
-func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*meta.OperationList, error) {
-	operationList := &meta.OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]meta.OperationDefinition{}}
+func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*OperationList, error) {
+	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
 	if len(versions) == 0 {
 		return operationList, util.ApiExplorerTagError(util.GetMessage(util.MSG_SERVICE_HAS_NO_VERSIONS_ERROR))
 	}
@@ -330,7 +330,7 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 }
 
 // 调用APIE接口返回的operation列表信息保存在入参的operationList中
-func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (uint16, error) {
+func parseAPIEOperations(bodyByte []byte, operationList *OperationList) (uint16, error) {
 	var apiCount uint16
 	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {

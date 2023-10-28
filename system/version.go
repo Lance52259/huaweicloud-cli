@@ -19,7 +19,7 @@ func ShowVersion(ctx *model.Context) {
 
 // 校验version命令的参数是否合法
 func versionCmdParamValid(ctx *model.Context) bool {
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() {
 		versionOperationHelp(ctx)
 		return false
 	}

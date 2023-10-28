@@ -5,8 +5,8 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -24,7 +24,7 @@ func DoAutoCompleteCmd(ctx *model.Context) {
 		return
 	}
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
-	if ctx.Command.IsHelp {
+	if ctx.Command.GetHelp() {
 		autoCompleteOperationHelp(ctx.Command.Operation, ctx.Write)
 		return
 	}
@@ -246,7 +246,7 @@ func appendContentToFile(name string, content string) error {
 
 // 将 complete -C </path/to/completion/system> <system> 从文件里删除
 func removeContentFromFile(name string, content string) error {
-	backup := name + meta.BckSuffix
+	backup := name + common.BckSuffix
 	// 将文件内容复制到.bck 的备份文件中
 	err := util.CopyFile(name, backup)
 	if err != nil {

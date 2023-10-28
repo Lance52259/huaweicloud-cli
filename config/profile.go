@@ -4,7 +4,7 @@ package config
 
 import (
 	"errors"
-	"hwcloudcli/meta"
+	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"regexp"
 	"strconv"
@@ -12,28 +12,28 @@ import (
 )
 
 type Profile struct {
-	ProfileName      string         `json:"name"`
-	AuthMode         meta.AuthMode  `json:"mode"`
-	AccessKeyId      string         `json:"accessKeyId"`
-	SecretAccessKey  string         `json:"secretAccessKey"`
-	SecurityToken    string         `json:"securityToken"`
-	XAuthToken       string         `json:"xAuthToken,omitempty"`
-	ExpiresAt        string         `json:"expiresAt,omitempty"`
-	Region           string         `json:"region"`
-	ProjectId        string         `json:"projectId"`
-	DomainId         string         `json:"domainId"`
-	SkipSecureVerify string         `json:"skipSecureVerify"`
-	ReadTimeout      int            `json:"readTimeout"`
-	ConnectTimeout   int            `json:"connectTimeout"`
-	RetryCount       int            `json:"retryCount"`
-	AgencyDomainId   string         `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string         `json:"agencyDomainName,omitempty"`
-	AgencyName       string         `json:"agencyName,omitempty"`
-	SourceProfile    string         `json:"sourceProfile,omitempty"`
-	CustomParam      Customs        `json:"customParam,omitempty"`
-	SsoParam         *SsoParam      `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth       `json:"ssoAuth,omitempty"`
-	config           *configuration // all profile set
+	ProfileName      string          `json:"name"`
+	AuthMode         common.AuthMode `json:"mode"`
+	AccessKeyId      string          `json:"accessKeyId"`
+	SecretAccessKey  string          `json:"secretAccessKey"`
+	SecurityToken    string          `json:"securityToken"`
+	XAuthToken       string          `json:"xAuthToken,omitempty"`
+	ExpiresAt        string          `json:"expiresAt,omitempty"`
+	Region           string          `json:"region"`
+	ProjectId        string          `json:"projectId"`
+	DomainId         string          `json:"domainId"`
+	SkipSecureVerify string          `json:"skipSecureVerify"`
+	ReadTimeout      int             `json:"readTimeout"`
+	ConnectTimeout   int             `json:"connectTimeout"`
+	RetryCount       int             `json:"retryCount"`
+	AgencyDomainId   string          `json:"agencyDomainId,omitempty"`
+	AgencyDomainName string          `json:"agencyDomainName,omitempty"`
+	AgencyName       string          `json:"agencyName,omitempty"`
+	SourceProfile    string          `json:"sourceProfile,omitempty"`
+	CustomParam      Customs         `json:"customParam,omitempty"`
+	SsoParam         *SsoParam       `json:"ssoParam,omitempty"`
+	SsoAuth          *SsoAuth        `json:"ssoAuth,omitempty"`
+	config           *configuration  // all profile set
 }
 
 type SsoParam struct {
@@ -126,7 +126,7 @@ func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue strin
 }
 
 // SetRetryCount 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.InputParam) error {
+func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *common.InputParam) error {
 	if retryCountParamValue.Value != util.NullString {
 		retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
 		if err != nil {
@@ -209,7 +209,7 @@ func (p *Profile) SetAuthMode(certModeKey, certModeValue string) error {
 		if !util.IsElemInSlice(certModeValue, GetCheckModeList()) {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, certModeKey, util.BracketJoined(GetShowModeList())))
 		}
-		p.AuthMode = meta.AuthMode(certModeValue)
+		p.AuthMode = common.AuthMode(certModeValue)
 	}
 	return nil
 }
@@ -262,14 +262,14 @@ func (p *Profile) isAgValid() error {
 	if (p.AgencyDomainId == util.NullString && p.AgencyDomainName == util.NullString) || p.AgencyName == util.NullString {
 		if p.SourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	}
 	if p.SourceProfile == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), SourceProfile)))
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), SourceProfile)))
 	}
 	return nil
 }
@@ -285,21 +285,21 @@ func (p *Profile) IsValid() error {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
 	switch p.AuthMode {
-	case meta.Agency:
+	case common.Agency:
 		return p.isAgValid()
-	case meta.AkSk:
+	case common.AkSk:
 		if !p.isAKSKValid() {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
 		}
-	case meta.XAuthToken:
+	case common.XAuthToken:
 		if p.XAuthToken == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.XAuthToken), XAuthTokenWithCli))
 		}
-	case meta.EcsAgency:
+	case common.EcsAgency:
 		return nil
-	case meta.Sso:
+	case common.Sso:
 		if !p.isSsoValid() {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Sso), SsoStartUrl+util.Comma+SsoRegion))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion))
 		}
 	default:
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList())))

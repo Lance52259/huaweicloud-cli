@@ -4,15 +4,15 @@ package cli
 
 import (
 	"github.com/c-bata/go-prompt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"strconv"
 	"strings"
 )
 
-func dontContainsRegion(options meta.InputParams) bool {
+func dontContainsRegion(options common.InputParams) bool {
 	_, containsRegion := options[config.Region]
 	_, containsRegionWithCli := options[config.RegionWithCli]
 	return containsRegion || containsRegionWithCli
@@ -29,8 +29,8 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
 	}
 	var description string
-	for _, apiParam := range compCtx.Command.Definition.Params {
-		if apiParam.ParamName == util.NullString || isHiddenParams(apiParam, compCtx.Command.Service) {
+	for _, apiParam := range compCtx.Command.Params {
+		if len(apiParam.Name) == 0 || model.IsHiddenParams(apiParam, compCtx.Command.Service) {
 			continue
 		}
 		promptParamName := buildPromptParamName(apiParam)
@@ -42,45 +42,36 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + name, Description: description})
 		}
 	}
+	sortPromptSuggest(paramSlice)
 	return paramSlice
 }
 
-func isPureArrayParam(apiParamName string) bool {
-	return strings.Contains(apiParamName, util.ParamArray) && !strings.Contains(apiParamName, util.ParamObject)
+func isNotInputted(matched common.LastMatched) bool {
+	return len(matched.Partial) == 0 && len(matched.Total) == 0
 }
 
-func isNotInputted(matched meta.LastMatched) bool {
-	return matched.Partial == util.NullString && matched.Total == util.NullString
-}
-
-func buildPromptParamName(apiParam meta.InnerParam) []string {
+func buildPromptParamName(apiParam common.InnerParam) []string {
 	if isNotInputted(apiParam.LastMatched) {
 		return buildNotInputtedParamName(apiParam)
 	}
-	if apiParam.LastMatched.Partial != util.NullString {
-		// 部分匹配的部分，若与参数名前半部分（不含[N]或{*}）完全匹配,则此参数不再提示
-		matchedPart := getPartialMatchPart(apiParam.LastMatched.Partial, apiParam.ParamName)
-		if !strings.Contains(matchedPart, util.ParamObject) && !strings.Contains(matchedPart, util.ParamArray) {
+	if len(apiParam.LastMatched.Partial) != 0 {
+		// 部分匹配的部分,若与参数名前半部分(不含[N]或{*})完全匹配,则此参数不再提示
+		matchedPart := apiParam.Name[:len(apiParam.LastMatched.Partial)]
+		if !util.IsElemInSlice(util.ParamObject, matchedPart) && !util.IsElemInSlice(util.ParamArray, matchedPart) {
 			return []string{}
 		}
 	}
-	if strings.Contains(apiParam.ParamName, util.ParamObject) {
-		return []string{apiParam.ParamName}
+	if util.IsElemInSlice(util.ParamObject, apiParam.Name) {
+		return []string{apiParam.GetParamName()}
 	}
-	if strings.Contains(apiParam.ParamName, util.ParamArray) {
+	if util.IsElemInSlice(util.ParamArray, apiParam.Name) {
 		return buildArrayPrompt(apiParam)
 	}
 	return []string{}
 }
 
-func getPartialMatchPart(partial, paramName string) string {
-	partialSplit := strings.Split(partial, util.Separator)
-	paramSplit := strings.Split(paramName, util.Separator)
-	return strings.Join(paramSplit[:len(partialSplit)], util.Separator)
-}
-
 // 构造待提示参数的描述信息
-func buildPromptParamDesc(apiParam meta.InnerParam, category string) string {
+func buildPromptParamDesc(apiParam common.InnerParam, category string) string {
 	description := replaceSpecialCharacters(apiParam.Usage)
 	if isNeedChangeDescription(apiParam, category) {
 		description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
@@ -106,35 +97,37 @@ func replaceSpecialCharacters(desc string) string {
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
-func buildNotInputtedParamName(apiParam meta.InnerParam) []string {
-	if isPureArrayParam(apiParam.ParamName) {
-		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
+func buildNotInputtedParamName(apiParam common.InnerParam) []string {
+	if util.IsElemInSlice(util.ParamArray, apiParam.Name) && !util.IsElemInSlice(util.ParamObject, apiParam.Name) {
+		return []string{strings.ReplaceAll(apiParam.GetParamName(), util.ParamArray, itemInitIndex)}
 	}
-	return []string{apiParam.ParamName}
+	return []string{apiParam.GetParamName()}
 }
 
 // 根据数组类型参数的名称构建提示时的参数名
-func buildArrayPrompt(apiParam meta.InnerParam) []string {
-	apiKeys := strings.Split(apiParam.ParamName, util.Separator)
-	lastInputParamKeys := strings.Split(model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial), util.Separator)
-	if len(lastInputParamKeys) == 0 {
-		return []string{strings.ReplaceAll(apiParam.ParamName, util.ParamArray, itemInitIndex)}
+func buildArrayPrompt(apiParam common.InnerParam) []string {
+	lastMatched := model.GetLastParam(apiParam.LastMatched.Total, apiParam.LastMatched.Partial)
+	if len(lastMatched) == 0 {
+		return []string{strings.ReplaceAll(apiParam.GetParamName(), util.ParamArray, itemInitIndex)}
 	}
-	if len(apiKeys) == len(lastInputParamKeys) {
-		return buildTotalMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+	match := make([]string, len(lastMatched))
+	copy(match, lastMatched)
+	// 匹配过程中会修改切片的索引位的值,导致apiParam.LastMatched的修改,使下次补全的参数有误,故此处使用其复制对象作为入参
+	if len(apiParam.Name) == len(lastMatched) {
+		return buildTotalMatchArrayPrompt(apiParam, match)
 	}
-	return buildPartialMatchArrayPrompt(apiParam, apiKeys, lastInputParamKeys)
+	return buildPartialMatchArrayPrompt(apiParam, match)
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘部分匹配’参数，构造该参数的下一个提示名称
-func buildPartialMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+func buildPartialMatchArrayPrompt(apiParam common.InnerParam, inputParamKeys []string) []string {
 	var prompts []string
-	suffix := util.Separator + strings.ReplaceAll(strings.Join(apiKeys[len(inputParamKeys):], util.Separator), util.ParamArray, itemInitIndex)
+	suffix := util.Separator + strings.ReplaceAll(strings.Join(apiParam.Name[len(inputParamKeys):], util.Separator), util.ParamArray, itemInitIndex)
 	for i := len(inputParamKeys) - 1; i >= 0; i-- {
-		if apiKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
+		if apiParam.Name[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
 			value, err := strconv.Atoi(inputParamKeys[i])
 			if err != nil {
-				return []string{apiParam.ParamName}
+				return []string{apiParam.GetParamName()}
 			}
 			inputParamKeys[i] = strconv.Itoa(value + 1)
 			prompts = append(prompts, strings.Join(inputParamKeys, util.Separator)+suffix)
@@ -145,15 +138,15 @@ func buildPartialMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamK
 }
 
 // 对于纯数组类型的参数，根据已输入的排序后最后一个‘完全匹配’参数，构造该参数的下一个提示名称
-func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKeys []string) []string {
+func buildTotalMatchArrayPrompt(apiParam common.InnerParam, inputParamKeys []string) []string {
 	var prompts []string
 	acrossNTime := 0
-	for i := len(apiKeys) - 1; i >= 0; i-- {
-		if apiKeys[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
+	for i := len(apiParam.Name) - 1; i >= 0; i-- {
+		if apiParam.Name[i] == util.ParamArray && util.IsDigits(inputParamKeys[i]) {
 			acrossNTime++
 			value, err := strconv.Atoi(inputParamKeys[i])
 			if err != nil {
-				return []string{apiParam.ParamName}
+				return []string{apiParam.GetParamName()}
 			}
 			// 预防超出数组个数最大限制
 			if acrossNTime == 1 && apiParam.MaxItems > 0 && float64(value+1) > apiParam.MaxItems {
@@ -172,7 +165,7 @@ func buildTotalMatchArrayPrompt(apiParam meta.InnerParam, apiKeys, inputParamKey
 func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
 	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
 		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
-		ctx.InputParams[paramKey] = &meta.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+		ctx.InputParams[paramKey] = &common.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
 	for inputParamKey := range ctx.InputParams {
