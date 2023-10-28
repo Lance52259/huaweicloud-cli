@@ -165,7 +165,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 // 校验获取的region是否当前接口可用
 func isRegionValid(cmd *model.Command, currentRegionValue, currentRegionKey string) error {
 	if currentRegionValue == util.NullString {
-		if cmd.GetHelp() {
+		if cmd.GetHelp() || cmd.GetSkeleton() {
 			return nil
 		}
 		if currentRegionKey != util.NullString {

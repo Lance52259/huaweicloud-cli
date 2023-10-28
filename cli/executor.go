@@ -49,7 +49,7 @@ func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 		return regionValue, regionKey, err
 	}
 	if regionKey == config.Region {
-		if ctx.Command.GetAutoComplete() || ctx.Command.GetHelp() {
+		if ctx.Command.GetAutoComplete() || ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 			// 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
@@ -73,7 +73,7 @@ func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回空字符串,方便校验region时的错误提示
 	err := ctx.Command.SetApiCustomProfile(params, config.Region)
 	if err != nil {
-		if ctx.Command.GetHelp() {
+		if ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 			return &common.InputParam{}, util.NullString, nil
 		}
 		return &common.InputParam{}, util.NullString, util.UseTagError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS))
