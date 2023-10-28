@@ -235,8 +235,7 @@ func GetNonBodyParamName(p common.InnerParam) string {
 // 根据当前参数构建JSON骨架的Body参数的描述信息
 func (sf *skeletonFile) buildBody(p common.InnerParam) error {
 	var err error
-	sf.params.Body, err = buildSkeletonBody(sf.params.Body, p, 0, skeletonParam)
-	if err != nil {
+	if sf.params.Body, err = buildSkeletonBody(sf.params.Body, p, 0, skeletonParam); err != nil {
 		return err
 	}
 	sf.docs.Body, err = buildSkeletonBody(sf.docs.Body, p, 0, skeletonDoc)
@@ -262,7 +261,7 @@ func IsHiddenParams(param common.InnerParam, service string) bool {
 	return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthToken, HeaderAuthorization, HeaderDate, util.HeaderContentType})
 }
 
-// 以"service_operation(_version).json"保存骨架文件
+// 以"service_operation(_version)_cn-timestamp.json"保存骨架文件
 func (sf *skeletonFile) saveFile(service, operation string) error {
 	pByte, err := util.ToDefaultStyleByte(sf.params)
 	if err != nil {
@@ -272,7 +271,8 @@ func (sf *skeletonFile) saveFile(service, operation string) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, err.Error()))
 	}
-	filePath, err := util.GetDownloadPath(util.NullString, service+util.Underscore+strings.ReplaceAll(operation, util.RefSeparator, util.Underscore), common.JsonSuffix)
+	filePath, err := util.GetDownloadPath(util.NullString,
+		fmt.Sprintf("%s_%s_%s", service, strings.ReplaceAll(operation, util.RefSeparator, util.Underscore), util.GetLangFormHeaderLang()), common.JsonSuffix)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, err.Error()))
 	}

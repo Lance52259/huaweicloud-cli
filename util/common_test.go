@@ -332,3 +332,12 @@ func TestSpinnerDuringBusy(t *testing.T) {
 	wg.Wait()
 	assert.True(t, true)
 }
+
+func TestGetLangFormHeaderLang(t *testing.T) {
+	RequestHeaderLang = RequestHeaderEn
+	result := GetLangFormHeaderLang()
+	assert.Equal(t, LangEn, result)
+	RequestHeaderLang = RequestHeaderCn
+	result = GetLangFormHeaderLang()
+	assert.Equal(t, LangCn, result)
+}

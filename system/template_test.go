@@ -263,7 +263,7 @@ func TestCheckInputPath(t *testing.T) {
 		return
 	}
 
-	tempPath := filepath.Join(currentPath, "r/>")
+	tempPath := filepath.Join(currentPath, "r>")
 	path, err := checkInputPath(tempPath)
 	if util.IsWindows() {
 		assert.NotNil(t, err)

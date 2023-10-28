@@ -78,21 +78,14 @@ func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, erro
 		// 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
 		// 入参的版本中可能存在“:”, 不能把“:”作为文件名的一部分，所以将版本信息的“:”全部替换
 		if offlineFlag {
-			return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
+			return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang()), nil
 		}
-		return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang()), nil
+		return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang()), nil
 	}
 	if offlineFlag {
-		return fmt.Sprintf("%s_origin_%s.yaml", operation[0], getLangFormHeaderLang()), nil
+		return fmt.Sprintf("%s_origin_%s.yaml", operation[0], util.GetLangFormHeaderLang()), nil
 	}
-	return fmt.Sprintf("%s_%s.yaml", operation[0], getLangFormHeaderLang()), nil
-}
-
-func getLangFormHeaderLang() string {
-	if util.RequestHeaderLang == util.RequestHeaderEn {
-		return util.LangEn
-	}
-	return util.LangCn
+	return fmt.Sprintf("%s_%s.yaml", operation[0], util.GetLangFormHeaderLang()), nil
 }
 
 // 在线模式下，获取api详情信息

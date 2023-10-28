@@ -41,7 +41,7 @@ func TestGetOfflineApiDetails(t *testing.T) {
 	cmd.IsMultipleVersion = true
 	operation := strings.Split(cmd.Operation, util.RefSeparator)
 
-	util.RemovePath(common.GetFullFileName(cmd.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
+	util.RemovePath(common.GetFullFileName(cmd.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
 	apiDefinition, err := getOfflineApiDetails(cmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -82,7 +82,7 @@ func TestLoadApiDetailsFromOriginOffline(t *testing.T) {
 }
 
 func TestGetYamlName(t *testing.T) {
-	suffixLang := getLangFormHeaderLang()
+	suffixLang := util.GetLangFormHeaderLang()
 	operationSlice := []string{"test", "v1"}
 	name, err := getYamlName(operationSlice, true, false)
 	assert.Nil(t, err)
@@ -108,15 +108,6 @@ func TestGetYamlName(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NO_API_VERSION_ERROR)))
 }
 
-func TestGetLangFormHeaderLang(t *testing.T) {
-	util.RequestHeaderLang = util.RequestHeaderEn
-	result := getLangFormHeaderLang()
-	assert.Equal(t, util.LangEn, result)
-	util.RequestHeaderLang = util.RequestHeaderCn
-	result = getLangFormHeaderLang()
-	assert.Equal(t, util.LangCn, result)
-}
-
 func TestGetOnlineApiDetails(t *testing.T) {
 	setOnlineModeForTest()
 	command := model.NewCommand()
@@ -124,7 +115,7 @@ func TestGetOnlineApiDetails(t *testing.T) {
 	command.Operation = "ImportApiIntoApiGroup/v2"
 	command.IsMultipleVersion = true
 	operation := strings.Split(command.Operation, util.RefSeparator)
-	util.RemovePath(common.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), getLangFormHeaderLang())))
+	util.RemovePath(common.GetFullFileName(command.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
 	apiDefinition, err := getOnlineApiDetails(command)
 	assert.Nil(t, err)
 	if err != nil {

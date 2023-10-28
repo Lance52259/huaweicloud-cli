@@ -213,7 +213,8 @@ func TestGenerateApiSkeleton(t *testing.T) {
 	cmd := NewCommand()
 	cmd.Service = "testService"
 	cmd.Operation = "testOperation"
-	fileName, err := util.GetDownloadPath(util.NullString, cmd.Service+util.Underscore+strings.ReplaceAll(cmd.Operation, util.RefSeparator, util.Underscore), common.JsonSuffix)
+	fileName, err := util.GetDownloadPath(util.NullString,
+		fmt.Sprintf("%s_%s_%s", cmd.Service, strings.ReplaceAll(cmd.Operation, util.RefSeparator, util.Underscore), util.GetLangFormHeaderLang()), common.JsonSuffix)
 	assert.Nil(t, err)
 	if util.IsPathExist(fileName) {
 		util.RemovePath(fileName)
@@ -417,7 +418,7 @@ func TestSkeletonFile_BuildBody(t *testing.T) {
 		return
 	}
 	exceptParams := map[string]interface{}{
-		"rr": []interface{}{map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": ""}}}}}
+		"rr": []interface{}{map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": util.NullString}}}}}
 	assert.Equal(t, exceptParams, s.params.Body)
 	exceptDocs := map[string]interface{}{
 		"rr": []interface{}{map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}}}}}
@@ -427,8 +428,8 @@ func TestSkeletonFile_BuildBody(t *testing.T) {
 	err = s.buildBody(p)
 	assert.Nil(t, err)
 	exceptParams = map[string]interface{}{"rr": []interface{}{map[string]interface{}{
-		util.NullString: []interface{}{map[string]interface{}{"cc": ""}},
-		"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": ""}}}}}
+		util.NullString: []interface{}{map[string]interface{}{"cc": util.NullString}},
+		"test":          map[string]interface{}{"aa": map[string]interface{}{"bb": util.NullString}}}}}
 	assert.Equal(t, exceptParams, s.params.Body)
 	exceptDocs = map[string]interface{}{"rr": []interface{}{map[string]interface{}{
 		util.NullString: []interface{}{map[string]interface{}{"cc": assignDoc(p)}},
@@ -447,7 +448,7 @@ func TestSkeletonFile_BuildBody(t *testing.T) {
 	}
 	exceptParams = map[string]interface{}{
 		"rr": map[string]interface{}{
-			"vv": map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": ""}}}}}
+			"vv": map[string]interface{}{util.NullString: []interface{}{map[string]interface{}{"cc": util.NullString}}}}}
 	assert.Equal(t, exceptParams, s.params.Body)
 	exceptDocs = map[string]interface{}{
 		"rr": map[string]interface{}{
@@ -467,7 +468,7 @@ func TestIsHiddenParams(t *testing.T) {
 	assert.True(t, IsHiddenParams(p, "test"))
 }
 
-func TestSaveFile(t *testing.T) {
+func TestSkeletonFile_SaveFile(t *testing.T) {
 	sf := newSkeletonFile()
 	sf.params.Body = map[string]interface{}{
 		"rr": []interface{}{map[string]interface{}{
@@ -478,7 +479,8 @@ func TestSaveFile(t *testing.T) {
 	cmd := NewCommand()
 	cmd.Service = "testSaveService"
 	cmd.Operation = "testSaveOperation"
-	fileName, err := util.GetDownloadPath(util.NullString, cmd.Service+util.Underscore+strings.ReplaceAll(cmd.Operation, util.RefSeparator, util.Underscore), common.JsonSuffix)
+	fileName, err := util.GetDownloadPath(util.NullString,
+		fmt.Sprintf("%s_%s_%s", cmd.Service, strings.ReplaceAll(cmd.Operation, util.RefSeparator, util.Underscore), util.GetLangFormHeaderLang()), common.JsonSuffix)
 	assert.Nil(t, err)
 	if util.IsPathExist(fileName) {
 		util.RemovePath(fileName)

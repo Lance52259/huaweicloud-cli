@@ -280,3 +280,10 @@ func SpinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
 		}
 	}
 }
+
+func GetLangFormHeaderLang() string {
+	if RequestHeaderLang == RequestHeaderEn {
+		return LangEn
+	}
+	return LangCn
+}
