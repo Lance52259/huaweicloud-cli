@@ -409,6 +409,27 @@ func TestSkeletonFile_BuildCookie(t *testing.T) {
 	assert.EqualValues(t, exceptDoc, sf.docs)
 }
 
+func TestSkeletonFile_BuildBody_PlaceHolderName(t *testing.T) {
+	s := newSkeletonFile()
+	p := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, IsPlaceholder: true, ParamType: string(ObjectType)}
+	err := s.buildBody(p)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, map[string]interface{}{}, s.params.Body)
+	assert.Equal(t, assignDoc(p), s.docs.Body)
+
+	p.ParamType = string(StringType)
+	err = s.buildBody(p)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, util.NullString, s.params.Body)
+	assert.Equal(t, assignDoc(p), s.docs.Body)
+}
+
 func TestSkeletonFile_BuildBody(t *testing.T) {
 	s := newSkeletonFile()
 	p := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"}, ParamType: string(StringType)}
