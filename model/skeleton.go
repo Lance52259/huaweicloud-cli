@@ -235,6 +235,11 @@ func GetNonBodyParamName(p common.InnerParam) string {
 // 根据当前参数构建JSON骨架的Body参数的描述信息
 func (sf *skeletonFile) buildBody(p common.InnerParam) error {
 	var err error
+	if p.IsPlaceholder {
+		sf.params.Body = assignSkeletonValue(p, skeletonParam)
+		sf.docs.Body = assignSkeletonValue(p, skeletonDoc)
+		return nil
+	}
 	if sf.params.Body, err = buildSkeletonBody(sf.params.Body, p, 0, skeletonParam); err != nil {
 		return err
 	}
