@@ -125,7 +125,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 		return
 	}
 
-	testParams := common.InputParams{config.ProfileFieldWithCli: &common.InputParam{Value: "testTime01", HasParsed: true}}
+	testParams := common.InputParams{config.ProfileParam: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
@@ -133,7 +133,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 	}
 	assert.Equal(t, "testTime01", ctx.Command.Conf.CustomProfile.ProfileName)
 
-	testParams = common.InputParams{config.ProfileField: &common.InputParam{Value: "testTime02", HasParsed: true}}
+	testParams = common.InputParams{config.ProfileOldParam: &common.InputParam{Value: "testTime02", HasParsed: true}}
 	ctx.Command.Conf.CustomProfile = nil
 	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
@@ -171,7 +171,7 @@ func TestParseCustomParamValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = common.InputParams{config.ProfileFieldWithCli: &common.InputParam{Value: "testTime01", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	paramValue := &common.InputParam{Value: "aa"}
 	err = ctx.ParseCustomParamValue(paramValue, "test")
 	assert.Nil(t, err)
@@ -195,17 +195,17 @@ func TestIsInCustomizeBody(t *testing.T) {
 
 func TestHandleParamType(t *testing.T) {
 	testValue := &common.InputParam{Value: "testValue"}
-	err := handleParamType(testValue, "a", config.Region)
+	err := handleParamType(testValue, "a", config.RegionOldParam)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamPosition == common.SystemPosParam)
-	err = handleParamType(testValue, "B", config.Region)
+	err = handleParamType(testValue, "B", config.RegionOldParam)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamPosition == common.ApiPosParam)
-	err = handleParamType(testValue, "c", config.Region)
+	err = handleParamType(testValue, "c", config.RegionOldParam)
 	assert.Nil(t, err)
 	assert.True(t, testValue.ParamPosition == common.SysAndApiPosParam)
 	testValue.ParamPosition = util.NullString
-	err = handleParamType(testValue, "d", config.Region)
+	err = handleParamType(testValue, "d", config.RegionOldParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 	assert.Equal(t, util.NullString, testValue.ParamPosition)
 }

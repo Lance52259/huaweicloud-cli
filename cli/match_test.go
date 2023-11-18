@@ -288,10 +288,10 @@ func TestIsRegionValid(t *testing.T) {
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS)))
 	ctx.Command.Service = "HWCloudCliTest123"
-	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
+	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionParam)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOfflineModeForTest()
-	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
+	err = isRegionValid(ctx.Command, "br-iaas-odin1", config.RegionParam)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 	setOnlineModeForTest()
 }
@@ -311,7 +311,7 @@ func TestIsRegionValidForOnline(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
 	ctx.Command.Service = "HWCloudCliTest123"
-	err = isRegionValidForOnline(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
+	err = isRegionValidForOnline(ctx.Command, "br-iaas-odin1", config.RegionParam)
 	util.EqualError(t, err, fmt.Sprint(util.ApiExplorerError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }
 
@@ -330,7 +330,7 @@ func TestIsRegionValidForOffline(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED,
 		util.NewlineSeparator+"br-iaas-odin1")))
 	ctx.Command.Service = "HWCloudCliTest123"
-	err = isRegionValidForOffline(ctx.Command, "br-iaas-odin1", config.RegionWithCli)
+	err = isRegionValidForOffline(ctx.Command, "br-iaas-odin1", config.RegionParam)
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, util.NullString))
@@ -342,28 +342,28 @@ func TestCheckRegionAndAssignHost(t *testing.T) {
 	endpoints := &resource.EndpointList{GroupList: []resource.EndpointDefinition{
 		{Region: "test1", Endpoints: []string{"test1.endpoint.xx"}, GroupId: "testGroupId1"},
 		{Region: "test2", Endpoints: []string{"test2.endpoint.xx"}, GroupId: "testGroupId2"}}}
-	err := checkRegionAndAssignHost(command, endpoints, "test1", config.RegionWithCli)
+	err := checkRegionAndAssignHost(command, endpoints, "test1", config.RegionParam)
 	assert.Nil(t, err)
-	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, "\ntest1\ntest2")))
+	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionParam, "\ntest1\ntest2")))
 	command.Service = model.IamServer
-	err = checkRegionAndAssignHost(command, endpoints, "test2", config.RegionWithCli)
+	err = checkRegionAndAssignHost(command, endpoints, "test2", config.RegionParam)
 	assert.Nil(t, err)
 	assert.Equal(t, []string{"test2.endpoint.xx"}, command.HostList)
-	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionWithCli)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, "\ntest1\ntest2")))
+	err = checkRegionAndAssignHost(command, endpoints, "test", config.RegionParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionParam, "\ntest1\ntest2")))
 }
 
 func TestRegionErrorMessage(t *testing.T) {
 	endpoints := &resource.EndpointList{GroupList: []resource.EndpointDefinition{
 		{Region: "test1", GroupId: "testGroupId1", Endpoints: []string{"test1.endpoint.xx"}},
 		{Region: "test2", GroupId: "testGroupId1", Endpoints: []string{"test2.endpoint.xx"}}}}
-	err := regionErrorMessage(endpoints, config.Region)
+	err := regionErrorMessage(endpoints, config.RegionOldParam)
 	regionStr := "\ntest1\ntest2"
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionOldParam, regionStr)))
 
-	err = regionErrorMessage(endpoints, config.RegionWithCli)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)))
+	err = regionErrorMessage(endpoints, config.RegionParam)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionParam, regionStr)))
 
 	err = regionErrorMessage(endpoints, util.NullString)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CURRENT_PROFILE_VALID_REGION_FAILED, regionStr)))

@@ -130,7 +130,7 @@ func TestGetApiParamPrompts_HiddenParams(t *testing.T) {
 
 	ctx.Command.Params = append(ctx.Command.Params,
 		common.InnerParam{Name: []string{model.HeaderDate}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
-		common.InnerParam{Name: []string{config.SystemProjectId}, ParamType: string(model.StringType), Position: model.ParamPositionBody})
+		common.InnerParam{Name: []string{config.ProjectIdOldParam}, ParamType: string(model.StringType), Position: model.ParamPositionBody})
 	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
@@ -147,7 +147,7 @@ func TestGetApiParamPrompts(t *testing.T) {
 	ctx.Command.Params = currentInnerParams
 	ctx.Command.Params = append(ctx.Command.Params,
 		common.InnerParam{Name: []string{model.HeaderDate}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
-		common.InnerParam{Name: []string{config.SystemProjectId}, ParamType: string(model.StringType), Position: model.ParamPositionBody},
+		common.InnerParam{Name: []string{config.ProjectIdOldParam}, ParamType: string(model.StringType), Position: model.ParamPositionBody},
 		common.InnerParam{Name: []string{"test"}, ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
 	ctx.Command.ServiceCategory = "category"
 	ctx.Command.SetAutoComplete(true)
@@ -202,19 +202,21 @@ func TestCheckSysParamLegal(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = common.InputParams{config.AccessKeyWithCli: &common.InputParam{Value: util.NullString, IsCustom: false}}
-	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign, "--HelpCmd"}, CurrentArgs: util.ParamPrefix + config.LangWithCli}
+	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: util.NullString, IsCustom: false}}
+	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign, "--HelpCmd"},
+		CurrentArgs: util.ParamPrefix + config.LangParam}
 	legal := complete.checkSysParamLegal(ctx, getSysParams())
 	assert.True(t, legal)
 
-	complete.CurrentArgs = util.ParamPrefix + config.LangWithCli + util.EqualSign
+	complete.CurrentArgs = util.ParamPrefix + config.LangParam + util.EqualSign
 	legal = complete.checkSysParamLegal(ctx, getSysParams())
 	assert.False(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign + "ss", util.ParamPrefix + util.Help, util.ParamPrefix + config.Level + util.EqualSign + util.InfoLevel}
-	ctx.InputParams = common.InputParams{config.AccessKeyWithCli: &common.InputParam{Value: "ss", IsCustom: false},
+	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign + "ss",
+		util.ParamPrefix + util.Help, util.ParamPrefix + config.Level + util.EqualSign + util.InfoLevel}
+	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: "ss", IsCustom: false},
 		config.Level: &common.InputParam{Value: util.InfoLevel, IsCustom: false}}
-	complete.CurrentArgs = util.ParamPrefix + config.ProfileField + util.EqualSign
+	complete.CurrentArgs = util.ParamPrefix + config.ProfileOldParam + util.EqualSign
 	legal = complete.checkSysParamLegal(ctx, getSysParams())
 	assert.False(t, legal)
 
@@ -222,13 +224,14 @@ func TestCheckSysParamLegal(t *testing.T) {
 	ctx.InputParams = common.InputParams{util.ParamYes: &common.InputParam{Value: util.NullString, IsCustom: false},
 		util.ParamPrefix + util.Debug: &common.InputParam{Value: util.NullString, IsCustom: false}}
 	complete.CurrentArgs = "--c"
-	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRows, model.ParamClear})
+	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRowsOldParam, model.ParamClear})
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyWithCli + util.EqualSign + "ss", util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
-	ctx.InputParams = common.InputParams{config.AccessKeyWithCli: &common.InputParam{Value: "ss", IsCustom: false},
-		config.RegionWithCli: &common.InputParam{Value: "xx", IsCustom: false}}
-	complete.CurrentArgs = util.ParamPrefix + config.ProfileFieldWithCli + util.EqualSign
+	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign + "ss",
+		util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
+	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: "ss", IsCustom: false},
+		config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
+	complete.CurrentArgs = util.ParamPrefix + config.ProfileParam + util.EqualSign
 	systemParamMap := model.GetSystemParamMap()
 	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
 	assert.True(t, ok)
@@ -243,31 +246,31 @@ func TestCheckSysParamLegal(t *testing.T) {
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagWithCli + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionWithCli + util.EqualSign + "xx"}
-	ctx.InputParams = common.InputParams{config.CustomFlagWithCli: &common.InputParam{Value: util.TrueStr, IsCustom: false},
-		config.RegionWithCli: &common.InputParam{Value: "xx", IsCustom: false}}
+	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagParam + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
+	ctx.InputParams = common.InputParams{config.CustomFlagParam: &common.InputParam{Value: util.TrueStr, IsCustom: false},
+		config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 }
 
 func TestIsConflictParam(t *testing.T) {
-	isConflict := isConflictParam(config.CustomFlagWithCli, util.TrueStr, config.ModeWithCli)
+	isConflict := isConflictParam(config.CustomFlagParam, util.TrueStr, config.ModeParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.CustomFlagWithCli, util.NullString, config.UserNameWithCli)
+	isConflict = isConflictParam(config.CustomFlagParam, util.NullString, config.UserNameParam)
 	assert.False(t, isConflict)
-	isConflict = isConflictParam(config.AccessKeyWithCli, util.NullString, config.UserNameWithCli)
+	isConflict = isConflictParam(config.AccessKeyParam, util.NullString, config.UserNameParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.UserNameWithCli, util.NullString, config.AccessKeyWithCli)
+	isConflict = isConflictParam(config.UserNameParam, util.NullString, config.AccessKeyParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.JsonFilterWithCli, util.NullString, config.OutputColsWithCli)
+	isConflict = isConflictParam(config.JsonFilterParam, util.NullString, config.OutputColsParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.JsonFilterWithCli)
+	isConflict = isConflictParam(config.OutputColsParam, util.NullString, config.JsonFilterParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.OutputRowsWithCli)
+	isConflict = isConflictParam(config.OutputColsParam, util.NullString, config.OutputRowsParam)
 	assert.False(t, isConflict)
-	isConflict = isConflictParam(config.SourceProfile, util.NullString, config.DomainWithCli)
+	isConflict = isConflictParam(config.SourceProfile, util.NullString, config.DomainParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.SecurityTokenWithCli, util.NullString, config.XAuthTokenWithCli)
+	isConflict = isConflictParam(config.SecurityTokenParam, util.NullString, config.XAuthTokenParam)
 	assert.True(t, isConflict)
 }
 
@@ -286,7 +289,7 @@ func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
 	complete.Args = []string{model.AutoCompleteOperate}
 	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.True(t, result)
-	ctx.InputParams[config.Region] = &common.InputParam{Value: util.NullString, HasParsed: true}
+	ctx.InputParams[config.RegionOldParam] = &common.InputParam{Value: util.NullString, HasParsed: true}
 	result = complete.checkSysParamLegalWhenOnlyService(ctx)
 	assert.False(t, result)
 	complete.Args = []string{model.AutoCompleteOperate}

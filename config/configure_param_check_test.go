@@ -10,52 +10,52 @@ import (
 )
 
 func TestCheckAKSKLen(t *testing.T) {
-	err := CheckParamLen(AccessKey, AccessKey, []byte("xx"))
+	err := CheckParamLen(AccessKeyOldParam, AccessKeyOldParam, []byte("xx"))
 	assert.Nil(t, err)
-	err = CheckParamLen(SecretKey, SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = CheckParamLen(SecretKeyOldParam, SecretKeyOldParam, []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 
-	err = CheckParamLen(AccessKey, AccessKey, []byte("TESTACCESSKEYIDVALUE1"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKey, "20")))
-	err = CheckParamLen(SecretKey, SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength1"))
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, SecretKey, "40")))
+	err = CheckParamLen(AccessKeyOldParam, AccessKeyOldParam, []byte("TESTACCESSKEYIDVALUE1"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, AccessKeyOldParam, "20")))
+	err = CheckParamLen(SecretKeyOldParam, SecretKeyOldParam, []byte("testSecretAccessKeyIdValueOfNormalLength1"))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, SecretKeyOldParam, "40")))
 }
 
 func TestCheckRetryCount(t *testing.T) {
-	value, err := CheckRetryCount(RetryCountWithCli, &common.InputParam{Value: "1", HasParsed: true})
+	value, err := CheckRetryCount(RetryCountParam, &common.InputParam{Value: "1", HasParsed: true})
 	assert.Equal(t, 1, value)
 	assert.Nil(t, err)
-	value, err = CheckRetryCount(RetryCountWithCli, &common.InputParam{Value: "6", HasParsed: true})
+	value, err = CheckRetryCount(RetryCountParam, &common.InputParam{Value: "6", HasParsed: true})
 	assert.Equal(t, 6, value)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
-	value, err = CheckRetryCount(RetryCount, &common.InputParam{Value: "aa", HasParsed: true})
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	value, err = CheckRetryCount(RetryCountOldParam, &common.InputParam{Value: "aa", HasParsed: true})
 	assert.Equal(t, 0, value)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 }
 
 func TestIsValidRetryCount(t *testing.T) {
-	err := IsValidRetryCount(RetryCountWithCli, 1)
+	err := IsValidRetryCount(RetryCountParam, 1)
 	assert.Nil(t, err)
-	err = IsValidRetryCount(RetryCountWithCli, 6)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountWithCli, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
-	err = IsValidRetryCount(RetryCount, -1)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = IsValidRetryCount(RetryCountParam, 6)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = IsValidRetryCount(RetryCountOldParam, -1)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 }
 
 func TestAllParamForAkSkExist(t *testing.T) {
 	inputParams := common.InputParams{}
 	err := AllParamForAkSkExist(inputParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyParam+util.Comma+SecretKeyParam))))
 
-	inputParams[AccessKey] = &common.InputParam{Value: "test", HasParsed: true}
+	inputParams[AccessKeyOldParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = AllParamForAkSkExist(inputParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKey+util.Comma+SecretKeyWithCli)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyOldParam+util.Comma+SecretKeyParam)))
 
-	inputParams[AccessKeyWithCli] = &common.InputParam{Value: "test", HasParsed: true}
+	inputParams[AccessKeyParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = AllParamForAkSkExist(inputParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AccessKeyParam+util.Comma+SecretKeyParam))))
 
-	inputParams[SecretKeyWithCli] = &common.InputParam{Value: "test", HasParsed: true}
+	inputParams[SecretKeyParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = AllParamForAkSkExist(inputParams)
 	assert.Nil(t, err)
 }

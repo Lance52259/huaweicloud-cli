@@ -45,13 +45,20 @@ type Command struct {
 	HasDomainIdParam   bool                                   // 接口的domain_id参数含义是否与系统参数domain-id相同
 	Params             []common.InnerParam                    // api的参数列表
 	Request            CLIRequest                             // api的请求参数
-	Wait               *WaitDefinition                        // api轮询参数
 	HostList           []string                               // 从endpoint列表中根据region获取的host值
+	Wait               *WaitInfo                              // Wait相关的信息
 	Output             *util.OutputInfo                       // 输出格式相关的信息
 	Conf               *config.Conf                           // 保存配置项相关的信息
 	Profile            *config.Profile                        // 当前配置
 	JsonInputInfo      *JsonInputInfo                         // jsonInput结构体
 	HandleAfterRequest func(string, *http.Response, *Context) // 接口调用后调用
+}
+
+type WaitInfo struct {
+	Expr     string // 定义的JMESPath表达式,用于过滤Response信息
+	To       string // 期待按照Expr的表达式查询出的内容
+	Timeout  int    // 轮询的超时时间
+	Interval int    //轮询的间隔时间
 }
 
 type (
@@ -187,13 +194,6 @@ type CLIRequest struct {
 	AuthMode         []common.AuthMode  `json:"AuthMode,omitempty"` // 请求时的Auth模式
 	Headers          common.InputParams `json:"Headers,omitempty"`  // 请求头参数
 	Cookie           common.InputParams `json:"Cookie,omitempty"`   // 请求的cookie位置参数
-}
-
-type WaitDefinition struct {
-	Scheme string   // 传输协议 HTTP HTTPS
-	Path   string   // api 资源路径
-	Method string   // 请求方法
-	Status []string // 需要等待的状态
 }
 
 // CLIDebugRequest 避免日志打印中出现敏感信息

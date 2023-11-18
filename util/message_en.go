@@ -49,6 +49,18 @@ func paramDictEN() {
 	dictEN[MSG_SPEIC_QUOTE_ERROR] = "If the value of a command parameter ends with '\\\"', replace it with '\\\\\"' to avoid parsing errors."
 }
 
+func waiterDictEN() {
+	dictEN[MSG_WAITER_EXPR_ERROR] = "Results will be output as is."
+	dictEN[MSG_PARAM_WAITER_ERROR] = "The value of %s in the cli-waiter parameter is invalid. %s"
+	dictEN[MSG_PARAM_WAITER_INT_TYPE_ERROR] = "It should be of type integer."
+	dictEN[MSG_PARAM_WAITER_STRING_TYPE_ERROR] = "It should be of type string."
+	dictEN[MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR] = "Parameter %s is not supported %s"
+	dictEN[MSG_WAITER_TIMEOUT_ERROR] = "Result polling ends. The value of %s is %s, which does not reach the expected result %s."
+	dictEN[MSG_WAITER_WAITING_TIPS] = "Polling results"
+	dictEN[MSG_WAITER_WAITING_SUCCESS] = "Result polling ends. The value of %s reaches the expected result %s."
+	dictEN[MSG_PARAM_WAITER_TIPS] = "Polling results. The parameters must be in JSON format and enclosed in double quotation marks. The mandatory parameters are expr and to, and the optional parameters are timeout and interval."
+}
+
 func outPutParamDictEN() {
 	dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "The JSON result will be output as is. Cause: %s output error."
 	dictEN[MSG_OUTPUT_KNOWN_ERROR] = "The JSON result will be output as is. %s output error. Cause: %s"
@@ -65,7 +77,7 @@ func outPutParamDictEN() {
 	dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "The %s parameter contains a non-array field (%s). Please specify the column field to print."
 	dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The %s parameter does not contain the root element. Enter cli-output-rows to specify the print level."
 	dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "The %s parameter contains an incorrect field (%s). The array index is out of range and the array length is %s. Current index: %s."
-	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The %s parameter does not contain '%s'."
+	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The value of %s does not contain '%s'."
 	dictEN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "The data to print is not an array."
 	dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Incorrect %s."
 	dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In %s, the %s field has an incorrect index (%s)."
@@ -420,7 +432,7 @@ func otherDictEN() {
 	dictEN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "The API parameter framework in JSON format has been generated. The file is stored in %s."
 	dictEN[MSG_JSON_SKELETON_GENERATE_ERROR] = "Failed to generate the API parameter framework in JSON format. Cause: %s"
 	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's %s level. Clear the cache, and try again."
-	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- After the skeleton is filled in, Delete this line and the following parameter description: ---------------------------------"
+	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- After the skeleton is filled in, delete this line and the following parameter description: ---------------------------------"
 	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate the API parameter framework in JSON format canceled."
 }
 

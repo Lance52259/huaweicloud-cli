@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package util
 
 import (
@@ -13,7 +14,7 @@ type CliErrorType struct {
 	errTag     ErrTag
 }
 
-// 控制台日志打印标识
+// ErrTag 控制台日志打印标识
 type ErrTag string
 
 const (
@@ -24,32 +25,32 @@ const (
 	NetWorkError     ErrTag = "[NETWORK_ERROR]"
 )
 
-// 错误信息添加OpenApiError分类标识
+// OpenApiTagError 错误信息添加OpenApiError分类标识
 func OpenApiTagError(err interface{}) error {
 	return AddErrorTag(err, OpenApiError)
 }
 
-// 错误信息添加CliError分类标识
+// CliTagError 错误信息添加CliError分类标识
 func CliTagError(err interface{}) error {
 	return AddErrorTag(err, CliError)
 }
 
-// 错误信息添加UseError分类标识
+// UseTagError 错误信息添加UseError分类标识
 func UseTagError(err interface{}) error {
 	return AddErrorTag(err, UseError)
 }
 
-// 错误信息添加ApiExplorerError分类标识
+// ApiExplorerTagError 错误信息添加ApiExplorerError分类标识
 func ApiExplorerTagError(err interface{}) error {
 	return AddErrorTag(err, ApiExplorerError)
 }
 
-// 错误信息添加NetWorkError分类标识
+// NetWorkTagError 错误信息添加NetWorkError分类标识
 func NetWorkTagError(err interface{}) error {
 	return AddErrorTag(err, NetWorkError)
 }
 
-// 错误信息添加分类标识
+// AddErrorTag 错误信息添加分类标识
 func AddErrorTag(err interface{}, tag ErrTag) error {
 	if cliError, ok := err.(CliErrorType); ok {
 		if cliError.errTag == NullString {
@@ -62,7 +63,7 @@ func AddErrorTag(err interface{}, tag ErrTag) error {
 	}
 }
 
-// 更新错误信息,保留tag标签
+// ResetErrorMessage 更新错误信息,保留tag标签
 func ResetErrorMessage(err interface{}, errMessage string) error {
 	if cliError, ok := err.(CliErrorType); ok {
 		cliError.errMessage = errMessage

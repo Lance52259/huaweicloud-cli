@@ -45,7 +45,7 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 		p.ResetSsoAuth()
 		if err = conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
-		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileField); profileKey == util.NullString {
+		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileOldParam); profileKey == util.NullString {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
 		}
 	} else {

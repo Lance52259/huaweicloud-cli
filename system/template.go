@@ -35,7 +35,7 @@ func getTemplateListFromRemote() ([]interface{}, error) {
 	if err != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
 	}
-	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
 	}
@@ -125,7 +125,7 @@ func templatesTableOutput(paramMap common.InputParams, originStr string) {
 }
 
 func sendTemplateReqAndCheckResp(request *http.Request) ([]byte, error) {
-	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	response, err := model.SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	if err != nil {
 		return nil, err
 	}

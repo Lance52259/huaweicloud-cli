@@ -10,10 +10,10 @@ import (
 )
 
 var profileParam = common.InputParams{
-	RegionWithCli:     &common.InputParam{Value: "cn-north-7", HasParsed: true},
-	AccessKeyWithCli:  &common.InputParam{Value: "TestAK", HasParsed: true},
-	SecretKeyWithCli:  &common.InputParam{Value: "TestSKTestSK", HasParsed: true},
-	XAuthTokenWithCli: &common.InputParam{Value: "TestToken", HasParsed: true},
+	RegionParam:     &common.InputParam{Value: "cn-north-7", HasParsed: true},
+	AccessKeyParam:  &common.InputParam{Value: "TestAK", HasParsed: true},
+	SecretKeyParam:  &common.InputParam{Value: "TestSKTestSK", HasParsed: true},
+	XAuthTokenParam: &common.InputParam{Value: "TestToken", HasParsed: true},
 }
 
 func TestGetInputLocalDea(t *testing.T) {
@@ -63,7 +63,7 @@ func TestChangeDea_IntlToGm(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, profileParam[AccessKeyWithCli].Value, string(test))
+	assert.Equal(t, profileParam[AccessKeyParam].Value, string(test))
 	err = c.changeDea(util.GMDea.String())
 	assert.Nil(t, err)
 	if err != nil {
@@ -84,7 +84,7 @@ func TestChangeDea_IntlToGm(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, profileParam[AccessKeyWithCli].Value, string(test))
+	assert.Equal(t, profileParam[AccessKeyParam].Value, string(test))
 }
 
 func TestChangeDea_GmToIntl(t *testing.T) {
@@ -113,7 +113,7 @@ func TestChangeDea_GmToIntl(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, profileParam[SecretKeyWithCli].Value, string(test))
+	assert.Equal(t, profileParam[SecretKeyParam].Value, string(test))
 	err = c.changeDea(util.IntlDea.String())
 	assert.Nil(t, err)
 	if err != nil {
@@ -134,7 +134,7 @@ func TestChangeDea_GmToIntl(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, profileParam[SecretKeyWithCli].Value, string(test))
+	assert.Equal(t, profileParam[SecretKeyParam].Value, string(test))
 }
 
 func TestChangeDea_IntlToIntl(t *testing.T) {
@@ -165,7 +165,7 @@ func TestChangeDea_IntlToIntl(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, profileParam[XAuthTokenWithCli].Value, string(test))
+	assert.Equal(t, profileParam[XAuthTokenParam].Value, string(test))
 	err = c.changeDea(util.UnknownDea.String())
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
 	err = c.changeDea(util.IntlDea.String())

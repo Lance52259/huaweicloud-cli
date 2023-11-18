@@ -50,17 +50,17 @@ func TestGetParamMapAndCheck(t *testing.T) {
 
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = common.InputParams{
-		config.ProfileFieldWithCli: &common.InputParam{Value: "test", HasParsed: true},
-		config.ModeWithCli:         &common.InputParam{Value: "token", HasParsed: true},
-		config.XAuthTokenWithCli:   &common.InputParam{Value: "1", HasParsed: true}}
+		config.ProfileParam:    &common.InputParam{Value: "test", HasParsed: true},
+		config.ModeParam:       &common.InputParam{Value: "token", HasParsed: true},
+		config.XAuthTokenParam: &common.InputParam{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(ctx)
 	assert.Nil(t, err)
 	assert.Len(t, ctx.InputParams, 3)
 
 	ctx.InputParams = common.InputParams{
-		config.ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		config.Mode:         &common.InputParam{Value: "token", HasParsed: true},
-		config.XAuthToken:   &common.InputParam{Value: "1", HasParsed: true}}
+		config.ProfileOldParam:    &common.InputParam{Value: "test", HasParsed: true},
+		config.ModeOldParam:       &common.InputParam{Value: "token", HasParsed: true},
+		config.XAuthTokenOldParam: &common.InputParam{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(ctx)
 	assert.Nil(t, err)
 	assert.Len(t, ctx.InputParams, 3)
@@ -83,20 +83,20 @@ func TestCheckSystemParamKey(t *testing.T) {
 		assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 	}
 
-	paramMap[config.Region] = &common.InputParam{Value: "testRegion", HasParsed: true}
+	paramMap[config.RegionOldParam] = &common.InputParam{Value: "testRegion", HasParsed: true}
 	configureCmdParamsFunc, ok = configureParamMap["set"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
-	delete(paramMap, config.Region)
+	delete(paramMap, config.RegionOldParam)
 
-	paramMap[config.ProfileField] = &common.InputParam{Value: "testProfile", HasParsed: true}
+	paramMap[config.ProfileOldParam] = &common.InputParam{Value: "testProfile", HasParsed: true}
 	configureCmdParamsFunc, ok = configureParamMap["show"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
 	configureCmdParamsFunc, ok = configureParamMap["delete"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 
-	paramMap[config.OutputRows] = &common.InputParam{Value: "profiles", HasParsed: true}
-	delete(paramMap, config.ProfileField)
+	paramMap[config.OutputRowsOldParam] = &common.InputParam{Value: "profiles", HasParsed: true}
+	delete(paramMap, config.ProfileOldParam)
 	configureCmdParamsFunc, ok = configureParamMap["list"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
 }

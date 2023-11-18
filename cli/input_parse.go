@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Package cli
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package cli
 
 import (
@@ -46,12 +47,12 @@ type inputParser struct {
 	typeMapper runeTypeMapper
 }
 
-// 创建一个解析器
+// NewParser 创建一个解析器
 func NewParser(r io.Reader) *inputParser {
 	return getParser(r)
 }
 
-// 返回下一个单词，若已完成解析，返回io.EOF
+// Next 返回下一个单词，若已完成解析，返回io.EOF
 func (ip *inputParser) Next() (string, error) {
 	for {
 		return ip.scanInputStream()

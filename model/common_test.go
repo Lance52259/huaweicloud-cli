@@ -90,8 +90,8 @@ func TestIsConfigureCommand(t *testing.T) {
 }
 
 func TestIsContainReservedParam(t *testing.T) {
-	standardParamKey := IsContainReservedParam(config.PasswordWithCli, GetCertifySysParams())
-	assert.Equal(t, config.Password, standardParamKey)
+	standardParamKey := IsContainReservedParam(config.PasswordParam, GetCertifySysParams())
+	assert.Equal(t, config.PasswordOldParam, standardParamKey)
 	standardParamKey = IsContainReservedParam("aa", GetCertifySysParams())
 	assert.Equal(t, util.NullString, standardParamKey)
 }
@@ -175,13 +175,13 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 		return
 	}
 	c := conf.Configuration
-	paramMap := common.InputParams{config.LangWithCli: &common.InputParam{Value: "test", HasParsed: true}}
+	paramMap := common.InputParams{config.LangParam: &common.InputParam{Value: "test", HasParsed: true}}
 	err := config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	cmd := NewCommand()
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangParam)))
 	c.Language = util.LangCn
 	paramMap = common.InputParams{config.Offline: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
@@ -194,21 +194,25 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Warning)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Warning)))
 	c.Warning = util.TrueStr
 	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
-	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true}, config.LangWithCli: &common.InputParam{Value: "test", HasParsed: true},
-		config.Warning: &common.InputParam{Value: "test", HasParsed: true}, config.Offline: &common.InputParam{Value: "test", HasParsed: true}}
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"agreePrivacy", util.BracketJoined(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
+	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true},
+		config.LangParam: &common.InputParam{Value: "test", HasParsed: true},
+		config.Warning:   &common.InputParam{Value: "test", HasParsed: true},
+		config.Offline:   &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangWithCli)))
+		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangParam)))
 	err = SetGlobalModeByConfiguration(cmd, true)
 	assert.Nil(t, err)
 	util.RemovePath(common.ConfigPath)
@@ -231,11 +235,11 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	c := conf.Configuration
 	c.Language = util.LangCn
 	paramMap := common.InputParams{
-		config.ProfileFieldWithCli: &common.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
-		config.LangWithCli:         &common.InputParam{Value: util.LangEn, HasParsed: true},
-		config.Offline:             &common.InputParam{Value: util.TrueStr, HasParsed: true},
-		config.Warning:             &common.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.ModeWithCli:         &common.InputParam{Value: "ecsAgency", HasParsed: true}}
+		config.ProfileParam: &common.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
+		config.LangParam:    &common.InputParam{Value: util.LangEn, HasParsed: true},
+		config.Offline:      &common.InputParam{Value: util.TrueStr, HasParsed: true},
+		config.Warning:      &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		config.ModeParam:    &common.InputParam{Value: "ecsAgency", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetDefaultPathAndGlobalMode", paramMap)
 	assert.Nil(t, err)
 	if err != nil {

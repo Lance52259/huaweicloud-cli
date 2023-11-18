@@ -62,7 +62,7 @@ func TestBuildBody(t *testing.T) {
 
 	templateMap := make(map[string]interface{})
 	templateMap[model.ParamPositionBody] = bodyMap
-	delete(testParams, config.RegionWithCli)
+	delete(testParams, config.RegionParam)
 	err = ctx.TransformInputParams()
 	if err != nil {
 		return
@@ -92,7 +92,7 @@ func TestGetRequestQuery(t *testing.T) {
 	assert.Equal(t, util.NullString, debugResult)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, queryParam.GetParamName())))
 
-	ctx.QueryParams = common.InputParams{config.XAuthTokenWithCli: &common.InputParam{Value: "token", HasParsed: true}}
+	ctx.QueryParams = common.InputParams{config.XAuthTokenParam: &common.InputParam{Value: "token", HasParsed: true}}
 	result, debugResult, err = buildQueryParams(ctx)
 	assert.Equal(t, util.NullString, result)
 	assert.Equal(t, util.NullString, debugResult)
@@ -110,7 +110,7 @@ func TestBuildHeader_jsonInput(t *testing.T) {
 	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionHeader}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "testFormData.json",
+		JsonKey: config.JsonInputOldParam, JsonFile: "testFormData.json",
 		Content: &model.Skeleton{Header: map[string]interface{}{"test": "testValue"}}}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	err := buildHeader(ctx, &cliReq)
@@ -298,7 +298,7 @@ func TestBuildQuery(t *testing.T) {
 
 func TestBuildQuery_JsonInput(t *testing.T) {
 	ctx := model.NewContext()
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "testJsonValue", Content: &model.Skeleton{
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInputOldParam, JsonFile: "testJsonValue", Content: &model.Skeleton{
 		Query: map[string]interface{}{
 			"test1": "te st",
 			"test2": false,
@@ -333,7 +333,7 @@ func TestBuildQuery_JsonInput(t *testing.T) {
 
 	ctx.QueryParams = common.InputParams{}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "testJsonValue",
+		JsonKey: config.JsonInputOldParam, JsonFile: "testJsonValue",
 		Content: &model.Skeleton{
 			Query: map[string]interface{}{
 				"test1": "test",
@@ -494,7 +494,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "test.cn", ctx.DebugRequest.HostList[1])
 	}
 
-	ctx.Options = common.InputParams{config.EndpointWithCli: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
+	ctx.Options = common.InputParams{config.Endpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {
@@ -505,7 +505,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "testEndpoint", ctx.DebugRequest.HostList[0])
 	}
 
-	ctx.Options = common.InputParams{config.EndpointWithCli: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
+	ctx.Options = common.InputParams{config.Endpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {
@@ -572,7 +572,7 @@ func TestBuildPath_JsonInput(t *testing.T) {
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "testJsonValue",
+		JsonKey: config.JsonInputOldParam, JsonFile: "testJsonValue",
 		Content: &model.Skeleton{
 			Path: map[string]interface{}{
 				model.ApiParamProjectId: "testProjectId",
@@ -758,10 +758,10 @@ func TestAssignPathBasicParam_Success(t *testing.T) {
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
 	headerMap := map[string][]string{
-		"param1":          {"value1a", "value1b"},
-		"param2":          {"value2"},
-		config.XAuthToken: {"value3"},
-		util.HeaderAuth:   {"value4a", "value4b"},
+		"param1":                  {"value1a", "value1b"},
+		"param2":                  {"value2"},
+		config.XAuthTokenOldParam: {"value3"},
+		util.HeaderAuth:           {"value4a", "value4b"},
 	}
 	request := &http.Request{Header: headerMap, Method: util.PostMethod}
 	preRequest := &model.CLIRequest{Body: `{
@@ -823,7 +823,7 @@ func TestBuildCookie_JsonInput(t *testing.T) {
 		{Name: []string{"testArray", util.ParamArray}, Required: true, ParamType: string(model.ArrayStringType), Position: model.ParamPositionCookie},
 	}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "testJsonValue",
+		JsonKey: config.JsonInputOldParam, JsonFile: "testJsonValue",
 		Content: &model.Skeleton{
 			Cookie: map[string]interface{}{
 				"testString":  "blue",
@@ -1374,7 +1374,7 @@ func TestBuildRequestBody_jsonInput(t *testing.T) {
 		ContentType:      "application/json;charset=UTF-8",
 	}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "test",
+		JsonKey: config.JsonInputOldParam, JsonFile: "test",
 		Content: &model.Skeleton{
 			Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	cliRequest := model.GetCliRequestFromCtx(ctx)
@@ -1392,7 +1392,7 @@ func TestBuildFormData_jsonInput(t *testing.T) {
 	apiParam := common.InnerParam{Name: []string{"test"}, Required: true, ParamType: string(model.StringType), Position: model.ParamPositionFormData}
 	ctx.Command.Params = []common.InnerParam{apiParam}
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{
-		JsonKey: config.JsonInput, JsonFile: "testFormData.json",
+		JsonKey: config.JsonInputOldParam, JsonFile: "testFormData.json",
 		Content: &model.Skeleton{FormData: map[string]interface{}{"test": "test1Value"}}}
 	cliReq := model.GetCliRequestFromCtx(ctx)
 	err = buildFormData(ctx, &cliReq)

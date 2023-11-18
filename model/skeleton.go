@@ -3,6 +3,8 @@
 package model
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -261,9 +263,9 @@ func IsHiddenParams(param common.InnerParam, service string) bool {
 		return false
 	}
 	if util.IsElemInSliceIgnoreCase(service, []string{meetingServer}) {
-		return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthToken, HeaderDate, util.HeaderContentType})
+		return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthTokenOldParam, HeaderDate, util.HeaderContentType})
 	}
-	return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthToken, HeaderAuthorization, HeaderDate, util.HeaderContentType})
+	return util.IsElemInSliceIgnoreCase(param.GetParamName(), []string{config.XAuthTokenOldParam, HeaderAuthorization, HeaderDate, util.HeaderContentType})
 }
 
 // 以"service_operation(_version)_cn-timestamp.json"保存骨架文件
@@ -272,7 +274,7 @@ func (sf *skeletonFile) saveFile(service, operation string) error {
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, err.Error()))
 	}
-	dByte, err := util.ToDefaultStyleByte(sf.docs)
+	dByte, err := jsonMarshalWithIndent(sf.docs)
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_GENERATE_ERROR, err.Error()))
 	}
@@ -292,4 +294,20 @@ func (sf *skeletonFile) saveFile(service, operation string) error {
 	}
 	util.Infoln(util.GetMessageWithOneParam(util.MSG_JSON_SKELETON_SAVE_SUCCESS, filePath))
 	return nil
+}
+
+func jsonMarshalWithIndent(t interface{}) ([]byte, error) {
+	buffer := &bytes.Buffer{}
+	encoder := json.NewEncoder(buffer)
+	encoder.SetEscapeHTML(false)
+	err := encoder.Encode(t)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	err = json.Indent(&buf, buffer.Bytes(), util.NullString, util.Tabs)
+	if err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }

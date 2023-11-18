@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
@@ -12,10 +13,10 @@ import (
 
 func sortPromptSuggest(result []prompt.Suggest) {
 	sort.Slice(result, func(i, j int) bool {
-		if result[i].Text == util.ParamPrefix+config.RegionWithCli {
+		if result[i].Text == util.ParamPrefix+config.RegionParam {
 			return true
 		}
-		if result[j].Text == util.ParamPrefix+config.RegionWithCli {
+		if result[j].Text == util.ParamPrefix+config.RegionParam {
 			return false
 		}
 		iHasPrefix := strings.HasPrefix(result[i].Description, "(required) ")

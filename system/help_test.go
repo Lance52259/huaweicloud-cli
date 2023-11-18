@@ -34,7 +34,7 @@ func TestMetaOperationHelp(t *testing.T) {
 
 	metaOperationHelp(config.DownloadOperation, write)
 	expect = "Description:\n  " + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta download [--" +
-		config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n"
+		config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]\n"
 	assert.Contains(t, write.String(), expect)
 	write.Reset()
 }
@@ -49,10 +49,10 @@ func TestMetaClearHelp(t *testing.T) {
 func TestMetaDownloadHelp(t *testing.T) {
 	metaDownloadHelp(write)
 	expect := util.SpaceStr + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName +
-		" meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" +
+		" meta download [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" +
 		config.SkipSecureVerify + "\n    optional    bool      " +
 		util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)) + "\n  --" +
-		config.ProfileFieldWithCli + "\n    optional    string    " + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) +
+		config.ProfileParam + "\n    optional    string    " + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) +
 		"\n  --cli-read-timeout\n    optional    int       " +
 		util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout)) +
 		"\n  --cli-connect-timeout\n    optional    int       " +
@@ -69,11 +69,11 @@ func TestUpdateOperationHelp(t *testing.T) {
 	result := ctx.Write.(*bytes.Buffer).String()
 	assert.Contains(t, result, "Copyright(C) 2020-"+strconv.Itoa(time.Now().Year()))
 	assert.Contains(t, result, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName))
-	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
+	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileParam+"=profileName --"+config.SkipSecureVerify+"=false]")
 	assert.Contains(t, result, util.ParamPrefix+config.SkipSecureVerify)
-	assert.Contains(t, result, util.ParamPrefix+config.ProfileFieldWithCli)
-	assert.Contains(t, result, util.ParamPrefix+config.ReadTimeoutWithCli)
-	assert.Contains(t, result, util.ParamPrefix+config.ConnectTimeoutWithCli)
+	assert.Contains(t, result, util.ParamPrefix+config.ProfileParam)
+	assert.Contains(t, result, util.ParamPrefix+config.ReadTimeoutParam)
+	assert.Contains(t, result, util.ParamPrefix+config.ConnectTimeoutParam)
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 

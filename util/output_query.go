@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package util
 
@@ -12,7 +13,7 @@ import (
 	"strings"
 )
 
-// 命令中指定了--cli-output、--cli-query时，根据实际情况构造格式化的输出结果
+// FormatOutput 命令中指定了--cli-output、--cli-query时，根据实际情况构造格式化的输出结果
 func FormatOutput(op *Output, originBody string) (string, error) {
 	processedBody := unicodeToChinese(originBody)
 	var data interface{}
@@ -27,7 +28,7 @@ func FormatOutput(op *Output, originBody string) (string, error) {
 	return result, err
 }
 
-// 命令中指定了--cli-output、--cli-query时，构造格式化输出结果
+// OutputDataByFormat 命令中指定了--cli-output、--cli-query时，构造格式化输出结果
 func OutputDataByFormat(op *Output, processedBody string, data interface{}) (string, error) {
 	if op.Query == NullString {
 		if op.Format == TableFormat || op.Format == TsvFormat {
@@ -40,7 +41,7 @@ func OutputDataByFormat(op *Output, processedBody string, data interface{}) (str
 		}
 	}
 
-	filterValue, err := getSpecifiedValue(op.Query, data, Query)
+	filterValue, err := getSpecifiedValue(op.Query, data, QueryParam)
 	if err != nil {
 		CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
 		return NullString, UseTagError(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
@@ -148,7 +149,7 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
 
 	// 组装表头信息
 	lineCols := list.New()
-	if err := tableHeaderAssemble(lineCols, fields, terminalWide, Query); err != nil {
+	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryParam); err != nil {
 		return NullString, UseTagError(err)
 	}
 
@@ -192,7 +193,7 @@ func arrayOrSliceTableOutput(op *Output, filterData interface{}, terminalWide in
 
 	// 组装表头信息
 	lineCols := list.New()
-	if err := tableHeaderAssemble(lineCols, fields, terminalWide, Query); err != nil {
+	if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryParam); err != nil {
 		return NullString, UseTagError(err)
 	}
 
@@ -346,7 +347,7 @@ func getColumnsWide(fields []string, data interface{}, filter string) map[string
 			lineLen += resultMap[field]
 			continue
 		}
-		newStr, err := getSpecifiedValue(filter+field, data, Query)
+		newStr, err := getSpecifiedValue(filter+field, data, QueryParam)
 		if err != nil {
 			CLIDebug(err.Error())
 		}
@@ -383,7 +384,7 @@ func handleRowNumber(op *Output) ([]string, error) {
 	} else {
 		isNeedNum, err := strconv.ParseBool(op.RowNumber)
 		if err != nil {
-			return fields, errors.New(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), OutputNumWithCli))
+			return fields, errors.New(GetMessageWithTwoParam(MSG_PARAM_INVALID_TYPE_VALUE_ERROR, reflect.Bool.String(), OutputNumParam))
 		}
 		if isNeedNum {
 			fields = append(fields, TableNum)
@@ -440,17 +441,17 @@ type item struct {
 
 type itemSlice []item
 
-// 返回长度值
+// Len 返回长度值
 func (p itemSlice) Len() int {
 	return len(p)
 }
 
-// 重写交换方法
+// Swap 重写交换方法
 func (p itemSlice) Swap(i, j int) {
 	p[i], p[j] = p[j], p[i]
 }
 
-// 重写排序方法
+// Less 重写排序方法
 func (p itemSlice) Less(i, j int) bool {
 	return p[i].itemKey < p[j].itemKey
 }

@@ -59,54 +59,54 @@ func GetLangList() []string {
 
 // GetSysParamDescTip 返回CLI系统参数的描述信息列表
 func GetSysParamDescTip() map[string]string {
-	return map[string]string{ProfileFieldWithCli: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
-		ModeWithCli:            util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
-		util.Debug:             util.GetMessage(util.MSG_DEBUG_USAGE_TIPS),
-		Interactive:            util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
-		RegionWithCli:          util.GetMessage(util.MSG_REGION_USAGE_TIPS),
-		EndpointWithCli:        util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
-		SystemProjectIdWithCli: util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
-		util.Help:              util.GetMessage(util.MSG_HELP_USAGE_TIPS),
-		JsonInputWithCli:       util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
-		OutputColsWithCli:      util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
-		OutputRowsWithCli:      util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
-		util.OutputNumWithCli:  util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
-		AccessKeyWithCli:       util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
-		SecretKeyWithCli:       util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
-		UserNameWithCli:        util.GetMessage(util.MSG_USERNAME_USAGE_TIPS),
-		PasswordWithCli:        util.GetMessage(util.MSG_PASSWORD_USAGE_TIPS),
-		DomainWithCli:          util.GetMessage(util.MSG_DOMAIN_USAGE_TIPS),
-		DomainIdWithCli:        util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS),
-		LangWithCli:            util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())),
-		SecurityTokenWithCli:   util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS),
-		XAuthTokenWithCli:      util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS),
-		ReadTimeoutWithCli:     util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
-		ConnectTimeoutWithCli:  util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
-		util.DryRun:            util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
-		RetryCountWithCli:      util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
-		Level:                  util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())),
-		MaxFileSize:            util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
-		MaxFileNum:             util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)),
-		RetentionPeriod:        util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS),
-		JsonFilterWithCli:      util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIPS),
-		TemplateId:             util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS),
-		DownloadPath:           util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS),
-		CustomFlagWithCli:      util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		CustomKeyWithCli:       util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
-		SkipSecureVerify:       util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Output:                 util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
-		util.Query:             util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
-		AgDomainId:             util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
-		AgDomainName:           util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
-		AgName:                 util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
-		SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS),
-		AgreePrivacyStatement:  util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Offline:                util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Warning:                util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		LocalDea:               util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
-		SsoStartUrl:            util.GetMessage(util.MSG_SSO_START_URL_TIPS),
-		SsoRegion:              util.GetMessage(util.MSG_SSO_REGION_TIPS),
-		util.Skeleton:          util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
+	return map[string]string{ProfileParam: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
+		ModeParam:  util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
+		util.Debug: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS), util.Help: util.GetMessage(util.MSG_HELP_USAGE_TIPS),
+		Interactive:           util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
+		RegionParam:           util.GetMessage(util.MSG_REGION_USAGE_TIPS),
+		Endpoint:              util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
+		ProjectIdParam:        util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
+		JsonInputParam:        util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
+		OutputColsParam:       util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
+		OutputRowsParam:       util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
+		util.OutputNumParam:   util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
+		AccessKeyParam:        util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
+		SecretKeyParam:        util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
+		UserNameParam:         util.GetMessage(util.MSG_USERNAME_USAGE_TIPS),
+		PasswordParam:         util.GetMessage(util.MSG_PASSWORD_USAGE_TIPS),
+		DomainParam:           util.GetMessage(util.MSG_DOMAIN_USAGE_TIPS),
+		DomainIdParam:         util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS),
+		LangParam:             util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())),
+		SecurityTokenParam:    util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS),
+		XAuthTokenParam:       util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS),
+		ReadTimeoutParam:      util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
+		ConnectTimeoutParam:   util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
+		util.DryRun:           util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
+		RetryCountParam:       util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
+		Level:                 util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())),
+		MaxFileSize:           util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
+		MaxFileNum:            util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)),
+		RetentionPeriod:       util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS),
+		JsonFilterParam:       util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIPS),
+		TemplateId:            util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS),
+		DownloadPath:          util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS),
+		CustomFlagParam:       util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		CustomKeyParam:        util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
+		SkipSecureVerify:      util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		Output:                util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
+		util.QueryParam:       util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
+		AgDomainId:            util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
+		AgDomainName:          util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
+		AgName:                util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
+		SourceProfile:         util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS),
+		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		Offline:               util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		Warning:               util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
+		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
+		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
+		Waiter:                util.GetMessage(util.MSG_PARAM_WAITER_TIPS),
+		util.Skeleton:         util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
 }
 
 // IsKeyEmpty 判断map中某个键是否存在及它的值是否为空
@@ -207,19 +207,19 @@ func GetNonParams() []string {
 }
 
 func GetTemplateListParams() []string {
-	return []string{ProfileField, SkipSecureVerify, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
+	return []string{ProfileOldParam, SkipSecureVerify, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func GetTemplateDownloadParams() []string {
-	return []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
+	return []string{TemplateId, DownloadPath, ProfileOldParam, SkipSecureVerify, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func GetUpdateParams() []string {
-	return []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
+	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func GetMetaDownloadParams() []string {
-	return []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
+	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func configureSsoHelp(write io.Writer) {
@@ -230,7 +230,7 @@ func configureSsoHelp(write io.Writer) {
 
 // GetConfigureSsoParams 根据不同的station获取对应的用于configure sso命令的参数
 func GetConfigureSsoParams() []string {
-	return []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
+	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func configureSetHelp(write io.Writer) {
@@ -241,8 +241,8 @@ func configureSetHelp(write io.Writer) {
 
 // GetConfigureSetParams 根据不同的station获取对应的用于configure set命令的参数
 func GetConfigureSetParams() []string {
-	configureSetParams := []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
-		Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
+	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
+		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomFlagOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
 		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
 	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
@@ -274,7 +274,7 @@ func configureListHelp(write io.Writer) {
 
 // GetConfigureListParams 根据不同的station获取对应的用于configure list命令的参数
 func GetConfigureListParams() []string {
-	return []string{CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
+	return []string{CustomFlagOldParam, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
 
 func configureShowHelp(write io.Writer) {
@@ -285,7 +285,7 @@ func configureShowHelp(write io.Writer) {
 
 // GetConfigureShowParams 根据不同的station获取对应的用于configure show命令的参数
 func GetConfigureShowParams() []string {
-	return []string{ProfileField, CustomFlag, Output, util.Query, OutputRows, OutputCols, OutputNum, JsonFilter}
+	return []string{ProfileOldParam, CustomFlagOldParam, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
 
 func configureDeleteHelp(write io.Writer) {
@@ -296,7 +296,7 @@ func configureDeleteHelp(write io.Writer) {
 		if standardParamWithCli, ok := ReservedParamLib[param]; ok {
 			param = standardParamWithCli
 		}
-		if param == ProfileFieldWithCli {
+		if param == ProfileParam {
 			util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(util.MSG_PROFILE_USAGE_TIPS))
 		} else if util.IsElemInSlice(param, BoolTypeParams) {
 			util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
@@ -308,7 +308,7 @@ func configureDeleteHelp(write io.Writer) {
 
 // GetConfigureDeleteParams 根据不同的station获取对应的用于configure delete命令的参数
 func GetConfigureDeleteParams() []string {
-	return []string{ProfileField, CustomFlag, CustomKey}
+	return []string{ProfileOldParam, CustomFlagOldParam, CustomKeyOldParam}
 }
 
 func configureTestHelp(write io.Writer) {
@@ -333,11 +333,11 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 }
 
 func GetExpiredParams() []string {
-	expiredParams := []string{OutputRows, OutputCols, JsonFilter, OutputRowsWithCli, OutputColsWithCli, JsonFilterWithCli}
+	expiredParams := []string{OutputRowsOldParam, OutputColsOldParam, JsonFilterOldParam, OutputRowsParam, OutputColsParam, JsonFilterParam}
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
 		expiredParams = append(expiredParams, AgAuthentication...)
-		expiredParams = append(expiredParams, []string{XAuthToken, XAuthTokenWithCli, UserName, Password, Domain,
-			UserNameWithCli, PasswordWithCli, DomainWithCli}...)
+		expiredParams = append(expiredParams, []string{XAuthTokenOldParam, XAuthTokenParam, UserNameOldParam, PasswordOldParam, DomainOldParam,
+			UserNameParam, PasswordParam, DomainParam}...)
 	}
 	return expiredParams
 }

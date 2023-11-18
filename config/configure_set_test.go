@@ -47,22 +47,22 @@ func TestAutoSetMode(t *testing.T) {
 	paramMap := common.InputParams{}
 	autoSetMode(paramMap, common.Agency)
 	assert.Len(t, paramMap, 1)
-	assert.Equal(t, string(common.Agency), paramMap[ModeWithCli].Value)
+	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
 
 	autoSetMode(paramMap, common.AkSk)
 	assert.Len(t, paramMap, 1)
-	assert.Equal(t, string(common.Agency), paramMap[ModeWithCli].Value)
+	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
 }
 
 func TestSetAuthParam(t *testing.T) {
 	var testParams common.InputParams
 	for _, dea := range util.GetSupportDea() {
 		testParams = common.InputParams{
-			AgDomainId:        &common.InputParam{Value: "test", HasParsed: true},
-			AgDomainName:      &common.InputParam{Value: "test", HasParsed: true},
-			AgName:            &common.InputParam{Value: "test", HasParsed: true},
-			SourceProfile:     &common.InputParam{Value: "test", HasParsed: true},
-			XAuthTokenWithCli: &common.InputParam{Value: "test", HasParsed: true},
+			AgDomainId:      &common.InputParam{Value: "test", HasParsed: true},
+			AgDomainName:    &common.InputParam{Value: "test", HasParsed: true},
+			AgName:          &common.InputParam{Value: "test", HasParsed: true},
+			SourceProfile:   &common.InputParam{Value: "test", HasParsed: true},
+			XAuthTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 		}
 		testProfile := &Profile{}
 		err := testProfile.SetKeyAndNonceByDea(dea)
@@ -73,9 +73,9 @@ func TestSetAuthParam(t *testing.T) {
 		assert.Nil(t, err)
 
 		testParams = common.InputParams{
-			AccessKey:    &common.InputParam{Value: "test", HasParsed: true},
-			SecretKey:    &common.InputParam{Value: "test", HasParsed: true},
-			ProfileField: &common.InputParam{Value: "test", HasParsed: true},
+			AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
+			SecretKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
+			ProfileOldParam:   &common.InputParam{Value: "test", HasParsed: true},
 		}
 		err = setAuthParam(testParams, testProfile)
 		assert.Nil(t, err)
@@ -143,9 +143,9 @@ func TestSetAKSKAuthParam(t *testing.T) {
 	var testParam common.InputParams
 	for _, dea := range util.GetSupportDea() {
 		testParam = common.InputParams{
-			AccessKeyWithCli:     &common.InputParam{Value: "test", HasParsed: true},
-			SecretKeyWithCli:     &common.InputParam{Value: "test", HasParsed: true},
-			SecurityTokenWithCli: &common.InputParam{Value: "test", HasParsed: true},
+			AccessKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
+			SecretKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
+			SecurityTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 		}
 		akSkProfile := &Profile{}
 		err := akSkProfile.SetKeyAndNonceByDea(dea)
@@ -160,9 +160,9 @@ func TestSetAKSKAuthParam(t *testing.T) {
 			return
 		}
 		assert.Equal(t, "test", string(aK))
-		delete(testParam, AccessKeyWithCli)
-		delete(testParam, SecretKeyWithCli)
-		testParam[SecurityTokenWithCli] = &common.InputParam{Value: "test1", HasParsed: true}
+		delete(testParam, AccessKeyParam)
+		delete(testParam, SecretKeyParam)
+		testParam[SecurityTokenParam] = &common.InputParam{Value: "test1", HasParsed: true}
 		err = SetAKSKAuthParam(testParam, akSkProfile)
 		assert.Nil(t, err)
 		sT, err := akSkProfile.getSecToken()
@@ -184,9 +184,9 @@ func TestCheckNewSet_Sso(t *testing.T) {
 	assert.Nil(t, err)
 
 	paramMap = common.InputParams{
-		AgDomainId: &common.InputParam{Value: "test_ag_domain_id", HasParsed: true},
-		AgName:     &common.InputParam{Value: "test_ag_name", HasParsed: true},
-		Mode:       &common.InputParam{Value: string(common.Sso), HasParsed: true}}
+		AgDomainId:   &common.InputParam{Value: "test_ag_domain_id", HasParsed: true},
+		AgName:       &common.InputParam{Value: "test_ag_name", HasParsed: true},
+		ModeOldParam: &common.InputParam{Value: string(common.Sso), HasParsed: true}}
 	err = checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion)))
@@ -194,63 +194,54 @@ func TestCheckNewSet_Sso(t *testing.T) {
 
 func TestCheckNewSet(t *testing.T) {
 	paramMap := common.InputParams{}
-	err := checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
 		util.BracketJoined([]string{string(common.AkSk)}))))
 
 	paramMap[AgDomainId] = &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 
 	paramMap[AgName] = &common.InputParam{Value: "test", HasParsed: true}
 	paramMap[SourceProfile] = &common.InputParam{Value: "test", HasParsed: true}
-	err = checkNewSet(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, string(common.Agency), paramMap[ModeWithCli].Value)
+	assert.Nil(t, checkNewSet(paramMap))
+	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
 
-	delete(paramMap, ModeWithCli)
+	delete(paramMap, ModeParam)
 	delete(paramMap, AgDomainId)
 	delete(paramMap, AgName)
 	delete(paramMap, SourceProfile)
-	paramMap[Mode] = &common.InputParam{Value: string(common.Agency), HasParsed: true}
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+	paramMap[ModeOldParam] = &common.InputParam{Value: string(common.Agency), HasParsed: true}
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 
-	delete(paramMap, Mode)
-	paramMap[AccessKeyWithCli] = &common.InputParam{Value: "TestAK", HasParsed: true}
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
-		AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+	delete(paramMap, ModeOldParam)
+	paramMap[AccessKeyParam] = &common.InputParam{Value: "TestAK", HasParsed: true}
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		AccessKeyParam+util.Comma+SecretKeyParam)))
 
-	paramMap[SecretKeyWithCli] = &common.InputParam{Value: "TestSK", HasParsed: true}
-	err = checkNewSet(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, string(common.AkSk), paramMap[ModeWithCli].Value)
+	paramMap[SecretKeyParam] = &common.InputParam{Value: "TestSK", HasParsed: true}
+	assert.Nil(t, checkNewSet(paramMap))
+	assert.Equal(t, string(common.AkSk), paramMap[ModeParam].Value)
 
-	delete(paramMap, ModeWithCli)
-	delete(paramMap, AccessKeyWithCli)
-	delete(paramMap, SecretKeyWithCli)
-	paramMap[Mode] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+	delete(paramMap, ModeParam)
+	delete(paramMap, AccessKeyParam)
+	delete(paramMap, SecretKeyParam)
+	paramMap[ModeOldParam] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 
-	delete(paramMap, Mode)
-	paramMap[XAuthTokenWithCli] = &common.InputParam{Value: "TestToken", HasParsed: true}
-	err = checkNewSet(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, string(common.XAuthToken), paramMap[ModeWithCli].Value)
+	delete(paramMap, ModeOldParam)
+	paramMap[XAuthTokenParam] = &common.InputParam{Value: "TestToken", HasParsed: true}
+	assert.Nil(t, checkNewSet(paramMap))
+	assert.Equal(t, string(common.XAuthToken), paramMap[ModeParam].Value)
 
-	delete(paramMap, XAuthTokenWithCli)
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenWithCli)))
+	delete(paramMap, XAuthTokenParam)
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.XAuthToken), XAuthTokenParam)))
 
-	paramMap = common.InputParams{ModeWithCli: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true}}
-	err = checkNewSet(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, string(common.EcsAgency), paramMap[ModeWithCli].Value)
+	paramMap = common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true}}
+	assert.Nil(t, checkNewSet(paramMap))
+	assert.Equal(t, string(common.EcsAgency), paramMap[ModeParam].Value)
 }
 
 func TestModifyAndSaveConfiguration(t *testing.T) {
@@ -258,7 +249,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	assert.Nil(t, err)
 	conf.CurrentProfile = "test"
 	inputParams := buildConfigParamMap()
-	inputParams[Lang] = &common.InputParam{Value: util.LangEn}
+	inputParams[LangOldParam] = &common.InputParam{Value: util.LangEn}
 	err = ModifyAndSaveConfiguration(conf, util.NullString, inputParams)
 	assert.Nil(t, err)
 	if err != nil {
@@ -266,23 +257,23 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	}
 	defer util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
 
-	inputParams[Lang] = &common.InputParam{Value: util.LangCn}
-	inputParams[Mode] = &common.InputParam{Value: "test"}
+	inputParams[LangOldParam] = &common.InputParam{Value: util.LangCn}
+	inputParams[ModeOldParam] = &common.InputParam{Value: "test"}
 	err = ModifyAndSaveConfiguration(conf, DefaultStr, inputParams)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, util.BracketJoined(GetShowModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeOldParam, util.BracketJoined(GetShowModeList()))))
 
 	inputParams[AgName] = &common.InputParam{Value: "test"}
 	err = ModifyProfile(conf, DefaultStr, inputParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
-	delete(inputParams, Lang)
+	delete(inputParams, LangOldParam)
 	delete(inputParams, AgName)
-	inputParams[Mode] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
+	inputParams[ModeOldParam] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
 }
 
 func TestSetLangByInputParam(t *testing.T) {
 	c := &configuration{}
-	paramMap := common.InputParams{LangWithCli: &common.InputParam{Value: util.LangCn, HasParsed: true}}
+	paramMap := common.InputParams{LangParam: &common.InputParam{Value: util.LangCn, HasParsed: true}}
 	c.setLangByInputParam(paramMap)
 	assert.Equal(t, util.LangCn, c.Language)
 	assert.Len(t, paramMap, 0)
@@ -331,43 +322,48 @@ func TestSetProfileValue(t *testing.T) {
 	config, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
-	err = setProfileValue(common.InputParams{Mode: &common.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode,
+	err = setProfileValue(common.InputParams{ModeOldParam: &common.InputParam{Value: "test"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeOldParam,
 		util.BracketJoined(GetShowModeList()))))
 
-	err = setProfileValue(common.InputParams{AccessKey: &common.InputParam{Value: "test"}, SecretKey: &common.InputParam{Value: "test"}}, &profile)
+	err = setProfileValue(common.InputParams{AccessKeyOldParam: &common.InputParam{Value: "test"}, SecretKeyOldParam: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyWithCli, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+		AccessKeyParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
 
-	err = setProfileValue(common.InputParams{RetryCount: &common.InputParam{Value: "test"}}, &profile)
+	err = setProfileValue(common.InputParams{RetryCountOldParam: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
-		RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+		RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	err = setProfileValue(common.InputParams{SkipSecureVerify: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		SkipSecureVerify, util.BracketJoined(BoolValueList))))
 
-	err = setProfileValue(common.InputParams{ReadTimeout: &common.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout)))
+	err = setProfileValue(common.InputParams{ReadTimeoutOldParam: &common.InputParam{Value: "test"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeoutOldParam)))
 
-	err = setProfileValue(common.InputParams{ConnectTimeout: &common.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout)))
+	err = setProfileValue(common.InputParams{ConnectTimeoutOldParam: &common.InputParam{Value: "test"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeoutOldParam)))
 
-	err = setProfileValue(common.InputParams{SystemProjectId: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
+	err = setProfileValue(common.InputParams{ProjectIdOldParam: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
+		ProjectIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 
-	err = setProfileValue(common.InputParams{DomainId: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, DomainId, string(profile.AuthMode))))
+	err = setProfileValue(common.InputParams{DomainIdOldParam: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR,
+		DomainIdOldParam, string(profile.AuthMode))))
 
-	err = setProfileValue(common.InputParams{DomainId: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"}, Mode: &common.InputParam{Value: string(common.AkSk)}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
+	err = setProfileValue(common.InputParams{DomainIdOldParam: &common.InputParam{Value: "forTestTooLongProjectIdOrDomainId"},
+		ModeOldParam: &common.InputParam{Value: string(common.AkSk)}}, &profile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
+		DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 
 	profile.AccessKeyId = util.NullString
 	err = setProfileValue(buildConfigParamMap(), &profile)
 	assert.Nil(t, err)
 
 	profile.AccessKeyId = util.NullString
-	err = setProfileValue(common.InputParams{SsoStartUrl: &common.InputParam{Value: "test_start_url"}, SsoRegion: &common.InputParam{Value: "test_sso_region"}}, &profile)
+	err = setProfileValue(common.InputParams{SsoStartUrl: &common.InputParam{Value: "test_start_url"},
+		SsoRegion: &common.InputParam{Value: "test_sso_region"}}, &profile)
 	assert.Nil(t, err)
 }
 

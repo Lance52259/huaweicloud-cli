@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -20,7 +21,7 @@ type xmlMapEntry struct {
 	Value   string `xml:",chardata"`
 }
 
-// 将Map序列化为XML格式的字符串
+// MarshalXML 将Map序列化为XML格式的字符串
 func (bodyMap ApiRequestBodyMap) MarshalXML(e *xml.Encoder, startElement xml.StartElement) error {
 	if len(bodyMap) == 0 {
 		return nil
@@ -66,7 +67,7 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(e *xml.Encoder, startElement xml.Sta
 	return e.EncodeToken(startElement.End())
 }
 
-// 将数组序列化为XML格式的字符串
+// MarshalXML 将数组序列化为XML格式的字符串
 func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
 	if len(bodyItem) == 0 {
 		return nil
@@ -83,8 +84,7 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
 				continue
 			}
 			ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
-			err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
-			if err != nil {
+			if err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps); err != nil {
 				return err
 			}
 		case reflect.Slice, reflect.Array:
@@ -93,8 +93,7 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
 				continue
 			}
 			ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
-			err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
-			if err != nil {
+			if err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps); err != nil {
 				return err
 			}
 		default:
@@ -102,8 +101,7 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
 			if err != nil {
 				return err
 			}
-			err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: valueStr})
-			if err != nil {
+			if err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: valueStr}); err != nil {
 				return err
 			}
 		}
@@ -113,7 +111,7 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
 	return encoder.EncodeToken(startElement.End())
 }
 
-// 判断当前调用的接口是否是特殊接口
+// IsSpecialServiceApi 判断当前调用的接口是否是特殊接口
 func IsSpecialServiceApi(service, operation string) (regionConflictApi, customizeBodyApi bool) {
 	operate := service + util.RefSeparator + operation
 	for _, regionConflictApi := range regionConflictApis {
@@ -133,7 +131,7 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 	return false, false
 }
 
-// 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
+// IsInCustomizeBody 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func IsInCustomizeBody(paramValue *common.InputParam, paramKey string, isCustomize bool) error {
 	var inputStr string
 	if isCustomize {
@@ -156,7 +154,7 @@ func handleParamType(paramValue *common.InputParam, inputStr string, paramKey st
 		return nil
 	}
 	if strings.EqualFold(inputStr, bTip) {
-		if paramKey != config.JsonInput {
+		if paramKey != config.JsonInputOldParam {
 			util.Infoln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIPS, util.GetSupportUrl(util.JsonInputSupport)))
 		}
 		paramValue.ParamPosition = common.ApiPosParam
@@ -170,7 +168,7 @@ func handleParamType(paramValue *common.InputParam, inputStr string, paramKey st
 	return util.UseTagError(util.GetMessage(util.MSG_INVALID_PARAMETER))
 }
 
-// 根据command.customProfile解析获取custom的参数值
+// ParseCustomParamValue 根据command.customProfile解析获取custom的参数值
 func (ctx *Context) ParseCustomParamValue(paramValue *common.InputParam, paramKey string) error {
 	if paramValue.HasParsed {
 		return nil
@@ -180,8 +178,7 @@ func (ctx *Context) ParseCustomParamValue(paramValue *common.InputParam, paramKe
 		if err != nil {
 			return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}
-		err = config.GetCustomParamValue(*(ctx.Command.Conf.CustomProfile), paramKey, paramValue)
-		if err != nil {
+		if err = config.GetCustomParamValue(*(ctx.Command.Conf.CustomProfile), paramKey, paramValue); err != nil {
 			return err
 		}
 	}

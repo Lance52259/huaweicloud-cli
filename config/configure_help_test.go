@@ -12,47 +12,47 @@ import (
 
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
-	paramMap[ProfileField] = "test"
-	paramMap[Mode] = string(common.AkSk)
-	result := IsKeyEmpty(paramMap, Mode)
+	paramMap[ProfileOldParam] = "test"
+	paramMap[ModeOldParam] = string(common.AkSk)
+	result := IsKeyEmpty(paramMap, ModeOldParam)
 	assert.False(t, result)
-	result = IsKeyEmpty(paramMap, OutputRows)
+	result = IsKeyEmpty(paramMap, OutputRowsOldParam)
 	assert.True(t, result)
 }
 
 func TestGetReservedParamValueAndWarning(t *testing.T) {
 	testParams := common.InputParams{
-		ProfileFieldWithCli: &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		ProfileField:        &common.InputParam{Value: "testCustom", HasParsed: true},
+		ProfileParam:    &common.InputParam{Value: "custom.testCustom", HasParsed: true},
+		ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := GetReservedParamValueAndWarning(testParams, ProfileField)
-	assert.Equal(t, ProfileFieldWithCli, paramKey)
+	paramKey, paramValue := GetReservedParamValueAndWarning(testParams, ProfileOldParam)
+	assert.Equal(t, ProfileParam, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 
 	testParams = common.InputParams{
-		ProfileFieldWithCli: &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		Region:              &common.InputParam{Value: "testCustom", HasParsed: true},
+		ProfileParam:   &common.InputParam{Value: "custom.testCustom", HasParsed: true},
+		RegionOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, Region)
-	assert.Equal(t, Region, paramKey)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, RegionOldParam)
+	assert.Equal(t, RegionOldParam, paramKey)
 	assert.Equal(t, "testCustom", paramValue.Value)
 
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, SystemProjectId)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProjectIdOldParam)
 	assert.Equal(t, util.NullString, paramKey)
 	assert.Equal(t, util.NullString, paramValue.Value)
 
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileField)
-	assert.Equal(t, ProfileFieldWithCli, paramKey)
+	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileOldParam)
+	assert.Equal(t, ProfileParam, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 }
 
 func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 	testParams := common.InputParams{
-		ProfileFieldWithCli: &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		ProfileField:        &common.InputParam{Value: "testCustom", HasParsed: true},
+		ProfileParam:    &common.InputParam{Value: "custom.testCustom", HasParsed: true},
+		ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 	}
-	paramKey, paramValue := GetReservedParamAndDeleteRedundant(testParams, ProfileField)
-	assert.Equal(t, ProfileFieldWithCli, paramKey)
+	paramKey, paramValue := GetReservedParamAndDeleteRedundant(testParams, ProfileOldParam)
+	assert.Equal(t, ProfileParam, paramKey)
 	assert.Equal(t, "custom.testCustom", paramValue.Value)
 	assert.Len(t, testParams, 1)
 }
@@ -64,31 +64,31 @@ func TestConfigureInitHelp(t *testing.T) {
 	write.Reset()
 }
 
-var setCmdPartialParams = util.ParamPrefix + SecurityTokenWithCli + `
+var setCmdPartialParams = util.ParamPrefix + SecurityTokenParam + `
     optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS) + `
-  ` + util.ParamPrefix + LangWithCli + `
+  ` + util.ParamPrefix + LangParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())) + `
-  ` + util.ParamPrefix + SystemProjectIdWithCli + `
+  ` + util.ParamPrefix + ProjectIdParam + `
     optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + DomainIdWithCli + `
+  ` + util.ParamPrefix + DomainIdParam + `
     optional    string    ` + util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + CustomFlagWithCli + `
+  ` + util.ParamPrefix + CustomFlagParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + ReadTimeoutWithCli + `
+  ` + util.ParamPrefix + ReadTimeoutParam + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
-  ` + util.ParamPrefix + ConnectTimeoutWithCli + `
+  ` + util.ParamPrefix + ConnectTimeoutParam + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
-  ` + util.ParamPrefix + RetryCountWithCli + `
+  ` + util.ParamPrefix + RetryCountParam + `
     optional    int       ` + util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)) + `
   ` + util.ParamPrefix + SkipSecureVerify + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList))
 
 var akSkParams = `
-  ` + util.ParamPrefix + RegionWithCli + `
+  ` + util.ParamPrefix + RegionParam + `
     optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AccessKeyWithCli + `
+  ` + util.ParamPrefix + AccessKeyParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + util.ParamPrefix + SecretKeyWithCli + `
+  ` + util.ParamPrefix + SecretKeyParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName) + `
   `
 
@@ -96,9 +96,9 @@ func TestConfigureSetHelp(t *testing.T) {
 	configureSetHelp(write)
 	setHelpMessage := `
 Params:
-  ` + util.ParamPrefix + ProfileFieldWithCli + `
+  ` + util.ParamPrefix + ProfileParam + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
-  ` + util.ParamPrefix + ModeWithCli + `
+  ` + util.ParamPrefix + ModeParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
   ` + util.ParamPrefix + Offline + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
@@ -116,10 +116,11 @@ func TestConfigureSetHelp_CaeStation(t *testing.T) {
 	util.Station = "cae"
 	expect := `
 Params:
-  ` + util.ParamPrefix + ProfileFieldWithCli + `
+  ` + util.ParamPrefix + ProfileParam + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
-  ` + util.ParamPrefix + ModeWithCli + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenWithCli + `
+  ` + util.ParamPrefix + ModeParam + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS,
+		util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenParam + `
     optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS) + `
   ` + setCmdPartialParams + `
   ` + util.ParamPrefix + AgDomainName + `

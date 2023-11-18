@@ -40,34 +40,34 @@ func buildAgTokenMap(paramMap map[string]string) {
 	paramMap[config.AgDomainId] = identityAgencyDomainId
 	paramMap[config.AgDomainName] = identityAgencyDomainName
 	paramMap[config.AgName] = identityAgencyName
-	paramMap[config.SystemProjectId] = projectIdScope
-	paramMap[config.Region] = projectNameScope
+	paramMap[config.ProjectIdOldParam] = projectIdScope
+	paramMap[config.RegionOldParam] = projectNameScope
 }
 
 func buildAccountTokenMap(paramMap map[string]string) {
-	paramMap[config.UserName] = identityUserName
-	paramMap[config.Password] = identityPassword
-	paramMap[config.Domain] = identityDomainName
-	paramMap[config.SystemProjectId] = projectIdScope
-	paramMap[config.Region] = projectNameScope
+	paramMap[config.UserNameOldParam] = identityUserName
+	paramMap[config.PasswordOldParam] = identityPassword
+	paramMap[config.DomainOldParam] = identityDomainName
+	paramMap[config.ProjectIdOldParam] = projectIdScope
+	paramMap[config.RegionOldParam] = projectNameScope
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
-	paramMap[config.XAuthToken] = identityTokenId
-	paramMap[config.Region] = projectNameScope
-	paramMap[config.SystemProjectId] = projectIdScope
+	paramMap[config.XAuthTokenOldParam] = identityTokenId
+	paramMap[config.RegionOldParam] = projectNameScope
+	paramMap[config.ProjectIdOldParam] = projectIdScope
 }
 
 func buildAuthScopeParam(params common.InputParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
 	if hasProjectIdParam && profile.ProjectId != util.NullString {
-		params[paramMap[config.SystemProjectId]] = &common.InputParam{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		params[paramMap[config.ProjectIdOldParam]] = &common.InputParam{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
 	if profile.Region != util.NullString {
-		params[paramMap[config.Region]] = &common.InputParam{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		params[paramMap[config.RegionOldParam]] = &common.InputParam{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
-	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionParam))
 }
 
 func replaceObtainTokenParam(certParam common.InputParams, profile *config.Profile, hasProjectIdParam, forAgency bool) (common.InputParams, error) {
@@ -94,16 +94,16 @@ func replaceExchangeTokenParam(profile *config.Profile, hasProjectIdParam bool) 
 	// 添加token信息
 	tempToken, err := profile.GetToken()
 	if err != nil {
-		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenParam, err.Error()))
 	}
 
 	if tempToken == nil {
-		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenWithCli))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenParam))
 	}
 
 	paramMap := make(map[string]string)
 	buildExchangeTokenMap(paramMap)
-	params[paramMap[config.XAuthToken]] = &common.InputParam{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
+	params[paramMap[config.XAuthTokenOldParam]] = &common.InputParam{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
 	if config.IsGlobalService {
 		return params, nil
 	}
@@ -306,7 +306,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, forAgency b
 	if err != nil {
 		return err
 	}
-	if err = profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
+	if err = profile.SetToken(config.XAuthTokenParam, token); err != nil {
 		return err
 	}
 	util.ClearByteMemory(token)
@@ -327,7 +327,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	if err = profile.SetToken(config.XAuthToken, token); err != nil {
+	if err = profile.SetToken(config.XAuthTokenOldParam, token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)
@@ -345,7 +345,7 @@ func buildProfileByAKSK(ctx *model.Context) error {
 
 // 根据Auth参数校验cli-mode的取值
 func checkModeByAuthParams(params common.InputParams, targetMode common.AuthMode) error {
-	modeKey, modeValue := config.GetReservedParamValue(params, config.Mode)
+	modeKey, modeValue := config.GetReservedParamValue(params, config.ModeOldParam)
 	if modeKey != util.NullString && modeValue.Value != string(targetMode) {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR, string(targetMode), modeKey, string(targetMode)))
 	}
@@ -380,7 +380,7 @@ func buildProfileByAccount(ctx *model.Context) error {
 	if err := buildTempTokenProfile(ctx, ctx.Command.Profile); err != nil {
 		return err
 	}
-	modeKey, _ := config.GetReservedParamValue(ctx.Options, config.Mode)
+	modeKey, _ := config.GetReservedParamValue(ctx.Options, config.ModeOldParam)
 	if modeKey != util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_MODE_CANNOT_EXISTS_WITH_ACCOUNT_ERROR, modeKey))
 	}
@@ -393,7 +393,7 @@ func buildProfileByAccount(ctx *model.Context) error {
 
 // 根据命令中的入参token创建临时profile
 func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
-	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthToken)
+	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthTokenOldParam)
 	if err := tempProfile.SetKeyAndNonceByDea(getCtxLocalDea(ctx)); err != nil {
 		return err
 	}
@@ -491,24 +491,24 @@ func convertEcsAgProfileToAKSKProfile(p *config.Profile) error {
 
 // 指定认证模式为ecsAgency
 func isEcsAgencyMode(optionParams common.InputParams) bool {
-	modeKey, modeValue := config.GetReservedParamValue(optionParams, config.Mode)
+	modeKey, modeValue := config.GetReservedParamValue(optionParams, config.ModeOldParam)
 	return modeKey != util.NullString && modeValue.Value == string(common.EcsAgency)
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
 func allParamForAccountExist(certParams common.InputParams) error {
-	unKey, _ := config.GetReservedParamValue(certParams, config.UserName)
-	pwdKey, _ := config.GetReservedParamValue(certParams, config.Password)
-	dmKey, _ := config.GetReservedParamValue(certParams, config.Domain)
+	unKey, _ := config.GetReservedParamValue(certParams, config.UserNameOldParam)
+	pwdKey, _ := config.GetReservedParamValue(certParams, config.PasswordOldParam)
+	dmKey, _ := config.GetReservedParamValue(certParams, config.DomainOldParam)
 	if unKey == util.NullString || pwdKey == util.NullString || dmKey == util.NullString {
 		if unKey == util.NullString {
-			unKey = config.UserNameWithCli
+			unKey = config.UserNameParam
 		}
 		if pwdKey == util.NullString {
-			pwdKey = config.PasswordWithCli
+			pwdKey = config.PasswordParam
 		}
 		if dmKey == util.NullString {
-			dmKey = config.DomainWithCli
+			dmKey = config.DomainParam
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}
@@ -543,7 +543,7 @@ func setProfileFromConfig(ctx *model.Context) error {
 	}
 	// 对原customProfile进行值拷贝,避免构造过程中修改原CustomProfile不需要持久化的内容
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
-	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.Mode)
+	modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.ModeOldParam)
 	if err = tempProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
@@ -583,7 +583,7 @@ func setProfile(ctx *model.Context, regionValue *common.InputParam) error {
 		}
 	}
 	if ctx.Command.HasDomainIdParam || config.IsGlobalService {
-		domainIdKey, domainIdValue := config.GetReservedParamValue(ctx.AuthParams, config.DomainId)
+		domainIdKey, domainIdValue := config.GetReservedParamValue(ctx.AuthParams, config.DomainIdOldParam)
 		if domainIdKey != util.NullString {
 			ctx.DomainIdParam = domainIdValue
 			if err = ctx.Command.Profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {

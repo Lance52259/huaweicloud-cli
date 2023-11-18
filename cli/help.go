@@ -43,18 +43,18 @@ func optionHelp(write io.Writer, flag bool) {
 func getSysParams() []string {
 	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		// 移动云不支持account认证相关参数
-		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
-			config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-			config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-			config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
-			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
+		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam, config.Endpoint,
+			config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam, config.DomainIdParam, config.ProjectIdParam,
+			config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
+			config.ReadTimeoutParam, config.RetryCountParam, config.Output, util.QueryParam, util.OutputNumParam,
+			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.Waiter}
 	}
-	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionWithCli, config.EndpointWithCli,
-		config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
-		config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-		config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-		config.ReadTimeoutWithCli, config.RetryCountWithCli, config.Output, util.Query, util.OutputNumWithCli,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile}
+	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam, config.Endpoint,
+		config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam,
+		config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam, config.ProjectIdParam,
+		config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
+		config.ReadTimeoutParam, config.RetryCountParam, config.Output, util.QueryParam, util.OutputNumParam,
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.Waiter}
 }
 
 // 提示可用服务列表
@@ -150,7 +150,7 @@ func getUsage(param common.InnerParam, serviceCategory, symbol string) string {
 		if paramUsage != util.NullString && !hasEndSymbol(paramUsage) {
 			paramUsage += symbol
 		}
-		paramUsage += getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+		paramUsage += getRegionOrProjectUsage(config.ProjectIdParam)
 	}
 	return paramUsage
 }
@@ -205,7 +205,7 @@ func getRequired(param *common.InnerParam) string {
 }
 
 func getRegionOrProjectUsage(name string) string {
-	if name == config.SystemProjectIdWithCli {
+	if name == config.ProjectIdParam {
 		return util.GetMessage(util.MSG_PROJECT_ID_TIPS)
 	}
 	return util.GetMessage(util.MSG_REGION_ID_TIPS)

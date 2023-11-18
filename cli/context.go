@@ -30,15 +30,19 @@ func BuildCLIContext(ctx *model.Context, regionValue *common.InputParam) error {
 	if err = setProfile(ctx, regionValue); err != nil {
 		return err
 	}
+	ctx.Command.Wait, err = buildWaitInfo(ctx.Options)
+	if err != nil {
+		return err
+	}
 	return checkRetryCount(ctx)
 }
 
 // 调用目标API前校验retryCount是否合法
 func checkRetryCount(ctx *model.Context) error {
 	// 是否需要赋值重试次数
-	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCount)
+	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCountOldParam)
 	if retryCountKey == util.NullString {
-		return config.IsValidRetryCount(config.RetryCountWithCli, ctx.Command.Profile.RetryCount)
+		return config.IsValidRetryCount(config.RetryCountParam, ctx.Command.Profile.RetryCount)
 	}
 	retryCount, err := config.CheckRetryCount(retryCountKey, retryCountValue)
 	if err == nil {
@@ -71,7 +75,7 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 		systemProjectIdValue = inputProjectId.Value
 		return
 	}
-	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.SystemProjectId)
+	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.ProjectIdOldParam)
 	if projectIdKey != util.NullString {
 		ctx.ProjectIdParam = projectIdValue
 		systemProjectIdKey = projectIdKey
@@ -97,7 +101,7 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 			projectIdKey = paramKey
 			projectIdValue = val
 			return
-		} else if paramKey == config.SystemProjectId {
+		} else if paramKey == config.ProjectIdOldParam {
 			projectIdKey = paramKey
 			projectIdValue = val
 		}

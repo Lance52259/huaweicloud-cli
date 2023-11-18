@@ -11,30 +11,30 @@ import (
 
 // BuildInitOutputInfo 构造初始的outputInfo对象
 func BuildInitOutputInfo() *util.OutputInfo {
-	return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsWithCli, TableRowsKey: OutputRowsWithCli, JsonFilterKey: JsonFilterWithCli}
+	return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsParam, TableRowsKey: OutputRowsParam, JsonFilterKey: JsonFilterParam}
 }
 
 func setOutputParamKey(opi *util.OutputInfo, paramKey string) {
-	if paramKey == OutputColsWithCli || paramKey == OutputCols {
+	if paramKey == OutputColsParam || paramKey == OutputColsOldParam {
 		opi.TableColsKey = paramKey
-	} else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
+	} else if paramKey == OutputRowsParam || paramKey == OutputRowsOldParam {
 		opi.TableRowsKey = paramKey
-	} else if paramKey == util.OutputNumWithCli || paramKey == OutputNum {
+	} else if paramKey == util.OutputNumParam || paramKey == OutputNumOldParam {
 		opi.TableNumKey = paramKey
-	} else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
+	} else if paramKey == JsonFilterParam || paramKey == JsonFilterOldParam {
 		opi.JsonFilterKey = paramKey
 	}
 }
 
 func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInfo) error {
-	if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
-		if len(outputValues[JsonFilter]) == 0 {
+	if len(outputValues[OutputRowsOldParam]) != 0 || len(outputValues[OutputColsOldParam]) != 0 {
+		if len(outputValues[JsonFilterOldParam]) == 0 {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		} else {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey+util.RefSeparator+opi.TableRowsKey+util.RefSeparator+opi.TableColsKey))
 		}
 	} else {
-		if len(outputValues[JsonFilter]) != 0 {
+		if len(outputValues[JsonFilterOldParam]) != 0 {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIPS, opi.JsonFilterKey))
 		}
 	}
@@ -42,11 +42,11 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 	if !util.IsElemInSlice(outputValues[Output], outputFormatList) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(outputFormatList)))
 	}
-	if len(outputValues[OutputNum]) != 0 {
+	if len(outputValues[OutputNumOldParam]) != 0 {
 		if outputValues[Output] != util.TableFormat {
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
-		if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+		if !util.IsElemInSlice(outputValues[OutputNumOldParam], BoolValueList) {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList)))
 		}
 	}
@@ -56,16 +56,16 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 // GetColAndRowValues 从入参中获取表格打印的字段和层级数据
 func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
 	var cols []string
-	if !strings.EqualFold(tableParam[OutputNum], util.FalseStr) {
+	if !strings.EqualFold(tableParam[OutputNumOldParam], util.FalseStr) {
 		cols = append(cols, util.TableNum)
 	}
-	if len(tableParam[OutputCols]) > 0 {
-		colParamSlice := strings.Split(tableParam[OutputCols], util.Comma)
+	if len(tableParam[OutputColsOldParam]) > 0 {
+		colParamSlice := strings.Split(tableParam[OutputColsOldParam], util.Comma)
 		cols = append(cols, colParamSlice...)
 	}
 	var rows string
-	if len(tableParam[OutputRows]) > 0 {
-		rows = strings.ReplaceAll(tableParam[OutputRows], util.OneSpaceStr, util.NullString)
+	if len(tableParam[OutputRowsOldParam]) > 0 {
+		rows = strings.ReplaceAll(tableParam[OutputRowsOldParam], util.OneSpaceStr, util.NullString)
 	}
 	return cols, rows
 }
@@ -97,7 +97,7 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputPara
 			setOutputParamKey(opi, paramKey)
 		}
 	}
-	if outputValues[util.Query] != util.NullString && outputValues[Output] == util.NullString {
+	if outputValues[util.QueryParam] != util.NullString && outputValues[Output] == util.NullString {
 		outputValues[Output] = util.JsonFormat
 	}
 	if outputValues[Output] != util.NullString {
@@ -106,22 +106,22 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputPara
 		}
 		opi.QueryOutput = &util.Output{
 			Format:    outputValues[Output],
-			Query:     outputValues[util.Query],
-			RowNumber: outputValues[OutputNum]}
+			Query:     outputValues[util.QueryParam],
+			RowNumber: outputValues[OutputNumOldParam]}
 	} else {
-		if outputValues[JsonFilter] != util.NullString {
-			if outputValues[OutputRows] == util.NullString &&
-				outputValues[OutputCols] == util.NullString &&
-				outputValues[OutputNum] == util.NullString {
-				opi.FilterExpression = outputValues[JsonFilter]
+		if outputValues[JsonFilterOldParam] != util.NullString {
+			if outputValues[OutputRowsOldParam] == util.NullString &&
+				outputValues[OutputColsOldParam] == util.NullString &&
+				outputValues[OutputNumOldParam] == util.NullString {
+				opi.FilterExpression = outputValues[JsonFilterOldParam]
 				return nil
 			}
 			return util.UseTagError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
 		}
-		if outputValues[OutputRows] == util.NullString && outputValues[OutputCols] == util.NullString {
+		if outputValues[OutputRowsOldParam] == util.NullString && outputValues[OutputColsOldParam] == util.NullString {
 			return nil
 		}
-		if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+		if outputValues[OutputNumOldParam] != util.NullString && !util.IsElemInSlice(outputValues[OutputNumOldParam], BoolValueList) {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, opi.TableNumKey, util.BracketJoined(BoolValueList)))
 		}
 		opi.OutputFormat = util.TableFormat

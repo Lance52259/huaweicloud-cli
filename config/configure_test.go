@@ -129,9 +129,9 @@ func createConfigurationForTest(paramMap common.InputParams) (*configuration, er
 	if err != nil {
 		return nil, err
 	}
-	profileName, ok := paramMap[ProfileFieldWithCli]
+	profileName, ok := paramMap[ProfileParam]
 	if !ok {
-		profileName, _ = paramMap[ProfileField]
+		profileName, _ = paramMap[ProfileOldParam]
 	}
 	return c, ModifyProfile(c, profileName.Value, paramMap)
 }
@@ -143,9 +143,9 @@ func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*conf
 		return c, p, err
 	}
 	var got bool
-	profileName, ok := paramMap[ProfileFieldWithCli]
+	profileName, ok := paramMap[ProfileParam]
 	if !ok {
-		profileName, _ = paramMap[ProfileField]
+		profileName, _ = paramMap[ProfileOldParam]
 	}
 	p, got = c.GetProfile(profileName.Value)
 	if !got {
@@ -176,7 +176,7 @@ func TestReadConfigureFile(t *testing.T) {
 }
 
 func TestSourceProfileValid(t *testing.T) {
-	params := common.InputParams{ProfileFieldWithCli: &common.InputParam{Value: "test", HasParsed: true}}
+	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError("test err")}
 	_, err := SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "test err"))
@@ -195,11 +195,11 @@ func TestSourceProfileValid(t *testing.T) {
 	_, err = SourceProfileValid(conf, params, "testA")
 	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
-	sourceProfileMap := common.InputParams{ProfileFieldWithCli: &common.InputParam{Value: "testA", HasParsed: true},
-		ModeWithCli: &common.InputParam{Value: string(common.Agency), HasParsed: true}, RegionWithCli: &common.InputParam{Value: "cn-north-1", HasParsed: true},
+	sourceProfileMap := common.InputParams{ProfileParam: &common.InputParam{Value: "testA", HasParsed: true},
+		ModeParam: &common.InputParam{Value: string(common.Agency), HasParsed: true}, RegionParam: &common.InputParam{Value: "cn-north-1", HasParsed: true},
 		AgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:     &common.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
-		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -208,8 +208,8 @@ func TestSourceProfileValid(t *testing.T) {
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
 
-	sourceProfileMap[ModeWithCli].Value = string(common.AkSk)
-	delete(sourceProfileMap, ProfileFieldWithCli)
+	sourceProfileMap[ModeParam].Value = string(common.AkSk)
+	delete(sourceProfileMap, ProfileParam)
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -217,11 +217,11 @@ func TestSourceProfileValid(t *testing.T) {
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		"testA", string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+		"testA", string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 
-	sourceProfileMap = common.InputParams{ModeWithCli: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
-		RegionWithCli:          &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap = common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
+		RegionParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -330,7 +330,7 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	c.Language = "test"
 	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 	c.Language = util.LangCn
 	c.Offline = "test"
 	err = c.SetGlobalVarsByConfigure(false)
@@ -372,7 +372,7 @@ func TestCheckAndSetLang(t *testing.T) {
 	c.Language = "test"
 	err = c.checkAndSetLang(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 	err = c.checkAndSetLang(true)
 	assert.Nil(t, err)
 }
@@ -427,10 +427,10 @@ func TestCheckAgreePrivacy(t *testing.T) {
 }
 
 func TestModifyAndSaveProfile(t *testing.T) {
-	paramMap := common.InputParams{ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		Region:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &common.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &common.InputParam{Value: "TestSK", HasParsed: true}}
+	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -449,17 +449,17 @@ func TestModifyAndSaveProfile(t *testing.T) {
 }
 
 func TestModifyCommonConfig(t *testing.T) {
-	akSkParamMap := common.InputParams{ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		Region:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &common.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &common.InputParam{Value: "TestSK", HasParsed: true}}
+	akSkParamMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	inputParam := common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true},
-		LangWithCli:           &common.InputParam{Value: util.LangCn, HasParsed: true},
+		LangParam:             &common.InputParam{Value: util.LangCn, HasParsed: true},
 		Offline:               &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
 		Warning:               &common.InputParam{Value: util.FalseStr, HasParsed: true}}

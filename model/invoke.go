@@ -41,7 +41,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, req.URL.Scheme))
 	}
 	req.Header.Add(HeaderUserAgent, getUserAgentValue())
-	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	if err != nil {
 		return nil, err
 	}

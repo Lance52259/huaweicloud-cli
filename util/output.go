@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
 package util
 
@@ -19,7 +20,7 @@ import (
 
 var minColWide = 3
 
-// 当命令中指定--cli-output-rows、--cli-output-cols时，将originBody字符串表格化输出
+// TableOutput 当命令中指定--cli-output-rows、--cli-output-cols时，将originBody字符串表格化输出
 func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
 	processedBody := unicodeToChinese(originBody)
 	var value interface{}
@@ -34,7 +35,7 @@ func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
 	return tableLines, nil
 }
 
-// 当命令中指定--cli-output-rows、--cli-output-cols时，从value中获取table格式的字符串
+// GetTableLines 当命令中指定--cli-output-rows、--cli-output-cols时，从value中获取table格式的字符串
 func GetTableLines(outputDef *OutputInfo, value interface{}) (string, error) {
 	// 根元素处理
 	handled, err := rootElementHandle(outputDef, value)
@@ -952,7 +953,7 @@ func writeRune(b *strings.Builder, r rune) {
 	}
 }
 
-// 格式化输出: 对originBody过滤并以 table/json/tsv 输出过滤结果
+// ProcessOutput 格式化输出: 对originBody过滤并以 table/json/tsv 输出过滤结果
 func ProcessOutput(originBody string, opi *OutputInfo, write io.Writer) {
 	if len(originBody) == 0 {
 		return

@@ -38,7 +38,7 @@ func InitConfigure() {
 		}
 	}
 	util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIPS, util.GetSupportUrl(util.AuthSupport)))
-	configureInitParams := []string{AccessKey, SecretKey, Region}
+	configureInitParams := []string{AccessKeyOldParam, SecretKeyOldParam, RegionOldParam}
 	paramMap := make(common.InputParams, len(configureInitParams))
 	for _, param := range configureInitParams {
 		for flag := 0; ; flag++ {
@@ -99,7 +99,7 @@ func getInitParam(paramMap common.InputParams, paramKey string) error {
 		return nil
 	}
 	fmt.Print(initParamKey)
-	if paramKey == SecretKey {
+	if paramKey == SecretKeyOldParam {
 		input, err = readInitSk(paramKey, initParamKey)
 	} else {
 		input, _, err = bufio.NewReader(os.Stdin).ReadLine()

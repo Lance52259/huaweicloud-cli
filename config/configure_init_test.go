@@ -41,9 +41,9 @@ func TestInitConfigure(t *testing.T) {
 
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
-	paramMap := common.InputParams{ProfileField: &common.InputParam{Value: DefaultStr, HasParsed: true},
-		AccessKey: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
-		SecretKey: &common.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
+	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: DefaultStr, HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
 	newC, p, err := getConfigurationAndOriginProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -87,26 +87,26 @@ func TestGetInitParam(t *testing.T) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	profile.SetConfiguration(c)
-	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = profile.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	paramMap := common.InputParams{}
-	assert.Nil(t, getInitParam(paramMap, XAuthToken))
-	util.EqualError(t, getInitParam(paramMap, AccessKey), fmt.Sprint(util.UseError, io.EOF.Error()))
+	assert.Nil(t, getInitParam(paramMap, XAuthTokenOldParam))
+	util.EqualError(t, getInitParam(paramMap, AccessKeyOldParam), fmt.Sprint(util.UseError, io.EOF.Error()))
 	if util.IsWindows() {
-		util.EqualError(t, getInitParam(paramMap, SecretKey), fmt.Sprint(util.UseError, "The handle is invalid."))
+		util.EqualError(t, getInitParam(paramMap, SecretKeyOldParam), fmt.Sprint(util.UseError, "The handle is invalid."))
 	} else {
-		util.EqualError(t, getInitParam(paramMap, SecretKey), fmt.Sprint(util.UseError, "inappropriate ioctl for device"))
+		util.EqualError(t, getInitParam(paramMap, SecretKeyOldParam), fmt.Sprint(util.UseError, "inappropriate ioctl for device"))
 	}
 }
 
 func TestCheckInitParamValid(t *testing.T) {
 	paramValue := []byte("test")
-	err := checkInitParamValid(paramValue, Region, AKSKConfigureParamMessage[Region])
+	err := checkInitParamValid(paramValue, RegionOldParam, AKSKConfigureParamMessage[RegionOldParam])
 	assert.Nil(t, err)
-	err = checkInitParamValid(paramValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	err = checkInitParamValid(paramValue, SecretKeyOldParam, AKSKConfigureParamMessage[SecretKeyOldParam])
 	assert.Nil(t, err)
 	paramValue = []byte(util.NullString)
-	err = checkInitParamValid(paramValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	err = checkInitParamValid(paramValue, SecretKeyOldParam, AKSKConfigureParamMessage[SecretKeyOldParam])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
@@ -125,9 +125,9 @@ func TestCheckReConfirmValue(t *testing.T) {
 
 func TestCheckInitSk(t *testing.T) {
 	skValue := []byte("test")
-	err := checkInitSk(skValue, SecretKey, AKSKConfigureParamMessage[SecretKey])
+	err := checkInitSk(skValue, SecretKeyOldParam, AKSKConfigureParamMessage[SecretKeyOldParam])
 	assert.NotNil(t, err)
-	err = checkInitSk([]byte(util.NullString), SecretKey, AKSKConfigureParamMessage[SecretKey])
+	err = checkInitSk([]byte(util.NullString), SecretKeyOldParam, AKSKConfigureParamMessage[SecretKeyOldParam])
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 

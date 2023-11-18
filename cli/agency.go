@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
@@ -61,11 +62,11 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 		credParams[index] = paramStr
 	}
 	agProfile.AuthMode = common.AkSk
-	err := agProfile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credParams[0]), []byte(credParams[1]))
+	err := agProfile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, []byte(credParams[0]), []byte(credParams[1]))
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	err = agProfile.SetSecToken(config.SecurityTokenWithCli, []byte(credParams[2]))
+	err = agProfile.SetSecToken(config.SecurityTokenParam, []byte(credParams[2]))
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
@@ -260,7 +261,7 @@ func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	if err = ctx.Command.Profile.SetToken(config.XAuthTokenWithCli, token); err != nil {
+	if err = ctx.Command.Profile.SetToken(config.XAuthTokenParam, token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)

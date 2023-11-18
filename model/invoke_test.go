@@ -95,7 +95,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		return
 	}
-	bodyMap, err := SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	bodyMap, err := SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	assert.Nil(t, bodyMap)
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
@@ -108,7 +108,7 @@ func TestSendSimpleRequest(t *testing.T) {
 	}
 
 	request.Header.Add(util.HeaderContentType, JsonContentType)
-	bodyMap, err = SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+	bodyMap, err = SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	assert.Nil(t, err)
 	assert.NotNil(t, bodyMap.Body)
 }

@@ -21,8 +21,8 @@ func TestIsArrayParamType(t *testing.T) {
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
 	testParams := common.InputParams{
-		config.ProfileFieldWithCli: &common.InputParam{Value: "notExistWithCli"},
-		config.ProfileField:        &common.InputParam{Value: "notExist"},
+		config.ProfileParam:    &common.InputParam{Value: "notExistWithCli"},
+		config.ProfileOldParam: &common.InputParam{Value: "notExist"},
 	}
 	cmd := NewMiddleCommand(&config.Conf{CustomProfile: &config.Profile{}}, nil)
 	err := cmd.GetSystemCommandCustomProfile(testParams)
@@ -62,7 +62,7 @@ func TestHaveParsedJsonInput(t *testing.T) {
 	}
 	has := ctx.HaveParsedJsonInput()
 	assert.False(t, has)
-	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInput, JsonFile: "testJsonValue", Content: &Skeleton{
+	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInputOldParam, JsonFile: "testJsonValue", Content: &Skeleton{
 		Body: map[string]interface{}{"test1": "test", "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}}}}}
 	has = ctx.HaveParsedJsonInput()
 	assert.True(t, has)

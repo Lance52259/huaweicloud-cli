@@ -330,7 +330,7 @@ func (c *configuration) checkAndSetLang(configureFlag bool) error {
 		util.SetMessageByLang(c.Language)
 	} else if !configureFlag {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli))
+			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam))
 	}
 	util.SetLanguageVars(util.MsgLang)
 	return nil

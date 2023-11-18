@@ -43,29 +43,29 @@ func (c *configuration) setLocalDea(localDea util.Dea) {
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
 func autoSetMode(paramMap common.InputParams, certMode common.AuthMode) {
-	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
+	modeKey, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
 	if modeKey == util.NullString {
 		modeValue.Value = string(certMode)
 		modeValue.HasParsed = true
-		paramMap[ModeWithCli] = modeValue
+		paramMap[ModeParam] = modeValue
 	}
 }
 
 func setProfileValue(paramMap common.InputParams, profile *Profile) error {
 	var err error
-	_, profileName := GetReservedParamValue(paramMap, ProfileField)
+	_, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	profile.setProfileName(profileName.Value)
-	modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
+	modeKey, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
 	if err = profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
 	if err = setAuthParam(paramMap, profile); err != nil {
 		return err
 	}
-	_, regionValue := GetReservedParamValue(paramMap, Region)
+	_, regionValue := GetReservedParamValue(paramMap, RegionOldParam)
 	profile.setRegion(regionValue.Value)
 
-	retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
+	retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCountOldParam)
 	if err = profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
 		return util.UseTagError(err)
 	}
@@ -78,21 +78,21 @@ func setProfileValue(paramMap common.InputParams, profile *Profile) error {
 	_, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
 	profile.setExpiredTime(expiresAtParamValue.Value)
 
-	readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeout)
+	readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeoutOldParam)
 	if err = profile.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
-	connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeout)
+	connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeoutOldParam)
 	if err = profile.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 
-	systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, SystemProjectId)
+	systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, ProjectIdOldParam)
 	if err = profile.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 
-	if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainId); domainIdValue.Value != util.NullString {
+	if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainIdOldParam); domainIdValue.Value != util.NullString {
 		if profile.AuthMode != common.AkSk {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
 		}
@@ -111,7 +111,7 @@ func setAuthParam(paramMap common.InputParams, profile *Profile) error {
 	if err := SetAKSKAuthParam(paramMap, profile); err != nil {
 		return err
 	}
-	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
+	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthTokenOldParam)
 	return profile.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
 }
 
@@ -158,8 +158,8 @@ func setAgAuthParam(paramMap common.InputParams, profile *Profile) {
 
 // SetAKSKAuthParam 向配置项中设置AKSK模式相关参数
 func SetAKSKAuthParam(paramMap common.InputParams, profile *Profile) error {
-	akName, akValue := GetReservedParamValue(paramMap, AccessKey)
-	skName, skValue := GetReservedParamValue(paramMap, SecretKey)
+	akName, akValue := GetReservedParamValue(paramMap, AccessKeyOldParam)
+	skName, skValue := GetReservedParamValue(paramMap, SecretKeyOldParam)
 	var err error
 	if akName != util.NullString && skName != util.NullString {
 		if err = profile.checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value)); err != nil {
@@ -168,7 +168,7 @@ func SetAKSKAuthParam(paramMap common.InputParams, profile *Profile) error {
 		if err = profile.SetAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
-		stName, stValue := GetReservedParamValue(paramMap, SecurityToken)
+		stName, stValue := GetReservedParamValue(paramMap, SecurityTokenOldParam)
 		if err = profile.SetSecToken(stName, []byte(stValue.Value)); err != nil {
 			return err
 		}
@@ -270,7 +270,7 @@ func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap c
 }
 
 func (c *configuration) setLangByInputParam(paramMap common.InputParams) {
-	langKey, langValue := GetReservedParamValue(paramMap, Lang)
+	langKey, langValue := GetReservedParamValue(paramMap, LangOldParam)
 	if langValue.Value != util.NullString {
 		c.setLanguage(langValue.Value)
 		delete(paramMap, langKey)
@@ -325,7 +325,7 @@ func ModifyProfile(configuration *configuration, profileName string, paramMap co
 
 // 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求
 func checkNewSet(paramMap common.InputParams) error {
-	_, modeValue := GetReservedParamValue(paramMap, Mode)
+	_, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
 	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
 	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)
 	tkExist := AnyTargetParamExist(TokenAuthentication, paramMap)
@@ -344,7 +344,8 @@ func checkNewSet(paramMap common.InputParams) error {
 		}
 		autoSetMode(paramMap, common.Sso)
 	} else if modeValue.Value == string(common.Sso) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
+			SsoStartUrl+util.Comma+SsoRegion))
 	}
 	if akSkExist {
 		if err := AllParamForAkSkExist(paramMap); err != nil {
@@ -352,12 +353,13 @@ func checkNewSet(paramMap common.InputParams) error {
 		}
 		autoSetMode(paramMap, common.AkSk)
 	} else if modeValue.Value == string(common.AkSk) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
+			AccessKeyParam+util.Comma+SecretKeyParam))
 	}
 	if tkExist {
 		autoSetMode(paramMap, common.XAuthToken)
 	} else if modeValue.Value == string(common.XAuthToken) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenWithCli))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
 	}
 	if !agExist && !akSkExist && !tkExist && !ssoExist && modeValue.Value != string(common.EcsAgency) {
 		modeList := GetShowModeList()

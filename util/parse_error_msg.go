@@ -1,3 +1,4 @@
+// Package util
 // Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
 package util
 
@@ -6,12 +7,11 @@ import (
 	"strings"
 )
 
-// 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
+// GetErrInfo 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
 func GetErrInfo(originStr string) (errorCode string, errorMsg string) {
 	processedBody := unicodeToChinese(originStr)
 	var dateMap interface{}
-	err := ConvertStrToMap(processedBody, &dateMap)
-	if err != nil {
+	if err := ConvertStrToMap(processedBody, &dateMap); err != nil {
 		CLIDebug("Failed to convert string to map. Cause: " + err.Error())
 		return
 	}

@@ -81,9 +81,10 @@ func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 
 // 构建不同站点支持的非cli-的系统参数
 func buildSysNoCliParams() []string {
-	sysNoCliParams := []string{config.Region, config.AccessKey, config.SecretKey, config.DomainId, config.ProfileField,
-		config.SystemProjectId, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
-		config.ReadTimeout, config.ConnectTimeout, config.RetryCount, config.XAuthToken, config.SecurityToken, config.JsonFilter}
+	sysNoCliParams := []string{config.RegionOldParam, config.AccessKeyOldParam, config.SecretKeyOldParam, config.DomainIdOldParam,
+		config.ProfileOldParam, config.ProjectIdOldParam, config.ModeOldParam, config.JsonInputOldParam, config.OutputColsOldParam,
+		config.OutputRowsOldParam, config.OutputNumOldParam, config.ReadTimeoutOldParam, config.ConnectTimeoutOldParam,
+		config.RetryCountOldParam, config.XAuthTokenOldParam, config.SecurityTokenOldParam, config.JsonFilterOldParam}
 	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		sysNoCliParams = append(sysNoCliParams, config.AccountAuthentication...)
 	}
@@ -92,8 +93,8 @@ func buildSysNoCliParams() []string {
 
 // 构建不同站点支持的cli-的系统参数
 func buildSysCliParams() []string {
-	sysCliParams := []string{config.Output, util.Query, config.AgDomainId, config.AgDomainName, config.AgName,
-		config.SourceProfile, config.SkipSecureVerify, config.EndpointWithCli, config.Warning}
+	sysCliParams := []string{config.Output, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
+		config.SourceProfile, config.SkipSecureVerify, config.Endpoint, config.Warning, config.Waiter}
 	return config.AddDeaParamByStation(sysCliParams)
 }
 
@@ -107,7 +108,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *common.InputPara
 	ctx.associateMatchParam(paramValue, paramKey)
 	if IsMatch(paramValue.MatchedApiType) {
 		apiParam := paramValue.MatchedApiParam
-		if apiParam.GetParamName() == config.XAuthToken && ParamPosition(apiParam.Position) == Header {
+		if apiParam.GetParamName() == config.XAuthTokenOldParam && ParamPosition(apiParam.Position) == Header {
 			return ctx.parseAndAddSysParamToCtx(paramKey, paramValue, apiParam.Format == common.PasswordFormat)
 		}
 		if !isReservedParam {
@@ -322,8 +323,8 @@ func isAuthParamWithCli(input string) bool {
 
 // GetCertifySysParams 判断入参是否与CLI预留权限参数重名
 func GetCertifySysParams() []string {
-	certifySysParams := []string{config.AccessKey, config.SecretKey, config.DomainId, config.XAuthToken,
-		config.SecurityToken, config.SystemProjectId, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
+	certifySysParams := []string{config.AccessKeyOldParam, config.SecretKeyOldParam, config.DomainIdOldParam, config.XAuthTokenOldParam,
+		config.SecurityTokenOldParam, config.ProjectIdOldParam, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
 		config.AgName, config.SourceProfile}
 	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		certifySysParams = append(certifySysParams, config.AccountAuthentication...)

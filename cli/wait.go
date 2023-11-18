@@ -3,98 +3,136 @@
 package cli
 
 import (
-	"bytes"
+	"fmt"
+	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
-	"net/http"
-	"time"
+	"sort"
+	"strings"
 )
 
-type WaitContext struct {
-	WaitRequest  model.CLIRequest
-	debugRequest model.CLIDebugRequest
-	profile      *config.Profile
-	JobId        string
-	Response     *http.Response
-	WaitOpera    *model.WaitDefinition
+const (
+	defaultTimeout  = 180
+	defaultInterval = 5
+	maxTimeout      = 600
+	minTimeout      = 1
+	maxInterval     = 10
+	minInterval     = 2
+)
+
+func buildWaitInfo(optionParams common.InputParams) (*model.WaitInfo, error) {
+	paramKey, paramValue := config.GetReservedParamValue(optionParams, config.Waiter)
+	if paramKey == util.NullString {
+		return nil, nil
+	}
+	if paramValue == nil || strings.TrimSpace(paramValue.Value) == util.NullString {
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+	}
+	waitParam := make(map[string]interface{})
+	if err := util.ConvertStrToMap(paramValue.Value, &waitParam); err != nil {
+		return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
+	}
+	return checkWaitParam(waitParam)
 }
 
-func buildWaitContext(cliContext *model.Context, response *http.Response) (*WaitContext, error) {
-	waitCtx := new(WaitContext)
-	waitCtx.profile = cliContext.Command.Profile
-	bodyBytes, err := io.ReadAll(response.Body)
-	if err != nil {
-		return waitCtx, util.CliTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
+func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
+	waitInfo := &model.WaitInfo{}
+	if exprValue, ok := waitParam["expr"]; ok {
+		expr, ok := exprValue.(string)
+		if !ok {
+			return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "expr",
+				util.GetMessage(util.MSG_PARAM_WAITER_STRING_TYPE_ERROR)))
+		}
+		waitInfo.Expr = expr
+		delete(waitParam, "expr")
+	} else {
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.Waiter, "expr"))
 	}
 
-	var bodyMap = make(map[string]interface{})
-	err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-	if err != nil {
-		return waitCtx, util.OpenApiTagError(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.Command.Operation, err.Error()))
+	if toValue, ok := waitParam["to"]; ok {
+		to, ok := toValue.(string)
+		if !ok {
+			return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "to",
+				util.GetMessage(util.MSG_PARAM_WAITER_STRING_TYPE_ERROR)))
+		}
+		waitInfo.To = to
+		delete(waitParam, "to")
+	} else {
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.Waiter, "to"))
 	}
-	// 把response的body内容重新写入，供后续读取
-	response.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-	waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
-	return waitCtx, nil
-}
-
-func (wCtx *WaitContext) setWaitRequest() {
-	waitMap := make(map[string]string)
-	waitMap["region"] = wCtx.profile.Region
-	waitMap[model.ApiParamProjectId] = wCtx.profile.Region
-	waitMap["job_id"] = wCtx.JobId
-	wCtx.WaitRequest.Path = assignToPath(wCtx.WaitOpera.Path, waitMap)
-	wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
-	wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
-}
-
-func (wCtx *WaitContext) doWait(write io.Writer) {
-	wCtx.setWaitRequest()
-
-	var leftLoopCount = maxWaitLoop
-	for ; leftLoopCount > 0; leftLoopCount-- {
-		// wait 5s
-		time.Sleep(5 * time.Second)
-		response, err := restInvoke(&(wCtx.WaitRequest), &(wCtx.debugRequest), wCtx.profile, write)
+	if timeOutValue, ok := waitParam["timeout"]; ok {
+		timeout, err := checkTimeout(timeOutValue)
 		if err != nil {
-			util.Errorln(err)
-			break
+			return waitInfo, err
 		}
-		bodyBytes, err := util.GetResponseBody(response, true)
-		if err != nil {
-			util.Errorln(util.OpenApiTagError(err))
-			break
-		}
-		var bodyMap = make(map[string]interface{})
-		err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-		if err != nil {
-			util.Errorln(util.CliTagError(err))
-			break
-		}
-
-		if isJobFinish(bodyMap, wCtx.WaitOpera) {
-			// 把response的body内容重新写入，供后续读取
-			response.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-			wCtx.Response = response
-			return
-		}
+		waitInfo.Timeout = timeout
+		delete(waitParam, "timeout")
+	} else {
+		waitInfo.Timeout = defaultTimeout
 	}
 
-	if leftLoopCount > 0 {
-		util.Errorln(util.CliTagError(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR)))
+	if intervalValue, ok := waitParam["interval"]; ok {
+		interval, err := checkInterval(intervalValue)
+		if err != nil {
+			return waitInfo, err
+		}
+		waitInfo.Interval = interval
+		delete(waitParam, "interval")
+	} else {
+		waitInfo.Interval = defaultInterval
 	}
-	util.Errorln(util.CliTagError(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR)))
+
+	return waitInfo, checkExtraParam(waitParam)
 }
 
-func isJobFinish(statusMap map[string]interface{}, waitOpera *model.WaitDefinition) bool {
-	for index := 0; index < len(waitOpera.Status); index++ {
-		if statusMap["status"] == waitOpera.Status[index] {
-			return false
-		}
+func checkTimeout(timeOutValue interface{}) (int, error) {
+	timeoutFloat, ok := timeOutValue.(float64)
+	if !ok || timeoutFloat != float64(int64(timeoutFloat)) {
+		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "timeout",
+			util.GetMessage(util.MSG_PARAM_WAITER_INT_TYPE_ERROR)))
 	}
+	timeout := int(timeoutFloat)
+	if timeout < minTimeout || timeout > maxTimeout {
+		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "timeout",
+			fmt.Sprintf("Min.: %d; max.: %d", minTimeout, maxTimeout)))
+	}
+	return timeout, nil
+}
 
-	return true
+func checkInterval(intervalValue interface{}) (int, error) {
+	intervalFloat, ok := intervalValue.(float64)
+	if !ok || intervalFloat != float64(int64(intervalFloat)) {
+		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "interval",
+			util.GetMessage(util.MSG_PARAM_WAITER_INT_TYPE_ERROR)))
+	}
+	interval := int(intervalFloat)
+	if interval < minInterval || interval > maxInterval {
+		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "interval",
+			fmt.Sprintf("Min.: %d; max.: %d", minInterval, maxInterval)))
+	}
+	return interval, nil
+}
+
+func checkExtraParam(waitParam map[string]interface{}) error {
+	if len(waitParam) <= 0 {
+		return nil
+	}
+	keys := getMapKeys(waitParam)
+	if len(keys) > 5 {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.Waiter,
+			strings.Join(keys[0:5], ",")))
+	}
+	return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.Waiter,
+		strings.Join(keys, ",")))
+}
+
+func getMapKeys(m map[string]interface{}) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }

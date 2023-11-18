@@ -28,17 +28,17 @@ func TestSortPromptSuggest(t *testing.T) {
 
 	suggestList = []prompt.Suggest{
 		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
-		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
+		{Text: util.ParamPrefix + config.RegionParam, Description: config.RegionParam},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
+	assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
 
 	suggestList = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
+		{Text: util.ParamPrefix + config.RegionParam, Description: config.RegionParam},
 		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
+	assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
 
 	suggestList = []prompt.Suggest{
 		{Text: "--ag.name", Description: "(required) 委托名"},

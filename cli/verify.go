@@ -62,7 +62,7 @@ func isInParamWhitelist(param common.InnerParam, serviceCategory string) bool {
 			(name == apiParamDomainId && config.IsGlobalService)
 	}
 	return param.Position == string(model.Header) &&
-		util.IsElemInSliceIgnoreCase(name, []string{config.XAuthToken, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
+		util.IsElemInSliceIgnoreCase(name, []string{config.XAuthTokenOldParam, model.HeaderAuthorization, model.HeaderDate, util.HeaderContentType})
 }
 
 // 判断是否缺少此必填参数
@@ -71,11 +71,11 @@ func requiredParamMissed(param common.InnerParam, serviceCategory string) bool {
 }
 
 func isJsonInput(ctx *model.Context) error {
-	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInput)
+	jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(ctx.InputParams, config.JsonInputOldParam)
 	if jsonInputKey == util.NullString {
 		return nil
 	}
-	if jsonInputKey == config.JsonInputWithCli {
+	if jsonInputKey == config.JsonInputParam {
 		return parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)

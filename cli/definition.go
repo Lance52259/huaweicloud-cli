@@ -33,7 +33,7 @@ var (
 )
 
 var (
-	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
+	reqAuthHeader        = []string{config.XAuthTokenOldParam, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
 )
 

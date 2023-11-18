@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/common"
@@ -10,7 +11,10 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
+	"io"
+	"net/http"
 	"testing"
+	"time"
 )
 
 var write = new(bytes.Buffer)
@@ -39,9 +43,9 @@ func TestCommand(t *testing.T) {
 	write.Reset()
 
 	serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup",
-		util.ParamPrefix + config.AccessKey + util.EqualSign + "TESTACCESSKEYIDVALUE",
-		util.ParamPrefix + config.SecretKey + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
-		util.ParamPrefix + config.RegionWithCli + util.EqualSign + "br-iaas-odin1",
+		util.ParamPrefix + config.AccessKeyOldParam + util.EqualSign + "TESTACCESSKEYIDVALUE",
+		util.ParamPrefix + config.SecretKeyOldParam + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
+		util.ParamPrefix + config.RegionParam + util.EqualSign + "br-iaas-odin1",
 		util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + "test"}
 	context, region, err := getContextForTest(serviceCmd)
 	assert.Nil(t, err)
@@ -214,6 +218,61 @@ func TestPrintOperationParams(t *testing.T) {
 `
 	assert.Equal(t, except, write.String())
 	write.Reset()
+}
+
+func TestWaitExecute(t *testing.T) {
+	bodyStr := `{"vpcs": [{"name": "test"}]}`
+	resp := &http.Response{Body: io.NopCloser(bytes.NewBufferString(bodyStr))}
+	ctx := model.NewContext()
+	ctx.Command.Wait = &model.WaitInfo{Expr: "request_id", To: "0"}
+	ctx.Command.Output = config.BuildInitOutputInfo()
+	waitExecute(ctx, resp, model.CLIRequest{})
+
+	bodyStr = `{"request_id": 0,"vpcs": [{"name": "test"}]}`
+	resp.StatusCode = 200
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
+	waitExecute(ctx, resp, model.CLIRequest{})
+}
+
+func TestParseRspForWait(t *testing.T) {
+	resp := &http.Response{}
+	waiter := &model.WaitInfo{Expr: "aa", To: "0"}
+	wait, success, err := parseRspForWait(resp, waiter, time.Now().Unix())
+	assert.False(t, wait)
+	assert.False(t, success)
+	util.EqualError(t, err, util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))
+
+	bodyStr := `{"request_id": 0,"vpcs": [{"name": "test"}]}`
+	resp.StatusCode = 200
+	resp.Body = io.NopCloser(bytes.NewBufferString(bodyStr))
+	wait, success, err = parseRspForWait(resp, waiter, time.Now().Unix())
+	assert.False(t, wait)
+	assert.False(t, success)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "expr",
+		reBuildError(util.GetMessage(util.MSG_EMPTY_DATA_TO_PRINT_ERROR)))))
+
+	waiter.Expr = "request_id"
+	wait, success, err = parseRspForWait(resp, waiter, time.Now().Unix())
+	assert.False(t, wait)
+	assert.True(t, success)
+	assert.Nil(t, err)
+
+	waiter.To = "request_id"
+	wait, success, err = parseRspForWait(resp, waiter, int64(0))
+	assert.False(t, wait)
+	assert.False(t, success)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithThreeParam(util.MSG_WAITER_TIMEOUT_ERROR,
+		waiter.Expr, "0", "request_id")))
+}
+
+func TestReBuildError(t *testing.T) {
+	errMsg := util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, util.GetMessage(util.MSG_EMPTY_DATA_TO_PRINT_ERROR))
+	assert.Equal(t, util.GetMessage(util.MSG_EMPTY_DATA_TO_PRINT_ERROR), reBuildError(errMsg))
+
+	errMsg = util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, util.GetMessageWithTwoParam(
+		util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, util.QueryParam, util.RightBracket))
+	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "expr", util.RightBracket),
+		reBuildError(errMsg))
 }
 
 func TestAppendStrip(t *testing.T) {
