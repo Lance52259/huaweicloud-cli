@@ -203,7 +203,10 @@ func waitExecute(ctx *model.Context, response *http.Response, cliRequest model.C
 			break
 		}
 		if firstWait {
-			go util.SpinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_WAITER_WAITING_TIPS))
+			go func() {
+				util.SpinnerDuringBusy(sig, util.GetMessage(util.MSG_WAITER_WAITING_TIPS))
+				wg.Done()
+			}()
 			// 避免for循环过程中打印过多debug信息，设置DebugMode为false
 			util.DebugMode = false
 			firstWait = false

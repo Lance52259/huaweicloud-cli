@@ -158,7 +158,10 @@ func getSsoToken(p *config.Profile) error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go util.SpinnerDuringBusy(sig, wg, msg)
+	go func() {
+		util.SpinnerDuringBusy(sig, msg)
+		wg.Done()
+	}()
 	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
 	tempDebugMode := util.DebugMode
 	util.DebugMode = false

@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 )
@@ -322,14 +321,11 @@ func buildBodyMapForTest(originBody string) (map[string]interface{}, error) {
 }
 
 func TestSpinnerDuringBusy(t *testing.T) {
-	wg := &sync.WaitGroup{}
-	wg.Add(1)
 	sig := make(chan struct{})
 	defer close(sig)
-	go SpinnerDuringBusy(sig, wg, GetMessage(MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
+	go SpinnerDuringBusy(sig, GetMessage(MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
 	time.Sleep(3 * time.Second)
 	sig <- struct{}{}
-	wg.Wait()
 	assert.True(t, true)
 }
 
