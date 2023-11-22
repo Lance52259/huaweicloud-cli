@@ -278,7 +278,7 @@ func (c *configuration) setLangByInputParam(paramMap common.InputParams) {
 }
 
 func (c *configuration) setOfflineByInputParam(paramMap common.InputParams) {
-	offlineKey, offlineValue := GetReservedParamValue(paramMap, Offline)
+	offlineKey, offlineValue := GetReservedParamValue(paramMap, OfflineParam)
 	if offlineValue.Value != util.NullString {
 		c.setOffline(offlineValue.Value)
 		delete(paramMap, offlineKey)
@@ -294,7 +294,7 @@ func (c *configuration) setAgreeByInputParam(paramMap common.InputParams) {
 }
 
 func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
-	warningKey, warningValue := GetReservedParamValue(paramMap, Warning)
+	warningKey, warningValue := GetReservedParamValue(paramMap, WarningParam)
 	if warningValue.Value != util.NullString {
 		c.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)

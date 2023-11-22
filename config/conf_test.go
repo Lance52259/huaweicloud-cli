@@ -129,7 +129,7 @@ func TestSetConfigure(t *testing.T) {
 
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
-	paramMap[CustomFlagOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
+	paramMap[CustomOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
 	conf.SetConfigure(paramMap)
 	assert.False(t, util.IsPathExist(common.ConfigPath))
 
@@ -331,7 +331,7 @@ func TestListConfigure_Custom(t *testing.T) {
 		return
 	}
 	conf := &Conf{Configuration: c}
-	listParam := common.InputParams{CustomFlagOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
+	listParam := common.InputParams{CustomOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
 	conf.ListConfigure(listParam, write)
 	except := `{
   "current": "testCustom",

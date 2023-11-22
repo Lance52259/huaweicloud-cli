@@ -218,11 +218,6 @@ func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-// IsCaeStation 判断是否是马电环境
-func IsCaeStation() bool {
-	return Station == caeStation
-}
-
 // GetPrivacyStatementMessage 定义同意隐私声明的文字描述
 func GetPrivacyStatementMessage() string {
 	switch Station {

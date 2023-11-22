@@ -8,6 +8,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"math"
 	"sort"
 	"strings"
 )
@@ -22,7 +23,7 @@ const (
 )
 
 func buildWaitInfo(optionParams common.InputParams) (*model.WaitInfo, error) {
-	paramKey, paramValue := config.GetReservedParamValue(optionParams, config.Waiter)
+	paramKey, paramValue := config.GetReservedParamValue(optionParams, config.WaiterParam)
 	if paramKey == util.NullString {
 		return nil, nil
 	}
@@ -47,7 +48,7 @@ func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
 		waitInfo.Expr = expr
 		delete(waitParam, "expr")
 	} else {
-		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.Waiter, "expr"))
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.WaiterParam, "expr"))
 	}
 
 	if toValue, ok := waitParam["to"]; ok {
@@ -59,7 +60,7 @@ func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
 		waitInfo.To = to
 		delete(waitParam, "to")
 	} else {
-		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.Waiter, "to"))
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.WaiterParam, "to"))
 	}
 
 	if timeOutValue, ok := waitParam["timeout"]; ok {
@@ -89,7 +90,7 @@ func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
 
 func checkTimeout(timeOutValue interface{}) (int, error) {
 	timeoutFloat, ok := timeOutValue.(float64)
-	if !ok || timeoutFloat != float64(int64(timeoutFloat)) {
+	if !ok || timeoutFloat != math.Trunc(timeoutFloat) {
 		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "timeout",
 			util.GetMessage(util.MSG_PARAM_WAITER_INT_TYPE_ERROR)))
 	}
@@ -103,7 +104,7 @@ func checkTimeout(timeOutValue interface{}) (int, error) {
 
 func checkInterval(intervalValue interface{}) (int, error) {
 	intervalFloat, ok := intervalValue.(float64)
-	if !ok || intervalFloat != float64(int64(intervalFloat)) {
+	if !ok || intervalFloat != math.Trunc(intervalFloat) {
 		return 0, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "interval",
 			util.GetMessage(util.MSG_PARAM_WAITER_INT_TYPE_ERROR)))
 	}
@@ -120,12 +121,13 @@ func checkExtraParam(waitParam map[string]interface{}) error {
 		return nil
 	}
 	keys := getMapKeys(waitParam)
+	// 避免用户输入错误参数过多导致报错信息过长，此处最多提示5个不合法参数
 	if len(keys) > 5 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.Waiter,
-			strings.Join(keys[0:5], ",")))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.WaiterParam,
+			strings.Join(keys[:5], util.Comma)+config.Ellipsis))
 	}
-	return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.Waiter,
-		strings.Join(keys, ",")))
+	return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.WaiterParam,
+		strings.Join(keys, util.Comma)))
 }
 
 func getMapKeys(m map[string]interface{}) []string {

@@ -494,7 +494,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "test.cn", ctx.DebugRequest.HostList[1])
 	}
 
-	ctx.Options = common.InputParams{config.Endpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
+	ctx.Options = common.InputParams{config.EndpointParam: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {
@@ -505,7 +505,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "testEndpoint", ctx.DebugRequest.HostList[0])
 	}
 
-	ctx.Options = common.InputParams{config.Endpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
+	ctx.Options = common.InputParams{config.EndpointParam: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {

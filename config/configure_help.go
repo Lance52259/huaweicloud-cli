@@ -64,7 +64,7 @@ func GetSysParamDescTip() map[string]string {
 		util.Debug: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS), util.Help: util.GetMessage(util.MSG_HELP_USAGE_TIPS),
 		Interactive:           util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
 		RegionParam:           util.GetMessage(util.MSG_REGION_USAGE_TIPS),
-		Endpoint:              util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
+		EndpointParam:         util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
 		ProjectIdParam:        util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
 		JsonInputParam:        util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
 		OutputColsParam:       util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
@@ -90,22 +90,22 @@ func GetSysParamDescTip() map[string]string {
 		JsonFilterParam:       util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIPS),
 		TemplateId:            util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS),
 		DownloadPath:          util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS),
-		CustomFlagParam:       util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		CustomParam:           util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		CustomKeyParam:        util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
 		SkipSecureVerify:      util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Output:                util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
+		OutputParam:           util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
 		util.QueryParam:       util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
 		AgDomainId:            util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
 		AgDomainName:          util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
 		AgName:                util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
 		SourceProfile:         util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS),
 		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Offline:               util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		Warning:               util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		OfflineParam:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		WarningParam:          util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
 		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
-		Waiter:                util.GetMessage(util.MSG_PARAM_WAITER_TIPS),
+		WaiterParam:           util.GetMessage(util.MSG_PARAM_WAITER_TIPS),
 		util.Skeleton:         util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
 }
 
@@ -207,7 +207,8 @@ func GetNonParams() []string {
 }
 
 func GetTemplateListParams() []string {
-	return []string{ProfileOldParam, SkipSecureVerify, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
+	return []string{ProfileOldParam, SkipSecureVerify, OutputParam, util.QueryParam, OutputRowsOldParam,
+		OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func GetTemplateDownloadParams() []string {
@@ -242,8 +243,8 @@ func configureSetHelp(write io.Writer) {
 // GetConfigureSetParams 根据不同的station获取对应的用于configure set命令的参数
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
-		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomFlagOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, Offline, AgreePrivacyStatement, Warning}
+		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
+		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, AgreePrivacyStatement, WarningParam}
 	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
@@ -274,7 +275,7 @@ func configureListHelp(write io.Writer) {
 
 // GetConfigureListParams 根据不同的station获取对应的用于configure list命令的参数
 func GetConfigureListParams() []string {
-	return []string{CustomFlagOldParam, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
+	return []string{CustomOldParam, OutputParam, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
 
 func configureShowHelp(write io.Writer) {
@@ -285,7 +286,7 @@ func configureShowHelp(write io.Writer) {
 
 // GetConfigureShowParams 根据不同的station获取对应的用于configure show命令的参数
 func GetConfigureShowParams() []string {
-	return []string{ProfileOldParam, CustomFlagOldParam, Output, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
+	return []string{ProfileOldParam, CustomOldParam, OutputParam, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
 
 func configureDeleteHelp(write io.Writer) {
@@ -308,7 +309,7 @@ func configureDeleteHelp(write io.Writer) {
 
 // GetConfigureDeleteParams 根据不同的station获取对应的用于configure delete命令的参数
 func GetConfigureDeleteParams() []string {
-	return []string{ProfileOldParam, CustomFlagOldParam, CustomKeyOldParam}
+	return []string{ProfileOldParam, CustomOldParam, CustomKeyOldParam}
 }
 
 func configureTestHelp(write io.Writer) {

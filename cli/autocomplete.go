@@ -104,7 +104,7 @@ func (complete *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCo
 			continue
 		}
 		suggestParam = withCliFirst(suggestParam)
-		if needSkpCustomFlag && suggestParam == config.CustomFlagParam {
+		if needSkpCustomFlag && suggestParam == config.CustomParam {
 			continue
 		}
 		for inputParamKey, inputParamValue := range ctx.InputParams {
@@ -277,7 +277,7 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *model.Comm
 func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamFunc, ok := config.SystemParamValue[currentParamKey]; ok {
-		if isSkpCustomFlag && currentParamKey == config.CustomFlagParam {
+		if isSkpCustomFlag && currentParamKey == config.CustomParam {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
 			return paramSlice, true
 		}

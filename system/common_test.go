@@ -51,21 +51,21 @@ func TestCheckSystemParamValue_set(t *testing.T) {
 		config.LangParam, util.BracketJoined(config.GetLangList()))))
 
 	ctx.InputParams[config.LangParam].Value = util.LangCn
-	ctx.InputParams[config.CustomFlagOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
+	ctx.InputParams[config.CustomOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
 	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlagOldParam, config.ProfileParam)))
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomOldParam, config.ProfileParam)))
 
 	ctx.InputParams[config.ProfileOldParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomFlagOldParam, config.ProfileOldParam)))
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomOldParam, config.ProfileOldParam)))
 
-	ctx.InputParams[config.CustomFlagOldParam] = &common.InputParam{Value: util.FalseStr, HasParsed: true}
+	ctx.InputParams[config.CustomOldParam] = &common.InputParam{Value: util.FalseStr, HasParsed: true}
 	ctx.InputParams[config.CustomKeyOldParam] = &common.InputParam{Value: util.FalseStr, HasParsed: true}
 	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, config.CustomKeyOldParam, config.CustomFlagOldParam)))
+		util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, config.CustomKeyOldParam, config.CustomOldParam)))
 }
 
 func TestCheckSystemParamValue_ag(t *testing.T) {
@@ -92,8 +92,8 @@ func TestCheckSystemParamValue_list(t *testing.T) {
 	ctx := model.NewMiddleContext(&config.Conf{
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.InputParams = common.InputParams{
-		config.ProfileParam:       &common.InputParam{Value: "test", HasParsed: true},
-		config.CustomFlagOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
+		config.ProfileParam:   &common.InputParam{Value: "test", HasParsed: true},
+		config.CustomOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
 	ctx.Command.Operation = config.ListOperation
 	err := checkSystemParamValue(ctx, config.GetConfigureListParams())
 	assert.Nil(t, err)

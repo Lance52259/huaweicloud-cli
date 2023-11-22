@@ -148,7 +148,7 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 		return
 	}
 	paramMap := common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: util.FalseStr, HasParsed: true},
-		config.Warning: &common.InputParam{Value: util.FalseStr, HasParsed: true}}
+		config.WarningParam: &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(cmd.Conf.Configuration, util.NullString, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -183,19 +183,19 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(config.GetLangList()), util.CliShortName, config.LangParam)))
 	c.Language = util.LangCn
-	paramMap = common.InputParams{config.Offline: &common.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.OfflineParam: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"offline", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Offline)))
+		"offline", util.BracketJoined(config.BoolValueList), util.CliShortName, config.OfflineParam)))
 	c.Offline = util.TrueStr
-	paramMap = common.InputParams{config.Warning: &common.InputParam{Value: "test", HasParsed: true}}
+	paramMap = common.InputParams{config.WarningParam: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.Warning)))
+		"warning", util.BracketJoined(config.BoolValueList), util.CliShortName, config.WarningParam)))
 	c.Warning = util.TrueStr
 	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
@@ -204,9 +204,9 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"agreePrivacy", util.BracketJoined(config.BoolValueList), util.CliShortName, config.AgreePrivacyStatement)))
 	paramMap = common.InputParams{config.AgreePrivacyStatement: &common.InputParam{Value: "test", HasParsed: true},
-		config.LangParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.Warning:   &common.InputParam{Value: "test", HasParsed: true},
-		config.Offline:   &common.InputParam{Value: "test", HasParsed: true}}
+		config.LangParam:    &common.InputParam{Value: "test", HasParsed: true},
+		config.WarningParam: &common.InputParam{Value: "test", HasParsed: true},
+		config.OfflineParam: &common.InputParam{Value: "test", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetGlobalModeFromConfiguration", paramMap)
 	assert.Nil(t, err)
 	err = SetGlobalModeByConfiguration(cmd, false)
@@ -237,8 +237,8 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	paramMap := common.InputParams{
 		config.ProfileParam: &common.InputParam{Value: "testSetDefaultPathAndGlobalMode", HasParsed: true},
 		config.LangParam:    &common.InputParam{Value: util.LangEn, HasParsed: true},
-		config.Offline:      &common.InputParam{Value: util.TrueStr, HasParsed: true},
-		config.Warning:      &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		config.OfflineParam: &common.InputParam{Value: util.TrueStr, HasParsed: true},
+		config.WarningParam: &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		config.ModeParam:    &common.InputParam{Value: "ecsAgency", HasParsed: true}}
 	err = config.ModifyAndSaveConfiguration(c, "testSetDefaultPathAndGlobalMode", paramMap)
 	assert.Nil(t, err)

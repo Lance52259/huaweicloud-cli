@@ -66,8 +66,7 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	err = agProfile.SetSecToken(config.SecurityTokenParam, []byte(credParams[2]))
-	if err != nil {
+	if err = agProfile.SetSecToken(config.SecurityTokenParam, []byte(credParams[2])); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	util.CLIDebug("ECS agency credential obtained.")

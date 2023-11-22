@@ -165,7 +165,7 @@ func getSsoParam(paramKey, paramMsg string, required bool) (string, error) {
 
 // SetConfigure 增加或修改配置信息
 func (conf *Conf) SetConfigure(paramMap common.InputParams) {
-	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlagOldParam); customFlagValue.Value == util.TrueStr {
+	if _, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 			return
@@ -240,7 +240,7 @@ func (conf *Conf) DeleteConfigure(paramMap common.InputParams) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 		return
 	}
-	_, customFlag := GetReservedParamValue(paramMap, CustomFlagOldParam)
+	_, customFlag := GetReservedParamValue(paramMap, CustomOldParam)
 	customParamKey, customParamValue := GetReservedParamValue(paramMap, CustomKeyOldParam)
 	if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
 		deleteProfileCustomParam(conf.Configuration, profileName.Value, customParamValue.Value)
@@ -288,7 +288,7 @@ func (conf *Conf) ShowConfigure(paramMap common.InputParams, write io.Writer) {
 	}
 	var err error
 	var jsonStr string
-	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlagOldParam)
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam)
 	if customFlagValue.Value == util.TrueStr {
 		if len(profile.CustomParam) == 0 {
 			profile.CustomParam = make(map[string]*CustomValue)
@@ -322,7 +322,7 @@ func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 	profiles := conf.Configuration.Profiles
 	var err error
 	var jsonStr string
-	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlagOldParam)
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam)
 	if customFlagValue.Value == util.TrueStr {
 		customsConfig := CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: make([]CustomList, 0)}
 		for i := range profiles {

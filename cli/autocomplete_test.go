@@ -100,14 +100,14 @@ func TestGetSysCommandPromptSuggest_Configure(t *testing.T) {
 	ctx.Command.Operation = config.SetOperation
 	result := complete.getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
 	assert.Len(t, result, len(config.GetConfigureSetParams())-7)
-	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
+	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
 
-	ctx.InputParams = common.InputParams{config.CustomFlagParam: &common.InputParam{Value: util.TrueStr, IsCustom: false}}
+	ctx.InputParams = common.InputParams{config.CustomParam: &common.InputParam{Value: util.TrueStr, IsCustom: false}}
 	ctx.Command.Operation = config.DeleteOperation
 	result = complete.getSysCommandPromptSuggest(ctx, config.GetConfigureDeleteParams())
 	assert.Len(t, result, len(config.GetConfigureDeleteParams())-1)
-	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomFlagParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
+	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)})
 	util.InteractiveMode = tempInteractive
 }
@@ -278,21 +278,21 @@ func buildConfigParamPromptsForTest() {
 		configSetResult = append(configSetResult, prompt.Suggest{Text: util.ParamPrefix + param, Description: reservedParamOptions[param]})
 	}
 	configListResult = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.CustomFlagParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.OutputParam, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
 		{Text: util.ParamPrefix + util.QueryParam, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
 		{Text: util.ParamPrefix + util.OutputNumParam, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configShowResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.CustomFlagParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.OutputParam, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
 		{Text: util.ParamPrefix + util.QueryParam, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
 		{Text: util.ParamPrefix + util.OutputNumParam, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 	}
 	configDeleteResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.CustomFlagParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
+		{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
 		{Text: util.ParamPrefix + config.CustomKeyParam, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS)},
 	}
 }
@@ -323,7 +323,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
 	templateListResult = []prompt.Suggest{
 		{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
 		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.Output, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
+		{Text: util.ParamPrefix + config.OutputParam, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(config.GetOutputFormatList()))},
 		{Text: util.ParamPrefix + util.QueryParam, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIPS)},
 		{Text: util.ParamPrefix + util.OutputNumParam, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS)},
 		{Text: util.ParamPrefix + config.ReadTimeoutParam, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
@@ -768,7 +768,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 
 	for _, boolValue := range []bool{true, false} {
 		for _, param := range []string{config.LangParam, util.OutputNumParam, config.SkipSecureVerify,
-			config.Output, config.ModeParam, config.Level, config.Offline} {
+			config.OutputParam, config.ModeParam, config.Level, config.OfflineParam} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue)
 			assert.True(t, matched)
 			sysParamValue := config.SystemParamValue[param]
@@ -783,12 +783,12 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 			assert.False(t, matched)
 			assert.Len(t, suggests, 0)
 		}
-		suggests, matched = buildSysParamValueSuggest(conf, config.CustomFlagParam, boolValue)
+		suggests, matched = buildSysParamValueSuggest(conf, config.CustomParam, boolValue)
 		assert.True(t, matched)
 		if boolValue {
 			assert.Len(t, suggests, 1)
 		} else {
-			systemParamValueFunc, ok := config.SystemParamValue[config.CustomFlagParam]
+			systemParamValueFunc, ok := config.SystemParamValue[config.CustomParam]
 			assert.True(t, ok)
 			if ok {
 				assert.Len(t, suggests, len(systemParamValueFunc()))

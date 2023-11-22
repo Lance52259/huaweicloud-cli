@@ -213,7 +213,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		currentParamGroup = config.IndexInitValue
 		suggestParamGroup = config.IndexInitValue
 	}
-	if currentParamKey == config.CustomFlagParam && util.UnquoteValue(currentParamValue) == util.TrueStr {
+	if currentParamKey == config.CustomParam && util.UnquoteValue(currentParamValue) == util.TrueStr {
 		if suggestParam == config.ProfileParam {
 			return false
 		}
@@ -221,7 +221,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 	}
 	if currentParamKey != config.ProfileParam &&
 		model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString {
-		return currentParamKey == config.CustomFlagParam
+		return currentParamKey == config.CustomParam
 	}
 	return false
 }

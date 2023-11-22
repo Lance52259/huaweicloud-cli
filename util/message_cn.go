@@ -58,7 +58,12 @@ func waiterDictCN() {
 	dictCN[MSG_WAITER_TIMEOUT_ERROR] = "结果轮询结束,%s的值%s未达到期待结果%s"
 	dictCN[MSG_WAITER_WAITING_TIPS] = "结果轮询中"
 	dictCN[MSG_WAITER_WAITING_SUCCESS] = "结果轮询结束,%s的值达到期待结果%s"
-	dictCN[MSG_PARAM_WAITER_TIPS] = "结果轮询,参数应为JSON格式且使用双引号包裹.其中必选为expr、to,可选参数为timeout、interval"
+	dictCN[MSG_PARAM_WAITER_TIPS] = "结果轮询,参数应为JSON格式且使用双引号包裹\n" +
+		"示例:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
+		"  - expr     required string 使用JMESPath表达式指定被轮询字段\n" +
+		"  - to       required string 被轮询字段的目标值\n" +
+		"  - timeout  optional int    轮询的超时时间,min=1,max=600,默认值180\n" +
+		"  - interval optional int    轮询的间隔时间,min=2,max=10,默认值5"
 }
 
 func outPutParamDictCN() {

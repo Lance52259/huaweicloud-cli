@@ -34,13 +34,13 @@ func TestConfigCmdOutput(t *testing.T) {
 func TestCheckOutputFormatParams(t *testing.T) {
 	opi := BuildInitOutputInfo()
 	outputValues := map[string]string{
-		Output: "aa",
+		OutputParam: "aa",
 	}
 	err := CheckOutputFormatParams(outputValues, opi)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		Output, util.BracketJoined(GetOutputFormatList()))))
+		OutputParam, util.BracketJoined(GetOutputFormatList()))))
 
-	outputValues[Output] = util.JsonFormat
+	outputValues[OutputParam] = util.JsonFormat
 	outputValues[OutputRowsOldParam] = "vpcs"
 	err = CheckOutputFormatParams(outputValues, opi)
 	assert.Nil(t, err)
@@ -53,7 +53,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
 	outputValues[OutputColsOldParam] = util.NullString
-	outputValues[Output] = util.TableFormat
+	outputValues[OutputParam] = util.TableFormat
 	err = CheckOutputFormatParams(outputValues, opi)
 	assert.Nil(t, err)
 
@@ -62,7 +62,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		opi.TableNumKey, util.BracketJoined(BoolValueList))))
 
-	outputValues[Output] = util.TsvFormat
+	outputValues[OutputParam] = util.TsvFormat
 	err = CheckOutputFormatParams(outputValues, opi)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR)))
 
@@ -143,9 +143,9 @@ func TestCheckAndSetOutputParams(t *testing.T) {
 	assert.Equal(t, util.JsonFormat, opi.QueryOutput.Format)
 	assert.Equal(t, params[util.QueryParam].Value, opi.QueryOutput.Query)
 
-	params[Output] = &common.InputParam{Value: "test", HasParsed: true}
+	params[OutputParam] = &common.InputParam{Value: "test", HasParsed: true}
 	params[OutputColsParam] = &common.InputParam{Value: "vpcs[0].name", HasParsed: true}
 	opi = BuildInitOutputInfo()
 	util.EqualError(t, CheckAndSetOutputParams(opi, params), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(
-		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(GetOutputFormatList()))))
+		util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, OutputParam, util.BracketJoined(GetOutputFormatList()))))
 }

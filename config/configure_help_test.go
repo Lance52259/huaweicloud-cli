@@ -72,7 +72,7 @@ var setCmdPartialParams = util.ParamPrefix + SecurityTokenParam + `
     optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS) + `
   ` + util.ParamPrefix + DomainIdParam + `
     optional    string    ` + util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + CustomFlagParam + `
+  ` + util.ParamPrefix + CustomParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + ReadTimeoutParam + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
@@ -100,11 +100,11 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   ` + util.ParamPrefix + ModeParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
-  ` + util.ParamPrefix + Offline + `
+  ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + AgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + Warning + `
+  ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
@@ -131,11 +131,11 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + SourceProfile + `
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
-  ` + util.ParamPrefix + Offline + `
+  ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + AgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + Warning + `
+  ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	configureSetHelp(write)

@@ -58,7 +58,7 @@ type WaitInfo struct {
 	Expr     string // 定义的JMESPath表达式,用于过滤Response信息
 	To       string // 期待按照Expr的表达式查询出的内容
 	Timeout  int    // 轮询的超时时间
-	Interval int    //轮询的间隔时间
+	Interval int    // 轮询的间隔时间
 }
 
 type (

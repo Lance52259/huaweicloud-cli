@@ -24,7 +24,7 @@ const (
 	LangOldParam           = "lang"
 	ModeOldParam           = "mode"
 	ProfileOldParam        = "profile"
-	ProjectIdOldParam      = "project-id" // 配置项中的项目id 格式和ak sk等统一  model包中定义的ApiParamProjectId为参数中使用的项目ID
+	ProjectIdOldParam      = "project-id" // 系统参数 model包中定义的ApiParamProjectId为API中定义的项目ID参数
 	UserNameOldParam       = "username"
 	PasswordOldParam       = "password"
 	DomainOldParam         = "domain"
@@ -33,7 +33,7 @@ const (
 	ConnectTimeoutOldParam = "connect-timeout"
 	RetryCountOldParam     = "retry-count"
 	JsonFilterOldParam     = "json-filter"
-	CustomFlagOldParam     = "custom"
+	CustomOldParam         = "custom"
 	CustomKeyOldParam      = "custom-key"
 	Level                  = "level"
 	MaxFileSize            = "max-file-size"
@@ -62,13 +62,14 @@ const (
 	ConnectTimeoutParam    = "cli-connect-timeout"
 	RetryCountParam        = "cli-retry-count"
 	JsonFilterParam        = "cli-json-filter"
-	CustomFlagParam        = "cli-custom"
+	CustomParam            = "cli-custom"
 	CustomKeyParam         = "cli-custom-key"
-	Output                 = "cli-output"
-	Offline                = "cli-offline"
+	EndpointParam          = "cli-endpoint"
+	WaiterParam            = "cli-waiter"
+	OutputParam            = "cli-output"
+	OfflineParam           = "cli-offline"
+	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	Warning                = "cli-warning"
-	Endpoint               = "cli-endpoint"
 	LocalDea               = "cli-local-dea"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
@@ -77,7 +78,6 @@ const (
 	SourceProfile          = "cli-source-profile"
 	SsoStartUrl            = "cli-sso-start-url"
 	SsoRegion              = "cli-sso-region"
-	Waiter                 = "cli-waiter"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -124,9 +124,9 @@ var (
 	TemplateCmd              = []string{ListOperation, DownloadOperation}
 	LogCmd                   = []string{SetOperation, ShowOperation}
 	MetaCmd                  = []string{ClearOperation, DownloadOperation}
-	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, Output, util.QueryParam}
+	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
 	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomFlagParam, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
+	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, OfflineParam, AgreePrivacyStatement, WarningParam}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
@@ -182,7 +182,7 @@ var (
 		ConnectTimeoutOldParam: ConnectTimeoutParam,
 		RetryCountOldParam:     RetryCountParam,
 		JsonFilterOldParam:     JsonFilterParam,
-		CustomFlagOldParam:     CustomFlagParam,
+		CustomOldParam:         CustomParam,
 		CustomKeyOldParam:      CustomKeyParam,
 	}
 
@@ -216,13 +216,13 @@ var (
 		Level:                 GetLevelList,
 		ModeParam:             GetCheckModeList,
 		LangParam:             GetLangList,
-		CustomFlagParam:       GetBoolValueList,
+		CustomParam:           GetBoolValueList,
 		SkipSecureVerify:      GetBoolValueList,
-		Output:                GetOutputFormatList,
+		OutputParam:           GetOutputFormatList,
 		util.OutputNumParam:   GetBoolValueList,
-		Offline:               GetBoolValueList,
+		OfflineParam:          GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
-		Warning:               GetBoolValueList,
+		WarningParam:          GetBoolValueList,
 		LocalDea:              util.GetDeaList,
 	}
 

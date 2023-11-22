@@ -284,7 +284,7 @@ func TestSetLangByInputParam(t *testing.T) {
 
 func TestSetOfflineByInputParam(t *testing.T) {
 	c := &configuration{}
-	paramMap := common.InputParams{Offline: &common.InputParam{Value: util.FalseStr}}
+	paramMap := common.InputParams{OfflineParam: &common.InputParam{Value: util.FalseStr}}
 	c.setOfflineByInputParam(paramMap)
 	assert.Equal(t, util.FalseStr, c.Offline)
 	assert.Len(t, paramMap, 0)
@@ -308,7 +308,7 @@ func TestSetAgreeByInputParam(t *testing.T) {
 
 func TestSetWarningByInputParam(t *testing.T) {
 	c := &configuration{}
-	paramMap := common.InputParams{Warning: &common.InputParam{Value: util.FalseStr}}
+	paramMap := common.InputParams{WarningParam: &common.InputParam{Value: util.FalseStr}}
 	c.setWarningByInputParam(paramMap)
 	assert.Equal(t, util.FalseStr, c.Warning)
 	assert.Len(t, paramMap, 0)

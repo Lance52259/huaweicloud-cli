@@ -246,17 +246,17 @@ func TestCheckSysParamLegal(t *testing.T) {
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.CustomFlagParam + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
-	ctx.InputParams = common.InputParams{config.CustomFlagParam: &common.InputParam{Value: util.TrueStr, IsCustom: false},
+	complete.Parameter = []string{util.ParamPrefix + config.CustomParam + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
+	ctx.InputParams = common.InputParams{config.CustomParam: &common.InputParam{Value: util.TrueStr, IsCustom: false},
 		config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 }
 
 func TestIsConflictParam(t *testing.T) {
-	isConflict := isConflictParam(config.CustomFlagParam, util.TrueStr, config.ModeParam)
+	isConflict := isConflictParam(config.CustomParam, util.TrueStr, config.ModeParam)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.CustomFlagParam, util.NullString, config.UserNameParam)
+	isConflict = isConflictParam(config.CustomParam, util.NullString, config.UserNameParam)
 	assert.False(t, isConflict)
 	isConflict = isConflictParam(config.AccessKeyParam, util.NullString, config.UserNameParam)
 	assert.True(t, isConflict)

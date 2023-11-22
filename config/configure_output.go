@@ -39,11 +39,11 @@ func CheckOutputFormatParams(outputValues map[string]string, opi *util.OutputInf
 		}
 	}
 	outputFormatList := GetOutputFormatList()
-	if !util.IsElemInSlice(outputValues[Output], outputFormatList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Output, util.BracketJoined(outputFormatList)))
+	if !util.IsElemInSlice(outputValues[OutputParam], outputFormatList) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, OutputParam, util.BracketJoined(outputFormatList)))
 	}
 	if len(outputValues[OutputNumOldParam]) != 0 {
-		if outputValues[Output] != util.TableFormat {
+		if outputValues[OutputParam] != util.TableFormat {
 			return util.UseTagError(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 		}
 		if !util.IsElemInSlice(outputValues[OutputNumOldParam], BoolValueList) {
@@ -97,15 +97,15 @@ func CheckAndSetOutputParams(opi *util.OutputInfo, optionParams common.InputPara
 			setOutputParamKey(opi, paramKey)
 		}
 	}
-	if outputValues[util.QueryParam] != util.NullString && outputValues[Output] == util.NullString {
-		outputValues[Output] = util.JsonFormat
+	if outputValues[util.QueryParam] != util.NullString && outputValues[OutputParam] == util.NullString {
+		outputValues[OutputParam] = util.JsonFormat
 	}
-	if outputValues[Output] != util.NullString {
+	if outputValues[OutputParam] != util.NullString {
 		if err := CheckOutputFormatParams(outputValues, opi); err != nil {
 			return err
 		}
 		opi.QueryOutput = &util.Output{
-			Format:    outputValues[Output],
+			Format:    outputValues[OutputParam],
 			Query:     outputValues[util.QueryParam],
 			RowNumber: outputValues[OutputNumOldParam]}
 	} else {

@@ -58,7 +58,12 @@ func waiterDictEN() {
 	dictEN[MSG_WAITER_TIMEOUT_ERROR] = "Result polling ends. The value of %s is %s, which does not reach the expected result %s."
 	dictEN[MSG_WAITER_WAITING_TIPS] = "Polling results"
 	dictEN[MSG_WAITER_WAITING_SUCCESS] = "Result polling ends. The value of %s reaches the expected result %s."
-	dictEN[MSG_PARAM_WAITER_TIPS] = "Polling results. The parameters must be in JSON format and enclosed in double quotation marks. The mandatory parameters are expr and to, and the optional parameters are timeout and interval."
+	dictEN[MSG_PARAM_WAITER_TIPS] = "Polling results. The value must be in JSON format and enclosed in double quotation marks.\n" +
+		"Example:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
+		"  - expr     required string Use the JMESPath expression to specify the field to be polled.\n" +
+		"  - to       required string Target value of the polled field\n" +
+		"  - timeout  optional int    Timeout (s)., Min.: 1; max.: 600; default: 180.\n" +
+		"  - interval optional int    Interval Time(s)., Min.: 2; max.: 10; default: 5."
 }
 
 func outPutParamDictEN() {

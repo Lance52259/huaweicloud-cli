@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -77,7 +78,7 @@ func checkGroupedAuthParams(params common.InputParams) error {
 
 // 校验--cli-custom参数存在的场景，是否有冲突参数
 func checkConflictCustomFlag(params common.InputParams, isSetOperate bool) error {
-	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomFlagOldParam)
+	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomOldParam)
 	if isSetOperate && flagValue.Value == util.TrueStr {
 		// 当已输入--cli-custom=true时，不能传入除--cli-profile之外的参数
 		if profileFieldKey, _ := config.GetReservedParamValue(params, config.ProfileOldParam); profileFieldKey != util.NullString {

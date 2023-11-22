@@ -41,7 +41,7 @@ func formatRequestData(data interface{}) (io.Reader, error) {
 }
 
 func buildEndpointAndHostList(ctx *model.Context, cliRequest *model.CLIRequest) {
-	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.Endpoint)
+	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.EndpointParam)
 	if len(endpointKey) > 0 {
 		cliRequest.Endpoint = endpointValue.Value
 		cliRequest.HostList = []string{cliRequest.Endpoint}

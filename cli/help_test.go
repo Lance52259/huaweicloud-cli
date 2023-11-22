@@ -18,7 +18,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Station = "ecloud"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.Warning)
+		assert.NotContains(t, write.String(), config.WarningParam)
 		assert.NotContains(t, write.String(), config.UserNameParam)
 		assert.Contains(t, write.String(), config.XAuthTokenParam)
 		assert.Contains(t, write.String(), config.AgName)
@@ -32,7 +32,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Station = "g42"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.Warning)
+		assert.NotContains(t, write.String(), config.WarningParam)
 		assert.NotContains(t, write.String(), config.UserNameParam)
 		assert.NotContains(t, write.String(), config.XAuthTokenParam)
 		assert.NotContains(t, write.String(), config.AgName)
@@ -47,7 +47,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), util.Help)
-		assert.NotContains(t, write.String(), config.Warning)
+		assert.NotContains(t, write.String(), config.WarningParam)
 		assert.NotContains(t, write.String(), config.UserNameParam)
 		assert.NotContains(t, write.String(), config.XAuthTokenParam)
 		assert.NotContains(t, write.String(), config.AgName)

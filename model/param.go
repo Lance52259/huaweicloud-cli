@@ -93,8 +93,8 @@ func buildSysNoCliParams() []string {
 
 // 构建不同站点支持的cli-的系统参数
 func buildSysCliParams() []string {
-	sysCliParams := []string{config.Output, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
-		config.SourceProfile, config.SkipSecureVerify, config.Endpoint, config.Warning, config.Waiter}
+	sysCliParams := []string{config.OutputParam, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
+		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam}
 	return config.AddDeaParamByStation(sysCliParams)
 }
 

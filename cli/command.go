@@ -194,6 +194,7 @@ func waitExecute(ctx *model.Context, response *http.Response, cliRequest model.C
 	sig := make(chan struct{})
 	defer close(sig)
 	firstWait := true
+	tempDebugMode := util.DebugMode
 	var isNeedWait, waitSuccess bool
 	var err error
 	for {
@@ -227,8 +228,8 @@ func waitExecute(ctx *model.Context, response *http.Response, cliRequest model.C
 	} else {
 		util.Warnln(util.GetMessage(util.MSG_WAITER_EXPR_ERROR))
 	}
+	util.DebugMode = tempDebugMode
 	processResponse(response, ctx)
-	return
 }
 
 func parseRspForWait(response *http.Response, waiter *model.WaitInfo, finishTime int64) (isNeedWait bool, waitSuccess bool, err error) {
