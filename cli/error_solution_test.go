@@ -17,7 +17,7 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 		return
 	}
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilter, FilterExpression: util.NullString}
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
 	ctx.Write = write
 	processFailedRespBodyAndErrInfo(ctx, "aa", "requestId")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "aa")
@@ -75,14 +75,14 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 		return
 	}
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilter, FilterExpression: util.NullString}
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
 	ctx.Write = write
 	err = ctx.Command.Profile.SetKeyAndNonceByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = ctx.Command.Profile.SetAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte("testAk"), []byte("testSk"))
+	err = ctx.Command.Profile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, []byte("testAk"), []byte("testSk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return

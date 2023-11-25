@@ -144,7 +144,7 @@ func TestGetRegionForYaml(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
-	assert.Equal(t, config.Region, currentRegionKey)
+	assert.Equal(t, config.RegionOldParam, currentRegionKey)
 
 	ctx.Command.SetHelp(true)
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
@@ -153,27 +153,27 @@ func TestGetRegionForYaml(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
-	assert.Equal(t, config.Region, currentRegionKey)
+	assert.Equal(t, config.RegionOldParam, currentRegionKey)
 
 	ctx.Command.SetHelp(false)
-	ctx.InputParams[config.RegionWithCli] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.RegionParam] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "cn-north-7", currentRegionValue.Value)
-	assert.Equal(t, config.RegionWithCli, currentRegionKey)
+	assert.Equal(t, config.RegionParam, currentRegionKey)
 
-	delete(ctx.InputParams, config.RegionWithCli)
-	delete(ctx.InputParams, config.Region)
-	ctx.InputParams[config.ProfileFieldWithCli] = &common.InputParam{Value: "notExistForRegionTest", HasParsed: true}
+	delete(ctx.InputParams, config.RegionParam)
+	delete(ctx.InputParams, config.RegionOldParam)
+	ctx.InputParams[config.ProfileParam] = &common.InputParam{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
-	delete(ctx.InputParams, config.ProfileFieldWithCli)
-	ctx.InputParams[config.Region] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	delete(ctx.InputParams, config.ProfileParam)
+	ctx.InputParams[config.RegionOldParam] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 
 	ctx.Command.Service = "RDS"
 	ctx.Command.Operation = "CreateInstance/v3"
@@ -198,24 +198,24 @@ func TestProcessServiceCommand(t *testing.T) {
 
 	ctx.Command.SetHelp(false)
 	ctx.InputParams = common.InputParams{
-		config.RegionWithCli:                    &common.InputParam{Value: "br-iaas-odin1", HasParsed: true},
+		config.RegionParam:                      &common.InputParam{Value: "br-iaas-odin1", HasParsed: true},
 		"paths.a.b.parameters.1.ip_address":     &common.InputParam{Value: "Basic address", HasParsed: true},
 		"paths.a.b.parameters.1.ipv6_bandwidth": &common.InputParam{Value: "0", HasParsed: true},
 		"paths.a.b.responses.c.ipv6_enable":     &common.InputParam{Value: "testEnable", HasParsed: true},
-		config.ConnectTimeout:                   &common.InputParam{Value: "5", HasParsed: true},
-		config.ReadTimeout:                      &common.InputParam{Value: "13", HasParsed: true},
-		config.ReadTimeoutWithCli:               &common.InputParam{Value: "13", HasParsed: true}}
+		config.ConnectTimeoutOldParam:           &common.InputParam{Value: "5", HasParsed: true},
+		config.ReadTimeoutOldParam:              &common.InputParam{Value: "13", HasParsed: true},
+		config.ReadTimeoutParam:                 &common.InputParam{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
-	delete(ctx.InputParams, config.ReadTimeoutWithCli)
-	ctx.InputParams[config.ConnectTimeoutWithCli] = &common.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	delete(ctx.InputParams, config.ReadTimeoutParam)
+	ctx.InputParams[config.ConnectTimeoutParam] = &common.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
-	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeout].Value)
+	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeoutOldParam].Value)
 
 	ctx.Command.Service = "projectman"
 	ctx.Command.Operation = "listprojectsV4/V4"
-	ctx.InputParams = common.InputParams{config.RegionWithCli: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -236,7 +236,7 @@ func TestRestInvoke(t *testing.T) {
 	assert.Nil(t, rsp)
 
 	preRequest.Body = "test"
-	preRequest.Headers = common.InputParams{config.XAuthTokenWithCli: &common.InputParam{Value: "token", HasParsed: true}}
+	preRequest.Headers = common.InputParams{config.XAuthTokenParam: &common.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "missing protocol scheme")))
 	assert.Nil(t, rsp)

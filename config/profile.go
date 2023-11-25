@@ -289,20 +289,23 @@ func (p *Profile) IsValid() error {
 		return p.isAgValid()
 	case common.AkSk:
 		if !p.isAKSKValid() {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+				p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam))
 		}
 	case common.XAuthToken:
 		if p.XAuthToken == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.XAuthToken), XAuthTokenWithCli))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+				p.ProfileName, string(common.XAuthToken), XAuthTokenParam))
 		}
 	case common.EcsAgency:
 		return nil
 	case common.Sso:
 		if !p.isSsoValid() {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+				p.ProfileName, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion))
 		}
 	default:
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList())))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeParam, util.BracketJoined(GetShowModeList())))
 	}
 	return nil
 }

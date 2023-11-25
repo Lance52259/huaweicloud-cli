@@ -1,3 +1,4 @@
+// Package config
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package config
 
@@ -44,7 +45,7 @@ func setCustomParam(conf *Conf, inputParams common.InputParams) {
 		ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
 		return
 	}
-	profileKey, profileName := GetReservedParamValue(inputParams, ProfileField)
+	profileKey, profileName := GetReservedParamValue(inputParams, ProfileOldParam)
 	if profileKey == util.NullString {
 		if conf.Configuration.isEmpty() {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
@@ -137,7 +138,7 @@ func initProfileCustomParam(profile *Profile) {
 	}
 }
 
-// 处理用户输入字符的错误，屏蔽手动退出的报错
+// HandleEOFErr 处理用户输入字符的错误，屏蔽手动退出的报错
 func HandleEOFErr(errMsg string) {
 	if strings.Contains(strings.ToLower(errMsg), "interrupt") || strings.Contains(errMsg, "EOF") {
 		fmt.Println()
@@ -201,7 +202,7 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 	}
 }
 
-// 根据profile名称和用户自定义参数名获取参数值
+// GetCustomParamValue 根据profile名称和用户自定义参数名获取参数值
 func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputParam) error {
 	customs := p.CustomParam
 	if customs == nil {
@@ -240,12 +241,12 @@ func (p *Profile) purifyCustomValue() error {
 	return nil
 }
 
-// 判断当前参数值是否使用custom参数的值
+// IsCustom 判断当前参数值是否使用custom参数的值
 func IsCustom(paramValue string) bool {
 	return strings.HasPrefix(paramValue, CustomPrefix)
 }
 
-// 当命令中的profile为系统参数时，根据profile的值获取当前的profile
+// GetCustomProfileByProfileName 当命令中的profile为系统参数时，根据profile的值获取当前的profile
 func GetCustomProfileByProfileName(conf *Conf, profileName *common.InputParam, profileKey string) error {
 	if profileName.Value == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))

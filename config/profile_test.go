@@ -13,12 +13,12 @@ import (
 
 func buildConfigParamMap() common.InputParams {
 	return common.InputParams{
-		ProfileField:    &common.InputParam{Value: "test", HasParsed: true},
-		Mode:            &common.InputParam{Value: string(common.AkSk), HasParsed: true},
-		AccessKey:       &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
-		SecretKey:       &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
-		Region:          &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		SystemProjectId: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+		ProfileOldParam:   &common.InputParam{Value: "test", HasParsed: true},
+		ModeOldParam:      &common.InputParam{Value: string(common.AkSk), HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true},
+		RegionOldParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		ProjectIdOldParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 }
 
@@ -34,12 +34,12 @@ func TestProfile_IsValid(t *testing.T) {
 	p = &Profile{AuthMode: common.AkSk, AccessKeyId: "AccessKeyId"}
 	err = p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		p.ProfileName, string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+		p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 
 	p = &Profile{AuthMode: common.AkSk, SecretAccessKey: "SecretAccessKey"}
 	err = p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		p.ProfileName, string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+		p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 
 	p = &Profile{AuthMode: common.XAuthToken, XAuthToken: "XAuthToken"}
 	err = p.IsValid()
@@ -48,11 +48,12 @@ func TestProfile_IsValid(t *testing.T) {
 	p = &Profile{AuthMode: common.XAuthToken}
 	err = p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		p.ProfileName, string(common.XAuthToken), XAuthTokenWithCli)))
+		p.ProfileName, string(common.XAuthToken), XAuthTokenParam)))
 
 	p = &Profile{AuthMode: "test"}
 	err = p.IsValid()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList()))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		ModeParam, util.BracketJoined(GetShowModeList()))))
 	util.Station = "cn"
 
 	p = &Profile{AuthMode: common.Agency}
@@ -93,9 +94,9 @@ func createProfileForTest(paramMap common.InputParams) (Profile, error) {
 	if err != nil {
 		return p, nil
 	}
-	profileName, ok := paramMap[ProfileFieldWithCli]
+	profileName, ok := paramMap[ProfileParam]
 	if !ok {
-		profileName, _ = paramMap[ProfileField]
+		profileName, _ = paramMap[ProfileOldParam]
 	}
 	p, got = c.GetProfile(profileName.Value)
 	if !got {
@@ -134,70 +135,72 @@ func TestSetProfileName(t *testing.T) {
 
 func TestSetAuthMode(t *testing.T) {
 	profile := Profile{}
-	err := profile.SetAuthMode(ModeWithCli, util.NullString)
+	err := profile.SetAuthMode(ModeParam, util.NullString)
 	assert.Nil(t, err)
 	assert.Empty(t, profile.AuthMode)
 
-	err = profile.SetAuthMode(ModeWithCli, "test")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, util.BracketJoined(GetShowModeList()))))
+	err = profile.SetAuthMode(ModeParam, "test")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		ModeParam, util.BracketJoined(GetShowModeList()))))
 	assert.Empty(t, profile.AuthMode)
 
-	err = profile.SetAuthMode(ModeWithCli, string(common.AkSk))
+	err = profile.SetAuthMode(ModeParam, string(common.AkSk))
 	assert.Nil(t, err)
 	assert.Equal(t, common.AkSk, profile.AuthMode)
 }
 
 func TestSetDomainId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	err := profile.SetDomainId(DomainId, "testDomainIdValueForNormalLength")
+	err := profile.SetDomainId(DomainIdOldParam, "testDomainIdValueForNormalLength")
 	assert.Nil(t, err)
 	assert.Equal(t, "testDomainIdValueForNormalLength", profile.DomainId)
-	err = profile.SetDomainId(DomainId, "123")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, util.GetSupportUrl(util.AuthSupport))))
+	err = profile.SetDomainId(DomainIdOldParam, "123")
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
+		DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 }
 
 func TestSetReadTimeout(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	err := profile.setReadTimeout(ReadTimeout, util.NullString)
+	err := profile.setReadTimeout(ReadTimeoutOldParam, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultReadTimeout, profile.ReadTimeout)
 
-	err = profile.setReadTimeout(ReadTimeout, "test")
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeout))
+	err = profile.setReadTimeout(ReadTimeoutOldParam, "test")
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ReadTimeoutOldParam))
 
-	err = profile.setReadTimeout(ReadTimeout, "13")
+	err = profile.setReadTimeout(ReadTimeoutOldParam, "13")
 	assert.Nil(t, err)
 	assert.Equal(t, 13, profile.ReadTimeout)
 }
 
 func TestSetConnectTimeout(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	err := profile.setConnectTimeout(ConnectTimeout, util.NullString)
+	err := profile.setConnectTimeout(ConnectTimeoutOldParam, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, DefaultConnectTimeout, profile.ConnectTimeout)
 
-	err = profile.setConnectTimeout(ConnectTimeout, "test")
-	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeout))
+	err = profile.setConnectTimeout(ConnectTimeoutOldParam, "test")
+	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, ConnectTimeoutOldParam))
 
-	err = profile.setConnectTimeout(ConnectTimeout, "13")
+	err = profile.setConnectTimeout(ConnectTimeoutOldParam, "13")
 	assert.Nil(t, err)
 	assert.Equal(t, 13, profile.ConnectTimeout)
 }
 
 func TestSetSkpSecureVerify(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	err := profile.SetSkpSecureVerify(SecretKeyWithCli, util.NullString, true)
+	err := profile.SetSkpSecureVerify(SecretKeyParam, util.NullString, true)
 	assert.Nil(t, err)
 
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, "test", true)
+	err = profile.SetSkpSecureVerify(SecretKeyParam, "test", true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		SecretKeyWithCli, util.BracketJoined(BoolValueList))))
+		SecretKeyParam, util.BracketJoined(BoolValueList))))
 
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.TrueStr, true)
+	err = profile.SetSkpSecureVerify(SecretKeyParam, util.TrueStr, true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 
 	profile.SkipSecureVerify = util.TrueStr
-	err = profile.SetSkpSecureVerify(SecretKeyWithCli, util.FalseStr, true)
+	err = profile.SetSkpSecureVerify(SecretKeyParam, util.FalseStr, true)
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, profile.SkipSecureVerify)
 }
@@ -205,24 +208,24 @@ func TestSetSkpSecureVerify(t *testing.T) {
 func TestSetRetryCount(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
 	retryCountParamValue := &common.InputParam{Value: util.NullString}
-	err := profile.SetRetryCount(RetryCountWithCli, retryCountParamValue)
+	err := profile.SetRetryCount(RetryCountParam, retryCountParamValue)
 	assert.Nil(t, err)
 	assert.Equal(t, minRetryCount, profile.RetryCount)
 
 	retryCountParamValue.Value = util.TrueStr
-	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = profile.SetRetryCount(RetryCountOldParam, retryCountParamValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	retryCountParamValue.Value = strconv.Itoa(minRetryCount - 1)
-	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = profile.SetRetryCount(RetryCountOldParam, retryCountParamValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	retryCountParamValue.Value = strconv.Itoa(maxRetryCount + 1)
-	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+	err = profile.SetRetryCount(RetryCountOldParam, retryCountParamValue)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 
 	retryCountParamValue.Value = strconv.Itoa(maxRetryCount)
-	err = profile.SetRetryCount(RetryCount, retryCountParamValue)
+	err = profile.SetRetryCount(RetryCountOldParam, retryCountParamValue)
 	assert.Nil(t, err)
 	assert.Equal(t, maxRetryCount, profile.RetryCount)
 	assert.Equal(t, "5", retryCountParamValue.Value)
@@ -230,16 +233,16 @@ func TestSetRetryCount(t *testing.T) {
 
 func TestSetProjectId(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	err := profile.SetProjectId(SystemProjectId, util.NullString)
+	err := profile.SetProjectId(ProjectIdOldParam, util.NullString)
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, profile.ProjectId)
 	inputParams := buildConfigParamMap()
-	err = profile.SetProjectId(SystemProjectId, inputParams[SystemProjectId].Value[2:])
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, util.GetSupportUrl(util.AuthSupport))))
+	err = profile.SetProjectId(ProjectIdOldParam, inputParams[ProjectIdOldParam].Value[2:])
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, ProjectIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 
-	err = profile.SetProjectId(SystemProjectId, inputParams[SystemProjectId].Value)
+	err = profile.SetProjectId(ProjectIdOldParam, inputParams[ProjectIdOldParam].Value)
 	assert.Nil(t, err)
-	assert.Equal(t, inputParams[SystemProjectId].Value, profile.ProjectId)
+	assert.Equal(t, inputParams[ProjectIdOldParam].Value, profile.ProjectId)
 }
 
 func TestGetProjectId(t *testing.T) {
@@ -299,7 +302,7 @@ func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 	}
 	assert.NotNil(t, p.config)
 	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter))
-	err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	err = p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 }
 
@@ -312,7 +315,7 @@ func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
 	}
 	assert.NotNil(t, p.config)
 	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
-	err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
+	err = p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 }
 
@@ -335,12 +338,12 @@ func TestPurifyAuthValue(t *testing.T) {
 		return
 	}
 	profile.config = c
-	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
+	err = profile.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte(profile.AccessKeyId), []byte(profile.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = profile.SetSecToken(SecurityToken, []byte("testSecurityToken"))
+	err = profile.SetSecToken(SecurityTokenOldParam, []byte("testSecurityToken"))
 	assert.Nil(t, err)
 	if err != nil {
 		return

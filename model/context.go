@@ -81,7 +81,7 @@ func (c *Command) SetCustomProfile(options common.InputParams) error {
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
-	profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
+	profileKey, profileName := config.GetReservedParamValue(options, config.ProfileOldParam)
 	if len(profileKey) > 0 {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
@@ -95,11 +95,11 @@ func (c *Command) SetApiCustomProfile(params common.InputParams, paramKey string
 	}
 	var profileKey string
 	var profileName *common.InputParam
-	if paramKey == config.ProfileFieldWithCli || paramKey == config.ProfileField {
+	if paramKey == config.ProfileParam || paramKey == config.ProfileOldParam {
 		// 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
-		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileField)
+		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileOldParam)
 	} else {
-		profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField)
+		profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileOldParam)
 	}
 	if profileKey != util.NullString {
 		return c.GetApiCommandCustomProfileByParam(profileName, profileKey)
@@ -108,7 +108,7 @@ func (c *Command) SetApiCustomProfile(params common.InputParams, paramKey string
 }
 
 func (c *Command) GetApiCommandCustomProfileByParam(profileName *common.InputParam, profileKey string) error {
-	if profileKey == config.ProfileFieldWithCli {
+	if profileKey == config.ProfileParam {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
 	if profileName.ParamPosition == util.NullString {
@@ -122,7 +122,7 @@ func (c *Command) GetApiCommandCustomProfileByParam(profileName *common.InputPar
 			// 非特殊接口则不询问用户参数位置归属,直接根据profile的名称返回profile的值
 			return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 		}
-		if err := IsInCustomizeBody(profileName, config.ProfileField, customizeBodyApi); err != nil {
+		if err := IsInCustomizeBody(profileName, config.ProfileOldParam, customizeBodyApi); err != nil {
 			return err
 		}
 	}
@@ -138,7 +138,7 @@ func (c *Command) GetSystemCommandCustomProfile(inputParams common.InputParams) 
 	if c.Conf != nil && c.Conf.CustomProfile != nil {
 		return nil
 	}
-	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(inputParams, config.ProfileField)
+	profileKey, profileName := config.GetReservedParamAndDeleteRedundant(inputParams, config.ProfileOldParam)
 	if profileKey != util.NullString {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}

@@ -47,8 +47,8 @@ func TestUpdateCli(t *testing.T) {
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 		assert.False(t, util.IsMutual)
-		ctx.InputParams = common.InputParams{config.ReadTimeoutWithCli: &common.InputParam{Value: "5", HasParsed: true},
-			config.ConnectTimeoutWithCli: &common.InputParam{Value: "6", HasParsed: true}}
+		ctx.InputParams = common.InputParams{config.ReadTimeoutParam: &common.InputParam{Value: "5", HasParsed: true},
+			config.ConnectTimeoutParam: &common.InputParam{Value: "6", HasParsed: true}}
 		ctx.Command.Service = model.UpdateOperate
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
@@ -124,13 +124,13 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 	ctx.Command.Service = model.UpdateOperate
 	ctx.Command.Operation = util.NullString
 	ctx.InputParams = common.InputParams{
-		config.Lang: &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		config.LangOldParam: &common.InputParam{Value: util.FalseStr, HasParsed: true},
 	}
 	result = checkUpdateCmdParam(ctx)
 	assert.True(t, result)
 
 	ctx.InputParams = common.InputParams{
-		config.ReadTimeout: &common.InputParam{Value: "5", HasParsed: true},
+		config.ReadTimeoutOldParam: &common.InputParam{Value: "5", HasParsed: true},
 	}
 	result = checkUpdateCmdParam(ctx)
 	assert.False(t, result)

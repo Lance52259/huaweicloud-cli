@@ -16,7 +16,6 @@ const (
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
 	HeaderXDomainId        = "X-Domain-Id"
 	HeaderXProjectId       = "X-Project-Id"
-	maxWaitLoop            = 60 // 最大等待次数
 	itemInitIndex          = "1"
 	objectParamPlaceholder = "key"
 	apiParamDomainId       = "domain_id"
@@ -33,7 +32,7 @@ var (
 )
 
 var (
-	reqAuthHeader        = []string{config.XAuthToken, util.HeaderAuth, util.HeaderSecurityToken}
+	reqAuthHeader        = []string{config.XAuthTokenOldParam, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
 )
 

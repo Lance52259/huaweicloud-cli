@@ -510,3 +510,49 @@ func TestSkeletonFile_SaveFile(t *testing.T) {
 	assert.True(t, util.IsPathExist(fileName))
 	util.RemovePath(fileName)
 }
+
+func TestJsonMarshalWithIndent(t *testing.T) {
+	value := map[string]interface{}{
+		"body": map[string]interface{}{
+			"datastore": map[string]interface{}{
+				"type": map[string]interface{}{
+					"Required": true, "ParamType": "string", "Usage": "数据库引擎,不区分大小写:\n- MySQL\n- PostgreSQL\n- SQLServer\n- MariaDB",
+					"EnumValue": []interface{}{"MySQL", "PostgreSQL", "SQLServer", "MariaDB"}},
+				"description": map[string]interface{}{
+					"Required": false, "ParamType": "string",
+					"Usage": "参数模板描述。最长256个字符,不支持>!<\"&'=特殊字符。默认为空。"},
+				"name": map[string]interface{}{
+					"Required": true, "ParamType": "string",
+					"Usage": "参数模板名称。最长64个字符,只允许大写字母、小写字母、数字、和“-_.”特殊字符。"}}}}
+	indent, err := jsonMarshalWithIndent(value)
+	assert.Nil(t, err)
+	except := `{
+	"body": {
+		"datastore": {
+			"description": {
+				"ParamType": "string",
+				"Required": false,
+				"Usage": "参数模板描述。最长256个字符,不支持>!<\"&'=特殊字符。默认为空。"
+			},
+			"name": {
+				"ParamType": "string",
+				"Required": true,
+				"Usage": "参数模板名称。最长64个字符,只允许大写字母、小写字母、数字、和“-_.”特殊字符。"
+			},
+			"type": {
+				"EnumValue": [
+					"MySQL",
+					"PostgreSQL",
+					"SQLServer",
+					"MariaDB"
+				],
+				"ParamType": "string",
+				"Required": true,
+				"Usage": "数据库引擎,不区分大小写:\n- MySQL\n- PostgreSQL\n- SQLServer\n- MariaDB"
+			}
+		}
+	}
+}
+`
+	assert.Equal(t, except, string(indent))
+}

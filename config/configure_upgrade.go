@@ -25,13 +25,13 @@ func (c *configuration) changeNonce() error {
 // 重新加密profile中的认证参数
 func (p *Profile) reEncryptAuthParams() error {
 	var err error
-	if err = p.SetAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
+	if err = p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte(p.AccessKeyId), []byte(p.SecretAccessKey)); err != nil {
 		return err
 	}
-	if err = p.SetToken(XAuthTokenWithCli, []byte(p.XAuthToken)); err != nil {
+	if err = p.SetToken(XAuthTokenParam, []byte(p.XAuthToken)); err != nil {
 		return err
 	}
-	return p.SetSecToken(SecurityTokenWithCli, []byte(p.SecurityToken))
+	return p.SetSecToken(SecurityTokenParam, []byte(p.SecurityToken))
 }
 
 // 重新将configuration中各配置项的认证参数及custom参数加密

@@ -45,7 +45,7 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 		p.ResetSsoAuth()
 		if err = conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
-		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileField); profileKey == util.NullString {
+		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileOldParam); profileKey == util.NullString {
 			util.Warnln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_FAILED_ERROR, util.CliShortName, p.ProfileName))
 		}
 	} else {
@@ -158,7 +158,10 @@ func getSsoToken(p *config.Profile) error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go util.SpinnerDuringBusy(sig, wg, msg)
+	go func() {
+		util.SpinnerDuringBusy(sig, msg)
+		wg.Done()
+	}()
 	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
 	tempDebugMode := util.DebugMode
 	util.DebugMode = false

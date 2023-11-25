@@ -13,8 +13,8 @@ import (
 )
 
 func dontContainsRegion(options common.InputParams) bool {
-	_, containsRegion := options[config.Region]
-	_, containsRegionWithCli := options[config.RegionWithCli]
+	_, containsRegion := options[config.RegionOldParam]
+	_, containsRegionWithCli := options[config.RegionParam]
 	return containsRegion || containsRegionWithCli
 }
 
@@ -25,8 +25,8 @@ func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice 
 	}
 	if !dontContainsRegion(compCtx.Options) {
 		// 添加默认参数cli-region
-		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + config.RegionWithCli,
-			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
+		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + config.RegionParam,
+			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionParam)})
 	}
 	var description string
 	for _, apiParam := range compCtx.Command.Params {
@@ -74,7 +74,7 @@ func buildPromptParamName(apiParam common.InnerParam) []string {
 func buildPromptParamDesc(apiParam common.InnerParam, category string) string {
 	description := replaceSpecialCharacters(apiParam.Usage)
 	if isNeedChangeDescription(apiParam, category) {
-		description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+		description = getRegionOrProjectUsage(config.ProjectIdParam)
 	}
 	if apiParam.ParamType != util.NullString {
 		if strings.Contains(apiParam.ParamType, util.ParamTypeNonFlag) {
@@ -194,7 +194,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 	if isTheSameParam(currentParamKey, suggestParam) {
 		return true
 	}
-	outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, util.OutputNumWithCli}, {config.JsonFilterWithCli}}
+	outputConflict := [][]string{{config.OutputRowsParam, config.OutputColsParam, util.OutputNumParam}, {config.JsonFilterParam}}
 	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
 	currentParamGroup := config.IndexInitValue
 	suggestParamGroup := config.IndexInitValue
@@ -213,15 +213,15 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		currentParamGroup = config.IndexInitValue
 		suggestParamGroup = config.IndexInitValue
 	}
-	if currentParamKey == config.CustomFlagWithCli && util.UnquoteValue(currentParamValue) == util.TrueStr {
-		if suggestParam == config.ProfileFieldWithCli {
+	if currentParamKey == config.CustomParam && util.UnquoteValue(currentParamValue) == util.TrueStr {
+		if suggestParam == config.ProfileParam {
 			return false
 		}
 		return model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString
 	}
-	if currentParamKey != config.ProfileFieldWithCli &&
+	if currentParamKey != config.ProfileParam &&
 		model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString {
-		return currentParamKey == config.CustomFlagWithCli
+		return currentParamKey == config.CustomParam
 	}
 	return false
 }

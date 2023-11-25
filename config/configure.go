@@ -330,7 +330,7 @@ func (c *configuration) checkAndSetLang(configureFlag bool) error {
 		util.SetMessageByLang(c.Language)
 	} else if !configureFlag {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli))
+			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam))
 	}
 	util.SetLanguageVars(util.MsgLang)
 	return nil
@@ -342,7 +342,8 @@ func (c *configuration) checkAndSetMetadataMode(configureFlag bool) error {
 		return nil
 	}
 	if !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+			"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam))
 	}
 	common.SetMetadataPath(GetOfflineByRegion())
 	return nil
@@ -354,7 +355,8 @@ func (c *configuration) checkAndSetWarnMode(configureFlag bool) error {
 		return nil
 	}
 	if !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning))
+		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+			"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam))
 	}
 	util.SetWarnMode(util.TrueStr)
 	return nil
@@ -364,7 +366,8 @@ func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
 	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) {
 		return nil
 	}
-	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
 }
 
 // ModifyAndSaveProfile 修改配置文件中的指定配置项并保存

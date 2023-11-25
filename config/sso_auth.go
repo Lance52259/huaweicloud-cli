@@ -107,7 +107,7 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 	if p.SsoAuth.StsToken.AccessKeyId != util.NullString {
 		ak, err = p.decryptData(p.SsoAuth.StsToken.AccessKeyId)
 		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
+			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
 			return
 		}
 	}
@@ -115,14 +115,14 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 	if p.SsoAuth.StsToken.SecretAccessKey != util.NullString {
 		sk, err = p.decryptData(p.SsoAuth.StsToken.SecretAccessKey)
 		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
+			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
 			return
 		}
 	}
 	if p.SsoAuth.StsToken.SecurityToken != util.NullString {
 		st, err = p.decryptData(p.SsoAuth.StsToken.SecurityToken)
 		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
+			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
 		}
 	}
 	return

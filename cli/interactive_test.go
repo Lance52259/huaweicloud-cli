@@ -44,15 +44,15 @@ func TestPromptComplete(t *testing.T) {
 }
 
 func TestResetTimeoutMap(t *testing.T) {
-	tempReadTimeout := config.TimeoutMap[config.ReadTimeout]
-	tempConnectTimeout := config.TimeoutMap[config.ConnectTimeout]
-	config.TimeoutMap[config.ReadTimeout] = 50 * time.Second
-	config.TimeoutMap[config.ConnectTimeout] = 51 * time.Second
+	tempReadTimeout := config.TimeoutMap[config.ReadTimeoutOldParam]
+	tempConnectTimeout := config.TimeoutMap[config.ConnectTimeoutOldParam]
+	config.TimeoutMap[config.ReadTimeoutOldParam] = 50 * time.Second
+	config.TimeoutMap[config.ConnectTimeoutOldParam] = 51 * time.Second
 	resetTimeoutMap()
-	assert.Equal(t, config.DefaultReadTimeout*time.Second, config.TimeoutMap[config.ReadTimeout])
-	assert.Equal(t, config.DefaultConnectTimeout*time.Second, config.TimeoutMap[config.ConnectTimeout])
-	config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
-	config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
+	assert.Equal(t, config.DefaultReadTimeout*time.Second, config.TimeoutMap[config.ReadTimeoutOldParam])
+	assert.Equal(t, config.DefaultConnectTimeout*time.Second, config.TimeoutMap[config.ConnectTimeoutOldParam])
+	config.TimeoutMap[config.ReadTimeoutOldParam] = tempReadTimeout
+	config.TimeoutMap[config.ConnectTimeoutOldParam] = tempConnectTimeout
 }
 
 func TestPrintSplitError(t *testing.T) {

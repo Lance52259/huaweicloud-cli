@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -262,9 +261,8 @@ func GetSupportUrl(usage supportDocUsage) string {
 }
 
 // SpinnerDuringBusy 解压时输出动画,提醒用户持续响应中
-func SpinnerDuringBusy(done chan struct{}, wg *sync.WaitGroup, massage string) {
+func SpinnerDuringBusy(done chan struct{}, massage string) {
 	WarnWithOutLineWrap(massage)
-	defer wg.Done()
 	ticker := time.NewTicker(time.Second)
 	for i := 1; ; i++ {
 		select {

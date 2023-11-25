@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -77,19 +78,19 @@ func checkGroupedAuthParams(params common.InputParams) error {
 
 // 校验--cli-custom参数存在的场景，是否有冲突参数
 func checkConflictCustomFlag(params common.InputParams, isSetOperate bool) error {
-	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomFlag)
+	customFlagKey, flagValue := config.GetReservedParamValue(params, config.CustomOldParam)
 	if isSetOperate && flagValue.Value == util.TrueStr {
 		// 当已输入--cli-custom=true时，不能传入除--cli-profile之外的参数
-		if profileFieldKey, _ := config.GetReservedParamValue(params, config.ProfileField); profileFieldKey != util.NullString {
+		if profileFieldKey, _ := config.GetReservedParamValue(params, config.ProfileOldParam); profileFieldKey != util.NullString {
 			if len(params) > 2 {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
 			}
 		} else if len(params) > 1 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileFieldWithCli))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileParam))
 		}
 	} else if flagValue.Value == util.FalseStr {
 		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true
-		customParamKey, _ := config.GetReservedParamValue(params, config.CustomKey)
+		customParamKey, _ := config.GetReservedParamValue(params, config.CustomKeyOldParam)
 		if customParamKey != util.NullString {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, customParamKey, customFlagKey))
 		}
@@ -135,7 +136,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *common.
 	if ok {
 		allowValues := allowFunc()
 		if !util.IsElemInSlice(paramValue.Value, allowValues) {
-			if param == config.ModeWithCli {
+			if param == config.ModeParam {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetShowModeList())))
 			}
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))
@@ -149,7 +150,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *common.
 		return err
 	}
 
-	if standardParam == config.RetryCount {
+	if standardParam == config.RetryCountOldParam {
 		if _, err := config.CheckRetryCount(paramKey, paramValue); err != nil {
 			return err
 		}
@@ -168,7 +169,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *common.
 }
 
 func checkTimeout(standardParam, paramKey string, paramValue *common.InputParam) error {
-	if standardParam == config.ReadTimeout || standardParam == config.ConnectTimeout {
+	if standardParam == config.ReadTimeoutOldParam || standardParam == config.ConnectTimeoutOldParam {
 		timeout, err := strconv.Atoi(paramValue.Value)
 		if err != nil || timeout <= 0 {
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", config.MinTimeout)))

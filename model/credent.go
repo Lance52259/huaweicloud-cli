@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -14,12 +15,12 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 	case common.XAuthToken:
 		token, err := currentProfile.GetToken()
 		if err != nil {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenWithCli, err.Error()))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenParam, err.Error()))
 		}
 		if len(token) == 0 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenWithCli))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenParam))
 		}
-		req.Header.Add(config.XAuthToken, string(token))
+		req.Header.Add(config.XAuthTokenOldParam, string(token))
 		util.ClearByteMemory(token)
 		return nil
 	case common.DerivedAkSk:
@@ -55,7 +56,7 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 // 生成AKSK模式下凭证
 func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	if len(ak) == 0 || len(sk) == 0 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam))
 	}
 	if len(st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用

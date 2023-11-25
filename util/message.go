@@ -30,6 +30,8 @@ var (
 func initMsg() {
 	paramDictCN()
 	paramDictEN()
+	waiterDictCN()
+	waiterDictEN()
 	outPutParamDictCN()
 	outPutParamDictEN()
 	autoCompleteDictCN()

@@ -27,7 +27,7 @@ func SourceProfileValid(conf *Conf, paramMap common.InputParams, sourceProfileNa
 		}
 		return sourceProfile, conf.GetErr
 	}
-	profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
+	profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileOldParam)
 	if profileFieldKey == util.NullString {
 		profileFieldName.Value = conf.Configuration.CurrentProfile
 	}
@@ -64,16 +64,16 @@ func IsValidRetryCount(paramKey string, retryCount int) error {
 
 // 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
 func AllParamForAkSkExist(paramMap common.InputParams) error {
-	akName, _ := GetReservedParamValue(paramMap, AccessKey)
-	skName, _ := GetReservedParamValue(paramMap, SecretKey)
+	akName, _ := GetReservedParamValue(paramMap, AccessKeyOldParam)
+	skName, _ := GetReservedParamValue(paramMap, SecretKeyOldParam)
 	if akName == util.NullString || skName == util.NullString {
 		if akName == util.NullString {
-			akName = AccessKeyWithCli
+			akName = AccessKeyParam
 		}
 		if skName == util.NullString {
-			skName = SecretKeyWithCli
+			skName = SecretKeyParam
 		}
-		if stName, _ := GetReservedParamValue(paramMap, SecurityToken); stName != util.NullString {
+		if stName, _ := GetReservedParamValue(paramMap, SecurityTokenOldParam); stName != util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, akName+util.Comma+skName+util.Comma+stName))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, akName+util.Comma+skName))

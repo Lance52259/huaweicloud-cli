@@ -1,3 +1,4 @@
+// Package system
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package system
 
@@ -39,7 +40,7 @@ func metaClearHelp(write io.Writer) {
 // 打印meta download命令的帮助信息
 func metaDownloadHelp(write io.Writer) {
 	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)
-	metaDownloadCommand := util.CliShortName + " meta download [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
+	metaDownloadCommand := util.CliShortName + " meta download [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]"
 	util.WritePrint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.GetMetaDownloadParams() {
@@ -54,7 +55,7 @@ func metaDownloadHelp(write io.Writer) {
 func updateOperationHelp(ctx *model.Context) {
 	config.ShowCliInfo(ctx.Write)
 	util.WritePrint(ctx.Write, "%s%s\n", config.Description, util.Colon)
-	updateCommand := util.CliShortName + " update [--" + config.ProfileFieldWithCli + "=profileName --" + config.SkipSecureVerify + "=false]"
+	updateCommand := util.CliShortName + " update [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]"
 	util.WritePrint(ctx.Write, config.FormatPrint(config.FormatWithParams, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName), updateCommand, config.Params))
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.GetUpdateParams() {

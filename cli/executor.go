@@ -42,13 +42,13 @@ func constructCommand(ctx *model.Context) (*common.InputParam, error) {
 // string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
 func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 	params := ctx.InputParams
-	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region)
-	if regionKey == config.RegionWithCli && (regionValue.Value != util.NullString || !ctx.Command.GetAutoComplete()) {
+	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.RegionOldParam)
+	if regionKey == config.RegionParam && (regionValue.Value != util.NullString || !ctx.Command.GetAutoComplete()) {
 		// 命令中有cli-region时,直接返回cli-region的值,并返回region的paramKey(cli-region),方便校验region时的错误提示
 		err := ctx.ParseCustomParamValue(regionValue, regionKey)
 		return regionValue, regionKey, err
 	}
-	if regionKey == config.Region {
+	if regionKey == config.RegionOldParam {
 		if ctx.Command.GetAutoComplete() || ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 			// 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
@@ -61,7 +61,7 @@ func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 			err := ctx.ParseCustomParamValue(regionValue, regionKey)
 			return regionValue, regionKey, err
 		}
-		if err := model.IsInCustomizeBody(regionValue, config.Region, customizeBodyApi); err != nil {
+		if err := model.IsInCustomizeBody(regionValue, config.RegionOldParam, customizeBodyApi); err != nil {
 			return regionValue, regionKey, err
 		}
 		if regionValue.ParamPosition == common.SystemPosParam || regionValue.ParamPosition == common.SysAndApiPosParam {
@@ -71,7 +71,7 @@ func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 		}
 	}
 	// 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回空字符串,方便校验region时的错误提示
-	err := ctx.Command.SetApiCustomProfile(params, config.Region)
+	err := ctx.Command.SetApiCustomProfile(params, config.RegionOldParam)
 	if err != nil {
 		if ctx.Command.GetHelp() || ctx.Command.GetSkeleton() {
 			return &common.InputParam{}, util.NullString, nil
@@ -336,18 +336,18 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 
 func promptUpdate() {
 	if !util.InteractiveMode && config.IsAlreadyTimeOut() {
-		tempReadTimeout := config.TimeoutMap[config.ReadTimeout]
-		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeout]
-		config.TimeoutMap[config.ReadTimeout] = time.Second
-		config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
+		tempReadTimeout := config.TimeoutMap[config.ReadTimeoutOldParam]
+		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeoutOldParam]
+		config.TimeoutMap[config.ReadTimeoutOldParam] = time.Second
+		config.TimeoutMap[config.ConnectTimeoutOldParam] = 500 * time.Millisecond
 		if latestVersion, err := system.GetLatestVersion(); err == nil {
 			if !strings.EqualFold(util.CliVersion, latestVersion) {
 				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIPS, util.CliShortName, util.CliName, latestVersion))
 			}
 			config.SaveTimeRecord()
 		}
-		config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
-		config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout
+		config.TimeoutMap[config.ReadTimeoutOldParam] = tempReadTimeout
+		config.TimeoutMap[config.ConnectTimeoutOldParam] = tempConnectTimeout
 	}
 }
 

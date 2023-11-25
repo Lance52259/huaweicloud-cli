@@ -81,17 +81,17 @@ func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
 	ak, err = p.getAK()
 	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, err.Error()))
+		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
 		return
 	}
 	sk, err = p.getSK()
 	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, err.Error()))
+		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
 		return
 	}
 	st, err = p.getSecToken()
 	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, err.Error()))
+		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
 	}
 	return
 }

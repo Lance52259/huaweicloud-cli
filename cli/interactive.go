@@ -1,3 +1,4 @@
+// Package cli
 // Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
 package cli
 
@@ -94,8 +95,8 @@ func printSplitError(err error) {
 }
 
 func resetTimeoutMap() {
-	config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
-	config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
+	config.TimeoutMap[config.ReadTimeoutOldParam] = config.DefaultReadTimeout * time.Second
+	config.TimeoutMap[config.ConnectTimeoutOldParam] = config.DefaultConnectTimeout * time.Second
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {

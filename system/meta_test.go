@@ -28,7 +28,7 @@ func TestOperatorMetaHelp(t *testing.T) {
 	ctx.Command.Operation = config.DownloadOperation
 	OperatorMeta(ctx)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Description:\n  "+util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS))
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileFieldWithCli+"=profileName --"+config.SkipSecureVerify+"=false]")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta download [--"+config.ProfileParam+"=profileName --"+config.SkipSecureVerify+"=false]")
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.InputParams = common.InputParams{"test": &common.InputParam{Value: util.NullString, HasParsed: true}}
@@ -70,8 +70,8 @@ func TestOperatorMetaDownload(t *testing.T) {
 	ctx.Write = write
 	ctx.Command.Service = model.MetaOperate
 	ctx.Command.Operation = config.DownloadOperation
-	ctx.InputParams = common.InputParams{config.ReadTimeoutWithCli: &common.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &common.InputParam{Value: "5", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.ReadTimeoutParam: &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutParam: &common.InputParam{Value: "5", HasParsed: true}}
 	util.IsMutual = true
 	OperatorMeta(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())

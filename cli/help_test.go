@@ -18,9 +18,9 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Station = "ecloud"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.Warning)
-		assert.NotContains(t, write.String(), config.UserNameWithCli)
-		assert.Contains(t, write.String(), config.XAuthTokenWithCli)
+		assert.NotContains(t, write.String(), config.WarningParam)
+		assert.NotContains(t, write.String(), config.UserNameParam)
+		assert.Contains(t, write.String(), config.XAuthTokenParam)
 		assert.Contains(t, write.String(), config.AgName)
 	}
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
@@ -32,9 +32,9 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	util.Station = "g42"
 	optionHelp(write, true)
 	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.Warning)
-		assert.NotContains(t, write.String(), config.UserNameWithCli)
-		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
+		assert.NotContains(t, write.String(), config.WarningParam)
+		assert.NotContains(t, write.String(), config.UserNameParam)
+		assert.NotContains(t, write.String(), config.XAuthTokenParam)
 		assert.NotContains(t, write.String(), config.AgName)
 	}
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
@@ -47,9 +47,9 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), util.Help)
-		assert.NotContains(t, write.String(), config.Warning)
-		assert.NotContains(t, write.String(), config.UserNameWithCli)
-		assert.NotContains(t, write.String(), config.XAuthTokenWithCli)
+		assert.NotContains(t, write.String(), config.WarningParam)
+		assert.NotContains(t, write.String(), config.UserNameParam)
+		assert.NotContains(t, write.String(), config.XAuthTokenParam)
 		assert.NotContains(t, write.String(), config.AgName)
 	}
 	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
@@ -83,8 +83,8 @@ func TestDisplayAvailableServices(t *testing.T) {
 		return
 	}
 	ctx.InputParams = common.InputParams{
-		config.ReadTimeoutWithCli:    &common.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &common.InputParam{Value: "2", HasParsed: true},
+		config.ReadTimeoutParam:    &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutParam: &common.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
 	displayAvailableServices(ctx)
@@ -100,8 +100,8 @@ func TestSystemHelp(t *testing.T) {
 		return
 	}
 	ctx.InputParams = common.InputParams{
-		config.ReadTimeoutWithCli:    &common.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutWithCli: &common.InputParam{Value: "2", HasParsed: true},
+		config.ReadTimeoutParam:    &common.InputParam{Value: "5", HasParsed: true},
+		config.ConnectTimeoutParam: &common.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Command.SetHelp(false)
 	ctx.Write = write
@@ -202,7 +202,7 @@ func TestGetUsage(t *testing.T) {
 	expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
 	assert.Equal(t, expect, result)
 
-	param = common.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", Name: []string{config.SystemProjectId}, ParamType: "string"}
+	param = common.InnerParam{Usage: "项目Id。\n\n32位\n\n必填参数。\n-", Name: []string{config.ProjectIdOldParam}, ParamType: "string"}
 	result = getUsage(param, "Test", symbol)
 	expect = "项目Id。\n    32位\n    必填参数。\n    -。" + util.GetMessage(util.MSG_PROJECT_ID_TIPS)
 	assert.Equal(t, expect, result)
@@ -234,10 +234,10 @@ func TestGetRequired(t *testing.T) {
 }
 
 func TestGetRegionOrProjectUsage(t *testing.T) {
-	result := getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+	result := getRegionOrProjectUsage(config.ProjectIdParam)
 	assert.Equal(t, util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	result = getRegionOrProjectUsage(config.RegionWithCli)
+	result = getRegionOrProjectUsage(config.RegionParam)
 	assert.Equal(t, util.GetMessage(util.MSG_REGION_ID_TIPS), result)
 }
 

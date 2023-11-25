@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -109,10 +110,10 @@ func setProfileForCommandByParam() (bool, error) {
 		promptProfilePriority()
 	}
 	if ClientSkipSecureVerify.cliProfileParam != nil {
-		profileKey = config.ProfileFieldWithCli
+		profileKey = config.ProfileParam
 		profileValue = ClientSkipSecureVerify.cliProfileParam
 	} else if ClientSkipSecureVerify.profileParam != nil {
-		profileKey = config.ProfileField
+		profileKey = config.ProfileOldParam
 		profileValue = ClientSkipSecureVerify.profileParam
 	}
 	if profileKey == util.NullString || profileValue == nil {
@@ -134,7 +135,7 @@ func setProfileForCommandByParam() (bool, error) {
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
 		ClientSkipSecureVerify.profileParam.ParamPosition != common.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.ProfileParam, config.ProfileOldParam, config.ProfileParam, util.CliName))
 		ClientSkipSecureVerify.profileParam.ParamPosition = common.ApiPosParam
 	}
 }
@@ -148,10 +149,10 @@ func BuildSkpSecureVerify(cmd *Command, params common.InputParams) error {
 		}
 	}
 
-	if profileValue, ok := params[config.ProfileField]; ok {
+	if profileValue, ok := params[config.ProfileOldParam]; ok {
 		ClientSkipSecureVerify.profileParam = profileValue
 	}
-	if cliProfileValue, ok := params[config.ProfileFieldWithCli]; ok {
+	if cliProfileValue, ok := params[config.ProfileParam]; ok {
 		ClientSkipSecureVerify.cliProfileParam = cliProfileValue
 	}
 

@@ -20,9 +20,9 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := common.InputParams{
-		config.ProfileField:     &common.InputParam{Value: "testProfileName", HasParsed: true},
-		config.SkipSecureVerify: &common.InputParam{Value: "testSkip", HasParsed: true},
-		config.SecretKey:        &common.InputParam{Value: "testSK", HasParsed: true},
+		config.ProfileOldParam:   &common.InputParam{Value: "testProfileName", HasParsed: true},
+		config.SkipSecureVerify:  &common.InputParam{Value: "testSkip", HasParsed: true},
+		config.SecretKeyOldParam: &common.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkpSecureVerify(cmd, inputCmd)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
@@ -192,8 +192,8 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 	assert.False(t, flag)
 
 	paramMap := common.InputParams{
-		config.AccessKey: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
-		config.SecretKey: &common.InputParam{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
+		config.AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		config.SecretKeyOldParam: &common.InputParam{Value: "TESTSECRETACCESSKEYIDXXX01", HasParsed: true}}
 	ClientSkipSecureVerify.command, err = prepareCommandTest(paramMap, nil, "setProfileForCommandByParam")
 	assert.Nil(t, err)
 	if err != nil {

@@ -51,7 +51,10 @@ func DoDownload() error {
 	// 用来通知协程结束
 	sig := make(chan struct{})
 	defer close(sig)
-	go util.SpinnerDuringBusy(sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
+	go func() {
+		util.SpinnerDuringBusy(sig, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
+		wg.Done()
+	}()
 	err = unZipMetadataPkg(fileType, tempPath)
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}

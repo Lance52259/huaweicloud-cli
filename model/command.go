@@ -1,3 +1,4 @@
+// Package model
 // Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
@@ -74,12 +75,12 @@ func setTimeout(paramName, standardTimeoutParam string, value *common.InputParam
 // CheckTimeoutParams 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
 func CheckTimeoutParams(ctx *Context) error {
 	// 设置readTimeout的值
-	readTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ReadTimeout)
+	readTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ReadTimeoutOldParam)
 	if err != nil {
 		return err
 	}
 	// 设置connectTimeout的值
-	connectTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeout)
+	connectTimeoutInCommand, err := setTimeoutByCondition(ctx, config.ConnectTimeoutOldParam)
 	if err != nil {
 		return err
 	}
@@ -92,22 +93,22 @@ func CheckTimeoutParams(ctx *Context) error {
 }
 
 func getTimeoutFromConfigure(ctx *Context, readTimeoutInCommand, connectTimeoutInCommand *common.InputParam) error {
-	err := ctx.Command.SetApiCustomProfile(ctx.InputParams, config.ReadTimeout)
+	err := ctx.Command.SetApiCustomProfile(ctx.InputParams, config.ReadTimeoutOldParam)
 	if err != nil {
-		profileKey, _ := config.GetReservedParamValue(ctx.InputParams, config.ProfileField)
+		profileKey, _ := config.GetReservedParamValue(ctx.InputParams, config.ProfileOldParam)
 		if profileKey == util.NullString && (config.NoConfigExistError(err.Error()) || config.NoProfileExistError(err.Error())) {
-			util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+			util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeoutOldParam].Seconds(), config.TimeoutMap[config.ConnectTimeoutOldParam].Seconds()))
 			return nil
 		}
 		return err
 	}
 	// 从配置文件中取值
 	if readTimeoutInCommand.Value == util.NullString && ctx.Command.Conf.CustomProfile.ReadTimeout > 0 {
-		config.TimeoutMap[config.ReadTimeout] = time.Duration(ctx.Command.Conf.CustomProfile.ReadTimeout) * time.Second
+		config.TimeoutMap[config.ReadTimeoutOldParam] = time.Duration(ctx.Command.Conf.CustomProfile.ReadTimeout) * time.Second
 		readTimeoutInCommand.Value = strconv.Itoa(ctx.Command.Conf.CustomProfile.ReadTimeout)
 	}
 	if connectTimeoutInCommand.Value == util.NullString && ctx.Command.Conf.CustomProfile.ConnectTimeout > 0 {
-		config.TimeoutMap[config.ConnectTimeout] = time.Duration(ctx.Command.Conf.CustomProfile.ConnectTimeout) * time.Second
+		config.TimeoutMap[config.ConnectTimeoutOldParam] = time.Duration(ctx.Command.Conf.CustomProfile.ConnectTimeout) * time.Second
 		connectTimeoutInCommand.Value = strconv.Itoa(ctx.Command.Conf.CustomProfile.ConnectTimeout)
 	}
 	util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", ValueForDebug(readTimeoutInCommand), ValueForDebug(connectTimeoutInCommand)))

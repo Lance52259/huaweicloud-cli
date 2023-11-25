@@ -12,63 +12,64 @@ import (
 const (
 	DefaultStr             = "default"
 	Ellipsis               = "..."
-	AccessKey              = "access-key"
-	JsonInput              = "jsonInput"
-	SecretKey              = "secret-key"
-	DomainId               = "domain-id"
-	Region                 = "region"
-	OutputRows             = "output-rows"
-	OutputCols             = "output-cols"
-	OutputNum              = "output-num"
-	Lang                   = "lang"
-	SecurityToken          = "security-token"
-	Mode                   = "mode"
-	TemplateId             = "template-id"
-	DownloadPath           = "download-path"
-	ProfileField           = "profile"
-	SystemProjectId        = "project-id" // 配置项中的项目id 格式和ak sk等统一  model包中定义的ApiParamProjectId为参数中使用的项目ID
-	UserName               = "username"
-	Password               = "password"
-	Domain                 = "domain"
-	XAuthToken             = "X-Auth-Token"
-	ReadTimeout            = "read-timeout"
-	ConnectTimeout         = "connect-timeout"
-	RetryCount             = "retry-count"
-	CustomFlag             = "custom"
-	CustomKey              = "custom-key"
+	AccessKeyOldParam      = "access-key"
+	SecretKeyOldParam      = "secret-key"
+	SecurityTokenOldParam  = "security-token"
+	JsonInputOldParam      = "jsonInput"
+	DomainIdOldParam       = "domain-id"
+	RegionOldParam         = "region"
+	OutputRowsOldParam     = "output-rows"
+	OutputColsOldParam     = "output-cols"
+	OutputNumOldParam      = "output-num"
+	LangOldParam           = "lang"
+	ModeOldParam           = "mode"
+	ProfileOldParam        = "profile"
+	ProjectIdOldParam      = "project-id" // 系统参数 model包中定义的ApiParamProjectId为API中定义的项目ID参数
+	UserNameOldParam       = "username"
+	PasswordOldParam       = "password"
+	DomainOldParam         = "domain"
+	XAuthTokenOldParam     = "X-Auth-Token"
+	ReadTimeoutOldParam    = "read-timeout"
+	ConnectTimeoutOldParam = "connect-timeout"
+	RetryCountOldParam     = "retry-count"
+	JsonFilterOldParam     = "json-filter"
+	CustomOldParam         = "custom"
+	CustomKeyOldParam      = "custom-key"
 	Level                  = "level"
 	MaxFileSize            = "max-file-size"
 	MaxFileNum             = "max-file-num"
 	RetentionPeriod        = "retention-period"
+	TemplateId             = "template-id"
+	DownloadPath           = "download-path"
 	Interactive            = "interactive"
-	JsonFilter             = "json-filter"
-	AccessKeyWithCli       = "cli-access-key"
-	JsonInputWithCli       = "cli-jsonInput"
-	SecretKeyWithCli       = "cli-secret-key"
-	DomainIdWithCli        = "cli-domain-id"
-	RegionWithCli          = "cli-region"
-	EndpointWithCli        = "cli-endpoint"
-	OutputRowsWithCli      = "cli-output-rows"
-	OutputColsWithCli      = "cli-output-cols"
-	LangWithCli            = "cli-lang"
-	SecurityTokenWithCli   = "cli-security-token"
-	ModeWithCli            = "cli-mode"
-	ProfileFieldWithCli    = "cli-profile"
-	SystemProjectIdWithCli = "cli-project-id"
-	UserNameWithCli        = "cli-username"
-	PasswordWithCli        = "cli-password"
-	DomainWithCli          = "cli-domain"
-	XAuthTokenWithCli      = "cli-x-auth-token"
-	ReadTimeoutWithCli     = "cli-read-timeout"
-	ConnectTimeoutWithCli  = "cli-connect-timeout"
-	RetryCountWithCli      = "cli-retry-count"
-	JsonFilterWithCli      = "cli-json-filter"
-	CustomFlagWithCli      = "cli-custom"
-	CustomKeyWithCli       = "cli-custom-key"
-	Output                 = "cli-output"
-	Offline                = "cli-offline"
+	AccessKeyParam         = "cli-access-key"
+	SecretKeyParam         = "cli-secret-key"
+	SecurityTokenParam     = "cli-security-token"
+	JsonInputParam         = "cli-jsonInput"
+	DomainIdParam          = "cli-domain-id"
+	RegionParam            = "cli-region"
+	OutputRowsParam        = "cli-output-rows"
+	OutputColsParam        = "cli-output-cols"
+	LangParam              = "cli-lang"
+	ModeParam              = "cli-mode"
+	ProfileParam           = "cli-profile"
+	ProjectIdParam         = "cli-project-id"
+	UserNameParam          = "cli-username"
+	PasswordParam          = "cli-password"
+	DomainParam            = "cli-domain"
+	XAuthTokenParam        = "cli-x-auth-token"
+	ReadTimeoutParam       = "cli-read-timeout"
+	ConnectTimeoutParam    = "cli-connect-timeout"
+	RetryCountParam        = "cli-retry-count"
+	JsonFilterParam        = "cli-json-filter"
+	CustomParam            = "cli-custom"
+	CustomKeyParam         = "cli-custom-key"
+	EndpointParam          = "cli-endpoint"
+	WaiterParam            = "cli-waiter"
+	OutputParam            = "cli-output"
+	OfflineParam           = "cli-offline"
+	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	Warning                = "cli-warning"
 	LocalDea               = "cli-local-dea"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
@@ -123,23 +124,23 @@ var (
 	TemplateCmd              = []string{ListOperation, DownloadOperation}
 	LogCmd                   = []string{SetOperation, ShowOperation}
 	MetaCmd                  = []string{ClearOperation, DownloadOperation}
-	OutputFormatParams       = []string{OutputRows, OutputCols, OutputNum, JsonFilter, Output, util.Query}
-	IntTypeParams            = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify, Offline, AgreePrivacyStatement, Warning}
+	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
+	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
+	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, OfflineParam, AgreePrivacyStatement, WarningParam}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
-	AkSkAuthentication       = []string{AccessKey, SecretKey, SecurityToken}
-	AccountAuthentication    = []string{UserName, Password, Domain}
-	TokenAuthentication      = []string{XAuthToken}
+	AkSkAuthentication       = []string{AccessKeyOldParam, SecretKeyOldParam, SecurityTokenOldParam}
+	AccountAuthentication    = []string{UserNameOldParam, PasswordOldParam, DomainOldParam}
+	TokenAuthentication      = []string{XAuthTokenOldParam}
 	SsoAuthentication        = []string{SsoStartUrl, SsoRegion}
 	DeaParams                = []string{LocalDea}
 )
 
 var (
 	ConfigureInitRegExp = map[string]string{
-		SystemProjectId: projectIdRegexp,
-		DomainId:        domainIdRegexp,
+		ProjectIdOldParam: projectIdRegexp,
+		DomainIdOldParam:  domainIdRegexp,
 	}
 
 	ConfigureOperationHelpMap = map[string]func(io.Writer){
@@ -154,43 +155,43 @@ var (
 	}
 
 	AKSKConfigureParamMessage = map[string]string{
-		AccessKey: "Access Key ID [required]: ",
-		SecretKey: "Secret Access Key [required]: ",
-		Region:    "Region: ",
+		AccessKeyOldParam: "Access Key ID [required]: ",
+		SecretKeyOldParam: "Secret Access Key [required]: ",
+		RegionOldParam:    "Region: ",
 	}
 
 	ReservedParamLib = map[string]string{
-		Region:          RegionWithCli,
-		AccessKey:       AccessKeyWithCli,
-		SecretKey:       SecretKeyWithCli,
-		UserName:        UserNameWithCli,
-		Password:        PasswordWithCli,
-		Domain:          DomainWithCli,
-		DomainId:        DomainIdWithCli,
-		SystemProjectId: SystemProjectIdWithCli,
-		ProfileField:    ProfileFieldWithCli,
-		Mode:            ModeWithCli,
-		JsonInput:       JsonInputWithCli,
-		Lang:            LangWithCli,
-		SecurityToken:   SecurityTokenWithCli,
-		OutputCols:      OutputColsWithCli,
-		OutputRows:      OutputRowsWithCli,
-		OutputNum:       util.OutputNumWithCli,
-		XAuthToken:      XAuthTokenWithCli,
-		ReadTimeout:     ReadTimeoutWithCli,
-		ConnectTimeout:  ConnectTimeoutWithCli,
-		RetryCount:      RetryCountWithCli,
-		JsonFilter:      JsonFilterWithCli,
-		CustomFlag:      CustomFlagWithCli,
-		CustomKey:       CustomKeyWithCli,
+		RegionOldParam:         RegionParam,
+		AccessKeyOldParam:      AccessKeyParam,
+		SecretKeyOldParam:      SecretKeyParam,
+		UserNameOldParam:       UserNameParam,
+		PasswordOldParam:       PasswordParam,
+		DomainOldParam:         DomainParam,
+		DomainIdOldParam:       DomainIdParam,
+		ProjectIdOldParam:      ProjectIdParam,
+		ProfileOldParam:        ProfileParam,
+		ModeOldParam:           ModeParam,
+		JsonInputOldParam:      JsonInputParam,
+		LangOldParam:           LangParam,
+		SecurityTokenOldParam:  SecurityTokenParam,
+		OutputColsOldParam:     OutputColsParam,
+		OutputRowsOldParam:     OutputRowsParam,
+		OutputNumOldParam:      util.OutputNumParam,
+		XAuthTokenOldParam:     XAuthTokenParam,
+		ReadTimeoutOldParam:    ReadTimeoutParam,
+		ConnectTimeoutOldParam: ConnectTimeoutParam,
+		RetryCountOldParam:     RetryCountParam,
+		JsonFilterOldParam:     JsonFilterParam,
+		CustomOldParam:         CustomParam,
+		CustomKeyOldParam:      CustomKeyParam,
 	}
 
 	configureParamsLen = map[string]int{
-		AccessKey:     20,
-		SecretKey:     40,
-		SecurityToken: 12744,
-		XAuthToken:    32000,
-		ProfileField:  64,
+		AccessKeyOldParam:     20,
+		SecretKeyOldParam:     40,
+		SecurityTokenOldParam: 12744,
+		XAuthTokenOldParam:    32000,
+		ProfileOldParam:       64,
 	}
 
 	LogOperationHelpMap = map[string]func(io.Writer){
@@ -213,20 +214,20 @@ var (
 
 	SystemParamValue = map[string]func() []string{
 		Level:                 GetLevelList,
-		ModeWithCli:           GetCheckModeList,
-		LangWithCli:           GetLangList,
-		CustomFlagWithCli:     GetBoolValueList,
+		ModeParam:             GetCheckModeList,
+		LangParam:             GetLangList,
+		CustomParam:           GetBoolValueList,
 		SkipSecureVerify:      GetBoolValueList,
-		Output:                GetOutputFormatList,
-		util.OutputNumWithCli: GetBoolValueList,
-		Offline:               GetBoolValueList,
+		OutputParam:           GetOutputFormatList,
+		util.OutputNumParam:   GetBoolValueList,
+		OfflineParam:          GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
-		Warning:               GetBoolValueList,
+		WarningParam:          GetBoolValueList,
 		LocalDea:              util.GetDeaList,
 	}
 
 	TimeoutMap = map[string]time.Duration{
-		ReadTimeout:    DefaultReadTimeout * time.Second,
-		ConnectTimeout: DefaultConnectTimeout * time.Second,
+		ReadTimeoutOldParam:    DefaultReadTimeout * time.Second,
+		ConnectTimeoutOldParam: DefaultConnectTimeout * time.Second,
 	}
 )

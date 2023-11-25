@@ -129,9 +129,9 @@ func createConfigurationForTest(paramMap common.InputParams) (*configuration, er
 	if err != nil {
 		return nil, err
 	}
-	profileName, ok := paramMap[ProfileFieldWithCli]
+	profileName, ok := paramMap[ProfileParam]
 	if !ok {
-		profileName, _ = paramMap[ProfileField]
+		profileName, _ = paramMap[ProfileOldParam]
 	}
 	return c, ModifyProfile(c, profileName.Value, paramMap)
 }
@@ -143,9 +143,9 @@ func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*conf
 		return c, p, err
 	}
 	var got bool
-	profileName, ok := paramMap[ProfileFieldWithCli]
+	profileName, ok := paramMap[ProfileParam]
 	if !ok {
-		profileName, _ = paramMap[ProfileField]
+		profileName, _ = paramMap[ProfileOldParam]
 	}
 	p, got = c.GetProfile(profileName.Value)
 	if !got {
@@ -175,31 +175,36 @@ func TestReadConfigureFile(t *testing.T) {
 	util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
 }
 
-func TestSourceProfileValid(t *testing.T) {
-	params := common.InputParams{ProfileFieldWithCli: &common.InputParam{Value: "test", HasParsed: true}}
+func TestSourceProfileValid_ConfErr(t *testing.T) {
+	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError("test err")}
 	_, err := SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "test err"))
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	_, err = SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
+}
+
+func TestSourceProfileValid(t *testing.T) {
+	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
 	c, err := createConfigurationForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	conf = &Conf{Configuration: c}
+	conf := &Conf{Configuration: c}
 	_, err = SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR)))
 
 	_, err = SourceProfileValid(conf, params, "testA")
-	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
+	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
-	sourceProfileMap := common.InputParams{ProfileFieldWithCli: &common.InputParam{Value: "testA", HasParsed: true},
-		ModeWithCli: &common.InputParam{Value: string(common.Agency), HasParsed: true}, RegionWithCli: &common.InputParam{Value: "cn-north-1", HasParsed: true},
+	sourceProfileMap := common.InputParams{ProfileParam: &common.InputParam{Value: "testA", HasParsed: true},
+		ModeParam: &common.InputParam{Value: string(common.Agency), HasParsed: true}, RegionParam: &common.InputParam{Value: "cn-north-1", HasParsed: true},
 		AgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:     &common.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
-		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -208,8 +213,8 @@ func TestSourceProfileValid(t *testing.T) {
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
 
-	sourceProfileMap[ModeWithCli].Value = string(common.AkSk)
-	delete(sourceProfileMap, ProfileFieldWithCli)
+	sourceProfileMap[ModeParam].Value = string(common.AkSk)
+	delete(sourceProfileMap, ProfileParam)
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -217,11 +222,11 @@ func TestSourceProfileValid(t *testing.T) {
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		"testA", string(common.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
+		"testA", string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 
-	sourceProfileMap = common.InputParams{ModeWithCli: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
-		RegionWithCli:          &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap = common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
+		RegionParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -259,7 +264,8 @@ func TestClearAllConfigure(t *testing.T) {
 
 func TestHandleStatConfigureError(t *testing.T) {
 	errMsg := handleStatConfigureError(os.ErrPermission, common.ConfigPath)
-	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))), errMsg)
+	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+		util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))), errMsg)
 	errMsg = handleStatConfigureError(os.ErrNotExist, common.ConfigPath)
 	assert.Equal(t, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName), errMsg)
 	errMsg = handleStatConfigureError(errors.New("test"), common.ConfigPath)
@@ -330,12 +336,12 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	c.Language = "test"
 	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 	c.Language = util.LangCn
 	c.Offline = "test"
 	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline)))
+		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
 	err = c.SetGlobalVarsByConfigure(true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -346,7 +352,7 @@ func TestSetGlobalVarsByConfigure(t *testing.T) {
 	c.Warning = "test"
 	err = c.SetGlobalVarsByConfigure(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning)))
+		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
 	err = c.SetGlobalVarsByConfigure(true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -372,7 +378,7 @@ func TestCheckAndSetLang(t *testing.T) {
 	c.Language = "test"
 	err = c.checkAndSetLang(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangWithCli)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 	err = c.checkAndSetLang(true)
 	assert.Nil(t, err)
 }
@@ -390,7 +396,8 @@ func TestCheckAndSetMetadataMode(t *testing.T) {
 	}
 	c.Offline = "test"
 	err = c.checkAndSetMetadataMode(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "offline", util.BracketJoined(BoolValueList), util.CliShortName, Offline)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
 	err = c.checkAndSetMetadataMode(true)
 	assert.Nil(t, err)
 	util.RemovePath(common.MetadataPath)
@@ -406,7 +413,8 @@ func TestCheckAndSetWarnMode(t *testing.T) {
 	assert.Nil(t, err)
 	c.Warning = "test"
 	err = c.checkAndSetWarnMode(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "warning", util.BracketJoined(BoolValueList), util.CliShortName, Warning)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
 	err = c.checkAndSetWarnMode(true)
 	assert.Nil(t, err)
 }
@@ -421,16 +429,17 @@ func TestCheckAgreePrivacy(t *testing.T) {
 	assert.Nil(t, err)
 	c.AgreePrivacy = "test"
 	err = c.checkAgreePrivacy(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR, "agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 	err = c.checkAndSetWarnMode(true)
 	assert.Nil(t, err)
 }
 
 func TestModifyAndSaveProfile(t *testing.T) {
-	paramMap := common.InputParams{ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		Region:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &common.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &common.InputParam{Value: "TestSK", HasParsed: true}}
+	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -449,20 +458,20 @@ func TestModifyAndSaveProfile(t *testing.T) {
 }
 
 func TestModifyCommonConfig(t *testing.T) {
-	akSkParamMap := common.InputParams{ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		Region:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
-		AccessKey: &common.InputParam{Value: "TestAK", HasParsed: true},
-		SecretKey: &common.InputParam{Value: "TestSK", HasParsed: true}}
+	akSkParamMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
+		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
 	c, err := createConfigurationForTest(akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	inputParam := common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true},
-		LangWithCli:           &common.InputParam{Value: util.LangCn, HasParsed: true},
-		Offline:               &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		LangParam:             &common.InputParam{Value: util.LangCn, HasParsed: true},
+		OfflineParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
-		Warning:               &common.InputParam{Value: util.FalseStr, HasParsed: true}}
+		WarningParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	tempStation := util.Station
 	util.Station = "g42"
 	err = c.modifyCommonConfig(inputParam)

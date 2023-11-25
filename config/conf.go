@@ -70,7 +70,7 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error)
 	if conf.GetErr != nil {
 		return nil, conf.GetErr
 	}
-	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+	profileKey, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	if profileKey != util.NullString {
 		p, isProfileExit = conf.Configuration.GetProfile(profileName.Value)
 		if !isProfileExit {
@@ -92,8 +92,8 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error)
 	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, false); err != nil {
 		return nil, err
 	}
-	p.ConnectTimeout = int(TimeoutMap[ConnectTimeout].Seconds())
-	p.ReadTimeout = int(TimeoutMap[ReadTimeout].Seconds())
+	p.ConnectTimeout = int(TimeoutMap[ConnectTimeoutOldParam].Seconds())
+	p.ReadTimeout = int(TimeoutMap[ReadTimeoutOldParam].Seconds())
 	return &p, p.IsValid()
 }
 
@@ -165,7 +165,7 @@ func getSsoParam(paramKey, paramMsg string, required bool) (string, error) {
 
 // SetConfigure 增加或修改配置信息
 func (conf *Conf) SetConfigure(paramMap common.InputParams) {
-	if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
+	if _, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam); customFlagValue.Value == util.TrueStr {
 		if util.InteractiveMode {
 			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 			return
@@ -191,7 +191,7 @@ func (conf *Conf) setProfileContent(paramMap common.InputParams) error {
 			return conf.GetErr
 		}
 	}
-	_, profileName := GetReservedParamValue(paramMap, ProfileField)
+	_, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	confirmContinue, err := continueInCloudShell(conf, profileName.Value)
 	if err != nil {
 		return err
@@ -230,9 +230,9 @@ func (conf *Conf) DeleteConfigure(paramMap common.InputParams) {
 		util.Errorln(conf.GetErr)
 		return
 	}
-	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+	profileKey, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	if profileKey == util.NullString {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli)))
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileParam)))
 		return
 	}
 	// 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
@@ -240,8 +240,8 @@ func (conf *Conf) DeleteConfigure(paramMap common.InputParams) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 		return
 	}
-	_, customFlag := GetReservedParamValue(paramMap, CustomFlag)
-	customParamKey, customParamValue := GetReservedParamValue(paramMap, CustomKey)
+	_, customFlag := GetReservedParamValue(paramMap, CustomOldParam)
+	customParamKey, customParamValue := GetReservedParamValue(paramMap, CustomKeyOldParam)
 	if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
 		deleteProfileCustomParam(conf.Configuration, profileName.Value, customParamValue.Value)
 		return
@@ -269,7 +269,7 @@ func (conf *Conf) ShowConfigure(paramMap common.InputParams, write io.Writer) {
 		util.Errorln(conf.GetErr)
 		return
 	}
-	profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+	profileKey, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	if profileKey == util.NullString {
 		if conf.Configuration.isEmpty() {
 			util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
@@ -288,7 +288,7 @@ func (conf *Conf) ShowConfigure(paramMap common.InputParams, write io.Writer) {
 	}
 	var err error
 	var jsonStr string
-	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam)
 	if customFlagValue.Value == util.TrueStr {
 		if len(profile.CustomParam) == 0 {
 			profile.CustomParam = make(map[string]*CustomValue)
@@ -322,7 +322,7 @@ func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 	profiles := conf.Configuration.Profiles
 	var err error
 	var jsonStr string
-	_, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
+	_, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam)
 	if customFlagValue.Value == util.TrueStr {
 		customsConfig := CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: make([]CustomList, 0)}
 		for i := range profiles {

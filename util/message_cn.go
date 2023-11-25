@@ -49,6 +49,23 @@ func paramDictCN() {
 	dictCN[MSG_SPEIC_QUOTE_ERROR] = "命令中参数的值以'\\\"'结尾时,为防止解析错误,请用'\\\\\"'替换"
 }
 
+func waiterDictCN() {
+	dictCN[MSG_WAITER_EXPR_ERROR] = "调用结果将会被原样输出"
+	dictCN[MSG_PARAM_WAITER_ERROR] = "参数cli-waiter中%s的值不合法,%s"
+	dictCN[MSG_PARAM_WAITER_INT_TYPE_ERROR] = "应为整数类型"
+	dictCN[MSG_PARAM_WAITER_STRING_TYPE_ERROR] = "应为字符串类型"
+	dictCN[MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR] = "参数%s中不支持定义%s"
+	dictCN[MSG_WAITER_TIMEOUT_ERROR] = "结果轮询结束,%s的值%s未达到期待结果%s"
+	dictCN[MSG_WAITER_WAITING_TIPS] = "结果轮询中"
+	dictCN[MSG_WAITER_WAITING_SUCCESS] = "结果轮询结束,%s的值达到期待结果%s"
+	dictCN[MSG_PARAM_WAITER_TIPS] = "结果轮询,参数应为JSON格式且使用双引号包裹\n" +
+		"示例:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
+		"  - expr     required string 使用JMESPath表达式指定被轮询字段\n" +
+		"  - to       required string 被轮询字段的目标值\n" +
+		"  - timeout  optional int    轮询的超时时间,min=1,max=600,默认值180\n" +
+		"  - interval optional int    轮询的间隔时间,min=2,max=10,默认值5"
+}
+
 func outPutParamDictCN() {
 	dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "json结果将会被原样输出:%s输出错误"
 	dictCN[MSG_OUTPUT_KNOWN_ERROR] = "json结果将会被原样输出:%s输出错误:%s"
@@ -65,7 +82,7 @@ func outPutParamDictCN() {
 	dictCN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "参数%s中的%s不是数组,需指定要打印的列字段"
 	dictCN[MSG_NOT_ROOT_ELEMENT_ERROR] = "参数%s的值不是根元素,请输入cli-output-rows参数指定打印的层级"
 	dictCN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "参数%s中的字段%s输入错误:数组索引越界,数组长度为%s,输入的索引为%s"
-	dictCN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "参数%s缺少'%s'"
+	dictCN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "参数%s的值缺少'%s'"
 	dictCN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "待打印的数据不是数组"
 	dictCN[MSG_PARAM_INVALID_VALUE_ERROR] = "参数%s的值不正确"
 	dictCN[MSG_ROWS_PARAM_INDEX_ERROR] = "参数%s中的%s字段的索引%s不正确"

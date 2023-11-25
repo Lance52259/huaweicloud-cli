@@ -11,9 +11,9 @@ import (
 
 func TestGetToken(t *testing.T) {
 	paramMap := common.InputParams{
-		ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		XAuthToken:   &common.InputParam{Value: "test_token", HasParsed: true},
-		Mode:         &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		ProfileOldParam:    &common.InputParam{Value: "test", HasParsed: true},
+		XAuthTokenOldParam: &common.InputParam{Value: "test_token", HasParsed: true},
+		ModeOldParam:       &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
 	}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -27,9 +27,9 @@ func TestGetToken(t *testing.T) {
 
 func TestSetToken(t *testing.T) {
 	paramMap := common.InputParams{
-		ProfileField: &common.InputParam{Value: "test", HasParsed: true},
-		Mode:         &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
-		XAuthToken:   &common.InputParam{Value: "token", HasParsed: true},
+		ProfileOldParam:    &common.InputParam{Value: "test", HasParsed: true},
+		ModeOldParam:       &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		XAuthTokenOldParam: &common.InputParam{Value: "token", HasParsed: true},
 	}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
@@ -37,7 +37,7 @@ func TestSetToken(t *testing.T) {
 		return
 	}
 
-	err = p.SetToken(XAuthToken, []byte("tokenNew"))
+	err = p.SetToken(XAuthTokenOldParam, []byte("tokenNew"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -53,7 +53,7 @@ func TestSetAkAndSk(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = p.SetAkAndSk(AccessKey, SecretKey, []byte("test_ak"), []byte("test_sk"))
+	err = p.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte("test_ak"), []byte("test_sk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -72,7 +72,7 @@ func TestSetAk(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = p.setAK(AccessKey, []byte("TESTACCESSKEYVALUE01"))
+	err = p.setAK(AccessKeyOldParam, []byte("TESTACCESSKEYVALUE01"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -88,7 +88,7 @@ func TestSetSk(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = p.setSK(SecretKey, []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = p.setSK(SecretKeyOldParam, []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -100,7 +100,7 @@ func TestSetSk(t *testing.T) {
 
 func TestSetSecToken(t *testing.T) {
 	paramMap := buildConfigParamMap()
-	paramMap[SecurityToken] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	paramMap[SecurityTokenOldParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -112,7 +112,7 @@ func TestSetSecToken(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "testSecurityToken", string(st))
-	err = p.SetSecToken(SecurityToken, []byte("testSecurityToken1"))
+	err = p.SetSecToken(SecurityTokenOldParam, []byte("testSecurityToken1"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -124,7 +124,7 @@ func TestSetSecToken(t *testing.T) {
 
 func TestGetAKSKSecToken(t *testing.T) {
 	inputParams := buildConfigParamMap()
-	inputParams[SecurityToken] = &common.InputParam{Value: "testtesttesttesttest", HasParsed: true}
+	inputParams[SecurityTokenOldParam] = &common.InputParam{Value: "testtesttesttesttest", HasParsed: true}
 	p, err := createProfileForTest(inputParams)
 	assert.Nil(t, err)
 	if err != nil {
@@ -139,15 +139,15 @@ func TestGetAKSKSecToken(t *testing.T) {
 	tempErr := util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
 	p.SecurityToken = "test"
 	_, _, _, err = p.GetAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenWithCli, tempErr)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, tempErr)))
 
 	p.SecretAccessKey = "test"
 	_, _, _, err = p.GetAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyWithCli, tempErr)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, tempErr)))
 
 	p.AccessKeyId = "test"
 	_, _, _, err = p.GetAKSKSecToken()
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyWithCli, tempErr)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, tempErr)))
 }
 
 func TestGetAK(t *testing.T) {
@@ -189,12 +189,12 @@ func TestGetSK(t *testing.T) {
 
 func TestGetSecToken(t *testing.T) {
 	paramMap := common.InputParams{
-		ProfileFieldWithCli:    &common.InputParam{Value: "test", HasParsed: true},
-		ModeWithCli:            &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
-		SecurityTokenWithCli:   &common.InputParam{Value: "testSecurityToken", HasParsed: true},
-		XAuthTokenWithCli:      &common.InputParam{Value: "XAuthToken", HasParsed: true},
-		RegionWithCli:          &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		SystemProjectIdWithCli: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
+		ProfileParam:       &common.InputParam{Value: "test", HasParsed: true},
+		ModeParam:          &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		SecurityTokenParam: &common.InputParam{Value: "testSecurityToken", HasParsed: true},
+		XAuthTokenParam:    &common.InputParam{Value: "XAuthToken", HasParsed: true},
+		RegionParam:        &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		ProjectIdParam:     &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
@@ -203,21 +203,21 @@ func TestGetSecToken(t *testing.T) {
 	}
 	err = ModifyProfile(c, "test", paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
-		AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
+		AccessKeyParam+util.Comma+SecretKeyParam+util.Comma+SecurityTokenParam)))
 
-	paramMap[AccessKeyWithCli] = &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
-	paramMap[SecretKeyWithCli] = &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
+	paramMap[AccessKeyParam] = &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
+	paramMap[SecretKeyParam] = &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}
 	err = ModifyProfile(c, "test", paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	conf := &Conf{Configuration: c}
-	err = conf.GetProfileByConf(paramMap[ProfileFieldWithCli].Value)
+	err = conf.GetProfileByConf(paramMap[ProfileParam].Value)
 	assert.Nil(t, err)
 	st, err := conf.CustomProfile.getSecToken()
 	assert.Nil(t, err)
-	assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(st))
+	assert.Equal(t, paramMap[SecurityTokenParam].Value, string(st))
 }
 
 func TestCheckOldAkSk(t *testing.T) {
@@ -225,7 +225,7 @@ func TestCheckOldAkSk(t *testing.T) {
 	assert.Nil(t, err)
 	profile := Profile{ProfileName: DefaultStr}
 	profile.config = c
-	err = profile.SetAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err = profile.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
