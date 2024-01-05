@@ -3,7 +3,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 -X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.codelabsDomain=${codelabsDomain}
 -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl}
 -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
--X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/resource.ApiDiagnosisDomain=${nemoUrl}
+-X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/resource.NemoUrl=${nemoUrl}
 -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
 -X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}"
 

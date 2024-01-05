@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -13,7 +14,7 @@ type JsonData = interface{}
 
 var ErrGetFromNullObj = errors.New("failed to obtain attributes from null object")
 
-// 返回object形式的指定位置的值
+// GetObject 返回object形式的指定位置的值
 func GetObject(json JsonData, path, pathSeparator string) interface{} {
 	current := path
 	if idx := strings.Index(path, pathSeparator); idx > 0 {
@@ -55,7 +56,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
 	}
 }
 
-// 返回string形式的指定位置的值
+// GetString 返回string形式的指定位置的值
 func GetString(json JsonData, path string) string {
 	data := GetObject(json, path, Separator)
 	if data == nil {

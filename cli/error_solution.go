@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package cli
 
 import (
@@ -15,6 +15,14 @@ import (
 	"strings"
 	"time"
 )
+
+type errorSolutions struct {
+	source           string
+	solName          string
+	productShortName string
+	totalSolLen      int
+	filteredSols     []interface{}
+}
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据返回的errorCode构造提示信息
 func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestId string) {

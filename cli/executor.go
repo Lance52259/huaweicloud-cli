@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -179,53 +179,43 @@ func isServerError(statusCode int) bool {
 	return statusCode >= 500 && statusCode < 600
 }
 
-func processResponse(response *http.Response, cliCtx *model.Context) {
+func processResponse(response *http.Response, ctx *model.Context) error {
 	if response == nil {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
-		return
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
 	util.RecordRequestId(response, true)
-	bodyByte, err := io.ReadAll(response.Body)
+	bodyStr, err := setRecord(response, ctx.Record)
 	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
-		return
+		return err
 	}
-	defer response.Body.Close()
-	// 把response的body内容重新写入，供后续读取
-	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
-	bodyStr := string(bodyByte)
 	contentType := util.GetContentType(response)
 	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
 			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error())))
 			fmt.Println(bodyStr)
-			return
+			return nil
 		}
 		bodyStr = bodyJson
 	} else if util.IsFileContentType(contentType) {
-		if err = util.HandleFileResponse(response); err != nil {
-			util.Errorln(err)
-		}
-		return
+		return util.HandleFileResponse(response)
 	}
 	if util.IsSuccess(response.StatusCode) {
-		doOutput(bodyStr, response, cliCtx)
-		return
+		doOutput(bodyStr, response, ctx)
+		return nil
 	}
 	if isServerError(response.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
-		return
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode)))
 	}
-	if bodyStr == util.NullString {
-		return
+	if bodyStr != util.NullString {
+		if contentType == util.NullString {
+			util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
+		} else {
+			processFailedRespBodyAndErrInfo(ctx, bodyStr, util.GetReqId(response))
+		}
 	}
-	if contentType == util.NullString {
-		util.CliLogErrorAndPrintln(cliCtx.Write, bodyStr)
-	} else {
-		processFailedRespBodyAndErrInfo(cliCtx, bodyStr, util.GetReqId(response))
-	}
+	return nil
 }
 
 func doOutput(result string, response *http.Response, ctx *model.Context) {
@@ -267,6 +257,7 @@ func processServiceCommand(ctx *model.Context) {
 		}
 		return
 	}
+	initRecord(ctx, regionValue)
 	execute(ctx, regionValue)
 }
 

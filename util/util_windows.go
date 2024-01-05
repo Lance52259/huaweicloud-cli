@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 //go:build windows
 // +build windows
 
@@ -50,7 +51,7 @@ func init() {
 	winInitAttribute = getInitAttribute(output)
 }
 
-// 获取文件锁
+// GetFileLock 获取文件锁
 func GetFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
@@ -63,7 +64,7 @@ func GetFileLock(file *os.File) error {
 		return errors.New("file lock is not supported")
 	}
 	for {
-		result, _, _ := syscall.Syscall6(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
+		result, _, _ := syscall.SyscallN(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
 		if int(result) != 0 {
 			// get lock
 			break
@@ -73,7 +74,7 @@ func GetFileLock(file *os.File) error {
 	return nil
 }
 
-// 释放文件锁
+// ReleaseFileLock 释放文件锁
 func ReleaseFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
@@ -84,14 +85,14 @@ func ReleaseFileLock(file *os.File) error {
 	if err != nil {
 		return errors.New("file lock is not supported")
 	}
-	result, _, _ := syscall.Syscall6(unlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
+	result, _, _ := syscall.SyscallN(unlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
 	if int(result) == 0 {
 		return errors.New("failed to unlock metadata file")
 	}
 	return nil
 }
 
-// 获取系统语言
+// GetOsLang 获取系统语言
 func GetOsLang() string {
 	dllKernel := syscall.NewLazyDLL("Kernel32.dll")
 	proc := dllKernel.NewProc("GetUserDefaultUILanguage")

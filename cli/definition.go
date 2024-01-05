@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -55,11 +55,3 @@ var (
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
 )
-
-type errorSolutions struct {
-	source           string
-	solName          string
-	productShortName string
-	totalSolLen      int
-	filteredSols     []interface{}
-}

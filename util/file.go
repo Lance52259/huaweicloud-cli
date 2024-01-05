@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -161,7 +161,7 @@ func ReadFileWithLock(filepath string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() {
-		if err := ReleaseFileLock(fd); err != nil {
+		if err = ReleaseFileLock(fd); err != nil {
 			CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_ERROR, err.Error()))
 		}
 	}()
@@ -309,7 +309,7 @@ func GetDownloadPath(dirPath, fileName, fileSuffix string) (string, error) {
 		}
 	}
 	filePath := joinDirAndFileName(dirPath, fileName, fileSuffix)
-	if _, err := os.Stat(filePath); !os.IsNotExist(err) {
+	if _, err = os.Stat(filePath); !os.IsNotExist(err) {
 		ConfirmationWithOutLineWrap(GetMessageWithTwoParam(MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS, dirPath, filepath.Base(filePath)))
 		if inputStr, err := ReadUserConfirm(); err != nil || !inputStr {
 			return NullString, err

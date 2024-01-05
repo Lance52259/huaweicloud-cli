@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -8,7 +9,7 @@ import (
 	"strings"
 )
 
-// 设置CLI的名称、短名
+// SetCliName 设置CLI的名称、短名
 func SetCliName() {
 	var ok bool
 	CliShortName, ok = CLiShortNameMap[Station]
@@ -22,7 +23,7 @@ func SetCliName() {
 	}
 }
 
-// 获取当前执行cli工具的绝对路径
+// SetCliAbsPath 获取当前执行cli工具的绝对路径
 func SetCliAbsPath() error {
 	bin, err := os.Executable()
 	if err != nil {
@@ -43,7 +44,7 @@ func SetCliAbsPath() error {
 	return CliTagError(GetMessageWithOneParam(MSG_FIND_NO_CLI_ERROR, CliShortName))
 }
 
-// 设置语言相关的全局变量
+// SetLanguageVars 设置语言相关的全局变量
 func SetLanguageVars(lang string) {
 	setSupportAndPrivacyStatementByLang(lang)
 	setRequestHeaderByLang(lang)
@@ -71,12 +72,12 @@ func setRequestHeaderByLang(lang string) {
 	}
 }
 
-// 设置warn模式
+// SetWarnMode 设置warn模式
 func SetWarnMode(configWarnMode string) {
 	WarnMode = strings.EqualFold(configWarnMode, TrueStr)
 }
 
-// 设置提示信息的语言类型
+// SetMessageByLang 设置提示信息的语言类型
 func SetMessageByLang(lang string) {
 	MsgLang = lang
 }

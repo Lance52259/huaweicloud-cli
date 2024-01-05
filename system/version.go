@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Package system
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -6,7 +7,7 @@ import (
 	"hwcloudcli/util"
 )
 
-// 打印版本号
+// ShowVersion 打印版本号
 func ShowVersion(ctx *model.Context) {
 	if ctx.Command == nil {
 		return

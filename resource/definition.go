@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -12,14 +12,15 @@ import (
 
 var (
 	ApiExplorerDomain  string
-	ApiDiagnosisDomain string
+	NemoUrl            string
 	servicesUrl        string
 	versionListUrl     string
 	apiListUrl         string
 	endPointsUrl       string
 	apiUrl             string
 	ErrCenterSolUrl    string // 接口调用失败时，获取解决方案列表
-	ApiDiagnosisSolUrl string
+	ApiDiagnosisSolUrl string // 调用API诊断接口，获取解决方案
+	ReportUrl          string // 记录用户命令
 )
 
 var (

@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Package system
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -108,7 +109,7 @@ type bashInstaller struct {
 	shellPath string
 }
 
-// 开启自动补全
+// InstallCompletion 开启自动补全
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 	completeCmd := b.cmd(cmd, bin)
 	if lineInFile(b.shellPath, completeCmd) {
@@ -121,7 +122,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 	return err
 }
 
-// 关闭自动补全
+// UninstallCompletion 关闭自动补全
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
 	completeCmd := b.cmd(cmd, bin)
 	if !lineInFile(b.shellPath, completeCmd) {
@@ -293,8 +294,10 @@ func removeContentToTempFile(name, content string) (string, error) {
 	}
 	r := bufio.NewReader(rf)
 	var prefix []byte
+	var line []byte
+	var isPrefix bool
 	for {
-		line, isPrefix, err := r.ReadLine()
+		line, isPrefix, err = r.ReadLine()
 		if err == io.EOF {
 			break
 		}

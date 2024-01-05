@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 //go:build !windows
 // +build !windows
 
@@ -25,17 +26,17 @@ func init() {
 	initMsg()
 }
 
-// 获取文件锁
+// GetFileLock 获取文件锁
 func GetFileLock(file *os.File) error {
 	return syscall.Flock(int(file.Fd()), syscall.LOCK_EX)
 }
 
-// 释放文件锁
+// ReleaseFileLock 释放文件锁
 func ReleaseFileLock(file *os.File) error {
 	return syscall.Flock(int(file.Fd()), syscall.LOCK_UN)
 }
 
-// 获取系统语言
+// GetOsLang 获取系统语言
 func GetOsLang() string {
 	for _, env := range []string{"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"} {
 		langEnv := os.Getenv(env)

@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package util
 
 var (
@@ -62,8 +62,8 @@ func waiterDictCN() {
 		"示例:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
 		"  - expr     required string 使用JMESPath表达式指定被轮询字段\n" +
 		"  - to       required string 被轮询字段的目标值\n" +
-		"  - timeout  optional int    轮询的超时时间,min=1,max=600,默认值180\n" +
-		"  - interval optional int    轮询的间隔时间,min=2,max=10,默认值5"
+		"  - timeout  optional int    轮询的超时时间(秒),min=1,max=600,默认值180\n" +
+		"  - interval optional int    轮询的间隔时间(秒),min=2,max=10,默认值5"
 }
 
 func outPutParamDictCN() {
