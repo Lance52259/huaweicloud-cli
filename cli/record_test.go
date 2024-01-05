@@ -58,28 +58,42 @@ func TestSendRecord(t *testing.T) {
 	ctx.Record = &model.Record{TimeConsuming: time.Now().UnixMilli()}
 	ctx.Command.Service = "vpc"
 	ctx.Command.Operation = "listvpcs"
-	err = errors.New("error")
-	sendRecord(ctx, &err)
-	assert.NotEqual(t, 0, ctx.Record.TimeConsuming)
-	assert.Equal(t, util.CliShortName+util.OneSpaceStr+"vpc"+util.OneSpaceStr+"listvpcs", ctx.Record.CliCommand)
-	assert.Equal(t, "error", ctx.Record.CliResponse)
-
-	err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test"))
-	sendRecord(ctx, &err)
-	assert.Equal(t, fmt.Sprint(util.UseError,
-		util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")), ctx.Record.CliResponse)
-
 	ctx.InputParams = common.InputParams{
 		config.ProfileParam:    &common.InputParam{Value: "test", HasParsed: true},
 		config.XAuthTokenParam: &common.InputParam{Value: "XAuthToken", HasParsed: true},
-		config.RegionParam:     &common.InputParam{Value: "cn-north-7", HasParsed: true, IsEncrypt: true},
-		config.WaiterParam:     &common.InputParam{Value: "waiter", HasParsed: true},
+		config.RegionOldParam:  &common.InputParam{Value: "cn-north-7", HasParsed: true, IsEncrypt: true},
 		config.OutputRowsParam: &common.InputParam{Value: "output", HasParsed: true},
 	}
+	sendRecord(ctx, &err)
+	assert.Equal(t, util.CliShortName+util.OneSpaceStr+"vpc"+util.OneSpaceStr+"listvpcs"+
+		" --cli-profile=test --cli-region=****", ctx.Record.CliCommand)
+
+	ctx.InputParams[config.WaiterParam] = &common.InputParam{Value: "waiter", HasParsed: true}
 	ctx.Command.Profile = &config.Profile{AuthMode: common.XAuthToken, XAuthToken: "XAuthToken"}
 	sendRecord(ctx, &err)
 	assert.Equal(t, util.CliShortName+util.OneSpaceStr+"vpc"+util.OneSpaceStr+"listvpcs"+
-		" --cli-profile=test --cli-region=**** --cli-x-auth-token=****", ctx.Record.CliCommand)
+		" --cli-profile=test --cli-region=****", ctx.Record.CliCommand)
+}
+
+func TestSetCliResponse(t *testing.T) {
+	record := &model.Record{TimeConsuming: time.Now().UnixMilli()}
+	setCliResponse(record, nil)
+	assert.Equal(t, util.NullString, record.CliResponse)
+
+	err := errors.New("error")
+	setCliResponse(record, &err)
+	assert.Equal(t, "error", record.CliResponse)
+
+	record.CliResponse = util.NullString
+	err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test"))
+	setCliResponse(record, &err)
+	assert.Equal(t, fmt.Sprint(util.UseError,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")), record.CliResponse)
+
+	err = nil
+	record.CliResponse = util.NullString
+	setCliResponse(record, &err)
+	assert.Equal(t, util.NullString, record.CliResponse)
 }
 
 func TestSetRecord(t *testing.T) {
