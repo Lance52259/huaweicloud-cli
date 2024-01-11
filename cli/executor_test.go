@@ -24,7 +24,7 @@ func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
 	resource.ApiExplorerDomain = os.Getenv("Api_Url")
-	resource.NemoUrl = os.Getenv("nemoUrl")
+	resource.NemoDomain = os.Getenv("nemoUrl")
 	_ = resource.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)

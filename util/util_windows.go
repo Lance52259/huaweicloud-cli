@@ -64,7 +64,7 @@ func GetFileLock(file *os.File) error {
 		return errors.New("file lock is not supported")
 	}
 	for {
-		result, _, _ := syscall.SyscallN(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
+		result, _, _ := syscall.Syscall6(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
 		if int(result) != 0 {
 			// get lock
 			break
@@ -85,7 +85,7 @@ func ReleaseFileLock(file *os.File) error {
 	if err != nil {
 		return errors.New("file lock is not supported")
 	}
-	result, _, _ := syscall.SyscallN(unlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
+	result, _, _ := syscall.Syscall6(unlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
 	if int(result) == 0 {
 		return errors.New("failed to unlock metadata file")
 	}

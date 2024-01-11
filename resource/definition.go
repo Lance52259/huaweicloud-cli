@@ -12,7 +12,7 @@ import (
 
 var (
 	ApiExplorerDomain  string
-	NemoUrl            string
+	NemoDomain         string
 	servicesUrl        string
 	versionListUrl     string
 	apiListUrl         string

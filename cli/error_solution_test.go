@@ -138,21 +138,21 @@ func TestWarnSolFromErrCenter(t *testing.T) {
 }
 
 func TestParseErrorSolutions_errorCenter(t *testing.T) {
-	es := &errorSolutions{source: "Error Center", solName: "error_list", productShortName: "product_short_name", totalSolLen: 0, filteredSols: make([]interface{}, 0)}
+	es := &errorSolutions{source: "Error Center", solutionName: "error_list", productShortName: "product_short_name", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
 	parseErrorSolutions(es, []interface{}{}, "test")
-	assert.Empty(t, es.filteredSols)
+	assert.Empty(t, es.filteredSolutions)
 
 	var testValue map[string]interface{}
 	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSols)
+	assert.Empty(t, es.filteredSolutions)
 
 	testValue = map[string]interface{}{"error_list": map[string]interface{}{}}
 	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSols)
+	assert.Empty(t, es.filteredSolutions)
 
 	testValue["error_list"] = []interface{}{}
 	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSols)
+	assert.Empty(t, es.filteredSolutions)
 
 	testSol := map[string]interface{}{
 		"product_short_name": "test1",
@@ -163,15 +163,15 @@ func TestParseErrorSolutions_errorCenter(t *testing.T) {
 		"error_message":      "This is a test solution."}
 	testValue["error_list"] = []interface{}{testSol}
 	parseErrorSolutions(es, testValue, "test")
-	assert.Equal(t, es.totalSolLen, 1)
-	assert.Empty(t, es.filteredSols)
+	assert.Equal(t, es.totalSolutionLen, 1)
+	assert.Empty(t, es.filteredSolutions)
 
 	testSol["product_short_name"] = "test"
 	parseErrorSolutions(es, testValue, "test")
-	assert.Equal(t, es.totalSolLen, 1)
-	assert.Len(t, es.filteredSols, 1)
-	if len(es.filteredSols) > 0 {
-		assert.Equal(t, testSol, es.filteredSols[0])
+	assert.Equal(t, es.totalSolutionLen, 1)
+	assert.Len(t, es.filteredSolutions, 1)
+	if len(es.filteredSolutions) > 0 {
+		assert.Equal(t, testSol, es.filteredSolutions[0])
 	}
 }
 

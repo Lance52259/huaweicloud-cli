@@ -185,10 +185,11 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 	}
 	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
 	util.RecordRequestId(rsp, true)
-	bodyStr, err := setRecord(rsp, ctx.Record)
+	bodyStr, err := getResponseBodyStr(rsp)
 	if err != nil {
 		return err
 	}
+	setApiResponse(rsp, ctx.Record, bodyStr)
 	contentType := util.GetContentType(rsp)
 	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
@@ -208,14 +209,30 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 	if isServerError(rsp.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
 	}
-	if bodyStr != util.NullString {
-		if contentType == util.NullString {
-			util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
-		} else {
-			processFailedRespBodyAndErrInfo(ctx, bodyStr, util.GetReqId(rsp))
-		}
+	if bodyStr == util.NullString {
+		return nil
+	}
+	if contentType == util.NullString {
+		util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
+	} else {
+		processFailedRespBodyAndErrInfo(ctx, bodyStr, util.GetReqId(rsp))
 	}
 	return nil
+}
+
+func getResponseBodyStr(rsp *http.Response) (string, error) {
+	if rsp == nil || rsp.Body == nil {
+		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED,
+			util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+	}
+	bodyByte, err := io.ReadAll(rsp.Body)
+	if err != nil {
+		return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
+	}
+	defer rsp.Body.Close()
+	// 把response的body内容重新写入，供后续读取
+	rsp.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
+	return string(bodyByte), nil
 }
 
 func doOutput(result string, rsp *http.Response, ctx *model.Context) {

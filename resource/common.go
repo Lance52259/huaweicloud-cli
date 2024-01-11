@@ -55,8 +55,8 @@ func SetDependencyRequestUrl() error {
 
 	apiUrl = ApiExplorerDomain + "/v4/apis/detail"
 	ErrCenterSolUrl = ApiExplorerDomain + "/v2/errors"
-	ApiDiagnosisSolUrl = NemoUrl + "/v1/raw-solutions"
-	ReportUrl = "https://10.112.38.166:8443/HChatEngineService" + "/v1/api-debug-histories"
+	ApiDiagnosisSolUrl = NemoDomain + "/v1/raw-solutions"
+	ReportUrl = NemoDomain + "/v1/api-debug-histories"
 	// beta环境的obs地址特殊，暂不校验
 	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))

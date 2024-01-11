@@ -34,6 +34,9 @@ var (
 var (
 	reqAuthHeader        = []string{config.XAuthTokenOldParam, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
+	// 需匿名处理的参数
+	anonymousParams = []string{config.XAuthTokenParam, config.PasswordParam, config.AccessKeyParam,
+		config.SecretKeyParam, config.SecurityTokenParam}
 )
 
 var (
