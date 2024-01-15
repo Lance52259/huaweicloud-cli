@@ -66,6 +66,9 @@ var (
 	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station}
 
+	// NeedRecordStation 记录用户执行命令的站点
+	NeedRecordStation = []string{cnStation, intlStation}
+
 	// CopyrightMap 定义不同站点的Copyright
 	CopyrightMap = map[string]string{
 		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),

@@ -274,7 +274,7 @@ func processServiceCommand(ctx *model.Context) {
 		}
 		return
 	}
-	initRecord(ctx, regionValue)
+	setApiMsg(ctx, regionValue)
 	execute(ctx, regionValue)
 }
 

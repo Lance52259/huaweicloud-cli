@@ -32,6 +32,9 @@ func NewContext() *Context {
 
 // NewRecord 初始化空Record和命令开始时间
 func NewRecord() *Record {
+	if !util.IsElemInSlice(util.Station, util.NeedRecordStation) {
+		return nil
+	}
 	return &Record{TimeConsuming: time.Now().UnixMilli()}
 }
 

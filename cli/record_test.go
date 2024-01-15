@@ -14,42 +14,43 @@ import (
 	"time"
 )
 
-func TestInitRecord_NoVersion(t *testing.T) {
+func TestSetApiMsg_NoVersion(t *testing.T) {
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	regionValue := &common.InputParam{Value: "cn-north-7"}
-	ctx.Command.Service = "test"
-	ctx.Command.Operation = "vpc/v2"
-	initRecord(ctx, regionValue)
-	assert.Equal(t, "cn-north-7", ctx.Record.RegionId)
-	assert.Equal(t, "test", ctx.Record.ProductShort)
-	assert.Equal(t, "vpc", ctx.Record.ApiName)
-	assert.Equal(t, "v2", ctx.Record.ApiVersion)
-	assert.NotEqual(t, 0, ctx.Record.TimeConsuming)
-}
-
-func TestInitRecord_HasVersion(t *testing.T) {
-	ctx, err := prepareContextForTest(nil)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	regionValue := &common.InputParam{Value: "cn-north-7"}
+	ctx.Record = model.NewRecord()
 	ctx.Command.Service = "test"
 	ctx.Command.Operation = "vpc"
 	ctx.Command.Request.Method = "POST"
 	ctx.Command.Request.Path = "/v1/{project_id}/vpcs"
-	ctx.Record = nil
-	initRecord(ctx, regionValue)
+	setApiMsg(ctx, regionValue)
 	assert.Equal(t, "cn-north-7", ctx.Record.RegionId)
 	assert.Equal(t, "test", ctx.Record.ProductShort)
 	assert.Equal(t, "vpc", ctx.Record.ApiName)
 	assert.Equal(t, util.NullString, ctx.Record.ApiVersion)
 	assert.Equal(t, "POST", ctx.Record.Method)
 	assert.Equal(t, "/v1/{project_id}/vpcs", ctx.Record.Url)
+	assert.NotEqual(t, 0, ctx.Record.TimeConsuming)
+}
+
+func TestSetApiMsg_HasVersion(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	regionValue := &common.InputParam{Value: "cn-north-7"}
+	ctx.Record = model.NewRecord()
+	ctx.Command.Service = "test"
+	ctx.Command.Operation = "vpc/v2"
+	setApiMsg(ctx, regionValue)
+	assert.Equal(t, "cn-north-7", ctx.Record.RegionId)
+	assert.Equal(t, "test", ctx.Record.ProductShort)
+	assert.Equal(t, "vpc", ctx.Record.ApiName)
+	assert.Equal(t, "v2", ctx.Record.ApiVersion)
 	assert.NotEqual(t, 0, ctx.Record.TimeConsuming)
 }
 

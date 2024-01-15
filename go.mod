@@ -10,7 +10,7 @@ require (
 	github.com/fatih/color v1.13.0
 	github.com/jmespath/go-jmespath v0.4.0
 	github.com/sirupsen/logrus v1.8.1
-	github.com/stretchr/testify v1.7.0
+	github.com/stretchr/testify v1.8.3
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.7.0
 	golang.org/x/sys v0.6.0
@@ -35,7 +35,7 @@ require (
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/rivo/uniseg v0.2.0 // indirect
 	golang.org/x/text v0.8.0 // indirect
-	gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
 replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220829200755-d48e67d00261

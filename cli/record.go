@@ -16,9 +16,10 @@ import (
 	"time"
 )
 
-func initRecord(ctx *model.Context, regionValue *common.InputParam) {
-	if ctx.Record == nil {
-		ctx.Record = &model.Record{TimeConsuming: time.Now().UnixMilli()}
+// 给Record对象赋值调用API的相关信息
+func setApiMsg(ctx *model.Context, regionValue *common.InputParam) {
+	if !util.IsElemInSlice(util.Station, util.NeedRecordStation) || ctx.Record == nil {
+		return
 	}
 	ctx.Record.ProductShort = ctx.Command.Service
 	// split长度为2时,表示该API有版本号,需分别记录
@@ -35,7 +36,7 @@ func initRecord(ctx *model.Context, regionValue *common.InputParam) {
 
 // 入参为指针类型，是为了defer调用此方法时，传入正确的err信息
 func sendRecord(ctx *model.Context, cliErr *error) {
-	if ctx.Record == nil {
+	if !util.IsElemInSlice(util.Station, util.NeedRecordStation) || ctx.Record == nil {
 		return
 	}
 	if ctx.Record.TimeConsuming != 0 {
@@ -56,10 +57,7 @@ func sendRecord(ctx *model.Context, cliErr *error) {
 		return
 	}
 	req, err := http.NewRequest(util.PostMethod, resource.ReportUrl, bytes.NewBuffer([]byte(bodyStr)))
-	if err != nil {
-		return
-	}
-	if err = model.GetCred(req, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
+	if err != nil || model.GetCred(req, ctx.Command.Profile, ctx.Command.Profile.AuthMode) != nil {
 		return
 	}
 	model.SendSimpleRequest(req, time.Second, time.Second)
@@ -86,7 +84,7 @@ func setCliResponse(record *model.Record, cliErr *error) {
 
 // 给Record对象赋值response相关内容
 func setApiResponse(rsp *http.Response, record *model.Record, bodyStr string) {
-	if record == nil {
+	if !util.IsElemInSlice(util.Station, util.NeedRecordStation) || record == nil {
 		return
 	}
 	// 只根据StatusCode判断是不行的,因为有的API失败响应也会用200返回,比如CloudPipeline服务
