@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -87,8 +87,8 @@ func restInvoke(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugReq
 	}
 	var err error
 	var body io.Reader
-	var request *http.Request
-	var response *http.Response
+	var req *http.Request
+	var rsp *http.Response
 	var urlStr string
 	var debugUrl string
 	for i, host := range preRequest.HostList {
@@ -98,38 +98,38 @@ func restInvoke(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugReq
 		}
 		urlStr = model.ConstructUrl(preRequest.Scheme, host, preRequest.Path, preRequest.Query)
 		debugUrl = model.ConstructUrl(preRequest.Scheme, debugPreRequest.HostList[i], debugPreRequest.Path, debugPreRequest.Query)
-		if request, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body); err != nil {
+		if req, err = http.NewRequest(strings.ToUpper(preRequest.Method), urlStr, body); err != nil {
 			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, model.CutErrorUrl(err)))
 		}
-		buildReqCookies(preRequest.Cookie, request)
-		buildReqContentType(preRequest, request)
+		buildReqCookies(preRequest.Cookie, req)
+		buildReqContentType(preRequest, req)
 		for itemKey, itemValue := range preRequest.Headers {
-			request.Header.Add(itemKey, valueForDryRun(itemValue))
+			req.Header.Add(itemKey, valueForDryRun(itemValue))
 		}
 		if preRequest.XApiExplorerAuth {
-			if err = model.GetCred(request, profile, preRequest.AuthMode[i]); err != nil {
+			if err = model.GetCred(req, profile, preRequest.AuthMode[i]); err != nil {
 				util.DebugAndLog(err.Error())
 				err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
 				continue
 			}
 		}
 		if isDryRun() {
-			buildRequestWhenDryRun(request, preRequest, debugUrl, write)
+			buildRequestWhenDryRun(req, preRequest, debugUrl, write)
 			return nil, nil
 		}
 		util.CliLogInfoAndDebug("URL: " + debugUrl)
-		if response, err = model.SendRequest(request, profile.RetryCount, true); err != nil {
+		if rsp, err = model.SendRequest(req, profile.RetryCount, true); err != nil {
 			util.DebugAndLog(err.Error())
 			err = util.OpenApiTagError(err)
 			continue
 		}
-		if response == nil || (!util.IsSuccess(response.StatusCode) && i < len(preRequest.HostList)-1) {
-			recordNonEndingError(response)
+		if rsp == nil || (!util.IsSuccess(rsp.StatusCode) && i < len(preRequest.HostList)-1) {
+			recordNonEndingError(rsp)
 			continue
 		}
-		return response, nil
+		return rsp, nil
 	}
-	return response, err
+	return rsp, err
 }
 
 // 判断是否是dry-run模式
@@ -138,22 +138,22 @@ func isDryRun() bool {
 }
 
 // 记录非最后一次发送请求获得的response信息
-func recordNonEndingError(response *http.Response) {
-	if response == nil {
+func recordNonEndingError(rsp *http.Response) {
+	if rsp == nil {
 		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 		return
 	}
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-	util.RecordRequestId(response, true)
-	bodyByte, err := io.ReadAll(response.Body)
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
+	util.RecordRequestId(rsp, true)
+	bodyByte, err := io.ReadAll(rsp.Body)
 	if err != nil {
 		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
 		return
 	}
-	defer response.Body.Close()
+	defer rsp.Body.Close()
 	// 把response的body内容重新写入，供后续读取
-	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
-	contentType := util.GetContentType(response)
+	rsp.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
+	contentType := util.GetContentType(rsp)
 	bodyStr := string(bodyByte)
 	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
@@ -164,7 +164,7 @@ func recordNonEndingError(response *http.Response) {
 		}
 		bodyStr = bodyJson
 	} else if util.IsFileContentType(contentType) {
-		if err = util.HandleFileResponse(response); err != nil {
+		if err = util.HandleFileResponse(rsp); err != nil {
 			util.DebugAndLog(err.Error())
 		}
 		return
@@ -179,58 +179,65 @@ func isServerError(statusCode int) bool {
 	return statusCode >= 500 && statusCode < 600
 }
 
-func processResponse(response *http.Response, cliCtx *model.Context) {
-	if response == nil {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
-		return
+func processResponse(rsp *http.Response, ctx *model.Context) error {
+	if rsp == nil {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", response.StatusCode))
-	util.RecordRequestId(response, true)
-	bodyByte, err := io.ReadAll(response.Body)
+	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
+	util.RecordRequestId(rsp, true)
+	bodyStr, err := getResponseBodyStr(rsp)
 	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error())))
-		return
+		return err
 	}
-	defer response.Body.Close()
-	// 把response的body内容重新写入，供后续读取
-	response.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
-	bodyStr := string(bodyByte)
-	contentType := util.GetContentType(response)
+	setApiResponse(rsp, ctx.Record, bodyStr)
+	contentType := util.GetContentType(rsp)
 	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
 			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error())))
 			fmt.Println(bodyStr)
-			return
+			return nil
 		}
 		bodyStr = bodyJson
 	} else if util.IsFileContentType(contentType) {
-		if err = util.HandleFileResponse(response); err != nil {
-			util.Errorln(err)
-		}
-		return
+		return util.HandleFileResponse(rsp)
 	}
-	if util.IsSuccess(response.StatusCode) {
-		doOutput(bodyStr, response, cliCtx)
-		return
+	if util.IsSuccess(rsp.StatusCode) {
+		doOutput(bodyStr, rsp, ctx)
+		return nil
 	}
-	if isServerError(response.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
-		util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
-		return
+	if isServerError(rsp.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
+		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
 	}
 	if bodyStr == util.NullString {
-		return
+		return nil
 	}
 	if contentType == util.NullString {
-		util.CliLogErrorAndPrintln(cliCtx.Write, bodyStr)
+		util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
 	} else {
-		processFailedRespBodyAndErrInfo(cliCtx, bodyStr, util.GetReqId(response))
+		processFailedRespBodyAndErrInfo(ctx, bodyStr, util.GetReqId(rsp))
 	}
+	return nil
 }
 
-func doOutput(result string, response *http.Response, ctx *model.Context) {
+func getResponseBodyStr(rsp *http.Response) (string, error) {
+	if rsp == nil || rsp.Body == nil {
+		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED,
+			util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
+	}
+	bodyByte, err := io.ReadAll(rsp.Body)
+	if err != nil {
+		return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
+	}
+	defer rsp.Body.Close()
+	// 把response的body内容重新写入，供后续读取
+	rsp.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
+	return string(bodyByte), nil
+}
+
+func doOutput(result string, rsp *http.Response, ctx *model.Context) {
 	if ctx.Command.HandleAfterRequest != nil {
-		ctx.Command.HandleAfterRequest(result, response, ctx)
+		ctx.Command.HandleAfterRequest(result, rsp, ctx)
 	} else {
 		util.ProcessOutput(result, ctx.Command.Output, ctx.Write)
 	}
@@ -267,6 +274,7 @@ func processServiceCommand(ctx *model.Context) {
 		}
 		return
 	}
+	setApiMsg(ctx, regionValue)
 	execute(ctx, regionValue)
 }
 

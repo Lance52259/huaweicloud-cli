@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
@@ -12,6 +12,7 @@ import (
 
 type Context struct {
 	Command                *Command
+	Write                  io.Writer
 	InputParams            common.InputParams // 参数列表字符串
 	Options                common.InputParams // 选项列表字符串
 	PathParams             common.InputParams // 在path中的参数字符串
@@ -22,10 +23,27 @@ type Context struct {
 	CookieParams           common.InputParams // 在cookie中的参数字符串
 	AuthParams             common.InputParams // use Anonymous profile
 	ConfirmCustomJsonInput bool               // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
-	Write                  io.Writer
 	DebugRequest           CLIDebugRequest    // 保存用于debug信息的request数据
+	Record                 *Record            // 保存命令相关的数据
 	ProjectIdParam         *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
 	DomainIdParam          *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+}
+
+type Record struct {
+	ProductShort   string `json:"product_short"`
+	ApiName        string `json:"api_name"`
+	ApiVersion     string `json:"api_version"`
+	RegionId       string `json:"region_id"`
+	Method         string `json:"method"`
+	Url            string `json:"url"`
+	RequestId      string `json:"request_id"`
+	StatusCode     int    `json:"status_code,omitempty"` // Nemo对status_code有正则校验，传0会有问题，所以值为0时不传该字段
+	ResponseHeader string `json:"response_header"`
+	ResponseBody   string `json:"response_body"`
+	CliCommand     string `json:"cli_command"`
+	CliResponse    string `json:"cli_response"`
+	TimeConsuming  int64  `json:"time_consuming"`
+	Result         bool   `json:"result"`
 }
 
 type cmdScenarios struct {

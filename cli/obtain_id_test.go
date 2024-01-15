@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -269,6 +269,11 @@ func TestParsePublicRegionList(t *testing.T) {
 	}
 
 	response = map[string]interface{}{"regions": []interface{}{map[string]interface{}{"test": "testRegionId"}}}
+	regionList, err = parsePublicRegionList(response)
+	assert.Len(t, regionList, 0)
+	assert.Nil(t, err)
+
+	response = map[string]interface{}{"regions": []interface{}{map[string]interface{}{"id": []interface{}{"test"}, "type": "public"}}}
 	regionList, err = parsePublicRegionList(response)
 	assert.Len(t, regionList, 0)
 	assert.Nil(t, err)

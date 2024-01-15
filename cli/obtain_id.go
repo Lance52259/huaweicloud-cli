@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -37,24 +37,24 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 
 	var url string
 	var debugUrl string
-	var request *http.Request
-	var response *http.Response
+	var req *http.Request
+	var rsp *http.Response
 	for _, host := range cliRequest.HostList {
 		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
 		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, ctx.DebugRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
+		if req, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
 			util.CLIDebug("failed to build request body. Cause: " + err.Error())
 			continue
 		}
 		util.CLIDebug("RequestUrl: " + debugUrl)
-		if err = model.GetCred(request, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
+		if err = model.GetCred(req, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
 			return dataMap, err
 		}
-		if response, err = model.SendRequest(request, 1, false); err != nil {
+		if rsp, err = model.SendRequest(req, 1, false); err != nil {
 			util.CLIDebug("failed to send request. Cause: " + err.Error())
 			continue
 		}
-		if dataMap, err = model.GetResponseBodyMap(response); err != nil {
+		if dataMap, err = model.GetResponseBodyMap(rsp); err != nil {
 			util.CLIDebug(err.Error())
 			continue
 		}
@@ -241,8 +241,8 @@ func getPublicRegionList(ctx *model.Context) ([]string, error) {
 	return publicRegionList, err
 }
 
-func parseDomainId(responseBody map[string]interface{}) (string, error) {
-	domainIdInterface, ok := responseBody["domains"]
+func parseDomainId(rspBody map[string]interface{}) (string, error) {
+	domainIdInterface, ok := rspBody["domains"]
 	if !ok {
 		return util.NullString, errors.New("incorrect response body")
 	}
@@ -257,27 +257,30 @@ func parseDomainId(responseBody map[string]interface{}) (string, error) {
 	if !ok {
 		return util.NullString, errors.New("response body does not contain a domain ID")
 	}
-	if domainIdStr, ok := domainIdMap["id"].(string); ok && domainIdStr != util.NullString {
-		return domainIdStr, nil
+	if domainIdMsg, ok := domainIdMap["id"]; ok {
+		if domainIdStr, ok := domainIdMsg.(string); ok && domainIdStr != util.NullString {
+			return domainIdStr, nil
+		}
 	}
+
 	return util.NullString, errors.New("response body does not contain a domain ID")
 }
 
-func parseProjectIdResponse(responseBody map[string]interface{}) ([]interface{}, error) {
-	projectIdInterface, ok := responseBody["projects"]
-	if !ok {
+func parseProjectIdResponse(rspBody map[string]interface{}) ([]interface{}, error) {
+	projectIdMsg, hasProjects := rspBody["projects"]
+	if !hasProjects {
 		return nil, errors.New("incorrect response body")
 	}
 
-	projectIdList, ok := projectIdInterface.([]interface{})
-	if !ok {
+	projectIds, isList := projectIdMsg.([]interface{})
+	if !isList {
 		return nil, errors.New("response body is not an array")
 	}
-	return projectIdList, nil
+	return projectIds, nil
 }
 
-func parseChildProjectIds(responseBody map[string]interface{}, projectIds *map[string]string) {
-	projectIdList, err := parseProjectIdResponse(responseBody)
+func parseChildProjectIds(rspBody map[string]interface{}, projectIds *map[string]string) {
+	projectIdList, err := parseProjectIdResponse(rspBody)
 	if err != nil || len(projectIdList) == 0 {
 		return
 	}
@@ -296,8 +299,8 @@ func parseChildProjectIds(responseBody map[string]interface{}, projectIds *map[s
 	}
 }
 
-func parseParentProjectId(responseBody map[string]interface{}) (string, bool, error) {
-	projectIdList, err := parseProjectIdResponse(responseBody)
+func parseParentProjectId(rspBody map[string]interface{}) (string, bool, error) {
+	projectIdList, err := parseProjectIdResponse(rspBody)
 	if err != nil {
 		return util.NullString, false, err
 	}
@@ -311,50 +314,60 @@ func parseParentProjectId(responseBody map[string]interface{}) (string, bool, er
 	if !ok {
 		return util.NullString, false, errors.New("response body does not contain a project ID")
 	}
-	if projectIdStr, ok := projectIdMap["id"].(string); ok && projectIdStr != util.NullString {
-		return projectIdStr, false, nil
+	if projectIdMsg, hasId := projectIdMap["id"]; hasId {
+		if projectIdStr, isStr := projectIdMsg.(string); isStr && projectIdStr != util.NullString {
+			return projectIdStr, false, nil
+		}
 	}
 	return util.NullString, false, errors.New("response body does not contain a project ID")
 }
 
-func parseNewProjectId(responseBody map[string]interface{}) (string, error) {
-	idInterface, ok := responseBody["project"]
-	if !ok {
+func parseNewProjectId(rspBody map[string]interface{}) (string, error) {
+	projectIdMsg, hasProject := rspBody["project"]
+	if !hasProject {
 		return util.NullString, errors.New("incorrect response body")
 	}
 
-	idList, ok := idInterface.(map[string]interface{})
-	if !ok {
+	projectIdMap, isMap := projectIdMsg.(map[string]interface{})
+	if !isMap {
 		return util.NullString, errors.New("response body does not contain a project ID")
 	}
-	projectId, ok := idList["id"].(string)
-	if !ok || projectId == util.NullString {
+	projectId, hasId := projectIdMap["id"].(string)
+	if !hasId || projectId == util.NullString {
 		return util.NullString, errors.New("response body does not contain a project ID")
 	}
 	return projectId, nil
 }
 
-func parsePublicRegionList(responseBody map[string]interface{}) ([]string, error) {
-	idInterface, ok := responseBody["regions"]
+func parsePublicRegionList(rspBody map[string]interface{}) ([]string, error) {
+	regionMsg, ok := rspBody["regions"]
 	if !ok {
 		return nil, errors.New("incorrect response body")
 	}
-	regionList, ok := idInterface.([]interface{})
+	regionList, ok := regionMsg.([]interface{})
 	if !ok || len(regionList) == 0 {
 		return nil, errors.New("incorrect response body")
 	}
 	var publicRegionList []string
 	var publicRegionStr string
+	var typeStr string
+	var publicRegionMsg interface{}
+	var typeMsg interface{}
+	var publicRegionMap map[string]interface{}
 	for _, region := range regionList {
-		regionMap, ok := region.(map[string]interface{})
+		publicRegionMap, ok = region.(map[string]interface{})
 		if !ok {
 			return nil, errors.New("incorrect response body")
 		}
-		if publicRegionStr, ok = regionMap["id"].(string); !ok || publicRegionStr == util.NullString {
-			continue
+		if publicRegionMsg, ok = publicRegionMap["id"]; ok {
+			if publicRegionStr, ok = publicRegionMsg.(string); !ok || publicRegionStr == util.NullString {
+				continue
+			}
 		}
-		if typeStr, ok := regionMap["type"].(string); ok && strings.EqualFold(typeStr, "public") {
-			publicRegionList = append(publicRegionList, publicRegionStr)
+		if typeMsg, ok = publicRegionMap["type"]; ok {
+			if typeStr, ok = typeMsg.(string); ok && strings.EqualFold(typeStr, "public") {
+				publicRegionList = append(publicRegionList, publicRegionStr)
+			}
 		}
 	}
 	return publicRegionList, nil

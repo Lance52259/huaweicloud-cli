@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -24,7 +24,7 @@ func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
 	resource.ApiExplorerDomain = os.Getenv("Api_Url")
-	resource.ApiDiagnosisDomain = os.Getenv("nemoUrl")
+	resource.NemoDomain = os.Getenv("nemoUrl")
 	_ = resource.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)
@@ -263,6 +263,7 @@ func TestIsDryRun(t *testing.T) {
 }
 
 func TestRecordNonEndingError(t *testing.T) {
+	recordNonEndingError(nil)
 	resp := &http.Response{Header: map[string][]string{}, Body: io.NopCloser(bytes.NewBufferString("test"))}
 	recordNonEndingError(resp)
 	resp.Header = map[string][]string{util.HeaderContentType: {resource.XmlContentType}}
@@ -348,21 +349,48 @@ func TestNeedSkpParam(t *testing.T) {
 func TestProcessResponse(t *testing.T) {
 	ctx := model.NewContext()
 	ctx.Command.Output = &util.OutputInfo{}
-	processResponse(nil, ctx)
-	response := &http.Response{Body: io.NopCloser(strings.NewReader(util.NullString))}
-	processResponse(response, ctx)
+	err := processResponse(nil, ctx)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
+		util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
+
+	response := &http.Response{Body: nil}
+	err = processResponse(response, ctx)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
+		util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
+
+	response.Body = io.NopCloser(strings.NewReader(util.NullString))
+	err = processResponse(response, ctx)
+	assert.Nil(t, err)
+
+	response.StatusCode = 203
+	err = processResponse(response, ctx)
+	assert.Nil(t, err)
 
 	response.Header = http.Header{util.HeaderContentType: []string{"application/xml"}}
 	response.StatusCode = 203
-	processResponse(response, ctx)
+	err = processResponse(response, ctx)
+	assert.Nil(t, err)
+
+	response.Header = http.Header{util.HeaderContentType: []string{"application/octet-stream"}}
+	response.StatusCode = 203
+	err = processResponse(response, ctx)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR)))
+
 	response.Header.Del(util.HeaderContentType)
 	response.StatusCode = 500
-	processResponse(response, ctx)
+	err = processResponse(response, ctx)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
+		util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, "500")))
+
 	response.Header["X-Request-Id"] = []string{"test"}
 	response.StatusCode = 700
-	processResponse(response, ctx)
+	response.Body = io.NopCloser(strings.NewReader("test"))
+	err = processResponse(response, ctx)
+	assert.Nil(t, err)
+
 	response.Header[util.HeaderContentType] = []string{"test"}
-	processResponse(response, ctx)
+	err = processResponse(response, ctx)
+	assert.Nil(t, err)
 }
 
 func TestBuildCommand(t *testing.T) {

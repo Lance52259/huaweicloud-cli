@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -7,13 +8,13 @@ import (
 	"errors"
 )
 
-// AES加密组件结构体
+// AesEncryptor AES加密组件结构体
 type AesEncryptor struct {
 	keyLen   int
 	nonceLen int
 }
 
-// 创建AES加密组件结构体
+// NewAesEncryptor 创建AES加密组件结构体
 func NewAesEncryptor() AesEncryptor {
 	return AesEncryptor{keyLen: aesGCMKeyLen, nonceLen: GCMNonceLen}
 }
@@ -50,12 +51,12 @@ func (ae AesEncryptor) gcmDecrypt(cryptData, cryptKey, nonce []byte) ([]byte, er
 	return aesGcm.Open(nil, nonce, cryptData, nil)
 }
 
-// AES加密使用GCM模式处理
+// Encrypt AES加密使用GCM模式处理
 func (ae AesEncryptor) Encrypt(text, cryptKey, nonceStr []byte) ([]byte, error) {
 	return ae.gcmEncrypt(text, cryptKey, nonceStr)
 }
 
-// AES解密使用GCM模式处理
+// Decrypt AES解密使用GCM模式处理
 func (ae AesEncryptor) Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error) {
 	text, err := ae.gcmDecrypt(cryptData, CryptKey, nonceStr)
 	if err != nil {

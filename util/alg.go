@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -30,7 +31,7 @@ type DeaEncryptor interface {
 	Decrypt(cryptData, CryptKey, nonceStr []byte) ([]byte, error)
 }
 
-// 获取用于加密的根密钥
+// CreateCryptKey 获取用于加密的根密钥
 func CreateCryptKey(localDea Dea, roots [4]string, nonce string) string {
 	cryptKey := xorEncodeStr(roots[0], roots[1])
 	cryptKey = xorEncodeStr(cryptKey, roots[2])
@@ -51,7 +52,7 @@ func xorEncodeStr(msg, target string) string {
 	return result
 }
 
-// 生成随机字符串
+// GenerateRandomData 生成随机字符串
 func GenerateRandomData(length int) (string, error) {
 	// 规则 7.4使用crypto/rand包生成安全随机数
 	// crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，

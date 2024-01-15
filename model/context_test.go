@@ -34,6 +34,16 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 	assert.Len(t, testParams, 1)
 }
 
+func TestNewRecord(t *testing.T) {
+	record := NewRecord()
+	assert.NotNil(t, record)
+	assert.NotEqual(t, 0, record.TimeConsuming)
+	util.Station = "g42"
+	record = NewRecord()
+	assert.Nil(t, record)
+	util.Station = "cn"
+}
+
 func TestGetCliRequestFromCtx(t *testing.T) {
 	ctx, err := prepareContextTest(&config.Profile{Region: "cn-north-7"})
 	assert.Nil(t, err)

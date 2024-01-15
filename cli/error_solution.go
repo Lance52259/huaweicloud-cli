@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package cli
 
 import (
@@ -15,6 +15,14 @@ import (
 	"strings"
 	"time"
 )
+
+type errorSolutions struct {
+	source            string
+	solutionName      string
+	productShortName  string
+	totalSolutionLen  int
+	filteredSolutions []interface{}
+}
 
 // 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据返回的errorCode构造提示信息
 func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody, requestId string) {
@@ -77,7 +85,7 @@ func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string
 	if err != nil {
 		return err
 	}
-	if len(es.filteredSols) == 0 {
+	if len(es.filteredSolutions) == 0 {
 		return fmt.Errorf("no solution available in %s response", es.source)
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), formatErrSolutions(es))
@@ -90,7 +98,7 @@ func warnSolutionsFromAPIDiagnosis(cliCtx *model.Context, errCode, errMsg string
 
 // 删除API诊断返回的解决方案中的格式符号
 func formatErrSolutions(es *errorSolutions) []interface{} {
-	for _, sol := range es.filteredSols {
+	for _, sol := range es.filteredSolutions {
 		solMap, ok := sol.(map[string]interface{})
 		if !ok {
 			continue
@@ -104,7 +112,7 @@ func formatErrSolutions(es *errorSolutions) []interface{} {
 			solMap["error_solution"] = simplifySolField(solStr)
 		}
 	}
-	return es.filteredSols
+	return es.filteredSolutions
 }
 
 type htmlSimplifier struct {
@@ -254,8 +262,8 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 	if err != nil {
 		return err, buildErrCenterKeywordQuery(reqQuery)
 	}
-	if len(es.filteredSols) == 0 {
-		if es.totalSolLen > 0 {
+	if len(es.filteredSolutions) == 0 {
+		if es.totalSolutionLen > 0 {
 			// 有解决方案，但其不属于当前服务时，提示当前错误码的错误中心链接
 			return fmt.Errorf("no solution available for current service in %s response", es.source), buildErrCenterKeywordQuery(reqQuery)
 		} else {
@@ -263,7 +271,7 @@ func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
 			return fmt.Errorf("no solution available in %s response", es.source), buildErrCenterServiceQuery(serviceName)
 		}
 	}
-	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSols)
+	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSolutions)
 	if err == nil {
 		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIPS))
 		util.WarnWithOutLineWrap(tableLines)
@@ -288,7 +296,7 @@ func getOutputInfoForErrorSolution(psn string) *util.OutputInfo {
 
 // 从Error Center获取解决方案列表
 func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, error) {
-	es := &errorSolutions{source: "Error Center", solName: "error_list", productShortName: "product_short_name", totalSolLen: 0, filteredSols: make([]interface{}, 0)}
+	es := &errorSolutions{source: "Error Center", solutionName: "error_list", productShortName: "product_short_name", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
 	respBodyBytes, err := getSolsFromErrCenterRemote(reqQuery)
 	if err != nil {
 		return es, err
@@ -317,7 +325,7 @@ func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
 
 // 从API诊断获取解决方案列表
 func getSolutionsFromAPIDiagnosis(curProfile *config.Profile, bodyStr, serviceName string) (*errorSolutions, error) {
-	es := &errorSolutions{source: "API Diagnosis", solName: "solutions", productShortName: "product_short", totalSolLen: 0, filteredSols: make([]interface{}, 0)}
+	es := &errorSolutions{source: "API Diagnosis", solutionName: "solutions", productShortName: "product_short", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
 	respBodyBytes, err := getSolsFromAPIDiagnosisRemote(curProfile, bodyStr)
 	if err != nil {
 		return es, err
@@ -363,9 +371,9 @@ func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName 
 		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body is not a map.", es.source))
 		return
 	}
-	errListValue, ok := solMap[es.solName]
+	errListValue, ok := solMap[es.solutionName]
 	if !ok {
-		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body does not contain '%s' field.", es.source, es.solName))
+		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body does not contain '%s' field.", es.source, es.solutionName))
 		return
 	}
 	errSolutions, ok := errListValue.([]interface{})
@@ -376,7 +384,7 @@ func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName 
 	var solutionMap map[string]interface{}
 	var prodName interface{}
 	var prodStr string
-	es.totalSolLen = len(errSolutions)
+	es.totalSolutionLen = len(errSolutions)
 	for _, solution := range errSolutions {
 		solutionMap, ok = solution.(map[string]interface{})
 		if !ok {
@@ -391,7 +399,7 @@ func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName 
 			continue
 		}
 		if strings.EqualFold(prodStr, serviceName) {
-			es.filteredSols = append(es.filteredSols, solution)
+			es.filteredSolutions = append(es.filteredSolutions, solution)
 		}
 	}
 }

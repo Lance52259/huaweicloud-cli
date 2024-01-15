@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -34,6 +34,9 @@ var (
 var (
 	reqAuthHeader        = []string{config.XAuthTokenOldParam, util.HeaderAuth, util.HeaderSecurityToken}
 	commonOptionsForHelp = []string{util.Help, util.Debug, config.Interactive}
+	// 需匿名处理的参数
+	anonymousParams = []string{config.XAuthTokenParam, config.PasswordParam, config.AccessKeyParam,
+		config.SecretKeyParam, config.SecurityTokenParam}
 )
 
 var (
@@ -55,11 +58,3 @@ var (
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
 )
-
-type errorSolutions struct {
-	source           string
-	solName          string
-	productShortName string
-	totalSolLen      int
-	filteredSols     []interface{}
-}

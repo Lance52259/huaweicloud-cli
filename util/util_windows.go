@@ -1,4 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Package util
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 //go:build windows
 // +build windows
 
@@ -50,7 +51,7 @@ func init() {
 	winInitAttribute = getInitAttribute(output)
 }
 
-// 获取文件锁
+// GetFileLock 获取文件锁
 func GetFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
@@ -73,7 +74,7 @@ func GetFileLock(file *os.File) error {
 	return nil
 }
 
-// 释放文件锁
+// ReleaseFileLock 释放文件锁
 func ReleaseFileLock(file *os.File) error {
 	dll, err := syscall.LoadLibrary("kernel32.dll")
 	if err != nil {
@@ -91,7 +92,7 @@ func ReleaseFileLock(file *os.File) error {
 	return nil
 }
 
-// 获取系统语言
+// GetOsLang 获取系统语言
 func GetOsLang() string {
 	dllKernel := syscall.NewLazyDLL("Kernel32.dll")
 	proc := dllKernel.NewProc("GetUserDefaultUILanguage")
