@@ -1,0 +1,30 @@
+version: '2.0'
+env:
+  label: Fuxi-Build-x86-euler2.10-vpc-nat
+  build_box:
+    fuxi_os: x86_euler2.10
+    dependencies:
+      go: 1.19.6
+steps:
+  PRE_BUILD:
+  - codehub:
+      url: ${code_url}
+      branch: ${code_branch}
+      path: .
+      submodule: true
+      submodule_with_remote: true
+  BUILD:
+  - build_execute:
+      command: sh .build_config/hcloudcli-build-amd64.sh
+      check:
+        auto: true
+        mode: sync
+        dangerouscmd:
+          command: set proxy,git clone,bin/scp,bin/curl,bin/wget,bin/ssh,bin/mount,bin/rsync
+  POST_BUILD:
+  - hwcloud_artifact:
+      version: '1.0'
+      package:
+      - (huawei|g42|e|cae|fe|)cloud-cli-linux-amd64.*.tar.gz$
+      - (huawei|g42|e|cae|fe|)cloud-cli-mac-amd64.*.tar.gz$
+      - (huawei|g42|e|cae|fe|)cloud-cli-windows-amd64.*.zip$
