@@ -8,7 +8,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
 -X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}"
 
-export GOPROXY=${goProxy}
+export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
 
 echo "Building hcloud.syso..."

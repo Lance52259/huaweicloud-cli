@@ -1,0 +1,22 @@
+version: '2.0'
+params:
+  - name: code_branch
+    value: ${CID_GLOBAL_REPO_BRANCH}
+  - name: code_url
+    value: ${CID_REPO_URL}
+env:
+  label: Fuxi-Build-x86-euler2.9
+buildflow:
+  attach_workspace:
+    path: output
+    resource: efs
+  jobs:
+    - job: hcloudcli-build-arm64
+      build_ref: .cloudbuild/hcloudcli-build-arm64.yml
+    - job: hcloudcli-build-amd64
+      build_ref: .cloudbuild/hcloudcli-build-amd64.yml
+    - job: hcloudcli-build-all
+      build_ref: .cloudbuild/hcloudcli-build-all.yml
+      depends_on:
+        - hcloudcli-build-arm64
+        - hcloudcli-build-amd64
