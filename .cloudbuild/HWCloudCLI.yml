@@ -4,6 +4,8 @@ params:
     value: ${CID_GLOBAL_REPO_BRANCH}
   - name: code_url
     value: ${CID_REPO_URL}
+  - name: FUXI_FINAL_JOB
+    value: hcloudcli-build-all
 env:
   label: Fuxi-Build-x86-euler2.9
 buildflow:
