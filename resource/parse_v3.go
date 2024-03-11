@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -160,19 +160,59 @@ func getBodyParameterV3(method map[string]interface{}, request *model.CLIRequest
 func setReference(paramMap map[string]interface{}) {
 	refStr, ok := paramMap[tagRef].(string)
 	if ok {
-		// parameters 中直接引用对象  productshort=servicestage&name=ActionOnInstance
+		// parameters中直接引用对象
 		getAndReplaceReference(refStr, paramMap)
-	} else {
-		schemaMap, ok := paramMap[tagSchema].(map[string]interface{})
-		if !ok {
-			return
-		}
-		refStr, ok := schemaMap[tagRef].(string)
-		if !ok {
-			return
-		}
-		getAndReplaceReference(refStr, schemaMap)
+		return
 	}
+	/*
+		以下为处理parameters中在schema中引用对象
+		"post": {
+			"operationId": "CreateMavenRepo",
+			"parameters": [
+				{
+					"in": "body",
+					"name": "CreateMavenRepoRequestBody",
+					"required": true,
+					"schema": {"$ref": "#/definitions/IDERepositoryDO"}
+				}
+			]
+		}
+	*/
+	schemaMap, ok := paramMap[tagSchema].(map[string]interface{})
+	if !ok {
+		return
+	}
+	refStr, ok = schemaMap[tagRef].(string)
+	if ok {
+		getAndReplaceReference(refStr, schemaMap)
+		return
+	}
+	/*
+		以下为处理API3.0规范下,Body体为数组类型的场景
+		"delete": {
+			"requestBody": {
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "array",
+							"minItems": 1,
+							"maxItems": 10,
+							"items": {"$ref": "#/components/schemas/Key"}
+						}
+					}
+				}
+			}
+		}
+	*/
+	tagItemsMap, ok := schemaMap[tagItems].(map[string]interface{})
+	if !ok {
+		return
+	}
+	refStr, ok = tagItemsMap[tagRef].(string)
+	if !ok {
+		return
+	}
+	getAndReplaceReference(refStr, schemaMap)
 }
 
 // 处理parameter中引用schema/definitions的简单类型场景
