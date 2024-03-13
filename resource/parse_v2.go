@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -31,36 +31,34 @@ func replaceReference(refValue interface{}) {
 			replaceReference(paramPropertiesMap[propertiesKey])
 			apiParamRefChain = apiParamRefChain[:preLen]
 		}
-
-	} else if paramPropertiesMap, ok := refValueMap[tagAdditionalProperties].(map[string]interface{}); ok {
+	} else if paramPropertiesMap, ok = refValueMap[tagAdditionalProperties].(map[string]interface{}); ok {
 		replaceReference(paramPropertiesMap)
 
 	} else if refValueMap[tagItems] != nil {
 		replaceReference(refValueMap[tagItems])
-
 	} else if refValueMap[tagAllOf] != nil {
 		allOfArr, ok := refValueMap[tagAllOf].([]interface{})
 		if !ok {
 			return
 		}
-		for i := range allOfArr {
-			replaceReference(allOfArr[i])
+		for _, ref := range allOfArr {
+			replaceReference(ref)
 		}
 	} else if refValueMap[TagOneOf] != nil {
 		oneOfArr, ok := refValueMap[TagOneOf].([]interface{})
 		if !ok {
 			return
 		}
-		for i := range oneOfArr {
-			replaceReference(oneOfArr[i])
+		for _, ref := range oneOfArr {
+			replaceReference(ref)
 		}
 	} else if refValueMap[TagAnyOf] != nil {
 		anyOfArr, ok := refValueMap[TagAnyOf].([]interface{})
 		if !ok {
 			return
 		}
-		for i := range anyOfArr {
-			replaceReference(anyOfArr[i])
+		for _, ref := range anyOfArr {
+			replaceReference(ref)
 		}
 	} else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
 		replaceReference(schemaMap)
@@ -92,7 +90,6 @@ func replaceParamReference(paramMap map[string]interface{}) {
 	if schemaMap, ok := paramMap[tagSchema].(map[string]interface{}); ok {
 		replaceReference(schemaMap)
 	}
-
 }
 
 func replaceParamArrayReference(paramArr []interface{}) {
@@ -304,7 +301,7 @@ func setParamNumRange(nextParam map[string]interface{}, paramTmp *common.InnerPa
 	}
 }
 
-func setParamType(paramMap map[string]interface{}, paramTmp *common.InnerParam, isLastLevel bool) {
+func setParamTypeAndRange(paramMap map[string]interface{}, paramTmp *common.InnerParam, isLastLevel bool) {
 	inParamType := paramTmp.ParamType
 	paramType, ok := paramMap[typeStr].(string)
 	if !ok {
@@ -318,7 +315,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *common.InnerParam, 
 			}
 			paramType, ok = schemaMap[tagType].(string)
 			if !ok {
-				getTypeFromRef(schemaMap, paramTmp)
+				setTypeAndRangeFromRef(schemaMap, paramTmp)
 				return
 			}
 			if tagNotOk {
@@ -415,7 +412,7 @@ func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName s
 	setParamFormat(nextParam, &paramTmp)
 	if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
 		// 解析properties时，不处理item的参数类型组装；解决array重复添加数组参数占位符
-		setParamType(nextParam, &paramTmp, false)
+		setParamTypeAndRange(nextParam, &paramTmp, false)
 	}
 	setParamDefault(nextParam, &paramTmp)
 	setParamEnum(nextParam, &paramTmp)
@@ -469,7 +466,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.In
 		}
 	}
 	// 声明array类型参数的数组元素类型/声明参数的普通类型
-	setParamType(paramMap, &inParam, true)
+	setParamTypeAndRange(paramMap, &inParam, true)
 	if desc, ok := paramMap[tagDescription].(string); ok && (inParam.Usage == util.NullString) {
 		inParam.Usage = desc
 	}
@@ -494,7 +491,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, inParam common.In
 
 func setItemType(paramMap map[string]interface{}, inParam *common.InnerParam) {
 	if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
-		setParamType(paramMap, inParam, false)
+		setParamTypeAndRange(paramMap, inParam, false)
 	}
 }
 
@@ -511,29 +508,29 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 	isHasNextParam := false
 	setItemType(paramMap, &inParam)
 	var err error
-	for tagName := range paramMap {
-		if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
-			if tagName == TagXml || tagName == "example" {
+	for paramName := range paramMap {
+		if tmp, ok := paramMap[paramName].(map[string]interface{}); ok {
+			if paramName == TagXml || paramName == "example" {
 				continue
 			}
-			changeParamType(tagName, tmp)
+			changeParamType(paramName, tmp)
 			if err = setBodyParams(tmp, isRequired, inParam, outParamArr); err != nil {
 				return err
 			}
 			isHasNextParam = true
 			continue
 		}
-		tmp, ok := paramMap[tagName].([]interface{})
-		if !ok || (tagName != tagAllOf && tagName != TagOneOf && tagName != TagAnyOf) {
+		tmp, ok := paramMap[paramName].([]interface{})
+		if !ok || (paramName != tagAllOf && paramName != TagOneOf && paramName != TagAnyOf) {
 			continue
 		}
-		inParam.SpecType = tagName
+		inParam.SpecType = paramName
 		for index := 0; index < len(tmp); index++ {
 			tmpMap, isExist := tmp[index].(map[string]interface{})
 			if !isExist {
 				continue
 			}
-			setParamType(paramMap, &inParam, false)
+			setParamTypeAndRange(paramMap, &inParam, false)
 			if err = setBodyParams(tmpMap, isRequired, inParam, outParamArr); err != nil {
 				return err
 			}
@@ -730,7 +727,7 @@ func setParamInfo(paramMap map[string]interface{}, inParam *common.InnerParam, i
 	setParamFormat(paramMap, inParam)
 	setParamUsage(paramMap, inParam)
 	if whetherSetParamType(paramMap) {
-		setParamType(paramMap, inParam, true)
+		setParamTypeAndRange(paramMap, inParam, true)
 	}
 	setParamDefault(paramMap, inParam)
 	setParamEnum(paramMap, inParam)

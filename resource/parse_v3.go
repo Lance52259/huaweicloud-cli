@@ -215,8 +215,33 @@ func setReference(paramMap map[string]interface{}) {
 	getAndReplaceReference(refStr, schemaMap)
 }
 
-// 处理parameter中引用schema/definitions的简单类型场景
-func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *common.InnerParam) {
+/*
+处理parameter中引用schema/definitions的简单类型场景
+
+	"parameters": {
+		"Limit": {
+			"description": "单页最大结果数。",
+			"in": "query",
+			"name": "limit",
+			"required": false,
+			"schema": {"$ref": "#/components/schemas/Limit"}
+		}
+	}
+
+	"components": {
+		"schemas": {
+			"Limit": {
+				"default": 100,
+				"description": "单页最大结果数。",
+				"format": "int32",
+				"maximum": 200,
+				"minimum": 1,
+				"type": "integer"
+			}
+		}
+	}
+*/
+func setTypeAndRangeFromRef(schemaMap map[string]interface{}, paramTmp *common.InnerParam) {
 	if refStr, ok := schemaMap[tagRef].(string); ok {
 		refTmpArr := strings.Split(refStr, util.RefSeparator)
 		refMap, ok := schemaMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
@@ -226,6 +251,7 @@ func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *common.InnerPara
 		}
 		if paramType, ok := refMap[typeStr].(string); ok {
 			paramTmp.ParamType = paramType
+			setParamRange(paramType, refMap, paramTmp)
 		}
 	}
 }

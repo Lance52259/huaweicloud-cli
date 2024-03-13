@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -712,17 +712,20 @@ func TestWhetherSetParamType(t *testing.T) {
 	assert.False(t, setParamType)
 }
 
-func TestSetParamType(t *testing.T) {
+func TestSetParamTypeAndRange_FromSchema(t *testing.T) {
 	paramTmp := &common.InnerParam{}
 	paramMap := map[string]interface{}{
 		tagSchema: map[string]interface{}{
 			typeStr: "object",
 		},
 	}
-	setParamType(paramMap, paramTmp, true)
+	setParamTypeAndRange(paramMap, paramTmp, true)
 	assert.Equal(t, "object", paramTmp.ParamType)
-	paramTmp.ParamType = util.NullString
-	paramMap = map[string]interface{}{
+}
+
+func TestSetParamTypeAndRange_TagRef(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	paramMap := map[string]interface{}{
 		tagSchema: map[string]interface{}{
 			tagRef: refPrefix + "components/schemas/CreateMeetingResourceItem",
 			"CreateMeetingResourceItem": map[string]interface{}{
@@ -730,34 +733,39 @@ func TestSetParamType(t *testing.T) {
 			},
 		},
 	}
-	setParamType(paramMap, paramTmp, true)
+	setParamTypeAndRange(paramMap, paramTmp, true)
 	assert.Equal(t, "string", paramTmp.ParamType)
+}
 
-	paramTmp.ParamType = util.NullString
-	paramMap = map[string]interface{}{
+func TestSetParamTypeAndRange_NoChangeType(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	paramMap := map[string]interface{}{
 		tagSchema: map[string]interface{}{
 			tagRef: refPrefix + "components/schemas/CreateMeetingResourceItem",
 		},
 	}
-	setParamType(paramMap, paramTmp, true)
-	assert.Empty(t, paramTmp.ParamType)
+	setParamTypeAndRange(paramMap, paramTmp, true)
+	assert.Equal(t, util.NullString, paramTmp.ParamType)
+}
 
-	paramTmp.ParamType = "array"
-	setParamType(paramMap, paramTmp, true)
-	assert.Equal(t, "array", paramTmp.ParamType)
-
-	paramTmp.ParamType = "array"
-	paramMap = map[string]interface{}{
+func TestSetParamTypeAndRange_TypeIsNuLL(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	paramMap := map[string]interface{}{
 		typeStr: util.NullString,
 	}
-	setParamType(paramMap, paramTmp, true)
-	assert.Equal(t, "array", paramTmp.ParamType)
+	setParamTypeAndRange(paramMap, paramTmp, true)
+	assert.Equal(t, util.NullString, paramTmp.ParamType)
+}
+
+func TestSetParamTypeAndRange_Array(t *testing.T) {
+	paramTmp := &common.InnerParam{ParamType: "array<%s>"}
+	paramMap := map[string]interface{}{typeStr: "array"}
+	setParamTypeAndRange(paramMap, paramTmp, true)
+	assert.Equal(t, "array<array<%v>>", paramTmp.ParamType)
 
 	paramTmp.ParamType = util.NullString
-	paramMap = map[string]interface{}{
-		typeStr: "array",
-	}
-	setParamType(paramMap, paramTmp, true)
+	paramMap = map[string]interface{}{typeStr: "array"}
+	setParamTypeAndRange(paramMap, paramTmp, true)
 	assert.Equal(t, string(model.ArrayTempType), paramTmp.ParamType)
 }
 
