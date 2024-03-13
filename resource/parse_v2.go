@@ -37,31 +37,23 @@ func replaceReference(refValue interface{}) {
 	} else if refValueMap[tagItems] != nil {
 		replaceReference(refValueMap[tagItems])
 	} else if refValueMap[tagAllOf] != nil {
-		allOfArr, ok := refValueMap[tagAllOf].([]interface{})
-		if !ok {
-			return
-		}
-		for _, ref := range allOfArr {
-			replaceReference(ref)
-		}
+		replaceReferenceList(refValueMap[tagAllOf])
 	} else if refValueMap[TagOneOf] != nil {
-		oneOfArr, ok := refValueMap[TagOneOf].([]interface{})
-		if !ok {
-			return
-		}
-		for _, ref := range oneOfArr {
-			replaceReference(ref)
-		}
+		replaceReferenceList(refValueMap[TagOneOf])
 	} else if refValueMap[TagAnyOf] != nil {
-		anyOfArr, ok := refValueMap[TagAnyOf].([]interface{})
-		if !ok {
-			return
-		}
-		for _, ref := range anyOfArr {
-			replaceReference(ref)
-		}
+		replaceReferenceList(refValueMap[TagAnyOf])
 	} else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
 		replaceReference(schemaMap)
+	}
+}
+
+func replaceReferenceList(refValue interface{}) {
+	refValueArr, ok := refValue.([]interface{})
+	if !ok {
+		return
+	}
+	for _, ref := range refValueArr {
+		replaceReference(ref)
 	}
 }
 
