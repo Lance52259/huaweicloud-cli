@@ -757,16 +757,18 @@ func TestSetParamTypeAndRange_TypeIsNuLL(t *testing.T) {
 	assert.Equal(t, util.NullString, paramTmp.ParamType)
 }
 
-func TestSetParamTypeAndRange_Array(t *testing.T) {
+func TestSetParamTypeAndRange_SingleArray(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	paramMap := map[string]interface{}{typeStr: "array"}
+	setParamTypeAndRange(paramMap, paramTmp, true)
+	assert.Equal(t, string(model.ArrayTempType), paramTmp.ParamType)
+}
+
+func TestSetParamTypeAndRange_ComplexArray(t *testing.T) {
 	paramTmp := &common.InnerParam{ParamType: "array<%s>"}
 	paramMap := map[string]interface{}{typeStr: "array"}
 	setParamTypeAndRange(paramMap, paramTmp, true)
 	assert.Equal(t, "array<array<%v>>", paramTmp.ParamType)
-
-	paramTmp.ParamType = util.NullString
-	paramMap = map[string]interface{}{typeStr: "array"}
-	setParamTypeAndRange(paramMap, paramTmp, true)
-	assert.Equal(t, string(model.ArrayTempType), paramTmp.ParamType)
 }
 
 func TestReplaceReference(t *testing.T) {

@@ -500,23 +500,23 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 	isHasNextParam := false
 	setItemType(paramMap, &inParam)
 	var err error
-	for paramName := range paramMap {
-		if tmp, ok := paramMap[paramName].(map[string]interface{}); ok {
-			if paramName == TagXml || paramName == "example" {
+	for key, value := range paramMap {
+		if tmp, ok := value.(map[string]interface{}); ok {
+			if key == TagXml || key == "example" {
 				continue
 			}
-			changeParamType(paramName, tmp)
+			changeParamType(key, tmp)
 			if err = setBodyParams(tmp, isRequired, inParam, outParamArr); err != nil {
 				return err
 			}
 			isHasNextParam = true
 			continue
 		}
-		tmp, ok := paramMap[paramName].([]interface{})
-		if !ok || (paramName != tagAllOf && paramName != TagOneOf && paramName != TagAnyOf) {
+		tmp, ok := value.([]interface{})
+		if !ok || (key != tagAllOf && key != TagOneOf && key != TagAnyOf) {
 			continue
 		}
-		inParam.SpecType = paramName
+		inParam.SpecType = key
 		for index := 0; index < len(tmp); index++ {
 			tmpMap, isExist := tmp[index].(map[string]interface{})
 			if !isExist {
