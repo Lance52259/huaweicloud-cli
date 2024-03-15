@@ -6,6 +6,7 @@ import (
 	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"math"
 	"testing"
 )
 
@@ -228,37 +229,52 @@ func TestGetParametersDuplicate(t *testing.T) {
 	assert.Equal(t, "租户的project ID-重复的", apiDefinition.Params[1].Usage)
 }
 
-func TestGetTypeFromRef(t *testing.T) {
+func TestSetTypeAndRangeFromRef_NoSchema(t *testing.T) {
 	paramTmp := &common.InnerParam{
 		ParamType: "string",
 	}
 	schemaMap := map[string]interface{}{}
-
-	getTypeFromRef(schemaMap, paramTmp)
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
 	assert.Equal(t, "string", paramTmp.ParamType)
 
 	paramTmp.ParamType = util.NullString
-	getTypeFromRef(schemaMap, paramTmp)
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
 	assert.Empty(t, paramTmp.ParamType)
+}
 
-	paramTmp.ParamType = util.NullString
-	schemaMap[tagRef] = refPrefix + "components/schemas/UpdateSchemaBody"
-	getTypeFromRef(schemaMap, paramTmp)
+func TestSetTypeAndRangeFromRef_WrongSchema(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	schemaMap := map[string]interface{}{tagRef: refPrefix + "components/schemas/UpdateSchemaBody"}
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
 	assert.Empty(t, paramTmp.ParamType)
 
 	paramTmp.ParamType = "string"
-	getTypeFromRef(schemaMap, paramTmp)
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
 	assert.Equal(t, "string", paramTmp.ParamType)
+}
 
-	schemaMap["UpdateSchemaBody"] = map[string]interface{}{
-		typeStr: "int",
+func TestSetTypeAndRangeFromRef_RightSchema(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	schemaMap := map[string]interface{}{
+		tagRef:             refPrefix + "components/schemas/UpdateSchemaBody",
+		"UpdateSchemaBody": map[string]interface{}{typeStr: "integer", "maximum": float64(200), "minimum": float64(1)},
 	}
-	getTypeFromRef(schemaMap, paramTmp)
-	assert.Equal(t, "int", paramTmp.ParamType)
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
+	assert.Equal(t, "integer", paramTmp.ParamType)
+	assert.Equal(t, float64(1), paramTmp.Minimum)
+	assert.Equal(t, float64(200), paramTmp.Maximum)
+}
 
-	paramTmp.ParamType = util.NullString
-	getTypeFromRef(schemaMap, paramTmp)
-	assert.Equal(t, "int", paramTmp.ParamType)
+func TestSetTypeAndRangeFromRef_NoLimit(t *testing.T) {
+	paramTmp := &common.InnerParam{}
+	schemaMap := map[string]interface{}{
+		tagRef:             refPrefix + "components/schemas/UpdateSchemaBody",
+		"UpdateSchemaBody": map[string]interface{}{typeStr: "integer"},
+	}
+	setTypeAndRangeFromRef(schemaMap, paramTmp)
+	assert.Equal(t, "integer", paramTmp.ParamType)
+	assert.Equal(t, float64(math.MinInt64), paramTmp.Minimum)
+	assert.Equal(t, float64(math.MaxInt64), paramTmp.Maximum)
 }
 
 func TestSetReference_NoParam(t *testing.T) {

@@ -5,11 +5,11 @@ go 1.19
 require (
 	github.com/AlecAivazis/survey/v2 v2.2.14
 	github.com/c-bata/go-prompt v0.1.2
-	github.com/clbanning/mxj/v2 v2.5.5
+	github.com/clbanning/mxj/v2 v2.7.0
 	github.com/emmansun/gmsm v0.16.0
 	github.com/fatih/color v1.13.0
 	github.com/jmespath/go-jmespath v0.4.0
-	github.com/sirupsen/logrus v1.8.1
+	github.com/sirupsen/logrus v1.9.3
 	github.com/stretchr/testify v1.8.3
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.7.0
