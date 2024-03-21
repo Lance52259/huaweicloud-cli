@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -64,6 +64,10 @@ func initMsg() {
 	envDictEN()
 	ssoDictCN()
 	ssoDictEN()
+	secureDictCN()
+	secureDictEN()
+	skeletonDictCN()
+	skeletonDictEN()
 }
 
 func GetMessage(msgCode string) string {

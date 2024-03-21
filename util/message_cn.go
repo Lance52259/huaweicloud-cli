@@ -12,8 +12,6 @@ func paramDictCN() {
 	dictCN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "不支持参数%s的值的类型"
 	dictCN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "解析JSON文件构建请求body体参数失败:%s"
 	dictCN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "构建请求body体参数失败:数组参数索引越界,请重试"
-	dictCN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "格式化%s数据失败:%s,其结果将会被原样输出:"
-	dictCN[MSG_JSON_JMESPATH_QUERY_PRINT_ERROR] = "json结果将会被原样输出:对其执行JMESPath查询失败:%s"
 	dictCN[MSG_PARSE_PATH_FAILED_ERROR] = "构建请求path失败:%s"
 	dictCN[MSG_PARAM_FORMAT_ERROR] = "参数%s的格式错误,正确格式为:--param=value"
 	dictCN[MSG_PARAM_REQUIRED_MISSING_ERROR] = "缺少必填参数:%s"
@@ -97,6 +95,8 @@ func outPutParamDictCN() {
 	dictCN[MSG_CLI_OUTPUT_FIRST_TIPS] = "参数cli-output/cli-query指定的输出方式优先于%s输出"
 	dictCN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "待打印数据为空"
 	dictCN[MSG_REQUEST_DIAGNOSIS_TIPS] = "请求诊断请参考以下内容:"
+	dictCN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "格式化%s数据失败:%s,其结果将会被原样输出:"
+	dictCN[MSG_JSON_JMESPATH_QUERY_PRINT_ERROR] = "json结果将会被原样输出:对其执行JMESPath查询失败:%s"
 }
 
 func autoCompleteDictCN() {
@@ -283,8 +283,6 @@ func usageDictCN() {
 	dictCN[MSG_OFFLINE_USAGE_TIPS] = "是否使用离线模式%s"
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
 	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
-	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "是否同意隐私声明%s"
-	dictCN[MSG_JSON_SKELETON_USAGE_TIPS] = "生成JSON格式API入参骨架"
 }
 
 func logDictCN() {
@@ -347,8 +345,6 @@ func apiExplorerDictCN() {
 }
 
 func openApiDictCN() {
-	dictCN[MSG_WAIT_TIMEOUT_ERROR] = "请根据job ID检查命令状态:等待命令%s完成超时:%s"
-	dictCN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "等待命令完成超时"
 	dictCN[MSG_AUTH_FAILED_ERROR] = "认证失败:%s"
 	dictCN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "访问目标API失败:%s"
 	dictCN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "认证失败:参数处理异常,请重试"
@@ -375,19 +371,10 @@ func openApiDictCN() {
 	dictCN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取账号ID失败,将使用当前配置项%s中的账号ID"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "获取ECS委托认证信息失败:%s"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "获取ECS委托认证信息失败"
-	dictCN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息,是否跳过?(y/N): "
-	dictCN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "使用`--cli-skip-secure-verify=true`跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,是否跳过?(y/N): "
-	dictCN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "已取消跳过https请求证书验证"
-	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "已确认跳过https请求证书验证"
-	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名:%s,API:%s"
-	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名:%s"
-	dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
-	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
-	dictCN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "您已同意隐私声明"
-	dictCN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "您已取消同意隐私声明"
 	dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
 	dictCN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS] = "下载成功,文件存放位置:%s"
 	dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:文件名称不存在"
+	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
 }
 
 func otherDictCN() {
@@ -401,7 +388,6 @@ func otherDictCN() {
 	dictCN[MSG_SYSTEM_HELP_TIPS] = "运行`%s %s %s --help`获取帮助信息"
 	dictCN[MSG_OPERATION_NO_ERROR] = "请添加operation,可用operation如下'Available Operations'所列"
 	dictCN[MSG_SERVICE_INVALID_ERROR] = "不支持的服务名称:%s"
-	dictCN[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR] = "请根据job id检查命令状态"
 	dictCN[MSG_ASSOCIATION_OPERATIONS_TIPS] = "你可能是需要使用如下operation:"
 	dictCN[MSG_CONFIG_SET_FAILED] = "设置配置信息失败,请重试"
 	dictCN[MSG_USAGE_TIPS] = "用法:"
@@ -429,16 +415,7 @@ func otherDictCN() {
 	dictCN[MSG_UPLOAD_FILE_OVERSIZED_ERROR] = "使用%s调用时,文件大小不能超过20MB.利用SDK、代码等方式调用此API时则无此输入限制"
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "解析%s参数文件失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
-	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循%s(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
-	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
 	dictCN[MSG_OBS_HELP_TIPS] = "对象存储服务"
-	dictCN[MSG_INVALID_REQUEST_HOST_ERROR] = "请求地址%s错误"
-	dictCN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "此API无参数,无需生成入参骨架"
-	dictCN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "已生成JSON格式API入参骨架,文件存放位置:%s"
-	dictCN[MSG_JSON_SKELETON_GENERATE_ERROR] = "生成JSON格式API入参骨架失败:%s"
-	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
-	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
-	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
 }
 
 func templateDictCN() {
@@ -524,4 +501,30 @@ func ssoDictCN() {
 	dictCN[MSG_SSO_START_URL_TIPS] = "用户门户URL,由管理员开通IAM身份中心后生成"
 	dictCN[MSG_SSO_REGION_TIPS] = "开通IAM身份中心实例所在的区域"
 	dictCN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt的值不合法,请您执行`%s configure sso --cli-profile=%s`命令重新登录"
+}
+
+func secureDictCN() {
+	dictCN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息,是否跳过?(y/N): "
+	dictCN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "使用`--cli-skip-secure-verify=true`跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,是否跳过?(y/N): "
+	dictCN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "已取消跳过https请求证书验证"
+	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "已确认跳过https请求证书验证"
+	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名:%s,API:%s"
+	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名:%s"
+	dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
+	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "您已同意隐私声明"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "您已取消同意隐私声明"
+	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循%s(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
+	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "是否同意隐私声明%s"
+}
+
+func skeletonDictCN() {
+	dictCN[MSG_JSON_SKELETON_USAGE_TIPS] = "生成JSON格式API入参骨架"
+	dictCN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "此API无参数,无需生成入参骨架"
+	dictCN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "已生成JSON格式API入参骨架,文件存放位置:%s"
+	dictCN[MSG_JSON_SKELETON_GENERATE_ERROR] = "生成JSON格式API入参骨架失败:%s"
+	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
+	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
+	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
 }

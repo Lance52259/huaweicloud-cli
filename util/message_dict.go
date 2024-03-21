@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package util
 
 const (
@@ -138,7 +138,6 @@ const (
 	MSG_UPDATE_CANCELED_TIPS                               = "UPDATE_CANCELED_TIPS"
 	MSG_VERSION_USAGE_TIPS                                 = "VERSION_USAGE_TIPS"
 	MSG_META_USAGE_TIPS                                    = "META_USAGE_TIPS"
-	MSG_WAIT_TIMEOUT_ERROR                                 = "WAIT_TIMEOUT_ERROR"
 	MSG_MISS_TABLE_PARAM_ERROR                             = "MISS_TABLE_PARAM_ERROR"
 	MSG_OUTPUT_KNOWN_ERROR                                 = "OUTPUT_KNOWN_ERROR"
 	MSG_CANCELED_INITIALIZE                                = "CANCELED_INITIALIZE"
@@ -226,8 +225,6 @@ const (
 	MSG_THE_LATEST_VERSION_TIPS                            = "THE_LATEST_VERSION_TIPS"
 	MSG_THE_CURRENT_VERSION_TIPS                           = "THE_CURRENT_VERSION_TIPS"
 	MSG_FIND_NO_CLI_ERROR                                  = "FIND_NO_CLI_ERROR"
-	MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR                = "WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR"
-	MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR           = "CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR"
 	MSG_PARSE_PATH_FAILED_ERROR                            = "PARSE_PATH_FAILED_ERROR"
 	MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR                 = "JSON_OR_XML_PARSE_FAIL_PRINT_ERROR"
 	MSG_JSON_JMESPATH_QUERY_PRINT_ERROR                    = "JSON_JMESPATH_QUERY_PRINT_ERROR"
