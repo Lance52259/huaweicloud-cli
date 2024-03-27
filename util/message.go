@@ -28,46 +28,46 @@ var (
 )
 
 func initMsg() {
-	paramDictCN()
-	paramDictEN()
-	waiterDictCN()
-	waiterDictEN()
-	outPutParamDictCN()
-	outPutParamDictEN()
-	autoCompleteDictCN()
-	autoCompleteDictEN()
-	updateDictCN()
-	updateDictEN()
-	configDictCN()
-	configDictEN()
-	metaDictCN()
-	metaDictEN()
-	fileReadAndWriteDictCN()
-	fileReadAndWriteDictEN()
-	usageDictCN()
-	usageDictEN()
-	logDictCN()
-	logDictEN()
+	agDictCN()
+	agDictEN()
 	apiExplorerDictCN()
 	apiExplorerDictEN()
+	autoCompleteDictCN()
+	autoCompleteDictEN()
+	configDictCN()
+	configDictEN()
+	customDictCN()
+	customDictEN()
+	envDictCN()
+	envDictEN()
+	fileReadAndWriteDictCN()
+	fileReadAndWriteDictEN()
+	logDictCN()
+	logDictEN()
+	metaDictCN()
+	metaDictEN()
 	openApiDictCN()
 	openApiDictEN()
 	otherDictCN()
 	otherDictEN()
-	templateDictCN()
-	templateDictEN()
-	customDictCN()
-	customDictEN()
-	agDictCN()
-	agDictEN()
-	envDictCN()
-	envDictEN()
-	ssoDictCN()
-	ssoDictEN()
+	outPutParamDictCN()
+	outPutParamDictEN()
+	paramDictCN()
+	paramDictEN()
 	secureDictCN()
 	secureDictEN()
 	skeletonDictCN()
 	skeletonDictEN()
+	ssoDictCN()
+	ssoDictEN()
+	templateDictCN()
+	templateDictEN()
+	updateDictCN()
+	updateDictEN()
+	usageDictCN()
+	usageDictEN()
+	waiterDictCN()
+	waiterDictEN()
 }
 
 func GetMessage(msgCode string) string {
@@ -94,67 +94,67 @@ func GetMessageWithFourParam(msgCode string, str1, str2, str3, str4 string) stri
 }
 
 // Errorln 以 Error style 打印信息并记录非USER_ERROR类型错误到日志文件中
-func Errorln(a interface{}) {
+func Errorln(err interface{}) {
 	// 打印前记录日志
-	CliLogError(a)
-	if cliError, ok := a.(CliErrorType); ok {
-		a = fmt.Sprint(cliError.errTag, cliError.errMessage)
+	CliLogError(err)
+	if cliError, ok := err.(CliErrorType); ok {
+		err = fmt.Sprint(cliError.errTag, cliError.errMessage)
 	}
-	errorln(a)
+	errorln(err)
 }
 
 // Infoln 以 Info style 打印信息
-func Infoln(a ...interface{}) {
-	infoln(a...)
+func Infoln(msg ...interface{}) {
+	infoln(msg...)
 }
 
 // Warnln 以 Warn style 打印信息
-func Warnln(a ...interface{}) {
+func Warnln(msg ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	warnln(a...)
+	warnln(msg...)
 }
 
 // ConfirmationWithOutLineWrap 以 Confirmation style 打印信息,不换行
-func ConfirmationWithOutLineWrap(a ...interface{}) {
-	confirmationWithOutLineWrap(a...)
+func ConfirmationWithOutLineWrap(msg ...interface{}) {
+	confirmationWithOutLineWrap(msg...)
 }
 
 // WarnWithOutLineWrap 以 Warn style 打印信息,不换行
-func WarnWithOutLineWrap(a ...interface{}) {
+func WarnWithOutLineWrap(msg ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	warnWithOutLineWrap(a...)
+	warnWithOutLineWrap(msg...)
 }
 
 // QuestionWithOutLineWrap 以 Question style 打印信息
-func QuestionWithOutLineWrap(a ...interface{}) {
-	questionWithOutLineWrap(a...)
+func QuestionWithOutLineWrap(msg ...interface{}) {
+	questionWithOutLineWrap(msg...)
 }
 
 // InfoWithOutLineWrap 以 Info style 打印信息,不换行
-func InfoWithOutLineWrap(a ...interface{}) {
-	infoWithOutLineWrap(a...)
+func InfoWithOutLineWrap(msg ...interface{}) {
+	infoWithOutLineWrap(msg...)
 }
 
 // WarnPrintf 以特定格式输出Warn信息
-func WarnPrintf(format string, a ...interface{}) {
+func WarnPrintf(format string, msg ...interface{}) {
 	if !IsWarn() {
 		return
 	}
-	warnPrintf(format, a...)
+	warnPrintf(format, msg...)
 }
 
 // Noteln 以 Note style 打印信息
-func Noteln(a ...interface{}) {
-	noteln(a...)
+func Noteln(msg ...interface{}) {
+	noteln(msg...)
 }
 
 // NoteWithOutLineWrap 以 Note style 打印信息,不换行
-func NoteWithOutLineWrap(write io.Writer, a ...interface{}) {
-	noteWithOutLineWrap(write, a...)
+func NoteWithOutLineWrap(write io.Writer, msg ...interface{}) {
+	noteWithOutLineWrap(write, msg...)
 }
 
 // WritePrint 根据write对象是否为空，输出参数内容
@@ -167,13 +167,13 @@ func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
 }
 
 // NoteWrite 以流的形式打印Note信息
-func NoteWrite(write io.Writer, a ...interface{}) {
-	noteWrite(write, a...)
+func NoteWrite(write io.Writer, msg ...interface{}) {
+	noteWrite(write, msg...)
 }
 
 // InfoWrite 以流的形式打印Info信息
-func InfoWrite(write io.Writer, a ...interface{}) {
-	infoWrite(write, a...)
+func InfoWrite(write io.Writer, msg ...interface{}) {
+	infoWrite(write, msg...)
 }
 
 // IsWarn 判断是否需要打印提示信息

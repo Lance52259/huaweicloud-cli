@@ -60,7 +60,7 @@ func waiterDictEN() {
 		"Example:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
 		"  - expr     required string Use a JMESPath expression to specify a polled field.\n" +
 		"  - to       required string Target value of a polled field.\n" +
-		"  - timeout  optional int    Polling timeout in seconds. Min.: 1; max.: 600, default: 180." +
+		"  - timeout  optional int    Polling timeout in seconds. Min.: 1; max.: 600, default: 180.\n" +
 		"  - interval optional int    Polling interval in seconds. Min.: 2; max.: 10, default: 5."
 }
 
