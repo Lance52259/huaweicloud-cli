@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package util
 
 var (
@@ -12,8 +12,6 @@ func paramDictEN() {
 	dictEN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "Value type of %s is not supported."
 	dictEN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "Failed to parse the JSON file to construct the request body. Cause: %s"
 	dictEN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "Failed to construct the request body because array index is out of range. Please try again."
-	dictEN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "The %s data cannot be formatted and will be output as is. Cause: %s"
-	dictEN[MSG_JSON_JMESPATH_QUERY_PRINT_ERROR] = "The JMESPath query on JSON results failed. Original results will be output as is. Cause: %s"
 	dictEN[MSG_PARSE_PATH_FAILED_ERROR] = "Failed to construct the request path. Cause: %s"
 	dictEN[MSG_PARAM_FORMAT_ERROR] = "The %s parameter format must be '--param=value'."
 	dictEN[MSG_PARAM_REQUIRED_MISSING_ERROR] = "The following parameters are required: %s"
@@ -50,20 +48,20 @@ func paramDictEN() {
 }
 
 func waiterDictEN() {
-	dictEN[MSG_WAITER_EXPR_ERROR] = "Results will be output as is."
-	dictEN[MSG_PARAM_WAITER_ERROR] = "The value of %s in the cli-waiter parameter is invalid. %s"
-	dictEN[MSG_PARAM_WAITER_INT_TYPE_ERROR] = "It should be of type integer."
-	dictEN[MSG_PARAM_WAITER_STRING_TYPE_ERROR] = "It should be of type string."
-	dictEN[MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR] = "Parameter %s is not supported %s"
-	dictEN[MSG_WAITER_TIMEOUT_ERROR] = "Result polling ends. The value of %s is %s, which does not reach the expected result %s."
+	dictEN[MSG_WAITER_EXPR_ERROR] = "The result will be output as is."
+	dictEN[MSG_PARAM_WAITER_ERROR] = "Invalid %s in parameter cli-waiter. %s"
+	dictEN[MSG_PARAM_WAITER_INT_TYPE_ERROR] = "Must be an integer."
+	dictEN[MSG_PARAM_WAITER_STRING_TYPE_ERROR] = "Must be a string."
+	dictEN[MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR] = "Parameter %s cannot contain %s."
+	dictEN[MSG_WAITER_TIMEOUT_ERROR] = "Result polling ended. %s is %s, not the expected %s."
 	dictEN[MSG_WAITER_WAITING_TIPS] = "Polling results"
-	dictEN[MSG_WAITER_WAITING_SUCCESS] = "Result polling ends. The value of %s reaches the expected result %s."
-	dictEN[MSG_PARAM_WAITER_TIPS] = "Polling results. The value must be in JSON format and enclosed in double quotation marks.\n" +
+	dictEN[MSG_WAITER_WAITING_SUCCESS] = "Result polling ended. %s is the expected %s."
+	dictEN[MSG_PARAM_WAITER_TIPS] = "Poll results, with parameters in JSON format and enclosed by double quotes.\n" +
 		"Example:\"{\\\"expr\\\":\\\"server.status\\\",\\\"to\\\":\\\"ACTIVE\\\",\\\"timeout\\\":300}\"\n" +
-		"  - expr     required string Use the JMESPath expression to specify the field to be polled.\n" +
-		"  - to       required string Target value of the polled field\n" +
-		"  - timeout  optional int    Timeout (s)., Min.: 1; max.: 600; default: 180.\n" +
-		"  - interval optional int    Interval Time(s)., Min.: 2; max.: 10; default: 5."
+		"  - expr     required string Use a JMESPath expression to specify a polled field.\n" +
+		"  - to       required string Target value of a polled field.\n" +
+		"  - timeout  optional int    Polling timeout in seconds. Min.: 1; max.: 600, default: 180.\n" +
+		"  - interval optional int    Polling interval in seconds. Min.: 2; max.: 10, default: 5."
 }
 
 func outPutParamDictEN() {
@@ -82,7 +80,7 @@ func outPutParamDictEN() {
 	dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "The %s parameter contains a non-array field (%s). Please specify the column field to print."
 	dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The %s parameter does not contain the root element. Enter cli-output-rows to specify the print level."
 	dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "The %s parameter contains an incorrect field (%s). The array index is out of range and the array length is %s. Current index: %s."
-	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The value of %s does not contain '%s'."
+	dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "Parameter %s is missing '%s'."
 	dictEN[MSG_TABLE_OUTPUT_NOT_SLICE_ERROR] = "The data to print is not an array."
 	dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Incorrect %s."
 	dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In %s, the %s field has an incorrect index (%s)."
@@ -97,6 +95,8 @@ func outPutParamDictEN() {
 	dictEN[MSG_CLI_OUTPUT_FIRST_TIPS] = "Parameters cli-output/cli-query override %s when specifying output mode."
 	dictEN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "No data to print."
 	dictEN[MSG_REQUEST_DIAGNOSIS_TIPS] = "Diagnose the request as follows:"
+	dictEN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "The %s data cannot be formatted and will be output as is. Cause: %s"
+	dictEN[MSG_JSON_JMESPATH_QUERY_PRINT_ERROR] = "The JMESPath query on JSON results failed. Original results will be output as is. Cause: %s"
 }
 
 func autoCompleteDictEN() {
@@ -182,7 +182,7 @@ func configDictEN() {
 	dictEN[MSG_READ_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to read the files and folders in %s. Cause: %s"
 	dictEN[MSG_DELETE_FILE_ERROR] = "Delete file %s failed. Cause: %s"
 	dictEN[MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to delete the files and folders in %s. Cause: %s"
-	dictEN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s, please set or add it to the current command"
+	dictEN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s Configure it, or specify it in the current command."
 }
 
 func metaDictEN() {
@@ -253,7 +253,7 @@ func usageDictEN() {
 	dictEN[MSG_CONFIG_LIST_USAGE_TIPS] = "List all profiles."
 	dictEN[MSG_CONFIG_TEST_USAGE_TIPS] = "Check configuration file format."
 	dictEN[MSG_CONFIG_CLEAR_USAGE_TIPS] = "Delete all configuration information."
-	dictEN[MSG_CONFIG_SSO_USAGE_TIPS] = "Single Sign-On (SSO) Login."
+	dictEN[MSG_CONFIG_SSO_USAGE_TIPS] = "SSO login"
 	dictEN[MSG_CONFIG_SHOW_USAGE_TIPS] = "Query specific profile."
 	dictEN[MSG_CONFIG_DELETE_USAGE_TIPS] = "Delete specific profile."
 	dictEN[MSG_OUTPUT_COLS_USAGE_TIPS] = "Fields to print during table output."
@@ -283,8 +283,6 @@ func usageDictEN() {
 	dictEN[MSG_OFFLINE_USAGE_TIPS] = "Whether to use offline mode. %s"
 	dictEN[MSG_WARNING_USAGE_TIPS] = "Whether to display warnings. %s"
 	dictEN[MSG_LOCAL_DEA_USAGE_TIPS] = "Local data cryptographic algorithm. %s"
-	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "Whether to agree to the privacy statement. %s"
-	dictEN[MSG_JSON_SKELETON_USAGE_TIPS] = "Generate the API parameter framework in JSON format."
 }
 
 func logDictEN() {
@@ -320,7 +318,7 @@ func apiExplorerDictEN() {
 	dictEN[MSG_ENDPOINT_GET_FAILED_ERROR] = "Failed to obtain endpoint list. Cause: %s"
 	dictEN[MSG_SERVICE_HAS_NO_ENDPOINT_ERROR] = "Failed to obtain endpoint list. Cause: No endpoint available."
 	dictEN[MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR] = "The response body is empty."
-	dictEN[MSG_RESPONSE_EMPTY_ERROR] = "Response is null."
+	dictEN[MSG_RESPONSE_EMPTY_ERROR] = "Response is empty."
 	dictEN[MSG_READ_RESPONSE_BODY_ERROR] = "Failed to read response body. Cause: %s"
 	dictEN[MSG_SERVICE_HAS_NO_API_ERROR] = "Failed to obtain API list. Cause: No APIs available."
 	dictEN[MSG_READ_RESPONSE_FAILED] = "Failed to read response data. Cause: %s"
@@ -347,8 +345,6 @@ func apiExplorerDictEN() {
 }
 
 func openApiDictEN() {
-	dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Check command status based on job ID. Command %s timed out. Cause: %s"
-	dictEN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "Command timed out."
 	dictEN[MSG_AUTH_FAILED_ERROR] = "Authentication failed. Cause: %s"
 	dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access target API. Cause: %s"
 	dictEN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "Authentication failed. Cause: Parameter processing error. Try again."
@@ -375,19 +371,10 @@ func openApiDictEN() {
 	dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain account ID. Use the account ID in current profile %s."
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain ECS agency credential. Cause: %s"
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain ECS agency credential."
-	dictEN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "Certificate verification will not be performed during API calling with this profile. Your private data will be exposed to the public network and may be intercepted. Continue and do not show this message again? (y/N): "
-	dictEN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "Using `--cli-skip-secure-verify=true` will expose your private data to the public network and cause interception risks. Continue? (y/N): "
-	dictEN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "Skipping HTTPS certificate verification canceled."
-	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "HTTPS certificate verification skipped."
-	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "HTTPS certificate verification skipped during API calling with this command. Service: %s; API: %s"
-	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "HTTPS certificate verification skipped during API calling with this command. Service: %s"
-	dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "HTTPS certificate verification configured in profile %s. Calling APIs with this profile requires certificate verification."
-	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
-	dictEN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "You have agreed to the privacy statement."
-	dictEN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "You have canceled your consent to the privacy statement."
 	dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nTry AK/SK authentication. (See %s.)"
 	dictEN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS] = "Download successful. The file is stored in %s."
 	dictEN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "Failed to download file. Cause: File name does not exist."
+	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "Request address %s is invalid."
 }
 
 func otherDictEN() {
@@ -401,7 +388,6 @@ func otherDictEN() {
 	dictEN[MSG_SYSTEM_HELP_TIPS] = "Run `%s %s %s --help` for help."
 	dictEN[MSG_OPERATION_NO_ERROR] = "Add an operation listed in 'Available Operations'."
 	dictEN[MSG_SERVICE_INVALID_ERROR] = "Unsupported service: %s."
-	dictEN[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR] = "Check command status based on job ID."
 	dictEN[MSG_ASSOCIATION_OPERATIONS_TIPS] = "You may want to select one of the following operations:"
 	dictEN[MSG_CONFIG_SET_FAILED] = "Configuration failed. Try again."
 	dictEN[MSG_USAGE_TIPS] = "Usage:"
@@ -429,16 +415,8 @@ func otherDictEN() {
 	dictEN[MSG_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input file does not exceed 20 MB."
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse parameter file %s due to invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by the gateway and relevant services. Data collection, storage, and destruction will comply with %s (%s).\nAgree and continue (y)/Disagree and exit (N):"
-	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
 	dictEN[MSG_OBS_HELP_TIPS] = "Object Storage Service."
-	dictEN[MSG_INVALID_REQUEST_HOST_ERROR] = "Request address %s is invalid."
-	dictEN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "This API has no parameters. You do not need to generate the API parameter framework in JSON format."
-	dictEN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "The API parameter framework in JSON format has been generated. The file is stored in %s."
-	dictEN[MSG_JSON_SKELETON_GENERATE_ERROR] = "Failed to generate the API parameter framework in JSON format. Cause: %s"
-	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's %s level. Clear the cache, and try again."
-	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- After the skeleton is filled in, delete this line and the following parameter description: ---------------------------------"
-	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate the API parameter framework in JSON format canceled."
+
 }
 
 func templateDictEN() {
@@ -451,7 +429,7 @@ func templateDictEN() {
 	dictEN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "Failed to query template list."
 	dictEN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "Failed to download template. Cause: %s"
 	dictEN[MSG_TEMPLATE_DOWNLOAD_PATH_ERROR] = "The specified download directory is invalid."
-	dictEN[MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS] = "A file exists in the %s directory with the same name (%s). Overwrite? (y/N): "
+	dictEN[MSG_FILE_DOWNLOAD_INTERACTIVE_TIPS] = "The %s directory already has file '%s'. Overwrite it? (y/N): "
 	dictEN[MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIPS] = "Template downloaded. The file is stored in %s."
 	dictEN[MSG_NO_PUBLISHED_TEMPLATE_TIPS] = "No published template."
 	dictEN[MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR] = "Failed to download template. Check your folder read and write permissions. Directory: %s"
@@ -508,20 +486,46 @@ func envDictEN() {
 
 func ssoDictEN() {
 	dictEN[MSG_CANCEL_AUTHORIZATION_ERROR] = "Authorization canceled."
-	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "The profile %s in SSO authentication mode already exists. whether to modify it? (y/N)"
-	dictEN[MSG_CONFIG_SSO_CANCEL] = "Modify canceled. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "The profile %s authentication mode is %s. Failed to perform SSO login."
-	dictEN[MSG_CONFIG_SSO_SUCCESS] = "The SSO login is successful."
-	dictEN[MSG_CONFIG_SSO_LOGIN_ERROR] = "Failed to SSO login. Cause: %s"
-	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "The browser has opened the web page. Waiting for you to complete SSO login"
-	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "Waiting for you to complete SSO login"
-	dictEN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "The SSO login has expired. Run the `%s configure sso --cli-profile=%s` command to log in again."
-	dictEN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "The SSO login failed. Run the `%s configure sso --cli-profile=%s` command to log in again using the preceding parameters."
+	dictEN[MSG_PROFILE_MODE_WRONG_TIPS] = "Profile %s already exists with SSO authentication. Use another name? (y/N):"
+	dictEN[MSG_CONFIG_SSO_CANCEL] = "Canceled. Run `%s configure sso --cli-profile=%s` to log in via SSO."
+	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "Profile %s uses %s authentication mode. SSO login not supported."
+	dictEN[MSG_CONFIG_SSO_SUCCESS] = "SSO login successful."
+	dictEN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO login failed. Cause: %s"
+	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "Browser opened. Log in via SSO"
+	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "Log in via SSO"
+	dictEN[MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR] = "SSO login authentication info has expired. Run `%s configure sso --cli-profile=%s` to log in again."
+	dictEN[MSG_CONFIG_SSO_LOGIN_FAILED_ERROR] = "SSO login failed. To log in again with the same parameters, run `%s configure sso --cli-profile=%s`."
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR] = "Login timed out."
-	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "The profile %s does not contain authentication information. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configuration successful. Run the `%s configure sso --cli-profile=%s` command to log in."
-	dictEN[MSG_VISIT_BROWSER_TIPS] = "Please visit the following link in your browser and log in"
-	dictEN[MSG_SSO_START_URL_TIPS] = "User Portal URL, generated after the administrator enables the IAM IdentityCenter."
-	dictEN[MSG_SSO_REGION_TIPS] = "Region where the IAM IdentityCenter instance is enabled."
-	dictEN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "The value of accessTokenResult.expireAt is invalid. Run `%s configure sso --cli-profile=%s` to log in again."
+	dictEN[MSG_CONFIG_NO_SSO_LOGIN_ERROR] = "Profile %s does not contain authentication info. Run `%s configure sso --cli-profile=%s` to log in via SSO."
+	dictEN[MSG_CONFIG_SET_SSO_PARAM_SUCCESS] = "Configured. Run `%s configure sso --cli-profile=%s` to log in via SSO."
+	dictEN[MSG_VISIT_BROWSER_TIPS] = "Access this link in your browser for login."
+	dictEN[MSG_SSO_START_URL_TIPS] = "User portal URL generated after the administrator enables IAM Identity Center."
+	dictEN[MSG_SSO_REGION_TIPS] = "Region where an IAM Identity Center instance is enabled."
+	dictEN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt is invalid. Run `%s configure sso --cli-profile=%s` to log in again."
+}
+
+func secureDictEN() {
+	dictEN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "Certificate verification will not be performed during API calling with this profile. Your private data will be exposed to the public network and may be intercepted. Continue and do not show this message again? (y/N): "
+	dictEN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "Using `--cli-skip-secure-verify=true` will expose your private data to the public network and cause interception risks. Continue? (y/N): "
+	dictEN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "Skipping HTTPS certificate verification canceled."
+	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "HTTPS certificate verification skipped."
+	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "HTTPS certificate verification skipped during API calling with this command. Service: %s; API: %s"
+	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "HTTPS certificate verification skipped during API calling with this command. Service: %s"
+	dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "HTTPS certificate verification configured in profile %s. Calling APIs with this profile requires certificate verification."
+	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "You have agreed to the privacy statement."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "You have canceled your consent to the privacy statement."
+	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by the gateway and relevant services. Data collection, storage, and destruction will comply with %s (%s).\nAgree and continue (y)/Disagree and exit (N):"
+	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "Whether to agree to the privacy statement. %s"
+}
+
+func skeletonDictEN() {
+	dictEN[MSG_JSON_SKELETON_USAGE_TIPS] = "Generate an API input parameter skeleton in JSON format."
+	dictEN[MSG_JSON_SKELETON_NO_PARAM_TIPS] = "This API does not have any parameters."
+	dictEN[MSG_JSON_SKELETON_SAVE_SUCCESS] = "Skeleton generated in JSON format. Path: %s"
+	dictEN[MSG_JSON_SKELETON_GENERATE_ERROR] = "Generate skeleton in JSON format failed. Cause: %s"
+	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
+	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "---------------------------------Delete this line and the following parameter description after completing the skeleton---------------------------------"
+	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate skeleton in JSON format canceled."
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -8,6 +8,16 @@ import (
 )
 
 var write = new(bytes.Buffer)
+
+func TestInitMsg(t *testing.T) {
+	dictCN = make(map[string]string)
+	dictEN = make(map[string]string)
+	assert.Len(t, dictCN, 0)
+	assert.Len(t, dictEN, 0)
+	initMsg()
+	assert.Len(t, dictCN, 458)
+	assert.Len(t, dictEN, 458)
+}
 
 func TestErrorln(t *testing.T) {
 	Errorln(CliErrorType{})
