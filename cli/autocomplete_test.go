@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -53,10 +53,9 @@ func TestAutoCompletion(t *testing.T) {
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
 	assert.Len(t, suggests, 1)
-	if len(suggests) != 1 {
-		return
+	if len(suggests) == 1 {
+		assert.Contains(t, suggests[0].Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
 	}
-	assert.Contains(t, suggests[0].Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
 
 	commandLind = util.CliShortName + " HWCloudCliTestTriple Del"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
