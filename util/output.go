@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -915,6 +915,10 @@ func buildStandardTableBody(cols *list.List, buf *bytes.Buffer, row []string, fr
 		// 遍历表格体内容的总行数，组装表格体中每行要打印的内容
 		i := 0
 		for e := cols.Front(); e != nil; {
+			// 避免row[i]下标越界
+			if i >= len(row) {
+				break
+			}
 			// 组装当前行的每一列要打印的内容，各列间的内容用竖线隔开
 			valueSlice := strings.Split(row[i], NewlineSeparator)
 			if len(valueSlice) > k {

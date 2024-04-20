@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -163,8 +163,7 @@ func TestBuildAuthMode(t *testing.T) {
 	ctx.Command.Service = model.IamServer
 	cliRequest.HostList = []string{"test"}
 	buildAuthMode(ctx, cliRequest)
-	assert.Len(t, cliRequest.AuthMode, 1)
-	if len(cliRequest.AuthMode) == 1 {
+	if assert.Len(t, cliRequest.AuthMode, 1) {
 		assert.Equal(t, common.XAuthToken, cliRequest.AuthMode[0])
 	}
 
@@ -177,22 +176,22 @@ func TestBuildAuthMode(t *testing.T) {
 
 	ctx.Command.Profile.AuthMode = common.AkSk
 	buildAuthMode(ctx, cliRequest)
-	assert.Len(t, cliRequest.AuthMode, 1)
-	if len(cliRequest.AuthMode) == 1 {
+
+	if assert.Len(t, cliRequest.AuthMode, 1) {
 		assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[0])
 	}
 
-	cliRequest.HostList = []string{"iotda.cn-north-7.myhuaweicloud" + util.DotCom}
+	cliRequest.HostList = []string{"iotda.my-test-01.myhuaweicloud" + util.DotCom}
 	buildAuthMode(ctx, cliRequest)
-	assert.Len(t, cliRequest.AuthMode, 1)
-	if len(cliRequest.AuthMode) == 1 {
+	if assert.Len(t, cliRequest.AuthMode, 1) {
 		assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
 	}
 	cliRequest.HostList = append(cliRequest.HostList, "test")
 	buildAuthMode(ctx, cliRequest)
-	assert.Len(t, cliRequest.AuthMode, 2)
-	assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
-	assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[1])
+	if assert.Len(t, cliRequest.AuthMode, 2) {
+		assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
+		assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[1])
+	}
 }
 
 func TestAddDomainIdHeader(t *testing.T) {

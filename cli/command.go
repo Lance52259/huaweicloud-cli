@@ -148,7 +148,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 			paramType = param.ParamType
 		}
 		paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.GetParamName(),
-			getRequired(&param), paramType, param.Position, getUsage(param, cmd.ServiceCategory, symbol))
+			getRequired(param), paramType, param.Position, getUsage(param, cmd.ServiceCategory, symbol))
 		params = append(params, paramInfo)
 	}
 

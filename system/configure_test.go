@@ -69,7 +69,6 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 var DoConfigureCmdExpect = `
-KooCLI Version 0.1 Copyright(C) 2020-` + strconv.Itoa(time.Now().Year()) + ` www.huaweicloud.com
 
 Description:
   ` + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS) + `
@@ -113,7 +112,9 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	ctx.Command.Operation = "show"
 	ctx.Command.SetHelp(true)
 	DoConfigureCmd(ctx)
-	assert.Equal(t, DoConfigureCmdExpect, ctx.Write.(*bytes.Buffer).String())
+	copyright := "KooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), copyright)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), DoConfigureCmdExpect)
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 

@@ -28,3 +28,5 @@ steps:
       - (huawei|g42|e|cae|fe|)cloud-cli-linux-amd64.*.tar.gz$
       - (huawei|g42|e|cae|fe|)cloud-cli-mac-amd64.*.tar.gz$
       - (huawei|g42|e|cae|fe|)cloud-cli-windows-amd64.*.zip$
+      - (hcloud|g42|ecloud|cae|fe|cloud)_install.sh
+      - version.txt

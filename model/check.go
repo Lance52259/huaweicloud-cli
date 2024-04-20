@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
@@ -142,8 +142,9 @@ func IsBaseTypeValueValid(innerParam *common.InnerParam, paramType, paramKey, pa
 		return IsFloatValueValid(innerParam, paramKey, paramValue)
 	case string(BooleanType):
 		return IsBoolValueValid(innerParam, paramKey, paramValue)
+	default:
+		return paramValue, nil
 	}
-	return paramValue, nil
 }
 
 // GetRowParamType 获取参数的原始类型:数组类型参数的最里层的参数类型
