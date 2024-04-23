@@ -252,7 +252,8 @@ func TestGetRowValueOfSliceTypeData(t *testing.T) {
 		},
 	}
 	result := getRowValue(rowParam)
-	if assert.Len(t, result, 3) {
+	assert.Len(t, result, 3)
+	if len(result) == 3 {
 		assert.Equal(t, "2", result[0])
 		assert.Equal(t, "vpc_20210818091247", result[1])
 		assert.Equal(t, "[map[destination:0.0.0.0/0]]", result[2])
@@ -285,7 +286,8 @@ func TestGetRowValueOfMapData(t *testing.T) {
 		},
 	}
 	result := getRowValue(rowParam)
-	if assert.Len(t, result, 5) {
+	assert.Len(t, result, 5)
+	if len(result) == 5 {
 		assert.Equal(t, "1", result[0])
 		assert.Equal(t, NullString, result[1])
 		assert.Equal(t, "codelabs/samples/0e9fe2442bd84a7a9738becff7b0070a", result[2])

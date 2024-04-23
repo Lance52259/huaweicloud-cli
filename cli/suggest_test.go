@@ -88,13 +88,18 @@ func TestBuildConfigureOperateSuggests(t *testing.T) {
 func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 	suggest := buildAutoCompleteOperateSuggests()
 	assert.Len(t, suggest, 2)
-	assert.Equal(t, config.On, suggest[0].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS), suggest[0].Description)
+	if len(suggest) == 2 {
+		assert.Equal(t, config.On, suggest[0].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS), suggest[0].Description)
+		assert.Equal(t, config.Off, suggest[1].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIPS), suggest[1].Description)
+	}
 }
 
 func TestBuildSystemCommandSuggest(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
-	if assert.Len(t, suggest, 8) {
+	assert.Len(t, suggest, 8)
+	if len(suggest) == 8 {
 		assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
 		assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), suggest[0].Description)
 		assert.Equal(t, model.TemplateOperate, suggest[6].Text)
@@ -119,7 +124,8 @@ func TestBuildSystemCommandSuggest(t *testing.T) {
 
 func TestBuildMetaOperateSuggests(t *testing.T) {
 	suggest := buildMetaOperateSuggests()
-	if assert.Len(t, suggest, 2) {
+	assert.Len(t, suggest, 2)
+	if len(suggest) == 2 {
 		assert.Equal(t, config.DownloadOperation, suggest[0].Text)
 		assert.Equal(t, util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS), suggest[0].Description)
 		assert.Equal(t, config.ClearOperation, suggest[1].Text)
@@ -129,10 +135,11 @@ func TestBuildMetaOperateSuggests(t *testing.T) {
 
 func TestBuildTemplateOperateSuggests(t *testing.T) {
 	suggest := buildTemplateOperateSuggests()
-	if assert.Len(t, suggest, 2) {
-		assert.Contains(t, suggest, prompt.Suggest{Text: config.ListOperation,
-			Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIPS)})
-		assert.Contains(t, suggest, prompt.Suggest{Text: config.DownloadOperation,
-			Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS)})
+	assert.Len(t, suggest, 2)
+	if len(suggest) == 2 {
+		assert.Equal(t, config.ListOperation, suggest[0].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIPS), suggest[0].Description)
+		assert.Equal(t, config.DownloadOperation, suggest[1].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS), suggest[1].Description)
 	}
 }

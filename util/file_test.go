@@ -100,7 +100,8 @@ func TestGetFileDirAndName(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "test.json", fileName)
 	splits := strings.Split(dir, string(os.PathSeparator))
-	if assert.Len(t, splits, 2) {
+	assert.Len(t, splits, 2)
+	if len(splits) == 2 {
 		assert.Equal(t, "D:", splits[0])
 		assert.Equal(t, "TEST", splits[1])
 	}

@@ -278,6 +278,7 @@ func TestSetTypeAndRangeFromRef_NoLimit(t *testing.T) {
 }
 
 func TestSetReference_NoParam(t *testing.T) {
+	apiParamRefChain = []string{}
 	param := make(map[string]interface{})
 	setReference(param)
 	assert.Len(t, apiParamRefChain, 0)

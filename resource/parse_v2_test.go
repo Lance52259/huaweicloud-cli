@@ -186,9 +186,6 @@ func TestReplaceParamReference(t *testing.T) {
 	paramMap[tagRequired] = true
 	paramMap[tagType] = "string"
 	paramArr[0] = paramMap
-
-	replaceParamReference(paramMap)
-
 	bodyParamMap := make(map[string]interface{})
 	bodyParamMap[tagDescription] = "This is a auto create Body Object"
 	bodyParamMap[tagIn] = "body"
@@ -202,6 +199,11 @@ func TestReplaceParamReference(t *testing.T) {
 	replaceParamReference(bodyParamMap)
 	_, ok := refMap["CreateServersReq"]
 	assert.True(t, ok)
+	assert.Len(t, apiParamRefChain, 1)
+	if len(apiParamRefChain) == 1 {
+		assert.Equal(t, "#/definitions/CreateServersReq", apiParamRefChain[0])
+	}
+	apiParamRefChain = []string{}
 }
 
 func assembleDefinitions(resultMap map[string]interface{}) {

@@ -194,42 +194,53 @@ func TestIsFloatValueValid(t *testing.T) {
 }
 
 func TestIsBoolValueValid(t *testing.T) {
-	apiParam := &common.InnerParam{Name: []string{util.ParamObject, "booleanParam"}, ParamType: string(BooleanType)}
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "booleanParam"}, ParamType: string(BooleanType)}
 	paramValue := &common.InputParam{Value: util.FalseStr, HasParsed: true}
 	paramKey := "test.booleanParam"
-	boolValue, err := IsBoolValueValid(apiParam, paramKey, paramValue.Value)
+	boolValue, err := IsBoolValueValid(innerParam, paramKey, paramValue.Value)
 	assert.Nil(t, err)
 	assert.False(t, boolValue)
 	paramValue.Value = "test"
-	boolValue, err = IsBoolValueValid(apiParam, paramKey, paramValue.Value)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, apiParam.ParamType, "test.booleanParam"))
+	boolValue, err = IsBoolValueValid(innerParam, paramKey, paramValue.Value)
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, "test.booleanParam"))
 }
 
-func TestIsBaseTypeValueValid(t *testing.T) {
-	apiParam := &common.InnerParam{Name: []string{util.ParamObject, "booleanParam"}, ParamType: string(BooleanType)}
-	valid, err := IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.booleanParam", util.TrueStr)
+func TestIsBaseTypeValueValid_BooleanType(t *testing.T) {
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "booleanParam"}, ParamType: string(BooleanType)}
+	valid, err := IsBaseTypeValueValid(innerParam, innerParam.ParamType, "test.booleanParam", util.TrueStr)
 	assert.Nil(t, err)
 	assert.True(t, valid.(bool))
+}
 
-	apiParam = &common.InnerParam{Name: []string{util.ParamObject, "stringParam"}, ParamType: string(StringType)}
-	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.stringParam", "test")
+func TestIsBaseTypeValueValid_StringType(t *testing.T) {
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "stringParam"}, ParamType: string(StringType)}
+	valid, err := IsBaseTypeValueValid(innerParam, innerParam.ParamType, "test.stringParam", "test")
 	assert.Nil(t, err)
 	assert.Equal(t, "test", valid.(string))
+}
 
-	apiParam = &common.InnerParam{Name: []string{util.ParamObject, "integerParam"}, ParamType: string(IntegerType), Minimum: math.MinInt, Maximum: math.MaxInt}
-	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.integerParam", "1")
+func TestIsBaseTypeValueValid_IntegerType(t *testing.T) {
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "integerParam"}, ParamType: string(IntegerType),
+		Minimum: math.MinInt, Maximum: math.MaxInt}
+	valid, err := IsBaseTypeValueValid(innerParam, innerParam.ParamType, "test.integerParam", "1")
 	assert.Nil(t, err)
 	assert.Equal(t, 1, valid.(int))
+}
 
-	apiParam = &common.InnerParam{Name: []string{util.ParamObject, "floatParam"}, ParamType: string(FloatType), Minimum: math.MinInt, Maximum: math.MaxInt}
-	valid, err = IsBaseTypeValueValid(apiParam, apiParam.ParamType, "test.floatParam", "1.1")
+func TestIsBaseTypeValueValid_FloatType(t *testing.T) {
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "floatParam"}, ParamType: string(FloatType),
+		Minimum: math.MinInt, Maximum: math.MaxInt}
+	valid, err := IsBaseTypeValueValid(innerParam, innerParam.ParamType, "test.floatParam", "1.1")
 	assert.Nil(t, err)
 	assert.Equal(t, 1.1, valid.(float64))
+}
 
-	apiParam = &common.InnerParam{Name: []string{util.ParamObject, "booleanParam"}, ParamType: string(BooleanType)}
-	valid, err = IsBaseTypeValueValid(apiParam, string(BooleanType), "test.booleanParam", util.TrueStr)
+func TestIsBaseTypeValueValid_Default(t *testing.T) {
+	innerParam := &common.InnerParam{Name: []string{util.ParamObject, "floatParam"}, ParamType: "test",
+		Minimum: math.MinInt, Maximum: math.MaxInt}
+	valid, err := IsBaseTypeValueValid(innerParam, innerParam.ParamType, "test", "1")
 	assert.Nil(t, err)
-	assert.True(t, valid.(bool))
+	assert.Equal(t, "1", valid)
 }
 
 func TestGetRowParamType(t *testing.T) {
