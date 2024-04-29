@@ -1,13 +1,14 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"math/rand"
+	"math/big"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -86,20 +87,29 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 // CutErrorUrl 将url.Error的e.Op, e.URL属性隐藏，不输出url（url中可能包含加密参数的明文）
 func CutErrorUrl(err error) string {
 	var urlErr *url.Error
+	if err == nil {
+		return util.NullString
+	}
 	if errors.As(err, &urlErr) {
+		if urlErr.Err == nil {
+			return util.NullString
+		}
 		return urlErr.Err.Error()
 	}
 	return err.Error()
 }
 
 // SleepRandomTime 休眠timeBase-timeBase+timeFloat秒之间的随机时间
-func SleepRandomTime(timeBase, timeFloat int) {
-	// 设置随机数种子
-	rand.Seed(time.Now().UnixNano())
+func SleepRandomTime(timeBase, timeFloat int64) {
 	// 生成一个随机数，范围在[timeBase, timeBase+timeFloat]之间
-	n := rand.Intn(timeFloat) + timeBase
-	// 休眠n毫秒
-	time.Sleep(time.Duration(n) * time.Second)
+	n, err := rand.Int(rand.Reader, big.NewInt(timeFloat))
+	if err != nil {
+		// 休眠timeBase毫秒
+		time.Sleep(time.Duration(timeBase) * time.Second)
+	} else {
+		// 休眠n+timeBase毫秒
+		time.Sleep(time.Duration(n.Int64()+timeBase) * time.Second)
+	}
 }
 
 // 对调用API返回的错误信息中的IP脱敏

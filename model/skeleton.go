@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package model
 
 import (
@@ -83,8 +83,9 @@ func assignSkeletonValue(p common.InnerParam, bt BodyType) interface{} {
 		return assignDefault(p)
 	case skeletonDoc:
 		return assignDoc(p)
+	default:
+		return assignDefault(p)
 	}
-	return assignDefault(p)
 }
 
 // 给参数赋值其默认值:优先给参数赋值yaml中定义的默认值,或根据其数据类型赋值
@@ -103,8 +104,9 @@ func assignDefault(p common.InnerParam) interface{} {
 		return false
 	case string(ObjectType):
 		return make(map[string]interface{})
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 func DefaultValueValid(defaultValue interface{}) bool {
@@ -171,7 +173,6 @@ func (sf *skeletonFile) generateSkeleton(params []common.InnerParam, service str
 }
 
 func (sf *skeletonFile) buildByPosition(p common.InnerParam) error {
-	var err error
 	switch p.Position {
 	case ParamPositionHeader:
 		sf.buildHeader(p)
@@ -184,9 +185,11 @@ func (sf *skeletonFile) buildByPosition(p common.InnerParam) error {
 	case ParamPositionCookie:
 		sf.buildCookie(p)
 	case ParamPositionBody:
-		err = sf.buildBody(p)
+		return sf.buildBody(p)
+	default:
+		return nil
 	}
-	return err
+	return nil
 }
 
 // 根据当前参数构建JSON骨架的Header参数的描述信息

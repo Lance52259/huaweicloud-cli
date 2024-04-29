@@ -834,7 +834,7 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 		return nil, err
 	}
 
-	// 此处有两种类型：一个是$ref, 另一个是get/put/post/...
+	// 此处有两种类型：一个是$ref,另一个是get/put/post/...
 	if methodKey == tagRef {
 		refStr, ok := pathValue[methodKey].(string)
 		if !ok {
@@ -843,6 +843,11 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 		}
 
 		refArr := strings.Split(refStr, util.RefSeparator)
+		// "$ref": "#/get"类型,使用"/"切分,取第二位
+		if len(refArr) < 2 {
+			util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s incorrect.", refStr))
+			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagMethod))
+		}
 		refValue, ok := resultMap[refArr[1]].(map[string]interface{})
 		if !ok {
 			util.CLIDebug(fmt.Sprintf("Failed to parse API details response. Cause: %s does not exist.", refArr[1]))

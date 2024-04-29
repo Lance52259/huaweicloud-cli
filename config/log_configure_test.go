@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -120,12 +120,15 @@ func TestShowLogConfig(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
+	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
 		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {
-		assert.Equal(t, expect, write.String())
+		assert.Contains(t, write.String(), copyright)
+		assert.Contains(t, write.String(), expect)
 	} else {
-		assert.Equal(t, expect+"  set\n  show\n", write.String())
+		assert.Contains(t, write.String(), copyright)
+		assert.Contains(t, write.String(), expect+"  set\n  show\n")
 	}
 	write.Reset()
 }

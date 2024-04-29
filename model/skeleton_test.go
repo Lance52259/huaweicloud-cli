@@ -190,6 +190,25 @@ func TestBuildBody_SkeletonDoc(t *testing.T) {
 	assert.Equal(t, except, s.docs.Body)
 }
 
+func TestAssignSkeletonValue_SkeletonParam(t *testing.T) {
+	innerParam := common.InnerParam{Name: []string{"test"}, Default: "testValue", ParamType: string(StringType),
+		Position: "body"}
+	result := assignSkeletonValue(innerParam, skeletonParam)
+	assert.Equal(t, "testValue", result)
+}
+
+func TestAssignSkeletonValue_SkeletonDoc(t *testing.T) {
+	innerParam := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject, util.ParamArray, "cc"},
+		IsPlaceholder: true, ParamType: string(ObjectType)}
+	result := assignSkeletonValue(innerParam, skeletonDoc)
+	assert.Equal(t, common.InnerParam{ParamType: "object"}, result)
+}
+
+func TestAssignSkeletonValue_Default(t *testing.T) {
+	result := assignSkeletonValue(common.InnerParam{}, BodyType(2))
+	assert.Equal(t, util.NullString, result)
+}
+
 func TestAssignDefault(t *testing.T) {
 	innerParam := common.InnerParam{Name: []string{"test"}, Default: "testValue", ParamType: string(StringType), Position: "body"}
 	assert.Equal(t, innerParam.Default, assignDefault(innerParam))
@@ -255,55 +274,93 @@ func TestGenerateSkeleton(t *testing.T) {
 	assert.Equal(t, exceptDoc, sf.docs)
 }
 
-func TestSkeletonFile_BuildByPosition(t *testing.T) {
+func TestSkeletonFile_BuildByPosition_ParamPositionHeader(t *testing.T) {
 	sf := newSkeletonFile()
 	p := common.InnerParam{Name: []string{"testHeader", util.ParamArray}, Position: ParamPositionHeader, Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
-	exceptParams := &Skeleton{Header: map[string]interface{}{"testHeader": []interface{}{util.NullString}},
-		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
+	exceptParams := newSkeleton()
+	exceptParams.Header = map[string]interface{}{"testHeader": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc := &Skeleton{Header: map[string]interface{}{"testHeader": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}},
-		Path: map[string]interface{}{}, Query: map[string]interface{}{}, FormData: map[string]interface{}{}, Cookie: map[string]interface{}{}, Body: nil}
+	exceptDoc := newSkeleton()
+	exceptDoc.Header = map[string]interface{}{"testHeader": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
 
-	p = common.InnerParam{Name: []string{"testPath", util.ParamArray}, Position: ParamPositionPath, Required: true, ParamType: string(ArrayStringType)}
+func TestSkeletonFile_BuildByPosition_ParamPositionPath(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{Name: []string{"testPath", util.ParamArray}, Position: ParamPositionPath, Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
+	exceptParams := newSkeleton()
 	exceptParams.Path = map[string]interface{}{"testPath": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
+	exceptDoc := newSkeleton()
 	exceptDoc.Path = map[string]interface{}{"testPath": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
 
-	p = common.InnerParam{Name: []string{"testQuery", util.ParamArray}, Position: ParamPositionQuery, Required: true, ParamType: string(ArrayStringType)}
+func TestSkeletonFile_BuildByPosition_ParamPositionQuery(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{Name: []string{"testQuery", util.ParamArray}, Position: ParamPositionQuery,
+		Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
+	exceptParams := newSkeleton()
 	exceptParams.Query = map[string]interface{}{"testQuery": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
+	exceptDoc := newSkeleton()
 	exceptDoc.Query = map[string]interface{}{"testQuery": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
 
-	p = common.InnerParam{
-		Name: []string{"testCookie", util.ParamArray}, Position: ParamPositionCookie, Required: true, ParamType: string(ArrayStringType)}
+func TestSkeletonFile_BuildByPosition_ParamPositionCookie(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{
+		Name: []string{"testCookie", util.ParamArray}, Position: ParamPositionCookie,
+		Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
+	exceptParams := newSkeleton()
 	exceptParams.Cookie = map[string]interface{}{"testCookie": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
+	exceptDoc := newSkeleton()
 	exceptDoc.Cookie = map[string]interface{}{"testCookie": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
 
-	p = common.InnerParam{
-		Name: []string{"testFormData", util.ParamArray}, Position: ParamPositionFormData, Required: true, ParamType: string(ArrayStringType)}
+func TestSkeletonFile_BuildByPosition_ParamPositionFormData(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{
+		Name:     []string{"testFormData", util.ParamArray},
+		Position: ParamPositionFormData, Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
+	exceptParams := newSkeleton()
 	exceptParams.FormData = map[string]interface{}{"testFormData": []interface{}{util.NullString}}
 	assert.Equal(t, exceptParams, sf.params)
-	exceptDoc.FormData = map[string]interface{}{"testFormData": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
+	exceptDoc := newSkeleton()
+	exceptDoc.FormData = map[string]interface{}{
+		"testFormData": []interface{}{common.InnerParam{Required: true, ParamType: "string"}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
 
-	p = common.InnerParam{
+func TestSkeletonFile_BuildByPosition_ParamPositionBody(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{
 		Name: []string{"testFormBody", util.ParamArray, "test"}, Position: ParamPositionBody, Required: true, ParamType: string(ArrayStringType)}
 	assert.Nil(t, sf.buildByPosition(p))
+	exceptParams := newSkeleton()
 	exceptParams.Body = map[string]interface{}{"testFormBody": []interface{}{map[string]interface{}{"test": util.NullString}}}
 	assert.Equal(t, exceptParams, sf.params)
+	exceptDoc := newSkeleton()
 	exceptDoc.Body = map[string]interface{}{"testFormBody": []interface{}{map[string]interface{}{
 		"test": common.InnerParam{Required: true, ParamType: "string"}}}}
 	assert.Equal(t, exceptDoc, sf.docs)
+}
+
+func TestSkeletonFile_BuildByPosition_Default(t *testing.T) {
+	sf := newSkeletonFile()
+	p := common.InnerParam{
+		Name: []string{"test", util.ParamArray, "test"}, Position: "test", Required: true, ParamType: string(ArrayStringType)}
+	assert.Nil(t, sf.buildByPosition(p))
+	assert.Equal(t, newSkeleton(), sf.params)
+	assert.Equal(t, newSkeleton(), sf.docs)
 }
 
 func TestSkeletonFile_BuildHeader(t *testing.T) {
