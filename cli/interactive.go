@@ -65,8 +65,7 @@ func Executor(s string) {
 		util.Errorln(err)
 		return
 	}
-	err = CheckDuplicateParam(args)
-	if err != nil {
+	if err = CheckDuplicateParam(args); err != nil {
 		util.Errorln(err)
 		return
 	}

@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var stationEndpoint string // 用于打印工具的Copyright
+var stationEndpoint string // 各站点域名信息,用于打印工具的Copyright
 
 const (
 	DefaultStr             = "default"

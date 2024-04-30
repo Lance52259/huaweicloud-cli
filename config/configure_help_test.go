@@ -239,6 +239,7 @@ func TestShowCliInfo_G42(t *testing.T) {
 	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
 }
 
 func TestShowCliInfo_Ecloud(t *testing.T) {
@@ -248,6 +249,7 @@ func TestShowCliInfo_Ecloud(t *testing.T) {
 	expect := "\nECLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
 }
 
 func TestShowCliInfo_Cae(t *testing.T) {
@@ -257,6 +259,7 @@ func TestShowCliInfo_Cae(t *testing.T) {
 	expect := "\nCaeCLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
 }
 
 func TestShowCliInfo_Cn(t *testing.T) {
@@ -275,6 +278,7 @@ func TestShowCliInfo_Europe(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2023-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
 }
 
 func TestShowCliInfo_Error_station(t *testing.T) {
@@ -285,4 +289,5 @@ func TestShowCliInfo_Error_station(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) " + year + "-" + year + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
 }
