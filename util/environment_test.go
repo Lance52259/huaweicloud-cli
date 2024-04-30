@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -12,6 +12,15 @@ func TestIsCnStation(t *testing.T) {
 	assert.False(t, IsCnStation())
 	Station = cnStation
 	assert.True(t, IsCnStation())
+}
+
+func TestIsCloudStation(t *testing.T) {
+	Station = cloudStation
+	flag := IsCloudStation()
+	assert.True(t, flag)
+	Station = cnStation
+	flag = IsCloudStation()
+	assert.False(t, flag)
 }
 
 func TestIsBetaEnvironment(t *testing.T) {
