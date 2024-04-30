@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"runtime"
-	"time"
 )
 
 const (
@@ -69,16 +68,15 @@ var (
 	// NeedRecordStation 记录用户执行命令的站点
 	NeedRecordStation = []string{cnStation, intlStation}
 
-	// CopyrightMap 定义不同站点的Copyright
-	CopyrightMap = map[string]string{
-		cnStation:     fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
-		intlStation:   fmt.Sprintf("Copyright(C) 2020-%d www.huaweicloud.com", time.Now().Year()),
-		g42Station:    fmt.Sprintf("Copyright(C) 2022-%d www.g42cloud.com", time.Now().Year()),
-		eCloudStation: fmt.Sprintf("Copyright(C) 2022-%d ecloud.10086.cn", time.Now().Year()),
-		caeStation:    fmt.Sprintf("Copyright(C) 2022-%d www.tmone.com.my", time.Now().Year()),
-		europeStation: fmt.Sprintf("Copyright(C) 2023-%d www.huaweicloud.com", time.Now().Year()),
-		feStation:     fmt.Sprintf("Copyright(C) 2023-%d cloud.orange-business.com", time.Now().Year()),
-		cloudStation:  NullString,
+	// OnLineYearMap 定义不同站点的上线年份，供Copyright使用
+	OnLineYearMap = map[string]int{
+		cnStation:     2020,
+		intlStation:   2020,
+		g42Station:    2022,
+		eCloudStation: 2022,
+		caeStation:    2022,
+		europeStation: 2023,
+		feStation:     2023,
 	}
 
 	// UserAgentMap 定义不同站点的UserAgent
@@ -189,6 +187,11 @@ var (
 // IsCnStation 返回是否为华为云中国站环境
 func IsCnStation() bool {
 	return Station == cnStation
+}
+
+// IsCloudStation 返回是否为俄电环境
+func IsCloudStation() bool {
+	return Station == cloudStation
 }
 
 // IsBetaEnvironment 判断是否为beta环境

@@ -91,7 +91,7 @@ func CutErrorUrl(err error) string {
 		return util.NullString
 	}
 	if errors.As(err, &urlErr) {
-		if urlErr.Err == nil {
+		if urlErr == nil || urlErr.Err == nil {
 			return util.NullString
 		}
 		return urlErr.Err.Error()

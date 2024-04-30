@@ -487,8 +487,9 @@ func swag2CollectionFormatArrayRender(values []string, name, collectionFormat st
 	case util.Swag2CollectionFormatMulti:
 		// 格式为name=value1&name=value2
 		return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 // 判断当前参数是否匹配目标参数,非body参数只允许完全匹配

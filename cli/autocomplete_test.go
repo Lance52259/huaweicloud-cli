@@ -683,7 +683,7 @@ func TestCompleteSysParamValues(t *testing.T) {
 	util.InteractiveMode = tempInteractive
 }
 
-func TestServiceAutoComplete(t *testing.T) {
+func TestServiceAutoComplete_Service_Is_Nil(t *testing.T) {
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
@@ -694,9 +694,18 @@ func TestServiceAutoComplete(t *testing.T) {
 	ctx.Command.Operation = config.SetOperation
 	suggest := complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 0)
+}
 
+func TestServiceAutoComplete(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = model.LogOperate
-	suggest = complete.serviceAutoComplete(ctx)
+	ctx.Command.Operation = config.SetOperation
+	complete := &Complete{Args: []string{model.LogOperate, config.SetOperation}}
+	suggest := complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 4)
 
 	complete.CurrentArgs = "--max-"
@@ -926,7 +935,8 @@ func TestGetServiceRegions(t *testing.T) {
 	if err != nil {
 		return
 	}
-	if assert.Len(t, regions, 1) {
+	assert.Len(t, regions, 1)
+	if len(regions) == 1 {
 		assert.Equal(t, "br-iaas-odin1", regions[0])
 	}
 }

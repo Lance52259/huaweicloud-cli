@@ -221,7 +221,8 @@ func TestGetRowValueOfBasicTypeData(t *testing.T) {
 		},
 	}
 	result := getRowValue(rowParam)
-	if assert.Len(t, result, 2) {
+	assert.Len(t, result, 2)
+	if len(result) == 2 {
 		assert.Equal(t, "1", result[0])
 		assert.Equal(t, "0e9fe2442bd84a7a9738becff7b0070a", result[1])
 	}
