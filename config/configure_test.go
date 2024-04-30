@@ -20,6 +20,7 @@ func TestMain(m *testing.M) {
 	common.CipherFilePath = "cipher.json"
 	common.ConfigPath = "config.json"
 	common.RootFolderPath = "root"
+	stationEndpoint = "testEndpoint"
 	util.CliLog = logrus.New()
 	_ = m.Run()
 }

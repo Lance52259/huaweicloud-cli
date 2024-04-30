@@ -926,7 +926,8 @@ func TestGetServiceRegions(t *testing.T) {
 	if err != nil {
 		return
 	}
-	if assert.Len(t, regions, 1) {
+	assert.Len(t, regions, 1)
+	if len(regions) == 1 {
 		assert.Equal(t, "br-iaas-odin1", regions[0])
 	}
 }

@@ -208,6 +208,9 @@ func TestReplaceParamReference(t *testing.T) {
 
 func assembleDefinitions(resultMap map[string]interface{}) {
 	definitionsMap := make(map[string]interface{})
+	if resultMap == nil {
+		resultMap = make(map[string]interface{})
+	}
 	resultMap["definitions"] = definitionsMap
 	createServersReq := make(map[string]interface{})
 	definitionsMap["CreateServersReq"] = createServersReq
