@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -13,8 +13,8 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com" +
-		"\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
+	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []common.InputParams{{util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true}},
 		{"XXX": &common.InputParam{Value: util.NullString, HasParsed: true}}}
 	ctx := model.NewContext()
@@ -22,14 +22,16 @@ func TestShowVersion(t *testing.T) {
 	ctx.Command.Operation = "XXX"
 	ctx.Write = write
 	ShowVersion(ctx)
-	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), copyright)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
 	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.Operation = util.NullString
 	for _, param := range params {
 		ctx.InputParams = param
 		ShowVersion(ctx)
-		assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), copyright)
+		assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
 		ctx.Write.(*bytes.Buffer).Reset()
 	}
 
@@ -70,8 +72,10 @@ func TestVersionOperationHelp(t *testing.T) {
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	versionOperationHelp(ctx)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " +
+	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " +
 		util.CliShortName + " version\n"
-	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), copyright)
 	ctx.Write.(*bytes.Buffer).Reset()
 }

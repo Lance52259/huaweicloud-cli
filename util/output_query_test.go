@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package util
 
 import (
@@ -222,8 +222,10 @@ func TestGetRowValueOfBasicTypeData(t *testing.T) {
 	}
 	result := getRowValue(rowParam)
 	assert.Len(t, result, 2)
-	assert.Equal(t, "1", result[0])
-	assert.Equal(t, "0e9fe2442bd84a7a9738becff7b0070a", result[1])
+	if len(result) == 2 {
+		assert.Equal(t, "1", result[0])
+		assert.Equal(t, "0e9fe2442bd84a7a9738becff7b0070a", result[1])
+	}
 }
 
 func TestGetRowValueOfSliceTypeData(t *testing.T) {
@@ -252,8 +254,11 @@ func TestGetRowValueOfSliceTypeData(t *testing.T) {
 	}
 	result := getRowValue(rowParam)
 	assert.Len(t, result, 3)
-	assert.Equal(t, "2", result[0])
-	assert.Equal(t, "[map[destination:0.0.0.0/0]]", result[2])
+	if len(result) == 3 {
+		assert.Equal(t, "2", result[0])
+		assert.Equal(t, "vpc_20210818091247", result[1])
+		assert.Equal(t, "[map[destination:0.0.0.0/0]]", result[2])
+	}
 }
 
 func TestGetRowValueOfMapData(t *testing.T) {
@@ -283,8 +288,13 @@ func TestGetRowValueOfMapData(t *testing.T) {
 	}
 	result := getRowValue(rowParam)
 	assert.Len(t, result, 5)
-	assert.Equal(t, "1", result[0])
-	assert.Equal(t, "使用CLI查询华为云用户名下虚拟\n私有云VPC列表", result[4])
+	if len(result) == 5 {
+		assert.Equal(t, "1", result[0])
+		assert.Equal(t, NullString, result[1])
+		assert.Equal(t, "codelabs/samples/0e9fe2442bd84a7a9738becff7b0070a", result[2])
+		assert.Equal(t, "0e9fe2442bd84a7a9738becff7b0070a", result[3])
+		assert.Equal(t, "使用CLI查询华为云用户名下虚拟\n私有云VPC列表", result[4])
+	}
 }
 
 func TestIsBasicTypeValue(t *testing.T) {

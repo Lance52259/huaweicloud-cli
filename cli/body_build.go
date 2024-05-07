@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package cli
 
 import (
@@ -113,20 +113,20 @@ func getArrayIndex(p *common.InputParam, name string, i int) (int, error) {
 
 func assignReqBodyValue(p *common.InputParam) (interface{}, error) {
 	if p.MatchedApiType == common.TotalMatched {
-		switch {
-		case strings.HasPrefix(p.MatchedApiParam.ParamType, util.ParamTypeNonFlag):
+		if strings.HasPrefix(p.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			return bodyValueForDryRun(p.Value, p.IsEncrypt), nil
-		case isBaseParamType(p.MatchedApiParam.ParamType):
+		} else if isBaseParamType(p.MatchedApiParam.ParamType) {
 			return parseBaseParamValue(p)
-		case strings.EqualFold(p.MatchedApiParam.ParamType, string(model.ObjectType)):
+		} else if strings.EqualFold(p.MatchedApiParam.ParamType, string(model.ObjectType)) {
 			return parseObjectParamValue(p), nil
-		case model.IsArrayParamType(p.MatchedApiParam.ParamType):
+		} else if model.IsArrayParamType(p.MatchedApiParam.ParamType) {
 			return parseSliceParamValue(p)
 		}
 	} else if p.MatchedApiType == common.PartialMatched {
 		return parsePartialParamValue(p)
 	}
-	return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, strings.Join(p.InputKey, util.Separator), p.MatchedApiParam.ParamType))
+	return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR,
+		strings.Join(p.InputKey, util.Separator), p.MatchedApiParam.ParamType))
 }
 
 func parseObjectParamValue(paramValue *common.InputParam) interface{} {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
@@ -150,4 +150,10 @@ func TestCutErrorUrl(t *testing.T) {
 	err := &url.Error{Op: http.MethodGet, URL: HttpsScheme + "://test", Err: testErr}
 	assert.Equal(t, "test url", CutErrorUrl(err))
 	assert.Equal(t, "test url", CutErrorUrl(testErr))
+}
+
+func TestCutErrorUrl_Error_Nil(t *testing.T) {
+	err := &url.Error{Op: http.MethodGet, URL: HttpsScheme + "://test", Err: nil}
+	assert.Equal(t, util.NullString, CutErrorUrl(nil))
+	assert.Equal(t, util.NullString, CutErrorUrl(err))
 }

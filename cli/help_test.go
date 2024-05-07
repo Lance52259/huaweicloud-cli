@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -225,11 +225,11 @@ func TestAdditionalInfoForUsage(t *testing.T) {
 
 func TestGetRequired(t *testing.T) {
 	param := common.InnerParam{Required: false}
-	result := getRequired(&param)
+	result := getRequired(param)
 	assert.Equal(t, "optional", result)
 
 	param.Required = true
-	result = getRequired(&param)
+	result = getRequired(param)
 	assert.Equal(t, "required", result)
 }
 
@@ -285,11 +285,13 @@ func TestCommandPrintHelpInfo(t *testing.T) {
 		return
 	}
 	printHelpInfo(ctx.Command, write)
-	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year+" www.huaweicloud.com")
+	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year)
 	write.Reset()
 
 	ctx.Command.Service = "testNotExistService"
 	printHelpInfo(ctx.Command, write)
-	assert.Equal(t, "\nKooCLI Version 0.1 Copyright(C) 2020-"+year+" www.huaweicloud.com\n\nUsage:\n  hcloud testNotExistService <operation> --param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n", write.String())
+	assert.Contains(t, write.String(), "\nKooCLI Version 0.1 Copyright(C) 2020-"+year)
+	assert.Contains(t, write.String(), "\n\nUsage:\n  hcloud testNotExistService <operation> "+
+		"--param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n")
 	write.Reset()
 }

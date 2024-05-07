@@ -285,16 +285,17 @@ func TestSetReference_NoParam(t *testing.T) {
 }
 
 func TestSetReference_TagRef(t *testing.T) {
-	apiParamRefChain = []string{}
 	param := make(map[string]interface{})
 	param[tagRef] = "testRef"
 	setReference(param)
 	assert.Len(t, apiParamRefChain, 1)
-	assert.Equal(t, "testRef", apiParamRefChain[0])
+	if len(apiParamRefChain) == 1 {
+		assert.Equal(t, "testRef", apiParamRefChain[0])
+	}
+	apiParamRefChain = []string{}
 }
 
 func TestSetReference_TagSchema(t *testing.T) {
-	apiParamRefChain = []string{}
 	param := make(map[string]interface{})
 	param[tagSchema] = "testSchema"
 	setReference(param)
@@ -307,12 +308,13 @@ func TestSetReference_TagSchema(t *testing.T) {
 	param[tagSchema] = map[string]interface{}{tagRef: "testRef"}
 	setReference(param)
 	assert.Len(t, apiParamRefChain, 1)
-	assert.Equal(t, "testRef", apiParamRefChain[0])
+	if len(apiParamRefChain) == 1 {
+		assert.Equal(t, "testRef", apiParamRefChain[0])
+	}
 	apiParamRefChain = []string{}
 }
 
 func TestSetReference_TagItems(t *testing.T) {
-	apiParamRefChain = []string{}
 	param := make(map[string]interface{})
 	param[tagSchema] = map[string]interface{}{tagItems: map[string]interface{}{}}
 	setReference(param)
@@ -321,6 +323,8 @@ func TestSetReference_TagItems(t *testing.T) {
 	param[tagSchema] = map[string]interface{}{tagItems: map[string]interface{}{tagRef: "testRef"}}
 	setReference(param)
 	assert.Len(t, apiParamRefChain, 1)
-	assert.Equal(t, "testRef", apiParamRefChain[0])
+	if len(apiParamRefChain) == 1 {
+		assert.Equal(t, "testRef", apiParamRefChain[0])
+	}
 	apiParamRefChain = []string{}
 }

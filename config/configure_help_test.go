@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -232,33 +232,62 @@ func TestConfigureHelp(t *testing.T) {
 	write.Reset()
 }
 
-func TestShowCliInfo(t *testing.T) {
-	year := strconv.Itoa(time.Now().Year())
+func TestShowCliInfo_G42(t *testing.T) {
 	util.Station = "g42"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-" + year + " www.g42cloud.com\n\n"
+	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
+}
 
+func TestShowCliInfo_Ecloud(t *testing.T) {
 	util.Station = "ecloud"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nECLI Version 0.1 Copyright(C) 2022-" + year + " ecloud.10086.cn\n\n"
+	expect := "\nECLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
+}
 
+func TestShowCliInfo_Cae(t *testing.T) {
 	util.Station = "cae"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nCaeCLI Version 0.1 Copyright(C) 2022-" + year + " www.tmone.com.my\n\n"
+	expect := "\nCaeCLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+	util.Station = "cn"
+}
 
+func TestShowCliInfo_Cn(t *testing.T) {
 	util.Station = "cn"
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect = "\nKooCLI Version 0.1 Copyright(C) 2020-" + year + " www.huaweicloud.com\n\n"
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+}
+
+func TestShowCliInfo_Europe(t *testing.T) {
+	util.Station = "europe"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2023-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
+}
+
+func TestShowCliInfo_Error_station(t *testing.T) {
+	util.Station = "test"
+	util.SetCliName()
+	ShowCliInfo(write)
+	year := strconv.Itoa(time.Now().Year())
+	expect := "\nKooCLI Version 0.1 Copyright(C) " + year + "-" + year + " testEndpoint\n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
 }

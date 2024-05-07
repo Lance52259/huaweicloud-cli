@@ -356,8 +356,9 @@ func swag3QueryStyleArrayRender(values []string, name, style string, explode boo
 		}
 		// 格式为&name=value1|value2|value3
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.VerticalLine)
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 // swagger2根据CollectionFormat渲染query的array类型的数据
@@ -379,8 +380,9 @@ func swag2QueryCollectionFormatArrayRender(values []string, name, collectionForm
 	case util.Swag2CollectionFormatMulti:
 		// 格式为&name=value1&name=value2
 		return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 func assignQueryBasicParam(ctx *model.Context, p common.InnerParam) (queryStr string, debugQueryStr string, err error) {
@@ -454,13 +456,16 @@ func swag3StyleArrayRender(values []string, name, style string, explode bool) st
 			// 格式为value1%20value2%20value3
 			return strings.Join(values, util.SpaceUrlEncodeStr)
 		}
+		return util.NullString
 	case util.Swag3StylePipeDelimited:
 		if !explode {
 			// 格式为value1|value2|value3
 			return strings.Join(values, util.VerticalLine)
 		}
+		return util.NullString
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 // swagger2根据CollectionFormat属性渲染array类型的数据
@@ -482,8 +487,9 @@ func swag2CollectionFormatArrayRender(values []string, name, collectionFormat st
 	case util.Swag2CollectionFormatMulti:
 		// 格式为name=value1&name=value2
 		return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+	default:
+		return util.NullString
 	}
-	return util.NullString
 }
 
 // 判断当前参数是否匹配目标参数,非body参数只允许完全匹配

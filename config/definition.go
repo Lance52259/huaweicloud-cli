@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -8,6 +8,8 @@ import (
 	"io"
 	"time"
 )
+
+var stationEndpoint string // 各站点域名信息,用于打印工具的Copyright
 
 const (
 	DefaultStr             = "default"

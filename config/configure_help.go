@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -9,6 +9,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // GetShowModeList 根据站点信息构造需要展示的cli-mode列表
@@ -389,8 +390,15 @@ func ShowCliInfo(write io.Writer) {
 }
 
 func getCopyright() string {
-	if copyright, ok := util.CopyrightMap[util.Station]; ok {
-		return copyright
+	// 俄电不打印Copyright
+	if util.IsCloudStation() {
+		return util.NullString
 	}
-	return util.NullString
+	// 定义当前年份
+	year := time.Now().Year()
+	beginYear, ok := util.OnLineYearMap[util.Station]
+	if !ok {
+		beginYear = year
+	}
+	return fmt.Sprintf("Copyright(C) %d-%d %s", beginYear, year, stationEndpoint)
 }

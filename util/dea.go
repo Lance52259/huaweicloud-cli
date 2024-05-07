@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -50,8 +50,9 @@ func (dea Dea) MarshalText() ([]byte, error) {
 		return []byte("intl"), nil
 	case GMDea:
 		return []byte("gm"), nil
+	default:
+		return nil, fmt.Errorf("not a valid local dea: %d", dea)
 	}
-	return nil, fmt.Errorf("not a valid local dea: %d", dea)
 }
 
 // ParseDea 将一个string类型的加密方式转为DataCryptAlg方式
@@ -61,8 +62,9 @@ func ParseDea(alg string) (Dea, error) {
 		return IntlDea, nil
 	case "gm":
 		return GMDea, nil
+	default:
+		return UnknownDea, fmt.Errorf("not a valid local dea: %s", alg)
 	}
-	return UnknownDea, fmt.Errorf("not a valid local dea: %s", alg)
 }
 
 // GetSupportDea 获取支持的dea列表

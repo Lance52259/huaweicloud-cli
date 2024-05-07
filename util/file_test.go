@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -98,10 +98,13 @@ func TestGetFileDirAndName(t *testing.T) {
 	paramValue2 := "D:/TEST/test.json"
 	dir, fileName, err = GetFileDirAndName(paramValue2)
 	assert.Nil(t, err)
-	splits := strings.Split(dir, string(os.PathSeparator))
-	assert.Equal(t, "D:", splits[0])
-	assert.Equal(t, "TEST", splits[1])
 	assert.Equal(t, "test.json", fileName)
+	splits := strings.Split(dir, string(os.PathSeparator))
+	assert.Len(t, splits, 2)
+	if len(splits) == 2 {
+		assert.Equal(t, "D:", splits[0])
+		assert.Equal(t, "TEST", splits[1])
+	}
 }
 
 func TestReadUserConfirm(t *testing.T) {

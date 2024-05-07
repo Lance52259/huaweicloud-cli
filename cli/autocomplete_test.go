@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -53,10 +53,9 @@ func TestAutoCompletion(t *testing.T) {
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
 	assert.Len(t, suggests, 1)
-	if len(suggests) != 1 {
-		return
+	if len(suggests) == 1 {
+		assert.Contains(t, suggests[0].Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
 	}
-	assert.Contains(t, suggests[0].Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
 
 	commandLind = util.CliShortName + " HWCloudCliTestTriple Del"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -684,7 +683,7 @@ func TestCompleteSysParamValues(t *testing.T) {
 	util.InteractiveMode = tempInteractive
 }
 
-func TestServiceAutoComplete(t *testing.T) {
+func TestServiceAutoComplete_Service_Is_Nil(t *testing.T) {
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
@@ -695,9 +694,18 @@ func TestServiceAutoComplete(t *testing.T) {
 	ctx.Command.Operation = config.SetOperation
 	suggest := complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 0)
+}
 
+func TestServiceAutoComplete(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Service = model.LogOperate
-	suggest = complete.serviceAutoComplete(ctx)
+	ctx.Command.Operation = config.SetOperation
+	complete := &Complete{Args: []string{model.LogOperate, config.SetOperation}}
+	suggest := complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 4)
 
 	complete.CurrentArgs = "--max-"
@@ -927,7 +935,8 @@ func TestGetServiceRegions(t *testing.T) {
 	if err != nil {
 		return
 	}
-	if assert.Len(t, regions, 1) {
+	assert.Len(t, regions, 1)
+	if len(regions) == 1 {
 		assert.Equal(t, "br-iaas-odin1", regions[0])
 	}
 }

@@ -148,7 +148,8 @@ func TestParseVersions(t *testing.T) {
 		map[string]interface{}{"name": "2.0"},
 	}
 	result := parseVersions(versions)
-	if assert.Len(t, result, 2) {
+	assert.Len(t, result, 2)
+	if len(result) == 2 {
 		assert.Equal(t, "2.0", result[0])
 		assert.Equal(t, "1.0", result[1])
 	}

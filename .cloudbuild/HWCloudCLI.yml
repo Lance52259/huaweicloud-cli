@@ -17,8 +17,11 @@ buildflow:
       build_ref: .cloudbuild/hcloudcli-build-arm64.yml
     - job: hcloudcli-build-amd64
       build_ref: .cloudbuild/hcloudcli-build-amd64.yml
+    - job: hcloudcli-build-version-install
+      build_ref: .cloudbuild/hcloudcli-build-version-install.yml
     - job: hcloudcli-build-all
       build_ref: .cloudbuild/hcloudcli-build-all.yml
       depends_on:
         - hcloudcli-build-arm64
         - hcloudcli-build-amd64
+        - hcloudcli-build-version-install

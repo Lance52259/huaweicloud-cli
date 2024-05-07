@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -203,7 +203,7 @@ func additionalInfoForUsage(param common.InnerParam) string {
 	return message
 }
 
-func getRequired(param *common.InnerParam) string {
+func getRequired(param common.InnerParam) string {
 	if param.Required {
 		return "required"
 	}
