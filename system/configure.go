@@ -1,5 +1,5 @@
 // Package system
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -28,7 +28,8 @@ func DoConfigureCmd(ctx *model.Context) {
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIPS, util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
+		util.Infoln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIPS,
+			util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
 	doConfigCmd(ctx, ctx.Command.Operation)

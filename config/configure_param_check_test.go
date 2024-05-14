@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -40,6 +40,115 @@ func TestIsValidRetryCount(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
 	err = IsValidRetryCount(RetryCountOldParam, -1)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCountOldParam, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount))))
+}
+
+func TestCheckNewSet_SsoModeMissingParameter(t *testing.T) {
+	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "test", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion)))
+}
+
+func TestCheckNewSet_Sso(t *testing.T) {
+	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "test", HasParsed: true},
+		SsoRegion: &common.InputParam{Value: "test", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+}
+
+func TestCheckNewSet_NoSsoParamButModeIsSso(t *testing.T) {
+	paramMap := common.InputParams{
+		AgDomainId:   &common.InputParam{Value: "test_ag_domain_id", HasParsed: true},
+		AgName:       &common.InputParam{Value: "test_ag_name", HasParsed: true},
+		ModeOldParam: &common.InputParam{Value: string(common.Sso), HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion)))
+}
+
+func TestCheckNewSet_MissingAkSkParameterAndModeIsToken(t *testing.T) {
+	paramMap := common.InputParams{
+		ProfileParam:       &common.InputParam{Value: "test", HasParsed: true},
+		ModeParam:          &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+		SecurityTokenParam: &common.InputParam{Value: "testSecurityToken", HasParsed: true},
+		XAuthTokenParam:    &common.InputParam{Value: "XAuthToken", HasParsed: true},
+	}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		AccessKeyParam+util.Comma+SecretKeyParam+util.Comma+SecurityTokenParam)))
+}
+
+func TestCheckNewSet_NoAuthParam(t *testing.T) {
+	paramMap := common.InputParams{}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
+		util.BracketJoined([]string{string(common.AkSk), string(common.Sso)}))))
+}
+
+func TestCheckNewSet_AgencyModeMissingParameter(t *testing.T) {
+	paramMap := common.InputParams{AgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+}
+
+func TestCheckNewSet_AgencyMode(t *testing.T) {
+	paramMap := common.InputParams{
+		AgDomainId:    &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		AgName:        &common.InputParam{Value: "test", HasParsed: true},
+		SourceProfile: &common.InputParam{Value: "test", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
+}
+
+func TestCheckNewSet_AgencyModeNoParameter(t *testing.T) {
+	paramMap := common.InputParams{ModeOldParam: &common.InputParam{Value: string(common.Agency), HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+}
+
+func TestCheckNewSet_AkSkModeMissingParameter(t *testing.T) {
+	paramMap := common.InputParams{AccessKeyParam: &common.InputParam{Value: "TestAK", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		AccessKeyParam+util.Comma+SecretKeyParam)))
+}
+
+func TestCheckNewSet_AkSkMode(t *testing.T) {
+	paramMap := common.InputParams{
+		AccessKeyParam: &common.InputParam{Value: "TestAK", HasParsed: true},
+		SecretKeyParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, string(common.AkSk), paramMap[ModeParam].Value)
+}
+
+func TestCheckNewSet_AkSkModeNoParameter(t *testing.T) {
+	paramMap := common.InputParams{ModeOldParam: &common.InputParam{Value: string(common.AkSk), HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
+}
+
+func TestCheckNewSet_TokenMode(t *testing.T) {
+	paramMap := common.InputParams{XAuthTokenParam: &common.InputParam{Value: "TestToken", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, string(common.XAuthToken), paramMap[ModeParam].Value)
+}
+
+func TestCheckNewSet_TokenModeNoParameter(t *testing.T) {
+	paramMap := common.InputParams{ModeParam: &common.InputParam{Value: string(common.XAuthToken), HasParsed: true}}
+	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.XAuthToken), XAuthTokenParam)))
+}
+
+func TestCheckNewSet_EcsAgencyMode(t *testing.T) {
+	paramMap := common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, string(common.EcsAgency), paramMap[ModeParam].Value)
 }
 
 func TestAllParamForAkSkExist(t *testing.T) {

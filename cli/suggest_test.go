@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func TestSortPromptSuggest(t *testing.T) {
+func TestSortPromptSuggest_Operation(t *testing.T) {
 	suggestList := []prompt.Suggest{
 		{Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)},
 		{Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS)},
@@ -25,62 +25,77 @@ func TestSortPromptSuggest(t *testing.T) {
 		{Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS)},
 	}
 	assert.Equal(t, expectedResult, suggestList)
+}
 
-	suggestList = []prompt.Suggest{
+func TestSortPromptSuggest_SysParam(t *testing.T) {
+	suggestList := []prompt.Suggest{
 		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
 		{Text: util.ParamPrefix + config.RegionParam, Description: config.RegionParam},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
+	assert.Len(t, suggestList, 2)
+	if len(suggestList) == 2 {
+		assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
+	}
+}
 
-	suggestList = []prompt.Suggest{
-		{Text: util.ParamPrefix + config.RegionParam, Description: config.RegionParam},
-		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
+func TestSortPromptSuggest_ApiParam(t *testing.T) {
+	suggestList := []prompt.Suggest{
+		{Text: "--ag.name", Description: "(required) 委托名"},
+		{Text: "--ag.duration", Description: "(required) 委托的期限"},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
+	assert.Len(t, suggestList, 2)
+	if len(suggestList) == 2 {
+		assert.Equal(t, "--ag.duration", suggestList[0].Text)
+	}
+}
 
-	suggestList = []prompt.Suggest{
+func TestSortPromptSuggest_RequiredApiParam(t *testing.T) {
+	suggestList := []prompt.Suggest{
 		{Text: "--ag.name", Description: "(required) 委托名"},
 		{Text: "--ag.duration", Description: "委托的期限"},
 	}
 	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--ag.name", suggestList[0].Text)
-
-	suggestList = []prompt.Suggest{
-		{Text: "--ag.name", Description: "委托名"},
-		{Text: "--ag.duration", Description: "(required) 委托的期限"},
+	assert.Len(t, suggestList, 2)
+	if len(suggestList) == 2 {
+		assert.Equal(t, "--ag.name", suggestList[0].Text)
 	}
-	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--ag.duration", suggestList[0].Text)
-
-	suggestList = []prompt.Suggest{
-		{Text: "--ag.name", Description: "(required) 委托名"},
-		{Text: "--ag.duration", Description: "(required) 委托的期限"},
-	}
-	sortPromptSuggest(suggestList)
-	assert.Equal(t, "--ag.duration", suggestList[0].Text)
 }
 
 func TestBuildConfigureOperateSuggests(t *testing.T) {
 	suggest := buildConfigureOperateSuggests()
-	assert.Len(t, suggest, 7)
-	assert.Equal(t, config.InitOperation, suggest[0].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), suggest[0].Description)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: config.SsoOperation,
-		Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+	assert.Len(t, suggest, 8)
+	if len(suggest) == 8 {
+		assert.Equal(t, config.InitOperation, suggest[0].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), suggest[0].Description)
+		assert.Contains(t, suggest, prompt.Suggest{Text: config.SsoOperation,
+			Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+	}
+}
 
+func TestBuildConfigureOperateSuggests_InteractiveMode(t *testing.T) {
 	util.InteractiveMode = true
-	suggest = buildConfigureOperateSuggests()
-	assert.Len(t, suggest, 6)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation,
-		Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
-
-	util.Station = "g42"
-	suggest = buildConfigureOperateSuggests()
+	suggest := buildConfigureOperateSuggests()
 	assert.Len(t, suggest, 7)
-	assert.Contains(t, suggest, prompt.Suggest{Text: config.SsoOperation,
-		Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+	if len(suggest) == 7 {
+		assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation,
+			Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
+	}
+	util.InteractiveMode = false
+}
+
+func TestBuildConfigureOperateSuggests_Cae(t *testing.T) {
+	util.Station = "cae"
+	util.InteractiveMode = true
+	suggest := buildConfigureOperateSuggests()
+	assert.Len(t, suggest, 6)
+	if len(suggest) == 6 {
+		assert.NotContains(t, suggest, prompt.Suggest{Text: config.SsoOperation,
+			Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
+		assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation,
+			Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
+	}
 	util.Station = "cn"
 	util.InteractiveMode = false
 }
@@ -96,7 +111,7 @@ func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 	}
 }
 
-func TestBuildSystemCommandSuggest(t *testing.T) {
+func TestBuildSystemCommandSuggest_Cn(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 8)
 	if len(suggest) == 8 {
@@ -107,15 +122,19 @@ func TestBuildSystemCommandSuggest(t *testing.T) {
 		assert.Equal(t, model.ObsOperate, suggest[7].Text)
 		assert.Equal(t, util.GetMessage(util.MSG_OBS_HELP_TIPS), suggest[7].Description)
 	}
-
+}
+func TestBuildSystemCommandSuggest_Intl(t *testing.T) {
 	util.Station = "intl"
-	suggest = buildSystemCommandSuggest()
+	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 7)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate,
 		Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS)})
+	util.Station = "cn"
+}
 
+func TestBuildSystemCommandSuggest_Ecloud(t *testing.T) {
 	util.Station = "ecloud"
-	suggest = buildSystemCommandSuggest()
+	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.ObsOperate,
 		Description: util.GetMessage(util.MSG_OBS_HELP_TIPS)})

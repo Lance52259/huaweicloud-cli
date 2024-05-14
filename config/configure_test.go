@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -54,7 +54,7 @@ func TestGetOfflineByRegion(t *testing.T) {
 }
 
 func createAndSaveConfigureForTest(paramMap common.InputParams) error {
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	if err != nil {
 		return err
 	}
@@ -125,11 +125,12 @@ func TestAssignDefaultValue(t *testing.T) {
 	assert.Equal(t, DefaultReadTimeout, c.Profiles[0].ReadTimeout)
 }
 
-func createConfigurationForTest(paramMap common.InputParams) (*configuration, error) {
+func createConfigurationForTest(authEncrypt string, paramMap common.InputParams) (*configuration, error) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	if err != nil {
 		return nil, err
 	}
+	c.AuthEncrypt = authEncrypt
 	profileName, ok := paramMap[ProfileParam]
 	if !ok {
 		profileName, _ = paramMap[ProfileOldParam]
@@ -139,7 +140,7 @@ func createConfigurationForTest(paramMap common.InputParams) (*configuration, er
 
 func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*configuration, Profile, error) {
 	var p Profile
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	if err != nil {
 		return c, p, err
 	}
@@ -188,7 +189,7 @@ func TestSourceProfileValid_ConfErr(t *testing.T) {
 
 func TestSourceProfileValid(t *testing.T) {
 	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
-	c, err := createConfigurationForTest(buildConfigParamMap())
+	c, err := createConfigurationForTest(util.TrueStr, buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -441,7 +442,7 @@ func TestModifyAndSaveProfile(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -463,7 +464,7 @@ func TestModifyCommonConfig(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(akSkParamMap)
+	c, err := createConfigurationForTest(util.TrueStr, akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

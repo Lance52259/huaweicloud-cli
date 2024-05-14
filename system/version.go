@@ -21,17 +21,17 @@ func ShowVersion(ctx *model.Context) {
 // 校验version命令的参数是否合法
 func versionCmdParamValid(ctx *model.Context) bool {
 	if ctx.Command.GetHelp() {
-		versionOperationHelp(ctx)
+		versionOperationHelp(ctx.Write)
 		return false
 	}
 	if ctx.Command.Operation != util.NullString {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.Command.Operation)))
-		versionOperationHelp(ctx)
+		versionOperationHelp(ctx.Write)
 		return false
 	}
 	if len(ctx.InputParams) > 0 {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, model.BuildInvalidParamMess(ctx.InputParams))))
-		versionOperationHelp(ctx)
+		versionOperationHelp(ctx.Write)
 		return false
 	}
 	return true

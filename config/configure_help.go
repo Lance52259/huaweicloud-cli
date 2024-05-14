@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/util"
 	"io"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -28,6 +27,7 @@ func GetShowModeList() []string {
 	return showModeList
 }
 
+// GetCheckModeList 根据站点信息构造支持的cli-mode列表
 func GetCheckModeList() []string {
 	var checkModeList []string
 	checkModeList = []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
@@ -58,56 +58,67 @@ func GetLangList() []string {
 	return []string{util.LangCn, util.LangEn}
 }
 
-// GetSysParamDescTip 返回CLI系统参数的描述信息列表
-func GetSysParamDescTip() map[string]string {
+func getConfigParamDescTip() map[string]string {
 	return map[string]string{ProfileParam: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
-		ModeParam:  util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
-		util.Debug: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS), util.Help: util.GetMessage(util.MSG_HELP_USAGE_TIPS),
-		Interactive:           util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
+		ModeParam:             util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
 		RegionParam:           util.GetMessage(util.MSG_REGION_USAGE_TIPS),
-		EndpointParam:         util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
 		ProjectIdParam:        util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
-		JsonInputParam:        util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
-		OutputColsParam:       util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
-		OutputRowsParam:       util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
-		util.OutputNumParam:   util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
 		AccessKeyParam:        util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
 		SecretKeyParam:        util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
-		UserNameParam:         util.GetMessage(util.MSG_USERNAME_USAGE_TIPS),
-		PasswordParam:         util.GetMessage(util.MSG_PASSWORD_USAGE_TIPS),
-		DomainParam:           util.GetMessage(util.MSG_DOMAIN_USAGE_TIPS),
 		DomainIdParam:         util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS),
 		LangParam:             util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())),
 		SecurityTokenParam:    util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS),
 		XAuthTokenParam:       util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS),
 		ReadTimeoutParam:      util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutParam:   util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
-		util.DryRun:           util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
 		RetryCountParam:       util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
-		Level:                 util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())),
-		MaxFileSize:           util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
-		MaxFileNum:            util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)),
-		RetentionPeriod:       util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS),
-		JsonFilterParam:       util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIPS),
-		TemplateId:            util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS),
-		DownloadPath:          util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS),
-		CustomParam:           util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		CustomKeyParam:        util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
-		SkipSecureVerify:      util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		OutputParam:           util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
-		util.QueryParam:       util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
+		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
+		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
+		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
+		AuthEncrypt:           util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr),
 		AgDomainId:            util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
 		AgDomainName:          util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
 		AgName:                util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
 		SourceProfile:         util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS),
+		CustomParam:           util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		CustomKeyParam:        util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
+		SkipSecureVerify:      util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		OfflineParam:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		WarningParam:          util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
-		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
-		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
-		WaiterParam:           util.GetMessage(util.MSG_PARAM_WAITER_TIPS),
-		util.Skeleton:         util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS)}
+	}
+}
+
+// GetSysParamDescTip 返回CLI系统参数的描述信息列表
+func GetSysParamDescTip() map[string]string {
+	sysParamDescTip := map[string]string{
+		util.Debug: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS), util.Help: util.GetMessage(util.MSG_HELP_USAGE_TIPS),
+		Interactive:         util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
+		EndpointParam:       util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
+		JsonInputParam:      util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
+		OutputColsParam:     util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
+		OutputRowsParam:     util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),
+		util.OutputNumParam: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIPS),
+		UserNameParam:       util.GetMessage(util.MSG_USERNAME_USAGE_TIPS),
+		PasswordParam:       util.GetMessage(util.MSG_PASSWORD_USAGE_TIPS),
+		DomainParam:         util.GetMessage(util.MSG_DOMAIN_USAGE_TIPS),
+		util.DryRun:         util.GetMessage(util.MSG_DRYRUN_USAGE_TIPS),
+		Level:               util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())),
+		MaxFileSize:         util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue), strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)),
+		MaxFileNum:          util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)),
+		RetentionPeriod:     util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS),
+		JsonFilterParam:     util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIPS),
+		TemplateId:          util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIPS),
+		DownloadPath:        util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_USAGE_TIPS),
+		OutputParam:         util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())),
+		util.QueryParam:     util.GetMessage(util.MSG_QUERY_USAGE_TIPS),
+		WaiterParam:         util.GetMessage(util.MSG_PARAM_WAITER_TIPS),
+		util.Skeleton:       util.GetMessage(util.MSG_JSON_SKELETON_USAGE_TIPS),
+	}
+	for param, tips := range getConfigParamDescTip() {
+		sysParamDescTip[param] = tips
+	}
+	return sysParamDescTip
 }
 
 // IsKeyEmpty 判断map中某个键是否存在及它的值是否为空
@@ -187,20 +198,37 @@ func GetReservedParamAndDeleteRedundant(paramMap common.InputParams, param strin
 	return util.NullString, &common.InputParam{}
 }
 
-func FormatPrintWithOutParam(tip, command string) string {
-	return fmt.Sprintf(formatWithOutParam, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command)
+// FormatPrintWithOutParamHelp 打印无参数系统命令的help信息,如configure init/version/log show等
+func FormatPrintWithOutParamHelp(write io.Writer, description string, command string) {
+	ShowCliInfo(write)
+	util.WritePrint(write, fmt.Sprintf("%s\n%s\n\n%s\n%s\n", Description+util.Colon,
+		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command))
 }
 
-func FormatPrint(format, tip, command, prompt string) string {
-	if strings.EqualFold(prompt, Params) {
-		return fmt.Sprintf(format, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command, prompt+util.Colon)
+// FormatPrintHasParamHelp 打印有参数系统命令的help信息,如configure set/configure sso等
+func FormatPrintHasParamHelp(write io.Writer, description string, command string) {
+	ShowCliInfo(write)
+	util.WritePrint(write, fmt.Sprintf("%s\n%s\n\n%s\n%s\n", Description+util.Colon,
+		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command))
+	util.WritePrint(write, util.NewlineSeparator+Params+util.Colon+util.NewlineSeparator)
+}
+
+// FormatPrintOperationHelp 返回各Operation的help信息,如configure/version/update/log等
+func FormatPrintOperationHelp(write io.Writer, description string, command string, subcommandList []string) {
+	ShowCliInfo(write)
+	FormatPrintWithOutParamHelp(write, description, command)
+	if len(subcommandList) == 0 {
+		return
 	}
-	return fmt.Sprintf(format, Description+util.Colon, util.SpaceStr+tip, Usage+util.Colon, util.SpaceStr+command, AvailableOperation+util.Colon)
+	util.WritePrint(write, util.NewlineSeparator+AvailableOperation+util.Colon+util.NewlineSeparator)
+	for _, cmd := range subcommandList {
+		util.NoteWrite(write, util.SpaceStr+cmd)
+	}
 }
 
 func configureInitHelp(write io.Writer) {
 	configureInitCommand := util.CliShortName + " configure init"
-	util.WritePrint(write, FormatPrintWithOutParam(util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), configureInitCommand))
+	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), configureInitCommand)
 }
 
 func GetNonParams() []string {
@@ -224,9 +252,14 @@ func GetMetaDownloadParams() []string {
 	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
+// GetLogSetParams 根据不同的station获取对应的用于log set命令的参数
+func GetLogSetParams() []string {
+	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
+}
+
 func configureSsoHelp(write io.Writer) {
 	configureSsoCommand := util.CliShortName + " configure sso"
-	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS), configureSsoCommand, Params))
+	FormatPrintHasParamHelp(write, util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS), configureSsoCommand)
 	configureHelpParamPrint(GetConfigureSsoParams(), write)
 }
 
@@ -237,7 +270,7 @@ func GetConfigureSsoParams() []string {
 
 func configureSetHelp(write io.Writer) {
 	configureSetCommand := util.CliShortName + " configure set --cli-profile=profileName --param1=value1 ..."
-	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS), configureSetCommand, Params))
+	FormatPrintHasParamHelp(write, util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIPS), configureSetCommand)
 	configureHelpParamPrint(GetConfigureSetParams(), write)
 }
 
@@ -245,7 +278,7 @@ func configureSetHelp(write io.Writer) {
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, AgreePrivacyStatement, WarningParam}
+		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, AgreePrivacyStatement, WarningParam, AuthEncrypt}
 	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
@@ -270,7 +303,7 @@ func AddSsoParamByStation(params []string) []string {
 
 func configureListHelp(write io.Writer) {
 	configureListCommand := util.CliShortName + " configure list [--cli-output=table --cli-query=profiles]"
-	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS), configureListCommand, Params))
+	FormatPrintHasParamHelp(write, util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIPS), configureListCommand)
 	configureHelpParamPrint(GetConfigureListParams(), write)
 }
 
@@ -281,7 +314,7 @@ func GetConfigureListParams() []string {
 
 func configureShowHelp(write io.Writer) {
 	configureShowCommand := util.CliShortName + " configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
-	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS), configureShowCommand, Params))
+	FormatPrintHasParamHelp(write, util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIPS), configureShowCommand)
 	configureHelpParamPrint(GetConfigureShowParams(), write)
 }
 
@@ -292,7 +325,7 @@ func GetConfigureShowParams() []string {
 
 func configureDeleteHelp(write io.Writer) {
 	configureDeleteCommand := util.CliShortName + " configure delete --cli-profile=profileName"
-	util.WritePrint(write, FormatPrint(FormatWithParams, util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS), configureDeleteCommand, Params))
+	FormatPrintHasParamHelp(write, util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIPS), configureDeleteCommand)
 	reservedParamOptions := GetSysParamDescTip()
 	for _, param := range GetConfigureDeleteParams() {
 		if standardParamWithCli, ok := ReservedParamLib[param]; ok {
@@ -314,12 +347,12 @@ func GetConfigureDeleteParams() []string {
 }
 
 func configureTestHelp(write io.Writer) {
-	util.WritePrint(write, FormatPrintWithOutParam(util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS), util.CliShortName+" configure test"))
+	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS), util.CliShortName+" configure test")
 }
 
 func configureClearHelp(write io.Writer) {
 	configureDeleteAllCommand := util.CliShortName + " configure clear"
-	util.WritePrint(write, FormatPrintWithOutParam(util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand))
+	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand)
 }
 
 func configureHelpParamPrint(params []string, write io.Writer) {
@@ -357,8 +390,6 @@ func PrintOptionalParamTipWhenHelp(write io.Writer, param string, reservedParamO
 
 // ConfigureOperationHelp configure的各Operation命令的帮助信息
 func ConfigureOperationHelp(operation string, write io.Writer) {
-	ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", Description, util.Colon)
 	if operationFunc, ok := ConfigureOperationHelpMap[operation]; ok {
 		operationFunc(write)
 		return
@@ -367,12 +398,8 @@ func ConfigureOperationHelp(operation string, write io.Writer) {
 
 // ConfigureHelp configure帮助信息
 func ConfigureHelp(write io.Writer) {
-	ShowCliInfo(write)
 	configureCommand := util.CliShortName + " configure <operation> --param1=value1 ..."
-	util.WritePrint(write, FormatPrint(FormatWithOperations, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), configureCommand, AvailableOperation))
-	for _, cmd := range GetConfigureCmd() {
-		util.NoteWrite(write, util.SpaceStr+cmd)
-	}
+	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), configureCommand, GetConfigureCmd())
 }
 
 // GetConfigureCmd 根据不同的station获取configure命令支持的Operation

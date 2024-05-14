@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
@@ -288,6 +288,15 @@ func TestGetSysCommand(t *testing.T) {
 }
 
 func TestGetSystemParamMap(t *testing.T) {
+	result := GetSystemParamMap()
+	assert.Len(t, result, 5)
+	configureParamMap, ok := result[ConfigureOperate]
+	assert.True(t, ok)
+	assert.Len(t, configureParamMap, 8)
+	assert.Contains(t, configureParamMap, config.SsoOperation)
+}
+
+func TestGetSystemParamMap_G42(t *testing.T) {
 	util.Station = "g42"
 	result := GetSystemParamMap()
 	assert.Len(t, result, 5)
@@ -295,12 +304,16 @@ func TestGetSystemParamMap(t *testing.T) {
 	assert.True(t, ok)
 	assert.Len(t, configureParamMap, 8)
 	assert.Contains(t, configureParamMap, config.SsoOperation)
-
 	util.Station = "cn"
-	result = GetSystemParamMap()
+}
+
+func TestGetSystemParamMap_NoSso(t *testing.T) {
+	util.Station = "europe"
+	result := GetSystemParamMap()
 	assert.Len(t, result, 5)
-	configureParamMap, ok = result[ConfigureOperate]
+	configureParamMap, ok := result[ConfigureOperate]
 	assert.True(t, ok)
 	assert.Len(t, configureParamMap, 7)
 	assert.NotContains(t, configureParamMap, config.SsoOperation)
+	util.Station = "cn"
 }

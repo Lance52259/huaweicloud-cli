@@ -45,6 +45,11 @@ var (
 		config.ListOperation:     templateList,
 		config.DownloadOperation: templateDownload,
 	}
+
+	logOperationHelpMap = map[string]func(io.Writer){
+		config.SetOperation:  logSetHelp,
+		config.ShowOperation: logShowHelp,
+	}
 )
 
 var (

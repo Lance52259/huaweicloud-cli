@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -52,7 +52,7 @@ func (c *configuration) changeKeyAndNonceByDea(localDea util.Dea) error {
 		util.CLIDebug("Failed to generate key and nonce when changing configuration local dea.")
 		return util.CliTagError(err)
 	}
-	c.LocalDea = localDea
+	c.setLocalDea(localDea)
 	c.Crypter = cryptStr
 	c.Nonce = nonceStr
 	return nil

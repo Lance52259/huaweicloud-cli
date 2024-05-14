@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -39,6 +39,11 @@ func (c *configuration) setWarning(warning string) {
 // 设置local dea(Data Encryption Algorithm)的值
 func (c *configuration) setLocalDea(localDea util.Dea) {
 	atomic.StoreUint32((*uint32)(&c.LocalDea), uint32(localDea))
+}
+
+// 设置AuthEncrypt的值
+func (c *configuration) setAuthEncrypt(authEncrypt string) {
+	c.AuthEncrypt = authEncrypt
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -301,6 +306,17 @@ func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
 	}
 }
 
+func (c *configuration) setAuthEncryptByInputParam(paramMap common.InputParams) error {
+	authEncryptKey, authEncryptValue := GetReservedParamValue(paramMap, AuthEncrypt)
+	if authEncryptValue.Value != util.NullString {
+		if err := c.rebuildByAuthEncrypt(authEncryptValue.Value); err != nil {
+			return err
+		}
+		delete(paramMap, authEncryptKey)
+	}
+	return nil
+}
+
 // ModifyProfile 修改配置项
 func ModifyProfile(configuration *configuration, profileName string, paramMap common.InputParams) error {
 	if profileName == util.NullString {
@@ -320,58 +336,5 @@ func ModifyProfile(configuration *configuration, profileName string, paramMap co
 		return err
 	}
 	configuration.modifyAndSetCurrentProfile(profile)
-	return nil
-}
-
-// 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求
-func checkNewSet(paramMap common.InputParams) error {
-	_, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
-	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
-	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)
-	tkExist := AnyTargetParamExist(TokenAuthentication, paramMap)
-	ssoExist := AnyTargetParamExist(SsoAuthentication, paramMap)
-	if agExist {
-		if err := AllParamForAgExist(paramMap); err != nil {
-			return err
-		}
-		autoSetMode(paramMap, common.Agency)
-	} else if modeValue.Value == string(common.Agency) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
-	}
-	if ssoExist {
-		if err := AllParamForSsoExist(paramMap); err != nil {
-			return err
-		}
-		autoSetMode(paramMap, common.Sso)
-	} else if modeValue.Value == string(common.Sso) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
-			SsoStartUrl+util.Comma+SsoRegion))
-	}
-	if akSkExist {
-		if err := AllParamForAkSkExist(paramMap); err != nil {
-			return err
-		}
-		autoSetMode(paramMap, common.AkSk)
-	} else if modeValue.Value == string(common.AkSk) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
-			AccessKeyParam+util.Comma+SecretKeyParam))
-	}
-	if tkExist {
-		autoSetMode(paramMap, common.XAuthToken)
-	} else if modeValue.Value == string(common.XAuthToken) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
-	}
-	if !agExist && !akSkExist && !tkExist && !ssoExist && modeValue.Value != string(common.EcsAgency) {
-		modeList := GetShowModeList()
-		var ecsAgencyIndex int
-		for i := 0; i < len(modeList); i++ {
-			if modeList[i] == string(common.EcsAgency) {
-				ecsAgencyIndex = i
-				break
-			}
-		}
-		modeList = append(modeList[:ecsAgencyIndex], modeList[ecsAgencyIndex+1:]...)
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, util.BracketJoined(modeList)))
-	}
 	return nil
 }

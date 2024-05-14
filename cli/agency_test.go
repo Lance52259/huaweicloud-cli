@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -255,6 +255,10 @@ func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
 	if conf.GetErr == nil {
 		conf.Configuration.Language = util.LangCn
 		conf.Configuration.Offline = util.FalseStr
+		conf.Configuration.AuthEncrypt = util.TrueStr
+		if profile != nil {
+			profile.SetConfiguration(conf.Configuration)
+		}
 		return model.NewMiddleContext(conf, profile), nil
 	}
 	return nil, conf.GetErr

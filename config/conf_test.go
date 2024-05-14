@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -37,7 +37,7 @@ func TestGetProfileByConf(t *testing.T) {
 	err = conf.GetProfileByConf("test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 
-	c, err := createConfigurationForTest(defaultParamMap)
+	c, err := createConfigurationForTest(util.TrueStr, defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -125,19 +125,23 @@ func TestSetConfigure(t *testing.T) {
 	profile, isProfileExist := conf.Configuration.GetProfile(profileName)
 	assert.Equal(t, profileName, profile.ProfileName)
 	assert.True(t, isProfileExist)
-	conf.Configuration.deleteProfile(profileName)
-
-	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
-	paramMap[CustomOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
-	conf.SetConfigure(paramMap)
-	assert.False(t, util.IsPathExist(common.ConfigPath))
+}
 
-	temp := util.InteractiveMode
-	util.InteractiveMode = true
+func TestSetConfigure_CustomParam(t *testing.T) {
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	paramMap := common.InputParams{CustomOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
 	conf.SetConfigure(paramMap)
 	assert.False(t, util.IsPathExist(common.ConfigPath))
-	util.InteractiveMode = temp
+}
+
+func TestSetConfigure_InteractiveModeTrue(t *testing.T) {
+	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	util.InteractiveMode = true
+	paramMap := common.InputParams{CustomOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
+	conf.SetConfigure(paramMap)
+	assert.False(t, util.IsPathExist(common.ConfigPath))
+	util.InteractiveMode = false
 }
 
 func TestSetProfileContent_Agency(t *testing.T) {
@@ -187,7 +191,7 @@ func TestSetProfileContent(t *testing.T) {
 		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
 	p.SecretAccessKey = base64Encode(cryptData)
 	p.SkipSecureVerify = util.TrueStr
-	newC.modifyProfile(p)
+	newC.addProfile(p)
 	assert.Equal(t, newC, conf.Configuration)
 	assert.False(t, util.IsMutual)
 
@@ -360,7 +364,7 @@ func TestListConfigure_Cn(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
 		RegionOldParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}, XAuthTokenParam: &common.InputParam{Value: "TestTK", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true}, SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -369,6 +373,7 @@ func TestListConfigure_Cn(t *testing.T) {
 	conf.ListConfigure(common.InputParams{}, write)
 	except := `{
   "localDea": "intl",
+  "authEncrypt": "true",
   "language": "` + util.GetOsLang() + `",
   "offline": "false",
   "agreePrivacy": "false",
@@ -396,7 +401,7 @@ func TestListConfigure_Cn(t *testing.T) {
 	assert.Equal(t, except, write.String())
 	write.Reset()
 	util.Station = "g42"
-	conf.Configuration, err = createConfigurationForTest(paramMap)
+	conf.Configuration, err = createConfigurationForTest(util.TrueStr, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -463,6 +468,7 @@ func TestCreateConfiguration(t *testing.T) {
 		Language:     util.GetOsLang(),
 		Offline:      util.FalseStr,
 		AgreePrivacy: util.FalseStr,
+		AuthEncrypt:  util.TrueStr,
 		Warning:      util.TrueStr,
 	}
 	exceptConfiguration.CryptKey = c.CryptKey

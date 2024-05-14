@@ -35,7 +35,7 @@ func TestChangeNonce(t *testing.T) {
 		if err != nil {
 			return
 		}
-		c.modifyProfile(profile)
+		c.addProfile(profile)
 		err = c.changeNonce()
 		assert.Nil(t, err)
 		if err != nil {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -174,76 +174,6 @@ func TestSetAKSKAuthParam(t *testing.T) {
 	}
 }
 
-func TestCheckNewSet_Sso(t *testing.T) {
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "test", HasParsed: true}}
-	err := checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion)))
-
-	paramMap[SsoRegion] = &common.InputParam{Value: "test", HasParsed: true}
-	err = checkNewSet(paramMap)
-	assert.Nil(t, err)
-
-	paramMap = common.InputParams{
-		AgDomainId:   &common.InputParam{Value: "test_ag_domain_id", HasParsed: true},
-		AgName:       &common.InputParam{Value: "test_ag_name", HasParsed: true},
-		ModeOldParam: &common.InputParam{Value: string(common.Sso), HasParsed: true}}
-	err = checkNewSet(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion)))
-}
-
-func TestCheckNewSet(t *testing.T) {
-	paramMap := common.InputParams{}
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-		util.BracketJoined([]string{string(common.AkSk)}))))
-
-	paramMap[AgDomainId] = &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
-		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
-
-	paramMap[AgName] = &common.InputParam{Value: "test", HasParsed: true}
-	paramMap[SourceProfile] = &common.InputParam{Value: "test", HasParsed: true}
-	assert.Nil(t, checkNewSet(paramMap))
-	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
-
-	delete(paramMap, ModeParam)
-	delete(paramMap, AgDomainId)
-	delete(paramMap, AgName)
-	delete(paramMap, SourceProfile)
-	paramMap[ModeOldParam] = &common.InputParam{Value: string(common.Agency), HasParsed: true}
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
-
-	delete(paramMap, ModeOldParam)
-	paramMap[AccessKeyParam] = &common.InputParam{Value: "TestAK", HasParsed: true}
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
-		AccessKeyParam+util.Comma+SecretKeyParam)))
-
-	paramMap[SecretKeyParam] = &common.InputParam{Value: "TestSK", HasParsed: true}
-	assert.Nil(t, checkNewSet(paramMap))
-	assert.Equal(t, string(common.AkSk), paramMap[ModeParam].Value)
-
-	delete(paramMap, ModeParam)
-	delete(paramMap, AccessKeyParam)
-	delete(paramMap, SecretKeyParam)
-	paramMap[ModeOldParam] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
-
-	delete(paramMap, ModeOldParam)
-	paramMap[XAuthTokenParam] = &common.InputParam{Value: "TestToken", HasParsed: true}
-	assert.Nil(t, checkNewSet(paramMap))
-	assert.Equal(t, string(common.XAuthToken), paramMap[ModeParam].Value)
-
-	delete(paramMap, XAuthTokenParam)
-	util.EqualError(t, checkNewSet(paramMap), fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.XAuthToken), XAuthTokenParam)))
-
-	paramMap = common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true}}
-	assert.Nil(t, checkNewSet(paramMap))
-	assert.Equal(t, string(common.EcsAgency), paramMap[ModeParam].Value)
-}
-
 func TestModifyAndSaveConfiguration(t *testing.T) {
 	conf, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
@@ -316,6 +246,21 @@ func TestSetWarningByInputParam(t *testing.T) {
 	c = &configuration{}
 	c.setWarningByInputParam(paramMap)
 	assert.Equal(t, util.NullString, c.Warning)
+}
+
+func TestSetAuthEncryptByInputParam(t *testing.T) {
+	c := &configuration{}
+	assert.Equal(t, util.NullString, c.AuthEncrypt)
+	paramMap := common.InputParams{AuthEncrypt: &common.InputParam{Value: util.TrueStr}}
+	err := c.setAuthEncryptByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.TrueStr, c.AuthEncrypt)
+	assert.Len(t, paramMap, 0)
+
+	c = &configuration{}
+	err = c.setAuthEncryptByInputParam(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, util.NullString, c.AuthEncrypt)
 }
 
 func TestSetProfileValue(t *testing.T) {

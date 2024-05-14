@@ -15,12 +15,12 @@ func DoLogCmd(ctx *model.Context) {
 		return
 	}
 	if !checkMultiCmdInput(ctx.Command, config.LogCmd) {
-		config.LogOperationHelp(ctx.Write)
+		LogOperationHelp(ctx.Write)
 		return
 	}
 	ctx.Command.Operation = strings.ToLower(ctx.Command.Operation)
 	if ctx.Command.GetHelp() {
-		config.LogDetailOperationHelp(ctx.Command.Operation, ctx.Write)
+		LogDetailOperationHelp(ctx.Command.Operation, ctx.Write)
 		return
 	}
 	util.SetCliLoggerFormat(ctx.Command.Service, ctx.Command.Operation)

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -33,7 +33,7 @@ func TestSetCustomParam(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -82,7 +82,7 @@ func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	}
 	p.CustomParam["aa"] = &CustomValue{Value: paramValue, IsEncrypted: true}
 	p.CustomParam["bb"] = &CustomValue{Value: "testB", IsEncrypted: false}
-	c.modifyProfile(p)
+	c.addProfile(p)
 	return c, nil
 }
 

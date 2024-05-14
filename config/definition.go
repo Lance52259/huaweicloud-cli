@@ -73,6 +73,7 @@ const (
 	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	LocalDea               = "cli-local-dea"
+	AuthEncrypt            = "cli-auth-encrypt"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
 	AgDomainName           = "cli-agency-domain-name"
@@ -128,7 +129,7 @@ var (
 	MetaCmd                  = []string{ClearOperation, DownloadOperation}
 	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
 	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, OfflineParam, AgreePrivacyStatement, WarningParam}
+	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, OfflineParam, AgreePrivacyStatement, WarningParam, AuthEncrypt}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
@@ -196,11 +197,6 @@ var (
 		ProfileOldParam:       64,
 	}
 
-	LogOperationHelpMap = map[string]func(io.Writer){
-		SetOperation:  logSetHelp,
-		ShowOperation: logShowHelp,
-	}
-
 	LogCheckOperations = map[string]func(paramKey string, paramValue *common.InputParam) error{
 		Level:           checkLevel,
 		MaxFileNum:      checkIntTypeParam,
@@ -224,6 +220,7 @@ var (
 		util.OutputNumParam:   GetBoolValueList,
 		OfflineParam:          GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
+		AuthEncrypt:           GetBoolValueList,
 		WarningParam:          GetBoolValueList,
 		LocalDea:              util.GetDeaList,
 	}

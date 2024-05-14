@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -18,7 +18,7 @@ func CheckParamLen(name, actualName string, paramValue []byte) error {
 	return nil
 }
 
-// 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
+// SourceProfileValid 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
 func SourceProfileValid(conf *Conf, paramMap common.InputParams, sourceProfileName string) (Profile, error) {
 	var sourceProfile Profile
 	if conf.GetErr != nil {
@@ -45,7 +45,7 @@ func SourceProfileValid(conf *Conf, paramMap common.InputParams, sourceProfileNa
 	return sourceProfile, sourceProfile.IsValid()
 }
 
-// 校验retryCount参数是否合法
+// CheckRetryCount 校验retryCount参数是否合法
 func CheckRetryCount(paramKey string, paramValue *common.InputParam) (int, error) {
 	retryCount, err := strconv.Atoi(paramValue.Value)
 	if err != nil {
@@ -54,7 +54,7 @@ func CheckRetryCount(paramKey string, paramValue *common.InputParam) (int, error
 	return retryCount, IsValidRetryCount(paramKey, retryCount)
 }
 
-// 校验retryCount参数是否合法
+// IsValidRetryCount 校验retryCount参数是否合法
 func IsValidRetryCount(paramKey string, retryCount int) error {
 	if retryCount < minRetryCount || retryCount > maxRetryCount {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", minRetryCount, maxRetryCount)))
@@ -62,7 +62,60 @@ func IsValidRetryCount(paramKey string, retryCount int) error {
 	return nil
 }
 
-// 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
+// 新增配置项时，校验输入的Auth参数是否完整；是否符合指定的cli-mode的要求
+func checkNewSet(paramMap common.InputParams) error {
+	_, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
+	agExist := AnyTargetParamExist(AgAuthentication, paramMap)
+	akSkExist := AnyTargetParamExist(AkSkAuthentication, paramMap)
+	tkExist := AnyTargetParamExist(TokenAuthentication, paramMap)
+	ssoExist := AnyTargetParamExist(SsoAuthentication, paramMap)
+	if agExist {
+		if err := AllParamForAgExist(paramMap); err != nil {
+			return err
+		}
+		autoSetMode(paramMap, common.Agency)
+	} else if modeValue.Value == string(common.Agency) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+	}
+	if ssoExist {
+		if err := AllParamForSsoExist(paramMap); err != nil {
+			return err
+		}
+		autoSetMode(paramMap, common.Sso)
+	} else if modeValue.Value == string(common.Sso) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
+			SsoStartUrl+util.Comma+SsoRegion))
+	}
+	if akSkExist {
+		if err := AllParamForAkSkExist(paramMap); err != nil {
+			return err
+		}
+		autoSetMode(paramMap, common.AkSk)
+	} else if modeValue.Value == string(common.AkSk) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
+			AccessKeyParam+util.Comma+SecretKeyParam))
+	}
+	if tkExist {
+		autoSetMode(paramMap, common.XAuthToken)
+	} else if modeValue.Value == string(common.XAuthToken) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
+	}
+	if !agExist && !akSkExist && !tkExist && !ssoExist && modeValue.Value != string(common.EcsAgency) {
+		modeList := GetShowModeList()
+		var ecsAgencyIndex int
+		for i := 0; i < len(modeList); i++ {
+			if modeList[i] == string(common.EcsAgency) {
+				ecsAgencyIndex = i
+				break
+			}
+		}
+		modeList = append(modeList[:ecsAgencyIndex], modeList[ecsAgencyIndex+1:]...)
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, util.BracketJoined(modeList)))
+	}
+	return nil
+}
+
+// AllParamForAkSkExist 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整
 func AllParamForAkSkExist(paramMap common.InputParams) error {
 	akName, _ := GetReservedParamValue(paramMap, AccessKeyOldParam)
 	skName, _ := GetReservedParamValue(paramMap, SecretKeyOldParam)
@@ -81,7 +134,7 @@ func AllParamForAkSkExist(paramMap common.InputParams) error {
 	return nil
 }
 
-// 已知存在SSO相关参数的情况下,检查与SSO模式相关的参数是否输入完整
+// AllParamForSsoExist 已知存在SSO相关参数的情况下,检查与SSO模式相关的参数是否输入完整
 func AllParamForSsoExist(paramMap common.InputParams) error {
 	suName, _ := GetReservedParamValue(paramMap, SsoStartUrl)
 	srName, _ := GetReservedParamValue(paramMap, SsoRegion)
@@ -91,7 +144,7 @@ func AllParamForSsoExist(paramMap common.InputParams) error {
 	return nil
 }
 
-// 已知存在委托相关参数的情况下,检查与委托模式相关的参数(不包含SourceProfile)是否输入完整
+// AllParamForAgExist 已知存在委托相关参数的情况下,检查与委托模式相关的参数(不包含SourceProfile)是否输入完整
 func AllParamForAgExist(paramMap common.InputParams) error {
 	agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
 	agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)

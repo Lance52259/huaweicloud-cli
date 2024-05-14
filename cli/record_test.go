@@ -55,7 +55,7 @@ func TestSetApiMsg_HasVersion(t *testing.T) {
 }
 
 func TestSendRecord(t *testing.T) {
-	ctx, err := prepareContextForTest(nil)
+	ctx, err := prepareContextForTest(&config.Profile{})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -74,7 +74,8 @@ func TestSendRecord(t *testing.T) {
 	sendRecord(ctx, &err)
 	assert.Equal(t, util.CliShortName+util.OneSpaceStr+"vpc"+util.OneSpaceStr+"listvpcs"+
 		" --cli-profile=test --cli-region=****", ctx.Record.CliCommand)
-	ctx.Command.Profile = &config.Profile{AuthMode: common.XAuthToken, XAuthToken: "XAuthToken"}
+	err = ctx.Command.Profile.SetToken(config.XAuthTokenParam, []byte("XAuthToken"))
+	ctx.Command.Profile.AuthMode = common.XAuthToken
 	sendRecord(ctx, &err)
 	assert.Equal(t, util.CliShortName+util.OneSpaceStr+"vpc"+util.OneSpaceStr+"listvpcs"+
 		" --cli-profile=test --cli-region=****", ctx.Record.CliCommand)

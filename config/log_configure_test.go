@@ -10,10 +10,8 @@ import (
 	"hwcloudcli/util"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 var (
@@ -24,6 +22,20 @@ var (
 		RetentionPeriod: &common.InputParam{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false},
 	}
 )
+
+func TestShowLogConfig(t *testing.T) {
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
+	ShowLogConfig(write)
+	assert.Equal(t, util.NullString, write.String())
+	err := SetLogConfig(paramLog)
+	assert.Nil(t, err)
+	write.Reset()
+	ShowLogConfig(write)
+	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
+	assert.Equal(t, expect, write.String())
+	util.RemovePath(util.CliLogConfigName)
+	write.Reset()
+}
 
 func TestCheckLevel(t *testing.T) {
 	paramValue := &common.InputParam{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
@@ -102,60 +114,6 @@ func TestGetLogConfig(t *testing.T) {
 	assert.Equal(t, 3, result.MaxFileNum)
 	assert.Equal(t, 30, result.LogRetentionPeriod)
 	util.RemovePath(util.CliLogConfigName)
-}
-
-func TestShowLogConfig(t *testing.T) {
-	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
-	ShowLogConfig(write)
-	assert.Equal(t, util.NullString, write.String())
-	err := SetLogConfig(paramLog)
-	assert.Nil(t, err)
-	write.Reset()
-	ShowLogConfig(write)
-	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
-	assert.Equal(t, expect, write.String())
-	util.RemovePath(util.CliLogConfigName)
-	write.Reset()
-}
-
-func TestLogOperationHelp(t *testing.T) {
-	LogOperationHelp(write)
-	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
-	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
-		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
-	if util.IsWindows() {
-		assert.Contains(t, write.String(), copyright)
-		assert.Contains(t, write.String(), expect)
-	} else {
-		assert.Contains(t, write.String(), copyright)
-		assert.Contains(t, write.String(), expect+"  set\n  show\n")
-	}
-	write.Reset()
-}
-
-func TestLogDetailOperationHelp(t *testing.T) {
-	LogDetailOperationHelp(SetOperation, write)
-	expect := `
-Params:
-  --level
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_LOG_LEVEL_USAGE_TIPS, util.BracketJoined(GetLevelList())) + `
-  --max-file-size
-    optional    int       ` + util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, strconv.Itoa(MinFileSizeValue),
-		strconv.Itoa(MaxFileSizeValue), strconv.Itoa(util.DefaultFileSizeValue)) + `
-  --max-file-num
-    optional    int       ` + util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue)) + `
-  --retention-period
-    optional    int       ` + util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS) + `
-`
-	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS))
-	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
-	assert.Contains(t, write.String(), expect)
-	write.Reset()
-
-	LogDetailOperationHelp(ShowOperation, write)
-	assert.Contains(t, write.String(), "Description:\n  "+util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS))
-	assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
-	write.Reset()
 }
 
 func TestHandleStatLogConfigErr(t *testing.T) {

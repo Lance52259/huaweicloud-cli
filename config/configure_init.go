@@ -76,7 +76,7 @@ func normalInit(paramMap common.InputParams) {
 		return
 	}
 
-	c.modifyProfile(profile)
+	c.addProfile(profile)
 	c.setCurrentProfile(DefaultStr)
 	if err = saveConfiguration(c); err != nil {
 		removeConfigFiles()

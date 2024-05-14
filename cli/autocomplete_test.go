@@ -445,11 +445,11 @@ func TestGetSystemParam(t *testing.T) {
 		{Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS)},
 		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS)},
 	}
-	assert.Equal(t, expectResult, param)
-
-	util.Station = "g42"
-	param = complete.getSystemParam(ctx)
 	assert.Equal(t, append(expectResult, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)}), param)
+
+	util.Station = "europe"
+	param = complete.getSystemParam(ctx)
+	assert.Equal(t, expectResult, param)
 	util.Station = "cn"
 
 	complete = Complete{Args: []string{model.MetaOperate}, CurrentArgs: util.NullString}

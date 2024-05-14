@@ -29,7 +29,7 @@ func sendRequestAndParseForMetaData(requestUrl string) ([]byte, error) {
 		return nil, err
 	}
 	if response.StatusCode == 429 {
-		// APIE设置了流控，触发流控时，等待5s后再次尝试调用
+		// APIExplorer服务设置了流控，触发流控时，等待5s后再次尝试调用
 		util.CLIDebug(fmt.Sprintf("API response status code is %v. Please wait a few seconds…", response.StatusCode))
 		time.Sleep(5 * time.Second)
 		if response, err = model.SendRequest(request, 0, false); err != nil {
@@ -39,7 +39,7 @@ func sendRequestAndParseForMetaData(requestUrl string) ([]byte, error) {
 	return util.GetResponseBody(response, false)
 }
 
-// SetDependencyRequestUrl 赋值APIE以及OBS相关请求地址
+// SetDependencyRequestUrl 赋值APIExplorer服务以及OBS相关请求地址
 func SetDependencyRequestUrl() error {
 	if !isAllowReqUrl(ApiExplorerDomain) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, ApiExplorerDomain))
@@ -57,7 +57,7 @@ func SetDependencyRequestUrl() error {
 	ErrCenterSolUrl = ApiExplorerDomain + "/v2/errors"
 	ApiDiagnosisSolUrl = NemoDomain + "/v1/raw-solutions"
 	ReportUrl = NemoDomain + "/v1/api-debug-histories"
-	// beta环境的obs地址特殊，暂不校验
+	// beta环境的OBS地址特殊，暂不校验
 	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))
 	}
