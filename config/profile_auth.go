@@ -12,10 +12,10 @@ func (p *Profile) GetToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
 		return nil, nil
 	}
-	if p.config.AuthEncrypt == util.TrueStr {
-		return p.decryptData(p.XAuthToken)
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.XAuthToken), nil
 	}
-	return []byte(p.XAuthToken), nil
+	return p.decryptData(p.XAuthToken)
 }
 
 // SetToken 设置profile的token

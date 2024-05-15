@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
 package model
 
 import (
@@ -108,7 +108,7 @@ func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 		}
 		return cmd.Conf.GetErr
 	}
-	return cmd.Conf.Configuration.SetGlobalVarsByConfigure(configureFlag)
+	return cmd.Conf.Configuration.SetGlobalVarsByConfigureAndCheck(configureFlag)
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量

@@ -264,7 +264,7 @@ func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
 	return nil, conf.GetErr
 }
 
-func TestGetAgTokenBySourceProfile(t *testing.T) {
+func TestGetAgTokenBySourceProfile_ParamError(t *testing.T) {
 	ctx, err := prepareContextForTest(&config.Profile{Region: "test"})
 	assert.Nil(t, err)
 	if err != nil {
@@ -273,17 +273,26 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	ctx.AuthParams[config.AccessKeyOldParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = getAgTokenBySourceProfile(ctx, "test01")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR)))
-	delete(ctx.AuthParams, config.AccessKeyOldParam)
+}
+
+func TestGetAgTokenBySourceProfile_ProfileNotExist(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{Region: "test"})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	err = getAgTokenBySourceProfile(ctx, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
+}
 
+func TestGetAgTokenBySourceProfile_NoAgencyParam(t *testing.T) {
 	paramMap := common.InputParams{
 		config.ModeOldParam:      &common.InputParam{Value: string(common.AkSk), HasParsed: true},
 		config.AccessKeyOldParam: &common.InputParam{Value: "testAk", HasParsed: true},
 		config.SecretKeyOldParam: &common.InputParam{Value: "testSk", HasParsed: true},
 		config.RegionOldParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
 		config.ProjectIdOldParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
-	ctx, err = prepareConfigureWithProfileForTest(paramMap, &config.Profile{Region: "test"}, "test", "test01")
+	ctx, err := prepareConfigureWithProfileForTest(paramMap, &config.Profile{Region: "test"}, "test", "test01")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -296,15 +305,21 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	err = getAgTokenBySourceProfile(ctx, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), "test01", config.AgName)))
+}
 
-	ctx.Command.Conf.CustomProfile.AgencyName = "test"
-	ctx.Command.Conf.CustomProfile.AgencyDomainId = "test"
+func TestGetAgTokenBySourceProfile(t *testing.T) {
+	paramMap := common.InputParams{
+		config.ModeParam:      &common.InputParam{Value: string(common.AkSk), HasParsed: true},
+		config.AccessKeyParam: &common.InputParam{Value: "testAk", HasParsed: true},
+		config.SecretKeyParam: &common.InputParam{Value: "testSk", HasParsed: true},
+	}
+	ctx, err := prepareConfigureWithProfileForTest(paramMap, &config.Profile{Region: "test"}, "test", "test01")
+	ctx.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test", ProfileName: "test01", AgencyName: "test", AgencyDomainId: "test"}
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
 	}
-
 	ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: "test", HasParsed: true}
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
@@ -487,13 +502,21 @@ func TestGetCtxLocalDea(t *testing.T) {
 	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
 }
 
-func TestGetCtxAuthEncrypt_Nil(t *testing.T) {
+func TestGetCtxAuthEncrypt_Default(t *testing.T) {
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, util.TrueStr, getCtxAuthEncrypt(ctx))
+}
+
+func TestGetCtxAuthEncrypt_ConfigurationNil(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	ctx.Command.Conf.Configuration = nil
 	assert.Equal(t, util.TrueStr, getCtxAuthEncrypt(ctx))
 }

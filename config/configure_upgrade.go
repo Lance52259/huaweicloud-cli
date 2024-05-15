@@ -44,11 +44,8 @@ func (p *Profile) reEncryptAuthParams() error {
 	if p.SsoAuth.StsToken == nil {
 		return nil
 	}
-	if err = p.SetStsToken([]byte(p.SsoAuth.StsToken.AccessKeyId), []byte(p.SsoAuth.StsToken.SecretAccessKey),
-		[]byte(p.SsoAuth.StsToken.SecurityToken), p.SsoAuth.StsToken.ExpiresAt); err != nil {
-		return err
-	}
-	return nil
+	return p.SetStsToken([]byte(p.SsoAuth.StsToken.AccessKeyId), []byte(p.SsoAuth.StsToken.SecretAccessKey),
+		[]byte(p.SsoAuth.StsToken.SecurityToken), p.SsoAuth.StsToken.ExpiresAt)
 }
 
 // 重新将configuration中各配置项的认证参数及custom参数加密
@@ -124,9 +121,6 @@ func (p *Profile) decryptAuthParams() error {
 	if err != nil {
 		util.CLIDebug("Failed to get stsToken when decrypt.")
 		return err
-	}
-	if p.SsoAuth == nil || p.SsoAuth.StsToken == nil {
-		return nil
 	}
 	p.SsoAuth.StsToken.AccessKeyId = string(ssoAk)
 	p.SsoAuth.StsToken.SecretAccessKey = string(ssoSk)

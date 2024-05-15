@@ -303,8 +303,8 @@ func base64Decode(input string) ([]byte, error) {
 	return output, nil
 }
 
-// SetGlobalVarsByConfigure 配置文件读取失败时，使用默认值赋值全局环境变量
-func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
+// SetGlobalVarsByConfigureAndCheck 配置文件读取失败时，使用默认值赋值全局环境变量
+func (c *configuration) SetGlobalVarsByConfigureAndCheck(configureFlag bool) error {
 	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
 	err := c.checkAndSetLang(configureFlag)
 	if err != nil {
@@ -314,6 +314,9 @@ func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
 		return err
 	}
 	if err = c.checkAndSetWarnMode(configureFlag); err != nil {
+		return err
+	}
+	if err = c.checkAuthEncrypt(configureFlag); err != nil {
 		return err
 	}
 	return c.checkAgreePrivacy(configureFlag)

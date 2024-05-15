@@ -83,39 +83,44 @@ func TestGetAccessToken_Plaintext(t *testing.T) {
 	assert.Equal(t, "test", string(at))
 }
 
-func TestSetStsToken(t *testing.T) {
+func TestSetStsToken_NullString(t *testing.T) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	p := Profile{ProfileName: DefaultStr, config: c}
+	p := Profile{ProfileName: "DefaultStr", config: c}
 	err = p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Nil(t, p.SsoAuth)
+}
 
-	err = p.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
+func TestSetStsToken(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	if assert.NotNil(t, p.SsoAuth.StsToken) {
-		assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
-		assert.NotEqual(t, util.NullString, p.SsoAuth.StsToken.AccessKeyId)
-	}
-
-	p.SsoAuth.StsToken = nil
-	err = p.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "300")
+	p := Profile{ProfileName: "DefaultStr", config: c}
+	err = p.SetStsToken([]byte("akMsg"), []byte("skMsg"), []byte("stMsg"), "300")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	if assert.NotNil(t, p.SsoAuth.StsToken) {
+	ak, sk, st, err := p.GetStsToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotNil(t, p.SsoAuth.StsToken)
+	if p.SsoAuth.StsToken != nil {
 		assert.Equal(t, "300", p.SsoAuth.StsToken.ExpiresAt)
-		assert.NotEqual(t, util.NullString, p.SsoAuth.StsToken.AccessKeyId)
+		assert.Equal(t, "akMsg", string(ak))
+		assert.Equal(t, "skMsg", string(sk))
+		assert.Equal(t, "stMsg", string(st))
 	}
 }
 
@@ -127,21 +132,14 @@ func TestSetStsToken_PlainText(t *testing.T) {
 	}
 	c.AuthEncrypt = util.FalseStr
 	p := Profile{ProfileName: DefaultStr, config: c}
-	err = p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
+	err = p.SetStsToken([]byte("testAk"), []byte("testSk"), []byte("testSt"), "600")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Nil(t, p.SsoAuth)
-
-	err = p.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, "ak", p.SsoAuth.StsToken.AccessKeyId)
-	assert.Equal(t, "sk", p.SsoAuth.StsToken.SecretAccessKey)
-	assert.Equal(t, "st", p.SsoAuth.StsToken.SecurityToken)
+	assert.Equal(t, "testAk", p.SsoAuth.StsToken.AccessKeyId)
+	assert.Equal(t, "testSk", p.SsoAuth.StsToken.SecretAccessKey)
+	assert.Equal(t, "testSt", p.SsoAuth.StsToken.SecurityToken)
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }
 
@@ -178,15 +176,15 @@ func TestGetStsToken_PlainText(t *testing.T) {
 	}
 	c.AuthEncrypt = util.FalseStr
 	p := Profile{ProfileName: DefaultStr, config: c}
-	err = p.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
+	err = p.SetStsToken([]byte("akTest"), []byte("skTest"), []byte("stTest"), "600")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	ak, sk, st, err := p.GetStsToken()
 	assert.Nil(t, err)
-	assert.Equal(t, []byte("ak"), ak)
-	assert.Equal(t, []byte("sk"), sk)
-	assert.Equal(t, []byte("st"), st)
+	assert.Equal(t, []byte("akTest"), ak)
+	assert.Equal(t, []byte("skTest"), sk)
+	assert.Equal(t, []byte("stTest"), st)
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }

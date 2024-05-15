@@ -336,45 +336,90 @@ func TestBase64Decode(t *testing.T) {
 	assert.Equal(t, expected, result)
 }
 
-func TestSetGlobalVarsByConfigure(t *testing.T) {
+func TestSetGlobalVarsByConfigureAndCheck(t *testing.T) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	assert.Nil(t, err)
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Language = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
-	c.Language = util.LangCn
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_OfflineError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Offline = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
-	err = c.SetGlobalVarsByConfigure(true)
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
-	c.Offline = util.FalseStr
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Warning = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
-	err = c.SetGlobalVarsByConfigure(true)
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, util.WarnMode)
-	c.Warning = util.TrueStr
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.AgreePrivacy = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
+	assert.Nil(t, err)
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	c.AuthEncrypt = "test"
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt)))
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
+	assert.Nil(t, err)
 }
 
 func TestCheckAndSetLang(t *testing.T) {

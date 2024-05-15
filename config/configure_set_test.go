@@ -256,9 +256,11 @@ func TestSetAuthEncryptByInputParam(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, util.TrueStr, c.AuthEncrypt)
 	assert.Len(t, paramMap, 0)
+}
 
-	c = &configuration{}
-	err = c.setAuthEncryptByInputParam(paramMap)
+func TestSetAuthEncryptByInputParam_NoParam(t *testing.T) {
+	c := &configuration{}
+	err := c.setAuthEncryptByInputParam(common.InputParams{})
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, c.AuthEncrypt)
 }
