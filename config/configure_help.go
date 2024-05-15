@@ -215,7 +215,6 @@ func FormatPrintHasParamHelp(write io.Writer, description string, command string
 
 // FormatPrintOperationHelp 返回各Operation的help信息,如configure/version/update/log等
 func FormatPrintOperationHelp(write io.Writer, description string, command string, subcommandList []string) {
-	ShowCliInfo(write)
 	FormatPrintWithOutParamHelp(write, description, command)
 	if len(subcommandList) == 0 {
 		return

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -69,6 +69,43 @@ func TestDecryptProfileProjectId(t *testing.T) {
 	c.Profiles[0].ProjectId = "test"
 	err = c.decryptProfileProjectId()
 	assert.NotNil(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
+}
+
+func TestDecryptAuthParams(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	profile := Profile{
+		ProfileName:     "test1",
+		AccessKeyId:     "testAk",
+		SecretAccessKey: "testSk",
+		SecurityToken:   "testSt",
+		XAuthToken:      "testToken",
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "testAt", ExpiresAt: "1"},
+			StsToken: &StsToken{
+				AccessKeyId:     "testSsoAk",
+				SecretAccessKey: "testSsoSk",
+				SecurityToken:   "testSsoSt",
+				ExpiresAt:       "2"}}, config: c}
+	err = profile.reEncryptAuthParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = profile.decryptAuthParams()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testAk", profile.AccessKeyId)
+	assert.Equal(t, "testSk", profile.SecretAccessKey)
+	assert.Equal(t, "testSt", profile.SecurityToken)
+	assert.Equal(t, "testToken", profile.XAuthToken)
+	assert.Equal(t, "testSsoAk", profile.SsoAuth.StsToken.AccessKeyId)
+	assert.Equal(t, "testSsoSk", profile.SsoAuth.StsToken.SecretAccessKey)
+	assert.Equal(t, "testSsoSt", profile.SsoAuth.StsToken.SecurityToken)
+	assert.Equal(t, "2", profile.SsoAuth.StsToken.ExpiresAt)
+	assert.Equal(t, "testAt", profile.SsoAuth.AccessTokenResult.AccessToken)
+	assert.Equal(t, "1", profile.SsoAuth.AccessTokenResult.ExpiresAt)
 }
 
 func TestUpgradeOldConf(t *testing.T) {

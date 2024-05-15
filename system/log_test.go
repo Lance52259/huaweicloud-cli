@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -63,5 +63,17 @@ func TestDoLogCmd(t *testing.T) {
 	expect := "{\n  \"maxFileSize\": 5,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
 	assert.Equal(t, expect, ctx.Write.(*bytes.Buffer).String())
 	util.RemovePath(logConfigPath)
+	ctx.Write.(*bytes.Buffer).Reset()
+}
+
+func TestDoLogCmd_Help(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Write = write
+	ctx.Command.Service = model.LogOperate
+	ctx.Command.Operation = config.SetOperation
+	ctx.Command.SetHelp(true)
+	DoLogCmd(ctx)
+	expect := "log set --level=info --param1=value1 ..."
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)
 	ctx.Write.(*bytes.Buffer).Reset()
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package cli
 
 import (
@@ -77,7 +77,7 @@ func TestWarnSolutionsFromAPIDiagnosis(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
 	ctx.Write = write
-	err = ctx.Command.Profile.SetKeyAndNonceByDea(util.IntlDea)
+	err = ctx.Command.Profile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return

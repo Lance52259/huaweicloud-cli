@@ -295,7 +295,7 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 
 func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.IntlDea)
+	err := p.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -308,7 +308,7 @@ func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 
 func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.GMDea)
+	err := p.SetKeyAndNonceByDea(util.GMDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return

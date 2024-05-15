@@ -12,7 +12,7 @@ import (
 )
 
 func TestBuildEcsAgProfile(t *testing.T) {
-	profile, err := buildEcsAgProfile(util.IntlDea)
+	profile, err := buildEcsAgProfile(util.IntlDea, util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	assert.Equal(t, util.NullString, profile.AccessKeyId)
@@ -46,7 +46,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
-	err = agProfile.SetKeyAndNonceByDea(util.IntlDea)
+	err = agProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -485,4 +485,25 @@ func TestGetCtxLocalDea(t *testing.T) {
 	assert.Equal(t, util.GMDea, getCtxLocalDea(ctx))
 	ctx.Command.Conf.Configuration = nil
 	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
+}
+
+func TestGetCtxAuthEncrypt_Nil(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, util.TrueStr, getCtxAuthEncrypt(ctx))
+	ctx.Command.Conf.Configuration = nil
+	assert.Equal(t, util.TrueStr, getCtxAuthEncrypt(ctx))
+}
+
+func TestGetCtxAuthEncrypt(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Conf.Configuration.AuthEncrypt = util.FalseStr
+	assert.Equal(t, util.FalseStr, getCtxAuthEncrypt(ctx))
 }

@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -311,13 +311,13 @@ func (p *Profile) IsValid() error {
 }
 
 // SetKeyAndNonceByDea 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
-func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea) error {
+func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea, authEncrypt string) error {
 	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
 	if err != nil {
 		util.CLIDebug("Failed to generate key and nonce when creating template configuration.")
 		return util.CliTagError(err)
 	}
-	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr})
+	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr, AuthEncrypt: authEncrypt})
 	return nil
 }
 

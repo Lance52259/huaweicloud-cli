@@ -67,6 +67,17 @@ func TestVersionCmdParamValid(t *testing.T) {
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
+func TestVersionCmdParamValid_Help(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.Service = "version"
+	ctx.Command.Operation = "test"
+	ctx.Command.SetHelp(true)
+	ctx.Write = write
+	ctx.InputParams = common.InputParams{}
+	isRight := versionCmdParamValid(ctx)
+	assert.False(t, isRight)
+}
+
 func TestVersionOperationHelp(t *testing.T) {
 	ctx := model.NewContext()
 	ctx.Command.Service = model.VersionOperate

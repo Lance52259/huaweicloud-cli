@@ -112,7 +112,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -703,7 +703,7 @@ func TestProfileNotExistError(t *testing.T) {
 
 func TestBuildProfileByEcsAgency(t *testing.T) {
 	tempProfile := &config.Profile{Region: "cn-north-7"}
-	err := buildProfileByEcsAgency(tempProfile, util.IntlDea)
+	err := buildProfileByEcsAgency(tempProfile, util.IntlDea, util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
 

@@ -57,6 +57,14 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 	assert.Len(t, testParams, 1)
 }
 
+func TestFormatPrintOperationHelp(t *testing.T) {
+	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), "test", []string{})
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  test\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+}
+
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
@@ -195,6 +203,25 @@ func TestConfigureClearHelp(t *testing.T) {
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
+}
+
+func TestConfigureSsoHelp(t *testing.T) {
+	configureSsoHelp(write)
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
+	expectParam := `
+Params:
+  --cli-skip-secure-verify
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  --cli-profile
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
+  ` + util.ParamPrefix + ReadTimeoutParam + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
+  ` + util.ParamPrefix + ConnectTimeoutParam + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
+`
+	assert.Equal(t, expect+expectParam, write.String())
 	write.Reset()
 }
 

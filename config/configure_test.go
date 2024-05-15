@@ -310,7 +310,16 @@ func TestDeleteProfile(t *testing.T) {
 	assert.True(t, util.IsPathExist(common.ConfigPath))
 	assert.Equal(t, util.NullString, updateConf.CurrentProfile)
 	assert.Len(t, updateConf.Profiles, 0)
+}
 
+func TestDeleteProfile_NotExist(t *testing.T) {
+	conf, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	deleteProfile(conf, "test02")
+	assert.Len(t, conf.Profiles, 0)
 }
 
 func TestBase64Encode(t *testing.T) {

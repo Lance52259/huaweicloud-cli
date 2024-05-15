@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -36,22 +36,26 @@ type AccessTokenResult struct {
 
 // SetAccessTokenResult 设置AccessTokenResult的值
 func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) error {
-	var err error
 	if accessTokenResult == nil || (accessTokenResult.AccessToken == util.NullString && accessTokenResult.ExpiresAt == util.NullString) {
 		return nil
 	}
-	var cryptAt []byte
+	var atStr string
 	if accessTokenResult.AccessToken != util.NullString {
-		cryptAt, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt([]byte(accessTokenResult.AccessToken), []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CliLogInfoAndDebug("Failed to encrypt accessToken. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "AccessToken"))
+		if p.config.AuthEncrypt == util.FalseStr {
+			atStr = accessTokenResult.AccessToken
+		} else {
+			cryptAt, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt([]byte(accessTokenResult.AccessToken), []byte(p.config.Crypter), []byte(p.config.Nonce))
+			if err != nil {
+				util.CliLogInfoAndDebug("Failed to encrypt accessToken. Cause: " + err.Error())
+				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "AccessToken"))
+			}
+			atStr = base64Encode(cryptAt)
 		}
 	}
 	if p.SsoAuth == nil {
-		p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: base64Encode(cryptAt), ExpiresAt: accessTokenResult.ExpiresAt}}
+		p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: atStr, ExpiresAt: accessTokenResult.ExpiresAt}}
 	} else {
-		p.SsoAuth.AccessTokenResult = &AccessTokenResult{AccessToken: base64Encode(cryptAt), ExpiresAt: accessTokenResult.ExpiresAt}
+		p.SsoAuth.AccessTokenResult = &AccessTokenResult{AccessToken: atStr, ExpiresAt: accessTokenResult.ExpiresAt}
 	}
 	return nil
 }
@@ -61,39 +65,58 @@ func (p *Profile) GetAccessToken() ([]byte, error) {
 	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.AccessToken == util.NullString {
 		return nil, nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.SsoAuth.AccessTokenResult.AccessToken), nil
+	}
 	return p.decryptData(p.SsoAuth.AccessTokenResult.AccessToken)
 }
 
 // SetStsToken 加密并设置profile SsoAuth的临时StsToken
 func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string) error {
+	var cryptAkStr, cryptSkStr, cryptStStr string
 	var cryptAk, cryptSk, cryptSt []byte
 	var err error
 	if len(akValue) != 0 {
-		cryptAk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CliLogInfoAndDebug("Failed to encrypt AK. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.AccessKeyId"))
+		if p.config.AuthEncrypt == util.FalseStr {
+			cryptAkStr = string(akValue)
+		} else {
+			cryptAk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			if err != nil {
+				util.CliLogInfoAndDebug("Failed to encrypt AK. Cause: " + err.Error())
+				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.AccessKeyId"))
+			}
+			cryptAkStr = base64Encode(cryptAk)
 		}
 	}
 	if len(skValue) != 0 {
-		cryptSk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CliLogInfoAndDebug("Failed to encrypt SK. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecretAccessKey"))
+		if p.config.AuthEncrypt == util.FalseStr {
+			cryptSkStr = string(skValue)
+		} else {
+			cryptSk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			if err != nil {
+				util.CliLogInfoAndDebug("Failed to encrypt SK. Cause: " + err.Error())
+				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecretAccessKey"))
+			}
+			cryptSkStr = base64Encode(cryptSk)
 		}
 	}
 	if len(stValue) != 0 {
-		cryptSt, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecurityToken"))
+		if p.config.AuthEncrypt == util.FalseStr {
+			cryptStStr = string(stValue)
+		} else {
+			cryptSt, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			if err != nil {
+				util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
+				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecurityToken"))
+			}
+			cryptStStr = base64Encode(cryptSt)
 		}
 	}
-	if len(cryptAk) != 0 || len(cryptSk) != 0 || len(cryptSt) != 0 || expiresAt != util.NullString {
+	if cryptAkStr != util.NullString || cryptSkStr != util.NullString || cryptStStr != util.NullString || expiresAt != util.NullString {
 		if p.SsoAuth == nil {
-			p.SsoAuth = &SsoAuth{StsToken: &StsToken{AccessKeyId: base64Encode(cryptAk), SecretAccessKey: base64Encode(cryptSk), SecurityToken: base64Encode(cryptSt), ExpiresAt: expiresAt}}
+			p.SsoAuth = &SsoAuth{StsToken: &StsToken{AccessKeyId: cryptAkStr, SecretAccessKey: cryptSkStr, SecurityToken: cryptStStr, ExpiresAt: expiresAt}}
 		} else {
-			p.SsoAuth.StsToken = &StsToken{AccessKeyId: base64Encode(cryptAk), SecretAccessKey: base64Encode(cryptSk), SecurityToken: base64Encode(cryptSt), ExpiresAt: expiresAt}
+			p.SsoAuth.StsToken = &StsToken{AccessKeyId: cryptAkStr, SecretAccessKey: cryptSkStr, SecurityToken: cryptStStr, ExpiresAt: expiresAt}
 		}
 	}
 	return nil
@@ -105,24 +128,36 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 		return
 	}
 	if p.SsoAuth.StsToken.AccessKeyId != util.NullString {
-		ak, err = p.decryptData(p.SsoAuth.StsToken.AccessKeyId)
-		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
-			return
+		if p.config.AuthEncrypt == util.FalseStr {
+			ak = []byte(p.SsoAuth.StsToken.AccessKeyId)
+		} else {
+			ak, err = p.decryptData(p.SsoAuth.StsToken.AccessKeyId)
+			if err != nil {
+				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
+				return
+			}
 		}
 	}
 
 	if p.SsoAuth.StsToken.SecretAccessKey != util.NullString {
-		sk, err = p.decryptData(p.SsoAuth.StsToken.SecretAccessKey)
-		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
-			return
+		if p.config.AuthEncrypt == util.FalseStr {
+			sk = []byte(p.SsoAuth.StsToken.SecretAccessKey)
+		} else {
+			sk, err = p.decryptData(p.SsoAuth.StsToken.SecretAccessKey)
+			if err != nil {
+				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
+				return
+			}
 		}
 	}
 	if p.SsoAuth.StsToken.SecurityToken != util.NullString {
-		st, err = p.decryptData(p.SsoAuth.StsToken.SecurityToken)
-		if err != nil {
-			err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
+		if p.config.AuthEncrypt == util.FalseStr {
+			st = []byte(p.SsoAuth.StsToken.SecurityToken)
+		} else {
+			st, err = p.decryptData(p.SsoAuth.StsToken.SecurityToken)
+			if err != nil {
+				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
+			}
 		}
 	}
 	return

@@ -65,7 +65,7 @@ func TestSetAuthParam(t *testing.T) {
 			XAuthTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 		}
 		testProfile := &Profile{}
-		err := testProfile.SetKeyAndNonceByDea(dea)
+		err := testProfile.SetKeyAndNonceByDea(dea, util.TrueStr)
 		if err != nil {
 			return
 		}
@@ -148,7 +148,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
 			SecurityTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 		}
 		akSkProfile := &Profile{}
-		err := akSkProfile.SetKeyAndNonceByDea(dea)
+		err := akSkProfile.SetKeyAndNonceByDea(dea, util.TrueStr)
 		if err != nil {
 			return
 		}
