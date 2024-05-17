@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -12,19 +12,27 @@ func (p *Profile) GetToken() ([]byte, error) {
 	if p.XAuthToken == util.NullString {
 		return nil, nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.XAuthToken), nil
+	}
 	return p.decryptData(p.XAuthToken)
 }
 
 // SetToken 设置profile的token
 func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
-	if len(xAuthTokenValue) != 0 {
-		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.DebugAndLog("Failed to encrypt token. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
-		}
-		p.XAuthToken = base64Encode(cryptData)
+	if len(xAuthTokenValue) == 0 {
+		return nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		p.XAuthToken = string(xAuthTokenValue)
+		return nil
+	}
+	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	if err != nil {
+		util.DebugAndLog("Failed to encrypt token. Cause: " + err.Error())
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
+	}
+	p.XAuthToken = base64Encode(cryptData)
 	return nil
 }
 
@@ -38,27 +46,37 @@ func (p *Profile) SetAkAndSk(akName, skName string, akValue, skValue []byte) err
 
 // 设置profile的AK
 func (p *Profile) setAK(akName string, akValue []byte) error {
-	if len(akValue) != 0 {
-		cryptAk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.DebugAndLog("Failed to encrypt AK. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
-		}
-		p.AccessKeyId = base64Encode(cryptAk)
+	if len(akValue) == 0 {
+		return nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		p.AccessKeyId = string(akValue)
+		return nil
+	}
+	cryptAk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	if err != nil {
+		util.DebugAndLog("Failed to encrypt AK. Cause: " + err.Error())
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
+	}
+	p.AccessKeyId = base64Encode(cryptAk)
 	return nil
 }
 
 // 设置profile的SK
 func (p *Profile) setSK(skName string, skValue []byte) error {
-	if len(skValue) != 0 {
-		cryptSk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.DebugAndLog("Failed to encrypt SK. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
-		}
-		p.SecretAccessKey = base64Encode(cryptSk)
+	if len(skValue) == 0 {
+		return nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		p.SecretAccessKey = string(skValue)
+		return nil
+	}
+	cryptSk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	if err != nil {
+		util.DebugAndLog("Failed to encrypt SK. Cause: " + err.Error())
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
+	}
+	p.SecretAccessKey = base64Encode(cryptSk)
 	return nil
 }
 
@@ -66,14 +84,18 @@ func (p *Profile) setSK(skName string, skValue []byte) error {
 func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 	if len(stValue) == 0 {
 		p.SecurityToken = util.NullString
-	} else {
-		cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
-		if err != nil {
-			util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
-		}
-		p.SecurityToken = base64Encode(cryptData)
+		return nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		p.SecurityToken = string(stValue)
+		return nil
+	}
+	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	if err != nil {
+		util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
+	}
+	p.SecurityToken = base64Encode(cryptData)
 	return nil
 }
 
@@ -101,6 +123,9 @@ func (p *Profile) getAK() ([]byte, error) {
 	if p.AccessKeyId == util.NullString {
 		return nil, nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.AccessKeyId), nil
+	}
 	return p.decryptData(p.AccessKeyId)
 }
 
@@ -109,6 +134,9 @@ func (p *Profile) getSK() ([]byte, error) {
 	if p.SecretAccessKey == util.NullString {
 		return nil, nil
 	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.SecretAccessKey), nil
+	}
 	return p.decryptData(p.SecretAccessKey)
 }
 
@@ -116,6 +144,9 @@ func (p *Profile) getSK() ([]byte, error) {
 func (p *Profile) getSecToken() ([]byte, error) {
 	if p.SecurityToken == util.NullString {
 		return nil, nil
+	}
+	if p.config.AuthEncrypt == util.FalseStr {
+		return []byte(p.SecurityToken), nil
 	}
 	return p.decryptData(p.SecurityToken)
 }

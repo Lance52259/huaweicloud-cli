@@ -283,6 +283,7 @@ func usageDictEN() {
 	dictEN[MSG_OFFLINE_USAGE_TIPS] = "Whether to use offline mode. %s"
 	dictEN[MSG_WARNING_USAGE_TIPS] = "Whether to display warnings. %s"
 	dictEN[MSG_LOCAL_DEA_USAGE_TIPS] = "Local data cryptographic algorithm. %s"
+	dictEN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "Whether the authentication information in the configuration file is encrypted for storage. %s default: %s."
 }
 
 func logDictEN() {

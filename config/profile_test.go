@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -87,10 +87,10 @@ func TestProfile_IsAKSKValid(t *testing.T) {
 	assert.True(t, p.isAKSKValid())
 }
 
-func createProfileForTest(paramMap common.InputParams) (Profile, error) {
+func createProfileForTest(authEncrypt string, paramMap common.InputParams) (Profile, error) {
 	var p Profile
 	var got bool
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(authEncrypt, paramMap)
 	if err != nil {
 		return p, nil
 	}
@@ -295,7 +295,7 @@ func TestSetAndGetEncryptCustomValue(t *testing.T) {
 
 func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.IntlDea)
+	err := p.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -308,7 +308,7 @@ func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
 
 func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.GMDea)
+	err := p.SetKeyAndNonceByDea(util.GMDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -328,6 +328,7 @@ func TestPurifyAuthValue(t *testing.T) {
 	profile.AuthMode = common.AkSk
 	profile.AccessKeyId = "testAK"
 	profile.SecretAccessKey = "testSK"
+	profile.config = &configuration{AuthEncrypt: util.TrueStr}
 	err = profile.purifyAuthValue()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))

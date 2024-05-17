@@ -127,7 +127,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 
 // 修改profile内容并将该profile设为CurrentProfile
 func (c *configuration) modifyAndSetCurrentProfile(profile Profile) {
-	c.modifyProfile(profile)
+	c.addProfile(profile)
 	c.setCurrentProfile(profile.ProfileName)
 }
 
@@ -189,7 +189,7 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 	} else {
 		profile.CustomParam = nil
 	}
-	c.modifyProfile(profile)
+	c.addProfile(profile)
 	err := saveConfiguration(c)
 	if err != nil {
 		util.Errorln(err)

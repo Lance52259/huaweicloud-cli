@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -141,49 +141,4 @@ func handleStatLogConfigErr(err error, filePath string) string {
 		return util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName)
 	}
 	return util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, err.Error())
-}
-
-// LogOperationHelp 日志帮助信息
-func LogOperationHelp(write io.Writer) {
-	ShowCliInfo(write)
-	util.WritePrint(write, FormatWithOperations, Description+util.Colon, util.SpaceStr+util.GetMessage(util.MSG_LOG_HELP_TIPS),
-		Usage+util.Colon, util.SpaceStr+util.CliShortName+" log <operation>", AvailableOperation+util.Colon)
-	for _, command := range LogCmd {
-		util.NoteWrite(write, util.SpaceStr+command)
-	}
-}
-
-// LogDetailOperationHelp 日志命令级帮助信息
-func LogDetailOperationHelp(operation string, write io.Writer) {
-	ShowCliInfo(write)
-	util.WritePrint(write, "%s%s\n", Description, util.Colon)
-	if operationFunc, ok := LogOperationHelpMap[operation]; ok {
-		operationFunc(write)
-		return
-	}
-}
-
-func logSetHelp(write io.Writer) {
-	logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIPS)
-	logSetCommand := util.CliShortName + " log set --level=info --param1=value1 ..."
-	util.WritePrint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
-	reservedParamOptions := GetSysParamDescTip()
-	for _, param := range GetLogSetParams() {
-		if util.IsElemInSlice(param, IntTypeParams) {
-			util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
-		} else {
-			util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
-		}
-	}
-}
-
-// GetLogSetParams 根据不同的station获取对应的用于log set命令的参数
-func GetLogSetParams() []string {
-	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
-}
-
-func logShowHelp(write io.Writer) {
-	logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIPS)
-	logShowCommand := util.CliShortName + " log show"
-	util.WritePrint(write, FormatPrintWithOutParam(logShowTip, logShowCommand))
 }

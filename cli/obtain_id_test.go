@@ -11,7 +11,8 @@ import (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK",
+		SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return

@@ -73,7 +73,7 @@ func TestNormalInit(t *testing.T) {
 		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
 	p.SecretAccessKey = base64Encode(cryptData)
 	p.SkipSecureVerify = util.TrueStr
-	newC.modifyProfile(p)
+	newC.addProfile(p)
 	assert.Equal(t, newC, conf.Configuration)
 
 	pf, got := conf.Configuration.GetProfile(DefaultStr)

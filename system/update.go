@@ -1,5 +1,5 @@
 // Package system
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -393,17 +393,17 @@ func isLatestVersion() (bool, error) {
 
 func checkUpdateCmdParam(ctx *model.Context) bool {
 	if ctx.Command.GetHelp() {
-		updateOperationHelp(ctx)
+		updateOperationHelp(ctx.Write)
 		return true
 	}
 	if ctx.Command.Operation != util.NullString {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.Command.Operation)))
-		updateOperationHelp(ctx)
+		updateOperationHelp(ctx.Write)
 		return true
 	}
 	if err := getParamMapAndCheck(ctx); err != nil {
 		util.Errorln(err)
-		updateOperationHelp(ctx)
+		updateOperationHelp(ctx.Write)
 		return true
 	}
 	return false

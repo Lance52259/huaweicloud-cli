@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -446,6 +446,72 @@ func TestAssignQueryArrayParam_StyleOrCollectionFormat(t *testing.T) {
 	assert.Nil(t, err)
 	assert.True(t, r == "&test=testValue1,testValue2" || r == "&test=testValue2,testValue1")
 	assert.True(t, dr == "&test=****,testValue2" || dr == "&test=testValue2,****")
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StyleFormAndExplodeFlagTrue(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StyleForm, true)
+	assert.Equal(t, "&name=test1&name=test2", result)
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StyleFormAndExplodeFlagFalse(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StyleForm, false)
+	assert.Equal(t, "&name=test1,test2", result)
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StyleSpaceDelimitedAndExplodeFlagTrue(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StyleSpaceDelimited, true)
+	assert.Equal(t, "&name=test1&name=test2", result)
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StyleSpaceDelimitedAndExplodeFlagFalse(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StyleSpaceDelimited, false)
+	assert.Equal(t, "&name=test1%20test2", result)
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StylePipeDelimitedAndExplodeFlagTrue(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StylePipeDelimited, true)
+	assert.Equal(t, "&name=test1&name=test2", result)
+}
+
+func TestSwag3QueryStyleArrayRender_Swag3StylePipeDelimitedAndExplodeFlagFalse(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag3QueryStyleArrayRender(valueList, "name", util.Swag3StylePipeDelimited, false)
+	assert.Equal(t, "&name=test1|test2", result)
+}
+
+func TestSwag2QueryCollectionFormatArrayRender_Csv(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag2QueryCollectionFormatArrayRender(valueList, "name", util.Swag2CollectionFormatCSV)
+	assert.Equal(t, "&name=test1,test2", result)
+}
+
+func TestSwag2QueryCollectionFormatArrayRender_Ssv(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag2QueryCollectionFormatArrayRender(valueList, "name", util.Swag2CollectionFormatSSV)
+	assert.Equal(t, "&name=test1%20test2", result)
+}
+
+func TestSwag2QueryCollectionFormatArrayRender_Tsv(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag2QueryCollectionFormatArrayRender(valueList, "name", util.Swag2CollectionFormatTSV)
+	assert.Equal(t, "&name=test1\ttest2", result)
+}
+
+func TestSwag2QueryCollectionFormatArrayRender_Pipes(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag2QueryCollectionFormatArrayRender(valueList, "name", util.Swag2CollectionFormatPipes)
+	assert.Equal(t, "&name=test1|test2", result)
+}
+
+func TestSwag2QueryCollectionFormatArrayRender_Multi(t *testing.T) {
+	valueList := []string{"test1", "test2"}
+	result := swag2QueryCollectionFormatArrayRender(valueList, "name", util.Swag2CollectionFormatMulti)
+	assert.Equal(t, "&name=test1&name=test2", result)
 }
 
 func TestAssignQueryBasicParam_MissRequiredParam(t *testing.T) {

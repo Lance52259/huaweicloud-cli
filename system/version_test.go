@@ -67,11 +67,22 @@ func TestVersionCmdParamValid(t *testing.T) {
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
+func TestVersionCmdParamValid_Help(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.Service = "version"
+	ctx.Command.Operation = "test"
+	ctx.Command.SetHelp(true)
+	ctx.Write = write
+	ctx.InputParams = common.InputParams{}
+	isRight := versionCmdParamValid(ctx)
+	assert.False(t, isRight)
+}
+
 func TestVersionOperationHelp(t *testing.T) {
 	ctx := model.NewContext()
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
-	versionOperationHelp(ctx)
+	versionOperationHelp(ctx.Write)
 	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
 	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " +
 		util.CliShortName + " version\n"

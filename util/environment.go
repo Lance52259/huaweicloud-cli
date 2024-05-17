@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -63,7 +63,7 @@ var (
 	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
 
 	// SupportSsoStation 支持SSO登录的站点
-	SupportSsoStation = []string{g42Station}
+	SupportSsoStation = []string{g42Station, cnStation, intlStation}
 
 	// NeedRecordStation 记录用户执行命令的站点
 	NeedRecordStation = []string{cnStation, intlStation}

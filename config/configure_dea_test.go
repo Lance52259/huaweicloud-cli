@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -12,7 +12,7 @@ import (
 var profileParam = common.InputParams{
 	RegionParam:     &common.InputParam{Value: "cn-north-7", HasParsed: true},
 	AccessKeyParam:  &common.InputParam{Value: "TestAK", HasParsed: true},
-	SecretKeyParam:  &common.InputParam{Value: "TestSKTestSK", HasParsed: true},
+	SecretKeyParam:  &common.InputParam{Value: "TestSK", HasParsed: true},
 	XAuthTokenParam: &common.InputParam{Value: "TestToken", HasParsed: true},
 }
 

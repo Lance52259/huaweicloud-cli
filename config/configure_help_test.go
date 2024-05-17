@@ -57,9 +57,18 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 	assert.Len(t, testParams, 1)
 }
 
+func TestFormatPrintOperationHelp(t *testing.T) {
+	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), "test", []string{})
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  test\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+}
+
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
-	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
@@ -183,15 +192,36 @@ func TestConfigureDeleteHelp(t *testing.T) {
 
 func TestConfigureTestHelp(t *testing.T) {
 	configureTestHelp(write)
-	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := util.SpaceStr + util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
+	write.Reset()
+}
+
+func TestConfigureSsoHelp(t *testing.T) {
+	configureSsoHelp(write)
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2024 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
+	expectParam := `
+Params:
+  --cli-skip-secure-verify
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  --cli-profile
+    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
+  ` + util.ParamPrefix + ReadTimeoutParam + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
+  ` + util.ParamPrefix + ConnectTimeoutParam + `
+    optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
+`
+	assert.Equal(t, expect+expectParam, write.String())
 	write.Reset()
 }
 
@@ -202,13 +232,17 @@ func TestConfigureOperationHelp(t *testing.T) {
 	write.Reset()
 
 	ConfigureOperationHelp(SetOperation, write)
-	assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       "+util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)))
-	assert.Contains(t, write.String(), "--cli-lang\n    optional    string    "+util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())))
+	assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       "+util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS,
+		strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)))
+	assert.Contains(t, write.String(), "--cli-lang\n    optional    string    "+
+		util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())))
 	write.Reset()
 
 	ConfigureOperationHelp(ShowOperation, write)
-	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
-	assert.Contains(t, write.String(), "--cli-output\n    optional    string    "+util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())))
+	assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table "+
+		"--cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+	assert.Contains(t, write.String(), "--cli-output\n    optional    string    "+
+		util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIPS, util.BracketJoined(GetOutputFormatList())))
 	write.Reset()
 
 	ConfigureOperationHelp(ListOperation, write)

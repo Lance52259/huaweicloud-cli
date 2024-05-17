@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -54,7 +54,7 @@ func TestGetOfflineByRegion(t *testing.T) {
 }
 
 func createAndSaveConfigureForTest(paramMap common.InputParams) error {
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	if err != nil {
 		return err
 	}
@@ -125,11 +125,12 @@ func TestAssignDefaultValue(t *testing.T) {
 	assert.Equal(t, DefaultReadTimeout, c.Profiles[0].ReadTimeout)
 }
 
-func createConfigurationForTest(paramMap common.InputParams) (*configuration, error) {
+func createConfigurationForTest(authEncrypt string, paramMap common.InputParams) (*configuration, error) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	if err != nil {
 		return nil, err
 	}
+	c.AuthEncrypt = authEncrypt
 	profileName, ok := paramMap[ProfileParam]
 	if !ok {
 		profileName, _ = paramMap[ProfileOldParam]
@@ -139,7 +140,7 @@ func createConfigurationForTest(paramMap common.InputParams) (*configuration, er
 
 func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*configuration, Profile, error) {
 	var p Profile
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	if err != nil {
 		return c, p, err
 	}
@@ -188,7 +189,7 @@ func TestSourceProfileValid_ConfErr(t *testing.T) {
 
 func TestSourceProfileValid(t *testing.T) {
 	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
-	c, err := createConfigurationForTest(buildConfigParamMap())
+	c, err := createConfigurationForTest(util.TrueStr, buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -309,7 +310,16 @@ func TestDeleteProfile(t *testing.T) {
 	assert.True(t, util.IsPathExist(common.ConfigPath))
 	assert.Equal(t, util.NullString, updateConf.CurrentProfile)
 	assert.Len(t, updateConf.Profiles, 0)
+}
 
+func TestDeleteProfile_NotExist(t *testing.T) {
+	conf, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	deleteProfile(conf, "test02")
+	assert.Len(t, conf.Profiles, 0)
 }
 
 func TestBase64Encode(t *testing.T) {
@@ -326,45 +336,90 @@ func TestBase64Decode(t *testing.T) {
 	assert.Equal(t, expected, result)
 }
 
-func TestSetGlobalVarsByConfigure(t *testing.T) {
+func TestSetGlobalVarsByConfigureAndCheck(t *testing.T) {
 	c, err := createConfigurationByDea(util.IntlDea)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	assert.Nil(t, err)
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Language = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
-	c.Language = util.LangCn
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_OfflineError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Offline = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
-	err = c.SetGlobalVarsByConfigure(true)
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
-	c.Offline = util.FalseStr
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.Warning = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
-	err = c.SetGlobalVarsByConfigure(true)
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.True(t, util.WarnMode)
-	c.Warning = util.TrueStr
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	c.AgreePrivacy = "test"
-	err = c.SetGlobalVarsByConfigure(false)
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
+	assert.Nil(t, err)
+}
+
+func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
+	c, err := createConfigurationByDea(util.IntlDea)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	c.AuthEncrypt = "test"
+	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
+		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt)))
+	err = c.SetGlobalVarsByConfigureAndCheck(true)
+	assert.Nil(t, err)
 }
 
 func TestCheckAndSetLang(t *testing.T) {
@@ -441,7 +496,7 @@ func TestModifyAndSaveProfile(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(paramMap)
+	c, err := createConfigurationForTest(util.TrueStr, paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -463,7 +518,7 @@ func TestModifyCommonConfig(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(akSkParamMap)
+	c, err := createConfigurationForTest(util.TrueStr, akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

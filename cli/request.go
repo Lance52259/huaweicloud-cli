@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -332,54 +332,54 @@ func assignQueryArrayParam(ctx *model.Context, p common.InnerParam) (queryStr st
 }
 
 // swagger3根据Style渲染query的array类型的数据
-func swag3QueryStyleArrayRender(values []string, name, style string, explode bool) string {
+func swag3QueryStyleArrayRender(valueList []string, name, style string, explodeFlag bool) string {
 	// 参考:https://swagger.io/docs/specification/serialization/
 	switch style {
 	case util.Swag3StyleForm:
-		if explode {
+		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1,value2,value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Comma)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag3StyleSpaceDelimited:
-		if explode {
+		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1%20value2%20value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.SpaceUrlEncodeStr)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
 	case util.Swag3StylePipeDelimited:
-		if explode {
+		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1|value2|value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.VerticalLine)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
 	default:
 		return util.NullString
 	}
 }
 
 // swagger2根据CollectionFormat渲染query的array类型的数据
-func swag2QueryCollectionFormatArrayRender(values []string, name, collectionFormat string) string {
+func swag2QueryCollectionFormatArrayRender(valueList []string, name, collectionFormat string) string {
 	// 参考:https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#fixed-fields-7
 	switch collectionFormat {
 	case util.Swag2CollectionFormatCSV:
 		// 格式为&name=value1,value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Comma)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag2CollectionFormatSSV:
 		// 格式为&name=value1%20value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.SpaceUrlEncodeStr)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
 	case util.Swag2CollectionFormatTSV:
 		// 格式为&name=value1\tvalue2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.Tabs)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Tabs)
 	case util.Swag2CollectionFormatPipes:
 		// 格式为&name=value1|value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, util.VerticalLine)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
 		// 格式为&name=value1&name=value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 	default:
 		return util.NullString
 	}
@@ -424,43 +424,43 @@ func buildBody(bodyParams common.InputParams, cliRequest *model.CLIRequest) erro
 }
 
 // swagger3根据Style属性渲染array类型的数据
-func swag3StyleArrayRender(values []string, name, style string, explode bool) string {
+func swag3StyleArrayRender(valueList []string, name, style string, explode bool) string {
 	// 参考:https://github.com/OAI/OpenAPI-Specification/blob/3.1.0/versions/3.1.0.md#styleValues
 	switch style {
 	case util.Swag3StyleMatrix:
 		if explode {
 			// 格式为;name=value1;name=value2;name=value3
-			return util.Semicolon + name + util.EqualSign + strings.Join(values, util.Semicolon+name+util.EqualSign)
+			return util.Semicolon + name + util.EqualSign + strings.Join(valueList, util.Semicolon+name+util.EqualSign)
 		}
 		// 格式为;name=value1,value2,value3
-		return util.Semicolon + name + util.EqualSign + strings.Join(values, util.Comma)
+		return util.Semicolon + name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag3StyleLabel:
 		if explode {
 			// 格式为.value1.value2.value3
-			return util.Separator + strings.Join(values, util.Separator)
+			return util.Separator + strings.Join(valueList, util.Separator)
 		}
 		// 格式为.value1,value2,value3
-		return util.Separator + strings.Join(values, util.Comma)
+		return util.Separator + strings.Join(valueList, util.Comma)
 	case util.Swag3StyleForm:
 		if explode {
 			// 格式为name=value1&name=value2&name=value3
-			return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+			return name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 		}
 		// 格式为name=value1,value2,value3
-		return name + util.EqualSign + strings.Join(values, util.Comma)
+		return name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag3StyleSimple:
 		// 格式为value1,value2,value3
-		return strings.Join(values, util.Comma)
+		return strings.Join(valueList, util.Comma)
 	case util.Swag3StyleSpaceDelimited:
 		if !explode {
 			// 格式为value1%20value2%20value3
-			return strings.Join(values, util.SpaceUrlEncodeStr)
+			return strings.Join(valueList, util.SpaceUrlEncodeStr)
 		}
 		return util.NullString
 	case util.Swag3StylePipeDelimited:
 		if !explode {
 			// 格式为value1|value2|value3
-			return strings.Join(values, util.VerticalLine)
+			return strings.Join(valueList, util.VerticalLine)
 		}
 		return util.NullString
 	default:
@@ -469,24 +469,24 @@ func swag3StyleArrayRender(values []string, name, style string, explode bool) st
 }
 
 // swagger2根据CollectionFormat属性渲染array类型的数据
-func swag2CollectionFormatArrayRender(values []string, name, collectionFormat string) string {
+func swag2CollectionFormatArrayRender(valueList []string, name, collectionFormat string) string {
 	// 参考:https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#fixed-fields-7
 	switch collectionFormat {
 	case util.Swag2CollectionFormatCSV:
 		// 格式为value1,value2
-		return strings.Join(values, util.Comma)
+		return strings.Join(valueList, util.Comma)
 	case util.Swag2CollectionFormatSSV:
 		// 格式为value1 value2
-		return strings.Join(values, util.OneSpaceStr)
+		return strings.Join(valueList, util.OneSpaceStr)
 	case util.Swag2CollectionFormatTSV:
 		// 格式为value1\tvalue2
-		return strings.Join(values, util.Tabs)
+		return strings.Join(valueList, util.Tabs)
 	case util.Swag2CollectionFormatPipes:
 		// 格式为value1|value2
-		return strings.Join(values, util.VerticalLine)
+		return strings.Join(valueList, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
 		// 格式为name=value1&name=value2
-		return name + util.EqualSign + strings.Join(values, resource.AddSign+name+util.EqualSign)
+		return name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
 	default:
 		return util.NullString
 	}

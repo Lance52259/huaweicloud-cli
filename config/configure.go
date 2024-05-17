@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -15,7 +15,8 @@ type configuration struct {
 	CryptKey       string    `json:"cryptKey,omitempty"` // 新版本已废弃，为了向下兼容保留
 	Crypter        string    `json:"crypter,omitempty"`
 	Nonce          string    `json:"nonce,omitempty"`
-	LocalDea       util.Dea  `json:"localDea,omitempty"` // 本地存储数据的加解密算法，仅中国站支持配置国际算法or国密算法
+	LocalDea       util.Dea  `json:"localDea,omitempty"`    // 本地存储数据的加解密算法，仅中国站支持配置国际算法or国密算法
+	AuthEncrypt    string    `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
 	Language       string    `json:"language"`
 	Offline        string    `json:"offline"`
 	AgreePrivacy   string    `json:"agreePrivacy"`
@@ -23,12 +24,6 @@ type configuration struct {
 	CurrentProfile string    `json:"current,omitempty"`
 	Profiles       []Profile `json:"profiles,omitempty"`
 }
-
-var (
-	formatWithOutParam   = "%s\n\n%s\n%s\n"
-	FormatWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
-	FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
-)
 
 // 根据指定算法创建Configuration对象
 func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
@@ -39,6 +34,7 @@ func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 	}
 	return &configuration{
 		LocalDea:     localDea,
+		AuthEncrypt:  util.TrueStr,
 		Crypter:      cryptStr,
 		Nonce:        nonceStr,
 		Language:     util.GetOsLang(),
@@ -94,7 +90,7 @@ func (c *configuration) getProfileIndex(name string) int {
 	return IndexInitValue
 }
 
-func (c *configuration) modifyProfile(profile Profile) {
+func (c *configuration) addProfile(profile Profile) {
 	profileIdx := c.getProfileIndex(profile.ProfileName)
 	if profileIdx < 0 {
 		c.Profiles = append(c.Profiles, profile)
@@ -102,15 +98,6 @@ func (c *configuration) modifyProfile(profile Profile) {
 	}
 
 	c.Profiles[profileIdx] = profile
-}
-
-func (c *configuration) deleteProfile(profileName string) {
-	profileIdx := c.getProfileIndex(profileName)
-	if profileIdx < 0 {
-		return
-	}
-
-	c.Profiles = append(c.Profiles[:profileIdx], c.Profiles[profileIdx+1:]...)
 }
 
 func (c *configuration) isEmpty() bool {
@@ -176,6 +163,10 @@ func (c *configuration) assignDefaultValue() bool {
 		c.setLanguage(util.GetOsLang())
 		saveFlag = true
 	}
+	if c.AuthEncrypt == util.NullString {
+		c.setAuthEncrypt(util.TrueStr)
+		saveFlag = true
+	}
 	for i, v := range c.Profiles {
 		if v.ConnectTimeout == 0 {
 			c.Profiles[i].ConnectTimeout = DefaultConnectTimeout
@@ -198,7 +189,13 @@ func (c *configuration) assignDefaultValue() bool {
 }
 
 func deleteProfile(c *configuration, profileName string) {
-	c.deleteProfile(profileName)
+	// 删除对应的Profile
+	profileIdx := c.getProfileIndex(profileName)
+	if profileIdx < 0 {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName)))
+		return
+	}
+	c.Profiles = append(c.Profiles[:profileIdx], c.Profiles[profileIdx+1:]...)
 	// 修改CurrentProfile的值
 	if c.isEmpty() {
 		c.setCurrentProfile(util.NullString)
@@ -206,13 +203,10 @@ func deleteProfile(c *configuration, profileName string) {
 		// 将第一个profile设为当前的
 		c.setCurrentProfile(c.Profiles[0].ProfileName)
 	}
-
-	err := saveConfiguration(c)
-	if err != nil {
+	if err := saveConfiguration(c); err != nil {
 		util.Errorln(err)
 		return
 	}
-
 	if c.isEmpty() {
 		util.CliLogInfoAndInfoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName))
 	} else {
@@ -309,8 +303,8 @@ func base64Decode(input string) ([]byte, error) {
 	return output, nil
 }
 
-// SetGlobalVarsByConfigure 配置文件读取失败时，使用默认值赋值全局环境变量
-func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
+// SetGlobalVarsByConfigureAndCheck 配置文件读取失败时，使用默认值赋值全局环境变量
+func (c *configuration) SetGlobalVarsByConfigureAndCheck(configureFlag bool) error {
 	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
 	err := c.checkAndSetLang(configureFlag)
 	if err != nil {
@@ -320,6 +314,9 @@ func (c *configuration) SetGlobalVarsByConfigure(configureFlag bool) error {
 		return err
 	}
 	if err = c.checkAndSetWarnMode(configureFlag); err != nil {
+		return err
+	}
+	if err = c.checkAuthEncrypt(configureFlag); err != nil {
 		return err
 	}
 	return c.checkAgreePrivacy(configureFlag)
@@ -385,5 +382,5 @@ func (c *configuration) modifyCommonConfig(paramMap common.InputParams) error {
 	c.setOfflineByInputParam(paramMap)
 	c.setAgreeByInputParam(paramMap)
 	c.setWarningByInputParam(paramMap)
-	return nil
+	return c.setAuthEncryptByInputParam(paramMap)
 }

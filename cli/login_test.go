@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -112,7 +112,7 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
+	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -187,26 +187,18 @@ func TestPrepareObtainAccountTokenParam(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
-	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea)
-	if err != nil {
-		return err
-	}
-	return anonymousProfile.SetToken(config.XAuthTokenOldParam, []byte("test"))
-}
-
 func TestBuildExchangeTokenCtx(t *testing.T) {
 	anonymousProfile := &config.Profile{
 		AuthMode:  common.XAuthToken,
 		ProjectId: "testProjectIdValueOfNormalLength",
 		Region:    "cn-north-7",
 	}
-	err := prepareTokenProfileForTest(anonymousProfile)
+	ctx, err := prepareContextForTest(anonymousProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ctx, err := prepareContextForTest(anonymousProfile)
+	err = anonymousProfile.SetToken(config.XAuthTokenOldParam, []byte("test"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -288,13 +280,13 @@ func TestObtainTokenFromRemote(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	tokenProfile := &config.Profile{AuthMode: common.XAuthToken}
-	err := prepareTokenProfileForTest(tokenProfile)
+	tokenProfile := &config.Profile{AuthMode: common.XAuthToken, XAuthToken: "test"}
+	ctx, err := prepareContextForTest(tokenProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	ctx, err := prepareContextForTest(tokenProfile)
+	err = tokenProfile.SetToken(config.XAuthTokenOldParam, []byte("test"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -711,7 +703,7 @@ func TestProfileNotExistError(t *testing.T) {
 
 func TestBuildProfileByEcsAgency(t *testing.T) {
 	tempProfile := &config.Profile{Region: "cn-north-7"}
-	err := buildProfileByEcsAgency(tempProfile, util.IntlDea)
+	err := buildProfileByEcsAgency(tempProfile, util.IntlDea, util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
 

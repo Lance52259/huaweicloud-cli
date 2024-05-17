@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -11,9 +11,9 @@ import (
 	"net/http"
 )
 
-func buildEcsAgProfile(localDea util.Dea) (*config.Profile, error) {
+func buildEcsAgProfile(localDea util.Dea, authEncrypt string) (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: common.AkSk}
-	err := buildProfileByEcsAgency(agProfile, localDea)
+	err := buildProfileByEcsAgency(agProfile, localDea, authEncrypt)
 	return agProfile, err
 }
 
@@ -89,6 +89,14 @@ func getCtxLocalDea(ctx *model.Context) util.Dea {
 	return ctx.Command.Conf.Configuration.LocalDea
 }
 
+// 获取当前配置信息中的AuthEncrypt属性值
+func getCtxAuthEncrypt(ctx *model.Context) string {
+	if ctx.Command.Conf == nil || ctx.Command.Conf.Configuration == nil || ctx.Command.Conf.Configuration.AuthEncrypt == util.NullString {
+		return util.TrueStr
+	}
+	return ctx.Command.Conf.Configuration.AuthEncrypt
+}
+
 // 根据命令中的委托相关入参构造临时profile
 func buildTempAgProfile(ctx *model.Context) error {
 	var err error
@@ -101,7 +109,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx))
+	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx), getCtxAuthEncrypt(ctx))
 }
 
 // 根据具体入参，获取委托方的token

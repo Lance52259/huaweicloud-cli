@@ -283,6 +283,7 @@ func usageDictCN() {
 	dictCN[MSG_OFFLINE_USAGE_TIPS] = "是否使用离线模式%s"
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
 	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
+	dictCN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "配置文件中的认证信息是否加密存储%s,默认值%s"
 }
 
 func logDictCN() {
