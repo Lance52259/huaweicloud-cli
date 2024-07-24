@@ -42,11 +42,12 @@ func getResponseFileName(header http.Header) string {
 	}
 	for _, content := range header.Values("Content-Disposition") {
 		for _, fileName := range []string{"fileName=", "name="} {
-			if strings.Contains(content, fileName) {
-				name := strings.Split(content, fileName)
-				if len(name) == 2 && len(name[1]) > 0 {
-					return standardDownloadFileName(name[1])
-				}
+			if !strings.Contains(content, fileName) {
+				continue
+			}
+			name := strings.Split(content, fileName)
+			if len(name) == 2 && len(name[1]) > 0 {
+				return standardDownloadFileName(name[1])
 			}
 		}
 	}

@@ -175,37 +175,12 @@ func getSsoToken(p *config.Profile) error {
 
 	// 跳转页面,进行用户登录
 	msg := visitBrowser(deviceCode.VerificationUri)
-	var flag bool
-	var accessTokenResult *config.AccessTokenResult
-	wg := &sync.WaitGroup{}
-	wg.Add(1)
-	// 用来通知协程结束
-	sig := make(chan struct{})
-	defer close(sig)
-	go func() {
-		util.SpinnerDuringBusy(sig, msg)
-		wg.Done()
-	}()
-	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
+	// 避免for循环获取AccountToken过程中打印过多debug信息，设置DebugMode为false
 	tempDebugMode := util.DebugMode
 	util.DebugMode = false
 	// STEP 03 循环获取access token
-	for {
-		// 如果已超出DeviceCode的有效时间，则结束循环
-		if time.Now().Unix() > deviceCode.ExpireAt {
-			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-				util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
-			break
-		}
-		model.SleepRandomTime(2, 5)
-		accessTokenResult, flag, err = sendRequestForAccessToken(sa.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl)
-		if err == nil || !flag {
-			break
-		}
-	}
-	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
-	sig <- struct{}{}
-	wg.Wait()
+	var accessTokenResult *config.AccessTokenResult
+	accessTokenResult, err = getAccountToken(p, deviceCode, msg)
 	if err != nil {
 		return err
 	}
@@ -220,6 +195,38 @@ func getSsoToken(p *config.Profile) error {
 	}
 	// STEP 05 获取AgencyUrn
 	return getAgencyUrn(p, accessTokenResult.AccessToken, p.SsoAuth.AccountId)
+}
+
+func getAccountToken(p *config.Profile, deviceCode *DeviceCode, msg string) (*config.AccessTokenResult, error) {
+	var flag bool
+	var err error
+	var accessTokenResult *config.AccessTokenResult
+	wg := &sync.WaitGroup{}
+	wg.Add(1)
+	// 用来通知协程结束
+	sig := make(chan struct{})
+	defer close(sig)
+	go func() {
+		util.SpinnerDuringBusy(sig, msg)
+		wg.Done()
+	}()
+	for {
+		// 如果已超出DeviceCode的有效时间，则结束循环
+		if time.Now().Unix() > deviceCode.ExpireAt {
+			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+				util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_TIMEOUT_ERROR)))
+			break
+		}
+		model.SleepRandomTime(2, 5)
+		accessTokenResult, flag, err = sendRequestForAccessToken(p.SsoAuth.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl)
+		if err == nil || !flag {
+			break
+		}
+	}
+	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
+	sig <- struct{}{}
+	wg.Wait()
+	return accessTokenResult, err
 }
 
 // 跳转浏览器进行SSO登录
