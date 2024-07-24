@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -167,7 +167,7 @@ func getEndpointsFromOriginRemote(command *model.Command) (*EndpointList, error)
 	return endpointList, nil
 }
 
-// 从APIE接口获取endpoint列表
+// 从APIExplorer服务接口获取endpoint列表
 func getEndpointsFromAPIERemote(command *model.Command) (*EndpointList, error) {
 	var responseBodyBytes []byte
 	var err error
@@ -196,7 +196,7 @@ func getEndpointsFromAPIERemote(command *model.Command) (*EndpointList, error) {
 	return endpointList, nil
 }
 
-// 解析调用APIE接口获取的endpoints列表数据
+// 解析调用APIExplorer服务接口获取的endpoints列表数据
 func parseAPIEEndpoints(endpointByte []byte, endpointList *EndpointList) (uint16, error) {
 	var endpointCount uint16
 	endpointMap := make(map[string]interface{})

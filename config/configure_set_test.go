@@ -6,7 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/common"
 	"hwcloudcli/util"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func TestSetLanguage(t *testing.T) {
@@ -82,47 +84,210 @@ func TestSetAuthParam(t *testing.T) {
 	}
 }
 
-func TestSetSsoAuthParam(t *testing.T) {
+func TestSetSsoAuthParam_SsoAuth_Is_Null(t *testing.T) {
 	testParam := common.InputParams{
 		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth:  &SsoAuth{AgencyUrn: "test_agency_urn"},
+		SsoAuth:  &SsoAuth{},
+		SsoParam: &SsoParam{},
+	}
+
+	setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
+	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
+	assert.Nil(t, ssoProfile.SsoAuth)
+}
+
+func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same(t *testing.T) {
+	testParam := common.InputParams{
+		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
+	}
+	ssoProfile := &Profile{
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+			ClientIdAndSecret: &ClientIdAndSecret{
+				ClientId:     "test",
+				ClientSecret: "test",
+				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
+			AccountId: "test", AgencyUrn: "test"},
+		SsoParam: &SsoParam{StartUrl: "test_old_sso_start_url", SsoRegion: "test_old_sso_region"},
+	}
+
+	setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
+	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
+	assert.Nil(t, ssoProfile.SsoAuth.AccessTokenResult)
+	assert.NotNil(t, ssoProfile.SsoAuth.ClientIdAndSecret)
+	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AccountId)
+	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
+}
+
+func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same(t *testing.T) {
+	testParam := common.InputParams{
+		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
+	}
+	ssoProfile := &Profile{
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+			ClientIdAndSecret: &ClientIdAndSecret{
+				ClientId:     "testClientId",
+				ClientSecret: "testClientSecret",
+				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
+			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
 	}
 
 	setSsoAuthParam(testParam, ssoProfile)
 	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
 	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
-	assert.NotNil(t, ssoProfile.SsoAuth)
-
-	ssoProfile.SsoParam = nil
-	setSsoAuthParam(testParam, ssoProfile)
-	assert.Equal(t, "test_sso_start_url", ssoProfile.SsoParam.StartUrl)
-	assert.Equal(t, "test_sso_region", ssoProfile.SsoParam.SsoRegion)
-	assert.Empty(t, ssoProfile.SsoAuth)
+	assert.NotNil(t, ssoProfile.SsoAuth.AccessTokenResult)
+	assert.NotNil(t, ssoProfile.SsoAuth.ClientIdAndSecret)
+	assert.Equal(t, "testAccountId", ssoProfile.SsoAuth.AccountId)
+	assert.Equal(t, "testAgencyUrn", ssoProfile.SsoAuth.AgencyUrn)
 }
 
-func TestIsSsoParamChange(t *testing.T) {
+func TestSetSsoAuthParam_Account_Name_Param_Not_Same(t *testing.T) {
+	testParam := common.InputParams{
+		SsoAccountName: &common.InputParam{Value: "test_account_name", HasParsed: true},
+	}
+	ssoProfile := &Profile{
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
+		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
+	}
+
+	setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_account_name", ssoProfile.SsoParam.AccountName)
+	assert.NotNil(t, ssoProfile.SsoAuth.AccessTokenResult)
+	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AccountId)
+	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
+}
+
+func TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same(t *testing.T) {
+	testParam := common.InputParams{
+		SsoAccountName:       &common.InputParam{Value: "test_account_name", HasParsed: true},
+		SsoPermissionSetName: &common.InputParam{Value: "test_permission_set_name", HasParsed: true},
+	}
+	ssoProfile := &Profile{
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
+		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region",
+			AccountName: "test_account_name"},
+	}
+
+	setSsoAuthParam(testParam, ssoProfile)
+	assert.Equal(t, "test_account_name", ssoProfile.SsoParam.AccountName)
+	assert.NotNil(t, ssoProfile.SsoAuth.AccessTokenResult)
+	assert.Equal(t, "testAccountId", ssoProfile.SsoAuth.AccountId)
+	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
+}
+
+func TestIsSsoParamChange_No_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	ssoProfile := &Profile{}
 	testParam := common.InputParams{}
-	assert.False(t, isSsoParamChange(ssoProfile, testParam))
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.False(t, loginParam)
+	assert.False(t, accountName)
+	assert.False(t, permissionSetName)
+}
 
-	testParam = common.InputParams{
+func TestIsSsoParamChange_Login_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
+	ssoProfile := &Profile{}
+	testParam := common.InputParams{
 		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
-	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.True(t, loginParam)
+	assert.False(t, accountName)
+	assert.False(t, permissionSetName)
+}
 
-	ssoProfile.SsoParam = &SsoParam{StartUrl: "test_sso_start_url"}
-	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+func TestIsSsoParamChange_All_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
+	ssoProfile := &Profile{}
+	testParam := common.InputParams{
+		SsoStartUrl:          &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:            &common.InputParam{Value: "test_sso_region", HasParsed: true},
+		SsoAccountName:       &common.InputParam{Value: "test_sso_account_name", HasParsed: true},
+		SsoPermissionSetName: &common.InputParam{Value: "test_sso_permission_set_name", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.True(t, loginParam)
+	assert.True(t, accountName)
+	assert.True(t, permissionSetName)
+}
 
-	ssoProfile.SsoParam = &SsoParam{SsoRegion: "test_sso_region"}
-	assert.True(t, isSsoParamChange(ssoProfile, testParam))
+func TestIsSsoParamChange_Start_Url_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{StartUrl: "test_old_sso_start_url"}}
+	testParam := common.InputParams{
+		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.True(t, loginParam)
+	assert.False(t, accountName)
+	assert.False(t, permissionSetName)
+}
 
-	ssoProfile.SsoParam = &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"}
-	assert.False(t, isSsoParamChange(ssoProfile, testParam))
+func TestIsSsoParamChange_Sso_Regin_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{SsoRegion: "test_old_sso_region"}}
+	testParam := common.InputParams{
+		SsoRegion: &common.InputParam{Value: "test_sso_region", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.True(t, loginParam)
+	assert.False(t, accountName)
+	assert.False(t, permissionSetName)
+}
+
+func TestIsSsoParamChange_Account_Name_Param_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"}}
+	testParam := common.InputParams{
+		SsoStartUrl:    &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
+		SsoRegion:      &common.InputParam{Value: "test_sso_region", HasParsed: true},
+		SsoAccountName: &common.InputParam{Value: "test_sso_account_name", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.False(t, loginParam)
+	assert.True(t, accountName)
+	assert.False(t, permissionSetName)
+}
+
+func TestIsSsoParamChange_Permission_Set_Name_Param_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{
+		StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region", AccountName: "test_sso_account_name"}}
+	testParam := common.InputParams{
+		SsoAccountName:       &common.InputParam{Value: "test_sso_account_name", HasParsed: true},
+		SsoPermissionSetName: &common.InputParam{Value: "test_sso_permission_set_name", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.False(t, loginParam)
+	assert.False(t, accountName)
+	assert.True(t, permissionSetName)
+}
+
+func TestIsSsoParamChange_Only_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{PermissionSetName: "test_old_sso_permission_set_name"}}
+	testParam := common.InputParams{
+		SsoPermissionSetName: &common.InputParam{Value: "test_sso_permission_set_name", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.False(t, loginParam)
+	assert.False(t, accountName)
+	assert.True(t, permissionSetName)
+}
+
+func TestIsSsoParamChange_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile(t *testing.T) {
+	ssoProfile := &Profile{SsoParam: &SsoParam{
+		PermissionSetName: "test_sso_permission_set_name", AccountName: "test_sso_account_name"}}
+	testParam := common.InputParams{
+		SsoPermissionSetName: &common.InputParam{Value: "test_sso_permission_set_name", HasParsed: true},
+	}
+	loginParam, accountName, permissionSetName := isSsoParamChange(ssoProfile, testParam)
+	assert.False(t, loginParam)
+	assert.False(t, accountName)
+	assert.False(t, permissionSetName)
 }
 
 func TestSetAgAuthParam(t *testing.T) {

@@ -502,6 +502,9 @@ func ssoDictEN() {
 	dictEN[MSG_VISIT_BROWSER_TIPS] = "Access this link in your browser for login."
 	dictEN[MSG_SSO_START_URL_TIPS] = "User portal URL generated after the administrator enables IAM Identity Center."
 	dictEN[MSG_SSO_REGION_TIPS] = "Region where an IAM Identity Center instance is enabled."
+	dictEN[MSG_SSO_ACCOUNT_NAME_TIPS] = "Account name."
+	dictEN[MSG_SSO_PERMISSION_SET_NAME_TIPS] = "Permission set name."
+	dictEN[MSG_SSO_PARAM_WRONG_ERROR] = "SSO login failed. %s %s does not exist."
 	dictEN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt is invalid. Run `%s configure sso --cli-profile=%s` to log in again."
 }
 

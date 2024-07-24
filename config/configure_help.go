@@ -75,6 +75,8 @@ func getConfigParamDescTip() map[string]string {
 		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
 		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
+		SsoAccountName:        util.GetMessage(util.MSG_SSO_ACCOUNT_NAME_TIPS),
+		SsoPermissionSetName:  util.GetMessage(util.MSG_SSO_PERMISSION_SET_NAME_TIPS),
 		AuthEncrypt:           util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr),
 		AgDomainId:            util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
 		AgDomainName:          util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),

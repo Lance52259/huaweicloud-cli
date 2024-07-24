@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -79,7 +79,7 @@ func GetOnlineServices() ([]ServiceDefinition, bool, error) {
 
 // GetServicesFromRemote 远程获取云服务列表
 func GetServicesFromRemote() ([]ServiceDefinition, error) {
-	// 先调用APIE接口,失败则从远程仓库获取
+	// 先调用APIExplorer服务接口,失败则从远程仓库获取
 	apiEServiceDefinitions, err := getServicesFromAPIERemote()
 	if err == nil {
 		return apiEServiceDefinitions, nil
@@ -110,7 +110,7 @@ func getServicesFromOriginRemote() ([]ServiceDefinition, error) {
 	return parseServicesDate(responseBodyBytes)
 }
 
-// 调用APIE,远程获取云服务列表
+// 调用APIExplorer服务接口,远程获取云服务列表
 func getServicesFromAPIERemote() ([]ServiceDefinition, error) {
 	util.CLIDebug("ServiceListUrl: " + servicesUrl)
 	bodyByte, err := sendRequestAndParseForMetaData(servicesUrl)

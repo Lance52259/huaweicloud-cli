@@ -37,8 +37,10 @@ type Profile struct {
 }
 
 type SsoParam struct {
-	StartUrl  string `json:"startUrl,omitempty"`
-	SsoRegion string `json:"ssoRegion,omitempty"`
+	StartUrl          string `json:"startUrl,omitempty"`
+	SsoRegion         string `json:"ssoRegion,omitempty"`
+	AccountName       string `json:"accountName,omitempty"`
+	PermissionSetName string `json:"permissionSetName,omitempty"`
 }
 
 func (p *Profile) setExpiredTime(expiredTime string) {
@@ -53,23 +55,31 @@ func (p *Profile) setRegion(regionValue string) {
 	}
 }
 
-// 设置profile的startUrl、region
-func (p *Profile) setSsoParams(startUrl, ssoRegion string) {
-	if startUrl == util.NullString && ssoRegion == util.NullString {
+// 设置profile的SsoParam,包括startUrl、region、accountName、permissionSetName
+func (p *Profile) setSsoParams(startUrl, region, accountName, permissionSetName string) {
+	if startUrl == util.NullString && region == util.NullString && accountName == util.NullString && permissionSetName == util.NullString {
 		return
 	}
 	if p.SsoParam == nil {
 		p.SsoParam = &SsoParam{
-			StartUrl:  startUrl,
-			SsoRegion: ssoRegion,
+			StartUrl:          startUrl,
+			SsoRegion:         region,
+			AccountName:       accountName,
+			PermissionSetName: permissionSetName,
 		}
 		return
 	}
 	if startUrl != util.NullString {
 		p.SsoParam.StartUrl = startUrl
 	}
-	if ssoRegion != util.NullString {
-		p.SsoParam.SsoRegion = ssoRegion
+	if region != util.NullString {
+		p.SsoParam.SsoRegion = region
+	}
+	if accountName != util.NullString {
+		p.SsoParam.AccountName = accountName
+	}
+	if permissionSetName != util.NullString {
+		p.SsoParam.PermissionSetName = permissionSetName
 	}
 }
 
@@ -247,6 +257,17 @@ func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	return p.decryptData(customValue)
 }
 
+// SetKeyAndNonceByDea 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
+func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea, authEncrypt string) error {
+	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
+	if err != nil {
+		util.CLIDebug("Failed to generate key and nonce when creating template configuration.")
+		return util.CliTagError(err)
+	}
+	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr, AuthEncrypt: authEncrypt})
+	return nil
+}
+
 // SetConfiguration 添加配置信息
 func (p *Profile) SetConfiguration(config *configuration) {
 	p.config = config
@@ -262,14 +283,17 @@ func (p *Profile) isAgValid() error {
 	if (p.AgencyDomainId == util.NullString && p.AgencyDomainName == util.NullString) || p.AgencyName == util.NullString {
 		if p.SourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
+					string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
+				string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	}
 	if p.SourceProfile == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
-			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency), SourceProfile)))
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
+				string(common.Agency), SourceProfile)))
 	}
 	return nil
 }
@@ -307,17 +331,6 @@ func (p *Profile) IsValid() error {
 	default:
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeParam, util.BracketJoined(GetShowModeList())))
 	}
-	return nil
-}
-
-// SetKeyAndNonceByDea 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
-func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea, authEncrypt string) error {
-	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
-	if err != nil {
-		util.CLIDebug("Failed to generate key and nonce when creating template configuration.")
-		return util.CliTagError(err)
-	}
-	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr, AuthEncrypt: authEncrypt})
 	return nil
 }
 

@@ -163,7 +163,7 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 	return
 }
 
-func (p *Profile) ResetSsoAuth() {
+func (p *Profile) ResetSsoAllAuth() {
 	if p.SsoAuth == nil {
 		return
 	}
@@ -174,6 +174,13 @@ func (p *Profile) ResetSsoAuth() {
 	p.SsoAuth.AccessTokenResult = nil
 	p.SsoAuth.AccountId = util.NullString
 	p.SsoAuth.AgencyUrn = util.NullString
+	p.SsoAuth.StsToken = nil
+}
+
+func (p *Profile) resetSsoAccountAndAgency() {
+	p.SsoAuth.AccountId = util.NullString
+	p.SsoAuth.AgencyUrn = util.NullString
+	p.SsoAuth.StsToken = nil
 }
 
 // IsClientIdAndSecretValid 判断ClientIdAndSecret是否可用
@@ -182,5 +189,6 @@ func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(cas.ExpiresAt, 10, 64)
+	// 避免SSO登录过程中ClientIdAndSecret过期，过期时间在300秒内的，调用接口更新ClientIdAndSecret
 	return err == nil && expireAtTime > time.Now().Unix()+300
 }

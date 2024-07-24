@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package util
 
 import (
@@ -73,7 +73,8 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
 		logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
 		if debugFlag {
 			CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
-		} else if response.Request != nil {
+		}
+		if response.Request != nil {
 			logStr = fmt.Sprintf("URL: %s, %s", response.Request.URL.String(), logStr)
 		}
 		if IsSuccess(response.StatusCode) {

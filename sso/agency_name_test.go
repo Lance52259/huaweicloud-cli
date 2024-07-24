@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package sso
 
 import (
@@ -26,7 +26,7 @@ func TestPrepareForAgencyName(t *testing.T) {
 }
 
 func TestSendRequestForAgencyName(t *testing.T) {
-	agencyNames, err := sendRequestForAgencyName("test_access_token", "test_account_id")
+	agencyNames, err := sendRequestForPermissionSetName("test_access_token", "test_account_id")
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}
@@ -42,31 +42,31 @@ func TestObtainAgencyNameFromRsp(t *testing.T) {
 	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(`{"test": "test_agency_list"}`))}
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"Response body has no agency message.")))
+		"Response body has no permission set message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"agency_list": "test_agency_list"}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"Response body has no agency message.")))
+		"Response body has no permission set message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(`{"agency_list": ["test_agency_list"]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"Agency message not map type.")))
+		"Permission set message not map type.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(
-		`{"agency_list": [{"agency_name": "test_agency_name"}]}`))
+		`{"agency_list": [{"permission_set_name": "test_permission_set_name"}]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-		"After parsing the response body has no agency message.")))
+		"After parsing the response body has no permission set message.")))
 	assert.Nil(t, accountIds)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(
-		`{"agency_list": [{"agency_name": "test_agency_name","agency_urn": "test_agency_urn"}]}`))
+		`{"agency_list": [{"permission_set_name": "test_permission_set_name","agency_urn": "test_agency_urn"}]}`))
 	accountIds, err = obtainAgencyNameFromRsp(rsp)
 	assert.Nil(t, err)
-	assert.Equal(t, map[string]string{"test_agency_name": "test_agency_urn"}, accountIds)
+	assert.Equal(t, map[string]string{"test_permission_set_name": "test_agency_urn"}, accountIds)
 }

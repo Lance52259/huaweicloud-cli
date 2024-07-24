@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -47,7 +47,22 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 	util.Station = "cn"
 }
 
-func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
+func TestSetAgreePrivacyByTimeRecord_Nil(t *testing.T) {
+	conf := &Conf{Configuration: &configuration{}, GetErr: nil}
+	SetAgreePrivacyByTimeRecord(conf)
+	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
+}
+
+func TestSetAgreePrivacyByTimeRecord_Not_Exist_Error_And_No_Time_Record(t *testing.T) {
+	conf := &Conf{
+		Configuration: &configuration{},
+		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
+	}
+	SetAgreePrivacyByTimeRecord(conf)
+	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
+}
+
+func TestSetAgreePrivacyByTimeRecord_Not_Exist_Error_And_Has_Time_Record(t *testing.T) {
 	conf := &Conf{
 		Configuration: &configuration{},
 		GetErr:        errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)),
@@ -61,12 +76,18 @@ func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.False(t, hasAgreePrivacy())
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
+}
 
-	conf.GetErr = errors.New("test")
+func TestSetAgreePrivacyByTimeRecord_Other_Exist_Error_And_No_Time_Record(t *testing.T) {
+	conf := &Conf{Configuration: &configuration{}, GetErr: errors.New("test")}
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
+}
 
-	err = createTimeRecordForTest("network")
+func TestSetAgreePrivacyByTimeRecord_Other_Exist_Error_And_Has_Time_Record(t *testing.T) {
+	conf := &Conf{Configuration: &configuration{}, GetErr: errors.New("test")}
+	err := createTimeRecordForTest("network")
 	assert.Nil(t, err)
 	assert.True(t, hasAgreePrivacy())
 	if err != nil {
@@ -75,7 +96,7 @@ func TestSetAgreePrivacyByTimeRecord(t *testing.T) {
 	SetAgreePrivacyByTimeRecord(conf)
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.True(t, hasAgreePrivacy())
-	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile), common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
+	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
 }
 
 func createTimeRecordForTest(flag string) error {

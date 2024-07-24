@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -114,10 +114,9 @@ func IsDigits(input string) bool {
 
 // JsonOutput 命令中指定了--cli-json-filter时,把参数中的中文unicode编码转为中文显示,并对结果进行JMESPath过滤
 func JsonOutput(outputDef *OutputInfo, originBody string) (string, error) {
-	processedBody := unicodeToChinese(originBody)
-	result, err := GetFilteredJsonResult(outputDef, processedBody)
+	result, err := GetFilteredJsonResult(outputDef, originBody)
 	if err != nil {
-		return PrettyJsonStr(processedBody), err
+		return PrettyJsonStr(originBody), err
 	}
 	return PrettyJsonStr(result), nil
 }
@@ -127,7 +126,7 @@ func UnicodeAndPrintPrettyJson(write io.Writer, originStr string) {
 	if originStr == NullString {
 		return
 	}
-	WritePrint(write, "%s\n", PrettyJsonStr(unicodeToChinese(originStr)))
+	WritePrint(write, "%s\n", PrettyJsonStr(originStr))
 }
 
 // PrettyJsonStr 对json结果格式化并输出
@@ -139,7 +138,7 @@ func PrettyJsonStr(jsonStr string) string {
 	} else {
 		jsonStr = formatJsonStr.String()
 	}
-	return jsonStr
+	return unicodeToChinese(jsonStr)
 }
 
 // 将response.Body中的unicode编码转成中文显示

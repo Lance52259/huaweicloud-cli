@@ -121,34 +121,62 @@ func setAuthParam(paramMap common.InputParams, profile *Profile) error {
 }
 
 // 向配置项中设置SSO模式相关参数,并返回是否修改了SSO模式相关参数的内容
-func setSsoAuthParam(paramMap common.InputParams, profile *Profile) {
+func setSsoAuthParam(paramMap common.InputParams, p *Profile) {
 	_, ssoStartUrl := GetReservedParamValue(paramMap, SsoStartUrl)
 	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
-	ssoParamChangeFlag := isSsoParamChange(profile, paramMap)
-	profile.setSsoParams(ssoStartUrl.Value, ssoRegion.Value)
-	// 修改SSO模式的相关参数信息后需删除SSO认证信息重新登录获取
-	if ssoParamChangeFlag {
-		profile.ResetSsoAuth()
+	_, ssoAccountName := GetReservedParamValue(paramMap, SsoAccountName)
+	_, ssoPermissionSetName := GetReservedParamValue(paramMap, SsoPermissionSetName)
+	ssoLoginFlag, accountNameFlag, permissionSetNameFlag := isSsoParamChange(p, paramMap)
+	p.setSsoParams(ssoStartUrl.Value, ssoRegion.Value, ssoAccountName.Value, ssoPermissionSetName.Value)
+	// 修改SSO模式的登录相关参数信息后需删除SSO认证信息重新登录获取
+	if p.SsoAuth == nil {
+		return
+	}
+	if ssoLoginFlag {
+		p.ResetSsoAllAuth()
+		return
+	}
+	if accountNameFlag {
+		p.resetSsoAccountAndAgency()
+		return
+	}
+	if permissionSetNameFlag {
+		p.SsoAuth.AgencyUrn = util.NullString
+		p.SsoAuth.StsToken = nil
 	}
 }
 
 // 判断是否修改了SSO模式相关的参数信息
-func isSsoParamChange(profile *Profile, paramMap common.InputParams) bool {
+func isSsoParamChange(profile *Profile, paramMap common.InputParams) (loginParam, accountName, permissionSetName bool) {
 	if !AnyTargetParamExist(SsoAuthentication, paramMap) {
-		return false
+		return
 	}
-	if profile.SsoParam == nil {
-		return true
-	}
-	suName, suValue := GetReservedParamValue(paramMap, SsoStartUrl)
-	if suName != util.NullString && suValue.Value != profile.SsoParam.StartUrl {
-		return true
-	}
+	ssuName, ssuValue := GetReservedParamValue(paramMap, SsoStartUrl)
 	srName, srValue := GetReservedParamValue(paramMap, SsoRegion)
-	if srName != util.NullString && srValue.Value != profile.SsoParam.SsoRegion {
-		return true
+	sanName, sanValue := GetReservedParamValue(paramMap, SsoAccountName)
+	psnName, psnValue := GetReservedParamValue(paramMap, SsoPermissionSetName)
+	if ssuName != util.NullString || srName != util.NullString {
+		if profile.SsoParam == nil {
+			loginParam = true
+		} else {
+			if ssuName != util.NullString && ssuValue.Value != profile.SsoParam.StartUrl {
+				loginParam = true
+			} else if srName != util.NullString && srValue.Value != profile.SsoParam.SsoRegion {
+				loginParam = true
+			}
+		}
 	}
-	return false
+	if sanName != util.NullString {
+		if profile.SsoParam == nil || sanValue.Value != profile.SsoParam.AccountName {
+			accountName = true
+		}
+	}
+	if psnName != util.NullString {
+		if profile.SsoParam == nil || psnValue.Value != profile.SsoParam.PermissionSetName {
+			permissionSetName = true
+		}
+	}
+	return
 }
 
 // 向配置项中设置委托模式相关参数

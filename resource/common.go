@@ -28,7 +28,7 @@ func sendRequestAndParseForMetaData(requestUrl string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if response.StatusCode == 429 {
+	if response.StatusCode == flowControlErrorStatusCode {
 		// APIExplorer服务设置了流控，触发流控时，等待5s后再次尝试调用
 		util.CLIDebug(fmt.Sprintf("API response status code is %v. Please wait a few seconds…", response.StatusCode))
 		time.Sleep(5 * time.Second)

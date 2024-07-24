@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -20,12 +20,13 @@ func GetApiDetails(command *model.Command) error {
 	} else {
 		apiDef, err = getOnlineApiDetails(command)
 	}
-	if err == nil {
-		command.Description = apiDef.Description
-		command.Params = apiDef.Params
-		command.Request = apiDef.Request
+	if err != nil {
+		return err
 	}
-	return err
+	command.Description = apiDef.Description
+	command.Params = apiDef.Params
+	command.Request = apiDef.Request
+	return nil
 }
 
 // 离线模式下，获取api详情信息
@@ -157,7 +158,7 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 	return parseApiDetailsData(responseBodyBytes)
 }
 
-// 调用APIE接口,远程获取api参数列表
+// 调用APIExplorer服务接口,远程获取api参数列表
 func getApiDetailFromAPIERemote(command *model.Command, operationSplits []string) (*ApiDefinition, error) {
 	detailUrl := fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl,
 		util.EscapeQueryParam(command.Service), operationSplits[0])

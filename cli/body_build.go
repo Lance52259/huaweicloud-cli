@@ -113,13 +113,20 @@ func getArrayIndex(p *common.InputParam, name string, i int) (int, error) {
 
 func assignReqBodyValue(p *common.InputParam) (interface{}, error) {
 	if p.MatchedApiType == common.TotalMatched {
+		// 处理参数为!xxx类型的场景
 		if strings.HasPrefix(p.MatchedApiParam.ParamType, util.ParamTypeNonFlag) {
 			return bodyValueForDryRun(p.Value, p.IsEncrypt), nil
-		} else if isBaseParamType(p.MatchedApiParam.ParamType) {
+		}
+		// 处理参数为基础类型(string/file/integer/number/float/boolean)的场景
+		if isBaseParamType(p.MatchedApiParam.ParamType) {
 			return parseBaseParamValue(p)
-		} else if strings.EqualFold(p.MatchedApiParam.ParamType, string(model.ObjectType)) {
+		}
+		// 处理参数为object类型的场景
+		if strings.EqualFold(p.MatchedApiParam.ParamType, string(model.ObjectType)) {
 			return parseObjectParamValue(p), nil
-		} else if model.IsArrayParamType(p.MatchedApiParam.ParamType) {
+		}
+		// 处理参数为数组类型的场景
+		if model.IsArrayParamType(p.MatchedApiParam.ParamType) {
 			return parseSliceParamValue(p)
 		}
 	} else if p.MatchedApiType == common.PartialMatched {
@@ -134,9 +141,8 @@ func parseObjectParamValue(paramValue *common.InputParam) interface{} {
 	if json.Unmarshal([]byte(paramValue.Value), &paramMap) != nil {
 		// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
 		return bodyValueForDryRun(paramValue.Value, paramValue.IsEncrypt)
-	} else {
-		return bodyValueForDryRun(paramMap, paramValue.IsEncrypt)
 	}
+	return bodyValueForDryRun(paramMap, paramValue.IsEncrypt)
 }
 
 func parseBaseParamValue(p *common.InputParam) (interface{}, error) {

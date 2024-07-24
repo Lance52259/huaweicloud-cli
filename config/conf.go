@@ -79,9 +79,8 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error)
 		if p.AuthMode != common.Sso {
 			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileName.Value, string(p.AuthMode)))
 		}
-		if p.SsoAuth == nil {
-			p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
-		}
+		// 用户重新登录需要重置相关认证信息
+		p.ResetSsoAllAuth()
 	} else {
 		if p, err = conf.interactBuildSsoProfile(); err != nil {
 			return nil, err

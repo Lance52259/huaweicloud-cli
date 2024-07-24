@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package config
 
 import (
@@ -121,6 +121,7 @@ func saveCipherKey(ck CipherKey) error {
 }
 
 func createRootCipher() (bytes.Buffer, [4]string, error) {
+	// 定义数组,存储四个根秘钥
 	var roots [4]string
 	var rootCipherPath bytes.Buffer
 	_, err := os.Stat(common.RootFolderPath)

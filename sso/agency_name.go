@@ -1,5 +1,5 @@
 // Package sso
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package sso
 
 import (
@@ -9,7 +9,7 @@ import (
 	"net/http"
 )
 
-// 为获取agencyName列表构造cliRequest
+// 为获取permissionSetName列表构造cliRequest
 func prepareForAgencyName(ai string) *model.CLIRequest {
 	return &model.CLIRequest{
 		Scheme:           model.HttpsScheme,
@@ -21,8 +21,8 @@ func prepareForAgencyName(ai string) *model.CLIRequest {
 	}
 }
 
-// 远程获取agencyName列表
-func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
+// 远程获取permissionSetName列表
+func sendRequestForPermissionSetName(at, ai string) (map[string]string, error) {
 	var agencyNames map[string]string
 	cliRequestForAgencyName := prepareForAgencyName(ai)
 	var agencyNameUrl string
@@ -46,7 +46,7 @@ func sendRequestForAgencyName(at, ai string) (map[string]string, error) {
 	return agencyNames, err
 }
 
-// 发送request请求并从Response中解析agencyName列表信息
+// 发送request请求并从Response中解析permissionSetName列表信息
 func obtainAgencyName(request *http.Request) (map[string]string, error) {
 	rsp, err := model.SendRequest(request, 0, false)
 	if err != nil {
@@ -64,14 +64,14 @@ func obtainAgencyNameFromRsp(rsp *http.Response) (map[string]string, error) {
 	}
 	agencyNameList, ok := bodyMap["agency_list"].([]interface{})
 	if !ok || len(agencyNameList) == 0 {
-		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no agency message."))
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no permission set message."))
 	}
 	for _, agencyNameInf := range agencyNameList {
 		accountIdMap, ok := agencyNameInf.(map[string]interface{})
 		if !ok {
-			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Agency message not map type."))
+			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Permission set message not map type."))
 		}
-		if agencyName, ok := accountIdMap["agency_name"].(string); ok && agencyName != util.NullString {
+		if agencyName, ok := accountIdMap["permission_set_name"].(string); ok && agencyName != util.NullString {
 			if agencyUrn, ok := accountIdMap["agency_urn"].(string); ok && agencyUrn != util.NullString {
 				agencyNames[agencyName] = agencyUrn
 			}
@@ -79,7 +79,7 @@ func obtainAgencyNameFromRsp(rsp *http.Response) (map[string]string, error) {
 	}
 	if len(agencyNames) == 0 {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
-			"After parsing the response body has no agency message."))
+			"After parsing the response body has no permission set message."))
 	}
 	return agencyNames, nil
 }

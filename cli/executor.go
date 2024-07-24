@@ -346,6 +346,7 @@ func promptUpdate() {
 	if !util.InteractiveMode && config.IsAlreadyTimeOut() {
 		tempReadTimeout := config.TimeoutMap[config.ReadTimeoutOldParam]
 		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeoutOldParam]
+		// 获取当前最新版本号,设置默认超时时间ReadTimeout1秒,ConnectTimeout500毫秒
 		config.TimeoutMap[config.ReadTimeoutOldParam] = time.Second
 		config.TimeoutMap[config.ConnectTimeoutOldParam] = 500 * time.Millisecond
 		if latestVersion, err := system.GetLatestVersion(); err == nil {

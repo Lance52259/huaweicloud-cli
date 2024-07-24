@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package util
 
 import (
@@ -15,15 +15,14 @@ import (
 
 // FormatOutput 命令中指定了--cli-output、--cli-query时，根据实际情况构造格式化的输出结果
 func FormatOutput(op *Output, originBody string) (string, error) {
-	processedBody := unicodeToChinese(originBody)
 	var data interface{}
-	if err := ConvertStrToMap(processedBody, &data); err != nil {
+	if err := ConvertStrToMap(originBody, &data); err != nil {
 		CLIDebug("Failed to unmarshal data. Cause: " + err.Error())
-		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, op.Format))
+		return PrettyJsonStr(originBody), UseTagError(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, op.Format))
 	}
-	result, err := OutputDataByFormat(op, processedBody, data)
+	result, err := OutputDataByFormat(op, originBody, data)
 	if err != nil {
-		result = PrettyJsonStr(processedBody)
+		result = PrettyJsonStr(originBody)
 	}
 	return result, err
 }
