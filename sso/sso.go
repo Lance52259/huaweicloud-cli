@@ -1,5 +1,5 @@
 // Package sso
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package sso
 
 import (
@@ -66,7 +66,8 @@ func getAccountId(p *config.Profile, at string) error {
 	if p.SsoParam.AccountName != util.NullString {
 		accountId, ok := accountIds[p.SsoParam.AccountName]
 		if !ok {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_PARAM_WRONG_ERROR, "AccountName", p.SsoParam.AccountName))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_LOGIN_PARAM_WRONG_ERROR,
+				"AccountName", p.SsoParam.AccountName))
 		}
 		p.SsoAuth.AccountId = accountId
 		return nil
@@ -88,7 +89,7 @@ func getAccountId(p *config.Profile, at string) error {
 	return nil
 }
 
-// // 根据access Token、account Id获取AgencyUrn
+// 根据access Token、account Id获取AgencyUrn
 func getAgencyUrn(p *config.Profile, at string, accountId string) error {
 	permissionSetNames, err := sendRequestForPermissionSetName(at, accountId)
 	if err != nil {
@@ -98,7 +99,8 @@ func getAgencyUrn(p *config.Profile, at string, accountId string) error {
 	if p.SsoParam.PermissionSetName != util.NullString {
 		agencyUrn, ok := permissionSetNames[p.SsoParam.PermissionSetName]
 		if !ok {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_PARAM_WRONG_ERROR, "PermissionSetName", p.SsoParam.PermissionSetName))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_LOGIN_PARAM_WRONG_ERROR,
+				"PermissionSetName", p.SsoParam.PermissionSetName))
 		}
 		p.SsoAuth.AgencyUrn = agencyUrn
 		return nil
@@ -262,15 +264,38 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	}
 	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+			p.ProfileName, util.CliShortName, p.ProfileName))
 	}
 	if expireAtTime-time.Now().Unix() < 60 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR,
+			util.CliShortName, p.ProfileName))
 	}
 	var at []byte
 	at, err = p.GetAccessToken()
 	if err != nil {
 		return util.UseTagError(err)
+	}
+	if p.SsoAuth.AccountId == util.NullString {
+		if p.SsoParam.AccountName == util.NullString {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+				p.ProfileName, util.CliShortName, p.ProfileName))
+		}
+
+		if err = getAccountId(p, string(at)); err != nil {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+				p.ProfileName, "AccountName", p.SsoParam.AccountName))
+		}
+	}
+	if p.SsoAuth.AgencyUrn == util.NullString {
+		if p.SsoParam.PermissionSetName == util.NullString {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+				p.ProfileName, util.CliShortName, p.ProfileName))
+		}
+		if err = getAgencyUrn(p, string(at), p.SsoAuth.AccountId); err != nil {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+				p.ProfileName, "PermissionSetName", p.SsoParam.PermissionSetName))
+		}
 	}
 	if err = getStsTokenAndAssignment(p, string(at)); err != nil {
 		return err

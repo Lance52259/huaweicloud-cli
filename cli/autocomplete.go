@@ -69,9 +69,10 @@ func (c *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	if strings.Contains(currentArgs, util.EqualSign) {
 		// 有等号时补全参数的value
 		return c.completeSysParamValues(ctx.Command)
-	} else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
+	}
+	if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
 		// 补全系统参数
-		return c.getSysCommandPromptSuggest(ctx, params)
+		return getSysCommandPromptSuggest(ctx, params)
 	}
 	// 获取所有服务
 	if serviceDefinitionList, err := resource.GetAllServices(ctx.Command.Conf.Configuration.Offline); err == nil {
@@ -91,7 +92,7 @@ func withCliFirst(param string) string {
 }
 
 // 补全系统命令参数时不重复提示已输入参数
-func (c *Complete) getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []prompt.Suggest {
+func getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []prompt.Suggest {
 	suggestList := make([]prompt.Suggest, 0)
 	var flag bool
 	if ctx.Command.GetHelp() {
@@ -232,7 +233,7 @@ func (c *Complete) completeUpdateParam(ctx *model.Context) []prompt.Suggest {
 	if strings.Contains(c.CurrentArgs, util.EqualSign) {
 		return c.completeSysParamValues(ctx.Command)
 	}
-	return c.getSysCommandPromptSuggest(ctx, config.GetUpdateParams())
+	return getSysCommandPromptSuggest(ctx, config.GetUpdateParams())
 }
 
 // 获取configure/log/template/meta的相关参数
@@ -254,7 +255,7 @@ func (c *Complete) getSystemCommandParam(ctx *model.Context) []prompt.Suggest {
 		if strings.Contains(c.CurrentArgs, util.EqualSign) {
 			return c.completeSysParamValues(ctx.Command)
 		}
-		return c.getSysCommandPromptSuggest(ctx, sysParameter)
+		return getSysCommandPromptSuggest(ctx, sysParameter)
 	}
 	return []prompt.Suggest{}
 }
@@ -365,7 +366,7 @@ func (c *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 		return paramSlice
 	}
 	// 校验参数合法性；非必要参数不展示；纯数组类型参数直接提示数字
-	return c.getApiParamPrompts(ctx, paramSlice)
+	return getApiParamPrompts(ctx, paramSlice)
 }
 
 // 当前region不正确时，提示正确的region值

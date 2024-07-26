@@ -503,7 +503,8 @@ func ssoDictCN() {
 	dictCN[MSG_SSO_REGION_TIPS] = "开通IAM身份中心实例所在的区域"
 	dictCN[MSG_SSO_ACCOUNT_NAME_TIPS] = "账号名"
 	dictCN[MSG_SSO_PERMISSION_SET_NAME_TIPS] = "权限集名称"
-	dictCN[MSG_SSO_PARAM_WRONG_ERROR] = "SSO登录失败,%s的值%s不存在"
+	dictCN[MSG_SSO_LOGIN_PARAM_WRONG_ERROR] = "SSO登录失败,%s的值%s不正确"
+	dictCN[MSG_SSO_PARAM_WRONG_ERROR] = "配置项%s中的参数%s的值%s不正确"
 	dictCN[MSG_ACCESS_TOKEN_EXPIRES_AT_WRONG_ERROR] = "accessTokenResult.expireAt的值不合法,请您执行`%s configure sso --cli-profile=%s`命令重新登录"
 }
 

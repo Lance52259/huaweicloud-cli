@@ -19,7 +19,7 @@ func dontContainsRegion(options common.InputParams) bool {
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
-func (c *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
+func getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
 	if err := compCtx.TransformInputParams(); err != nil {
 		return paramSlice
 	}

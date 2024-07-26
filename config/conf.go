@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -218,7 +218,8 @@ func needSsoLogin(c *configuration, paramMap common.InputParams) bool {
 	if !ok {
 		return false
 	}
-	return p.SsoAuth == nil || p.SsoAuth.AccountId == util.NullString || p.SsoAuth.AgencyUrn == util.NullString ||
+	return p.SsoAuth == nil || (p.SsoAuth.AccountId == util.NullString && p.SsoParam.AccountName == util.NullString) ||
+		(p.SsoAuth.AgencyUrn == util.NullString && p.SsoParam.PermissionSetName == util.NullString) ||
 		p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString ||
 		p.SsoAuth.AccessTokenResult.AccessToken == util.NullString
 }

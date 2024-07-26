@@ -46,6 +46,7 @@ func getResponseFileName(header http.Header) string {
 				continue
 			}
 			name := strings.Split(content, fileName)
+			// 2代表content中包含"fileName="或"name=",则需"="后的内容(即index为1)进行处理
 			if len(name) == 2 && len(name[1]) > 0 {
 				return standardDownloadFileName(name[1])
 			}

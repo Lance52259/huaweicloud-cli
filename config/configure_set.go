@@ -56,71 +56,70 @@ func autoSetMode(paramMap common.InputParams, certMode common.AuthMode) {
 	}
 }
 
-func setProfileValue(paramMap common.InputParams, profile *Profile) error {
+func setProfileValue(paramMap common.InputParams, p *Profile) error {
 	var err error
 	_, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
-	profile.setProfileName(profileName.Value)
+	p.setProfileName(profileName.Value)
 	modeKey, modeValue := GetReservedParamValue(paramMap, ModeOldParam)
-	if err = profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
+	if err = p.SetAuthMode(modeKey, modeValue.Value); err != nil {
 		return err
 	}
-	if err = setAuthParam(paramMap, profile); err != nil {
+	if err = setAuthParam(paramMap, p); err != nil {
 		return err
 	}
 	_, regionValue := GetReservedParamValue(paramMap, RegionOldParam)
-	profile.setRegion(regionValue.Value)
+	p.setRegion(regionValue.Value)
 
 	retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCountOldParam)
-	if err = profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
+	if err = p.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
 		return util.UseTagError(err)
 	}
 
 	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-	if err = profile.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, true); err != nil {
+	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, true); err != nil {
 		return err
 	}
 
 	_, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
-	profile.setExpiredTime(expiresAtParamValue.Value)
+	p.setExpiredTime(expiresAtParamValue.Value)
 
 	readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeoutOldParam)
-	if err = profile.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
+	if err = p.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 	connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeoutOldParam)
-	if err = profile.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
+	if err = p.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 
 	systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, ProjectIdOldParam)
-	if err = profile.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
+	if err = p.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
 		return util.UseTagError(err)
 	}
 
 	if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainIdOldParam); domainIdValue.Value != util.NullString {
-		if profile.AuthMode != common.AkSk {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
+		if p.AuthMode != common.AkSk {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(p.AuthMode)))
 		}
-		if err = profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
+		if err = p.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
 			return util.UseTagError(err)
 		}
 	}
-
 	return nil
 }
 
-func setAuthParam(paramMap common.InputParams, profile *Profile) error {
-	setAgAuthParam(paramMap, profile)
-	setSsoAuthParam(paramMap, profile)
+func setAuthParam(paramMap common.InputParams, p *Profile) error {
+	setAgAuthParam(paramMap, p)
+	setSsoAuthParam(paramMap, p)
 
-	if err := SetAKSKAuthParam(paramMap, profile); err != nil {
+	if err := SetAKSKAuthParam(paramMap, p); err != nil {
 		return err
 	}
 	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthTokenOldParam)
-	return profile.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
+	return p.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
 }
 
-// 向配置项中设置SSO模式相关参数,并返回是否修改了SSO模式相关参数的内容
+// 向配置项中设置SSO模式相关参数,并清空错误的认证信息
 func setSsoAuthParam(paramMap common.InputParams, p *Profile) {
 	_, ssoStartUrl := GetReservedParamValue(paramMap, SsoStartUrl)
 	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
@@ -147,7 +146,7 @@ func setSsoAuthParam(paramMap common.InputParams, p *Profile) {
 }
 
 // 判断是否修改了SSO模式相关的参数信息
-func isSsoParamChange(profile *Profile, paramMap common.InputParams) (loginParam, accountName, permissionSetName bool) {
+func isSsoParamChange(p *Profile, paramMap common.InputParams) (loginParam, accountName, permissionSetName bool) {
 	if !AnyTargetParamExist(SsoAuthentication, paramMap) {
 		return
 	}
@@ -156,23 +155,23 @@ func isSsoParamChange(profile *Profile, paramMap common.InputParams) (loginParam
 	sanName, sanValue := GetReservedParamValue(paramMap, SsoAccountName)
 	psnName, psnValue := GetReservedParamValue(paramMap, SsoPermissionSetName)
 	if ssuName != util.NullString || srName != util.NullString {
-		if profile.SsoParam == nil {
+		if p.SsoParam == nil {
 			loginParam = true
 		} else {
-			if ssuName != util.NullString && ssuValue.Value != profile.SsoParam.StartUrl {
+			if ssuName != util.NullString && ssuValue.Value != p.SsoParam.StartUrl {
 				loginParam = true
-			} else if srName != util.NullString && srValue.Value != profile.SsoParam.SsoRegion {
+			} else if srName != util.NullString && srValue.Value != p.SsoParam.SsoRegion {
 				loginParam = true
 			}
 		}
 	}
 	if sanName != util.NullString {
-		if profile.SsoParam == nil || sanValue.Value != profile.SsoParam.AccountName {
+		if p.SsoParam == nil || sanValue.Value != p.SsoParam.AccountName {
 			accountName = true
 		}
 	}
 	if psnName != util.NullString {
-		if profile.SsoParam == nil || psnValue.Value != profile.SsoParam.PermissionSetName {
+		if p.SsoParam == nil || psnValue.Value != p.SsoParam.PermissionSetName {
 			permissionSetName = true
 		}
 	}
@@ -180,29 +179,29 @@ func isSsoParamChange(profile *Profile, paramMap common.InputParams) (loginParam
 }
 
 // 向配置项中设置委托模式相关参数
-func setAgAuthParam(paramMap common.InputParams, profile *Profile) {
+func setAgAuthParam(paramMap common.InputParams, p *Profile) {
 	_, agDomainId := GetReservedParamValue(paramMap, AgDomainId)
 	_, agDomainName := GetReservedParamValue(paramMap, AgDomainName)
 	_, agName := GetReservedParamValue(paramMap, AgName)
 	_, sourceProfileValue := GetReservedParamValue(paramMap, SourceProfile)
-	profile.setAgencyDelegating(agDomainId.Value, agDomainName.Value, agName.Value)
-	profile.setSourceProfile(sourceProfileValue.Value)
+	p.setAgencyDelegating(agDomainId.Value, agDomainName.Value, agName.Value)
+	p.setSourceProfile(sourceProfileValue.Value)
 }
 
 // SetAKSKAuthParam 向配置项中设置AKSK模式相关参数
-func SetAKSKAuthParam(paramMap common.InputParams, profile *Profile) error {
+func SetAKSKAuthParam(paramMap common.InputParams, p *Profile) error {
 	akName, akValue := GetReservedParamValue(paramMap, AccessKeyOldParam)
 	skName, skValue := GetReservedParamValue(paramMap, SecretKeyOldParam)
 	var err error
 	if akName != util.NullString && skName != util.NullString {
-		if err = profile.checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value)); err != nil {
+		if err = p.checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
-		if err = profile.SetAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
+		if err = p.SetAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
 		stName, stValue := GetReservedParamValue(paramMap, SecurityTokenOldParam)
-		if err = profile.SetSecToken(stName, []byte(stValue.Value)); err != nil {
+		if err = p.SetSecToken(stName, []byte(stValue.Value)); err != nil {
 			return err
 		}
 	}

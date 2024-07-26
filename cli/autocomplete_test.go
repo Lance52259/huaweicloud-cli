@@ -93,18 +93,17 @@ func TestGetSysCommandPromptSuggest_Configure(t *testing.T) {
 	if err != nil {
 		return
 	}
-	complete := &Complete{}
 	ctx.InputParams = common.InputParams{config.ModeParam: &common.InputParam{Value: string(common.AkSk), IsCustom: false}}
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	result := complete.getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
+	result := getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
 	assert.Len(t, result, len(config.GetConfigureSetParams())-7)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
 
 	ctx.InputParams = common.InputParams{config.CustomParam: &common.InputParam{Value: util.TrueStr, IsCustom: false}}
 	ctx.Command.Operation = config.DeleteOperation
-	result = complete.getSysCommandPromptSuggest(ctx, config.GetConfigureDeleteParams())
+	result = getSysCommandPromptSuggest(ctx, config.GetConfigureDeleteParams())
 	assert.Len(t, result, len(config.GetConfigureDeleteParams())-1)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)})
@@ -120,13 +119,12 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 		return
 	}
 	paramList := []string{config.ProfileParam, config.Interactive}
-	complete := &Complete{}
-	result := complete.getSysCommandPromptSuggest(ctx, paramList)
+	result := getSysCommandPromptSuggest(ctx, paramList)
 	expectedResult := []prompt.Suggest{{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)}}
 	assert.Equal(t, expectedResult, result)
 
 	ctx.InputParams = common.InputParams{"--deBug": &common.InputParam{Value: util.NullString, IsCustom: false}, config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
-	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
+	result = getSysCommandPromptSuggest(ctx, getSysParams())
 	assert.Len(t, result, len(getSysParams())-11)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + util.Debug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.RegionParam, Description: util.GetMessage(util.MSG_REGION_USAGE_TIPS)})
@@ -137,18 +135,18 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 
 	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	ctx.Command.SetHelp(true)
-	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
+	result = getSysCommandPromptSuggest(ctx, getSysParams())
 	assert.Len(t, result, 0)
 	ctx.Command.SetHelp(false)
 
-	complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
+	complete := Complete{Parameter: []string{"--Debug", "--level=ss", "--cli-profile=xx"}}
 	params, err := buildInputParams(ctx.Command, complete.Parameter)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	ctx.InputParams = params
-	result = complete.getSysCommandPromptSuggest(ctx, getSysParams())
+	result = getSysCommandPromptSuggest(ctx, getSysParams())
 	assert.Len(t, result, len(getSysParams())-11)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AccessKeyParam,
 		Description: util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName)})
