@@ -140,6 +140,8 @@ func TestGetStsTokenBySso(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName)))
 
 	err = p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now + 600)})
+	p.SsoAuth.AccountId = "test_account_id"
+	p.SsoAuth.AgencyUrn = "test_agency_urn"
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -154,4 +156,88 @@ func TestGetStsTokenBySso(t *testing.T) {
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}
+}
+
+func TestGetStsTokenBySso_No_Account_Id_And_No_Account_Name(t *testing.T) {
+	nowTime := time.Now().Unix()
+	testConf := &config.Conf{}
+	testConf.CreateConfiguration()
+	assert.Nil(t, testConf.GetErr)
+	if testConf.GetErr != nil {
+		return
+	}
+	p, _ := testConf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(nowTime + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = GetStsTokenBySso(testConf, &p)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+		p.ProfileName, util.CliShortName, p.ProfileName)))
+}
+
+func TestGetStsTokenBySso_No_Account_Id_Has_Account_Name(t *testing.T) {
+	testConf := &config.Conf{}
+	testConf.CreateConfiguration()
+	assert.Nil(t, testConf.GetErr)
+	if testConf.GetErr != nil {
+		return
+	}
+	testProfile, _ := testConf.Configuration.GetProfile("test")
+	testProfile.AuthMode = common.Sso
+	err := testProfile.SetAccessTokenResult(&config.AccessTokenResult{
+		AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	testProfile.SsoParam = &config.SsoParam{AccountName: "test_account_name"}
+	err = GetStsTokenBySso(testConf, &testProfile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+		testProfile.ProfileName, "AccountName", testProfile.SsoParam.AccountName)))
+}
+
+func TestGetStsTokenBySso_No_Agency_Urn_And_No_Permission_Set_Name(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{
+		AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_account_id"
+	err = GetStsTokenBySso(conf, &p)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+		p.ProfileName, util.CliShortName, p.ProfileName)))
+}
+
+func TestGetStsTokenBySso_No_Agency_Urn_Has_Permission_Set_Name(t *testing.T) {
+	now := time.Now().Unix()
+	testConf := &config.Conf{}
+	testConf.CreateConfiguration()
+	assert.Nil(t, testConf.GetErr)
+	if testConf.GetErr != nil {
+		return
+	}
+	p, _ := testConf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_account_id"
+	p.SsoParam = &config.SsoParam{PermissionSetName: "test_permission_name"}
+	err = GetStsTokenBySso(testConf, &p)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+		p.ProfileName, "PermissionSetName", p.SsoParam.PermissionSetName)))
 }

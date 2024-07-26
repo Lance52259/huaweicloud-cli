@@ -69,12 +69,12 @@ func obtainPermissionSetNameFromRsp(rsp *http.Response) (map[string]string, erro
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no permission set message."))
 	}
 	for _, permissionSetNameInf := range permissionSetNameList {
-		accountIdMap, ok := permissionSetNameInf.(map[string]interface{})
+		permissionSetNameMap, ok := permissionSetNameInf.(map[string]interface{})
 		if !ok {
 			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Permission set message not map type."))
 		}
-		if permissionSetName, ok := accountIdMap["permission_set_name"].(string); ok && permissionSetName != util.NullString {
-			if agencyUrn, ok := accountIdMap["agency_urn"].(string); ok && agencyUrn != util.NullString {
+		if permissionSetName, ok := permissionSetNameMap["permission_set_name"].(string); ok && permissionSetName != util.NullString {
+			if agencyUrn, ok := permissionSetNameMap["agency_urn"].(string); ok && agencyUrn != util.NullString {
 				permissionSetNames[permissionSetName] = agencyUrn
 			}
 		}

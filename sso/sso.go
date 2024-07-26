@@ -262,33 +262,26 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	if isStsTokenValid(p.SsoAuth.StsToken) {
 		return nil
 	}
-	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
+	err := checkAccessTokenExpireAtTime(p)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
-			p.ProfileName, util.CliShortName, p.ProfileName))
-	}
-	if expireAtTime-time.Now().Unix() < 60 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR,
-			util.CliShortName, p.ProfileName))
+		return err
 	}
 	var at []byte
-	at, err = p.GetAccessToken()
-	if err != nil {
+	if at, err = p.GetAccessToken(); err != nil {
 		return util.UseTagError(err)
 	}
 	if p.SsoAuth.AccountId == util.NullString {
-		if p.SsoParam.AccountName == util.NullString {
+		if p.SsoParam == nil || p.SsoParam.AccountName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
 				p.ProfileName, util.CliShortName, p.ProfileName))
 		}
-
 		if err = getAccountId(p, string(at)); err != nil {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
 				p.ProfileName, "AccountName", p.SsoParam.AccountName))
 		}
 	}
 	if p.SsoAuth.AgencyUrn == util.NullString {
-		if p.SsoParam.PermissionSetName == util.NullString {
+		if p.SsoParam == nil || p.SsoParam.PermissionSetName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
 				p.ProfileName, util.CliShortName, p.ProfileName))
 		}
@@ -303,6 +296,19 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	util.ClearByteMemory(at)
 	if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 		util.DebugAndLog(fmt.Sprintf("Record the sso auth message to profile %s failed.", p.ProfileName))
+	}
+	return nil
+}
+
+func checkAccessTokenExpireAtTime(p *config.Profile) error {
+	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+			p.ProfileName, util.CliShortName, p.ProfileName))
+	}
+	if expireAtTime-time.Now().Unix() < 60 {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR,
+			util.CliShortName, p.ProfileName))
 	}
 	return nil
 }

@@ -154,10 +154,10 @@ func TestCheckWaitParam_Interval(t *testing.T) {
 	waitParam["timeout"] = float64(5)
 	waitParam["interval"] = "2"
 	wait, err := checkWaitParam(waitParam)
-	assert.Equal(t, "len(vpcs)", wait.Expr)
-	assert.Equal(t, "5", wait.To)
 	assert.Equal(t, 5, wait.Timeout)
 	assert.Equal(t, 0, wait.Interval)
+	assert.Equal(t, "len(vpcs)", wait.Expr)
+	assert.Equal(t, "5", wait.To)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "interval",
 		util.GetMessage(util.MSG_PARAM_WAITER_INT_TYPE_ERROR))))
 	assert.Len(t, waitParam, 1)

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package util
 
 import (
@@ -38,13 +38,12 @@ func TestDecrypt_SM4_Incorrect(t *testing.T) {
 	if err != nil {
 		return
 	}
-	text := "helloWord"
-	enText, err := GetDeaEncryptor(dea).Encrypt([]byte(text), []byte(gmKey), []byte(gmNonce))
+	encryptText, err := GetDeaEncryptor(dea).Encrypt([]byte(text), []byte(gmKey), []byte(gmNonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	deText, err := GetDeaEncryptor(dea).Decrypt(enText, []byte(gmKey), []byte(gmNonce))
+	deText, err := GetDeaEncryptor(dea).Decrypt(encryptText, []byte(gmKey), []byte(gmNonce))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -55,23 +54,23 @@ func TestDecrypt_SM4_Incorrect(t *testing.T) {
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	_, err = GetDeaEncryptor(dea).Decrypt([]byte(text), []byte(gmKey), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(append([]byte{enText[0] + 1}, enText[1:]...), []byte(gmKey), []byte(gmNonce))
+	_, err = GetDeaEncryptor(dea).Decrypt(append([]byte{encryptText[0] + 1}, encryptText[1:]...), []byte(gmKey), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(append(enText[:len(enText)-1], enText[len(enText)-1]+1), []byte(gmKey), []byte(gmNonce))
+	_, err = GetDeaEncryptor(dea).Decrypt(append(encryptText[:len(encryptText)-1], encryptText[len(encryptText)-1]+1), []byte(gmKey), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	// 对称密钥错误
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(NullString), []byte(gmNonce))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, []byte(NullString), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, append([]byte{gmKey[0] + 1}, gmKey[1:]...), []byte(gmNonce))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, append([]byte{gmKey[0] + 1}, gmKey[1:]...), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, append([]byte(gmKey[:len(gmKey)-1]), gmKey[len(gmKey)-1]+1), []byte(gmNonce))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, append([]byte(gmKey[:len(gmKey)-1]), gmKey[len(gmKey)-1]+1), []byte(gmNonce))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 	// 初始向量错误
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(gmKey), []byte(NullString))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, []byte(gmKey), []byte(NullString))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(gmKey), append([]byte{gmNonce[0] + 1}, gmNonce[1:]...))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, []byte(gmKey), append([]byte{gmNonce[0] + 1}, gmNonce[1:]...))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
-	_, err = GetDeaEncryptor(dea).Decrypt(enText, []byte(gmKey), append([]byte(gmNonce[:len(gmNonce)-1]), gmNonce[len(gmNonce)-1]+1))
+	_, err = GetDeaEncryptor(dea).Decrypt(encryptText, []byte(gmKey), append([]byte(gmNonce[:len(gmNonce)-1]), gmNonce[len(gmNonce)-1]+1))
 	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_CONFIG_READ_FILE_ERROR, GetMessageWithOneParam(MSG_CONFIG_DESTROYED_ERROR, CliShortName))))
 }
 
@@ -82,9 +81,9 @@ func TestEncrypt_Decrypt_SM4_Correct(t *testing.T) {
 	if err != nil {
 		return
 	}
-	testText := []string{"helloWord", "1234567890abcdef", "1234567890abcdefg", "1234567890abcdef1234567890abcde"}
-	for _, text := range testText {
-		enText, err := GetDeaEncryptor(dea).Encrypt([]byte(text), []byte(gmKey), []byte(gmNonce))
+	testMsgList := []string{"helloWord", "1234567890abcdef", "1234567890abcdefg", "1234567890abcdef1234567890abcde"}
+	for _, msg := range testMsgList {
+		enText, err := GetDeaEncryptor(dea).Encrypt([]byte(msg), []byte(gmKey), []byte(gmNonce))
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -94,7 +93,7 @@ func TestEncrypt_Decrypt_SM4_Correct(t *testing.T) {
 		if err != nil {
 			return
 		}
-		assert.Equal(t, text, string(deText))
+		assert.Equal(t, msg, string(deText))
 	}
 }
 
