@@ -1,5 +1,5 @@
 // Package sso
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package sso
 
 import (
@@ -42,7 +42,7 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 	if err = getSsoToken(p); err != nil {
 		config.HandleEOFErr(err.Error())
 		// SSO登录失败时,不保留access token、AccountId、AgencyUrn信息
-		p.ResetSsoAuth()
+		p.ResetSsoAllAuth()
 		if err = conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
 			util.DebugAndLog(fmt.Sprintf("Record sso param message to profile %s failed.", p.ProfileName))
 		} else if profileKey, _ := config.GetReservedParamValue(paramMap, config.ProfileOldParam); profileKey == util.NullString {
@@ -57,12 +57,22 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 	}
 }
 
-// 根据access Token获取AccountId和AgencyUrn
-func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
+// 根据access Token获取AccountId
+func getAccountId(p *config.Profile, at string) error {
 	accountIds, err := sendRequestForAccountId(at)
 	if err != nil {
 		return err
 	}
+	if p.SsoParam.AccountName != util.NullString {
+		accountId, ok := accountIds[p.SsoParam.AccountName]
+		if !ok {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_LOGIN_PARAM_WRONG_ERROR,
+				"AccountName", p.SsoParam.AccountName))
+		}
+		p.SsoAuth.AccountId = accountId
+		return nil
+	}
+
 	accountIdQue := buildAccountIdQue(accountIds)
 	accountIdAnw := struct {
 		AccountName string
@@ -74,26 +84,42 @@ func getAccountIdAndAgencyUrn(p *config.Profile, at string) error {
 	if !ok {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "no accountId"))
 	}
-	agencyNames, err := sendRequestForAgencyName(at, accountId)
+
+	p.SsoAuth.AccountId = accountId
+	return nil
+}
+
+// 根据access Token、account Id获取AgencyUrn
+func getAgencyUrn(p *config.Profile, at string, accountId string) error {
+	permissionSetNames, err := sendRequestForPermissionSetName(at, accountId)
 	if err != nil {
 		return err
 	}
 
-	agencyNameQue := buildAgencyNameQue(agencyNames)
-	agencyNameAnw := struct {
-		AgencyName string
+	if p.SsoParam.PermissionSetName != util.NullString {
+		agencyUrn, ok := permissionSetNames[p.SsoParam.PermissionSetName]
+		if !ok {
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SSO_LOGIN_PARAM_WRONG_ERROR,
+				"PermissionSetName", p.SsoParam.PermissionSetName))
+		}
+		p.SsoAuth.AgencyUrn = agencyUrn
+		return nil
+	}
+
+	permissionSetNameQue := buildPermissionSetNameQue(permissionSetNames)
+	permissionSetNameAnw := struct {
+		PermissionSetName string
 	}{}
 
-	// 选择账号名称和委托名称
-	if err = survey.Ask(agencyNameQue, &agencyNameAnw); err != nil {
+	// 选择权限集名称
+	if err = survey.Ask(permissionSetNameQue, &permissionSetNameAnw); err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
-	agencyUrn, ok := agencyNames[agencyNameAnw.AgencyName]
+	agencyUrn, ok := permissionSetNames[permissionSetNameAnw.PermissionSetName]
 	if !ok {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "no agencyUrn"))
 	}
 
-	p.SsoAuth.AccountId = accountId
 	p.SsoAuth.AgencyUrn = agencyUrn
 	return nil
 }
@@ -114,17 +140,17 @@ func buildAccountIdQue(accountIds map[string]string) []*survey.Question {
 	}
 }
 
-func buildAgencyNameQue(agencyNames map[string]string) []*survey.Question {
-	agencyNameList := make([]string, 0)
-	for agencyName := range agencyNames {
-		agencyNameList = append(agencyNameList, agencyName)
+func buildPermissionSetNameQue(permissionSetNames map[string]string) []*survey.Question {
+	permissionSetNameList := make([]string, 0)
+	for permissionSetName := range permissionSetNames {
+		permissionSetNameList = append(permissionSetNameList, permissionSetName)
 	}
 	return []*survey.Question{
 		{
-			Name: "agencyName",
+			Name: "permissionSetName",
 			Prompt: &survey.Select{
-				Message: "Choose agency name:",
-				Options: agencyNameList,
+				Message: "Choose permission set name:",
+				Options: permissionSetNameList,
 			},
 		},
 	}
@@ -151,7 +177,31 @@ func getSsoToken(p *config.Profile) error {
 
 	// 跳转页面,进行用户登录
 	msg := visitBrowser(deviceCode.VerificationUri)
+	// 避免for循环获取AccountToken过程中打印过多debug信息，设置DebugMode为false
+	tempDebugMode := util.DebugMode
+	util.DebugMode = false
+	// STEP 03 循环获取access token
+	var accessTokenResult *config.AccessTokenResult
+	accessTokenResult, err = getAccountToken(p, deviceCode, msg)
+	if err != nil {
+		return err
+	}
+	// 将accessToken加密设置给profile
+	if err = p.SetAccessTokenResult(accessTokenResult); err != nil {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+	}
+	util.DebugMode = tempDebugMode
+	// STEP 04 获取AccountId
+	if err = getAccountId(p, accessTokenResult.AccessToken); err != nil {
+		return err
+	}
+	// STEP 05 获取AgencyUrn
+	return getAgencyUrn(p, accessTokenResult.AccessToken, p.SsoAuth.AccountId)
+}
+
+func getAccountToken(p *config.Profile, deviceCode *DeviceCode, msg string) (*config.AccessTokenResult, error) {
 	var flag bool
+	var err error
 	var accessTokenResult *config.AccessTokenResult
 	wg := &sync.WaitGroup{}
 	wg.Add(1)
@@ -162,10 +212,6 @@ func getSsoToken(p *config.Profile) error {
 		util.SpinnerDuringBusy(sig, msg)
 		wg.Done()
 	}()
-	// 避免for循环过程中打印过多debug信息，设置DebugMode为false
-	tempDebugMode := util.DebugMode
-	util.DebugMode = false
-	// STEP 03 循环获取access token
 	for {
 		// 如果已超出DeviceCode的有效时间，则结束循环
 		if time.Now().Unix() > deviceCode.ExpireAt {
@@ -174,7 +220,7 @@ func getSsoToken(p *config.Profile) error {
 			break
 		}
 		model.SleepRandomTime(2, 5)
-		accessTokenResult, flag, err = sendRequestForAccessToken(sa.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl)
+		accessTokenResult, flag, err = sendRequestForAccessToken(p.SsoAuth.ClientIdAndSecret, deviceCode.DeviceCode, p.SsoParam.StartUrl)
 		if err == nil || !flag {
 			break
 		}
@@ -182,16 +228,7 @@ func getSsoToken(p *config.Profile) error {
 	// 向通道发送数据，通知spinner停止，并删除等待打印痕迹
 	sig <- struct{}{}
 	wg.Wait()
-	if err != nil {
-		return err
-	}
-	// 将accessToken加密设置给profile
-	if err = p.SetAccessTokenResult(accessTokenResult); err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-	}
-	util.DebugMode = tempDebugMode
-	// STEP 04 获取tAccountId、AgencyUrn
-	return getAccountIdAndAgencyUrn(p, accessTokenResult.AccessToken)
+	return accessTokenResult, err
 }
 
 // 跳转浏览器进行SSO登录
@@ -225,17 +262,33 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	if isStsTokenValid(p.SsoAuth.StsToken) {
 		return nil
 	}
-	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
+	err := checkAccessTokenExpireAtTime(p)
 	if err != nil {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
-	}
-	if expireAtTime-time.Now().Unix() < 60 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName))
+		return err
 	}
 	var at []byte
-	at, err = p.GetAccessToken()
-	if err != nil {
+	if at, err = p.GetAccessToken(); err != nil {
 		return util.UseTagError(err)
+	}
+	if p.SsoAuth.AccountId == util.NullString {
+		if p.SsoParam == nil || p.SsoParam.AccountName == util.NullString {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+				p.ProfileName, util.CliShortName, p.ProfileName))
+		}
+		if err = getAccountId(p, string(at)); err != nil {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+				p.ProfileName, "AccountName", p.SsoParam.AccountName))
+		}
+	}
+	if p.SsoAuth.AgencyUrn == util.NullString {
+		if p.SsoParam == nil || p.SsoParam.PermissionSetName == util.NullString {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+				p.ProfileName, util.CliShortName, p.ProfileName))
+		}
+		if err = getAgencyUrn(p, string(at), p.SsoAuth.AccountId); err != nil {
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
+				p.ProfileName, "PermissionSetName", p.SsoParam.PermissionSetName))
+		}
 	}
 	if err = getStsTokenAndAssignment(p, string(at)); err != nil {
 		return err
@@ -243,6 +296,19 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 	util.ClearByteMemory(at)
 	if err = c.Configuration.ModifyAndSaveProfile(*p); err != nil {
 		util.DebugAndLog(fmt.Sprintf("Record the sso auth message to profile %s failed.", p.ProfileName))
+	}
+	return nil
+}
+
+func checkAccessTokenExpireAtTime(p *config.Profile) error {
+	expireAtTime, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)
+	if err != nil {
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
+			p.ProfileName, util.CliShortName, p.ProfileName))
+	}
+	if expireAtTime-time.Now().Unix() < 60 {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR,
+			util.CliShortName, p.ProfileName))
 	}
 	return nil
 }

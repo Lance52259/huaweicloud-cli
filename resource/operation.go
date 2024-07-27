@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -256,7 +256,7 @@ func getNonMultipleOperationsFromOriginRemote(command *model.Command) (*Operatio
 	return operationList, err
 }
 
-// 调用APIE接口，获取"非多版本服务"的Operation列表
+// 调用APIExplorer服务接口，获取"非多版本服务"的Operation列表
 func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*OperationList, error) {
 	var responseBodyBytes []byte
 	var err error
@@ -286,7 +286,7 @@ func getNonMultipleOperationsFromAPIERemote(command *model.Command) (*OperationL
 	return operationList, nil
 }
 
-// 调用APIE接口，获取"多版本服务"的Operation列表
+// 调用APIExplorer服务接口，获取"多版本服务"的Operation列表
 func getMultipleOperationsFromAPIERemote(command *model.Command, versions []string) (*OperationList, error) {
 	operationList := &OperationList{IsMultiple: command.IsMultipleVersion, ApiList: map[string]OperationDefinition{}}
 	if len(versions) == 0 {
@@ -329,7 +329,7 @@ func getMultipleOperationsFromAPIERemote(command *model.Command, versions []stri
 	return operationList, nil
 }
 
-// 调用APIE接口返回的operation列表信息保存在入参的operationList中
+// 调用APIExplorer服务接口返回的operation列表信息保存在入参的operationList中
 func parseAPIEOperations(bodyByte []byte, operationList *OperationList) (uint16, error) {
 	var apiCount uint16
 	dataMap := make(map[string]interface{})

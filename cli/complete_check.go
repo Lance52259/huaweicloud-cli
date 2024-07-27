@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -19,7 +19,7 @@ func dontContainsRegion(options common.InputParams) bool {
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
-func (complete *Complete) getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
+func getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []prompt.Suggest {
 	if err := compCtx.TransformInputParams(); err != nil {
 		return paramSlice
 	}
@@ -162,9 +162,9 @@ func buildTotalMatchArrayPrompt(apiParam common.InnerParam, inputParamKeys []str
 }
 
 // 补全系统命令参数，对已输入paramKey校验（即当前命令是否允许输入该参数）
-func (complete *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
-	if model.IsParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
-		paramKey, paramValue := model.GetParamDetail(complete.CurrentArgs)
+func (c *Complete) checkSysParamLegal(ctx *model.Context, paramCommand []string) bool {
+	if model.IsParam(c.CurrentArgs) && strings.Contains(c.CurrentArgs, util.EqualSign) {
+		paramKey, paramValue := model.GetParamDetail(c.CurrentArgs)
 		ctx.InputParams[paramKey] = &common.InputParam{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
 	}
 	var isAllowed bool
@@ -227,10 +227,10 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 }
 
 // 仅输入系统命令service的情况下，判断已输入的参数是否合法
-func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
+func (c *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) bool {
 	paramList, ok := model.GetSystemParamMap()[ctx.Command.Service]
 	if !ok {
-		return complete.checkSysParamLegal(ctx, model.SysParamWhiteList)
+		return c.checkSysParamLegal(ctx, model.SysParamWhiteList)
 	}
 	var allowParams []string
 	allParams := map[string]bool{}
@@ -244,5 +244,5 @@ func (complete *Complete) checkSysParamLegalWhenOnlyService(ctx *model.Context) 
 			allowParams = append(allowParams, param)
 		}
 	}
-	return complete.checkSysParamLegal(ctx, allowParams)
+	return c.checkSysParamLegal(ctx, allowParams)
 }

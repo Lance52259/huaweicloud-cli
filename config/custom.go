@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package config
 
 import (
@@ -126,15 +126,15 @@ func (c *configuration) saveCustomParam(profile Profile) {
 }
 
 // 修改profile内容并将该profile设为CurrentProfile
-func (c *configuration) modifyAndSetCurrentProfile(profile Profile) {
-	c.addProfile(profile)
-	c.setCurrentProfile(profile.ProfileName)
+func (c *configuration) modifyAndSetCurrentProfile(p Profile) {
+	c.addProfile(p)
+	c.setCurrentProfile(p.ProfileName)
 }
 
 // 初始化profile的custom
-func initProfileCustomParam(profile *Profile) {
-	if profile.CustomParam == nil {
-		profile.CustomParam = Customs{}
+func initProfileCustomParam(p *Profile) {
+	if p.CustomParam == nil {
+		p.CustomParam = Customs{}
 	}
 }
 

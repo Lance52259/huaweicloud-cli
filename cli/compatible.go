@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package cli
 
 import (
@@ -16,16 +16,17 @@ func Compatible() {
 
 	// 修改XXX.log.XXX名称为XXX.XXX.log
 	logFile, err := os.ReadDir(common.GetLogPath())
-	if err == nil {
-		for _, fi := range logFile {
-			if fi.IsDir() || !strings.HasPrefix(fi.Name(), util.CliShortName+util.CliLogFileSuffix) {
-				continue
-			}
-			nameList := strings.Split(fi.Name(), util.Separator)
-			if len(nameList) == 3 {
-				newLogName := util.CliShortName + util.Separator + nameList[2] + util.CliLogFileSuffix
-				_ = util.RenamePath(filepath.Join(common.GetLogPath(), fi.Name()), filepath.Join(common.GetLogPath(), newLogName))
-			}
+	if err != nil {
+		return
+	}
+	for _, fi := range logFile {
+		if fi.IsDir() || !strings.HasPrefix(fi.Name(), util.CliShortName+util.CliLogFileSuffix) {
+			continue
+		}
+		nameList := strings.Split(fi.Name(), util.Separator)
+		if len(nameList) == 3 {
+			newLogName := util.CliShortName + util.Separator + nameList[2] + util.CliLogFileSuffix
+			_ = util.RenamePath(filepath.Join(common.GetLogPath(), fi.Name()), filepath.Join(common.GetLogPath(), newLogName))
 		}
 	}
 }

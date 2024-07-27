@@ -81,6 +81,8 @@ const (
 	SourceProfile          = "cli-source-profile"
 	SsoStartUrl            = "cli-sso-start-url"
 	SsoRegion              = "cli-sso-region"
+	SsoAccountName         = "cli-sso-account-name"
+	SsoPermissionSetName   = "cli-sso-permission-set-name"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"
@@ -136,7 +138,7 @@ var (
 	AkSkAuthentication       = []string{AccessKeyOldParam, SecretKeyOldParam, SecurityTokenOldParam}
 	AccountAuthentication    = []string{UserNameOldParam, PasswordOldParam, DomainOldParam}
 	TokenAuthentication      = []string{XAuthTokenOldParam}
-	SsoAuthentication        = []string{SsoStartUrl, SsoRegion}
+	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoAccountName, SsoPermissionSetName}
 	DeaParams                = []string{LocalDea}
 )
 

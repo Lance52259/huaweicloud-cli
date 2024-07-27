@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package model
 
 import (
@@ -214,5 +214,5 @@ func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Dur
 }
 
 func isConnectError(statusCode int) bool {
-	return statusCode == 503
+	return statusCode == connectErrorStatusCode
 }

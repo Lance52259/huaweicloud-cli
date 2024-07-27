@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -39,7 +39,7 @@ func getVersionsFromOriginRemote(command *model.Command) ([]string, error) {
 	return parseOriginVersions(command, responseBodyBytes)
 }
 
-// 调用APIE接口，远程获取服务版本号
+// 调用APIExplorer服务接口，远程获取服务版本号
 func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 	var responseBodyBytes []byte
 	var err error
@@ -65,7 +65,7 @@ func getVersionsFromAPIERemote(command *model.Command) ([]string, error) {
 	return parseVersions(definition.Versions), nil
 }
 
-// 解析调用APIE接口远程获取的version列表
+// 解析调用APIExplorer服务接口远程获取的version列表
 func parseAPIEVersions(bodyByte []byte, versionList *VersionDefinition) (uint16, error) {
 	dataMap := make(map[string]interface{})
 	if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {

@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -20,9 +20,9 @@ func checkParamFormat(param string) bool {
 
 	if model.IsParam(param) {
 		idx := strings.Index(param, util.EqualSign)
+		// 参数类型为--key=value,故"="的索引大于2小于len(param)-1,代表key,value不为空
 		return idx > 2 && idx <= len(param)-1
 	}
-
 	return false
 }
 
@@ -244,7 +244,7 @@ func checkCompParamFormatAndDup(complete *Complete) bool {
 }
 
 func removeSystemParam(params common.InputParams, targetParams ...string) {
-	// 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
+	// 移除--debug,-y,--dryrun,--help等选项,因入参中此参数可忽略大小写,故使用strings.EqualFold()
 	targetKeyInMap := make([]string, 0)
 	for paramKey, paramValue := range params {
 		for _, v := range targetParams {

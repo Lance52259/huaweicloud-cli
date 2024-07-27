@@ -1,5 +1,5 @@
 // Package system
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -68,7 +68,7 @@ func checkGroupedAuthParams(params common.InputParams) error {
 		}
 	}
 	// cli-sso-start-url/cli-sso-region必须同时传入
-	if config.AnyTargetParamExist(config.SsoAuthentication, params) {
+	if config.AnyTargetParamExist([]string{config.SsoStartUrl, config.SsoRegion}, params) {
 		if err := config.AllParamForSsoExist(params); err != nil {
 			return err
 		}

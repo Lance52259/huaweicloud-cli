@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package util
 
 import (
@@ -42,11 +42,13 @@ func getResponseFileName(header http.Header) string {
 	}
 	for _, content := range header.Values("Content-Disposition") {
 		for _, fileName := range []string{"fileName=", "name="} {
-			if strings.Contains(content, fileName) {
-				name := strings.Split(content, fileName)
-				if len(name) == 2 && len(name[1]) > 0 {
-					return standardDownloadFileName(name[1])
-				}
+			if !strings.Contains(content, fileName) {
+				continue
+			}
+			name := strings.Split(content, fileName)
+			// 2代表content中包含"fileName="或"name=",则需"="后的内容(即index为1)进行处理
+			if len(name) == 2 && len(name[1]) > 0 {
+				return standardDownloadFileName(name[1])
 			}
 		}
 	}
@@ -73,7 +75,8 @@ func RecordRequestId(response *http.Response, debugFlag bool) {
 		logStr := fmt.Sprintf("API response X-Request-Id is %s, status code is %v.", requestId, response.StatusCode)
 		if debugFlag {
 			CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId))
-		} else if response.Request != nil {
+		}
+		if response.Request != nil {
 			logStr = fmt.Sprintf("URL: %s, %s", response.Request.URL.String(), logStr)
 		}
 		if IsSuccess(response.StatusCode) {

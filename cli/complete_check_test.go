@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
 package cli
 
 import (
@@ -119,24 +119,23 @@ func TestBuildPromptParamName_PureArrayParam(t *testing.T) {
 }
 
 func TestGetApiParamPrompts_HiddenParams(t *testing.T) {
-	comp := &Complete{Parameter: []string{}}
 	ctx := model.NewContext()
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Params = currentInnerParams
 	ctx.Command.ServiceCategory = "category"
 	ctx.Command.SetAutoComplete(true)
-	prompts := comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts := getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 8)
 
 	ctx.Command.Params = append(ctx.Command.Params,
 		common.InnerParam{Name: []string{model.HeaderDate}, ParamType: string(model.StringType), Position: model.ParamPositionHeader},
 		common.InnerParam{Name: []string{config.ProjectIdOldParam}, ParamType: string(model.StringType), Position: model.ParamPositionBody})
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
 	ctx.Command.Params = append(ctx.Command.Params,
 		common.InnerParam{Name: []string{"test"}, ParamType: util.ParamTypeNonFlag + string(model.StringType), Position: model.ParamPositionBody})
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 10)
 }
 
@@ -153,37 +152,37 @@ func TestGetApiParamPrompts(t *testing.T) {
 	ctx.Command.SetAutoComplete(true)
 	comp.Parameter = []string{"--cli-region=aa"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts := comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts := getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
 	comp.Parameter = []string{"--region=aa"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
 	comp.Parameter = []string{"--region=aa", "--id.1=cc"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 9)
 
 	comp.Parameter = []string{"--region=aa", "--id.1.1=cc"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 10)
 
 	comp.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 8)
 
 	comp.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test." + util.ParamObject + ".1=yy"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 8)
 
 	comp.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test." + util.ParamObject + ".bb=yy"}
 	parseCompleteParameterForTest(comp.Parameter, ctx)
-	prompts = comp.getApiParamPrompts(ctx, []prompt.Suggest{})
+	prompts = getApiParamPrompts(ctx, []prompt.Suggest{})
 	assert.Len(t, prompts, 0)
 }
 

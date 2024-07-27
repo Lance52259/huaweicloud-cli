@@ -117,15 +117,17 @@ func getAgToken(ctx *model.Context) error {
 	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(ctx.AuthParams, config.SourceProfile)
 	if sourceProfileKey != util.NullString {
 		return getAgTokenBySourceProfile(ctx, sourceProfileName.Value)
-	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
-		return getAgTokenByAkSk(ctx)
-	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
-		return getAgTokenByAccount(ctx)
-	} else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
-		return getAgTokenByToken(ctx)
-	} else {
-		return getAgTokenByProfile(ctx)
 	}
+	if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
+		return getAgTokenByAkSk(ctx)
+	}
+	if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {
+		return getAgTokenByAccount(ctx)
+	}
+	if config.AnyTargetParamExist(config.TokenAuthentication, ctx.AuthParams) {
+		return getAgTokenByToken(ctx)
+	}
+	return getAgTokenByProfile(ctx)
 }
 
 // 入参中有cli-source-profile时，根据其值构造获取委托方的token的profile
@@ -146,18 +148,23 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 		}
 		customProfile := ctx.Command.Conf.CustomProfile
 		if customProfile.AgencyDomainId == util.NullString && customProfile.AgencyDomainName == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
+				string(common.Agency), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
 		}
 		if customProfile.AgencyName == util.NullString {
-			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), customProfile.ProfileName, config.AgName))
+			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
+				string(common.Agency), customProfile.ProfileName, config.AgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
-			ctx.AuthParams[config.AgDomainId] = &common.InputParam{Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.AuthParams[config.AgDomainId] = &common.InputParam{
+				Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		if customProfile.AgencyDomainName != util.NullString {
-			ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+			ctx.AuthParams[config.AgDomainName] = &common.InputParam{
+				Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
-		ctx.AuthParams[config.AgName] = &common.InputParam{Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.AgName] = &common.InputParam{
+			Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
@@ -174,9 +181,8 @@ func getAgTokenByAkSk(ctx *model.Context) error {
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
-		return err
 	}
-	return nil
+	return err
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Account时,根据Account构造sourceProfile,获取委托方的Token
@@ -192,9 +198,8 @@ func getAgTokenByAccount(ctx *model.Context) error {
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
-		return err
 	}
-	return nil
+	return err
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Token时,根据Token构造sourceProfile,获取委托方的Token
@@ -251,9 +256,8 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 	ctx.AuthParams[config.AgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
-		return err
 	}
-	return nil
+	return err
 }
 
 // 根据入参，获取委托方的Token

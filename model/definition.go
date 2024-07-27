@@ -177,7 +177,8 @@ const (
 	bTip                       = "b"
 	cTip                       = "c"
 	HeaderUserAgent            = "User-Agent"
-	defaultWrongParamNumInMess = 3 // 提示不正确的参数列表,默认提示前三个,超过的用...代替
+	defaultWrongParamNumInMess = 3   // 提示不正确的参数列表,默认提示前三个,超过的用...代替
+	connectErrorStatusCode     = 503 // 服务连接异常错误码
 )
 
 const (

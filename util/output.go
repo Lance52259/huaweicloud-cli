@@ -22,15 +22,14 @@ var minColWide = 3
 
 // TableOutput 当命令中指定--cli-output-rows、--cli-output-cols时，将originBody字符串表格化输出
 func TableOutput(outputDef *OutputInfo, originBody string) (string, error) {
-	processedBody := unicodeToChinese(originBody)
 	var value interface{}
-	if err := json.Unmarshal([]byte(processedBody), &value); err != nil {
+	if err := json.Unmarshal([]byte(originBody), &value); err != nil {
 		CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
-		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
+		return PrettyJsonStr(originBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
 	}
 	tableLines, err := GetTableLines(outputDef, value)
 	if err != nil {
-		return PrettyJsonStr(processedBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
+		return PrettyJsonStr(originBody), UseTagError(GetMessageWithTwoParam(MSG_OUTPUT_KNOWN_ERROR, TableFormat, err.Error()))
 	}
 	return tableLines, nil
 }

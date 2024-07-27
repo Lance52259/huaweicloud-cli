@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -79,9 +79,8 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error)
 		if p.AuthMode != common.Sso {
 			return nil, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_MODE_WRONG_ERROR, profileName.Value, string(p.AuthMode)))
 		}
-		if p.SsoAuth == nil {
-			p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
-		}
+		// 用户重新登录需要重置相关认证信息
+		p.ResetSsoAllAuth()
 	} else {
 		if p, err = conf.interactBuildSsoProfile(); err != nil {
 			return nil, err
@@ -219,7 +218,8 @@ func needSsoLogin(c *configuration, paramMap common.InputParams) bool {
 	if !ok {
 		return false
 	}
-	return p.SsoAuth == nil || p.SsoAuth.AccountId == util.NullString || p.SsoAuth.AgencyUrn == util.NullString ||
+	return p.SsoAuth == nil || (p.SsoAuth.AccountId == util.NullString && p.SsoParam.AccountName == util.NullString) ||
+		(p.SsoAuth.AgencyUrn == util.NullString && p.SsoParam.PermissionSetName == util.NullString) ||
 		p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString ||
 		p.SsoAuth.AccessTokenResult.AccessToken == util.NullString
 }

@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package resource
 
 import (
@@ -63,29 +63,31 @@ func parseOriginEndpoints(endpointByte []byte, endpointList *EndpointList) error
 func parseEndpoints(endpointGroupSlice []interface{}, endpointList *EndpointList) {
 	var endpointDefinition EndpointDefinition
 	for _, item := range endpointGroupSlice {
-		if itemMap, ok := item.(map[string]interface{}); ok {
-			endpointDefinition.Region, ok = itemMap["region_id"].(string)
-			if !ok {
+		itemMap, ok := item.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		endpointDefinition.Region, ok = itemMap["region_id"].(string)
+		if !ok {
+			continue
+		}
+		endpoints, ok := itemMap["domain_urls"].([]interface{})
+		if !ok {
+			// 此处兼容v1版本的接口返回值或旧的离线数据包数据
+			if domainUrl, ok := itemMap["domain_url"]; ok {
+				endpoints = []interface{}{domainUrl}
+			} else {
 				continue
 			}
-			endpoints, ok := itemMap["domain_urls"].([]interface{})
-			if !ok {
-				// 此处兼容v1版本的接口返回值或旧的离线数据包数据
-				if domainUrl, ok := itemMap["domain_url"]; ok {
-					endpoints = []interface{}{domainUrl}
-				} else {
-					continue
-				}
-			}
-			endpointDefinition.Endpoints = []string{}
-			for _, endpoint := range endpoints {
-				if e, ok := endpoint.(string); ok {
-					endpointDefinition.Endpoints = append(endpointDefinition.Endpoints, e)
-				}
-			}
-			endpointDefinition.GroupId, _ = itemMap["group_id"].(string)
-			endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
 		}
+		endpointDefinition.Endpoints = []string{}
+		for _, endpoint := range endpoints {
+			if endpointStr, ok := endpoint.(string); ok {
+				endpointDefinition.Endpoints = append(endpointDefinition.Endpoints, endpointStr)
+			}
+		}
+		endpointDefinition.GroupId, _ = itemMap["group_id"].(string)
+		endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
 	}
 }
 
@@ -167,7 +169,7 @@ func getEndpointsFromOriginRemote(command *model.Command) (*EndpointList, error)
 	return endpointList, nil
 }
 
-// 从APIE接口获取endpoint列表
+// 从APIExplorer服务接口获取endpoint列表
 func getEndpointsFromAPIERemote(command *model.Command) (*EndpointList, error) {
 	var responseBodyBytes []byte
 	var err error
@@ -196,7 +198,7 @@ func getEndpointsFromAPIERemote(command *model.Command) (*EndpointList, error) {
 	return endpointList, nil
 }
 
-// 解析调用APIE接口获取的endpoints列表数据
+// 解析调用APIExplorer服务接口获取的endpoints列表数据
 func parseAPIEEndpoints(endpointByte []byte, endpointList *EndpointList) (uint16, error) {
 	var endpointCount uint16
 	endpointMap := make(map[string]interface{})

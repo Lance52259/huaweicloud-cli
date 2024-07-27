@@ -202,10 +202,10 @@ func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.Operation = "CreateSFSTurbo/v1"
-	ctx.Command.IsMultipleVersion = true
+	ctx.Command.Service = "HWCloudCliTest"
 	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.Command.IsMultipleVersion = true
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {

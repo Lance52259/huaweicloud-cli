@@ -54,14 +54,13 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 		}
 		response, err := client.Do(req)
 		if err != nil {
+			util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
 			if strings.Contains(err.Error(), util.NoConnection) || strings.Contains(err.Error(), util.IoTimeout) {
-				util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
 				continue
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
-				util.DebugAndLog(fmt.Sprintf("API response error is %s.", getMaskingIpData(CutErrorUrl(err))))
 				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIPS))
 			} else {
-				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+				// 此处不确定为APIExplorer服务还是目标OPENAPI的error,故先不赋值错误分类标签
 				return response, errors.New(getMaskingIpData(CutErrorUrl(err)))
 			}
 		} else if response != nil && isConnectError(response.StatusCode) {
@@ -70,7 +69,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 				continue
 			}
 			if isTargetApi {
-				// 此处不确定为APIE还是OPENAPI的error,故先不赋值错误分类标签
+				// 此处不确定为APIExplorer服务还是目标OPENAPI的error,故先不赋值错误分类标签
 				return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
 					strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
 			}

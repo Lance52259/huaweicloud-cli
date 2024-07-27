@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// 根据swagger3.0规范  解析APIExplorer返回的api详情数据
+// 根据swagger3.0规范  解析APIExplorer服务返回的api详情数据
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*ApiDefinition, error) {
 	var apiDefinition ApiDefinition
 	// 设置consumes

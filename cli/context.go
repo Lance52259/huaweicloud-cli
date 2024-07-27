@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package cli
 
 import (
@@ -245,6 +245,7 @@ func getParamKeyAndValue(param string) (paramKey, paramValue string) {
 	}
 	if model.IsParam(param) {
 		idx := strings.Index(param, util.EqualSign)
+		// 参数为"--key=value"的类型,按照规则分为key、value,2的含义为去掉字符串开始的"--"
 		if (idx > 2) && (idx < len(param)-1) {
 			paramKey = param[2:idx]
 			paramValue = param[idx+1:]

@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 package config
 
 import (
@@ -55,24 +55,25 @@ func SaveTimeRecord() {
 
 // SetAgreePrivacyByTimeRecord 获取configure对象失败时给AgreePrivacy字段赋默认值
 func SetAgreePrivacyByTimeRecord(conf *Conf) {
-	if conf.GetErr != nil {
-		if NoConfigExistError(conf.GetErr.Error()) {
-			// 旧版本升级后，保存用户同意隐私的状态至配置文件
-			if !hasAgreePrivacy() {
-				conf.Configuration.setAgreePrivacy(GetAgreePrivacyByEnv())
-				return
-			}
-
-			if err := SaveAgreePrivacyToFile(conf); err == nil {
-				// AgreePrivacy字段置为true后,将timeRecord.json文件中的PromptNetwork字段重置
-				resetPromptNetwork()
-			} else {
-				conf.Configuration.setAgreePrivacy(util.TrueStr)
-			}
-		} else {
-			// 当配置文件读取错误,执行configure命令时,给agree赋初始值
-			conf.Configuration.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
+	if conf.GetErr == nil {
+		return
+	}
+	if NoConfigExistError(conf.GetErr.Error()) {
+		// 旧版本升级后，保存用户同意隐私的状态至配置文件
+		if !hasAgreePrivacy() {
+			conf.Configuration.setAgreePrivacy(GetAgreePrivacyByEnv())
+			return
 		}
+
+		if err := SaveAgreePrivacyToFile(conf); err == nil {
+			// AgreePrivacy字段置为true后,将timeRecord.json文件中的PromptNetwork字段重置
+			resetPromptNetwork()
+		} else {
+			conf.Configuration.setAgreePrivacy(util.TrueStr)
+		}
+	} else {
+		// 当配置文件读取错误,执行configure命令时,给agree赋初始值
+		conf.Configuration.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 	}
 }
 
