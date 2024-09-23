@@ -8,7 +8,7 @@ require (
 	github.com/clbanning/mxj/v2 v2.7.0
 	github.com/emmansun/gmsm v0.16.0
 	github.com/fatih/color v1.13.0
-	github.com/jmespath/go-jmespath v0.4.0
+	github.com/jmespath/go-jmespath v0.4.1-0.20220621161143-b0104c826a24
 	github.com/sirupsen/logrus v1.9.3
 	github.com/stretchr/testify v1.8.3
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
