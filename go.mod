@@ -7,13 +7,13 @@ require (
 	github.com/c-bata/go-prompt v0.2.6-h1
 	github.com/clbanning/mxj/v2 v2.7.0
 	github.com/emmansun/gmsm v0.16.0
-	github.com/fatih/color v1.13.0
-	github.com/jmespath/go-jmespath v0.4.0
+	github.com/fatih/color v1.16.0
+	github.com/jmespath/go-jmespath v0.4.1-0.20220621161143-b0104c826a24
 	github.com/sirupsen/logrus v1.9.3
 	github.com/stretchr/testify v1.8.3
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.7.0
-	golang.org/x/sys v0.6.0
+	golang.org/x/sys v0.14.0
 	golang.org/x/term v0.6.0
 	huaweicloud.com/obs/obs-util v0.0.3-202212141500-202212141500
 )
@@ -26,8 +26,8 @@ require (
 	github.com/google/uuid v1.3.0 // indirect
 	github.com/huaweicloud/huaweicloud-sdk-go-obs v3.21.8+incompatible // indirect
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
-	github.com/mattn/go-colorable v0.1.9 // indirect
-	github.com/mattn/go-isatty v0.0.14 // indirect
+	github.com/mattn/go-colorable v0.1.13 // indirect
+	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/mattn/go-runewidth v0.0.12 // indirect
 	github.com/mattn/go-tty v0.0.3 // indirect
 	github.com/mgutz/ansi v0.0.0-20170206155736-9520e82c474b // indirect
