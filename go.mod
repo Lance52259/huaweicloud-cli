@@ -12,10 +12,10 @@ require (
 	github.com/sirupsen/logrus v1.9.3
 	github.com/stretchr/testify v1.8.3
 	gitlab.huawei.com/go/apigw/v2 v2.0.2
-	golang.org/x/crypto v0.7.0
+	golang.org/x/crypto v0.12.0
 	golang.org/x/sys v0.14.0
-	golang.org/x/term v0.6.0
-	huaweicloud.com/obs/obs-util v0.0.3-202212141500-202212141500
+	golang.org/x/term v0.11.0
+	huaweicloud.com/obs/obs-util v0.0.4-202311071930-202311071930
 )
 
 require (
@@ -24,7 +24,6 @@ require (
 	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/google/uuid v1.3.0 // indirect
-	github.com/huaweicloud/huaweicloud-sdk-go-obs v3.21.8+incompatible // indirect
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
@@ -34,8 +33,10 @@ require (
 	github.com/pkg/term v1.1.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/rivo/uniseg v0.2.0 // indirect
-	golang.org/x/text v0.8.0 // indirect
+	golang.org/x/net v0.11.0 // indirect
+	golang.org/x/text v0.12.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
+	huaweicloud.com/obs/obs-sdk-go v1.23.10-202311021000 // indirect
 )
 
 replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220829200755-d48e67d00261
