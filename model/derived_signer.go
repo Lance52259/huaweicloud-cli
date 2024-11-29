@@ -8,7 +8,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"golang.org/x/crypto/hkdf"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -154,14 +153,14 @@ func stringToSignDerived(canonicalRequest string, info string, t time.Time) (str
 
 func setBasicDateForHeader(req *http.Request) time.Time {
 	// 若已设置时间，直接返回即可
-	if date, ok := req.Header[sign.HeaderXDate]; ok && len(date) > 0 {
+	if date, ok := req.Header[HeaderXDate]; ok && len(date) > 0 {
 		t, err := time.Parse(util.BasicDateFormat, date[0])
 		if err == nil {
 			return t
 		}
 	}
 	t := time.Now()
-	req.Header[sign.HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
+	req.Header[HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
 	return t
 }
 
