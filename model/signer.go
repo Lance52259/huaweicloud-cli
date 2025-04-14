@@ -139,25 +139,3 @@ func escape(str string) string {
 	}
 	return string(result)
 }
-
-// func requestPayload(r *http.Request) ([]byte, error) {
-// 	if r.Body == nil {
-// 		return []byte(""), nil
-// 	}
-// 	b, err := ioutil.ReadAll(r.Body)
-// 	if err != nil {
-// 		return []byte(""), err
-// 	}
-// 	r.Body = ioutil.NopCloser(bytes.NewBuffer(b))
-// 	return b, err
-// }
-//
-// // 请求body体签名
-// func bodySHA256Hash(body []byte) (string, error) {
-// 	hash := sha256.New()
-// 	if len(body) == 0 {
-// 		body = []byte("")
-// 	}
-// 	_, err := hash.Write(body)
-// 	return fmt.Sprintf("%x", hash.Sum(nil)), err
-// }

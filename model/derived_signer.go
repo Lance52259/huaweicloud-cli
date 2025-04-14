@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
@@ -124,6 +124,9 @@ func canonicalHeaders(req *http.Request, signerHeaders []string) string {
 
 // Body体hash转换编码
 func canonicalBody(req *http.Request) (string, error) {
+	if req.Body == nil {
+		return util.NullString, nil
+	}
 	bodyBytes, err := io.ReadAll(req.Body)
 	if err != nil {
 		return util.NullString, err
