@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package util
 
 const (
@@ -113,6 +113,7 @@ const (
 	MSG_PROJECT_ID_TIPS                                    = "PROJECT_ID_TIPS"
 	MSG_REGION_USAGE_TIPS                                  = "REGION_USAGE_TIPS"
 	MSG_ENDPOINT_USAGE_TIPS                                = "ENDPOINT_USAGE_TIPS"
+	MSG_AUTH_TYPE_USAGE_TIPS                               = "AUTH_TYPE_USAGE_TIPS"
 	MSG_PARAM_TYPE_NOT_DECLARED_TIPS                       = "PARAM_TYPE_NOT_DECLARED_TIPS"
 	MSG_READ_METADATA_FILE_ERROR                           = "READ_METADATA_FILE_ERROR"
 	MSG_RESPONSE_FILE_DOWNLOAD_FAILED                      = "RESPONSE_FILE_DOWNLOAD_FAILED"

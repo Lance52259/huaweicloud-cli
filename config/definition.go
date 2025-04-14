@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package config
 
 import (
@@ -63,6 +63,7 @@ const (
 	ReadTimeoutParam       = "cli-read-timeout"
 	ConnectTimeoutParam    = "cli-connect-timeout"
 	RetryCountParam        = "cli-retry-count"
+	AuthTypeParam          = "cli-auth-type"
 	JsonFilterParam        = "cli-json-filter"
 	CustomParam            = "cli-custom"
 	CustomKeyParam         = "cli-custom-key"

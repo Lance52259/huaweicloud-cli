@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package config
 
 import (
@@ -97,6 +97,7 @@ func GetSysParamDescTip() map[string]string {
 		util.Debug: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS), util.Help: util.GetMessage(util.MSG_HELP_USAGE_TIPS),
 		Interactive:         util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIPS),
 		EndpointParam:       util.GetMessage(util.MSG_ENDPOINT_USAGE_TIPS),
+		AuthTypeParam:       util.GetMessage(util.MSG_AUTH_TYPE_USAGE_TIPS),
 		JsonInputParam:      util.GetMessage(util.MSG_JSONINPUT_USAGE_TIPS),
 		OutputColsParam:     util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIPS),
 		OutputRowsParam:     util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIPS),

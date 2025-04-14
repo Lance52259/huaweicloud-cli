@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package util
 
 var (
@@ -244,6 +244,7 @@ func usageDictCN() {
 	dictCN[MSG_INTERACTIVE_USAGE_TIPS] = "进入交互式模式"
 	dictCN[MSG_REGION_USAGE_TIPS] = "区域"
 	dictCN[MSG_ENDPOINT_USAGE_TIPS] = "自定义请求域名"
+	dictCN[MSG_AUTH_TYPE_USAGE_TIPS] = "指定AK/SK模式时的签名方式"
 	dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "非"
 	dictCN[MSG_PROJECTID_USAGE_TIPS] = "项目ID"
 	dictCN[MSG_JSONINPUT_USAGE_TIPS] = "通过JSON文件方式传入参数"

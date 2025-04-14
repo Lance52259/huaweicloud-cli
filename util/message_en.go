@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package util
 
 var (
@@ -244,6 +244,7 @@ func usageDictEN() {
 	dictEN[MSG_INTERACTIVE_USAGE_TIPS] = "Enter interactive mode."
 	dictEN[MSG_REGION_USAGE_TIPS] = "Region."
 	dictEN[MSG_ENDPOINT_USAGE_TIPS] = "Custom request domain name."
+	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "Signature mode in AK/SK mode."
 	dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "Non-"
 	dictEN[MSG_PROJECTID_USAGE_TIPS] = "Project ID."
 	dictEN[MSG_JSONINPUT_USAGE_TIPS] = "Enter parameters by specifying a JSON file."
