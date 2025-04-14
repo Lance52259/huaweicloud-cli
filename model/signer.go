@@ -78,7 +78,26 @@ func canonicalReq(r *http.Request, signedHeaders []string) (string, error) {
 		}
 	}
 	return fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s", r.Method, canonicalURL(r.URL.Path), canonicalQueryString(r),
-		canonicalHeaders(r, signedHeaders), strings.Join(signedHeaders, ";"), encodeBody), err
+		canonicalLowerHeaders(r, signedHeaders), strings.Join(signedHeaders, ";"), encodeBody), err
+}
+
+func canonicalLowerHeaders(r *http.Request, signerHeaders []string) string {
+	var lowerHeaderList []string
+	header := make(map[string][]string)
+	for k, v := range r.Header {
+		header[strings.ToLower(k)] = v
+	}
+	for _, signerHeader := range signerHeaders {
+		value := header[signerHeader]
+		if strings.EqualFold(signerHeader, util.HeaderHost) {
+			value = []string{r.URL.Host}
+		}
+		sort.Strings(value)
+		for _, v := range value {
+			lowerHeaderList = append(lowerHeaderList, strings.ToLower(signerHeader)+util.Colon+strings.TrimSpace(v))
+		}
+	}
+	return fmt.Sprintf("%s\n", strings.Join(lowerHeaderList, util.NewlineSeparator))
 }
 
 func canonicalQueryString(r *http.Request) string {
