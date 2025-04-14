@@ -15,6 +15,8 @@ elif [ ${Station} == "cloud" ]; then
 else
   installFileName="hcloud_install.sh"
 fi
+ls ${WORKSPACE}
+ls ${WORKSPACE}/output
 find ${Package_NAME}* version* ${installFileName}* > tmp.list
 tar -T tmp.list -zcvf ${Package_NAME}-${CID_BUILD_TIME}.tar.gz
 rm -rf tmp.list version.txt* ${installFileName}* ${Package_NAME}-windows* ${Package_NAME}-mac* ${Package_NAME}-linux*
