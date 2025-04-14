@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -310,6 +310,16 @@ func TestHandleObsCommand(t *testing.T) {
 	handleObsCommand(input)
 	util.InteractiveMode = false
 	input[2] = model.UpdateOperate
+	handleObsCommand(input)
+}
+
+func TestHandleObsCommand_obs_command(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "command"}
+	defer func() {
+		if r := recover(); r != nil {
+			assert.Contains(t, r, "unexpected call to os.Exit(0) during test")
+		}
+	}()
 	handleObsCommand(input)
 }
 
