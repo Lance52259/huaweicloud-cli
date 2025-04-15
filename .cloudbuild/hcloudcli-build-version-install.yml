@@ -27,3 +27,5 @@ steps:
         package:
           - (hcloud|g42|ecloud|cae|fe|cloud)_install.sh
           - version.txt
+    - sh:
+        command: ls | grep -E ".*\.cms" | xargs cp -t ${WORKSPACE}/output && ls | grep -E ".*\.sha256" | xargs cp -t ${WORKSPACE}/output
