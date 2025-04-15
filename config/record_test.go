@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package config
 
 import (
@@ -77,6 +77,7 @@ func TestSetAgreePrivacyByTimeRecord_Not_Exist_Error_And_Has_Time_Record(t *test
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.False(t, hasAgreePrivacy())
 	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
+	util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
 }
 
 func TestSetAgreePrivacyByTimeRecord_Other_Exist_Error_And_No_Time_Record(t *testing.T) {

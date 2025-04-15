@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -207,7 +207,13 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 		return nil
 	}
 	if isServerError(rsp.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
+		if len(bodyStr) > 2000 {
+			util.CliLogError(bodyStr)
+			util.Errorln(util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode))))
+		} else {
+			util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
+		}
+		return nil
 	}
 	if bodyStr == util.NullString {
 		return nil

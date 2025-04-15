@@ -5,6 +5,7 @@ package model
 import (
 	"bytes"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"net/url"
@@ -42,7 +43,7 @@ func TestSign_has_date_header(t *testing.T) {
 	if err != nil {
 		return
 	}
-	expectStr := "SDK-HMAC-SHA256 Access=ak, SignedHeaders=x-sdk-date, Signature=3c92446c4fedf0abc161eecaa24eed9354a45c6822d087617a93df9d670e41ff"
+	expectStr := "SDK-HMAC-SHA256 Access=ak, SignedHeaders=x-sdk-date, Signature=932a5bdfb5d27a449d884d461c92c169440b93f154763c98e8c52706bd01522c"
 	assert.Equal(t, expectStr, request.Header.Get(HeaderAuthorization))
 }
 
@@ -50,7 +51,7 @@ func TestStringToSign(t *testing.T) {
 	nowTime := time.Now()
 	signStr, err := stringToSign("test", nowTime)
 	assert.Nil(t, err)
-	assert.Equal(t, "SDK-HMAC-SHA256\n"+nowTime.UTC().Format(BasicDateFormat)+
+	assert.Equal(t, "SDK-HMAC-SHA256\n"+nowTime.UTC().Format(util.DerivedBasicDateFormat)+
 		"\n9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", signStr)
 }
 

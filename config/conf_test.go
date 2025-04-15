@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package config
 
 import (
@@ -155,6 +155,7 @@ func TestSetProfileContent_Agency(t *testing.T) {
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err := conf.setProfileContent(paramMap)
 	assert.Nil(t, err)
+	util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
 }
 
 func TestSetProfileContent(t *testing.T) {
@@ -243,6 +244,7 @@ func TestDeleteConfigure_OneProfile(t *testing.T) {
 	assert.True(t, util.IsPathExist(common.ConfigPath))
 	assert.Equal(t, util.NullString, conf.Configuration.CurrentProfile)
 	assert.Len(t, conf.Configuration.Profiles, 0)
+	util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
 }
 
 func TestDeleteConfigure_MultipleProfiles(t *testing.T) {

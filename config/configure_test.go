@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package config
 
 import (
@@ -310,6 +310,7 @@ func TestDeleteProfile(t *testing.T) {
 	assert.True(t, util.IsPathExist(common.ConfigPath))
 	assert.Equal(t, util.NullString, updateConf.CurrentProfile)
 	assert.Len(t, updateConf.Profiles, 0)
+	util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
 }
 
 func TestDeleteProfile_NotExist(t *testing.T) {
@@ -344,6 +345,7 @@ func TestSetGlobalVarsByConfigureAndCheck(t *testing.T) {
 	}
 	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	assert.Nil(t, err)
+	util.RemovePath(common.OnlineMetaRepo)
 }
 
 func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
@@ -374,6 +376,7 @@ func TestSetGlobalVarsByConfigureAndCheck_OfflineError(t *testing.T) {
 		return
 	}
 	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
+	util.RemovePath(common.OnlineMetaRepo)
 }
 
 func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
@@ -392,6 +395,7 @@ func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
 		return
 	}
 	assert.True(t, util.WarnMode)
+	util.RemovePath(common.OnlineMetaRepo)
 }
 
 func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
@@ -406,6 +410,7 @@ func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
 		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
+	util.RemovePath(common.OnlineMetaRepo)
 }
 
 func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
@@ -420,6 +425,7 @@ func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
 		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
+	util.RemovePath(common.OnlineMetaRepo)
 }
 
 func TestCheckAndSetLang(t *testing.T) {

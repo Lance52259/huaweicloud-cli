@@ -1,13 +1,13 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
+	"errors"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"regexp"
 	"strings"
 )
 
@@ -109,22 +109,27 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 	return
 }
 
-func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) {
+func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	cliRequest.AuthMode = make([]common.AuthMode, len(cliRequest.HostList))
 	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != common.AkSk {
 		for i := range cliRequest.AuthMode {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
-		return
+		return nil
 	}
-	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
-	for i, host := range cliRequest.HostList {
-		if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
+	// iotda服务用户指定是否需要使用衍生AKSK的Auth方式，此处校验参数值是否正确
+	authTypeKey, authTypeValue := config.GetReservedParamValue(ctx.Options, config.AuthTypeParam)
+	if authTypeValue.Value != util.NullString && authTypeValue.Value != derivedSignAuthType {
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authTypeKey, derivedSignAuthType))
+	}
+	for i := range cliRequest.AuthMode {
+		if authTypeValue.Value == derivedSignAuthType {
 			cliRequest.AuthMode[i] = common.DerivedAkSk
 		} else {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
 	}
+	return nil
 }
 
 func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue *common.InputParam) error {
@@ -151,7 +156,6 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 	}
 
 	cliRequest.Scheme = model.HttpsScheme
-	buildAuthMode(ctx, cliRequest)
 	if ctx.Command.Profile.AuthMode == common.XAuthToken {
 		return nil
 	}
@@ -160,6 +164,9 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 			return addDomainIdHeader(ctx, cliRequest)
 		}
 		addProjectIdHeader(ctx, cliRequest, regionValue)
+	}
+	if err = buildAuthMode(ctx, cliRequest); err != nil {
+		return util.UseTagError(err)
 	}
 	return nil
 }

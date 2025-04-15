@@ -124,24 +124,31 @@ func canonicalHeaders(req *http.Request, signerHeaders []string) string {
 
 // Body体hash转换编码
 func canonicalBody(req *http.Request) (string, error) {
+	bodyBytes, err := RequestPayload(req)
+	if err != nil {
+		return util.NullString, err
+	}
+	hash := sha256.New()
+	if bodyBytes == nil {
+		bodyBytes = []byte(util.NullString)
+	}
+	_, err = hash.Write(bodyBytes)
+	return fmt.Sprintf("%x", hash.Sum(nil)), err
+}
+
+func RequestPayload(req *http.Request) ([]byte, error) {
 	if req.Body == nil {
-		return util.NullString, nil
+		return []byte(""), nil
 	}
 	bodyBytes, err := io.ReadAll(req.Body)
 	if err != nil {
-		return util.NullString, err
+		return []byte(""), err
 	}
 	defer req.Body.Close()
 
 	// 把request的body内容重新写入，供后续读取
 	req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-	hash := sha256.New()
-	if bodyBytes == nil {
-		bodyBytes = []byte(util.NullString)
-	}
-
-	_, err = hash.Write(bodyBytes)
-	return fmt.Sprintf("%x", hash.Sum(nil)), err
+	return bodyBytes, err
 }
 
 // request标准信息hash转换编码

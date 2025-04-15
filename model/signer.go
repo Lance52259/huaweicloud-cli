@@ -23,11 +23,11 @@ func (s *Signer) Sign(r *http.Request) error {
 	var err error
 	var date string
 	if date = r.Header.Get(HeaderXDate); date != "" {
-		t, err = time.Parse(BasicDateFormat, date)
+		t, err = time.Parse(util.DerivedBasicDateFormat, date)
 	}
 	if err != nil || date == "" {
 		t = time.Now()
-		r.Header.Set(HeaderXDate, t.UTC().Format(BasicDateFormat))
+		r.Header.Set(HeaderXDate, t.UTC().Format(util.DerivedBasicDateFormat))
 	}
 	headers := getRequestHeaders(r)
 	canonicalStr, err := canonicalReq(r, headers)
@@ -54,7 +54,7 @@ func stringToSign(canonicalRequest string, t time.Time) (string, error) {
 		return util.NullString, err
 	}
 	return fmt.Sprintf("%s\n%s\n%x",
-		"SDK-HMAC-SHA256", t.UTC().Format(BasicDateFormat), hash.Sum(nil)), nil
+		"SDK-HMAC-SHA256", t.UTC().Format(util.DerivedBasicDateFormat), hash.Sum(nil)), nil
 }
 
 func getRequestHeaders(r *http.Request) []string {

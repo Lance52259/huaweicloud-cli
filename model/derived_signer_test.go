@@ -101,11 +101,11 @@ func TestStringToSignDerived(t *testing.T) {
 func TestSetBasicDateForHeader(t *testing.T) {
 	request := &http.Request{Header: make(http.Header)}
 	newTime := setBasicDateForHeader(request)
-	assert.Equal(t, newTime.UTC().Format(util.BasicDateFormat), request.Header[HeaderXDate][0])
+	assert.Equal(t, newTime.UTC().Format(util.DerivedBasicDateFormat), request.Header[HeaderXDate][0])
 
 	request.Header[HeaderXDate] = []string{"test"}
 	newTime = setBasicDateForHeader(request)
-	assert.Equal(t, newTime.UTC().Format(util.BasicDateFormat), request.Header[HeaderXDate][0])
+	assert.Equal(t, newTime.UTC().Format(util.DerivedBasicDateFormat), request.Header[HeaderXDate][0])
 
 }
 

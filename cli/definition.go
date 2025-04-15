@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -21,7 +21,11 @@ const (
 	apiParamDomainId       = "domain_id"
 	promptDefaultMaxNum    = 10
 	maxParamPrintCount     = 10
-	iotdaBasicRegexp       = "^[a-z][a-z0-9-]+(\\.[a-z]{2,}-[a-z]+-\\d{1,2})?\\.(my)?(huaweicloud|myhwclouds).(com|cn)"
+)
+
+// 签名算法类型，--cli-auth-type参数的取值
+const (
+	derivedSignAuthType = "derivedSign" // 衍生签名算法，调用iotda服务的某些场景时使用
 )
 
 var (
