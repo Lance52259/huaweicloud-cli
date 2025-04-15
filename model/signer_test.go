@@ -100,6 +100,15 @@ func TestCanonicalReq_header_has_content(t *testing.T) {
 	assert.Equal(t, "\n/test/path2/\naa=bb&test=ss\n\n\n\nvalue1a", queryString)
 }
 
+func TestCanonicalLowerHeaders_host(t *testing.T) {
+	urlTest := &url.URL{Path: "/test/path2", RawQuery: "test=ss&&aa=bb", Host: "testHost"}
+	headerMap := map[string][]string{"Host": {"value1a", "value1b"}}
+	request := &http.Request{Header: headerMap, URL: urlTest}
+	headers := []string{"host"}
+	headerString := canonicalLowerHeaders(request, headers)
+	assert.Equal(t, "host:testHost\n", headerString)
+}
+
 func TestCanonicalQueryString_sort(t *testing.T) {
 	urlTest := &url.URL{RawQuery: "test=ss&&aa=bb&cc=dd"}
 	request := &http.Request{URL: urlTest}
