@@ -29,4 +29,4 @@ steps:
           - (huawei|g42|e|cae|fe|)cloud-cli-mac-amd64.*.tar.gz$
           - (huawei|g42|e|cae|fe|)cloud-cli-windows-amd64.*.zip$
     - sh:
-        command: ls | grep -E ".*\.cms" | xargs cp -t ${WORKSPACE}/output && ls | grep -E ".*\.sha256" | xargs cp -t ${WORKSPACE}/output
+        command: ls | grep -E ".*cms" | xargs cp -t ${WORKSPACE}/output && ls | grep -E ".*sha256" | xargs cp -t ${WORKSPACE}/output

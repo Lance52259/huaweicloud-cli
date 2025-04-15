@@ -157,13 +157,13 @@ func stringToSignDerived(canonicalRequest string, info string, t time.Time) (str
 func setBasicDateForHeader(req *http.Request) time.Time {
 	// 若已设置时间，直接返回即可
 	if date, ok := req.Header[HeaderXDate]; ok && len(date) > 0 {
-		t, err := time.Parse(util.BasicDateFormat, date[0])
+		t, err := time.Parse(util.DerivedBasicDateFormat, date[0])
 		if err == nil {
 			return t
 		}
 	}
 	t := time.Now()
-	req.Header[HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
+	req.Header[HeaderXDate] = []string{t.UTC().Format(util.DerivedBasicDateFormat)}
 	return t
 }
 
