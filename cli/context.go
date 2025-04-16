@@ -156,6 +156,9 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 	}
 
 	cliRequest.Scheme = model.HttpsScheme
+	if err = buildAuthMode(ctx, cliRequest); err != nil {
+		return util.UseTagError(err)
+	}
 	if ctx.Command.Profile.AuthMode == common.XAuthToken {
 		return nil
 	}
@@ -164,9 +167,6 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 			return addDomainIdHeader(ctx, cliRequest)
 		}
 		addProjectIdHeader(ctx, cliRequest, regionValue)
-	}
-	if err = buildAuthMode(ctx, cliRequest); err != nil {
-		return util.UseTagError(err)
 	}
 	return nil
 }
