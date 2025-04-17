@@ -6,7 +6,8 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 -X hwcloudcli/cli.consoleUrl=${consoleUrl} -X hwcloudcli/resource.NemoDomain=${nemoUrl}
 -X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
 -X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}
--X hwcloudcli/config.stationEndpoint=${stationEndpoint}"
+-X hwcloudcli/config.stationEndpoint=${stationEndpoint}
+-X hwcloudcli/cli.obsShareConsole=${obsShareConsole}"
 
 export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*

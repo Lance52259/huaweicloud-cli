@@ -33,7 +33,7 @@ type Profile struct {
 	CustomParam      Customs         `json:"customParam,omitempty"`
 	SsoParam         *SsoParam       `json:"ssoParam,omitempty"`
 	SsoAuth          *SsoAuth        `json:"ssoAuth,omitempty"`
-	AuthType         string          // 指定签名方式
+	AuthType         string          `json:"authType,omitempty"` // 指定签名方式
 	config           *configuration  // all profile set
 }
 

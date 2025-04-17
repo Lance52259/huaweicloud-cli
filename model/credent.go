@@ -41,6 +41,9 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 		} else {
 			err = credAKSK(req, ak, sk, st)
 		}
+		if err != nil {
+			util.CliLogError(err.Error())
+		}
 		util.ClearByteMemory(ak, sk, st)
 		return err
 	case common.AkSk:

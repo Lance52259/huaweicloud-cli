@@ -57,3 +57,8 @@ var (
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
 )
+
+var (
+	// ShareConsole defines share console URL
+	obsShareConsole string
+)
