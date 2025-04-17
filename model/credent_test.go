@@ -66,6 +66,74 @@ func TestGetCred(t *testing.T) {
 	assert.Nil(t, err)
 }
 
+func TestGetCred_SSO_DerivedSignAuthType(t *testing.T) {
+	r, err := http.NewRequest(util.GetMethod, "test", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	conf.Configuration.AuthEncrypt = "false"
+	p := config.Profile{ProfileName: config.DefaultStr}
+	p.AuthType = DerivedSignAuthType
+	p.SetConfiguration(conf.Configuration)
+	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st"}}
+	p.SsoAuth = ssoAuth
+	err = GetCred(r, &p, common.Sso)
+	assert.Nil(t, err)
+	assert.Contains(t, r.Header.Get(util.HeaderAuth), "V11-HMAC-SHA256 Credential=ak/")
+	assert.Contains(t, r.Header.Get(util.HeaderAuth), "//iotdm, SignedHeaders=x-sdk-date;x-security-token, Signature=")
+}
+
+func TestGetCred_SSO_no_DerivedSignAuthType(t *testing.T) {
+	r, err := http.NewRequest(util.GetMethod, "testsso", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	conf.Configuration.AuthEncrypt = "false"
+	p := config.Profile{ProfileName: config.DefaultStr}
+	p.SetConfiguration(conf.Configuration)
+	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st"}}
+	p.SsoAuth = ssoAuth
+	p.AuthType = ""
+	err = GetCred(r, &p, common.Sso)
+	assert.Nil(t, err)
+	assert.Contains(t, r.Header.Get(util.HeaderAuth), "SDK-HMAC-SHA256 Access=ak, SignedHeaders=x-sdk-date;x-security-token, Signature=")
+}
+
+func TestGetCred_SSO_no_DerivedSignAuthType_error(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p := config.Profile{ProfileName: config.DefaultStr}
+	p.SetConfiguration(conf.Configuration)
+	p.SsoAuth = &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak"}}
+	p.AuthType = ""
+	r, err := http.NewRequest(util.GetMethod, "testsso", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = GetCred(r, &p, common.Sso)
+	assert.NotNil(t, err)
+	assert.Equal(t, "", r.Header.Get(util.HeaderAuth))
+}
+
 func TestGetCredAKSK(t *testing.T) {
 	request, err := http.NewRequest("GET", "requestUrl", nil)
 	assert.Nil(t, err)

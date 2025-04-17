@@ -39,10 +39,10 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 		if currentProfile.AuthType == DerivedSignAuthType {
 			err = signDerivedAKSK(req, derivedAKSKAuth{ak: ak, sk: sk, st: st, derivedAuthServiceName: "iotdm", regionId: currentProfile.Region})
 		} else {
-			err = credAKSK(req, ak, sk, st)
-		}
-		if err != nil {
-			util.CliLogError(err.Error())
+			if err = credAKSK(req, ak, sk, st); err != nil {
+				util.ClearByteMemory(ak, sk, st)
+				return err
+			}
 		}
 		util.ClearByteMemory(ak, sk, st)
 		return err
