@@ -23,11 +23,6 @@ const (
 	maxParamPrintCount     = 10
 )
 
-// 签名算法类型，--cli-auth-type参数的取值
-const (
-	derivedSignAuthType = "derivedSign" // 衍生签名算法，调用iotda服务的某些场景时使用
-)
-
 var (
 	ecsAgencyAKSKUrl string
 	defaultIamHost   string

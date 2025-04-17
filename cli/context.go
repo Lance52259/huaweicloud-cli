@@ -109,9 +109,13 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 	return
 }
 
+func needSetAuthTypeMode(authMode common.AuthMode) bool {
+	return authMode == common.AkSk || authMode == common.Sso
+}
+
 func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	cliRequest.AuthMode = make([]common.AuthMode, len(cliRequest.HostList))
-	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != common.AkSk {
+	if !strings.EqualFold("iotda", ctx.Command.Service) || !needSetAuthTypeMode(ctx.Command.Profile.AuthMode) {
 		for i := range cliRequest.AuthMode {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
@@ -119,11 +123,12 @@ func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	}
 	// iotda服务用户指定是否需要使用衍生AKSK的Auth方式，此处校验参数值是否正确
 	authTypeKey, authTypeValue := config.GetReservedParamValue(ctx.Options, config.AuthTypeParam)
-	if authTypeValue.Value != util.NullString && authTypeValue.Value != derivedSignAuthType {
-		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authTypeKey, derivedSignAuthType))
+	if authTypeValue.Value != util.NullString && authTypeValue.Value != model.DerivedSignAuthType {
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authTypeKey, model.DerivedSignAuthType))
 	}
+	ctx.Command.Profile.AuthType = authTypeValue.Value
 	for i := range cliRequest.AuthMode {
-		if authTypeValue.Value == derivedSignAuthType {
+		if ctx.Command.Profile.AuthMode == common.AkSk && authTypeValue.Value == model.DerivedSignAuthType {
 			cliRequest.AuthMode[i] = common.DerivedAkSk
 		} else {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode

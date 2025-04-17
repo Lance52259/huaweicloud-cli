@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -236,7 +236,7 @@ func TestBuildAuthMode_iotda_aksk_wrong_auth_type_param(t *testing.T) {
 	ctx.Command.Profile.AuthMode = common.AkSk
 	cliRequest.HostList = []string{"test"}
 	err = buildAuthMode(ctx, cliRequest)
-	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.AuthTypeParam, derivedSignAuthType))
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.AuthTypeParam, model.DerivedSignAuthType))
 }
 
 func TestBuildAuthMode_iotda_aksk_auth_type_param(t *testing.T) {
@@ -245,7 +245,7 @@ func TestBuildAuthMode_iotda_aksk_auth_type_param(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Options = common.InputParams{config.AuthTypeParam: &common.InputParam{Value: derivedSignAuthType, HasParsed: true}}
+	ctx.Options = common.InputParams{config.AuthTypeParam: &common.InputParam{Value: model.DerivedSignAuthType, HasParsed: true}}
 	cliRequest := &model.CLIRequest{}
 	ctx.Command.Service = "iotda"
 	ctx.Command.Profile.AuthMode = common.AkSk
