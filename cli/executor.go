@@ -376,7 +376,9 @@ func handleObsCommand(inputCmd []string) {
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
 				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
 			} else {
+				// 设置ObsUtil的变量
 				command.SetShareConsoleUrl(obsShareConsole)
+				command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
 				obsutil.Run(inputCmd[2:], "hec")
 			}
 		}

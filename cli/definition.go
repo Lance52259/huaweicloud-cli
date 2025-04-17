@@ -59,6 +59,10 @@ var (
 )
 
 var (
-	// ShareConsole defines share console URL
+	// obs ShareConsole的URL
 	obsShareConsole string
+	// obs AES的共享密钥前缀
+	obsAesShareKeyPrefix string
+	// obs AES的共享iv
+	obsAesShareIv string
 )
