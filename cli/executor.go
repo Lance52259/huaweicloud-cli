@@ -5,6 +5,7 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"huaweicloud.com/obs/obs-util/src/command"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -375,18 +376,13 @@ func handleObsCommand(inputCmd []string) {
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
 				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
 			} else {
-				setObsParam()
+				command.SetShareConsoleUrl(obsShareConsole)
 				obsutil.Run(inputCmd[2:], "hec")
 			}
 		}
 	} else {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.ObsOperate)))
 	}
-}
-
-func setObsParam() {
-	// ShareConsole defines share console URL
-	obsutil.ShareConsole = obsShareConsole
 }
 
 func cmdNeedSendReq(cmd *model.Command) bool {
