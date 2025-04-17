@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
@@ -183,7 +183,7 @@ const (
 	connectErrorStatusCode     = 503 // 服务连接异常错误码
 )
 
-// 签名算法类型，--cli-auth-type参数的取值
+// DerivedSignAuthType 签名算法类型，--cli-auth-type参数的取值
 const (
 	DerivedSignAuthType = "derivedSign" // 衍生签名算法，调用iotda服务的某些场景时使用
 )
