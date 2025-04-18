@@ -244,7 +244,7 @@ func usageDictEN() {
 	dictEN[MSG_INTERACTIVE_USAGE_TIPS] = "Enter interactive mode."
 	dictEN[MSG_REGION_USAGE_TIPS] = "Region."
 	dictEN[MSG_ENDPOINT_USAGE_TIPS] = "Custom request domain name."
-	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "The AKSK signature type. Used to specify a special signature algorithm."
+	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "The AKSK signature type which is used to specify a special signature algorithm."
 	dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "Non-"
 	dictEN[MSG_PROJECTID_USAGE_TIPS] = "Project ID."
 	dictEN[MSG_JSONINPUT_USAGE_TIPS] = "Enter parameters by specifying a JSON file."

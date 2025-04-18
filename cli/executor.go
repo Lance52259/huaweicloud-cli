@@ -208,6 +208,7 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 		return nil
 	}
 	if isServerError(rsp.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
+		// 避免错误信息打印过长，字符串长度超过2000时，将错误信息打印到日志文件中
 		if len(bodyStr) > 2000 {
 			util.CliLogError(bodyStr)
 			return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
@@ -376,7 +377,7 @@ func handleObsCommand(inputCmd []string) {
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
 				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
 			} else {
-				// 设置ObsUtil的变量
+				// 设置ObsUtil的ShareConsole URL、AES的共享密钥前缀、AES的共享iv变量
 				command.SetShareConsoleUrl(obsShareConsole)
 				command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
 				obsutil.Run(inputCmd[2:], "hec")
