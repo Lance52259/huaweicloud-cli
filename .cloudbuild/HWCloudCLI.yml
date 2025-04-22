@@ -7,7 +7,7 @@ params:
   - name: FUXI_FINAL_JOB
     value: hcloudcli-build-all
 env:
-  label: Fuxi-Build-x86-euler2.9
+  label: Fuxi-Build-x86-euler2.9-vpc-nat
 buildflow:
   attach_workspace:
     path: output
