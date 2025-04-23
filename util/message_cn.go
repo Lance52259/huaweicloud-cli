@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package util
 
 var (
@@ -244,6 +244,7 @@ func usageDictCN() {
 	dictCN[MSG_INTERACTIVE_USAGE_TIPS] = "进入交互式模式"
 	dictCN[MSG_REGION_USAGE_TIPS] = "区域"
 	dictCN[MSG_ENDPOINT_USAGE_TIPS] = "自定义请求域名"
+	dictCN[MSG_AUTH_TYPE_USAGE_TIPS] = "指定AKSK的签名方式,仅在需指定特殊签名算法时使用"
 	dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "非"
 	dictCN[MSG_PROJECTID_USAGE_TIPS] = "项目ID"
 	dictCN[MSG_JSONINPUT_USAGE_TIPS] = "通过JSON文件方式传入参数"
@@ -364,7 +365,7 @@ func openApiDictCN() {
 	dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,%s"
 	dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请检查入参是否正确,或清除缓存文件后重试"
 	dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIPS] = "%s有多个版本,默认使用该API版本%s.若需指定其他版本,请将API名修改为\"%s/版本号\""
-	dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
+	dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s,返回体信息过长,具体见日志"
 	dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIPS] = "切换当前token失败,将使用原token访问目标API"
 	dictCN[MSG_GET_PROJECT_ID_FAILED] = "获取项目ID失败:%s"
 	dictCN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取项目ID失败,将使用当前配置项%s中的项目ID"

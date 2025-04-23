@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package util
 
 import (
@@ -15,8 +15,8 @@ func TestInitMsg(t *testing.T) {
 	assert.Len(t, dictCN, 0)
 	assert.Len(t, dictEN, 0)
 	initMsg()
-	assert.Len(t, dictCN, 463)
-	assert.Len(t, dictEN, 463)
+	assert.Len(t, dictCN, 464)
+	assert.Len(t, dictEN, 464)
 }
 
 func TestErrorln(t *testing.T) {

@@ -1,13 +1,13 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
+	"errors"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"regexp"
 	"strings"
 )
 
@@ -109,22 +109,32 @@ func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdVa
 	return
 }
 
-func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) {
+func needSetAuthTypeMode(authMode common.AuthMode) bool {
+	return authMode == common.AkSk || authMode == common.Sso
+}
+
+func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	cliRequest.AuthMode = make([]common.AuthMode, len(cliRequest.HostList))
-	if !strings.EqualFold("iotda", ctx.Command.Service) || ctx.Command.Profile.AuthMode != common.AkSk {
+	if !strings.EqualFold("iotda", ctx.Command.Service) || !needSetAuthTypeMode(ctx.Command.Profile.AuthMode) {
 		for i := range cliRequest.AuthMode {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
-		return
+		return nil
 	}
-	// iotda服务用户指定endpoint时需要使用衍生AKSK的Auth方式
-	for i, host := range cliRequest.HostList {
-		if isMatch, err := regexp.MatchString(iotdaBasicRegexp, host); err != nil || !isMatch {
+	// iotda服务用户指定是否需要使用衍生AKSK的Auth方式，此处校验参数值是否正确
+	authTypeKey, authTypeValue := config.GetReservedParamValue(ctx.Options, config.AuthTypeParam)
+	if authTypeValue.Value != util.NullString && authTypeValue.Value != model.DerivedSignAuthType {
+		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authTypeKey, model.DerivedSignAuthType))
+	}
+	ctx.Command.Profile.AuthType = authTypeValue.Value
+	for i := range cliRequest.AuthMode {
+		if ctx.Command.Profile.AuthMode == common.AkSk && authTypeValue.Value == model.DerivedSignAuthType {
 			cliRequest.AuthMode[i] = common.DerivedAkSk
 		} else {
 			cliRequest.AuthMode[i] = ctx.Command.Profile.AuthMode
 		}
 	}
+	return nil
 }
 
 func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue *common.InputParam) error {
@@ -151,7 +161,9 @@ func buildRequest(ctx *model.Context, cliRequest *model.CLIRequest, regionValue 
 	}
 
 	cliRequest.Scheme = model.HttpsScheme
-	buildAuthMode(ctx, cliRequest)
+	if err = buildAuthMode(ctx, cliRequest); err != nil {
+		return util.UseTagError(err)
+	}
 	if ctx.Command.Profile.AuthMode == common.XAuthToken {
 		return nil
 	}

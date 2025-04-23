@@ -1,9 +1,8 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
-	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
@@ -37,7 +36,14 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 		if err != nil {
 			return err
 		}
-		err = credAKSK(req, ak, sk, st)
+		if currentProfile.AuthType == DerivedSignAuthType {
+			err = signDerivedAKSK(req, derivedAKSKAuth{ak: ak, sk: sk, st: st, derivedAuthServiceName: "iotdm", regionId: currentProfile.Region})
+		} else {
+			if err = credAKSK(req, ak, sk, st); err != nil {
+				util.ClearByteMemory(ak, sk, st)
+				return err
+			}
+		}
 		util.ClearByteMemory(ak, sk, st)
 		return err
 	case common.AkSk:
@@ -62,20 +68,20 @@ func credAKSK(req *http.Request, ak, sk, st []byte) error {
 		// 添加临时token：临时token必须和临时AKSK同时使用
 		req.Header.Add(util.HeaderSecurityToken, string(st))
 	}
-	xDateHeader := req.Header.Get(sign.HeaderXDate)
-	certHeader := req.Header.Get(sign.HeaderAuthorization)
+	xDateHeader := req.Header.Get(HeaderXDate)
+	certHeader := req.Header.Get(HeaderAuthorization)
 	if xDateHeader == util.NullString && certHeader == util.NullString {
-		signer := sign.Signer{Key: string(ak), Secret: string(sk)}
+		signer := Signer{accessKey: string(ak), secretKey: string(sk)}
 		if signer.Sign(req) != nil {
 			return util.CliTagError(util.GetMessage(util.MSG_INVALID_AKSK_ERROR))
 		}
 		return nil
 	}
 	if xDateHeader != util.NullString {
-		req.Header.Set(sign.HeaderXDate, xDateHeader)
+		req.Header.Set(HeaderXDate, xDateHeader)
 	}
 	if certHeader != util.NullString {
-		req.Header.Set(sign.HeaderAuthorization, certHeader)
+		req.Header.Set(HeaderAuthorization, certHeader)
 	}
 	return nil
 }

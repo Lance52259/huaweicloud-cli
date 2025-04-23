@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -379,8 +379,7 @@ func TestProcessResponse(t *testing.T) {
 	response.Header.Del(util.HeaderContentType)
 	response.StatusCode = 500
 	err = processResponse(response, ctx)
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
-		util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, "500")))
+	assert.Nil(t, err)
 
 	response.Header["X-Request-Id"] = []string{"test"}
 	response.StatusCode = 700
@@ -391,6 +390,16 @@ func TestProcessResponse(t *testing.T) {
 	response.Header[util.HeaderContentType] = []string{"test"}
 	err = processResponse(response, ctx)
 	assert.Nil(t, err)
+}
+
+func TestProcessResponse_long_body(t *testing.T) {
+	repeat := strings.Repeat("testBodyStr", 200)
+	response := &http.Response{Body: io.NopCloser(bytes.NewBufferString(repeat))}
+	response.StatusCode = 500
+	ctx := model.NewContext()
+	err := processResponse(response, ctx)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
+		util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, "500")))
 }
 
 func TestBuildCommand(t *testing.T) {

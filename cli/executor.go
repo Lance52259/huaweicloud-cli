@@ -1,10 +1,11 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
 	"bytes"
 	"fmt"
+	"huaweicloud.com/obs/obs-util/src/command"
 	"huaweicloud.com/obs/obs-util/src/obsutil"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -207,7 +208,13 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 		return nil
 	}
 	if isServerError(rsp.StatusCode) || strings.Contains(contentType, util.HtmlContentType) {
-		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
+		// 避免错误信息打印过长，字符串长度超过2000时，将错误信息打印到日志文件中
+		if len(bodyStr) > 2000 {
+			util.CliLogError(bodyStr)
+			return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(rsp.StatusCode)))
+		}
+		util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
+		return nil
 	}
 	if bodyStr == util.NullString {
 		return nil
@@ -370,7 +377,10 @@ func handleObsCommand(inputCmd []string) {
 			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
 				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
 			} else {
-				obsutil.Run(inputCmd[2:])
+				// 设置ObsUtil的ShareConsole URL、AES的共享密钥前缀、AES的共享iv变量
+				command.SetShareConsoleUrl(obsShareConsole)
+				command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
+				obsutil.Run(inputCmd[2:], "hec")
 			}
 		}
 	} else {

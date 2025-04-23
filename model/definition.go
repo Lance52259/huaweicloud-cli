@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
@@ -167,6 +167,8 @@ const (
 	IamServer                  = "iam"
 	JsonContentType            = "application/json"
 	HeaderAuthorization        = "authorization"
+	HeaderXDate                = "X-Sdk-Date"
+	HeaderContentSha256        = "X-Sdk-Content-Sha256"
 	HttpsScheme                = "https"
 	ShaSuffix                  = ".sha256"
 	HeaderDate                 = "date"
@@ -179,6 +181,11 @@ const (
 	HeaderUserAgent            = "User-Agent"
 	defaultWrongParamNumInMess = 3   // 提示不正确的参数列表,默认提示前三个,超过的用...代替
 	connectErrorStatusCode     = 503 // 服务连接异常错误码
+)
+
+// DerivedSignAuthType 签名算法类型，--cli-auth-type参数的取值
+const (
+	DerivedSignAuthType = "derivedSign" // 衍生签名算法，调用iotda服务的某些场景时使用
 )
 
 const (

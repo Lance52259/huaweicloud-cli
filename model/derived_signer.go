@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
@@ -8,7 +8,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	sign "gitlab.huawei.com/go/apigw/v2/core"
 	"golang.org/x/crypto/hkdf"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -125,21 +124,31 @@ func canonicalHeaders(req *http.Request, signerHeaders []string) string {
 
 // Body体hash转换编码
 func canonicalBody(req *http.Request) (string, error) {
-	bodyBytes, err := io.ReadAll(req.Body)
+	bodyBytes, err := RequestPayload(req)
 	if err != nil {
 		return util.NullString, err
+	}
+	hash := sha256.New()
+	if bodyBytes == nil {
+		bodyBytes = []byte(util.NullString)
+	}
+	_, err = hash.Write(bodyBytes)
+	return fmt.Sprintf("%x", hash.Sum(nil)), err
+}
+
+func RequestPayload(req *http.Request) ([]byte, error) {
+	if req.Body == nil {
+		return []byte(""), nil
+	}
+	bodyBytes, err := io.ReadAll(req.Body)
+	if err != nil {
+		return []byte(""), err
 	}
 	defer req.Body.Close()
 
 	// 把request的body内容重新写入，供后续读取
 	req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-	hash := sha256.New()
-	if bodyBytes == nil {
-		bodyBytes = []byte(util.NullString)
-	}
-
-	_, err = hash.Write(bodyBytes)
-	return fmt.Sprintf("%x", hash.Sum(nil)), err
+	return bodyBytes, err
 }
 
 // request标准信息hash转换编码
@@ -154,14 +163,14 @@ func stringToSignDerived(canonicalRequest string, info string, t time.Time) (str
 
 func setBasicDateForHeader(req *http.Request) time.Time {
 	// 若已设置时间，直接返回即可
-	if date, ok := req.Header[sign.HeaderXDate]; ok && len(date) > 0 {
-		t, err := time.Parse(util.BasicDateFormat, date[0])
+	if date, ok := req.Header[HeaderXDate]; ok && len(date) > 0 {
+		t, err := time.Parse(util.DerivedBasicDateFormat, date[0])
 		if err == nil {
 			return t
 		}
 	}
 	t := time.Now()
-	req.Header[sign.HeaderXDate] = []string{t.UTC().Format(util.BasicDateFormat)}
+	req.Header[HeaderXDate] = []string{t.UTC().Format(util.DerivedBasicDateFormat)}
 	return t
 }
 

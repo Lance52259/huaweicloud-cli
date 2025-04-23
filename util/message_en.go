@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package util
 
 var (
@@ -244,6 +244,7 @@ func usageDictEN() {
 	dictEN[MSG_INTERACTIVE_USAGE_TIPS] = "Enter interactive mode."
 	dictEN[MSG_REGION_USAGE_TIPS] = "Region."
 	dictEN[MSG_ENDPOINT_USAGE_TIPS] = "Custom request domain name."
+	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "The AKSK signature type which is used to specify a special signature algorithm."
 	dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "Non-"
 	dictEN[MSG_PROJECTID_USAGE_TIPS] = "Project ID."
 	dictEN[MSG_JSONINPUT_USAGE_TIPS] = "Enter parameters by specifying a JSON file."
@@ -364,7 +365,7 @@ func openApiDictEN() {
 	dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of parameter %s is invalid. %s"
 	dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Construct request body failed. An exception occurred when parsing the %s parameter's %s level. Check the input parameter or clear the cache, and try again."
 	dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIPS] = "%s is a multi-version API, where the version (%s) is default. To specify another version, change the API name to '%s/versionNumber'."
-	dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
+	dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s. Response body information is too long. For details, see the log."
 	dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIPS] = "Failed to exchange current token. The original token will be used to access the target API."
 	dictEN[MSG_GET_PROJECT_ID_FAILED] = "Failed to obtain project ID. Cause: %s"
 	dictEN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain project ID. Use the project ID in current profile %s."

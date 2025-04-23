@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -21,7 +21,6 @@ const (
 	apiParamDomainId       = "domain_id"
 	promptDefaultMaxNum    = 10
 	maxParamPrintCount     = 10
-	iotdaBasicRegexp       = "^[a-z][a-z0-9-]+(\\.[a-z]{2,}-[a-z]+-\\d{1,2})?\\.(my)?(huaweicloud|myhwclouds).(com|cn)"
 )
 
 var (
@@ -57,4 +56,13 @@ var (
 		model.TemplateOperate:     buildTemplateOperateSuggests,
 		model.MetaOperate:         buildMetaOperateSuggests,
 	}
+)
+
+var (
+	// obs ShareConsole的URL
+	obsShareConsole string
+	// obs AES的共享密钥前缀
+	obsAesShareKeyPrefix string
+	// obs AES的共享iv
+	obsAesShareIv string
 )

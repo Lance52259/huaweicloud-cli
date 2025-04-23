@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -53,14 +53,14 @@ func getSysParams() []string {
 			config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam, config.DomainIdParam, config.ProjectIdParam,
 			config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
 			config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam}
+			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam, config.AuthTypeParam}
 	}
 	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam, config.EndpointParam,
 		config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam,
 		config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam, config.ProjectIdParam,
 		config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
 		config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam, config.AuthTypeParam}
 }
 
 // 提示可用服务列表

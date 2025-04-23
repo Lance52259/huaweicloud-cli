@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package cli
 
 import (
@@ -171,46 +171,90 @@ func TestGetJsonInputProjectId(t *testing.T) {
 	assert.Equal(t, "test02", projectValue)
 }
 
-func TestBuildAuthMode(t *testing.T) {
+func TestBuildAuthMode_non_iotda(t *testing.T) {
 	ctx, err := prepareContextForTest(&config.Profile{})
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	cliRequest := &model.CLIRequest{}
-	ctx.Command.Profile.AuthMode = common.XAuthToken
+	ctx.Command.Profile.AuthMode = common.AkSk
 	ctx.Command.Service = model.IamServer
 	cliRequest.HostList = []string{"test"}
-	buildAuthMode(ctx, cliRequest)
+	err = buildAuthMode(ctx, cliRequest)
+	assert.Nil(t, err)
 	if assert.Len(t, cliRequest.AuthMode, 1) {
-		assert.Equal(t, common.XAuthToken, cliRequest.AuthMode[0])
+		assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
 	}
+}
 
+func TestBuildAuthMode_XAuthToken(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	cliRequest := &model.CLIRequest{}
+	cliRequest.HostList = []string{"test"}
+	ctx.Command.Profile.AuthMode = common.XAuthToken
 	ctx.Command.Service = "iotda"
-	buildAuthMode(ctx, cliRequest)
+	err = buildAuthMode(ctx, cliRequest)
+	assert.Nil(t, err)
 	assert.Len(t, cliRequest.AuthMode, 1)
 	if len(cliRequest.AuthMode) == 1 {
 		assert.Equal(t, common.XAuthToken, cliRequest.AuthMode[0])
 	}
+}
 
-	ctx.Command.Profile.AuthMode = common.AkSk
-	buildAuthMode(ctx, cliRequest)
-	assert.Len(t, cliRequest.AuthMode, 1)
-	if len(cliRequest.AuthMode) == 1 {
-		assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[0])
+func TestBuildAuthMode_iotda_aksk_no_auth_type_param(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
 	}
-
-	cliRequest.HostList = []string{"iotda.my-test-01.myhuaweicloud" + util.DotCom}
-	buildAuthMode(ctx, cliRequest)
+	cliRequest := &model.CLIRequest{}
+	ctx.Command.Service = "iotda"
+	ctx.Command.Profile.AuthMode = common.AkSk
+	cliRequest.HostList = []string{"test"}
+	err = buildAuthMode(ctx, cliRequest)
+	assert.Nil(t, err)
 	assert.Len(t, cliRequest.AuthMode, 1)
 	if len(cliRequest.AuthMode) == 1 {
 		assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
 	}
-	cliRequest.HostList = append(cliRequest.HostList, "test")
-	buildAuthMode(ctx, cliRequest)
+}
+
+func TestBuildAuthMode_iotda_aksk_wrong_auth_type_param(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Options = common.InputParams{config.AuthTypeParam: &common.InputParam{Value: "123", HasParsed: true}}
+	cliRequest := &model.CLIRequest{}
+	ctx.Command.Service = "iotda"
+	ctx.Command.Profile.AuthMode = common.AkSk
+	cliRequest.HostList = []string{"test"}
+	err = buildAuthMode(ctx, cliRequest)
+	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.AuthTypeParam, model.DerivedSignAuthType))
+}
+
+func TestBuildAuthMode_iotda_aksk_auth_type_param(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Options = common.InputParams{config.AuthTypeParam: &common.InputParam{Value: model.DerivedSignAuthType, HasParsed: true}}
+	cliRequest := &model.CLIRequest{}
+	ctx.Command.Service = "iotda"
+	ctx.Command.Profile.AuthMode = common.AkSk
+	cliRequest.HostList = []string{"test1", "test2"}
+	err = buildAuthMode(ctx, cliRequest)
+	assert.Nil(t, err)
 	assert.Len(t, cliRequest.AuthMode, 2)
 	if len(cliRequest.AuthMode) == 2 {
-		assert.Equal(t, common.AkSk, cliRequest.AuthMode[0])
+		assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[0])
 		assert.Equal(t, common.DerivedAkSk, cliRequest.AuthMode[1])
 	}
 }

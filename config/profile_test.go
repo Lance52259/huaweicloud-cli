@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package config
 
 import (
@@ -20,24 +20,6 @@ func buildConfigParamMap() common.InputParams {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
 		ProjectIdOldParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true},
 	}
-}
-
-func createProfileForTest(authEncrypt string, paramMap common.InputParams) (Profile, error) {
-	var p Profile
-	var got bool
-	c, err := createConfigurationForTest(authEncrypt, paramMap)
-	if err != nil {
-		return p, nil
-	}
-	profileName, ok := paramMap[ProfileParam]
-	if !ok {
-		profileName, _ = paramMap[ProfileOldParam]
-	}
-	p, got = c.GetProfile(profileName.Value)
-	if !got {
-		return p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
-	}
-	return p, nil
 }
 
 func TestSetExpiredTime(t *testing.T) {

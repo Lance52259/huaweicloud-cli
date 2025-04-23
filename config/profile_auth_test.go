@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package config
 
 import (
@@ -13,6 +13,24 @@ var tokenParamMap = common.InputParams{
 	ProfileOldParam:    &common.InputParam{Value: "test", HasParsed: true},
 	XAuthTokenOldParam: &common.InputParam{Value: "testToken", HasParsed: true},
 	ModeOldParam:       &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+}
+
+func createProfileForTest(authEncrypt string, paramMap common.InputParams) (Profile, error) {
+	var p Profile
+	var got bool
+	c, err := createConfigurationForTest(authEncrypt, paramMap)
+	if err != nil {
+		return p, nil
+	}
+	profileName, ok := paramMap[ProfileParam]
+	if !ok {
+		profileName, _ = paramMap[ProfileOldParam]
+	}
+	p, got = c.GetProfile(profileName.Value)
+	if !got {
+		return p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+	}
+	return p, nil
 }
 
 func TestGetToken(t *testing.T) {
