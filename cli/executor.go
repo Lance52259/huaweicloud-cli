@@ -369,23 +369,49 @@ func promptUpdate() {
 
 func handleObsCommand(inputCmd []string) {
 	// 校验此环境是否支持OBS命令,目前仅中国站、国际站、G42支持OBS命令,所有环境的交互模式下均不支持OBS命令
-	if util.IsElemInSlice(util.Station, util.SupportObsStation) {
-		if util.InteractiveMode {
-			util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
-		} else {
-			// 不支持obs update命令
-			if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
-				util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
-			} else {
-				// 设置ObsUtil的ShareConsole URL、AES的共享密钥前缀、AES的共享iv变量
-				command.SetShareConsoleUrl(obsShareConsole)
-				command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
-				obsutil.Run(inputCmd[2:], "hec")
-			}
-		}
-	} else {
+	if !util.IsElemInSlice(util.Station, util.SupportObsStation) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.ObsOperate)))
+		return
 	}
+	// 不支持交互模式
+	if util.InteractiveMode {
+		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
+		return
+	}
+	// 不支持obs update命令
+	if len(inputCmd) > 2 && inputCmd[2] == model.UpdateOperate {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, model.UpdateOperate)))
+		return
+	}
+	// 设置ObsUtil的ShareConsole URL、AES的共享密钥前缀、AES的共享iv变量
+	command.SetShareConsoleUrl(obsShareConsole)
+	command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
+	obsCmd, hasEcsAgency := isElemInSliceAndDelete("-authSource=ecsAgency", inputCmd)
+	if hasEcsAgency {
+		// 如果添加了参数-authSource=ecsAgency,则获取认证信息添加到命令中
+		profile, err := buildEcsAgProfile(util.IntlDea, "false")
+		if err != nil {
+			util.Errorln(util.UseTagError(err.Error()))
+			return
+		}
+		obsCmd = append(obsCmd, "-i="+profile.AccessKeyId, "-k="+profile.SecretAccessKey, "-t="+profile.SecurityToken)
+	}
+
+	obsutil.Run(obsCmd[2:], "hec")
+
+}
+
+// 判断元素是否在切片中,如果存在,则移除该元素
+func isElemInSliceAndDelete(elem string, sliceValue []string) ([]string, bool) {
+	flag := false
+	for i := 0; i < len(sliceValue); i++ {
+		if elem == sliceValue[i] {
+			flag = true
+			sliceValue = append(sliceValue[:i], sliceValue[i+1:]...)
+			i--
+		}
+	}
+	return sliceValue, flag
 }
 
 func cmdNeedSendReq(cmd *model.Command) bool {
