@@ -404,12 +404,16 @@ func handleObsCommand(inputCmd []string) {
 // 判断元素是否在切片中,如果存在,则移除该元素
 func isElemInSliceAndDelete(elem string, sliceValue []string) ([]string, bool) {
 	flag := false
-	for i := 0; i < len(sliceValue); i++ {
+	i := 0
+	for i < len(sliceValue) {
 		if elem == sliceValue[i] {
 			flag = true
-			sliceValue = append(sliceValue[:i], sliceValue[i+1:]...)
-			i--
+			break
 		}
+		i++
+	}
+	if flag {
+		sliceValue = append(sliceValue[:i], sliceValue[i+1:]...)
 	}
 	return sliceValue, flag
 }

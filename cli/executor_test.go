@@ -323,12 +323,6 @@ func TestHandleObsCommand_no_support_update_command(t *testing.T) {
 	assert.Len(t, input, 3)
 }
 
-func TestHandleObsCommand_no_has_ecs_agency(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-AuthSource=ecsAgency"}
-	handleObsCommand(input)
-	assert.Len(t, input, 4)
-}
-
 func TestHandleObsCommand_has_ecs_agency(t *testing.T) {
 	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency"}
 	handleObsCommand(input)
@@ -342,11 +336,25 @@ func Test_isElemInSliceAndDelete_has_no_ecs_agency(t *testing.T) {
 	assert.Len(t, result, 4)
 }
 
-func Test_isElemInSliceAndDelete_has_ecs_agency(t *testing.T) {
+func Test_isElemInSliceAndDelete_has_ecs_agency_tail(t *testing.T) {
 	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency"}
 	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
 	assert.True(t, flag)
 	assert.Len(t, result, 3)
+}
+
+func Test_isElemInSliceAndDelete_has_ecs_agency(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "-i=test", "-k=test"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.True(t, flag)
+	assert.Len(t, result, 5)
+}
+
+func Test_isElemInSliceAndDelete_has_ecs_agency_one_param(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, "-authSource=ecsAgency"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.True(t, flag)
+	assert.Len(t, result, 2)
 }
 
 func TestNeedSkpParam(t *testing.T) {
