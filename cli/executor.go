@@ -387,9 +387,11 @@ func handleObsCommand(inputCmd []string) {
 	command.SetShareConsoleUrl(obsShareConsole)
 	command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
 	obsCmd, hasEcsAgency := isElemInSliceAndDelete("-authSource=ecsAgency", inputCmd)
+	// 支持添加--debug参数,查看获取ecs委托过程中的信息,方便定位,传给OBS时需删除该参数
+	obsCmd, _ = isElemInSliceAndDelete(util.ParamPrefix+util.Debug, obsCmd)
 	if hasEcsAgency {
 		// 如果添加了参数-authSource=ecsAgency,则获取认证信息添加到命令中
-		profile, err := buildEcsAgProfile(util.IntlDea, "false")
+		profile, err := buildEcsAgProfile(util.IntlDea, util.FalseStr)
 		if err != nil {
 			util.Errorln(util.UseTagError(err.Error()))
 			return

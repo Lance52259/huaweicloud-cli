@@ -324,9 +324,9 @@ func TestHandleObsCommand_no_support_update_command(t *testing.T) {
 }
 
 func TestHandleObsCommand_has_ecs_agency(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency"}
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "--debug"}
 	handleObsCommand(input)
-	assert.Len(t, input, 4)
+	assert.Len(t, input, 5)
 }
 
 func Test_isElemInSliceAndDelete_has_no_ecs_agency(t *testing.T) {
