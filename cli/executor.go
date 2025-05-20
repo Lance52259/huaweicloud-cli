@@ -373,7 +373,7 @@ func handleObsCommand(inputCmd []string) {
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, model.ObsOperate)))
 		return
 	}
-	// 不支持交互模式
+	// OBS命令不支持交互模式
 	if util.InteractiveMode {
 		util.Errorln(util.UseTagError(util.GetMessage(util.MSG_COMMAND_CAN_NOT_EXECUTE_IN_INTERACTIVE_MODE_ERROR)))
 		return
@@ -388,36 +388,30 @@ func handleObsCommand(inputCmd []string) {
 	command.SetAesShareIv(obsAesShareKeyPrefix, obsAesShareIv)
 	obsCmd, hasEcsAgency := isElemInSliceAndDelete("-authSource=ecsAgency", inputCmd)
 	// 支持添加--debug参数,查看获取ecs委托过程中的信息,方便定位,传给OBS时需删除该参数
-	obsCmd, _ = isElemInSliceAndDelete(util.ParamPrefix+util.Debug, obsCmd)
+	obsNoDebugCmd, _ := isElemInSliceAndDelete(util.ParamPrefix+util.Debug, obsCmd)
 	if hasEcsAgency {
+		util.CLIDebug("Has authSource parameter, begin get ECS agency credential…")
 		// 如果添加了参数-authSource=ecsAgency,则获取认证信息添加到命令中
 		profile, err := buildEcsAgProfile(util.IntlDea, util.FalseStr)
 		if err != nil {
 			util.Errorln(util.UseTagError(err.Error()))
 			return
 		}
-		obsCmd = append(obsCmd, "-i="+profile.AccessKeyId, "-k="+profile.SecretAccessKey, "-t="+profile.SecurityToken)
+		obsNoDebugCmd = append(obsNoDebugCmd, "-i="+profile.AccessKeyId, "-k="+profile.SecretAccessKey, "-t="+profile.SecurityToken)
 	}
 
-	obsutil.Run(obsCmd[2:], "hec")
+	obsutil.Run(obsNoDebugCmd[2:], "hec")
 
 }
 
 // 判断元素是否在切片中,如果存在,则移除该元素
-func isElemInSliceAndDelete(elem string, sliceValue []string) ([]string, bool) {
-	flag := false
-	i := 0
-	for i < len(sliceValue) {
-		if elem == sliceValue[i] {
-			flag = true
-			break
+func isElemInSliceAndDelete(elem string, slice []string) ([]string, bool) {
+	for i, v := range slice {
+		if v == elem {
+			return append(slice[:i], slice[i+1:]...), true
 		}
-		i++
 	}
-	if flag {
-		sliceValue = append(sliceValue[:i], sliceValue[i+1:]...)
-	}
-	return sliceValue, flag
+	return slice, false
 }
 
 func cmdNeedSendReq(cmd *model.Command) bool {
