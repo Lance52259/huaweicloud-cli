@@ -19,25 +19,12 @@ mkdir Coverage-Report
 # 开始执行ut 以下展示为多模块情况单模块保留第一个即可
 echo "mode: set" > begin.out
 
-echo "--> go test kubernetes"
-cd kubernetes # cd 到各个模块下的go.mod所在的目录
+echo "--> go test --"
 go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > test-output.txt 2>&1
 sed -i '1d' dbops.out
-cd ..
-
-echo "--> go test utils"
-cd utils # cd 到各个模块下的go.mod所在的目录
-go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > test-output.txt 2>&1
-sed -i '1d' dbops.out
-cd ..
-
-
-cat begin.out kubernetes/dbops.out utils/dbops.out > Coverage-Report/dbops.out # 上面的结果汇总
-
-cat kubernetes/test-output.txt utils/test-output.txt > Coverage-Report/test-output.txt # 日志输出汇总
 
   # Dt执行生成.out文件并生成UT的xml文件
-cat Coverage-Report/test-output.txt | go-junit-report > Coverage-Report/report.xml
+cat test-output.txt | go-junit-report > Coverage-Report/report.xml
 
   #将UT执行的xml文件转变为html
 junit2html < Coverage-Report/report.xml > Coverage-Report/report.html
