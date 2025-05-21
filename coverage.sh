@@ -15,9 +15,8 @@ go install github.com/jstemmer/go-junit-report@latest
 go install github.com/alexec/junit2html@latest
 export PATH=$PATH:/root/go/bin/:/usr/local/go/bin
 
-echo $GOPATH
 go mod tidy
-echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/root/go/pkg/mod/github.com/cheggaaa/pb/v3@v3.1.4/template.go
+echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/opt/buildtools/go_workpace/pkg/mod/github.com/cheggaaa/pb/v3@v3.1.4/template.go
 
 mkdir Coverage-Report
 # 开始执行ut
