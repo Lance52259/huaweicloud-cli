@@ -1,7 +1,7 @@
 export GO111MODULE=on
 export GONOSUMDB=*
 export GOSUMB=off
-export GOPROXY=${Go_Proxy}
+export GOPROXY=${goproxy}
 export CGO_ENABLED=0
 export CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv"
 // obsutil 修改了依赖包
