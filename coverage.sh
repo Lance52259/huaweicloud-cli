@@ -24,7 +24,7 @@ sed -i '1d' dbops.out
 ls
 
 # Dt执行生成.out文件并生成UT的xml文件
-cat test-output.txt | go-junit-report > Coverage-Report/report.xml
+cat Coverage-Report/test-output.txt | go-junit-report > Coverage-Report/report.xml
 
 #将UT执行的xml文件转变为html
 junit2html < Coverage-Report/report.xml > Coverage-Report/report.html
