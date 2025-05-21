@@ -16,23 +16,23 @@ go install github.com/alexec/junit2html@latest
 export PATH=$PATH:/root/go/bin/:/usr/local/go/bin
 
 mkdir Coverage-Report
-# 开始执行ut 以下展示为多模块情况单模块保留第一个即可
-echo "mode: set" > begin.out
-
+# 开始执行ut
 echo "--> go test --"
 go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > Coverage-Report/test-output.txt 2>&1
+pwd
 sed -i '1d' dbops.out
+ls
 
-  # Dt执行生成.out文件并生成UT的xml文件
+# Dt执行生成.out文件并生成UT的xml文件
 cat test-output.txt | go-junit-report > Coverage-Report/report.xml
 
-  #将UT执行的xml文件转变为html
+#将UT执行的xml文件转变为html
 junit2html < Coverage-Report/report.xml > Coverage-Report/report.html
 
-  # 全量覆盖率xml
+# 全量覆盖率xml
 gocov convert dbops.out | gocov-xml > Coverage-Report/coverage.xml
 
-  # 全量覆盖率html
+# 全量覆盖率html
 gocov convert dbops.out | gocov-html > Coverage-Report/index.html
 
 cat Coverage-Report/test-output.txt
