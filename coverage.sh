@@ -15,6 +15,7 @@ go install github.com/jstemmer/go-junit-report@latest
 go install github.com/alexec/junit2html@latest
 export PATH=$PATH:/root/go/bin/:/usr/local/go/bin
 
+echo $GOPATH
 go mod tidy
 echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/root/go/pkg/mod/github.com/cheggaaa/pb/v3@v3.1.4/template.go
 
@@ -22,9 +23,7 @@ mkdir Coverage-Report
 # 开始执行ut
 echo "--> go test --"
 go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > Coverage-Report/test-output.txt 2>&1
-pwd
 sed -i '1d' dbops.out
-ls
 
 # Dt执行生成.out文件并生成UT的xml文件
 cat Coverage-Report/test-output.txt | go-junit-report > Coverage-Report/report.xml
