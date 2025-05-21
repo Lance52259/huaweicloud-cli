@@ -1,6 +1,6 @@
 go version
 export GO111MODULE=on
-export GOPROXY=${Go_Proxy} #按照实际的GOPROXY增加
+export GOPROXY=https://cmc.centralrepo.rnd.huawei.com/artifactory/go-central-repo/,direct #按照实际的GOPROXY增加
 export GONOSUMDB=*
 
 
