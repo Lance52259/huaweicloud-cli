@@ -20,7 +20,7 @@ mkdir Coverage-Report
 echo "mode: set" > begin.out
 
 echo "--> go test --"
-go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > test-output.txt 2>&1
+go test -tags debug ./... -v -failfast=false -coverprofile=dbops.out -cover > Coverage-Report/test-output.txt 2>&1
 sed -i '1d' dbops.out
 
   # Dt执行生成.out文件并生成UT的xml文件
@@ -30,9 +30,9 @@ cat test-output.txt | go-junit-report > Coverage-Report/report.xml
 junit2html < Coverage-Report/report.xml > Coverage-Report/report.html
 
   # 全量覆盖率xml
-gocov convert Coverage-Report/dbops.out | gocov-xml > Coverage-Report/coverage.xml
+gocov convert dbops.out | gocov-xml > Coverage-Report/coverage.xml
 
   # 全量覆盖率html
-gocov convert Coverage-Report/dbops.out | gocov-html > Coverage-Report/index.html
+gocov convert dbops.out | gocov-html > Coverage-Report/index.html
 
 cat Coverage-Report/test-output.txt
