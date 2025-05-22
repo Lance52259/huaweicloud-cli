@@ -22,7 +22,6 @@ mkdir Coverage-Report
 # 开始执行ut
 echo "-- go test --"
 go test -tags debug ./... -v -failfast=false -coverprofile=Coverage-Report/dbops.out -cover > Coverage-Report/test-output.txt 2>&1
-sed -i '1d' Coverage-Report/dbops.out
 
 # Dt执行生成.out文件并生成UT的xml文件
 cat Coverage-Report/test-output.txt | go-junit-report > Coverage-Report/report.xml
