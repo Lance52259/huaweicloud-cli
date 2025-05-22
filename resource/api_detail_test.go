@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package resource
 
 import (
@@ -10,6 +10,7 @@ import (
 	"hwcloudcli/util"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestGetApiDetails(t *testing.T) {
@@ -24,6 +25,10 @@ func TestGetApiDetails(t *testing.T) {
 	for _, offline := range []string{util.TrueStr, util.FalseStr} {
 		common.SetMetadataPath(offline)
 		ctx.Command.Conf.Configuration.Offline = offline
+		// 避免测试用例执行时，写入本地文件冲突
+		if offline == util.TrueStr {
+			time.Sleep(1 * time.Second)
+		}
 		err := GetApiDetails(ctx.Command)
 		assert.Nil(t, err)
 		if err != nil {
@@ -40,7 +45,8 @@ func TestGetOfflineApiDetails(t *testing.T) {
 	cmd.Operation = "CreateAppsV1NamespacedDeployment/v1"
 	cmd.IsMultipleVersion = true
 	operation := strings.Split(cmd.Operation, util.RefSeparator)
-
+	// 避免测试用例执行时，写入本地文件冲突
+	time.Sleep(3 * time.Second)
 	util.RemovePath(common.GetFullFileName(cmd.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
 	apiDefinition, err := getOfflineApiDetails(cmd)
 	assert.Nil(t, err)

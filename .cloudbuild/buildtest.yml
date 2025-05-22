@@ -1,5 +1,4 @@
 version: 2.0
-# 环境需要自己准备 制作镜像地址教程请阅https://clouddevops.huawei.com/domains/30943/wiki/2027/WIKI2024012401349?title=e3d319f0
 env:
   resource:
     type: "docker"
