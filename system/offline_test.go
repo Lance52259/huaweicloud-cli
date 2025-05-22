@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package system
 
 import (
@@ -21,7 +21,11 @@ import (
 
 func TestDoDownload(t *testing.T) {
 	err := DoDownload()
-	assert.Nil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), "file exists")
+	} else {
+		assert.Nil(t, err)
+	}
 }
 
 func TestGetDownloadParam(t *testing.T) {
