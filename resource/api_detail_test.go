@@ -40,6 +40,7 @@ func TestGetOfflineApiDetails(t *testing.T) {
 	cmd.Operation = "CreateAppsV1NamespacedDeployment/v1"
 	cmd.IsMultipleVersion = true
 	operation := strings.Split(cmd.Operation, util.RefSeparator)
+
 	util.RemovePath(common.GetFullFileName(cmd.Service, fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], util.Colon, util.AtSign), util.GetLangFormHeaderLang())))
 	apiDefinition, err := getOfflineApiDetails(cmd)
 	assert.Nil(t, err)
