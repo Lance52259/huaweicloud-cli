@@ -301,16 +301,60 @@ func TestPromptUpdate(t *testing.T) {
 	assert.False(t, timeRecordFile.PromptUpdate.IsZero())
 }
 
-func TestHandleObsCommand(t *testing.T) {
+func TestHandleObsCommand_no_support_station(t *testing.T) {
 	input := []string{util.CliShortName, model.ObsOperate, util.Help}
 	util.Station = "ecloud"
 	handleObsCommand(input)
+	assert.Len(t, input, 3)
 	util.Station = "cn"
+}
+
+func TestHandleObsCommand_no_support_interactive_mode(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help}
 	util.InteractiveMode = true
 	handleObsCommand(input)
+	assert.Len(t, input, 3)
 	util.InteractiveMode = false
-	input[2] = model.UpdateOperate
+}
+
+func TestHandleObsCommand_no_support_update_command(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, model.UpdateOperate}
 	handleObsCommand(input)
+	assert.Len(t, input, 3)
+}
+
+func TestHandleObsCommand_has_ecs_agency(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "--debug"}
+	handleObsCommand(input)
+	assert.Len(t, input, 5)
+}
+
+func Test_isElemInSliceAndDelete_has_no_ecs_agency(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-AuthSource=ecsAgency"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.False(t, flag)
+	assert.Len(t, result, 4)
+}
+
+func Test_isElemInSliceAndDelete_has_ecs_agency_tail(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.True(t, flag)
+	assert.Len(t, result, 3)
+}
+
+func Test_isElemInSliceAndDelete_has_ecs_agency(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "-i=test", "-k=test"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.True(t, flag)
+	assert.Len(t, result, 5)
+}
+
+func Test_isElemInSliceAndDelete_has_ecs_agency_one_param(t *testing.T) {
+	input := []string{util.CliShortName, model.ObsOperate, "-authSource=ecsAgency"}
+	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
+	assert.True(t, flag)
+	assert.Len(t, result, 2)
 }
 
 func TestNeedSkpParam(t *testing.T) {

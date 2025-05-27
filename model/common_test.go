@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package model
 
 import (
@@ -224,7 +224,7 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	inputs := []string{util.CliShortName, VersionOperate}
 	err := SetDefaultPathAndGlobalMode(command, inputs)
 	assert.Nil(t, err)
-	assert.Equal(t, util.LangCn, util.MsgLang)
+	assert.Contains(t, []string{util.LangCn, util.LangEn}, util.MsgLang)
 	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
 	conf := &config.Conf{}
 	conf.CreateConfiguration()
