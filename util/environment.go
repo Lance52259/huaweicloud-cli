@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package util
 
 import (
@@ -23,11 +23,12 @@ const (
 	europeStation = "europe" // 华为云欧洲站
 	feStation     = "fe"     // 法电云
 	cloudStation  = "cloud"  // 俄电云
+	pCloudStation = "pcloud" // M云
 )
 
 var (
 	// NoIamServiceStation 未上线IAM服务，需使用IAM默认endpoint的站点
-	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation}
+	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation, pCloudStation}
 
 	// ChangeSupportUrlStation 支持双语support文档，需要按用户设置语言切换URL的站点
 	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
@@ -89,6 +90,7 @@ var (
 		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
 		feStation:     fmt.Sprintf("FECloud-CLI/%s", CliVersion),
 		cloudStation:  fmt.Sprintf("Cloud-CLI/%s", CliVersion),
+		pCloudStation: fmt.Sprintf("PardisCloud-CLI/%s", CliVersion),
 	}
 
 	// PackageNamePrefixMap 定义不同站点的包名的前缀
@@ -101,6 +103,7 @@ var (
 		caeStation:    "caecloud",
 		feStation:     "fecloud",
 		cloudStation:  "cloud",
+		pCloudStation: "pardiscloud",
 	}
 
 	// CLiNameMap 定义不同站点的cli名称
@@ -113,6 +116,7 @@ var (
 		caeStation:    "CaeCLI",
 		feStation:     "FE CLI",
 		cloudStation:  "Cloud CLI",
+		pCloudStation: "PardisCLI",
 	}
 
 	// CLiShortNameMap 定义不同站点的cli短名
@@ -125,6 +129,7 @@ var (
 		caeStation:    "cae",
 		feStation:     "fe",
 		cloudStation:  "cloud",
+		pCloudStation: "pcloud",
 	}
 
 	// PrintLogoFuncMap 不同站点打印LOGO
@@ -137,6 +142,7 @@ var (
 		caeStation:    printCaeLogo,
 		feStation:     printFeLogo,
 		cloudStation:  printCloudLogo,
+		pCloudStation: printPardisCloudLogo,
 	}
 
 	// SupportDocUrlMap 定义不同站点的文档地址
@@ -293,4 +299,12 @@ func printCloudLogo(write io.Writer) {
 	WritePrint(write, "%s\n", " | (__| / _ \\ || / _` | | (__| |__ | | ")
 	WritePrint(write, "%s\n", "  \\___|_\\___/\\_,_\\__,_|  \\___|____|___|\n")
 	WritePrint(write, "%s\n\n", "Welcome to Cloud CLI!")
+}
+
+func printPardisCloudLogo(write io.Writer) {
+	WritePrint(write, "%s\n", "___             _ _     ___ _    ___ ")
+	WritePrint(write, "%s\n", " | _ \\__ _ _ _ __| (_)___/ __| |  |_ _|")
+	WritePrint(write, "%s\n", " |  _/ _` | '_/ _` | (_-< (__| |__ | |")
+	WritePrint(write, "%s\n", " |_| \\__,_|_| \\__,_|_/__/\\___|____|___|\n")
+	WritePrint(write, "%s\n\n", "Welcome to PardisCLI!")
 }

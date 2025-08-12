@@ -32,6 +32,11 @@ elif [ ${Station} == "cloud" ]; then
   cliShortName="Cloud CLI"
   cliToolName="cloud"
   installFileName="cloud_install.sh"
+elif [ ${Station} == "pcloud" ]; then
+  packageNamePrefix="pardiscloud"
+  cliShortName="PardisCLI"
+  cliToolName="pcloud"
+  installFileName="pcloud_install.sh"
 else
   packageNamePrefix="huaweicloud"
   cliShortName="KooCLI"
