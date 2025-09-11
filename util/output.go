@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
 package util
 
 import (
@@ -9,8 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/jmespath/go-jmespath"
-
-	// "github.com/jmespath/go-jmespath"
 	"golang.org/x/term"
 	"io"
 	"os"

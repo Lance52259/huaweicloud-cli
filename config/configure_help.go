@@ -419,8 +419,8 @@ func ShowCliInfo(write io.Writer) {
 }
 
 func getCopyright() string {
-	// 俄电不打印Copyright
-	if util.IsCloudStation() {
+	// 俄电、AX云不打印Copyright
+	if !util.IsElemInSlice(util.Station, util.NoNeedCopyrightStation) {
 		return util.NullString
 	}
 	// 定义当前年份

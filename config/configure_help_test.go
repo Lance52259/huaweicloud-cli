@@ -325,3 +325,18 @@ func TestShowCliInfo_Error_station(t *testing.T) {
 	write.Reset()
 	util.Station = "cn"
 }
+
+func TestGetCopyright_no_need_station(t *testing.T) {
+	util.Station = "pcloud"
+	util.SetCliName()
+	copyrightStr := getCopyright()
+	assert.Equal(t, util.NullString, copyrightStr)
+}
+
+func TestGetCopyright_need_station(t *testing.T) {
+	util.SetCliName()
+	copyrightStr := getCopyright()
+	year := strconv.Itoa(time.Now().Year())
+	expect := "Copyright(C) 2020-" + year + " testEndpoint"
+	assert.Equal(t, expect, copyrightStr)
+}

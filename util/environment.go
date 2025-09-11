@@ -61,13 +61,16 @@ var (
 	NoSupportAccountStation = []string{eCloudStation}
 
 	// NoShowPkiTokenStation 不展示用户名密码、token、委托方式认证的站点
-	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
+	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station, pCloudStation}
 
 	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station, cnStation, intlStation}
 
 	// NeedRecordStation 记录用户执行命令的站点
 	NeedRecordStation = []string{cnStation, intlStation}
+
+	// NoNeedCopyrightStation 不打印Copyright的站点
+	NoNeedCopyrightStation = []string{cnStation, intlStation}
 
 	// OnLineYearMap 定义不同站点的上线年份，供Copyright使用
 	OnLineYearMap = map[string]int{
@@ -156,6 +159,7 @@ var (
 			caeStation:    "/hcli_01.html",
 			feStation:     "/hcli_01.html",
 			cloudStation:  "/hcli_01.html",
+			pCloudStation: "/hcli_01.html",
 		},
 		DownloadSupport: {
 			cnStation:     "/qs-hcli/hcli_02_003.html",
@@ -166,6 +170,7 @@ var (
 			caeStation:    "/hcli_02_003.html",
 			feStation:     "/hcli_02_003.html",
 			cloudStation:  "/hcli_02_003.html",
+			pCloudStation: "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
 			cnStation:     "/usermanual-hcli/hcli_05_12.html",
@@ -176,6 +181,7 @@ var (
 			caeStation:    "/hcli_05_12.html",
 			feStation:     "/hcli_05_12.html",
 			cloudStation:  "/hcli_05_12.html",
+			pCloudStation: "/hcli_05_12.html",
 		},
 		AuthSupport: {
 			cnStation:     "/usermanual-hcli/hcli_09.html",
@@ -186,6 +192,7 @@ var (
 			caeStation:    "/hcli_09.html",
 			feStation:     "/hcli_09.html",
 			cloudStation:  "/hcli_09.html",
+			pCloudStation: "/hcli_09.html",
 		},
 	}
 )
@@ -193,6 +200,11 @@ var (
 // IsCnStation 返回是否为华为云中国站环境
 func IsCnStation() bool {
 	return Station == cnStation
+}
+
+// IsPCloudStation 返回是否为AX云环境
+func IsPCloudStation() bool {
+	return Station == pCloudStation
 }
 
 // IsCloudStation 返回是否为俄电环境
@@ -302,7 +314,7 @@ func printCloudLogo(write io.Writer) {
 }
 
 func printPardisCloudLogo(write io.Writer) {
-	WritePrint(write, "%s\n", "___             _ _     ___ _    ___ ")
+	WritePrint(write, "%s\n", "  ___             _ _     ___ _    ___ ")
 	WritePrint(write, "%s\n", " | _ \\__ _ _ _ __| (_)___/ __| |  |_ _|")
 	WritePrint(write, "%s\n", " |  _/ _` | '_/ _` | (_-< (__| |__ | |")
 	WritePrint(write, "%s\n", " |_| \\__,_|_| \\__,_|_/__/\\___|____|___|\n")
