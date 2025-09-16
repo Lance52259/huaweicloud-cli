@@ -70,7 +70,7 @@ var (
 	NeedRecordStation = []string{cnStation, intlStation}
 
 	// NoNeedCopyrightStation 不打印Copyright的站点
-	NoNeedCopyrightStation = []string{cnStation, intlStation}
+	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}
 
 	// OnLineYearMap 定义不同站点的上线年份，供Copyright使用
 	OnLineYearMap = map[string]int{

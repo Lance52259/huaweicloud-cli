@@ -26,22 +26,22 @@ Example for using PardisCLI
     pcloud ECS NovaListServers --cli-profile=default 
  * Calls an API when the configurations are not initialized.
     pcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
-For more information, see PardisCLI [User Guide](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_01.html).
+For more information, see PardisCLI User Guide.
 
 ## Set parameters
 
 According to the API usage specifications, the following personal data must be configured to ensure the normal use of PardisCLI:
  * cli-profile: name of a profile. PardisCLI supports multiple profiles, which are distinguished by the profile name.
  * cli-mode: PardisCLI supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
- * [cli-project-id](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_002.html): project ID.
- * [cli-region](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_003.html): region.
- * [cli-x-auth-token](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
- * [cli-domain-id](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_002.html): ID of the account to which the IAM user belongs.
- * [cli-access-key](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_001.html):
+ * cli-project-id: project ID.
+ * cli-region: region.
+ * cli-x-auth-token: access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
+ * cli-domain-id: ID of the account to which the IAM user belongs.
+ * cli-access-key:
 An access key ID (AK) is your long-term identity credential on CLOUD. You can use an AK to sign requests for calling APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
- * [cli-secret-key](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_001.html):
+ * cli-secret-key:
 A secret access key (SK) is your long-term identity credential on CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
- * [cli-security-token](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
+ * cli-security-token: temporary token obtained by a user, which must be used together with the temporary AK/SK.
  
 The preceding information is required for API authentication and is transparently transmitted to API Gateway when PardisCLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
@@ -64,7 +64,3 @@ Logs are stored in the following directory:
  * Linux OS: /home/{Current username}/.pcloud/log
  * Windows OS: C:\Users\{Current username}\.pcloud\log
  * macOS: /Users/{Current username}/.pcloud/log
-
-## User Guide
-
- * [User Guide](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_01.html)
