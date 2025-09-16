@@ -61,7 +61,7 @@ var (
 	NoSupportAccountStation = []string{eCloudStation}
 
 	// NoShowPkiTokenStation 不展示用户名密码、token、委托方式认证的站点
-	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station, pCloudStation}
+	NoShowPkiTokenStation = []string{cnStation, intlStation, g42Station}
 
 	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station, cnStation, intlStation}
