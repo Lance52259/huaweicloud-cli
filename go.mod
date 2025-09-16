@@ -3,7 +3,7 @@ module hwcloudcli
 go 1.19
 
 require (
-	github.com/AlecAivazis/survey/v2 v2.3.6
+	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/c-bata/go-prompt v0.2.6-h1
 	github.com/clbanning/mxj/v2 v2.7.0
 	github.com/emmansun/gmsm v0.16.0
@@ -38,5 +38,3 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	huaweicloud.com/obs/obs-sdk-go v1.25.3-202503121040 // indirect
 )
-
-replace golang.org/x/sys => golang.org/x/sys v0.0.0-20220829200755-d48e67d00261
