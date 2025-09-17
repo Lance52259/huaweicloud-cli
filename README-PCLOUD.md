@@ -1,21 +1,21 @@
-# PardisCLI
+# CLI
 
-PardisCLI is a command line tool built based on Cloud API. The owner of the software is the current user. You can use this tool to call API to manage your resources. The commands provided by this tool correspond to API.
+CLI is a command line tool built based on Cloud API. The owner of the software is the current user. You can use this tool to call API to manage your resources. The commands provided by this tool correspond to API.
 
 ## Features
 
-PardisCLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with API using HTTPS. PardisCLI has the following features:
- * A single executable file is provided, which is green and free of installation. You can use PardisCLI after decompressing the executable file.
+CLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with API using HTTPS. CLI has the following features:
+ * A single executable file is provided, which is green and free of installation. You can use CLI after decompressing the executable file.
  * Multiple OSs, including Linux, Windows, and macOS, are supported.
  * It is easy to expand. You can use this tool to encapsulate API and expand functions as required.
 
 ## Use
 
-Example for using PardisCLI
+Example for using CLI
  * Lists system-level help information.
     pcloud --help   
  * Lists help information about the configuration function.
-    pcloud configure --help   
+    pcloud configure --help
  * Initializes configurations.
     pcloud configure init   
  * Lists available APIs of a service.
@@ -26,13 +26,13 @@ Example for using PardisCLI
     pcloud ECS NovaListServers --cli-profile=default 
  * Calls an API when the configurations are not initialized.
     pcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
-For more information, see PardisCLI User Guide.
+For more information, see CLI User Guide.
 
 ## Set parameters
 
-According to the API usage specifications, the following personal data must be configured to ensure the normal use of PardisCLI:
- * cli-profile: name of a profile. PardisCLI supports multiple profiles, which are distinguished by the profile name.
- * cli-mode: PardisCLI supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
+According to the API usage specifications, the following personal data must be configured to ensure the normal use of CLI:
+ * cli-profile: name of a profile. CLI supports multiple profiles, which are distinguished by the profile name.
+ * cli-mode: CLI supports AKSK|token|agency|ecsAgency authentication. AKSK authentication is recommended.
  * cli-project-id: project ID.
  * cli-region: region.
  * cli-x-auth-token: access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
@@ -43,7 +43,7 @@ An access key ID (AK) is your long-term identity credential on CLOUD. You can us
 A secret access key (SK) is your long-term identity credential on CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
  * cli-security-token: temporary token obtained by a user, which must be used together with the temporary AK/SK.
  
-The preceding information is required for API authentication and is transparently transmitted to API Gateway when PardisCLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
+The preceding information is required for API authentication and is transparently transmitted to API Gateway when CLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
 The configuration information is stored in the following path:
  * Linux OS: /home/{Current username}/.pcloud/config.json
@@ -52,7 +52,7 @@ The configuration information is stored in the following path:
 
 ## Logs
 
-Error information generated when PardisCLI is used is logged. If none of the parameters are specified, the default log level is error, a single log file is 20 MB, and 3 files are retained.
+Error information generated when CLI is used is logged. If none of the parameters are specified, the default log level is error, a single log file is 20 MB, and 3 files are retained.
 
 You can modify log configurations by setting the following parameters:
  * level: log level, which can be info, warning, or error.

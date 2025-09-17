@@ -171,8 +171,8 @@ func TestPrintCloudLogo(t *testing.T) {
 	write.Reset()
 }
 
-func TestPrintPardisCloudLogo(t *testing.T) {
-	printPardisCloudLogo(write)
-	assert.Contains(t, write.String(), "Welcome to PardisCLI!")
+func TestPrintPCloudLogo(t *testing.T) {
+	printPCloudLogo(write)
+	assert.Contains(t, write.String(), "Welcome to CLI!")
 	write.Reset()
 }

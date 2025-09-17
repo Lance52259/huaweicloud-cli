@@ -93,7 +93,7 @@ var (
 		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
 		feStation:     fmt.Sprintf("FECloud-CLI/%s", CliVersion),
 		cloudStation:  fmt.Sprintf("Cloud-CLI/%s", CliVersion),
-		pCloudStation: fmt.Sprintf("PardisCloud-CLI/%s", CliVersion),
+		pCloudStation: fmt.Sprintf("PCloud-CLI/%s", CliVersion),
 	}
 
 	// PackageNamePrefixMap 定义不同站点的包名的前缀
@@ -106,7 +106,7 @@ var (
 		caeStation:    "caecloud",
 		feStation:     "fecloud",
 		cloudStation:  "cloud",
-		pCloudStation: "pardiscloud",
+		pCloudStation: "pcloud",
 	}
 
 	// CLiNameMap 定义不同站点的cli名称
@@ -119,7 +119,7 @@ var (
 		caeStation:    "CaeCLI",
 		feStation:     "FE CLI",
 		cloudStation:  "Cloud CLI",
-		pCloudStation: "PardisCLI",
+		pCloudStation: "CLI",
 	}
 
 	// CLiShortNameMap 定义不同站点的cli短名
@@ -145,7 +145,7 @@ var (
 		caeStation:    printCaeLogo,
 		feStation:     printFeLogo,
 		cloudStation:  printCloudLogo,
-		pCloudStation: printPardisCloudLogo,
+		pCloudStation: printPCloudLogo,
 	}
 
 	// SupportDocUrlMap 定义不同站点的文档地址
@@ -313,10 +313,10 @@ func printCloudLogo(write io.Writer) {
 	WritePrint(write, "%s\n\n", "Welcome to Cloud CLI!")
 }
 
-func printPardisCloudLogo(write io.Writer) {
+func printPCloudLogo(write io.Writer) {
 	WritePrint(write, "%s\n", "  ___             _ _     ___ _    ___ ")
 	WritePrint(write, "%s\n", " | _ \\__ _ _ _ __| (_)___/ __| |  |_ _|")
 	WritePrint(write, "%s\n", " |  _/ _` | '_/ _` | (_-< (__| |__ | |")
 	WritePrint(write, "%s\n", " |_| \\__,_|_| \\__,_|_/__/\\___|____|___|\n")
-	WritePrint(write, "%s\n\n", "Welcome to PardisCLI!")
+	WritePrint(write, "%s\n\n", "Welcome to CLI!")
 }

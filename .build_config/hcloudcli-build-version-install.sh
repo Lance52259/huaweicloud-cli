@@ -33,8 +33,8 @@ elif [ ${Station} == "cloud" ]; then
   cliToolName="cloud"
   installFileName="cloud_install.sh"
 elif [ ${Station} == "pcloud" ]; then
-  packageNamePrefix="pardiscloud"
-  cliShortName="PardisCLI"
+  packageNamePrefix="pcloud"
+  cliShortName="CLI"
   cliToolName="pcloud"
   installFileName="pcloud_install.sh"
 else
