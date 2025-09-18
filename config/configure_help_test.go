@@ -154,6 +154,36 @@ Params:
 	write.Reset()
 }
 
+func TestAddPrivacyParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := addPrivacyParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, AgreePrivacyStatement)
+	util.Station = "cn"
+	hcloudConfigParam := addPrivacyParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, AgreePrivacyStatement)
+}
+
+func TestAddDeaParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := AddDeaParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, LocalDea)
+	util.Station = "cn"
+	hcloudConfigParam := AddDeaParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, LocalDea)
+}
+
+func TestAddSsoParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := AddSsoParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, SsoStartUrl)
+	util.Station = "cn"
+	hcloudConfigParam := AddSsoParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, SsoStartUrl)
+}
+
 func TestConfigureListHelp(t *testing.T) {
 	configureListHelp(write)
 	expect := `
@@ -331,6 +361,7 @@ func TestGetCopyright_no_need_station(t *testing.T) {
 	util.SetCliName()
 	copyrightStr := getCopyright()
 	assert.Equal(t, util.NullString, copyrightStr)
+	util.Station = "cn"
 }
 
 func TestGetCopyright_need_station(t *testing.T) {

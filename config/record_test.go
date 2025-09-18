@@ -116,6 +116,14 @@ func createTimeRecordForTest(flag string) error {
 	return os.WriteFile(timeRecordFilePath, reportBytes, 0600)
 }
 
+func TestIsAgreePrivacy(t *testing.T) {
+	conf := &Conf{Configuration: &configuration{}, GetErr: nil}
+	util.Station = "pcloud"
+	flag := isAgreePrivacy(conf)
+	assert.True(t, flag)
+	util.Station = "cn"
+}
+
 func TestResetPromptNetwork(t *testing.T) {
 	err := createTimeRecordForTest("network")
 	assert.Nil(t, err)

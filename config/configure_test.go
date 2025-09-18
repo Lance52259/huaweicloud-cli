@@ -77,18 +77,24 @@ func TestGetAgreePrivacyByEnv(t *testing.T) {
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
+
+	util.Station = "pcloud"
+	assert.Equal(t, util.NullString, GetAgreePrivacyByEnv())
+
+	util.Station = "cn"
+	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
 	defaultP := Profile{ProfileName: DefaultStr}
-	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
-	defaultP.config = configuration
-	p, isExist := configuration.GetProfile(DefaultStr)
+	c := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
+	defaultP.config = c
+	p, isExist := c.GetProfile(DefaultStr)
 	assert.True(t, isExist)
 	assert.Equal(t, defaultP, p)
-	p, isExist = configuration.GetProfile("test")
+	p, isExist = c.GetProfile("test")
 	assert.False(t, isExist)
-	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: configuration}, p)
+	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: c}, p)
 }
 
 func TestNoConfigExistError(t *testing.T) {

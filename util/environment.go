@@ -72,6 +72,9 @@ var (
 	// NoNeedCopyrightStation 不打印Copyright的站点
 	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}
 
+	// NoNeedAgreePrivacyStatementStation 不涉及隐私声明的站点
+	NoNeedAgreePrivacyStatementStation = []string{pCloudStation}
+
 	// OnLineYearMap 定义不同站点的上线年份，供Copyright使用
 	OnLineYearMap = map[string]int{
 		cnStation:     2020,

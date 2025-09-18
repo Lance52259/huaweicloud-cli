@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
 package config
 
 import (
@@ -19,7 +19,7 @@ type configuration struct {
 	AuthEncrypt    string    `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
 	Language       string    `json:"language"`
 	Offline        string    `json:"offline"`
-	AgreePrivacy   string    `json:"agreePrivacy"`
+	AgreePrivacy   string    `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
 	Warning        string    `json:"warning"`
 	CurrentProfile string    `json:"current,omitempty"`
 	Profiles       []Profile `json:"profiles,omitempty"`
@@ -62,6 +62,10 @@ func GetAgreePrivacyByEnv() string {
 	// CloudShell && HcloudTookit环境默认同意
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
 		return util.TrueStr
+	}
+	// AX云站点不涉及隐私声明
+	if util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
+		return util.NullString
 	}
 	return util.FalseStr
 }
@@ -151,7 +155,7 @@ func (c *configuration) assignDefaultValue() bool {
 		c.setOffline(GetOfflineByRegion())
 		saveFlag = true
 	}
-	if c.AgreePrivacy == util.NullString {
+	if c.AgreePrivacy == util.NullString && !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
 		c.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		saveFlag = true
 	}
