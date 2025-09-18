@@ -364,7 +364,8 @@ func (c *configuration) checkAndSetWarnMode(configureFlag bool) error {
 }
 
 func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
-	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) {
+	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) ||
+		util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
