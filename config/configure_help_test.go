@@ -111,10 +111,12 @@ Params:
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  ` + util.ParamPrefix + AuthEncrypt + `
+    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), setHelpMessage)
@@ -142,14 +144,27 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  ` + util.ParamPrefix + AuthEncrypt + `
+    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	configureSetHelp(write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), expect)
+	util.Station = "cn"
+	write.Reset()
+}
+
+func TestConfigureSetHelp_PcloudStation(t *testing.T) {
+	util.Station = "pcloud"
+	expect := util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+`
+	configureSetHelp(write)
+	assert.NotContains(t, write.String(), expect)
 	util.Station = "cn"
 	write.Reset()
 }
