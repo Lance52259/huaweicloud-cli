@@ -350,6 +350,26 @@ func TestShowCliInfo_Cn(t *testing.T) {
 	write.Reset()
 }
 
+func TestShowCliInfo_Cloud(t *testing.T) {
+	util.Station = "cloud"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect := "\nCloud CLI Version 0.1 \n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
+}
+
+func TestShowCliInfo_PCloud(t *testing.T) {
+	util.Station = "pcloud"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect := "\nCLI Version 0.1 \n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
+}
+
 func TestShowCliInfo_Europe(t *testing.T) {
 	util.Station = "europe"
 	util.SetCliName()

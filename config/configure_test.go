@@ -110,13 +110,13 @@ func TestNoProfileExistError(t *testing.T) {
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
-	defaultP := Profile{ProfileName: DefaultStr}
-	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
-	defaultP.config = configuration
-	idx := configuration.getProfileIndex(DefaultStr)
+	testProfile := Profile{ProfileName: DefaultStr}
+	c := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{testProfile}}
+	testProfile.config = c
+	idx := c.getProfileIndex(DefaultStr)
 	assert.Equal(t, 0, idx)
 
-	idx = configuration.getProfileIndex("ztt")
+	idx = c.getProfileIndex("ztt")
 	assert.Equal(t, -1, idx)
 }
 
