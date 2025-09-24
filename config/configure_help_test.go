@@ -342,7 +342,6 @@ func TestShowCliInfo_Cae(t *testing.T) {
 }
 
 func TestShowCliInfo_Cn(t *testing.T) {
-	util.Station = "cn"
 	util.SetCliName()
 	ShowCliInfo(write)
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"

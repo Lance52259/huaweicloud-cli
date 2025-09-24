@@ -260,6 +260,9 @@ func GetPrivacyStatementMessage() string {
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	case feStation:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIPS), PrivacyStatementUrl)
+	case pCloudStation:
+		// AX云无需同意隐私声明
+		return NullString
 	default:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	}

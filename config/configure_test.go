@@ -540,7 +540,6 @@ func TestModifyCommonConfig(t *testing.T) {
 		OfflineParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
 		WarningParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true}}
-	tempStation := util.Station
 	util.Station = "g42"
 	err = c.modifyCommonConfig(inputParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
@@ -554,5 +553,4 @@ func TestModifyCommonConfig(t *testing.T) {
 	assert.Equal(t, util.TrueStr, c.AgreePrivacy)
 	assert.Equal(t, util.FalseStr, c.Warning)
 	assert.Empty(t, inputParam)
-	util.Station = tempStation
 }

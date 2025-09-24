@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package util
 
 import (
@@ -14,8 +14,6 @@ func TestString(t *testing.T) {
 
 func TestUnmarshalText(t *testing.T) {
 	var d Dea
-	tempStation := Station
-	Station = cnStation
 	err := d.UnmarshalText([]byte("intl"))
 	assert.Nil(t, err)
 	if err != nil {
@@ -35,7 +33,7 @@ func TestUnmarshalText(t *testing.T) {
 	err = d.UnmarshalText([]byte("unknown"))
 	assert.Nil(t, err)
 	assert.Equal(t, IntlDea, d)
-	Station = tempStation
+	Station = cnStation
 }
 
 func TestMarshalText(t *testing.T) {

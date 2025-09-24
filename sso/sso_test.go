@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package sso
 
 import (
@@ -26,6 +26,20 @@ func TestGetSsoAuth_Other_GetErr(t *testing.T) {
 	GetSsoAuth(conf, nil)
 	assert.Nil(t, conf.Configuration)
 	assert.Nil(t, conf.CustomProfile)
+}
+
+func TestGetSsoAuth_Config_Not_Exist_Error_pcloud(t *testing.T) {
+	util.Station = "pcloud"
+	conf := &config.Conf{GetErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
+	GetSsoAuth(conf, nil)
+	assert.NotNil(t, conf.Configuration)
+	assert.Equal(t, util.TrueStr, conf.Configuration.Warning)
+	assert.Equal(t, util.FalseStr, conf.Configuration.Offline)
+	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
+	assert.Len(t, conf.Configuration.Crypter, 32)
+	assert.Len(t, conf.Configuration.Nonce, 32)
+	assert.Nil(t, conf.CustomProfile)
+	util.Station = "cn"
 }
 
 func TestGetSsoAuth_Config_Not_Exist_Error(t *testing.T) {
