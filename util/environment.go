@@ -320,9 +320,9 @@ func printCloudLogo(write io.Writer) {
 }
 
 func printPCloudLogo(write io.Writer) {
-	WritePrint(write, "%s\n", "  ___             _ _     ___ _    ___ ")
-	WritePrint(write, "%s\n", " | _ \\__ _ _ _ __| (_)___/ __| |  |_ _|")
-	WritePrint(write, "%s\n", " |  _/ _` | '_/ _` | (_-< (__| |__ | |")
-	WritePrint(write, "%s\n", " |_| \\__,_|_| \\__,_|_/__/\\___|____|___|\n")
+	WritePrint(write, "%s\n", "   ___ _    ___ ")
+	WritePrint(write, "%s\n", "  / __| |  |_ _|")
+	WritePrint(write, "%s\n", " | (__| |__ | |")
+	WritePrint(write, "%s\n", "  \\___|____|___|\n")
 	WritePrint(write, "%s\n\n", "Welcome to CLI!")
 }

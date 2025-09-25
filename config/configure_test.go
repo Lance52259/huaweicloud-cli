@@ -116,7 +116,7 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 	idx := c.getProfileIndex(DefaultStr)
 	assert.Equal(t, 0, idx)
 
-	idx = c.getProfileIndex("ztt")
+	idx = c.getProfileIndex("test")
 	assert.Equal(t, -1, idx)
 }
 

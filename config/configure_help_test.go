@@ -158,7 +158,7 @@ Params:
 	write.Reset()
 }
 
-func TestConfigureSetHelp_PcloudStation(t *testing.T) {
+func TestConfigureSetHelp_PCloudStation(t *testing.T) {
 	util.Station = "pcloud"
 	expect := util.ParamPrefix + AgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
