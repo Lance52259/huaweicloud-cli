@@ -111,10 +111,12 @@ Params:
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  ` + util.ParamPrefix + AuthEncrypt + `
+    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), setHelpMessage)
@@ -142,16 +144,59 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+  ` + util.ParamPrefix + AuthEncrypt + `
+    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
+  ` + util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	configureSetHelp(write)
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
 	assert.Contains(t, write.String(), expect)
 	util.Station = "cn"
 	write.Reset()
+}
+
+func TestConfigureSetHelp_PCloudStation(t *testing.T) {
+	util.Station = "pcloud"
+	expect := util.ParamPrefix + AgreePrivacyStatement + `
+    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
+`
+	configureSetHelp(write)
+	assert.NotContains(t, write.String(), expect)
+	util.Station = "cn"
+	write.Reset()
+}
+
+func TestAddPrivacyParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := addPrivacyParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, AgreePrivacyStatement)
+	util.Station = "cn"
+	hcloudConfigParam := addPrivacyParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, AgreePrivacyStatement)
+}
+
+func TestAddDeaParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := AddDeaParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, LocalDea)
+	util.Station = "cn"
+	hcloudConfigParam := AddDeaParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, LocalDea)
+}
+
+func TestAddSsoParamByStation(t *testing.T) {
+	util.Station = "pcloud"
+	var configParam []string
+	pcloudConfigParam := AddSsoParamByStation(configParam)
+	assert.NotContains(t, pcloudConfigParam, SsoStartUrl)
+	util.Station = "cn"
+	hcloudConfigParam := AddSsoParamByStation(configParam)
+	assert.Contains(t, hcloudConfigParam, SsoStartUrl)
 }
 
 func TestConfigureListHelp(t *testing.T) {
@@ -297,12 +342,31 @@ func TestShowCliInfo_Cae(t *testing.T) {
 }
 
 func TestShowCliInfo_Cn(t *testing.T) {
-	util.Station = "cn"
 	util.SetCliName()
 	ShowCliInfo(write)
 	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
+}
+
+func TestShowCliInfo_Cloud(t *testing.T) {
+	util.Station = "cloud"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect := "\nCloud CLI Version 0.1 \n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
+}
+
+func TestShowCliInfo_PCloud(t *testing.T) {
+	util.Station = "pcloud"
+	util.SetCliName()
+	ShowCliInfo(write)
+	expect := "\nCLI Version 0.1 \n\n"
+	assert.Equal(t, expect, write.String())
+	write.Reset()
+	util.Station = "cn"
 }
 
 func TestShowCliInfo_Europe(t *testing.T) {
@@ -324,4 +388,20 @@ func TestShowCliInfo_Error_station(t *testing.T) {
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 	util.Station = "cn"
+}
+
+func TestGetCopyright_no_need_station(t *testing.T) {
+	util.Station = "pcloud"
+	util.SetCliName()
+	copyrightStr := getCopyright()
+	assert.Equal(t, util.NullString, copyrightStr)
+	util.Station = "cn"
+}
+
+func TestGetCopyright_need_station(t *testing.T) {
+	util.SetCliName()
+	copyrightStr := getCopyright()
+	year := strconv.Itoa(time.Now().Year())
+	expect := "Copyright(C) 2020-" + year + " testEndpoint"
+	assert.Equal(t, expect, copyrightStr)
 }

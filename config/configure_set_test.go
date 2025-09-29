@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
 package config
 
 import (
@@ -480,8 +480,6 @@ func TestSetProfileValue(t *testing.T) {
 }
 
 func TestCreateConfigureByParam(t *testing.T) {
-	tempStation := util.Station
-	util.Station = "cn"
 	c, err := createConfigureByParam(common.InputParams{})
 	assert.Nil(t, err)
 	assert.NotNil(t, c)
@@ -504,7 +502,7 @@ func TestCreateConfigureByParam(t *testing.T) {
 	c, err = createConfigureByParam(inputParam)
 	assert.Nil(t, err)
 	assert.Equal(t, util.IntlDea, c.LocalDea)
-	util.Station = tempStation
+	util.Station = "cn"
 }
 
 func TestSetDeaByInputParam(t *testing.T) {
@@ -514,7 +512,6 @@ func TestSetDeaByInputParam(t *testing.T) {
 		return
 	}
 	paramMap := common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true}}
-	tempStation := util.Station
 	util.Station = "g42"
 	err = c.setDeaByInputParam(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
@@ -528,5 +525,4 @@ func TestSetDeaByInputParam(t *testing.T) {
 	err = c.setDeaByInputParam(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, util.GMDea, c.LocalDea)
-	util.Station = tempStation
 }

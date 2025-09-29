@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package util
 
 import (
@@ -17,6 +17,15 @@ func TestIsCnStation(t *testing.T) {
 func TestIsCloudStation(t *testing.T) {
 	Station = cloudStation
 	flag := IsCloudStation()
+	assert.True(t, flag)
+	Station = cnStation
+	flag = IsCloudStation()
+	assert.False(t, flag)
+}
+
+func TestIsPCloudStation(t *testing.T) {
+	Station = pCloudStation
+	flag := IsPCloudStation()
 	assert.True(t, flag)
 	Station = cnStation
 	flag = IsCloudStation()
@@ -116,6 +125,10 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
 
+	Station = pCloudStation
+	SetCliName()
+	assert.Equal(t, NullString, GetPrivacyStatementMessage())
+
 	Station = "test"
 	SetCliName()
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
@@ -159,5 +172,11 @@ func TestPrintFeLogo(t *testing.T) {
 func TestPrintCloudLogo(t *testing.T) {
 	printCloudLogo(write)
 	assert.Contains(t, write.String(), "Welcome to Cloud CLI!")
+	write.Reset()
+}
+
+func TestPrintPCloudLogo(t *testing.T) {
+	printPCloudLogo(write)
+	assert.Contains(t, write.String(), "Welcome to CLI!")
 	write.Reset()
 }

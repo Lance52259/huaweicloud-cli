@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package util
 
 import (
@@ -27,6 +27,10 @@ func TestSetCliName(t *testing.T) {
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)
 	assert.Equal(t, "KooCLI", CliName)
+	Station = pCloudStation
+	SetCliName()
+	assert.Equal(t, "pcloud", CliShortName)
+	assert.Equal(t, "CLI", CliName)
 	Station = "test"
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)

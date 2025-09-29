@@ -280,9 +280,19 @@ func configureSetHelp(write io.Writer) {
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, AgreePrivacyStatement, WarningParam, AuthEncrypt}
+		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, WarningParam, AuthEncrypt}
+	configureSetParams = addPrivacyParamByStation(configureSetParams)
 	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
+}
+
+// 根据不同的station添加是否同意隐私声明相关参数
+func addPrivacyParamByStation(params []string) []string {
+	if !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
+		// 添加是否同意隐私声明相关参数
+		return append(params, AgreePrivacyStatement)
+	}
+	return params
 }
 
 // AddDeaParamByStation 根据不同的station添加dea相关参数
@@ -419,8 +429,8 @@ func ShowCliInfo(write io.Writer) {
 }
 
 func getCopyright() string {
-	// 俄电不打印Copyright
-	if util.IsCloudStation() {
+	// 俄电、AX云不打印Copyright
+	if util.IsElemInSlice(util.Station, util.NoNeedCopyrightStation) {
 		return util.NullString
 	}
 	// 定义当前年份

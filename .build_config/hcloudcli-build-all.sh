@@ -12,6 +12,8 @@ elif [ ${Station} == "fe" ]; then
   installFileName="fe_install.sh"
 elif [ ${Station} == "cloud" ]; then
   installFileName="cloud_install.sh"
+elif [ ${Station} == "pcloud" ]; then
+  installFileName="pcloud_install.sh"
 else
   installFileName="hcloud_install.sh"
 fi

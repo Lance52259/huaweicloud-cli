@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
 package system
 
 import (
@@ -191,6 +191,21 @@ func TestDoConfigureCmd_test(t *testing.T) {
 	ctx.InputParams = common.InputParams{}
 	DoConfigureCmd(ctx)
 	util.RemovePath(common.ConfigPath)
+}
+
+func TestDoConfigureCmd_delete_pcloud(t *testing.T) {
+	util.Station = "pcloud"
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.DeleteOperation
+	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	DoConfigureCmd(ctx)
+	conf := &config.Conf{}
+	conf.GetLocalConfiguration()
+	assert.Nil(t, conf.GetErr)
+	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
+	assert.Equal(t, util.NullString, conf.Configuration.CurrentProfile)
+	assert.Len(t, conf.Configuration.Profiles, 0)
+	util.Station = "cn"
 }
 
 func TestDoConfigureCmd_delete(t *testing.T) {

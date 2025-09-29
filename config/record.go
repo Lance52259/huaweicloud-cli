@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package config
 
 import (
@@ -130,7 +130,7 @@ func ConfirmAccessToNetwork(conf *Conf) bool {
 }
 
 func isAgreePrivacy(conf *Conf) bool {
-	return conf.Configuration.AgreePrivacy == util.TrueStr
+	return conf.Configuration.AgreePrivacy == util.TrueStr || util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation)
 }
 
 func hasAgreePrivacy() bool {

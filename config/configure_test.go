@@ -77,18 +77,24 @@ func TestGetAgreePrivacyByEnv(t *testing.T) {
 	err = os.Unsetenv("STACK")
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
+
+	util.Station = "pcloud"
+	assert.Equal(t, util.NullString, GetAgreePrivacyByEnv())
+
+	util.Station = "cn"
+	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
 	defaultP := Profile{ProfileName: DefaultStr}
-	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
-	defaultP.config = configuration
-	p, isExist := configuration.GetProfile(DefaultStr)
+	c := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
+	defaultP.config = c
+	p, isExist := c.GetProfile(DefaultStr)
 	assert.True(t, isExist)
 	assert.Equal(t, defaultP, p)
-	p, isExist = configuration.GetProfile("test")
+	p, isExist = c.GetProfile("test")
 	assert.False(t, isExist)
-	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: configuration}, p)
+	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: c}, p)
 }
 
 func TestNoConfigExistError(t *testing.T) {
@@ -104,13 +110,13 @@ func TestNoProfileExistError(t *testing.T) {
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
-	defaultP := Profile{ProfileName: DefaultStr}
-	configuration := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{defaultP}}
-	defaultP.config = configuration
-	idx := configuration.getProfileIndex(DefaultStr)
+	testProfile := Profile{ProfileName: DefaultStr}
+	c := &configuration{CurrentProfile: DefaultStr, Profiles: []Profile{testProfile}}
+	testProfile.config = c
+	idx := c.getProfileIndex(DefaultStr)
 	assert.Equal(t, 0, idx)
 
-	idx = configuration.getProfileIndex("ztt")
+	idx = c.getProfileIndex("test")
 	assert.Equal(t, -1, idx)
 }
 
@@ -534,7 +540,6 @@ func TestModifyCommonConfig(t *testing.T) {
 		OfflineParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
 		WarningParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true}}
-	tempStation := util.Station
 	util.Station = "g42"
 	err = c.modifyCommonConfig(inputParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
@@ -548,5 +553,4 @@ func TestModifyCommonConfig(t *testing.T) {
 	assert.Equal(t, util.TrueStr, c.AgreePrivacy)
 	assert.Equal(t, util.FalseStr, c.Warning)
 	assert.Empty(t, inputParam)
-	util.Station = tempStation
 }

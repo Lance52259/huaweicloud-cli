@@ -358,36 +358,36 @@ func Test_isElemInSliceAndDelete_has_ecs_agency_one_param(t *testing.T) {
 }
 
 func TestNeedSkpParam(t *testing.T) {
-	command := model.NewCommand()
-	assert.True(t, cmdNeedSendReq(command))
-	command.Service = model.UpdateOperate
-	assert.True(t, cmdNeedSendReq(command))
-	command.SetHelp(true)
-	assert.False(t, cmdNeedSendReq(command))
-	command.Service = model.TemplateOperate
-	assert.False(t, cmdNeedSendReq(command))
-	command.SetHelp(false)
-	assert.True(t, cmdNeedSendReq(command))
-	command.Service = model.ConfigureOperate
-	assert.False(t, cmdNeedSendReq(command))
-	command.Service = "ConfiGure"
-	assert.False(t, cmdNeedSendReq(command))
-	command.Operation = config.SsoOperation
-	assert.True(t, cmdNeedSendReq(command))
-	command.SetHelp(true)
-	assert.False(t, cmdNeedSendReq(command))
-	command.SetHelp(false)
-	command.Operation = config.SetOperation
-	assert.False(t, cmdNeedSendReq(command))
+	testCommand := model.NewCommand()
+	assert.True(t, cmdNeedSendReq(testCommand))
+	testCommand.Service = model.UpdateOperate
+	assert.True(t, cmdNeedSendReq(testCommand))
+	testCommand.SetHelp(true)
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.Service = model.TemplateOperate
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.SetHelp(false)
+	assert.True(t, cmdNeedSendReq(testCommand))
+	testCommand.Service = model.ConfigureOperate
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.Service = "ConfiGure"
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.Operation = config.SsoOperation
+	assert.True(t, cmdNeedSendReq(testCommand))
+	testCommand.SetHelp(true)
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.SetHelp(false)
+	testCommand.Operation = config.SetOperation
+	assert.False(t, cmdNeedSendReq(testCommand))
 
-	command.Service = model.MetaOperate
-	assert.False(t, cmdNeedSendReq(command))
-	command.Operation = config.ClearOperation
-	assert.False(t, cmdNeedSendReq(command))
-	command.Operation = config.DownloadOperation
-	assert.True(t, cmdNeedSendReq(command))
-	command.SetHelp(true)
-	assert.False(t, cmdNeedSendReq(command))
+	testCommand.Service = model.MetaOperate
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.Operation = config.ClearOperation
+	assert.False(t, cmdNeedSendReq(testCommand))
+	testCommand.Operation = config.DownloadOperation
+	assert.True(t, cmdNeedSendReq(testCommand))
+	testCommand.SetHelp(true)
+	assert.False(t, cmdNeedSendReq(testCommand))
 }
 
 func TestProcessResponse(t *testing.T) {
@@ -397,48 +397,48 @@ func TestProcessResponse(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
 		util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 
-	response := &http.Response{Body: nil}
-	err = processResponse(response, ctx)
+	resp := &http.Response{Body: nil}
+	err = processResponse(resp, ctx)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError,
 		util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))))
 
-	response.Body = io.NopCloser(strings.NewReader(util.NullString))
-	err = processResponse(response, ctx)
+	resp.Body = io.NopCloser(strings.NewReader(util.NullString))
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 
-	response.StatusCode = 203
-	err = processResponse(response, ctx)
+	resp.StatusCode = 203
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 
-	response.Header = http.Header{util.HeaderContentType: []string{"application/xml"}}
-	response.StatusCode = 203
-	err = processResponse(response, ctx)
+	resp.Header = http.Header{util.HeaderContentType: []string{"application/xml"}}
+	resp.StatusCode = 203
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 
-	response.Header = http.Header{util.HeaderContentType: []string{"application/octet-stream"}}
-	response.StatusCode = 203
-	err = processResponse(response, ctx)
+	resp.Header = http.Header{util.HeaderContentType: []string{"application/octet-stream"}}
+	resp.StatusCode = 203
+	err = processResponse(resp, ctx)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR)))
 
-	response.Header.Del(util.HeaderContentType)
-	response.StatusCode = 500
-	err = processResponse(response, ctx)
+	resp.Header.Del(util.HeaderContentType)
+	resp.StatusCode = 500
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 
-	response.Header["X-Request-Id"] = []string{"test"}
-	response.StatusCode = 700
-	response.Body = io.NopCloser(strings.NewReader("test"))
-	err = processResponse(response, ctx)
+	resp.Header["X-Request-Id"] = []string{"test"}
+	resp.StatusCode = 700
+	resp.Body = io.NopCloser(strings.NewReader("test"))
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 
-	response.Header[util.HeaderContentType] = []string{"test"}
-	err = processResponse(response, ctx)
+	resp.Header[util.HeaderContentType] = []string{"test"}
+	err = processResponse(resp, ctx)
 	assert.Nil(t, err)
 }
 
 func TestProcessResponse_long_body(t *testing.T) {
-	repeat := strings.Repeat("testBodyStr", 200)
-	response := &http.Response{Body: io.NopCloser(bytes.NewBufferString(repeat))}
+	repeatStr := strings.Repeat("testBodyStr", 200)
+	response := &http.Response{Body: io.NopCloser(bytes.NewBufferString(repeatStr))}
 	response.StatusCode = 500
 	ctx := model.NewContext()
 	err := processResponse(response, ctx)

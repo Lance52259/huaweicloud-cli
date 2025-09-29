@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
 package util
 
 import (
@@ -23,11 +23,12 @@ const (
 	europeStation = "europe" // 华为云欧洲站
 	feStation     = "fe"     // 法电云
 	cloudStation  = "cloud"  // 俄电云
+	pCloudStation = "pcloud" // M云
 )
 
 var (
 	// NoIamServiceStation 未上线IAM服务，需使用IAM默认endpoint的站点
-	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation}
+	NoIamServiceStation = []string{g42Station, caeStation, europeStation, eCloudStation, feStation, cloudStation, pCloudStation}
 
 	// ChangeSupportUrlStation 支持双语support文档，需要按用户设置语言切换URL的站点
 	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
@@ -68,6 +69,12 @@ var (
 	// NeedRecordStation 记录用户执行命令的站点
 	NeedRecordStation = []string{cnStation, intlStation}
 
+	// NoNeedCopyrightStation 不打印Copyright的站点
+	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}
+
+	// NoNeedAgreePrivacyStatementStation 不涉及隐私声明的站点
+	NoNeedAgreePrivacyStatementStation = []string{pCloudStation}
+
 	// OnLineYearMap 定义不同站点的上线年份，供Copyright使用
 	OnLineYearMap = map[string]int{
 		cnStation:     2020,
@@ -89,6 +96,7 @@ var (
 		caeStation:    fmt.Sprintf("CaeCloud-CLI/%s", CliVersion),
 		feStation:     fmt.Sprintf("FECloud-CLI/%s", CliVersion),
 		cloudStation:  fmt.Sprintf("Cloud-CLI/%s", CliVersion),
+		pCloudStation: fmt.Sprintf("PCloud-CLI/%s", CliVersion),
 	}
 
 	// PackageNamePrefixMap 定义不同站点的包名的前缀
@@ -101,6 +109,7 @@ var (
 		caeStation:    "caecloud",
 		feStation:     "fecloud",
 		cloudStation:  "cloud",
+		pCloudStation: "pcloud",
 	}
 
 	// CLiNameMap 定义不同站点的cli名称
@@ -113,6 +122,7 @@ var (
 		caeStation:    "CaeCLI",
 		feStation:     "FE CLI",
 		cloudStation:  "Cloud CLI",
+		pCloudStation: "CLI",
 	}
 
 	// CLiShortNameMap 定义不同站点的cli短名
@@ -125,6 +135,7 @@ var (
 		caeStation:    "cae",
 		feStation:     "fe",
 		cloudStation:  "cloud",
+		pCloudStation: "pcloud",
 	}
 
 	// PrintLogoFuncMap 不同站点打印LOGO
@@ -137,6 +148,7 @@ var (
 		caeStation:    printCaeLogo,
 		feStation:     printFeLogo,
 		cloudStation:  printCloudLogo,
+		pCloudStation: printPCloudLogo,
 	}
 
 	// SupportDocUrlMap 定义不同站点的文档地址
@@ -150,6 +162,7 @@ var (
 			caeStation:    "/hcli_01.html",
 			feStation:     "/hcli_01.html",
 			cloudStation:  "/hcli_01.html",
+			pCloudStation: "/hcli_01.html",
 		},
 		DownloadSupport: {
 			cnStation:     "/qs-hcli/hcli_02_003.html",
@@ -160,6 +173,7 @@ var (
 			caeStation:    "/hcli_02_003.html",
 			feStation:     "/hcli_02_003.html",
 			cloudStation:  "/hcli_02_003.html",
+			pCloudStation: "/hcli_02_003.html",
 		},
 		JsonInputSupport: {
 			cnStation:     "/usermanual-hcli/hcli_05_12.html",
@@ -170,6 +184,7 @@ var (
 			caeStation:    "/hcli_05_12.html",
 			feStation:     "/hcli_05_12.html",
 			cloudStation:  "/hcli_05_12.html",
+			pCloudStation: "/hcli_05_12.html",
 		},
 		AuthSupport: {
 			cnStation:     "/usermanual-hcli/hcli_09.html",
@@ -180,6 +195,7 @@ var (
 			caeStation:    "/hcli_09.html",
 			feStation:     "/hcli_09.html",
 			cloudStation:  "/hcli_09.html",
+			pCloudStation: "/hcli_09.html",
 		},
 	}
 )
@@ -187,6 +203,11 @@ var (
 // IsCnStation 返回是否为华为云中国站环境
 func IsCnStation() bool {
 	return Station == cnStation
+}
+
+// IsPCloudStation 返回是否为AX云环境
+func IsPCloudStation() bool {
+	return Station == pCloudStation
 }
 
 // IsCloudStation 返回是否为俄电环境
@@ -239,6 +260,9 @@ func GetPrivacyStatementMessage() string {
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	case feStation:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_FE_TIPS), PrivacyStatementUrl)
+	case pCloudStation:
+		// AX云无需同意隐私声明
+		return NullString
 	default:
 		return GetMessageWithThreeParam(MSG_FIRST_TIME_NETWORK_PROMPT_TIPS, CliName, GetMessage(MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS), PrivacyStatementUrl)
 	}
@@ -293,4 +317,12 @@ func printCloudLogo(write io.Writer) {
 	WritePrint(write, "%s\n", " | (__| / _ \\ || / _` | | (__| |__ | | ")
 	WritePrint(write, "%s\n", "  \\___|_\\___/\\_,_\\__,_|  \\___|____|___|\n")
 	WritePrint(write, "%s\n\n", "Welcome to Cloud CLI!")
+}
+
+func printPCloudLogo(write io.Writer) {
+	WritePrint(write, "%s\n", "   ___ _    ___ ")
+	WritePrint(write, "%s\n", "  / __| |  |_ _|")
+	WritePrint(write, "%s\n", " | (__| |__ | |")
+	WritePrint(write, "%s\n", "  \\___|____|___|\n")
+	WritePrint(write, "%s\n\n", "Welcome to CLI!")
 }
