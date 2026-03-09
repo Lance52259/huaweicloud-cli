@@ -1,3 +1,5 @@
+#!/bin/bash
+
 go version
 export GO111MODULE=on
 export GOPROXY=${Go_Proxy}

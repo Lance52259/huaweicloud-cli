@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package util
 
 var (
@@ -247,6 +247,7 @@ func usageDictCN() {
 	dictCN[MSG_AUTH_TYPE_USAGE_TIPS] = "指定AKSK的签名方式,仅在需指定特殊签名算法时使用"
 	dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "非"
 	dictCN[MSG_PROJECTID_USAGE_TIPS] = "项目ID"
+	dictCN[MSG_PROJECTID_HEADER_USAGE_TIPS] = "项目ID,用于认证鉴权"
 	dictCN[MSG_JSONINPUT_USAGE_TIPS] = "通过JSON文件方式传入参数"
 	dictCN[MSG_HELP_USAGE_TIPS] = "打印帮助信息"
 	dictCN[MSG_CONFIG_INIT_USAGE_TIPS] = "初始化并添加配置项'default'"
@@ -329,7 +330,6 @@ func apiExplorerDictCN() {
 	dictCN[MSG_INPUT_VALID_REGION_FAILED] = "%s的值不支持,当前支持的区域值如下:%s"
 	dictCN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "当前配置项中cli-region的值不支持,当前支持的区域值如下:%s"
 	dictCN[MSG_API_ERROR_CENTER_LINK_TIPS] = "错误详情参见错误中心'%serrorcenter%s'"
-	dictCN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "更多详细信息,请参见API诊断'%sapiadvisor?q=%s'"
 	dictCN[MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS] = "产品名称"
 	dictCN[MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS] = "错误码"
 	dictCN[MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS] = "错误信息"

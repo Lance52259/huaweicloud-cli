@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package util
 
 const (
@@ -108,6 +108,7 @@ const (
 	MSG_PROFILE_USAGE_TIPS                                 = "PROFILE_USAGE_TIPS"
 	MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS                    = "PROFILE_WITH_DEFAULT_USAGE_TIPS"
 	MSG_PROJECTID_USAGE_TIPS                               = "PROJECTID_USAGE_TIPS"
+	MSG_PROJECTID_HEADER_USAGE_TIPS                        = "PROJECTID_HEADER_USAGE_TIPS"
 	MSG_READ_RESPONSE_FAILED                               = "READ_RESPONSE_FAILED"
 	MSG_REGION_ID_TIPS                                     = "REGION_ID_TIPS"
 	MSG_PROJECT_ID_TIPS                                    = "PROJECT_ID_TIPS"
@@ -267,7 +268,6 @@ const (
 	MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG            = "CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG"
 	MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY                 = "ASK_SURE_CONFIG_SKIP_SECURE_VERIFY"
 	MSG_API_ERROR_CENTER_LINK_TIPS                         = "API_ERROR_CENTER_LINK_TIPS"
-	MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS                  = "API_DIAGNOSIS_MORE_INFO_LINK_TIPS"
 	MSG_GET_TERMINAL_WIDE_ERROR                            = "GET_TERMINAL_WIDE_ERROR"
 	MSG_GET_TABLE_COLS_WIDE_ERROR                          = "GET_TABLE_COLS_WIDE_ERROR"
 	MSG_GET_TABLE_COLS_CONTENT_ERROR                       = "GET_TABLE_COLS_CONTENT_ERROR"

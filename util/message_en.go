@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package util
 
 var (
@@ -247,6 +247,7 @@ func usageDictEN() {
 	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "The AKSK signature type which is used to specify a special signature algorithm."
 	dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "Non-"
 	dictEN[MSG_PROJECTID_USAGE_TIPS] = "Project ID."
+	dictEN[MSG_PROJECTID_HEADER_USAGE_TIPS] = "Project ID, used for authentication."
 	dictEN[MSG_JSONINPUT_USAGE_TIPS] = "Enter parameters by specifying a JSON file."
 	dictEN[MSG_HELP_USAGE_TIPS] = "Display help information."
 	dictEN[MSG_CONFIG_INIT_USAGE_TIPS] = "Initialize and add the 'default' profile."
@@ -329,7 +330,6 @@ func apiExplorerDictEN() {
 	dictEN[MSG_INPUT_VALID_REGION_FAILED] = "The value of %s is not supported. Supported regions: %s"
 	dictEN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "The value of cli-region in the current profile is not supported. Supported regions: %s"
 	dictEN[MSG_API_ERROR_CENTER_LINK_TIPS] = "For error details, go to the API Error Center at '%serrorcenter%s'."
-	dictEN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "For more information, go to the API Diagnosis page '%sapiadvisor?q=%s'."
 	dictEN[MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS] = "Product Name"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS] = "Error Code"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS] = "Error Message"

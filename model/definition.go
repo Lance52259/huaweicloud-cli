@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -24,9 +24,9 @@ type Context struct {
 	AuthParams             common.InputParams // use Anonymous profile
 	ConfirmCustomJsonInput bool               // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	DebugRequest           CLIDebugRequest    // 保存用于debug信息的request数据
-	Record                 *Record            // 保存命令相关的数据
-	ProjectIdParam         *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam          *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	// Record                 *Record            // 保存命令相关的数据
+	ProjectIdParam *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	DomainIdParam  *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
 type Record struct {

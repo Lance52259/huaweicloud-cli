@@ -63,6 +63,7 @@ func getConfigParamDescTip() map[string]string {
 		ModeParam:             util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
 		RegionParam:           util.GetMessage(util.MSG_REGION_USAGE_TIPS),
 		ProjectIdParam:        util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
+		XProjectIdParam:       util.GetMessage(util.MSG_PROJECTID_HEADER_USAGE_TIPS),
 		AccessKeyParam:        util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
 		SecretKeyParam:        util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
 		DomainIdParam:         util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS),

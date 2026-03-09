@@ -320,6 +320,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 		return nil
 	}
 	exchangeTokenCtx := model.NewMiddleContext(ctx.Command.Conf, profile)
+	ctx.Options
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}

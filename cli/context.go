@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -214,6 +214,13 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *model.CLIRequest, region
 		cliRequest.Headers[HeaderXProjectId] = ctx.ProjectIdParam
 		return
 	}
+	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数
+	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
+	if projectIdValue.Value != util.NullString {
+		cliRequest.Headers[HeaderXProjectId] = &common.InputParam{Value: projectIdValue.Value, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		return
+	}
+
 	if !ctx.Command.HasProjectIdParam {
 		setProjectIdByRemote(ctx, regionValue)
 	}
