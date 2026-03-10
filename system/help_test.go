@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package system
 
 import (

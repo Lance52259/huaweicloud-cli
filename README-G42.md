@@ -12,19 +12,19 @@ G42Cloud CLI is developed based on the Go language. It parses and executes comma
 ## Use
 
 Example for using G42Cloud CLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     g42 --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     g42 configure --help   
- * Initializes configurations.
+ * Initializes configurations.                            
     g42 configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     g42 ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     g42 ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     g42 ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     g42 ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
 For more information, see G42Cloud CLI [User Guide](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_01.html).
 

@@ -12,19 +12,19 @@ Cloud CLI is developed based on the Go language. It parses and executes commands
 ## Use
 
 Example for using Cloud CLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     cloud --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     cloud configure --help   
- * Initializes configurations.
+ * Initializes configurations.                            
     cloud configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     cloud ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     cloud ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     cloud ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     cloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
 For more information, see Cloud CLI [User Guide](https://support.hc.sbercloud.ru/en-us/usermanual/cloudcli/hcli_01.html).
 

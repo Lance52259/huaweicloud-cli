@@ -314,6 +314,39 @@ func TestAddProjectIdHeader_NoAuth(t *testing.T) {
 	assert.Len(t, cliRequest.Headers, 0)
 }
 
+func TestAddProjectIdHeader_HasUserParam(t *testing.T) {
+	ctx, _, err := getContextForTest(commonServiceCmd)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	cliRequest, _ := constructCLIRequest(ctx, regionValue)
+	ctx.Options = common.InputParams{config.XProjectIdParam: &common.InputParam{Value: "test", HasParsed: true}}
+	cliRequest.XApiExplorerAuth = false
+	addProjectIdHeader(ctx, &cliRequest, regionValue)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Len(t, cliRequest.Headers, 0)
+
+	cliRequest.XApiExplorerAuth = true
+	err = ctx.Command.Profile.SetProjectId(config.ProjectIdOldParam, "testProjectIdValueOfNormalLength")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	addProjectIdHeader(ctx, &cliRequest, regionValue)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Len(t, cliRequest.Headers, 1)
+	assert.Equal(t, "test", cliRequest.Headers[HeaderXProjectId].Value)
+}
+
 func TestAddProjectIdHeader(t *testing.T) {
 	ctx, _, err := getContextForTest(commonServiceCmd)
 	assert.Nil(t, err)
@@ -337,38 +370,6 @@ func TestAddProjectIdHeader(t *testing.T) {
 	}
 	assert.Len(t, cliRequest.Headers, 1)
 	assert.Equal(t, "testProjectIdValueOfNormalLength", cliRequest.Headers[HeaderXProjectId].Value)
-}
-
-func TestAddProjectIdHeader_HasUserParam(t *testing.T) {
-	ctx, _, err := getContextForTest(commonServiceCmd)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
-	cliRequest, _ := constructCLIRequest(ctx, regionValue)
-	ctx.Options = common.InputParams{config.XProjectIdParam: &common.InputParam{Value: "test", HasParsed: true}}
-	addProjectIdHeader(ctx, &cliRequest, regionValue)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, cliRequest.Headers, 0)
-
-	cliRequest.XApiExplorerAuth = true
-	err = ctx.Command.Profile.SetProjectId(config.ProjectIdOldParam, "testProjectIdValueOfNormalLength")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-
-	addProjectIdHeader(ctx, &cliRequest, regionValue)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Len(t, cliRequest.Headers, 1)
-	assert.Equal(t, "test", cliRequest.Headers[HeaderXProjectId].Value)
 }
 
 func TestParseCliInputParam(t *testing.T) {

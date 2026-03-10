@@ -12,19 +12,19 @@ CaeCLI is developed based on the Go language. It parses and executes commands us
 ## Use
 
 Example for using CaeCLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     cae --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     cae configure --help   
- * Initializes configurations.
+ * Initializes configurations.                            
     cae configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     cae ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     cae ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     cae ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     cae ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
 For more information, see CaeCLI [User Guide](https://support.alphaedge.tmone.com.my/en-us/usermanual/caecli/hcli_01.html).
 

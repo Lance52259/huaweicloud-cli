@@ -12,7 +12,7 @@ ECLI基于GO语言开发，以API为元数据驱动命令解析与执行，最�
 ## 使用
 
 命令使用示例：
- * 列出系统级帮助信息
+ * 列出系统级帮助信息                            
     ecloud --help   
  * 列出配置功能帮助信息                            
     ecloud configure --help
@@ -22,7 +22,7 @@ ECLI基于GO语言开发，以API为元数据驱动命令解析与执行，最�
     ecloud ECS --help  
  * 列出具体API参数信息                   
     ecloud ECS NovaListServers --help    
- * 初始化配置项后调用API 
+ * 初始化配置项后调用API                             
     ecloud ECS NovaListServers --cli-profile=default 
  * 未初始化配置项时调用API    
     ecloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
