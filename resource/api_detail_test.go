@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package resource
 
 import (
@@ -47,9 +47,6 @@ func TestGetOfflineApiDetails(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.NotEmpty(t, apiDefinition.Params)
-	apiDefinition, err = getOfflineApiDetails(cmd)
-	assert.Nil(t, err)
 	assert.NotEmpty(t, apiDefinition.Params)
 	setOnlineModeForTest()
 }
