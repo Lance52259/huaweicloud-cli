@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package resource
 
 import (
@@ -777,9 +777,7 @@ func TestSetParamTypeAndRange_ComplexArray(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
-	// 避免触发APIE接口门禁
-	time.Sleep(5 * time.Second)
-	err := getTestDataForReplaceReference("HWCloudCliTestTriple", "StartInstance")
+	err := getStartInstanceData()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -802,6 +800,8 @@ func TestReplaceReference(t *testing.T) {
 	assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{}), 3)
 
+	// 避免触发APIE接口门禁
+	time.Sleep(5 * time.Second)
 	err = getTestDataForReplaceReference("HWCloudCliTestTriple", "CreateEnvironment")
 	assert.Nil(t, err)
 	if err != nil {
@@ -823,16 +823,51 @@ func TestReplaceReference(t *testing.T) {
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["component_modify"].(map[string]interface{}), 2)
 }
 
+func getStartInstanceData() error {
+	bodyByte := "{\"name\":\"StartInstance\",\"summary\":\"对组件实例的操作\",\"product_short\":\"HWCloudCliTestTriple\"," +
+		"\"paths\":{\"/v2/{project_id}/cas/applications/components/instances/action\":{\"post\":{\"tags\":[\"实例\"],\"summary\":\"对组件实例的操作\"," +
+		"\"description\":\"测试anyOf\",\"operationId\":\"StartInstance\",\"parameters\":[{\"$ref\":\"#/components/parameters/auth-token\"}," +
+		"{\"$ref\":\"#/components/parameters/project_id\"}],\"requestBody\":{\"content\":{\"application/json\":{\"schema\":" +
+		"{\"$ref\":\"#/components/schemas/instance_action\"}}}},\"responses\":{\"200\":{\"description\":\"操作成功。\",\"content\":{\"application/json\":" +
+		"{\"schema\":{\"$ref\":\"#/components/schemas/ResponseBody\"}}}}},\"x-apiexplorer-hide\":\"false\",\"x-is-registered\":\"Y\"}}},\"definitions\":null," +
+		"\"security_definitions\":null,\"version\":\"3.0.1\",\"components\":{\"schemas\":{\"ErrorInfo\":{\"properties\":{\"code\":{\"type\":\"string\"}," +
+		"\"reason\":{\"type\":\"string\"}}},\"TagsForListVolumes\":{\"required\":[\"key\",\"values\"],\"type\":\"object\",\"properties\":" +
+		"{\"key\":{\"type\":\"string\",\"description\":\"标签键。\"},\"values\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}," +
+		"\"CreateSnapshotOption\":{\"required\":[\"volume_id\"],\"type\":\"object\",\"properties\":{\"volume_id\":{\"type\":\"string\"}," +
+		"\"force\":{\"type\":\"boolean\"},\"metadata\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}}}," +
+		"\"ListVolumesByTagsRequestBody\":{\"required\":[\"action\",\"tags\"],\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\"}," +
+		"\"limit\":{\"type\":\"integer\",\"format\":\"int32\",\"default\":1000},\"matches\":{\"type\":\"array\",\"items\":" +
+		"{\"$ref\":\"#/components/schemas/Match\"}}}},\"Match\":{\"required\":[\"key\",\"value\"],\"type\":\"object\",\"properties\":" +
+		"{\"key\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}}},\"BssParamForCreateVolume\":{\"type\":\"object\",\"required\":" +
+		"[\"chargingMode\",\"periodNum\"],\"properties\":{\"chargingMode\":{\"type\":\"string\"},\"isAutoPay\":{\"type\":\"string\"}}}," +
+		"\"ResponseBody\":{\"type\":\"object\",\"properties\":{\"error\":{\"$ref\":\"#/components/schemas/ErrorInfo\"},\"result\":{\"type\":\"object\"}," +
+		"\"status\":{\"type\":\"string\"}}},\"instance_action\":{\"type\":\"object\",\"required\":[\"action\"],\"properties\":{\"action\":{\"anyOf\":" +
+		"[{\"$ref\":\"#/components/schemas/CreateSnapshotOption\"},{\"$ref\":\"#/components/schemas/BssParamForCreateVolume\"}," +
+		"{\"$ref\":\"#/components/schemas/ListVolumesByTagsRequestBody\"}]}}}},\"parameters\":{\"auth-token\":{\"name\":\"X-Auth-Token\"," +
+		"\"in\":\"header\",\"description\":\"租户身份验证令牌。\",\"required\":true,\"schema\":{\"type\":\"string\"}},\"project_id\":" +
+		"{\"name\":\"project_id\",\"in\":\"path\",\"description\":\"租户项目ID。\",\"required\":true,\"schema\":{\"type\":\"string\"}}}}," +
+		"\"consumes\":\"\",\"parameters\":null,\"schemes\":[\"HTTPS\"],\"host\":\"testHost\",\"info_version\":\"v1\",\"method\":\"\"}"
+	var dataMap = make(map[string]interface{})
+	err := util.ConvertStrToMap(string(bodyByte), &dataMap)
+	if err == nil {
+		apiParamMap = dataMap
+	}
+
+	return err
+}
+
 func getTestDataForReplaceReference(service, operation string) error {
 	bodyByte, err := sendRequestAndParseForMetaData(fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
 	if err != nil {
 		return err
 	}
+
 	var dataMap = make(map[string]interface{})
 	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
 	if err == nil {
 		apiParamMap = dataMap
 	}
+
 	return err
 }
 
