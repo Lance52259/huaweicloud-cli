@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -91,6 +91,19 @@ func TestDisplayAvailableServices(t *testing.T) {
 	assert.Contains(t, write.String(), "IoTDA")
 	assert.Contains(t, write.String(), "ELB")
 	ctx.Write.(*bytes.Buffer).Reset()
+}
+
+func TestGetSysParams(t *testing.T) {
+	util.Station = "ecloud"
+	params := getSysParams()
+	assert.Equal(t, 30, len(params))
+	assert.NotContains(t, params, "cli-username")
+	assert.Contains(t, params, "cli-x-project-id")
+	util.Station = "cn"
+	params = getSysParams()
+	assert.Equal(t, 33, len(params))
+	assert.Contains(t, params, "cli-username")
+	assert.Contains(t, params, "cli-x-project-id")
 }
 
 func TestSystemHelp(t *testing.T) {

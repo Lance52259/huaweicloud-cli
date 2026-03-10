@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -59,7 +59,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 
 func TestFormatPrintOperationHelp(t *testing.T) {
 	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), "test", []string{})
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -67,7 +67,7 @@ func TestFormatPrintOperationHelp(t *testing.T) {
 
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -237,7 +237,7 @@ func TestConfigureDeleteHelp(t *testing.T) {
 
 func TestConfigureTestHelp(t *testing.T) {
 	configureTestHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -245,7 +245,7 @@ func TestConfigureTestHelp(t *testing.T) {
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -253,7 +253,7 @@ func TestConfigureClearHelp(t *testing.T) {
 
 func TestConfigureSsoHelp(t *testing.T) {
 	configureSsoHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
 	expectParam := `
 Params:

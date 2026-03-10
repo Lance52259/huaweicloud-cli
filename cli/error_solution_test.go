@@ -49,7 +49,8 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 func TestNeedAddProductParamInRequest(t *testing.T) {
 	assert.False(t, needAddProductParamInRequest(util.NullString, "rds"))
 	assert.False(t, needAddProductParamInRequest("dds", "RDS.022"))
-	assert.True(t, needAddProductParamInRequest("rds", "RDS.022"))
+	assert.False(t, needAddProductParamInRequest("rds", "RDS.022"))
+	assert.True(t, needAddProductParamInRequest("rds", "RDS"))
 }
 
 func TestErrCodeBelongsToCurrentService(t *testing.T) {

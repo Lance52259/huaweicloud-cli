@@ -40,7 +40,7 @@ func TestMetaOperationHelp(t *testing.T) {
 
 func TestMetaClearHelp(t *testing.T) {
 	metaClearHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 \n\n" + config.Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 \n\n" + config.Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
