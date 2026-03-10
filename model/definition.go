@@ -19,14 +19,13 @@ type Context struct {
 	BodyParams             common.InputParams // 在body中的参数字符串
 	QueryParams            common.InputParams // 在query中的参数字符串
 	HeaderParams           common.InputParams // 在header中的参数字符串
-	FormData               common.InputParams // 在formdata中的参数字符串
+	FormData               common.InputParams // 在formData中的参数字符串
 	CookieParams           common.InputParams // 在cookie中的参数字符串
 	AuthParams             common.InputParams // use Anonymous profile
 	ConfirmCustomJsonInput bool               // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	DebugRequest           CLIDebugRequest    // 保存用于debug信息的request数据
-	// Record                 *Record            // 保存命令相关的数据
-	ProjectIdParam *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam  *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	ProjectIdParam         *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	DomainIdParam          *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
 type Record struct {

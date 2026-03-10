@@ -37,6 +37,9 @@ const (
 )
 
 func buildAgTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.AgDomainId] = identityAgencyDomainId
 	paramMap[config.AgDomainName] = identityAgencyDomainName
 	paramMap[config.AgName] = identityAgencyName
@@ -45,6 +48,9 @@ func buildAgTokenMap(paramMap map[string]string) {
 }
 
 func buildAccountTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.UserNameOldParam] = identityUserName
 	paramMap[config.PasswordOldParam] = identityPassword
 	paramMap[config.DomainOldParam] = identityDomainName
@@ -53,6 +59,9 @@ func buildAccountTokenMap(paramMap map[string]string) {
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.XAuthTokenOldParam] = identityTokenId
 	paramMap[config.RegionOldParam] = projectNameScope
 	paramMap[config.ProjectIdOldParam] = projectIdScope
@@ -320,7 +329,15 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 		return nil
 	}
 	exchangeTokenCtx := model.NewMiddleContext(ctx.Command.Conf, profile)
-	ctx.Options
+	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数换取对应权限的token
+	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
+	if projectIdValue.Value != util.NullString {
+		err := exchangeTokenCtx.Command.Profile.SetProjectId(model.ApiParamProjectId, projectIdValue.Value)
+		if err != nil {
+			return err
+		}
+		ctx.Command.HasProjectIdParam = true
+	}
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}

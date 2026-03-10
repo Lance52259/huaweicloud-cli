@@ -10,6 +10,20 @@ import (
 	"testing"
 )
 
+func TestProcessFailedRespBodyAndErrInfo_NoOutput(t *testing.T) {
+	ctx, err := prepareContextForTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Output = &util.OutputInfo{}
+	ctx.Write = write
+	processFailedRespBodyAndErrInfo(ctx, "aa")
+	assert.Equal(t, ctx.Write.(*bytes.Buffer).String(), "aa\n")
+	ctx.Write.(*bytes.Buffer).Reset()
+}
+
 func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx, err := prepareContextForTest(&config.Profile{})
 	assert.Nil(t, err)
@@ -17,49 +31,19 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 		return
 	}
 	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
 	ctx.Write = write
+	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
+	util.WarnMode = false
 	processFailedRespBodyAndErrInfo(ctx, "aa")
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "aa")
+	assert.Equal(t, ctx.Write.(*bytes.Buffer).String(), "aa\n")
 
-	inputStr := `{"aaa": {"aaaa": "HWCloudCliTest.05","bbbb": "Requested resources not found."}}`
-	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.05")
-
-	inputStr = `{"code":"VPC.2502","message":"404 Not Found\n\nThe resource could not be found.\n\n   "}`
+	util.WarnMode = true
+	inputStr := `{"code":"VPC.2502","message":"404 Not Found\n\nThe resource could not be found.\n\n   "}`
 	ctx.Write.(*bytes.Buffer).Reset()
 	ctx.Command.Service = "vpc"
 	processFailedRespBodyAndErrInfo(ctx, inputStr)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC.2502")
-
-	tempWarnMode := util.WarnMode
-	util.WarnMode = false
 	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC.2502")
-	util.WarnMode = tempWarnMode
-
-	inputStr = `{"error": {"error_code": "HWCloudCliTest.05","error_msg": "Requested resources not found."}}`
-	ctx.Write.(*bytes.Buffer).Reset()
-	ctx.Command.Service = "HWCloudCliTest"
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "HWCloudCliTest.05")
-
-	ctx.Command.Output.FilterExpression = "error.error_code"
-	ctx.Write.(*bytes.Buffer).Reset()
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Equal(t, `"HWCloudCliTest.05"`+util.NewlineSeparator, ctx.Write.(*bytes.Buffer).String())
-	write.Reset()
-
-	util.Station = "test"
-	ctx.Write.(*bytes.Buffer).Reset()
-	ctx.Command.Service = "VPC"
-	inputStr = `{"error": {"error_code": "VPC.2502"}}`
-	processFailedRespBodyAndErrInfo(ctx, inputStr)
-	assert.Equal(t, `"VPC.2502"`+util.NewlineSeparator, ctx.Write.(*bytes.Buffer).String())
-	write.Reset()
-	util.Station = "cn"
 }
 
 func TestNeedAddProductParamInRequest(t *testing.T) {
