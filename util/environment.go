@@ -63,6 +63,9 @@ var (
 	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station, cnStation, intlStation}
 
+	// SupportAssumeRoleStation 支持AssumeRole认证方式的站点
+	SupportAssumeRoleStation = []string{cnStation, intlStation}
+
 	// NoNeedCopyrightStation 不打印Copyright的站点
 	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}
 

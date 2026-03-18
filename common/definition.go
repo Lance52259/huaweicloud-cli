@@ -59,6 +59,7 @@ const (
 	Agency      AuthMode = "agency"
 	EcsAgency   AuthMode = "ecsAgency"
 	Sso         AuthMode = "SSO"
+	AssumeRole  AuthMode = "AssumeRole"
 )
 
 type InputParam struct {

@@ -170,6 +170,10 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 		iamCmd.Request.Path = "/v3/auth/tokens"
 		iamCmd.Request.Method = util.PostMethod
 		return nil
+	case getAssumeRoleAKSKApi:
+		iamCmd.Request.Path = "/v3.0/OS-CREDENTIAL/securitytokens"
+		iamCmd.Request.Method = util.PostMethod
+		return nil
 	case getDomainIdApi:
 		iamCmd.Request.Path = "/v3/auth/domains"
 		iamCmd.Request.Method = util.GetMethod
@@ -582,6 +586,9 @@ func setProfileFromConfig(ctx *model.Context) error {
 		return err
 	}
 	if err = convertEcsAgProfileToAKSKProfile(ctx.Command.Profile); err != nil {
+		return err
+	}
+	if err = convertArProfileToAKSKProfile(ctx); err != nil {
 		return err
 	}
 	return ctx.Command.Profile.IsValid()

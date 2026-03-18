@@ -281,20 +281,26 @@ func (p *Profile) isAKSKValid() bool {
 
 // 校验配置项的cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile是否为空
 func (p *Profile) isAgValid() error {
+	var profileMode string
+	if p.AuthMode == common.Agency {
+		profileMode = string(common.Agency)
+	} else if p.AuthMode == common.AssumeRole {
+		profileMode = string(common.AssumeRole)
+	}
 	if (p.AgencyDomainId == util.NullString && p.AgencyDomainName == util.NullString) || p.AgencyName == util.NullString {
 		if p.SourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-					string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+					profileMode, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+				profileMode, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 	}
 	if p.SourceProfile == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				string(common.Agency), SourceProfile)))
+				profileMode, SourceProfile)))
 	}
 	return nil
 }
@@ -310,7 +316,7 @@ func (p *Profile) IsValid() error {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
 	}
 	switch p.AuthMode {
-	case common.Agency:
+	case common.Agency, common.AssumeRole:
 		return p.isAgValid()
 	case common.AkSk:
 		if !p.isAKSKValid() {

@@ -373,6 +373,7 @@ func openApiDictEN() {
 	dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain account ID. Use the account ID in current profile %s."
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain ECS agency credential. Cause: %s"
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain ECS agency credential."
+	dictEN[MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain agency credential."
 	dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nTry AK/SK authentication. (See %s.)"
 	dictEN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS] = "Download successful. The file is stored in %s."
 	dictEN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "Failed to download file. Cause: File name does not exist."

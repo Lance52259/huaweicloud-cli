@@ -24,6 +24,10 @@ func GetShowModeList() []string {
 		// G42云支持SSO模式
 		showModeList = append(showModeList, string(common.Sso))
 	}
+	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+		// 华为云中国站、国际站支持AssumeRole模式
+		showModeList = append(showModeList, string(common.AssumeRole))
+	}
 	return showModeList
 }
 
@@ -34,6 +38,10 @@ func GetCheckModeList() []string {
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		// G42云支持SSO模式
 		checkModeList = append(checkModeList, string(common.Sso))
+	}
+	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+		// 中国站、国际站支持assume role认证方式
+		checkModeList = append(checkModeList, string(common.AssumeRole))
 	}
 	return checkModeList
 }
