@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -81,7 +81,7 @@ func TestCheckNewSet_NoAuthParam(t *testing.T) {
 	paramMap := common.InputParams{}
 	err := checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-		util.BracketJoined([]string{string(common.AkSk), string(common.Sso)}))))
+		util.BracketJoined([]string{string(common.AkSk), string(common.Sso), string(common.AssumeRole)}))))
 }
 
 func TestCheckNewSet_AgencyModeMissingParameter(t *testing.T) {

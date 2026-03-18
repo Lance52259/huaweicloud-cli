@@ -10,6 +10,70 @@ import (
 	"time"
 )
 
+func TestGetShowModeList_Cn(t *testing.T) {
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "AssumeRole")
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+}
+
+func TestGetShowModeList_G42(t *testing.T) {
+	util.Station = "g42"
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 3)
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	util.Station = "cn"
+}
+
+func TestGetShowModeList_Tm(t *testing.T) {
+	util.Station = "tm"
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "agency")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	util.Station = "cn"
+}
+
+func TestGetCheckModeList_Cn(t *testing.T) {
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 6)
+	assert.Contains(t, modeList, "AssumeRole")
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	assert.Contains(t, modeList, "agency")
+}
+
+func TestGetCheckModeList_G42(t *testing.T) {
+	util.Station = "g42"
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 5)
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	assert.Contains(t, modeList, "agency")
+	util.Station = "cn"
+}
+
+func TestGetCheckModeList_Tm(t *testing.T) {
+	util.Station = "tm"
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "agency")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	util.Station = "cn"
+}
+
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap[ProfileOldParam] = "test"
