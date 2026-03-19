@@ -36,9 +36,6 @@ var (
 	// SupportObsStation 支持OBS服务的站点
 	SupportObsStation = []string{cnStation, g42Station, intlStation}
 
-	// DefaultOfflineStation 默认为离线模式的站点
-	DefaultOfflineStation = []string{intlStation}
-
 	// SupportTemplateStation 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
 

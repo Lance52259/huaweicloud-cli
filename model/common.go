@@ -115,7 +115,7 @@ func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
 // 配置文件读取失败时，使用默认值赋值全局环境变量
 func setDefaultGlobalVars() {
 	util.SetLanguageVars(util.MsgLang)
-	common.SetMetadataPath(config.GetOfflineByRegion())
+	common.SetMetadataPath(util.FalseStr)
 	util.SetWarnMode(util.TrueStr)
 }
 
