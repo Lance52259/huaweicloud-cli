@@ -391,9 +391,13 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 func GetExpiredParams() []string {
 	expiredParams := []string{OutputRowsOldParam, OutputColsOldParam, JsonFilterOldParam, OutputRowsParam, OutputColsParam, JsonFilterParam}
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		expiredParams = append(expiredParams, AgAuthentication...)
 		expiredParams = append(expiredParams, []string{XAuthTokenOldParam, XAuthTokenParam, UserNameOldParam, PasswordOldParam, DomainOldParam,
 			UserNameParam, PasswordParam, DomainParam}...)
+		// AssumeRole模式需要委托的参数
+		if !util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+			expiredParams = append(expiredParams, AgAuthentication...)
+
+		}
 	}
 	return expiredParams
 }
