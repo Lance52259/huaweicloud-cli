@@ -50,13 +50,13 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 		assert.NotContains(t, write.String(), config.WarningParam)
 		assert.NotContains(t, write.String(), config.UserNameParam)
 		assert.NotContains(t, write.String(), config.XAuthTokenParam)
-		assert.NotContains(t, write.String(), config.AgName)
+		assert.Contains(t, write.String(), config.AgName)
 	}
 	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
 	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
 	write.Reset()
 }
 

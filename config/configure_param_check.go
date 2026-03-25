@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -73,9 +73,13 @@ func checkNewSet(paramMap common.InputParams) error {
 		if err := AllParamForAgExist(paramMap); err != nil {
 			return err
 		}
-		autoSetMode(paramMap, common.Agency)
-	} else if modeValue.Value == string(common.Agency) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+			autoSetMode(paramMap, common.AssumeRole)
+		} else {
+			autoSetMode(paramMap, common.Agency)
+		}
+	} else if modeValue.Value == string(common.Agency) || modeValue.Value == string(common.AssumeRole) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(modeValue.Value), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
 	}
 	if ssoExist {
 		if err := AllParamForSsoExist(paramMap); err != nil {
