@@ -174,13 +174,13 @@ Params:
   ` + util.ParamPrefix + ModeParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
   ` + util.ParamPrefix + AgDomainName + `
-	optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + AgDomainId + `
-	optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS) + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS) + `
   ` + util.ParamPrefix + AgName + `
-	optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + SourceProfile + `
-	optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
+    optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
