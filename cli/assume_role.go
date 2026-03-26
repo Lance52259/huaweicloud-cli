@@ -167,3 +167,26 @@ func getAssumeRoleAKFromResponse(responseBody map[string]interface{}, profile *c
 	util.CLIDebug("Temporary access keys and security tokens of an agency obtained.")
 	return nil
 }
+
+// 当传入cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile时，构建mode为委托的profile
+func buildProfileByAssumeRole(ctx *model.Context) error {
+	if err := buildTempArProfile(ctx); err != nil {
+		return err
+	}
+	// 根据buildTempArProfile设置的mode不同判断委托处理逻辑
+	return getAgToken(ctx)
+}
+
+func buildTempArProfile(ctx *model.Context) error {
+	var err error
+	if config.AnyTargetParamExist(config.DelegatingAuthentication, ctx.AuthParams) {
+		if err = config.AllParamForAgExist(ctx.AuthParams); err != nil {
+			return err
+		}
+	}
+	if err = checkModeByAuthParams(ctx.Options, common.AssumeRole); err != nil {
+		return err
+	}
+	ctx.Command.Profile.AuthMode = common.AkSk
+	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx), getCtxAuthEncrypt(ctx))
+}

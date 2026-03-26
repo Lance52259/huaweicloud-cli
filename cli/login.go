@@ -481,6 +481,18 @@ func logWhenExchangeTokenFailed(err error) {
 
 func buildTempProfileByParams(ctx *model.Context) error {
 	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
+		modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.ModeOldParam)
+		if len(modeKey) > 0 {
+			if modeValue.Value == string(common.AssumeRole) {
+				return buildProfileByAssumeRole(ctx)
+			}
+			if modeValue.Value == string(common.Agency) {
+				return buildProfileByAg(ctx)
+			}
+		}
+		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+			return buildProfileByAssumeRole(ctx)
+		}
 		return buildProfileByAg(ctx)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
 		return buildProfileByAKSK(ctx)
