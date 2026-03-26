@@ -147,13 +147,17 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 			return err
 		}
 		customProfile := ctx.Command.Conf.CustomProfile
+		modeStr := string(common.Agency)
+		if ctx.Command.Profile.AuthMode == common.AkSk {
+			modeStr = string(common.AssumeRole)
+		}
 		if customProfile.AgencyDomainId == util.NullString && customProfile.AgencyDomainName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				string(customProfile.AuthMode), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
+				modeStr, customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
 		}
 		if customProfile.AgencyName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				string(customProfile.AuthMode), customProfile.ProfileName, config.AgName))
+				modeStr, customProfile.ProfileName, config.AgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
 			ctx.AuthParams[config.AgDomainId] = &common.InputParam{
@@ -246,9 +250,13 @@ func getAgTokenByProfile(ctx *model.Context) error {
 		return err
 	}
 	sourceProfileName := ctx.Command.Conf.CustomProfile.SourceProfile
+	modeStr := string(common.Agency)
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		modeStr = string(common.AssumeRole)
+	}
 	if sourceProfileName == util.NullString {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-			string(ctx.Command.Conf.CustomProfile.AuthMode), ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
+			modeStr, ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
 	}
 	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, sourceProfileName)
 	if err != nil {
