@@ -490,6 +490,17 @@ func buildTempProfileByParams(ctx *model.Context) error {
 				return buildProfileByAg(ctx)
 			}
 		}
+		profileKey, profileValue := config.GetReservedParamValue(ctx.Options, config.ProfileOldParam)
+		if len(profileKey) > 0 {
+			if ctx.Command.Conf.CustomProfile != nil && ctx.Command.Conf.CustomProfile.ProfileName == profileValue.Value {
+				if ctx.Command.Conf.CustomProfile.AuthMode == common.AssumeRole {
+					return buildProfileByAssumeRole(ctx)
+				}
+				if ctx.Command.Conf.CustomProfile.AuthMode == common.Agency {
+					return buildProfileByAg(ctx)
+				}
+			}
+		}
 		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
 			return buildProfileByAssumeRole(ctx)
 		}
