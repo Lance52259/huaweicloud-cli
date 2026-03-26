@@ -48,6 +48,11 @@ func obtainAssumeRoleAKSK(ctx *model.Context, sourceProfile config.Profile) erro
 	if err := prepareObtainAssumeRoleAKSKParam(getAssumeRoleAKSKCtx, ctx.AuthParams); err != nil {
 		return err
 	}
+	if sourceProfile.AuthMode == common.EcsAgency {
+		if err := getEcsAgTempAKSK(&sourceProfile); err != nil {
+			return err
+		}
+	}
 	return obtainAssumeRoleAKSKFromRemote(getAssumeRoleAKSKCtx, sourceProfile, ctx.Command.Profile)
 }
 
