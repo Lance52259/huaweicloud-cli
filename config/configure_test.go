@@ -191,7 +191,8 @@ func TestSourceProfileValid(t *testing.T) {
 		return
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR,
+		string(common.Agency), "testA")))
 
 	sourceProfileMap[ModeParam].Value = string(common.AkSk)
 	delete(sourceProfileMap, ProfileParam)

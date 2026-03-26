@@ -39,8 +39,9 @@ func SourceProfileValid(conf *Conf, paramMap common.InputParams, sourceProfileNa
 	if !ok {
 		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
 	}
-	if sourceProfile.AuthMode == common.Agency {
-		return sourceProfile, util.UseTagError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
+	if sourceProfile.AuthMode == common.Agency || sourceProfile.AuthMode == common.AssumeRole {
+		return sourceProfile, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR,
+			string(sourceProfile.AuthMode), sourceProfileName))
 	}
 	return sourceProfile, sourceProfile.IsValid()
 }
