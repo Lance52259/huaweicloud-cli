@@ -46,8 +46,8 @@ else
 fi
 // obsutil 修改了依赖包
 go mod tidy
-cat ${cheggaaa_package_dir}template.go
-echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
+sudo cat ${cheggaaa_package_dir}template.go
+sudo echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
 
 cli_env_suffix=""
 if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
