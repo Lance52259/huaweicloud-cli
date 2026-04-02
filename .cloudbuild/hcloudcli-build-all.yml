@@ -33,4 +33,4 @@ steps:
     - hwcloud_artifact:
         version: '1.0'
         package:
-          - (huawei|g42|e|cae|fe||p)cloud-cli-.*.tar.gz$
+          - (huawei|g42|e|cae|fe||p)cloud-cli-20.*.tar.gz$
