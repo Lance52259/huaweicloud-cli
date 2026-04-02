@@ -2,7 +2,7 @@ version: 2.0
 env:
   resource:
     type: "docker"
-    image: szvecr03.his.huawei.com:80/ecr-build-green/fuxigatepublicx862022524:httpsAndJdkGo1.20 #需要使用的镜像
+    image: szvecr03.his.huawei.com:80/ecr-build-green/cbu_cloudbuild_euler2.10_x86_cs8.0:1.0.9 #需要使用的镜像
     mode: toolbox
   cache:
     - type: maven
