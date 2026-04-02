@@ -46,6 +46,7 @@ else
 fi
 // obsutil 修改了依赖包
 go mod tidy
+find / -name mod
 sudo cat ${cheggaaa_package_dir}template.go
 sudo echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
 
