@@ -6,9 +6,8 @@ export CGO_ENABLED=0
 export CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv"
 // obsutil 修改了依赖包
 go mod tidy
-ls /opt/buildtools
-find / -name pkg
-echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/opt/buildtools/go_workpace/pkg/mod/github.com/cheggaaa/pb/v3@v3.1.4/template.go
+
+echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/opt/go_workpace/pkg/mod/github.com/cheggaaa/pb/v3@v3.1.4/template.go
 
 go build -buildmode=pie -ldflags "-linkmode=external -extldflags '-Wl,-z,now'" -o  hcloud cmd/hcloud/main.go
 strip hcloud
