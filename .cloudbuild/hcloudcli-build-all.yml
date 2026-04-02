@@ -17,6 +17,9 @@ steps:
         path: .
         submodule: true
         submodule_with_remote: true
+    - hwcloud_artifact:
+        action: download
+        resourceType: private
   BUILD:
     - build_execute:
         command: cd ${WORKSPACE} && if [ -d "output" ]; then cp -r output/* ./; fi &&
