@@ -13,6 +13,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
 
+
 echo "Building hcloud.syso..."
 go install github.com/akavel/rsrc@v0.8.0
 sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
@@ -43,10 +44,10 @@ if [ ${Station} == "cn" ] || [ ${Station} == "intl" ] ||  [ ${Station} == "europ
 else
   cliName=${Station}
 fi
-
 // obsutil 修改了依赖包
 go mod tidy
-echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}/template.go
+cat ${cheggaaa_package_dir}template.go
+echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
 
 cli_env_suffix=""
 if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
@@ -55,6 +56,7 @@ fi
 
 echo "Building project for Windows..."
 cd ./cmd/hcloud
+
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe
 cd ../../
 zip ${Package_NAME}-windows-amd64${cli_env_suffix}.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
