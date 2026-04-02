@@ -1,32 +1,32 @@
 version: '2.0'
 params:
-- name: CID_DOWNLOAD_SIGNATURE
-  value: sha256,cms,cms.crl
+  - name: CID_DOWNLOAD_SIGNATURE
+    value: sha256,cms,cms.crl
 env:
   label: Fuxi-Build-arm-euler2.10-vpc-nat
   build_box:
     fuxi_os: arm_euler2.10
     dependencies:
-      go: 1.19.6
+      go: 1.24.0
 steps:
   PRE_BUILD:
-  - codehub:
-      url: ${code_url}
-      branch: ${code_branch}
-      path: .
-      submodule: true
-      submodule_with_remote: true
+    - codehub:
+        url: ${code_url}
+        branch: ${code_branch}
+        path: .
+        submodule: true
+        submodule_with_remote: true
   BUILD:
-  - build_execute:
-      command: cd ${WORKSPACE} && if [ -d "output" ]; then cp -r output/* ./; fi &&
-        sh .build_config/hcloudcli-build-all.sh
-      check:
-        auto: true
-        mode: sync
-        dangerouscmd:
-          command: set proxy,git clone,bin/scp,bin/curl,bin/wget,bin/ssh,bin/mount,bin/rsync
+    - build_execute:
+        command: cd ${WORKSPACE} && if [ -d "output" ]; then cp -r output/* ./; fi &&
+          sh .build_config/hcloudcli-build-all.sh
+        check:
+          auto: true
+          mode: sync
+          dangerouscmd:
+            command: set proxy,git clone,bin/scp,bin/curl,bin/wget,bin/ssh,bin/mount,bin/rsync
   POST_BUILD:
-  - hwcloud_artifact:
-      version: '1.0'
-      package:
-      - (huawei|g42|e|cae|fe||p)cloud-cli-.*.tar.gz$
+    - hwcloud_artifact:
+        version: '1.0'
+        package:
+          - (huawei|g42|e|cae|fe||p)cloud-cli-.*.tar.gz$
