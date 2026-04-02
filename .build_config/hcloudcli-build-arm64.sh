@@ -11,7 +11,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 
 export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
-export GOMODCACHE=/admin/go_workspace
+export GOMODCACHE=/home/admin/go_workspace
 
 if [ ${Station} == "intl" ]; then
   mv README-EN.md README.md
@@ -39,6 +39,7 @@ fi
 
 // obsutil 修改了依赖包
 go mod tidy
+chmod -R 755 /home/admin
 echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}/template.go
 
 cli_env_suffix=""
