@@ -11,6 +11,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 
 export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
+export GOMODCACHE=/admin/go_workspace
 
 if [ ${Station} == "intl" ]; then
   mv README-EN.md README.md

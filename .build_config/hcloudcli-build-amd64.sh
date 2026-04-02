@@ -12,7 +12,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 
 export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
-
+export GOMODCACHE=/admin/go_workspace
 
 echo "Building hcloud.syso..."
 go install github.com/akavel/rsrc@v0.8.0
@@ -46,8 +46,6 @@ else
 fi
 // obsutil 修改了依赖包
 go mod tidy
-find / -name mod
-sudo cat ${cheggaaa_package_dir}template.go
 sudo echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
 
 cli_env_suffix=""
