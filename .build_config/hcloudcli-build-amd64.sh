@@ -14,13 +14,6 @@ export GOPROXY=${Go_Proxy}
 export GONOSUMDB=*
 export GOMODCACHE=/home/admin/go_workspace
 
-echo "Building hcloud.syso..."
-go install github.com/akavel/rsrc@v0.8.0
-sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
-/root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
-rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
-rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
-
 if [ ${Station} == "intl" ] || [ ${Station} == "europe" ]; then
   mv README-EN.md README.md
 elif [ ${Station} == "g42" ]; then
@@ -55,6 +48,12 @@ if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
 fi
 
 go version
+echo "Building hcloud.syso..."
+go install github.com/akavel/rsrc@v0.8.0
+sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
+/opt/go_workpace/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
+rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
+rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
 
 echo "Building project for Windows..."
 cd ./cmd/hcloud
