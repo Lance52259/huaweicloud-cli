@@ -54,6 +54,8 @@ if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then
   cli_env_suffix=-${Environment}
 fi
 
+go version
+
 echo "Building project for Windows..."
 cd ./cmd/hcloud
 
