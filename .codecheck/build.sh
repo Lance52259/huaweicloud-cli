@@ -9,5 +9,5 @@ go mod tidy
 chmod -R 755 /home/admin
 echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/home/admin/go_workspace/github.com/cheggaaa/pb/v3@v3.1.4/template.go
 
-go build -buildmode=pie -ldflags "-extldflags '-Wl,-z,now'" -o  hcloud cmd/hcloud/main.go
+go build -buildmode=pie --ldflags "-linkmode 'external' -extldflags '-Wl,-z,now'" -o  hcloud cmd/hcloud/main.go
 strip hcloud
