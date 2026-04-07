@@ -49,7 +49,7 @@ fi
 
 echo "Building project for macOS Arm..."
 cd ./cmd/hcloud
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-s -bindnow" -o ../../${cliName}
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-s -bindnow\" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
 tar zcvf ${Package_NAME}-mac-arm64${cli_env_suffix}.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
@@ -57,7 +57,7 @@ rm -f ./${cliName}
 
 echo "Building project for Linux Arm..."
 cd ./cmd/hcloud
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-s -bindnow" ${flags}" -o ../../${cliName}
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-s -bindnow\" ${flags}" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
 tar zcvf ${Package_NAME}-linux-arm64${cli_env_suffix}.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
