@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -94,7 +94,8 @@ func buildSysNoCliParams() []string {
 // 构建不同站点支持的cli-的系统参数
 func buildSysCliParams() []string {
 	sysCliParams := []string{config.OutputParam, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
-		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam, config.AuthTypeParam}
+		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam,
+		config.AuthTypeParam, config.XProjectIdParam}
 	return config.AddDeaParamByStation(sysCliParams)
 }
 
@@ -427,51 +428,6 @@ func GetMatchTypeBySplits(apiParam common.InnerParam, paramValue *common.InputPa
 
 func isBlankValue(value string) bool {
 	return value == util.EmptyArray || value == util.EmptyMap
-}
-
-type ParamNames [][]string
-
-// Len 返回长度值
-func (u ParamNames) Len() int {
-	return len(u)
-}
-
-// Swap 重写交换方法
-func (u ParamNames) Swap(i, j int) {
-	u[i], u[j] = u[j], u[i]
-}
-
-// Less 重写排序方法
-func (u ParamNames) Less(i, j int) bool {
-	iList := u[i]
-	jList := u[j]
-	length := getMinValue(len(iList), len(jList))
-	for k := 0; k < length; k++ {
-		iValue, err := strconv.Atoi(iList[k])
-		if err != nil || iValue < 0 {
-			if iList[k] == jList[k] {
-				continue
-			} else {
-				return iList[k] < jList[k]
-			}
-		}
-		jValue, err := strconv.Atoi(jList[k])
-		if err != nil || jValue < 0 {
-			if iList[k] == jList[k] {
-				continue
-			} else {
-				return iList[k] < jList[k]
-			}
-		}
-
-		if iValue == jValue {
-			continue
-		} else {
-			return iValue < jValue
-		}
-	}
-
-	return len(iList) < len(jList)
 }
 
 func getMinValue(a, b int) int {

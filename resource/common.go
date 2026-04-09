@@ -1,5 +1,5 @@
 // Package resource
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package resource
 
 import (
@@ -55,8 +55,6 @@ func SetDependencyRequestUrl() error {
 
 	apiUrl = ApiExplorerDomain + "/v4/apis/detail"
 	ErrCenterSolUrl = ApiExplorerDomain + "/v2/errors"
-	ApiDiagnosisSolUrl = NemoDomain + "/v1/raw-solutions"
-	ReportUrl = NemoDomain + "/v1/api-debug-histories"
 	// beta环境的OBS地址特殊，暂不校验
 	if !util.IsBetaEnvironment() && !isAllowReqUrl(system.DepositoryUrl) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_HOST_ERROR, system.DepositoryUrl))

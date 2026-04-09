@@ -12,19 +12,19 @@ KooCLI is developed based on the Go language. It parses and executes commands us
 ## Use
 
 Example for using KooCLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     hcloud --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     hcloud configure --help   
- * Initializes configurations.
+ * Initializes configurations.                            
     hcloud configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     hcloud ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     hcloud ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     hcloud ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     hcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 For more information, see KooCLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).

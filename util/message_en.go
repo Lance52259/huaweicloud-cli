@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package util
 
 var (
@@ -247,6 +247,7 @@ func usageDictEN() {
 	dictEN[MSG_AUTH_TYPE_USAGE_TIPS] = "The AKSK signature type which is used to specify a special signature algorithm."
 	dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "Non-"
 	dictEN[MSG_PROJECTID_USAGE_TIPS] = "Project ID."
+	dictEN[MSG_PROJECTID_HEADER_USAGE_TIPS] = "Project ID, used for authentication."
 	dictEN[MSG_JSONINPUT_USAGE_TIPS] = "Enter parameters by specifying a JSON file."
 	dictEN[MSG_HELP_USAGE_TIPS] = "Display help information."
 	dictEN[MSG_CONFIG_INIT_USAGE_TIPS] = "Initialize and add the 'default' profile."
@@ -329,7 +330,6 @@ func apiExplorerDictEN() {
 	dictEN[MSG_INPUT_VALID_REGION_FAILED] = "The value of %s is not supported. Supported regions: %s"
 	dictEN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "The value of cli-region in the current profile is not supported. Supported regions: %s"
 	dictEN[MSG_API_ERROR_CENTER_LINK_TIPS] = "For error details, go to the API Error Center at '%serrorcenter%s'."
-	dictEN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "For more information, go to the API Diagnosis page '%sapiadvisor?q=%s'."
 	dictEN[MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS] = "Product Name"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS] = "Error Code"
 	dictEN[MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS] = "Error Message"
@@ -373,6 +373,7 @@ func openApiDictEN() {
 	dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain account ID. Use the account ID in current profile %s."
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain ECS agency credential. Cause: %s"
 	dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain ECS agency credential."
+	dictEN[MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain agency credential."
 	dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nTry AK/SK authentication. (See %s.)"
 	dictEN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS] = "Download successful. The file is stored in %s."
 	dictEN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "Failed to download file. Cause: File name does not exist."
@@ -469,7 +470,7 @@ func agDictEN() {
 	dictEN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS] = "Account name of delegating party, which must be used with cli-agency-name."
 	dictEN[MSG_AGENCY_NAME_USAGE_TIPS] = "Agency name, which must be used with cli-agency-domain-id or cli-agency-domain-name."
 	dictEN[MSG_SOURCE_PROFILE_USAGE_TIPS] = "The profile that stores the authentication information of the delegated party."
-	dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "Profile %s in agency mode cannot be used as cli-source-profile."
+	dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "The %s mode profile %s cannot be used as cli-source-profile."
 	dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "The cli-source-profile of a profile cannot be the profile itself."
 	dictEN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "You have specified cli-source-profile as the authentication information source of the delegated party. Do not specify parameters for any of [AKSK|Account|Token] in non-configuration mode."
 	dictEN[MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR] = "In %s authentication mode, the value of parameter %s must be %s."

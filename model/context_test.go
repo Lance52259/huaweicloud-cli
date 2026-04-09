@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -32,16 +32,6 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 	err = cmd.GetSystemCommandCustomProfile(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.Len(t, testParams, 1)
-}
-
-func TestNewRecord(t *testing.T) {
-	record := NewRecord()
-	assert.NotNil(t, record)
-	assert.NotEqual(t, 0, record.TimeConsuming)
-	util.Station = "g42"
-	record = NewRecord()
-	assert.Nil(t, record)
-	util.Station = "cn"
 }
 
 func TestGetCliRequestFromCtx(t *testing.T) {

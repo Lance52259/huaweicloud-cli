@@ -12,19 +12,19 @@ CLI is developed based on the Go language. It parses and executes commands using
 ## Use
 
 Example for using CLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     pcloud --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     pcloud configure --help
- * Initializes configurations.
+ * Initializes configurations.                            
     pcloud configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     pcloud ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     pcloud ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     pcloud ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     pcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
 For more information, see CLI User Guide.
 

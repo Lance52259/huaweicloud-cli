@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package config
 
 import (
@@ -84,6 +84,7 @@ const (
 	SsoRegion              = "cli-sso-region"
 	SsoAccountName         = "cli-sso-account-name"
 	SsoPermissionSetName   = "cli-sso-permission-set-name"
+	XProjectIdParam        = "cli-x-project-id"
 	InitOperation          = "init"
 	ListOperation          = "list"
 	ShowOperation          = "show"

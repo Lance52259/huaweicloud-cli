@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -14,6 +14,7 @@ const (
 	getAccountTokenApi     = "KeystoneCreateUserTokenByPassword/v3"
 	exchangeTokenApi       = "KeystoneCreateScopedToken/v3"
 	getAgTokenApi          = "KeystoneCreateAgencyToken/v3"
+	getAssumeRoleAKSKApi   = "CreateTemporaryAccessKeyByAgency/v3"
 	HeaderXDomainId        = "X-Domain-Id"
 	HeaderXProjectId       = "X-Project-Id"
 	itemInitIndex          = "1"

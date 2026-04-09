@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package config
 
 import (
@@ -38,23 +38,10 @@ func createConfigurationByDea(localDea util.Dea) (*configuration, error) {
 		Crypter:      cryptStr,
 		Nonce:        nonceStr,
 		Language:     util.GetOsLang(),
-		Offline:      GetOfflineByRegion(),
+		Offline:      util.FalseStr,
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
 	}, nil
-}
-
-// GetOfflineByRegion 根据当前站点设置默认MetaMode:站点在海外且非CloudShell && HcloudTookit,默认离线模式
-func GetOfflineByRegion() string {
-	// CloudShell && HcloudTookit设置为在线模式
-	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
-		return util.FalseStr
-	}
-	// 国际站、欧洲站、G42（阿联酋）、马电环境设置为离线模式
-	if util.IsElemInSlice(util.Station, util.DefaultOfflineStation) {
-		return util.TrueStr
-	}
-	return util.FalseStr
 }
 
 // GetAgreePrivacyByEnv 根据当前环境设置是否需要用户同意隐私声明:非CloudShell && HcloudTookit需要用户同意隐私声明
@@ -152,7 +139,7 @@ func (c *configuration) assignDefaultValue() bool {
 		}
 	}
 	if c.Offline == util.NullString {
-		c.setOffline(GetOfflineByRegion())
+		c.setOffline(util.FalseStr)
 		saveFlag = true
 	}
 	if c.AgreePrivacy == util.NullString && !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
@@ -346,7 +333,7 @@ func (c *configuration) checkAndSetMetadataMode(configureFlag bool) error {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 			"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam))
 	}
-	common.SetMetadataPath(GetOfflineByRegion())
+	common.SetMetadataPath(util.FalseStr)
 	return nil
 }
 

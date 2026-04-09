@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package config
 
 import (
@@ -307,6 +307,7 @@ func TestProfile_IsAgValid_No_Agency_Name_And_No_Source_Profile(t *testing.T) {
 	p := &Profile{
 		ProfileName:    "test",
 		AgencyDomainId: "AgencyDomainId",
+		AuthMode:       common.Agency,
 	}
 	err := p.isAgValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
@@ -320,6 +321,7 @@ func TestProfile_IsAgValid_No_Agency_Name_And_Has_Source_Profile(t *testing.T) {
 		ProfileName:    "test",
 		AgencyDomainId: "AgencyDomainId",
 		SourceProfile:  "SourceProfile",
+		AuthMode:       common.Agency,
 	}
 	err := p.isAgValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
@@ -333,6 +335,7 @@ func TestProfile_IsAgValid_Has_Agency_Name_And_No_Source_Profile(t *testing.T) {
 		ProfileName:    "test",
 		AgencyDomainId: "AgencyDomainId",
 		AgencyName:     "AgencyName",
+		AuthMode:       common.Agency,
 	}
 	err := p.isAgValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
@@ -347,9 +350,23 @@ func TestProfile_IsAgValid_Has_Agency_Name_And_Has_Source_Profile(t *testing.T) 
 		AgencyDomainId: "AgencyDomainId",
 		AgencyName:     "AgencyName",
 		SourceProfile:  "SourceProfile",
+		AuthMode:       common.Agency,
 	}
 	err := p.isAgValid()
 	assert.Nil(t, err)
+}
+
+func TestProfile_IsAgValid_AssumeRoleMode(t *testing.T) {
+	p := &Profile{
+		ProfileName:    "test",
+		AgencyDomainId: "AgencyDomainId",
+		AuthMode:       common.AssumeRole,
+	}
+	err := p.isAgValid()
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
+			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.AssumeRole),
+				AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))))
 }
 
 func TestProfile_IsSsoValid_True(t *testing.T) {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -81,7 +81,7 @@ func TestCheckNewSet_NoAuthParam(t *testing.T) {
 	paramMap := common.InputParams{}
 	err := checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
-		util.BracketJoined([]string{string(common.AkSk), string(common.Sso)}))))
+		util.BracketJoined([]string{string(common.AkSk), string(common.Sso), string(common.AssumeRole)}))))
 }
 
 func TestCheckNewSet_AgencyModeMissingParameter(t *testing.T) {
@@ -92,6 +92,7 @@ func TestCheckNewSet_AgencyModeMissingParameter(t *testing.T) {
 }
 
 func TestCheckNewSet_AgencyMode(t *testing.T) {
+	util.Station = "g42"
 	paramMap := common.InputParams{
 		AgDomainId:    &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
 		AgName:        &common.InputParam{Value: "test", HasParsed: true},
@@ -99,6 +100,17 @@ func TestCheckNewSet_AgencyMode(t *testing.T) {
 	err := checkNewSet(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
+	util.Station = "cn"
+}
+
+func TestCheckNewSet_AssumeRoleMode(t *testing.T) {
+	paramMap := common.InputParams{
+		AgDomainId:    &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		AgName:        &common.InputParam{Value: "test", HasParsed: true},
+		SourceProfile: &common.InputParam{Value: "test", HasParsed: true}}
+	err := checkNewSet(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, string(common.AssumeRole), paramMap[ModeParam].Value)
 }
 
 func TestCheckNewSet_AgencyModeNoParameter(t *testing.T) {
@@ -106,6 +118,13 @@ func TestCheckNewSet_AgencyModeNoParameter(t *testing.T) {
 	err := checkNewSet(paramMap)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+}
+
+func TestCheckNewSet_AssumeRoleModeNoParameter(t *testing.T) {
+	paramMap := common.InputParams{ModeOldParam: &common.InputParam{Value: string(common.AssumeRole), HasParsed: true}}
+	err := checkNewSet(paramMap)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.AssumeRole), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
 }
 
 func TestCheckNewSet_AkSkModeMissingParameter(t *testing.T) {

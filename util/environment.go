@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package util
 
 import (
@@ -36,9 +36,6 @@ var (
 	// SupportObsStation 支持OBS服务的站点
 	SupportObsStation = []string{cnStation, g42Station, intlStation}
 
-	// DefaultOfflineStation 默认为离线模式的站点
-	DefaultOfflineStation = []string{intlStation}
-
 	// SupportTemplateStation 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
 
@@ -47,9 +44,6 @@ var (
 
 	// SupportDowngradeStation 支持服务降级的站点
 	SupportDowngradeStation = []string{cnStation, intlStation}
-
-	// SupportAPIDiagnosisStation 支持API诊断的站点
-	SupportAPIDiagnosisStation = []string{cnStation, intlStation}
 
 	// SupportV2GroupsStation 支持V2版本Groups接口的站点
 	SupportV2GroupsStation = []string{cnStation, intlStation}
@@ -66,8 +60,8 @@ var (
 	// SupportSsoStation 支持SSO登录的站点
 	SupportSsoStation = []string{g42Station, cnStation, intlStation}
 
-	// NeedRecordStation 记录用户执行命令的站点
-	NeedRecordStation = []string{cnStation, intlStation}
+	// SupportAssumeRoleStation 支持AssumeRole认证方式的站点
+	SupportAssumeRoleStation = []string{cnStation, intlStation}
 
 	// NoNeedCopyrightStation 不打印Copyright的站点
 	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -24,7 +24,6 @@ func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
 	resource.ApiExplorerDomain = os.Getenv("Api_Url")
-	resource.NemoDomain = os.Getenv("nemoUrl")
 	_ = resource.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)

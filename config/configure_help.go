@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -24,6 +24,10 @@ func GetShowModeList() []string {
 		// G42云支持SSO模式
 		showModeList = append(showModeList, string(common.Sso))
 	}
+	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+		// 华为云中国站、国际站支持AssumeRole模式
+		showModeList = append(showModeList, string(common.AssumeRole))
+	}
 	return showModeList
 }
 
@@ -34,6 +38,10 @@ func GetCheckModeList() []string {
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		// G42云支持SSO模式
 		checkModeList = append(checkModeList, string(common.Sso))
+	}
+	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+		// 中国站、国际站支持assume role认证方式
+		checkModeList = append(checkModeList, string(common.AssumeRole))
 	}
 	return checkModeList
 }
@@ -63,6 +71,7 @@ func getConfigParamDescTip() map[string]string {
 		ModeParam:             util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
 		RegionParam:           util.GetMessage(util.MSG_REGION_USAGE_TIPS),
 		ProjectIdParam:        util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS),
+		XProjectIdParam:       util.GetMessage(util.MSG_PROJECTID_HEADER_USAGE_TIPS),
 		AccessKeyParam:        util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName),
 		SecretKeyParam:        util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName),
 		DomainIdParam:         util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS),
@@ -382,9 +391,13 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 func GetExpiredParams() []string {
 	expiredParams := []string{OutputRowsOldParam, OutputColsOldParam, JsonFilterOldParam, OutputRowsParam, OutputColsParam, JsonFilterParam}
 	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		expiredParams = append(expiredParams, AgAuthentication...)
 		expiredParams = append(expiredParams, []string{XAuthTokenOldParam, XAuthTokenParam, UserNameOldParam, PasswordOldParam, DomainOldParam,
 			UserNameParam, PasswordParam, DomainParam}...)
+		// AssumeRole模式需要委托的参数
+		if !util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+			expiredParams = append(expiredParams, AgAuthentication...)
+
+		}
 	}
 	return expiredParams
 }

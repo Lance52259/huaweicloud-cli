@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -190,7 +190,6 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 	if err != nil {
 		return err
 	}
-	setApiResponse(rsp, ctx.Record, bodyStr)
 	contentType := util.GetContentType(rsp)
 	if strings.Contains(contentType, resource.XmlContentType) {
 		var bodyJson string
@@ -222,7 +221,7 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 	if contentType == util.NullString {
 		util.CliLogErrorAndPrintln(ctx.Write, bodyStr)
 	} else {
-		processFailedRespBodyAndErrInfo(ctx, bodyStr, util.GetReqId(rsp))
+		processFailedRespBodyAndErrInfo(ctx, bodyStr)
 	}
 	return nil
 }
@@ -281,7 +280,6 @@ func processServiceCommand(ctx *model.Context) {
 		}
 		return
 	}
-	setApiMsg(ctx, regionValue)
 	execute(ctx, regionValue)
 }
 
@@ -353,15 +351,19 @@ func promptUpdate() {
 	if !util.InteractiveMode && config.IsAlreadyTimeOut() {
 		tempReadTimeout := config.TimeoutMap[config.ReadTimeoutOldParam]
 		tempConnectTimeout := config.TimeoutMap[config.ConnectTimeoutOldParam]
-		// 获取当前最新版本号,设置默认超时时间ReadTimeout1秒,ConnectTimeout500毫秒
+		// 获取当前最新版本号,设置默认超时时间ReadTimeout1秒,ConnectTimeout1秒
 		config.TimeoutMap[config.ReadTimeoutOldParam] = time.Second
-		config.TimeoutMap[config.ConnectTimeoutOldParam] = 500 * time.Millisecond
+		config.TimeoutMap[config.ConnectTimeoutOldParam] = time.Second
+		// 获取当前最新版本号，避免失败导致影响客户执行正常命令，不展示期间的debug信息
+		tempDebugMode := util.DebugMode
+		util.DebugMode = false
 		if latestVersion, err := system.GetLatestVersion(); err == nil {
 			if !strings.EqualFold(util.CliVersion, latestVersion) {
 				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIPS, util.CliShortName, util.CliName, latestVersion))
 			}
 			config.SaveTimeRecord()
 		}
+		util.DebugMode = tempDebugMode
 		config.TimeoutMap[config.ReadTimeoutOldParam] = tempReadTimeout
 		config.TimeoutMap[config.ConnectTimeoutOldParam] = tempConnectTimeout
 	}

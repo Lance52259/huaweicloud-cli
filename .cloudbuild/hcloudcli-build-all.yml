@@ -1,32 +1,36 @@
 version: '2.0'
 params:
-- name: CID_DOWNLOAD_SIGNATURE
-  value: sha256,cms,cms.crl
+  - name: CID_DOWNLOAD_SIGNATURE
+    value: sha256,cms,cms.crl
 env:
-  label: Fuxi-Build-arm-euler2.10-vpc-nat
-  build_box:
-    fuxi_os: arm_euler2.10
-    dependencies:
-      go: 1.19.6
+  resource:
+    type: docker
+    image: kweecr05.his.huawei.com:80/ecr-build-green202/cbu_cloudbuild_euler2.10_x86_cs8.0:1.0.9  #业务可根据需求自行选取镜像
+    mode: toolbox
+    class: 8U16G  #资源池规格，可选 8U16G,16U32G，不选标准镜像默认集群规格4U8G
+    pool: cloudbuild-docker-public-cloud-gz-green-service-x86-32u128g
 steps:
   PRE_BUILD:
-  - codehub:
-      url: ${code_url}
-      branch: ${code_branch}
-      path: .
-      submodule: true
-      submodule_with_remote: true
+    - codehub:
+        url: ${code_url}
+        branch: ${code_branch}
+        path: .
+        submodule: true
+        submodule_with_remote: true
+    - hwcloud_artifact:
+        action: download
+        resourceType: private
   BUILD:
-  - build_execute:
-      command: cd ${WORKSPACE} && if [ -d "output" ]; then cp -r output/* ./; fi &&
-        sh .build_config/hcloudcli-build-all.sh
-      check:
-        auto: true
-        mode: sync
-        dangerouscmd:
-          command: set proxy,git clone,bin/scp,bin/curl,bin/wget,bin/ssh,bin/mount,bin/rsync
+    - build_execute:
+        command: cd ${WORKSPACE} && if [ -d "output" ]; then cp -r output/* ./; fi &&
+          sh .build_config/hcloudcli-build-all.sh
+        check:
+          auto: true
+          mode: sync
+          dangerouscmd:
+            command: set proxy,git clone,bin/scp,bin/curl,bin/wget,bin/ssh,bin/mount,bin/rsync
   POST_BUILD:
-  - hwcloud_artifact:
-      version: '1.0'
-      package:
-      - (huawei|g42|e|cae|fe||p)cloud-cli-.*.tar.gz$
+    - hwcloud_artifact:
+        version: '1.0'
+        package:
+          - (huawei|g42|e|cae|fe||p)cloud-cli-20.*.tar.gz$

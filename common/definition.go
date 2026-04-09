@@ -1,5 +1,5 @@
 // Package common
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package common
 
 var (
@@ -59,6 +59,7 @@ const (
 	Agency      AuthMode = "agency"
 	EcsAgency   AuthMode = "ecsAgency"
 	Sso         AuthMode = "SSO"
+	AssumeRole  AuthMode = "AssumeRole"
 )
 
 type InputParam struct {

@@ -12,19 +12,19 @@ FE CLI is developed based on the Go language. It parses and executes commands us
 ## Use
 
 Example for using FE CLI
- * Lists system-level help information.
+ * Lists system-level help information.                            
     fe --help   
- * Lists help information about the configuration function.
+ * Lists help information about the configuration function.                            
     fe configure --help   
- * Initializes configurations.
+ * Initializes configurations.                            
     fe configure init   
- * Lists available APIs of a service.
+ * Lists available APIs of a service.                            
     fe ECS --help  
- * Lists parameters of an API.
+ * Lists parameters of an API.                            
     fe ECS NovaListServers --help  
- * Calls an API after initializing configurations.
+ * Calls an API after initializing configurations.                            
     fe ECS NovaListServers --cli-profile=default 
- * Calls an API when the configurations are not initialized.
+ * Calls an API when the configurations are not initialized.                            
     fe ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
 For more information, see FE CLI [User Guide](https://docs.prod-cloud-ocb.orange-business.com/en-us/usermanual/fecli/hcli_01.html).
 

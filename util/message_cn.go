@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package util
 
 var (
@@ -247,6 +247,7 @@ func usageDictCN() {
 	dictCN[MSG_AUTH_TYPE_USAGE_TIPS] = "指定AKSK的签名方式,仅在需指定特殊签名算法时使用"
 	dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIPS] = "非"
 	dictCN[MSG_PROJECTID_USAGE_TIPS] = "项目ID"
+	dictCN[MSG_PROJECTID_HEADER_USAGE_TIPS] = "项目ID,用于认证鉴权"
 	dictCN[MSG_JSONINPUT_USAGE_TIPS] = "通过JSON文件方式传入参数"
 	dictCN[MSG_HELP_USAGE_TIPS] = "打印帮助信息"
 	dictCN[MSG_CONFIG_INIT_USAGE_TIPS] = "初始化并添加配置项'default'"
@@ -329,7 +330,6 @@ func apiExplorerDictCN() {
 	dictCN[MSG_INPUT_VALID_REGION_FAILED] = "%s的值不支持,当前支持的区域值如下:%s"
 	dictCN[MSG_CURRENT_PROFILE_VALID_REGION_FAILED] = "当前配置项中cli-region的值不支持,当前支持的区域值如下:%s"
 	dictCN[MSG_API_ERROR_CENTER_LINK_TIPS] = "错误详情参见错误中心'%serrorcenter%s'"
-	dictCN[MSG_API_DIAGNOSIS_MORE_INFO_LINK_TIPS] = "更多详细信息,请参见API诊断'%sapiadvisor?q=%s'"
 	dictCN[MSG_ERROR_CENTER_TABLE_PRODUCT_NAME_TIPS] = "产品名称"
 	dictCN[MSG_ERROR_CENTER_TABLE_ERROR_CODE_TIPS] = "错误码"
 	dictCN[MSG_ERROR_CENTER_TABLE_ERROR_MESSAGE_TIPS] = "错误信息"
@@ -373,6 +373,7 @@ func openApiDictCN() {
 	dictCN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取账号ID失败,将使用当前配置项%s中的账号ID"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "获取ECS委托认证信息失败:%s"
 	dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "获取ECS委托认证信息失败"
+	dictCN[MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR] = "获取委托认证信息失败"
 	dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
 	dictCN[MSG_RESPONSE_FILE_DOWNLOAD_SUCCESS_TIPS] = "下载成功,文件存放位置:%s"
 	dictCN[MSG_RESPONSE_FILE_NAME_UNKNOW_ERROR] = "文件下载失败:文件名称不存在"
@@ -468,7 +469,7 @@ func agDictCN() {
 	dictCN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS] = "委托方的账号名称,必须和cli-agency-name同时使用"
 	dictCN[MSG_AGENCY_NAME_USAGE_TIPS] = "委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用"
 	dictCN[MSG_SOURCE_PROFILE_USAGE_TIPS] = "保存被委托方认证信息的配置项"
-	dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "不支持agency模式的配置项%s作为cli-source-profile"
+	dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "不支持%s模式的配置项%s作为cli-source-profile"
 	dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "配置项的cli-source-profile不能为其本身"
 	dictCN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "已指定cli-source-profile作为被委托方认证信息来源,不支持同时指定无配置方式[AKSK|Account|Token]相关的参数"
 	dictCN[MSG_MODE_NOT_MATCH_OTHER_AUTH_PARAMS_ERROR] = "已指定%s认证模式相关参数,参数%s取值应为%s"

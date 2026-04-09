@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -49,18 +49,21 @@ func optionHelp(write io.Writer, flag bool) {
 func getSysParams() []string {
 	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
 		// 移动云不支持account认证相关参数
-		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam, config.EndpointParam,
-			config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam, config.DomainIdParam, config.ProjectIdParam,
+		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam,
+			config.EndpointParam, config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam,
+			config.SecurityTokenParam, config.DomainIdParam, config.ProjectIdParam,
 			config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
 			config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam, config.AuthTypeParam}
+			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile,
+			config.WaiterParam, config.AuthTypeParam, config.XProjectIdParam}
 	}
-	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam, config.EndpointParam,
-		config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam, config.SecurityTokenParam,
-		config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam, config.ProjectIdParam,
-		config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
+	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam,
+		config.EndpointParam, config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam,
+		config.SecurityTokenParam, config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam,
+		config.ProjectIdParam, config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
 		config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile, config.WaiterParam, config.AuthTypeParam}
+		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile,
+		config.WaiterParam, config.AuthTypeParam, config.XProjectIdParam}
 }
 
 // 提示可用服务列表

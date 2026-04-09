@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package util
 
 import (
@@ -37,7 +37,7 @@ func (dea *Dea) UnmarshalText(text []byte) error {
 	}
 	l, err := ParseDea(string(text))
 	if err != nil {
-		return fmt.Errorf(GetMessageWithOneParam(MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR, CliShortName))
+		return fmt.Errorf(GetMessage(MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR), CliShortName)
 	}
 	*dea = l
 	return nil

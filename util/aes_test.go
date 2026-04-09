@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package util
 
 import (
@@ -28,7 +28,7 @@ func TestEncrypt_Aes_Incorrect(t *testing.T) {
 	EqualError(t, err, "crypto/aes: invalid key size 0")
 	// 初始向量错误
 	_, err = GetDeaEncryptor(dea).Encrypt([]byte("helloWord"), []byte(intlKey), []byte(NullString))
-	EqualError(t, err, "cipher: the nonce can't have zero length, or the security of the key will be immediately compromised")
+	EqualError(t, err, "cipher: the nonce can't have zero length")
 }
 
 func TestDecrypt_Aes_Incorrect(t *testing.T) {

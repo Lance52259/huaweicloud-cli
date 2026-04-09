@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -164,7 +164,6 @@ func execute(ctx *model.Context, regionValue *common.InputParam) {
 	var err error
 	var cliRequest model.CLIRequest
 	var response *http.Response
-	defer sendRecord(ctx, &err)
 	cliRequest, err = constructCLIRequest(ctx, regionValue)
 	if err != nil {
 		util.Errorln(err)

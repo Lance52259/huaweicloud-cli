@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package resource
 
 import (
@@ -12,7 +12,6 @@ import (
 	"math"
 	"net/http"
 	"testing"
-	"time"
 )
 
 var tempParameter1 = []interface{}{
@@ -776,10 +775,109 @@ func TestSetParamTypeAndRange_ComplexArray(t *testing.T) {
 	assert.Equal(t, "array<array<%v>>", paramTmp.ParamType)
 }
 
-func TestReplaceReference(t *testing.T) {
-	// 避免触发APIE接口门禁
-	time.Sleep(5 * time.Second)
-	err := getTestDataForReplaceReference("HWCloudCliTestTriple", "StartInstance")
+func TestReplaceReference_AllOff(t *testing.T) {
+	err := getCreateEnvironmentData()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	paramMap := map[string]interface{}{
+		tagSchema: map[string]interface{}{
+			tagRef: refPrefix + "components/schemas/release_policy_view",
+		},
+	}
+	replaceReference(paramMap)
+	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
+	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["release_policy_view"].(map[string]interface{}), 3)
+}
+
+func getCreateEnvironmentData() error {
+	bodyByte := "{\"name\":\"CreateEnvironment\",\"product_short\":\"HWCloudCliTestTriple\",\"paths\":{\"/v2/{project_id}/cas/environments\":" +
+		"{\"post\":{\"description\":\"测试allOf\",\"operationId\":\"CreateEnvironment\",\"requestBody\":{\"content\":{\"application/json\"" +
+		":{\"schema\":{\"$ref\":\"#/components/schemas/release_policy_view\"}}}},\"responses\":{\"200\":{\"description\":\"操作成功。\"," +
+		"\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/ResponseBody\"}}}}}}}},\"version\":\"3.0.1\",\"" +
+		"components\":{\"schemas\":{\"ErrorInfo\":{\"properties\":{\"code\":{\"type\":\"string\"},\"reason\":{\"type\":\"string\"}}}," +
+		"\"TagsForListVolumes\":{\"required\":[\"key\",\"values\"],\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"}," +
+		"\"values\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}},\"CreateSnapshotOption\":{\"required\":[\"volume_id\"]," +
+		"\"type\":\"object\",\"properties\":{\"volume_id\":{\"type\":\"string\"},\"force\":{\"type\":\"boolean\"},\"metadata\":{\"type\":" +
+		"\"object\",\"additionalProperties\":{\"type\":\"string\"}},\"description\":{\"maxLength\":255,\"minLength\":0,\"type\":\"string\"}," +
+		"\"name\":{\"maxLength\":255,\"minLength\":0,\"type\":\"string\"}}},\"ListVolumesByTagsRequestBody\":{\"required\":[\"action\",\"tags\"]," +
+		"\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"filter\"],\"default\":\"filter\"},\"limit\":" +
+		"{\"maximum\":1000,\"minimum\":1,\"type\":\"integer\",\"format\":\"int32\"},\"matches\":{\"type\":\"array\",\"items\":" +
+		"{\"$ref\":\"#/components/schemas/Match\"}},\"offset\":{\"type\":\"integer\",\"format\":\"int32\",\"default\":0},\"tags\":" +
+		"{\"type\":\"array\",\"items\":{\"$ref\":\"#/components/schemas/TagsForListVolumes\"}}}},\"Match\":{\"required\":[\"key\",\"value\"]," +
+		"\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\",\"enum\":[\"resource_name\",\"service_type\"]},\"value\":" +
+		"{\"type\":\"string\"}}},\"BssParamForCreateVolume\":{\"type\":\"object\",\"required\":[\"chargingMode\",\"periodNum\"]," +
+		"\"properties\":{\"chargingMode\":{\"type\":\"string\",\"enum\":[\"postPaid\",\"prePaid\"],\"default\":\"postPaid\"}," +
+		"\"isAutoPay\":{\"type\":\"string\",\"enum\":[\"true\",\"false\"],\"default\":\"false\"},\"isAutoRenew\":{\"type\":\"string\"," +
+		"\"enum\":[\"true\",\"false\"],\"default\":\"false\"},\"periodNum\":{\"type\":\"integer\",\"format\":\"int32\"},\"periodType\":" +
+		"{\"type\":\"string\",\"enum\":[\"month\",\"year\"]}}},\"release_policy_view\":{\"type\":\"object\",\"properties\":{\"artifact\":" +
+		"{\"$ref\":\"#/components/schemas/CreateSnapshotOption\"},\"policy\":{\"allOf\":[{\"$ref\":\"#/components/schemas/BssParamForCreateVolume\"}," +
+		"{\"$ref\":\"#/components/schemas/ListVolumesByTagsRequestBody\"}]}},\"example\":{\"artifact\":{\"volume_id\":\"SourcePackageArtifact\"," +
+		"\"force\":false,\"metadata\":{\"look\":\"what\",\"hear\":\"where\"},\"name\":\"package\"},\"policy\":" +
+		"{\"0692919b-b236-4d3b-9627-72b1d5c3582a\":{\"releasing\":true},\"53e6672b-fca7-49ce-9e06-b93f80fc3798\":{\"releasing\":false}," +
+		"\"53e6672b-fca7-49ce-9e06-b93f80fc3799\":{\"weight\":60}}}},\"ResponseBody\":{\"type\":\"object\",\"properties\":{\"error\":" +
+		"{\"$ref\":\"#/components/schemas/ErrorInfo\"},\"result\":{\"type\":\"object\"},\"status\":{\"type\":\"string\"}}}}},\"consumes\":" +
+		"\"\",\"parameters\":null,\"schemes\":[\"HTTPS\"],\"info_version\":\"v1\",\"method\":\"\"}"
+	var dataMap = make(map[string]interface{})
+	if err := util.ConvertStrToMap(bodyByte, &dataMap); err != nil {
+		return err
+	}
+	apiParamMap = dataMap
+	return nil
+}
+
+func TestReplaceReference_OneOff(t *testing.T) {
+	err := getUpdateComponentData()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	paramMap := map[string]interface{}{
+		tagSchema: map[string]interface{}{
+			tagRef: refPrefix + "components/schemas/component_modify",
+		},
+	}
+	replaceReference(paramMap)
+	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
+	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["component_modify"].(map[string]interface{}), 2)
+}
+
+func getUpdateComponentData() error {
+	bodyByte := "{\"name\":\"UpdateComponent\",\"product_short\":\"HWCloudCliTestTriple\",\"paths\":{\"/v2/{project_id}/cas" +
+		"/applications/{application_id}/components/{component_id}\":{\"put\":{\"operationId\":\"UpdateComponent\",\"parameters\":" +
+		"[{\"$ref\":\"#/components/parameters/application_id\"},{\"$ref\":\"#/components/parameters/component_id\"}],\"requestBody\":" +
+		"{\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/component_modify\"}}}},\"responses\":{\"200\":" +
+		"{\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/ResponseBody\"}}}}}}}},\"definitions\":null," +
+		"\"security_definitions\":null,\"version\":\"3.0.1\",\"components\":{\"schemas\":{\"source_code\":{\"type\":\"object\",\"required\":" +
+		"[\"repo_url\",\"repo_type\",\"repo_auth\",\"name\"],\"properties\":{\"name\":{\"type\":\"string\",\"maxLength\":256},\"repo_type\":" +
+		"{\"$ref\":\"#/components/schemas/source_repo_type\"},\"repo_url\":{\"type\":\"string\",\"maxLength\":256},\"repo_ref\":{\"type\":\"string\"," +
+		"\"maxLength\":32},\"repo_auth\":{\"type\":\"string\",\"maxLength\":32}}},\"error_response\":{\"type\":\"object\",\"properties\":" +
+		"{\"error_code\":{\"type\":\"string\"},\"error_message\":{\"type\":\"string\"}}},\"source_kind\":{\"type\":\"string\",\"enum\":" +
+		"[\"code\",\"artifact\"]},\"ErrorInfo\":{\"properties\":{\"code\":{\"type\":\"string\"},\"reason\":{\"type\":\"string\"}}}," +
+		"\"source_object\":{\"type\":\"object\",\"properties\":{\"kind\":{\"$ref\":\"#/components/schemas/source_kind\"},\"spec\":" +
+		"{\"oneOf\":[{\"$ref\":\"#/components/schemas/source_package_artifact\"},{\"$ref\":\"#/components/schemas/source_code\"}]}}," +
+		"\"example\":{\"kind\":\"artifact\",\"spec\":{\"storage\":\"swr\",\"type\":\"pacakge\",\"url\":\"xxx.jar\",\"auth\":\"iam\"}}}," +
+		"\"source_package_artifact\":{\"type\":\"object\",\"required\":[\"storage\",\"type\",\"url\",\"name\"],\"properties\":{\"name\":" +
+		"{\"type\":\"string\",\"maxLength\":256},\"storage\":{\"type\":\"string\",\"enum\":[\"swr\",\"obs\"]},\"type\":{\"type\":\"string\"," +
+		"\"enum\":[\"package\"]},\"url\":{\"type\":\"string\"},\"auth\":{\"type\":\"string\"}}},\"component_modify\":{\"type\":\"object\"," +
+		"\"properties\":{\"name\":{\"type\":\"string\",\"maxLength\":64},\"description\":{\"type\":\"string\",\"maxLength\":128},\"source\":" +
+		"{\"$ref\":\"#/components/schemas/source_object\"},\"build\":{\"$ref\":\"#/components/schemas/build\"}}},\"source_repo_type\":" +
+		"{\"type\":\"string\"},\"build\":{\"type\":\"object\",\"properties\":{\"parameters\":{\"type\":\"object\",\"properties\":" +
+		"{\"build_cmd\":{\"type\":\"string\"},\"dockerfile_path\":{\"type\":\"string\"},\"artifact_namespace\":{\"type\":\"string\",\"maxLength\":64}}}}}," +
+		"\"ResponseBody\":{\"type\":\"object\",\"properties\":{\"error\":{\"$ref\":\"#/components/schemas/ErrorInfo\"},\"result\":" +
+		"{\"type\":\"object\"},\"status\":{\"type\":\"string\"}}}}},\"consumes\":\"\",\"parameters\":null,\"schemes\":[\"HTTPS\"]," +
+		"\"info_version\":\"v1\",\"method\":\"\"}"
+	var dataMap = make(map[string]interface{})
+	if err := util.ConvertStrToMap(bodyByte, &dataMap); err != nil {
+		return err
+	}
+	apiParamMap = dataMap
+	return nil
+}
+
+func TestReplaceReference_AnyOf(t *testing.T) {
+	err := getStartInstanceData()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -801,38 +899,38 @@ func TestReplaceReference(t *testing.T) {
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
 	assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
 	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{}), 3)
-
-	err = getTestDataForReplaceReference("HWCloudCliTestTriple", "CreateEnvironment")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/release_policy_view"}}
-	replaceReference(paramMap)
-	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
-	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["release_policy_view"].(map[string]interface{}), 3)
-
-	err = getTestDataForReplaceReference("HWCloudCliTestTriple", "UpdateComponent")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	paramMap = map[string]interface{}{tagSchema: map[string]interface{}{tagRef: refPrefix + "components/schemas/component_modify"}}
-	replaceReference(paramMap)
-	assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
-	assert.Len(t, paramMap[tagSchema].(map[string]interface{})["component_modify"].(map[string]interface{}), 2)
 }
 
-func getTestDataForReplaceReference(service, operation string) error {
-	bodyByte, err := sendRequestAndParseForMetaData(fmt.Sprintf("%s?product_short=%s&name=%s", apiUrl, service, operation))
-	if err != nil {
-		return err
-	}
+func getStartInstanceData() error {
+	bodyByte := "{\"name\":\"StartInstance\",\"summary\":\"对组件实例的操作\",\"product_short\":\"HWCloudCliTestTriple\"," +
+		"\"paths\":{\"/v2/{project_id}/cas/applications/components/instances/action\":{\"post\":{\"tags\":[\"实例\"],\"summary\":\"对组件实例的操作\"," +
+		"\"description\":\"测试anyOf\",\"operationId\":\"StartInstance\",\"parameters\":[{\"$ref\":\"#/components/parameters/auth-token\"}," +
+		"{\"$ref\":\"#/components/parameters/project_id\"}],\"requestBody\":{\"content\":{\"application/json\":{\"schema\":" +
+		"{\"$ref\":\"#/components/schemas/instance_action\"}}}},\"responses\":{\"200\":{\"description\":\"操作成功。\",\"content\":{\"application/json\":" +
+		"{\"schema\":{\"$ref\":\"#/components/schemas/ResponseBody\"}}}}},\"x-apiexplorer-hide\":\"false\",\"x-is-registered\":\"Y\"}}},\"definitions\":null," +
+		"\"security_definitions\":null,\"version\":\"3.0.1\",\"components\":{\"schemas\":{\"ErrorInfo\":{\"properties\":{\"code\":{\"type\":\"string\"}," +
+		"\"reason\":{\"type\":\"string\"}}},\"TagsForListVolumes\":{\"required\":[\"key\",\"values\"],\"type\":\"object\",\"properties\":" +
+		"{\"key\":{\"type\":\"string\",\"description\":\"标签键。\"},\"values\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}," +
+		"\"CreateSnapshotOption\":{\"required\":[\"volume_id\"],\"type\":\"object\",\"properties\":{\"volume_id\":{\"type\":\"string\"}," +
+		"\"force\":{\"type\":\"boolean\"},\"metadata\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}}}," +
+		"\"ListVolumesByTagsRequestBody\":{\"required\":[\"action\",\"tags\"],\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\"}," +
+		"\"limit\":{\"type\":\"integer\",\"format\":\"int32\",\"default\":1000},\"matches\":{\"type\":\"array\",\"items\":" +
+		"{\"$ref\":\"#/components/schemas/Match\"}}}},\"Match\":{\"required\":[\"key\",\"value\"],\"type\":\"object\",\"properties\":" +
+		"{\"key\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}}},\"BssParamForCreateVolume\":{\"type\":\"object\",\"required\":" +
+		"[\"chargingMode\",\"periodNum\"],\"properties\":{\"chargingMode\":{\"type\":\"string\"},\"isAutoPay\":{\"type\":\"string\"}}}," +
+		"\"ResponseBody\":{\"type\":\"object\",\"properties\":{\"error\":{\"$ref\":\"#/components/schemas/ErrorInfo\"},\"result\":{\"type\":\"object\"}," +
+		"\"status\":{\"type\":\"string\"}}},\"instance_action\":{\"type\":\"object\",\"required\":[\"action\"],\"properties\":{\"action\":{\"anyOf\":" +
+		"[{\"$ref\":\"#/components/schemas/CreateSnapshotOption\"},{\"$ref\":\"#/components/schemas/BssParamForCreateVolume\"}," +
+		"{\"$ref\":\"#/components/schemas/ListVolumesByTagsRequestBody\"}]}}}},\"parameters\":{\"auth-token\":{\"name\":\"X-Auth-Token\"," +
+		"\"in\":\"header\",\"required\":true,\"schema\":{\"type\":\"string\"}},\"project_id\":" +
+		"{\"name\":\"project_id\",\"in\":\"path\",\"description\":\"ID。\",\"required\":true,\"schema\":{\"type\":\"string\"}}}}," +
+		"\"consumes\":\"\",\"parameters\":null,\"schemes\":[\"HTTPS\"],\"host\":\"testHost\",\"info_version\":\"v1\",\"method\":\"\"}"
 	var dataMap = make(map[string]interface{})
-	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+	err := util.ConvertStrToMap(bodyByte, &dataMap)
 	if err == nil {
 		apiParamMap = dataMap
 	}
+
 	return err
 }
 

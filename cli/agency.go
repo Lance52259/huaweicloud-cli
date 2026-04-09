@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package cli
 
 import (
@@ -147,13 +147,17 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 			return err
 		}
 		customProfile := ctx.Command.Conf.CustomProfile
+		modeStr := string(common.Agency)
+		if ctx.Command.Profile.AuthMode == common.AkSk {
+			modeStr = string(common.AssumeRole)
+		}
 		if customProfile.AgencyDomainId == util.NullString && customProfile.AgencyDomainName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				string(common.Agency), customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
+				modeStr, customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
 		}
 		if customProfile.AgencyName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				string(common.Agency), customProfile.ProfileName, config.AgName))
+				modeStr, customProfile.ProfileName, config.AgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
 			ctx.AuthParams[config.AgDomainId] = &common.InputParam{
@@ -166,6 +170,12 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 		ctx.AuthParams[config.AgName] = &common.InputParam{
 			Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
+			util.DebugAndLog("Failed to get temporary access keys and security tokens. Cause: " + err.Error())
+		}
+		return err
+	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 	}
@@ -177,6 +187,12 @@ func getAgTokenByAkSk(ctx *model.Context) error {
 	sourceProfile := config.Profile{}
 	err := buildTempAKSKProfile(ctx, &sourceProfile)
 	if err != nil {
+		return err
+	}
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
+			util.DebugAndLog("Failed to get temporary access keys and security tokens. Cause: " + err.Error())
+		}
 		return err
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
@@ -196,6 +212,12 @@ func getAgTokenByAccount(ctx *model.Context) error {
 		util.DebugAndLog("Failed to get token. Cause: " + err.Error())
 		return err
 	}
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
+			util.DebugAndLog("Failed to get temporary access keys and security tokens. Cause: " + err.Error())
+		}
+		return err
+	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 	}
@@ -207,6 +229,12 @@ func getAgTokenByToken(ctx *model.Context) error {
 	sourceProfile := config.Profile{}
 	err := buildTempInputTokenProfile(ctx, &sourceProfile)
 	if err != nil {
+		return err
+	}
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
+			util.DebugAndLog("Failed to get temporary access keys and security tokens. Cause: " + err.Error())
+		}
 		return err
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
@@ -222,11 +250,22 @@ func getAgTokenByProfile(ctx *model.Context) error {
 		return err
 	}
 	sourceProfileName := ctx.Command.Conf.CustomProfile.SourceProfile
+	modeStr := string(common.Agency)
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		modeStr = string(common.AssumeRole)
+	}
 	if sourceProfileName == util.NullString {
-		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR, string(common.Agency), ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
+		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
+			modeStr, ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
 	}
 	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, sourceProfileName)
 	if err != nil {
+		return err
+	}
+	if ctx.Command.Profile.AuthMode == common.AkSk {
+		if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
+			util.DebugAndLog("Failed to get temporary access keys and security tokens. Cause: " + err.Error())
+		}
 		return err
 	}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {

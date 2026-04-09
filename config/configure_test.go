@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package config
 
 import (
@@ -23,34 +23,6 @@ func TestMain(m *testing.M) {
 	stationEndpoint = "testEndpoint"
 	util.CliLog = logrus.New()
 	_ = m.Run()
-}
-
-func TestGetOfflineByRegion(t *testing.T) {
-	util.Station = "g42"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Station = "cae"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Station = "fe"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Station = "europe"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Station = "intl"
-	assert.Equal(t, util.TrueStr, GetOfflineByRegion())
-	err := os.Setenv("STACK", "cloudshell")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	err = os.Unsetenv("STACK")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	util.Station = "ecloud"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
-	util.Station = "cn"
-	assert.Equal(t, util.FalseStr, GetOfflineByRegion())
 }
 
 func createAndSaveConfigureForTest(paramMap common.InputParams) error {
@@ -219,7 +191,8 @@ func TestSourceProfileValid(t *testing.T) {
 		return
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR,
+		string(common.Agency), "testA")))
 
 	sourceProfileMap[ModeParam].Value = string(common.AkSk)
 	delete(sourceProfileMap, ProfileParam)

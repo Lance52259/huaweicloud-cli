@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2026. All rights reserved.
 package config
 
 import (
@@ -9,6 +9,70 @@ import (
 	"testing"
 	"time"
 )
+
+func TestGetShowModeList_Cn(t *testing.T) {
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "AssumeRole")
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+}
+
+func TestGetShowModeList_G42(t *testing.T) {
+	util.Station = "g42"
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 3)
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	util.Station = "cn"
+}
+
+func TestGetShowModeList_Tm(t *testing.T) {
+	util.Station = "tm"
+	modeList := GetShowModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "agency")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	util.Station = "cn"
+}
+
+func TestGetCheckModeList_Cn(t *testing.T) {
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 6)
+	assert.Contains(t, modeList, "AssumeRole")
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	assert.Contains(t, modeList, "agency")
+}
+
+func TestGetCheckModeList_G42(t *testing.T) {
+	util.Station = "g42"
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 5)
+	assert.Contains(t, modeList, "SSO")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	assert.Contains(t, modeList, "agency")
+	util.Station = "cn"
+}
+
+func TestGetCheckModeList_Tm(t *testing.T) {
+	util.Station = "tm"
+	modeList := GetCheckModeList()
+	assert.Len(t, modeList, 4)
+	assert.Contains(t, modeList, "agency")
+	assert.Contains(t, modeList, "AKSK")
+	assert.Contains(t, modeList, "ecsAgency")
+	assert.Contains(t, modeList, "token")
+	util.Station = "cn"
+}
 
 func TestIsKeyEmpty(t *testing.T) {
 	paramMap := make(map[string]string)
@@ -59,7 +123,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 
 func TestFormatPrintOperationHelp(t *testing.T) {
 	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), "test", []string{})
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -67,7 +131,7 @@ func TestFormatPrintOperationHelp(t *testing.T) {
 
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -109,6 +173,14 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   ` + util.ParamPrefix + ModeParam + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
+  ` + util.ParamPrefix + AgDomainName + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
+  ` + util.ParamPrefix + AgDomainId + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS) + `
+  ` + util.ParamPrefix + AgName + `
+    optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
+  ` + util.ParamPrefix + SourceProfile + `
+    optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + OfflineParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
@@ -237,7 +309,7 @@ func TestConfigureDeleteHelp(t *testing.T) {
 
 func TestConfigureTestHelp(t *testing.T) {
 	configureTestHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -245,7 +317,7 @@ func TestConfigureTestHelp(t *testing.T) {
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -253,7 +325,7 @@ func TestConfigureClearHelp(t *testing.T) {
 
 func TestConfigureSsoHelp(t *testing.T) {
 	configureSsoHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2025 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
 	expectParam := `
 Params:

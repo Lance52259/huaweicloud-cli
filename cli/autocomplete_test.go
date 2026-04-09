@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -97,7 +97,7 @@ func TestGetSysCommandPromptSuggest_Configure(t *testing.T) {
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
 	result := getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
-	assert.Len(t, result, len(config.GetConfigureSetParams())-7)
+	assert.Len(t, result, len(config.GetConfigureSetParams())-3)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
 
@@ -125,13 +125,14 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 
 	ctx.InputParams = common.InputParams{"--deBug": &common.InputParam{Value: util.NullString, IsCustom: false}, config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	result = getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-11)
+	assert.Len(t, result, len(getSysParams())-7)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + util.Debug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.RegionParam, Description: util.GetMessage(util.MSG_REGION_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.UserNameParam, Description: util.GetMessage(util.MSG_USERNAME_USAGE_TIPS)})
-	assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS)})
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AgDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.XAuthTokenParam, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
+	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.XProjectIdParam, Description: util.GetMessage(util.MSG_PROJECTID_HEADER_USAGE_TIPS)})
 
 	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	ctx.Command.SetHelp(true)
@@ -147,7 +148,7 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 	}
 	ctx.InputParams = params
 	result = getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-11)
+	assert.Len(t, result, len(getSysParams())-7)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AccessKeyParam,
 		Description: util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName)})
 	util.InteractiveMode = tempInteractive
@@ -374,11 +375,7 @@ func TestGetSystemCommandParam_Configure(t *testing.T) {
 				suggests = []prompt.Suggest{}
 			}
 			if val == config.SetOperation {
-				assert.Equal(t, 5, len(suggests)-len(result))
-				assert.NotContains(t, result, prompt.Suggest{Text: config.SourceProfile, Description: util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS)})
-				assert.NotContains(t, result, prompt.Suggest{Text: config.AgName, Description: util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS)})
-				assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainId, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS)})
-				assert.NotContains(t, result, prompt.Suggest{Text: config.AgDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS)})
+				assert.Equal(t, 1, len(suggests)-len(result))
 				assert.NotContains(t, result, prompt.Suggest{Text: config.XAuthTokenParam, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
 			} else {
 				assert.EqualValues(t, suggests, result)

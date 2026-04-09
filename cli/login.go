@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package cli
 
 import (
@@ -37,6 +37,9 @@ const (
 )
 
 func buildAgTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.AgDomainId] = identityAgencyDomainId
 	paramMap[config.AgDomainName] = identityAgencyDomainName
 	paramMap[config.AgName] = identityAgencyName
@@ -45,6 +48,9 @@ func buildAgTokenMap(paramMap map[string]string) {
 }
 
 func buildAccountTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.UserNameOldParam] = identityUserName
 	paramMap[config.PasswordOldParam] = identityPassword
 	paramMap[config.DomainOldParam] = identityDomainName
@@ -53,6 +59,9 @@ func buildAccountTokenMap(paramMap map[string]string) {
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
+	if paramMap == nil {
+		paramMap = make(map[string]string)
+	}
 	paramMap[config.XAuthTokenOldParam] = identityTokenId
 	paramMap[config.RegionOldParam] = projectNameScope
 	paramMap[config.ProjectIdOldParam] = projectIdScope
@@ -159,6 +168,10 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 	switch apiName {
 	case getAccountTokenApi, exchangeTokenApi, getAgTokenApi:
 		iamCmd.Request.Path = "/v3/auth/tokens"
+		iamCmd.Request.Method = util.PostMethod
+		return nil
+	case getAssumeRoleAKSKApi:
+		iamCmd.Request.Path = "/v3.0/OS-CREDENTIAL/securitytokens"
 		iamCmd.Request.Method = util.PostMethod
 		return nil
 	case getDomainIdApi:
@@ -320,6 +333,15 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 		return nil
 	}
 	exchangeTokenCtx := model.NewMiddleContext(ctx.Command.Conf, profile)
+	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数换取对应权限的token
+	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
+	if projectIdValue.Value != util.NullString {
+		err := exchangeTokenCtx.Command.Profile.SetProjectId(model.ApiParamProjectId, projectIdValue.Value)
+		if err != nil {
+			return err
+		}
+		ctx.Command.HasProjectIdParam = true
+	}
 	if err := buildExchangeTokenCtx(exchangeTokenCtx, ctx.Command.HasProjectIdParam); err != nil {
 		return err
 	}
@@ -459,6 +481,29 @@ func logWhenExchangeTokenFailed(err error) {
 
 func buildTempProfileByParams(ctx *model.Context) error {
 	if config.AnyTargetParamExist(config.AgAuthentication, ctx.AuthParams) {
+		modeKey, modeValue := config.GetReservedParamValue(ctx.Options, config.ModeOldParam)
+		if len(modeKey) > 0 {
+			if modeValue.Value == string(common.AssumeRole) {
+				return buildProfileByAssumeRole(ctx)
+			}
+			if modeValue.Value == string(common.Agency) {
+				return buildProfileByAg(ctx)
+			}
+		}
+		profileKey, profileValue := config.GetReservedParamValue(ctx.Options, config.ProfileOldParam)
+		if len(profileKey) > 0 {
+			if ctx.Command.Conf.CustomProfile != nil && ctx.Command.Conf.CustomProfile.ProfileName == profileValue.Value {
+				if ctx.Command.Conf.CustomProfile.AuthMode == common.AssumeRole {
+					return buildProfileByAssumeRole(ctx)
+				}
+				if ctx.Command.Conf.CustomProfile.AuthMode == common.Agency {
+					return buildProfileByAg(ctx)
+				}
+			}
+		}
+		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
+			return buildProfileByAssumeRole(ctx)
+		}
 		return buildProfileByAg(ctx)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
 		return buildProfileByAKSK(ctx)
@@ -564,6 +609,9 @@ func setProfileFromConfig(ctx *model.Context) error {
 		return err
 	}
 	if err = convertEcsAgProfileToAKSKProfile(ctx.Command.Profile); err != nil {
+		return err
+	}
+	if err = convertArProfileToAKSKProfile(ctx); err != nil {
 		return err
 	}
 	return ctx.Command.Profile.IsValid()

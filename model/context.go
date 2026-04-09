@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/util"
 	"strings"
-	"time"
 )
 
 // NewContext 初始化空Context和其各参数集合
@@ -23,19 +22,10 @@ func NewContext() *Context {
 		AuthParams:     make(common.InputParams),
 		BodyParams:     make(common.InputParams),
 		Command:        NewCommand(),
-		Record:         NewRecord(),
 		DebugRequest:   CLIDebugRequest{HostList: make([]string, 0)},
 		ProjectIdParam: &common.InputParam{},
 		DomainIdParam:  &common.InputParam{},
 	}
-}
-
-// NewRecord 初始化空Record和命令开始时间
-func NewRecord() *Record {
-	if !util.IsElemInSlice(util.Station, util.NeedRecordStation) {
-		return nil
-	}
-	return &Record{TimeConsuming: time.Now().UnixMilli()}
 }
 
 // NewMiddleContext 构建调用中间服务的API时专用的Context
