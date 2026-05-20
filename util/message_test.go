@@ -55,7 +55,7 @@ func TestInteractWithOutLineWrap(t *testing.T) {
 }
 
 func TestWritePrint(t *testing.T) {
-	WritePrint(nil, NullString, "testNoteWrite")
+	WritePrint(nil, "%s", "testNoteWrite")
 	WritePrint(write, "%sNoteWrite", "test")
 	assert.Equal(t, "testNoteWrite", write.String())
 	write.Reset()

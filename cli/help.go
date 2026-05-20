@@ -100,7 +100,7 @@ func SystemHelp(ctx *model.Context) {
 		util.WritePrint(ctx.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIPS))
 		for _, systemCommandSuggest := range buildSystemCommandSuggest() {
 			util.NoteWithOutLineWrap(ctx.Write, fmt.Sprintf("  %-20s", systemCommandSuggest.Text))
-			util.WritePrint(ctx.Write, fmt.Sprintf("%s\n", systemCommandSuggest.Description))
+			util.WritePrint(ctx.Write, "%s\n", systemCommandSuggest.Description)
 		}
 		util.WritePrint(ctx.Write, util.NewlineSeparator)
 		displayAvailableServices(ctx)
