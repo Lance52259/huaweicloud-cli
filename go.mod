@@ -18,6 +18,8 @@ require (
 	huaweicloud.com/obs/obs-util v0.0.5-202505211140-202505211140
 )
 
+replace golang.org/x/sys => golang.org/x/sys v0.41.0
+
 require (
 	github.com/VividCortex/ewma v1.2.0 // indirect
 	github.com/cheggaaa/pb/v3 v3.1.4 // indirect
