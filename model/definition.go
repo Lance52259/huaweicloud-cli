@@ -159,6 +159,7 @@ const (
 	AutoCompleteOperate = "auto-complete"
 	TemplateOperate     = "template"
 	ObsOperate          = "obs"
+	CceOperate          = "cce"
 )
 
 const (
