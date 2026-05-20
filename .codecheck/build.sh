@@ -4,6 +4,7 @@ export GOSUMB=off
 export GOMODCACHE=/home/admin/go_workspace
 export CGO_ENABLED=0
 export CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv"
+go version
 // obsutil 修改了依赖包
 go mod tidy
 chmod -R 755 /home/admin
