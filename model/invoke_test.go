@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -28,6 +28,9 @@ func TestSleepRandomTime(t *testing.T) {
 	SleepRandomTime(1, 4)
 	timeAfter := time.Now().Second()
 	timeGap := timeAfter - timeBefore
+	if timeGap < 0 {
+		timeGap = timeGap + 60
+	}
 	assert.True(t, timeGap >= 1 && timeGap <= 5)
 }
 

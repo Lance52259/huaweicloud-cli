@@ -18,8 +18,6 @@ require (
 	huaweicloud.com/obs/obs-util v0.0.5-202505211140-202505211140
 )
 
-replace golang.org/x/sys => golang.org/x/sys v0.41.0
-
 replace github.com/pkg/term => github.com/pkg/term v1.1.0
 
 require (
