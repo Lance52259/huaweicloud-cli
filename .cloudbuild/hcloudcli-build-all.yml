@@ -2,6 +2,10 @@ version: '2.0'
 params:
   - name: CID_DOWNLOAD_SIGNATURE
     value: sha256,cms,cms.crl
+  - name: CB_AUTO_CHECK_VERSION # 必配项
+    value: '2.0'
+  - name: BC_NEXT3RD_VERSION    # 指定版本 推荐配置
+    value: 1.1.107
 env:
   resource:
     type: docker
