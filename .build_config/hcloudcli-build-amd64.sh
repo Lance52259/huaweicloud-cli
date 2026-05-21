@@ -56,12 +56,12 @@ rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
 
 echo "Building project for Windows..."
-cd ./cmd/hcloud
 rm -rf ./cmd/hcloud/hcloud.syso
+cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-s -w -bindnow ${flags}" -o ../../${cliName}.exe
 cd ../../
 zip ${Package_NAME}-windows-amd64${cli_env_suffix}.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
-rm -rf ./${cliName}.exe 
+rm -rf ./${cliName}.exe
 
 echo "Building project for macOS AMD..."
 cd ./cmd/hcloud
