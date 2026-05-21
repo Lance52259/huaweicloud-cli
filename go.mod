@@ -20,6 +20,8 @@ require (
 
 replace golang.org/x/sys => golang.org/x/sys v0.41.0
 
+replace golang.org/x/term => golang.org/x/term v0.40.0
+
 require (
 	github.com/VividCortex/ewma v1.2.0 // indirect
 	github.com/cheggaaa/pb/v3 v3.1.4 // indirect
