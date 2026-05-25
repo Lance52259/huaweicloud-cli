@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2025. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package config
 
 import (
@@ -85,25 +85,25 @@ func TestLoadCurrentProfile(t *testing.T) {
 func TestGetSsoProfile(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, util.CliShortName))}
-	p, err := conf.BuildSsoProfile(paramMap)
+	p, err := conf.BuildSsoProfile(paramMap, Login)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.Nil(t, p)
 
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
-	p, err = conf.BuildSsoProfile(paramMap)
+	p, err = conf.BuildSsoProfile(paramMap, Login)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
 	assert.Nil(t, p)
 
 	paramMap = common.InputParams{}
 	conf = &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
-	p, err = conf.BuildSsoProfile(paramMap)
+	p, err = conf.BuildSsoProfile(paramMap, Login)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "EOF")
 	}
 	assert.Nil(t, p)
 
 	conf.GetErr = nil
-	p, err = conf.BuildSsoProfile(paramMap)
+	p, err = conf.BuildSsoProfile(paramMap, Login)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), "EOF")
 	}
