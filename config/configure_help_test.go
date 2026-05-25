@@ -329,6 +329,8 @@ func TestConfigureSsoHelp(t *testing.T) {
 		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
 	expectParam := `
 Params:
+  --cli-operate
+    optional    string    ` + util.GetMessageWithTwoParam(util.MSG_OPERATE_USAGE_TIPS, util.BracketJoined(OperateValueList), Login) + `
   --cli-skip-secure-verify
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   --cli-profile
