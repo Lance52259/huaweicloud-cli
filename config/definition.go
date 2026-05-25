@@ -84,6 +84,7 @@ const (
 	SsoRegion              = "cli-sso-region"
 	SsoAccountName         = "cli-sso-account-name"
 	SsoPermissionSetName   = "cli-sso-permission-set-name"
+	Operate                = "cli-operate"
 	XProjectIdParam        = "cli-x-project-id"
 	InitOperation          = "init"
 	ListOperation          = "list"
@@ -100,6 +101,8 @@ const (
 	AvailableOperation     = "Available Operations"
 	On                     = "on"
 	Off                    = "off"
+	Login                  = "login"
+	Logout                 = "logout"
 	projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
 	domainIdRegexp         = "^[a-zA-Z0-9]{16,32}$"
 	Method                 = "Method"
@@ -142,6 +145,7 @@ var (
 	TokenAuthentication      = []string{XAuthTokenOldParam}
 	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoAccountName, SsoPermissionSetName}
 	DeaParams                = []string{LocalDea}
+	OperateValueList         = []string{Login, Logout}
 )
 
 var (

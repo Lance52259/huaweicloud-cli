@@ -66,6 +66,11 @@ func GetLangList() []string {
 	return []string{util.LangCn, util.LangEn}
 }
 
+// GetOperateList 返回SSO支持的操作列表
+func GetOperateList() []string {
+	return []string{util.LangCn, util.LangEn}
+}
+
 func getConfigParamDescTip() map[string]string {
 	return map[string]string{ProfileParam: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
 		ModeParam:             util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),
@@ -97,6 +102,7 @@ func getConfigParamDescTip() map[string]string {
 		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		OfflineParam:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		WarningParam:          util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		Operate:               util.GetMessageWithTwoParam(util.MSG_OPERATE_USAGE_TIPS, util.BracketJoined(OperateValueList), Login),
 	}
 }
 
@@ -276,7 +282,7 @@ func configureSsoHelp(write io.Writer) {
 
 // GetConfigureSsoParams 根据不同的station获取对应的用于configure sso命令的参数
 func GetConfigureSsoParams() []string {
-	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
+	return []string{Operate, SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func configureSetHelp(write io.Writer) {
