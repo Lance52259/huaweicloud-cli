@@ -19,8 +19,7 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 	}
 
 	// 获取当前配置文件
-	err := ctx.Command.SetCustomProfile(inputParams)
-	if err != nil {
+	if err := ctx.Command.SetCustomProfile(inputParams); err != nil {
 		util.Errorln(err)
 		return
 	}

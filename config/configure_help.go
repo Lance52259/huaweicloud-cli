@@ -66,11 +66,6 @@ func GetLangList() []string {
 	return []string{util.LangCn, util.LangEn}
 }
 
-// GetOperateList 返回SSO支持的操作列表
-func GetOperateList() []string {
-	return []string{util.LangCn, util.LangEn}
-}
-
 func getConfigParamDescTip() map[string]string {
 	return map[string]string{ProfileParam: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS),
 		ModeParam:             util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())),

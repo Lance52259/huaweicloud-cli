@@ -1,0 +1,292 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+package cli
+
+import (
+	"fmt"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+	"testing"
+)
+
+func TestHandleCceCommand(t *testing.T) {
+	inputCmd := []string{util.CliName, model.ObsOperate, "list-cluster"}
+	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	handleCceCommand(ctx, inputParams, inputCmd)
+	assert.Nil(t, ctx.Command.Conf.CustomProfile)
+
+	ctx.Command.Conf.CreateConfiguration()
+	newProfile := config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken}
+	ctx.Command.Conf.Configuration.Profiles = []config.Profile{newProfile}
+	handleCceCommand(ctx, inputParams, inputCmd)
+	assert.NotNil(t, ctx.Command.Conf.CustomProfile)
+	assert.Equal(t, util.NullString, ctx.Command.Conf.CustomProfile.Region)
+
+	inputParams[config.RegionOldParam] = &common.InputParam{Value: "testRegion", HasParsed: true}
+	handleCceCommand(ctx, inputParams, inputCmd)
+	assert.Equal(t, "testRegion", ctx.Command.Conf.CustomProfile.Region)
+}
+
+func TestIsCceSupportCommand(t *testing.T) {
+	inputCmd := []string{util.CliName, model.ObsOperate, "list-cluster"}
+	flag := isCceSupportCommand(inputCmd)
+	assert.False(t, flag)
+
+	inputCmd = []string{util.CliName, model.CceOperate}
+	flag = isCceSupportCommand(inputCmd)
+	assert.False(t, flag)
+
+	inputCmd = append(inputCmd, "test")
+	flag = isCceSupportCommand(inputCmd)
+	assert.False(t, flag)
+
+	inputCmd[2] = "list-cluster"
+	flag = isCceSupportCommand(inputCmd)
+	assert.True(t, flag)
+
+	util.Station = "g42"
+	flag = isCceSupportCommand(inputCmd)
+	assert.False(t, flag)
+	util.Station = "cn"
+}
+
+func TestRemoveCliParam(t *testing.T) {
+	inputCmd := []string{util.CliName, model.CceOperate, "list-cluster", "--ak=ss"}
+	param := removeCliParam(inputCmd)
+	assert.Len(t, param, 4)
+
+	inputCmd = append(inputCmd, "--cli-profile=test", "--debug", "--profile=ss")
+	param = removeCliParam(inputCmd)
+	assert.Len(t, param, 4)
+
+	inputCmd = append(inputCmd, "--cli-region=test")
+	param = removeCliParam(inputCmd)
+	assert.Len(t, param, 5)
+}
+
+func TestGetRegionValue(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
+	newProfile := config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken, Region: "testRegion"}
+	ctx.Command.Conf.CustomProfile = &newProfile
+	regionValue := getRegionValue(ctx, inputParams)
+	assert.Equal(t, "testRegion", regionValue)
+
+	inputParams[config.RegionOldParam] = &common.InputParam{Value: "customValue", HasParsed: true}
+	regionValue = getRegionValue(ctx, inputParams)
+	assert.Equal(t, "customValue", regionValue)
+}
+
+func TestGetHandleProjectId(t *testing.T) {
+	ctx, err := prepareContextForTest(nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
+	assert.False(t, ctx.Command.HasProjectIdParam)
+	handleProjectId(ctx, inputParams)
+	assert.True(t, ctx.Command.HasProjectIdParam)
+	assert.Len(t, ctx.AuthParams, 0)
+
+	inputParams[config.ProjectIdOldParam] = &common.InputParam{Value: "customValue", HasParsed: true}
+	handleProjectId(ctx, inputParams)
+	assert.Len(t, ctx.AuthParams, 1)
+}
+
+func TestCommandHasAuth(t *testing.T) {
+	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
+	auth := commandHasAuth(inputParams)
+	assert.False(t, auth)
+
+	inputParams = common.InputParams{"ak": &common.InputParam{Value: "test", HasParsed: true}}
+	auth = commandHasAuth(inputParams)
+	assert.True(t, auth)
+
+	inputParams = common.InputParams{"sk": &common.InputParam{Value: "test", HasParsed: true}}
+	auth = commandHasAuth(inputParams)
+	assert.True(t, auth)
+
+	inputParams = common.InputParams{"security-token": &common.InputParam{Value: "test", HasParsed: true}}
+	auth = commandHasAuth(inputParams)
+	assert.True(t, auth)
+
+	inputParams = common.InputParams{"AK": &common.InputParam{Value: "test", HasParsed: true}}
+	auth = commandHasAuth(inputParams)
+	assert.False(t, auth)
+}
+
+func TestSetProfile(t *testing.T) {
+	ctx := model.NewMiddleContext(&config.Conf{
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	ctx.Command.HasProjectIdParam = true
+	ctx.AuthParams = common.InputParams{config.AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true}}
+	region := &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	err := setProfile(ctx, region)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AccessKeyOldParam+util.Comma+config.SecretKeyParam)))
+
+	ctx.AuthParams[config.SecretKeyOldParam] = &common.InputParam{Value: "test", HasParsed: true}
+	err = setProfile(ctx, region)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	ctx.AuthParams = common.InputParams{config.UserNameOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		config.PasswordOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		config.DomainOldParam:   &common.InputParam{Value: "test", HasParsed: true}}
+	err = setProfile(ctx, region)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		assert.Contains(t, err.Error(), util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, util.NullString, util.GetSupportUrl(util.AuthSupport)))
+	}
+
+	ctx.AuthParams = common.InputParams{config.XAuthTokenOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		config.DomainIdOldParam: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
+	ctx.Command.HasDomainIdParam = true
+	err = setProfile(ctx, region)
+	assert.Nil(t, err)
+
+	ctx.AuthParams[config.DomainIdOldParam].Value = "test"
+	err = setProfile(ctx, region)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
+
+	ctx.AuthParams = common.InputParams{config.ProjectIdOldParam: &common.InputParam{Value: "test", HasParsed: true}}
+	err = setProfile(ctx, region)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.ProjectIdOldParam, util.GetSupportUrl(util.AuthSupport))))
+
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Content: &model.Skeleton{Path: map[string]interface{}{config.ProjectIdOldParam: util.NullString}}}
+	err = setProfile(ctx, region)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.ProjectIdOldParam)))
+}
+
+func TestGetInputProjectId_Empty(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.AuthParams = common.InputParams{config.DomainIdOldParam: &common.InputParam{Value: "testDomainId", HasParsed: true}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Empty(t, projectValue)
+	assert.Empty(t, projectKey)
+}
+
+func TestGetInputProjectId_Only_Old_ProjectId(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.AuthParams = common.InputParams{config.ProjectIdOldParam: &common.InputParam{Value: "testProjectId", HasParsed: true}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "testProjectId", projectValue)
+	assert.Equal(t, "project-id", projectKey)
+}
+
+func TestGetInputProjectId_Old_And_New_ProjectId(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.AuthParams = common.InputParams{
+		config.ProjectIdParam:    &common.InputParam{Value: "test01", HasParsed: true},
+		config.ProjectIdOldParam: &common.InputParam{Value: "test02", HasParsed: true}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "test01", projectValue)
+	assert.Equal(t, "cli-project-id", projectKey)
+}
+
+func TestGetInputProjectId_Api_And_Sys_ProjectId(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.HasProjectIdParam = true
+	ctx.AuthParams = common.InputParams{
+		model.ApiParamProjectId: &common.InputParam{Value: "test01", HasParsed: true},
+		config.ProjectIdParam:   &common.InputParam{Value: "test02", HasParsed: true}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "test01", projectValue)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
+}
+
+func TestGetInputProjectId_Api_And_Two_Sys_ProjectId(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.HasProjectIdParam = true
+	ctx.AuthParams = common.InputParams{
+		model.ApiParamProjectId:  &common.InputParam{Value: "test01", HasParsed: true},
+		config.ProjectIdParam:    &common.InputParam{Value: "test02", HasParsed: true},
+		config.ProjectIdOldParam: &common.InputParam{Value: "test03", HasParsed: true}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "test01", projectValue)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
+}
+
+func TestGetInputProjectId_JsonInput(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInputOldParam, JsonFile: "xx",
+		Content: &model.Skeleton{Path: map[string]interface{}{config.ProjectIdOldParam: "test04"}}}
+	ctx.AuthParams = common.InputParams{}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "test04", projectValue)
+	assert.Equal(t, "project-id", projectKey)
+}
+
+func TestGetInputProjectId_JsonInput_Path(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInputOldParam, JsonFile: "xx",
+		Content: &model.Skeleton{Path: map[string]interface{}{model.ApiParamProjectId: "test05"}}}
+	projectKey, projectValue, err := getInputProjectId(ctx)
+	assert.Nil(t, err)
+	assert.Equal(t, "test05", projectValue)
+	assert.Equal(t, model.ApiParamProjectId, projectKey)
+}
+
+func TestGetAkSkFromProfile(t *testing.T) {
+	newProfile := &config.Profile{ProfileName: "test", AccessKeyId: "1", SecretAccessKey: "2", SecurityToken: "3",
+		AuthMode: common.AkSk, Region: "testRegion"}
+	conf := config.Conf{}
+	conf.CreateConfiguration()
+	conf.Configuration.AuthEncrypt = "false"
+	newProfile.SetConfiguration(conf.Configuration)
+	ak, sk, st, err := getAkSkFromProfile(newProfile)
+	assert.Nil(t, err)
+	assert.Equal(t, "1", ak)
+	assert.Equal(t, "2", sk)
+	assert.Equal(t, "3", st)
+
+	newProfile.AuthMode = common.AssumeRole
+	newProfile.AgencyName = "testAgencyName"
+	newProfile.AgencyDomainName = "testAgencyDomainName"
+	newProfile.SourceProfile = "testSourceProfile"
+	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	assert.Nil(t, err)
+	assert.Equal(t, "1", ak)
+	assert.Equal(t, "2", sk)
+	assert.Equal(t, "3", st)
+
+	newProfile.AuthMode = common.Sso
+	newProfile.SsoParam = &config.SsoParam{StartUrl: "testUrl", SsoRegion: "testRegion"}
+	err = newProfile.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
+	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	assert.Nil(t, err)
+	assert.Equal(t, "ak", ak)
+	assert.Equal(t, "sk", sk)
+	assert.Equal(t, "st", st)
+
+	newProfile = &config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken, Region: "testRegion"}
+	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		string(common.XAuthToken), util.BracketJoined(config.GetShowModeList()))))
+
+	newProfile = &config.Profile{ProfileName: "test", AuthMode: common.XAuthToken, Region: "testRegion"}
+	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		"test", string(common.XAuthToken), config.XAuthTokenParam)))
+
+}

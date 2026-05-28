@@ -1,5 +1,5 @@
 // Package system
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
 package system
 
 import (
@@ -32,7 +32,6 @@ func DoConfigureCmd(ctx *model.Context) {
 			util.CliShortName, ctx.Command.Service, ctx.Command.Operation)))
 		return
 	}
-
 	doConfigCmd(ctx, ctx.Command.Operation)
 }
 
