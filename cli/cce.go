@@ -66,9 +66,18 @@ func isCceSupportCommand(inputCmd []string) bool {
 	return ok
 }
 
+func getCceOperate() []string {
+	commandMap := cceCommand.GetRegisteredCommand()
+	operateList := make([]string, 0, len(commandMap))
+	for operate := range commandMap {
+		operateList = append(operateList, operate)
+	}
+	return operateList
+}
+
 func removeCliParam(inputCmd []string) []string {
 	var cceParams []string
-	needRemoveParams := []string{"--cli-profile=", "--profile=", "--debug"}
+	needRemoveParams := []string{"--cli-profile=", "--profile=", "--cli-region=", "--debug"}
 	for _, param := range inputCmd {
 		skip := false
 		for _, needRemoveParam := range needRemoveParams {
@@ -86,6 +95,11 @@ func removeCliParam(inputCmd []string) []string {
 
 func getRegionValue(ctx *model.Context, inputParams common.InputParams) string {
 	regionValue, containsRegion := inputParams[config.RegionOldParam]
+	if containsRegion {
+		ctx.Command.Conf.CustomProfile.Region = regionValue.Value
+		return regionValue.Value
+	}
+	regionValue, containsRegion = inputParams[config.RegionParam]
 	if containsRegion {
 		ctx.Command.Conf.CustomProfile.Region = regionValue.Value
 		return regionValue.Value

@@ -57,6 +57,14 @@ func TestIsCceSupportCommand(t *testing.T) {
 	util.Station = "cn"
 }
 
+func TestGetCceOperate(t *testing.T) {
+	operate := getCceOperate()
+	assert.Len(t, operate, 3)
+	assert.Equal(t, "list-cluster", operate[0])
+	assert.Equal(t, "token", operate[1])
+	assert.Equal(t, "update-kubeconfig", operate[2])
+}
+
 func TestRemoveCliParam(t *testing.T) {
 	inputCmd := []string{util.CliName, model.CceOperate, "list-cluster", "--ak=ss"}
 	param := removeCliParam(inputCmd)
@@ -82,6 +90,10 @@ func TestGetRegionValue(t *testing.T) {
 	ctx.Command.Conf.CustomProfile = &newProfile
 	regionValue := getRegionValue(ctx, inputParams)
 	assert.Equal(t, "testRegion", regionValue)
+
+	inputParams[config.RegionParam] = &common.InputParam{Value: "customValueNew", HasParsed: true}
+	regionValue = getRegionValue(ctx, inputParams)
+	assert.Equal(t, "customValueNew", regionValue)
 
 	inputParams[config.RegionOldParam] = &common.InputParam{Value: "customValue", HasParsed: true}
 	regionValue = getRegionValue(ctx, inputParams)
