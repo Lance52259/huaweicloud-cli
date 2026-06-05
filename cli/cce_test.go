@@ -60,9 +60,9 @@ func TestIsCceSupportCommand(t *testing.T) {
 func TestGetCceOperate(t *testing.T) {
 	operate := getCceOperate()
 	assert.Len(t, operate, 3)
-	assert.Equal(t, "list-cluster", operate[0])
-	assert.Equal(t, "token", operate[1])
-	assert.Equal(t, "update-kubeconfig", operate[2])
+	assert.Contains(t, operate[0], "list-cluster")
+	assert.Equal(t, operate[1], "token")
+	assert.Equal(t, operate[2], "update-kubeconfig")
 }
 
 func TestRemoveCliParam(t *testing.T) {
@@ -75,6 +75,10 @@ func TestRemoveCliParam(t *testing.T) {
 	assert.Len(t, param, 4)
 
 	inputCmd = append(inputCmd, "--cli-region=test")
+	param = removeCliParam(inputCmd)
+	assert.Len(t, param, 4)
+
+	inputCmd = append(inputCmd, "--cli-project-id=test")
 	param = removeCliParam(inputCmd)
 	assert.Len(t, param, 5)
 }

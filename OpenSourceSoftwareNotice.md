@@ -746,3 +746,905 @@ Copyright (c) 2013
 **License :** MIT License
 
 Please see above.
+
+**Software :** github.com/inconshreveable/mousetrap v1.1.0
+
+**Copyright notice :** Copyright 2022 Alan Shreve
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/jmespath/go-jmespath v0.4.1-0.20220621161143-b0104c826a24
+
+**Copyright notice :** No copyright info provided
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/jmespath/go-jmespath/internal/testify v1.5.1
+
+**Copyright notice :** Copyright (c) 2012-2018 Mat Ryer and Tyler Bunnell
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/josharian/intern v1.0.0
+
+**Copyright notice :** Copyright (c) 2019 Josh Bleecher Snyder
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/json-iterator/go v1.1.12
+
+**Copyright notice :** Copyright (c) 2016 json-iterator
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51
+
+**Copyright notice :** Copyright (C) 2014 Kevin Ballard
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/kr/pretty v0.3.1
+
+**Copyright notice :** Copyright 2012 Keith Rarick
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/kr/text v0.2.0
+
+**Copyright notice :** Copyright 2012 Keith Rarick
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/lib/pq v1.10.9
+
+**Copyright notice :** Copyright (c) 2011-2013, pq Contributors
+Portions Copyright (c) 2011 Blake Mizerany
+Copyright (c) 2014 - Gustavo Niemeyer <gustavo@niemeyer.net>
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/mailru/easyjson v0.7.7
+
+**Copyright notice :** Copyright (c) 2009 The Go Authors
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/mitchellh/mapstructure v1.5.1-0.20220423185008-bf980b35cac4
+
+**Copyright notice :** Copyright (c) 2013 Mitchell Hashimoto
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/moby/spdystream v0.5.0
+
+**Copyright notice :** Copyright 2014-2021 Docker Inc.
+Copyright 2013-2021 Docker, inc.
+Copyright 2013 The Go Authors
+Copyright 2011 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
+
+**Copyright notice :** No copyright notice found in source files of this software.
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee
+
+**Copyright notice :** No copyright info provided
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
+
+**Copyright notice :** Copyright (c) 2011, Open Knowledge Foundation Ltd.
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f
+
+**Copyright notice :** Copyright (c) 2014 The Go-FlowRate Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** github.com/onsi/ginkgo v1.12.0
+
+**Copyright notice :** Copyright (c) 2013-2014 Onsi Fakhouri
+Copyright (c) 2016 Yasuhiro Matsumoto
+Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/onsi/ginkgo/v2 v2.27.2
+
+**Copyright notice :** No copyright info provided
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/onsi/gomega v1.38.2
+
+**Copyright notice :** Copyright (c) 2013-2014 Onsi Fakhouri Copyright (c) 2014 Amit Kumar Gupta
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/peterbourgon/diskv v2.0.1+incompatible
+
+**Copyright notice :** Copyright (c) 2011-2012 Peter Bourgon
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/pkg/sftp v1.13.6
+
+**Copyright notice :** Copyright (c) 2013, Dave Cheney
+
+**License :** BSD 2-Clause "Simplified" License
+
+Please see above.
+
+**Software :** github.com/pmezard/go-difflib v1.0.0
+
+**Copyright notice :** Copyright (c) 2013, Patrick Mezard
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** github.com/prometheus/client_golang v1.20.5
+
+**Copyright notice :** "Copyright 2018 The Prometheus Authors
+Copyright 2012-2015 The Prometheus Authors
+Copyright 2013-2015 Blake Mizerany, Bjorn Rabenstein
+Copyright 2010 The Go Authors
+Copyright 2015 The Prometheus Authors
+Copyright 2017 The Prometheus Authors
+Copyright 2019 The Prometheus Authors
+Copyright 2024 The Prometheus Authors
+Copyright 2022 The Prometheus Authors
+Copyright (c) 2013 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2014 The Prometheus Authors
+Copyright 2021 The Prometheus Authors
+Copyright 2016 The Prometheus Authors
+Copyright 2020 The Prometheus Authors
+Copyright 2023 The Prometheus Authors
+Copyright (c) 2013, The Prometheus Authors
+Copyright (c) 2015 Bjorn Rabenstein"
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/rogpeppe/go-internal v1.14.1
+
+**Copyright notice :** Copyright (c) 2018 The Go Authors
+Copyright 2017 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2012 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2010 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2014 The Go Authors
+Copyright 2019 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** github.com/russross/blackfriday/v2 v2.1.0
+
+**Copyright notice :** Copyright (c) 2011 Russ Ross <russ@russross.com>
+Copyright (c) 2011 Russ Ross
+(c) 2004 Foo Corporation
+
+**License :** BSD 2-Clause "Simplified" License
+
+Please see above.
+
+**Software :** github.com/sirupsen/logrus v1.9.4
+
+**Copyright notice :** No copyright info provided
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/spf13/cobra v1.10.2
+
+**Copyright notice :** Copyright 2013-2023 The Cobra Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/stretchr/objx v0.5.2
+
+**Copyright notice :** Copyright (c) 2014 Stretchr, Inc.
+Copyright (c) 2017-2018 objx contributors
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/stretchr/testify v1.11.1
+
+**Copyright notice :** Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** github.com/vmware/govmomi v0.29.0
+
+**Copyright notice :** Copyright (c) 2014-2016 VMware, Inc.
+Copyright (c) 2014-2015 VMware, Inc.
+Copyright (c) 2021 VMware, Inc.
+Copyright (c) 2019 VMware, Inc.
+Copyright (c) 2015 VMware, Inc.
+Copyright (c) 2016-2017 VMware, Inc.
+Copyright (c) 2017 VMware, Inc.
+Copyright (c) 2014-2022 VMware, Inc.
+Copyright (c) 2015-2017 VMware, Inc.
+Copyright (c) 2020 VMware, Inc.
+Copyright (c) 2014-2017 VMware, Inc.
+Copyright (c) 2014-2020 VMware, Inc.
+Copyright (c) 2014 VMware, Inc.
+Copyright (c) 2014-2021 VMware, Inc.
+Copyright (c) ENV
+Copyright (c) 2016 VMware, Inc.
+Copyright (c) 2022 VMware, Inc.
+Copyright (c) 2014-2018 VMware, Inc.
+Copyright (c) 2015-2016 VMware, Inc.
+Copyright (c) 2018 VMware, Inc.
+Copyright (c) 2017-2018 VMware, Inc.
+Copyright (c) 2015-2019 VMware, Inc.
+Copyright (c) 2015-2021 VMware, Inc.
+Copyright (c) YEARS VMware, Inc.
+Copyright 2017 VMware, Inc.
+Copyright 2017-2018 VMware, Inc.
+Copyright (c) 2015-2020 VMware, Inc.
+Copyright (c) 2017-2021 VMware, Inc.
+Copyright 2016-2017 VMware, Inc.
+Copyright (c) 2018-2022 VMware, Inc.
+Copyright (c) 2015-2022 VMware, Inc.
+Copyright 2011 The Go Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2009 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** github.com/x448/float16 v0.8.4
+
+**Copyright notice :** Copyright 2019 Montgomery Edwards⁴⁴⁸ and Faye Amacker
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** go.uber.org/goleak v1.3.0
+
+**Copyright notice :** Copyright (c) 2018 Uber Technologies, Inc.
+Copyright (c) 2017 Uber Technologies, Inc.
+Copyright (c) 2021 Uber Technologies, Inc.
+Copyright (c) 2017-2023 Uber Technologies, Inc
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** go.uber.org/mock v0.4.0
+
+**Copyright notice :** Copyright 2010 Google LLC.
+Copyright 2010 Google Inc.
+Copyright 2020 Google Inc.
+Copyright 2011 Google Inc.
+Copyright 2022 Google LLC
+Copyright 2012 Google Inc.
+Copyright 2020 Google LLC
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** go.uber.org/zap v1.27.0
+
+**Copyright notice :** Copyright (c) 2016 Uber Technologies, Inc.
+Copyright (c) Uber Technologies, Inc.
+Copyright (c) 2020 Uber Technologies, Inc.
+Copyright (c) 2017 Uber Technologies, Inc.
+Copyright (c) 2021 Uber Technologies, Inc.
+Copyright (c) 2016-2017 Uber Technologies, Inc.
+Copyright (c) 2016-2022 Uber Technologies, Inc.
+Copyright (c) 2022 Uber Technologies, Inc.
+Copyright (c) 2016, 2017 Uber Technologies, Inc.
+Copyright (c) 2023 Uber Technologies, Inc.
+Copyright (c) 2018 Uber Technologies, Inc.
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** go.yaml.in/yaml/v2 v2.4.3
+
+**Copyright notice :** Copyright (c) 2006 Kirill Simonov
+Copyright 2011-2016 Canonical Ltd.
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** go.yaml.in/yaml/v3 v3.0.4
+
+**Copyright notice :** Copyright (c) 2011-2019 Canonical Ltd
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright 2011-2016 Canonical Ltd.
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** go.yaml.in/yaml/v3 v3.0.4
+
+**Copyright notice :** Copyright (c) 2011-2019 Canonical Ltd
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright 2011-2016 Canonical Ltd.
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** golang.org/x/crypto v0.50.0
+
+**Copyright notice :** Copyright 2009 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2025 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2017 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2010 The Go Authors
+Copyright 2012 The Go Authors
+Copyright 2014 The Go Authors
+Copyright 2023 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2024 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/net v0.52.0
+
+**Copyright notice :** Copyright 2009 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2017 The Go Authors
+Copyright 2014 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2010 The Go Authors
+Copyright 2025 The Go Authors
+Copyright 2023 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2012 The Go Authors
+Copyright 2024 The Go Authors
+Copyright (c) 2009 Apple Inc.
+Copyright 2018 The Go Authors
+Copyright 2021 The Go Authors
+Copyright 2026 The Go Authors
+(c) cc.fr
+Copyright 2022 The Go Authors
+Copyright 2020 The Go Authors
+Copyright 2019 The Go Authors
+(c) if err p.JoinGroup en0, &net.UDPAddr IP group
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/oauth2 v0.30.0
+
+**Copyright notice :** Copyright 2014 The Go Authors
+Copyright 2009 The Go Authors
+Copyright 2023 The Go Authors
+Copyright 2017 The oauth2 Authors
+Copyright 2021 The Go Authors
+Copyright 2015 The oauth2 Authors
+Copyright 2018 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2020 The Go Authors
+Copyright 2024 The Go Authors
+Copyright 2017 The Go Authors
+Copyright 2018 The oauth2 Authors
+
+**License :** The Go license
+
+**Software :** golang.org/x/sync v0.20.0
+
+**Copyright notice :** Copyright 2009 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2017 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2019 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/sys v0.43.0
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/term v0.42.0
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/time v0.9.0
+
+**Copyright notice :** Copyright 2009 The Go Authors
+Copyright 2015 The Go Authors
+Copyright 2022 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** google.golang.org/protobuf v1.36.8
+
+**Copyright notice :** Copyright 2019 The Go Authors
+Copyright d d d d The Go Authors
+Copyright d d d d Google Inc
+Copyright (c) 2018 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2024 The Go Authors
+Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2025 The Go Authors
+Copyright 2008 Google Inc.
+Copyright 2024 Google Inc.
+Copyright 2021 The Go Authors
+Copyright 2023 The Go Authors
+Copyright 2023 Google Inc.
+
+**License :** Lawrence Berkeley National Labs BSD variant license
+
+Copyright (c) 2003, The Regents of the University of California, through Lawrence Berkeley National Laboratory (subject to receipt of any required approvals from the U.S. Dept. of Energy). All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+(1) Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.  
+(2) Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.  
+(3)  Neither the name of the University of California, Lawrence Berkeley National Laboratory, U.S. Dept. of Energy nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER, THE UNITED STATES GOVERNMENT, OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.  
+You are under no obligation whatsoever to provide any bug fixes, patches, or upgrades to the features, functionality or performance of the source code ("Enhancements") to anyone; however, if you choose to make your Enhancements available either publicly, or directly to Lawrence Berkeley National Laboratory, without imposing a separate written license agreement for such Enhancements, then you hereby grant the following license: a non-exclusive, royalty-free perpetual license to install, use, modify, prepare derivative works, incorporate into other computer software, distribute, and sublicense such Enhancements or derivative works thereof, in binary and source code form.
+
+**Software :** gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
+
+**Copyright notice :** Gocheck - A rich testing framework for Go   Copyright (c) 2010-2013 Gustavo Niemeyer <gustavo@niemeyer.net>  All rights reserved.  Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:   1. Redistributions of source code must retain the above copyright notice, this    list of conditions and the following disclaimer.  2. Redistributions in binary form must reproduce the above copyright notice,    this list of conditions and the following disclaimer in the documentation    and/or other materials provided with the distribution.   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+**License :** BSD 2-Clause "Simplified" License
+
+Please see above.
+
+**Software :** gopkg.in/evanphx/json-patch.v4 v4.13.0
+
+**Copyright notice :** Copyright (c) 2014, Evan Phoenix
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** gopkg.in/inf.v0 v0.9.1
+
+**Copyright notice :** Copyright (c) 2012 Peter Suranyi
+Portions Copyright (c) 2009 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** gopkg.in/natefinch/lumberjack.v2 v2.2.1
+
+**Copyright notice :** Copyright (c) 2014 Nate Finch
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** gopkg.in/yaml.v3 v3.0.1
+
+**Copyright notice :** Copyright (c) 2011-2019 Canonical Ltd
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright 2011-2016 Canonical Ltd.
+
+**License :** MIT License
+
+Please see above.
+
+**Software :** gopkg.in/yaml.v3 v3.0.1
+
+**Copyright notice :** Copyright (c) 2011-2019 Canonical Ltd
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright 2011-2016 Canonical Ltd.
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/api v0.35.3
+
+**Copyright notice :** No copyright info provided
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/apimachinery v0.35.3
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2015 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2018 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2009 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** k8s.io/apimachinery v0.35.3
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2015 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2018 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2009 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/client-go v0.35.3
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2015 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2018 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** k8s.io/client-go v0.35.3
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2015 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2018 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/code-generator v0.28.3
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2015 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2018 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/gengo/v2 v2.0.0-20250604051438-85fd79dbfd9f
+
+**Copyright notice :** Copyright 2015 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2021 The Kubernetes Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/klog/v2 v2.130.1
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2013 Google Inc.
+Copyright 2023 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2014 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2020 Intel Corporation
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/kube-openapi v0.0.0-20250910181357-589584f1c912
+
+**Copyright notice :** Copyright 2018 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2017 The Kubernetes Authors
+Copyright 2016 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2021 The Kubernetes Authors
+Copyright 2022 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2020 The Go Authors
+Copyright 2022 The Go Authors
+Copyright 2021 The Go Authors
+Copyright (c) 2020 The Go Authors
+Copyright (c) 2014 Alex Saskevich
+Copyright 2019 The Kubernetes Authors
+Copyright 2015 go-swagger
+Copyright (c) 2004, 2006 The Linux Foundation and its contributors
+Copyright 2017 go-swagger
+Copyright 2024 go-swagger
+Copyright (c) MongoDB, Inc. 2017-present
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** k8s.io/utils v0.0.0-20251002143259-bc988d571ff4
+
+**Copyright notice :** No copyright info provided
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** k8s.io/utils v0.0.0-20251002143259-bc988d571ff4
+
+**Copyright notice :** No copyright info provided
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/controller-runtime v0.16.3
+
+**Copyright notice :** Copyright 2018 The Kubernetes Authors<br/>Copyright 2020 The Kubernetes Authors<br/>Copyright 2019 The Kubernetes Authors<br/>Copyright 2018 The Kubernetes authors<br/>Copyright 2021 The Kubernetes Authors<br/>Copyright 2023 The Kubernetes Authors<br/>Copyright 2022 The Kubernetes Authors<br/>Copyright 2017 The Kubernetes Authors<br/>Copyright 2016 The Kubernetes Authors<br/>Copyright 2014 The Kubernetes Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2010 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2021 The Go Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730
+
+**Copyright notice :** Copyright 2021 The Kubernetes Authors
+Copyright (c) 2009 The Go Authors
+Copyright 2011 The Go Authors
+Copyright 2010 The Go Authors
+Copyright 2016 The Go Authors
+Copyright 2018 The Go Authors
+Copyright 2013 The Go Authors
+Copyright 2019 The Go Authors
+Copyright 2021 The Go Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** sigs.k8s.io/randfill v1.0.0
+
+**Copyright notice :** Copyright 2014 Google Inc.
+Copyright 2014 The gofuzz
+Copyright 2025 The Kubernetes Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/structured-merge-diff/v6 v6.3.0
+
+**Copyright notice :** Copyright 2018 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+Copyright 2019 The Kubernetes Authors
+Copyright 2024 The Kubernetes Authors
+Copyright 2020 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/yaml v1.6.0
+
+**Copyright notice :** Copyright 2022 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2013 The Go Authors
+Copyright (c) 2014 Sam Ghods
+Copyright (c) 2012 The Go Authors
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright (c) 2011-2019 Canonical Ltd
+Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+
+**License :** Apache License V2.0
+
+Please see above.
+
+**Software :** sigs.k8s.io/yaml v1.6.0
+
+**Copyright notice :** Copyright 2022 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2013 The Go Authors
+Copyright (c) 2014 Sam Ghods
+Copyright (c) 2012 The Go Authors
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright (c) 2011-2019 Canonical Ltd
+Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+
+**License :** BSD 3-Clause "New" or "Revised" License
+
+Please see above.
+
+**Software :** sigs.k8s.io/yaml v1.6.0
+
+**Copyright notice :** Copyright 2022 The Kubernetes Authors
+Copyright 2023 The Kubernetes Authors
+Copyright 2013 The Go Authors
+Copyright (c) 2014 Sam Ghods
+Copyright (c) 2012 The Go Authors
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+Copyright (c) 2011-2019 Canonical Ltd
+Copyright 2021 The Kubernetes Authors
+Copyright 2025 The Kubernetes Authors
+
+**License :** MIT License
+
+Please see above.
+
+### Written Offer
+This product contains software whose rights holders license it on the terms of the GNU General Public License, version 2 (GPLv2) and/or other open source software licenses. We will provide you and any third party with the source code of the software licensed under an open source software license if you send us a written request by mail or email to the following addresses:
+
+foss@huawei.com
+
+detailing the name of the product and the firmware version for which you need the source code and indicating how we can contact you.
+
+Please note you need to make a payment before you obtain the complete Corresponding Source Code from us. For how much you will pay and how we will deliver the complete Corresponding Source Code to you, we will further discuss it by mail or email.
+
+This offer is valid to anyone in receipt of this information.
+
+**THIS OFFER IS VALID FOR THREE YEARS FROM THE MOMENT WE DISTRIBUTED THE PRODUCT OR FIRMWARE.**
