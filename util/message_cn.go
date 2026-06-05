@@ -68,7 +68,7 @@ func outPutParamDictCN() {
 	dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "json结果将会被原样输出:%s输出错误"
 	dictCN[MSG_OUTPUT_KNOWN_ERROR] = "json结果将会被原样输出:%s输出错误:%s"
 	dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "获取终端宽度失败,将使用默认宽度.若打印信息出现错乱,请调整终端宽度"
-	dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "缺少%s参数"
+	dictCN[MSG_PARAM_MISSING_ERROR] = "缺少%s参数"
 	dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
 	dictCN[MSG_GET_TERMINAL_WIDE_ERROR] = "获取终端宽度失败:%s"
 	dictCN[MSG_GET_TABLE_COLS_WIDE_ERROR] = "获取表格各列宽度失败"
@@ -286,6 +286,7 @@ func usageDictCN() {
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
 	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
 	dictCN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "配置文件中的认证信息是否加密存储%s,默认值%s"
+	dictCN[MSG_OPERATE_USAGE_TIPS] = "操作%s,默认值%s"
 }
 
 func logDictCN() {
@@ -492,6 +493,7 @@ func ssoDictCN() {
 	dictCN[MSG_CONFIG_SSO_CANCEL] = "已取消修改,请执行`%s configure sso --cli-profile=%s`命令进行SSO登录"
 	dictCN[MSG_PROFILE_MODE_WRONG_ERROR] = "配置项%s的认证模式为%s,无法进行SSO登录"
 	dictCN[MSG_CONFIG_SSO_SUCCESS] = "SSO登录成功"
+	dictCN[MSG_CONFIG_SSO_LOGOUT_SUCCESS] = "SSO登出成功"
 	dictCN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO登录失败:%s"
 	dictCN[MSG_CONFIG_SSO_LOGIN_TIPS] = "已打开浏览器页面,等待您完成SSO登录"
 	dictCN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "等待您完成SSO登录"

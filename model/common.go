@@ -1,5 +1,5 @@
 // Package model
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2022-2026. All rights reserved.
 package model
 
 import (
@@ -97,19 +97,19 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 }
 
 // SetGlobalModeByConfiguration 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
-func SetGlobalModeByConfiguration(cmd *Command, configureFlag bool) error {
-	cmd.Conf = &config.Conf{}
-	cmd.Conf.GetLocalConfiguration()
-	if cmd.Conf.GetErr != nil {
-		if config.NoConfigExistError(cmd.Conf.GetErr.Error()) || configureFlag {
+func SetGlobalModeByConfiguration(command *Command, configureFlag bool) error {
+	command.Conf = &config.Conf{}
+	command.Conf.GetLocalConfiguration()
+	if command.Conf.GetErr != nil {
+		if config.NoConfigExistError(command.Conf.GetErr.Error()) || configureFlag {
 			// 若读取配置文件失败且当前执行configure命令（如：删除原配置文件）时，暂不报错，在实际执行configure命令时处理
-			config.SetAgreePrivacyByTimeRecord(cmd.Conf)
+			config.SetAgreePrivacyByTimeRecord(command.Conf)
 			setDefaultGlobalVars()
 			return nil
 		}
-		return cmd.Conf.GetErr
+		return command.Conf.GetErr
 	}
-	return cmd.Conf.Configuration.SetGlobalVarsByConfigureAndCheck(configureFlag)
+	return command.Conf.Configuration.SetGlobalVarsByConfigureAndCheck(configureFlag)
 }
 
 // 配置文件读取失败时，使用默认值赋值全局环境变量

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2023. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package util
 
 import (
@@ -238,10 +238,10 @@ func TestTableHeaderAssemble(t *testing.T) {
 	EqualError(t, err, GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
 
 	err = tableHeaderAssemble(nil, nil, 12, "output-cols")
-	EqualError(t, err, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols"))
+	EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_MISSING_ERROR, "output-cols"))
 
 	err = tableHeaderAssemble(nil, []string{TableNum}, 12, "output-cols")
-	EqualError(t, err, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols"))
+	EqualError(t, err, GetMessageWithOneParam(MSG_PARAM_MISSING_ERROR, "output-cols"))
 }
 
 func TestGetMaxLength(t *testing.T) {
@@ -585,7 +585,7 @@ func TestGetBasicKind(t *testing.T) {
 	outputDef := &OutputInfo{Fields: []string{}, FilterExpression: "enterprise_project_id", TableColsKey: "output-cols"}
 	str, err := getBasicKind(outputDef, nil, 120)
 	assert.Equal(t, NullString, str)
-	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, "output-cols")))
+	EqualError(t, err, fmt.Sprint(UseError, GetMessageWithOneParam(MSG_PARAM_MISSING_ERROR, "output-cols")))
 
 	outputDef = &OutputInfo{Fields: []string{"enterprise_project_id"}, FilterExpression: "test", TableColsKey: "output-cols"}
 	str, err = getBasicKind(outputDef, nil, 120)

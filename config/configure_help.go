@@ -97,6 +97,7 @@ func getConfigParamDescTip() map[string]string {
 		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		OfflineParam:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		WarningParam:          util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
+		Operate:               util.GetMessageWithTwoParam(util.MSG_OPERATE_USAGE_TIPS, util.BracketJoined(OperateValueList), Login),
 	}
 }
 
@@ -213,15 +214,15 @@ func GetReservedParamAndDeleteRedundant(paramMap common.InputParams, param strin
 // FormatPrintWithOutParamHelp 打印无参数系统命令的help信息,如configure init/version/log show等
 func FormatPrintWithOutParamHelp(write io.Writer, description string, command string) {
 	ShowCliInfo(write)
-	util.WritePrint(write, fmt.Sprintf("%s\n%s\n\n%s\n%s\n", Description+util.Colon,
-		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command))
+	util.WritePrint(write, "%s\n%s\n\n%s\n%s\n", Description+util.Colon,
+		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command)
 }
 
 // FormatPrintHasParamHelp 打印有参数系统命令的help信息,如configure set/configure sso等
 func FormatPrintHasParamHelp(write io.Writer, description string, command string) {
 	ShowCliInfo(write)
-	util.WritePrint(write, fmt.Sprintf("%s\n%s\n\n%s\n%s\n", Description+util.Colon,
-		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command))
+	util.WritePrint(write, "%s\n%s\n\n%s\n%s\n", Description+util.Colon,
+		util.SpaceStr+description, Usage+util.Colon, util.SpaceStr+command)
 	util.WritePrint(write, util.NewlineSeparator+Params+util.Colon+util.NewlineSeparator)
 }
 
@@ -276,7 +277,7 @@ func configureSsoHelp(write io.Writer) {
 
 // GetConfigureSsoParams 根据不同的station获取对应的用于configure sso命令的参数
 func GetConfigureSsoParams() []string {
-	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
+	return []string{Operate, SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
 func configureSetHelp(write io.Writer) {

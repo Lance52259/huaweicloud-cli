@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2026. All rights reserved.
 package util
 
 import (
@@ -294,7 +294,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 	lineCols := list.New()
 	paths := strings.Split(outputDef.FilterExpression, Separator)
 	if len(outputDef.Fields) == 0 {
-		return NullString, UseTagError(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, outputDef.TableColsKey))
+		return NullString, UseTagError(GetMessageWithOneParam(MSG_PARAM_MISSING_ERROR, outputDef.TableColsKey))
 
 	}
 	if len(outputDef.Fields) == 1 && outputDef.Fields[0] != TableNum && outputDef.Fields[0] != paths[len(paths)-1] {
@@ -327,7 +327,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 // 组装表头信息
 func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide int, colsParamKey string) error {
 	if len(colArray) == 1 && colArray[0] == TableNum || len(colArray) == 0 {
-		return errors.New(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, colsParamKey))
+		return errors.New(GetMessageWithOneParam(MSG_PARAM_MISSING_ERROR, colsParamKey))
 	}
 	if len(colArray)+1+len(colArray)*minColWide > terminalWide {
 		return errors.New(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))

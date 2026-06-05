@@ -68,7 +68,7 @@ func outPutParamDictEN() {
 	dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "The JSON result will be output as is. Cause: %s output error."
 	dictEN[MSG_OUTPUT_KNOWN_ERROR] = "The JSON result will be output as is. %s output error. Cause: %s"
 	dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window width."
-	dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "The %s parameter is required."
+	dictEN[MSG_PARAM_MISSING_ERROR] = "The %s parameter is required."
 	dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "Too many columns."
 	dictEN[MSG_GET_TERMINAL_WIDE_ERROR] = "Failed to get terminal width. Cause: %s"
 	dictEN[MSG_GET_TABLE_COLS_WIDE_ERROR] = "Failed to get table column width."
@@ -286,6 +286,7 @@ func usageDictEN() {
 	dictEN[MSG_WARNING_USAGE_TIPS] = "Whether to display warnings. %s"
 	dictEN[MSG_LOCAL_DEA_USAGE_TIPS] = "Local data cryptographic algorithm. %s"
 	dictEN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "Whether the authentication information in the configuration file is encrypted for storage. %s default: %s."
+	dictEN[MSG_OPERATE_USAGE_TIPS] = "Operate. %s default: %s"
 }
 
 func logDictEN() {
@@ -493,6 +494,7 @@ func ssoDictEN() {
 	dictEN[MSG_CONFIG_SSO_CANCEL] = "Canceled. Run `%s configure sso --cli-profile=%s` to log in via SSO."
 	dictEN[MSG_PROFILE_MODE_WRONG_ERROR] = "Profile %s uses %s authentication mode. SSO login not supported."
 	dictEN[MSG_CONFIG_SSO_SUCCESS] = "SSO login successful."
+	dictEN[MSG_CONFIG_SSO_LOGOUT_SUCCESS] = "SSO logout successful."
 	dictEN[MSG_CONFIG_SSO_LOGIN_ERROR] = "SSO login failed. Cause: %s"
 	dictEN[MSG_CONFIG_SSO_LOGIN_TIPS] = "Browser opened. Log in via SSO"
 	dictEN[MSG_CONFIG_SSO_LOGIN_LINUX_TIPS] = "Log in via SSO"

@@ -587,51 +587,6 @@ func prepareContextForAgProfileForTest() (*model.Context, error) {
 	return ctx, nil
 }
 
-func TestSetProfile(t *testing.T) {
-	ctx := model.NewMiddleContext(&config.Conf{
-		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
-	ctx.Command.HasProjectIdParam = true
-	ctx.AuthParams = common.InputParams{config.AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true}}
-	region := &common.InputParam{Value: "cn-north-7", HasParsed: true}
-	err := setProfile(ctx, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AccessKeyOldParam+util.Comma+config.SecretKeyParam)))
-
-	ctx.AuthParams[config.SecretKeyOldParam] = &common.InputParam{Value: "test", HasParsed: true}
-	err = setProfile(ctx, region)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-
-	ctx.AuthParams = common.InputParams{config.UserNameOldParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.PasswordOldParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.DomainOldParam:   &common.InputParam{Value: "test", HasParsed: true}}
-	err = setProfile(ctx, region)
-	assert.NotNil(t, err)
-	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
-		assert.Contains(t, err.Error(), util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, util.NullString, util.GetSupportUrl(util.AuthSupport)))
-	}
-
-	ctx.AuthParams = common.InputParams{config.XAuthTokenOldParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.DomainIdOldParam: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true}}
-	ctx.Command.HasDomainIdParam = true
-	err = setProfile(ctx, region)
-	assert.Nil(t, err)
-
-	ctx.AuthParams[config.DomainIdOldParam].Value = "test"
-	err = setProfile(ctx, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
-
-	ctx.AuthParams = common.InputParams{config.ProjectIdOldParam: &common.InputParam{Value: "test", HasParsed: true}}
-	err = setProfile(ctx, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.ProjectIdOldParam, util.GetSupportUrl(util.AuthSupport))))
-
-	ctx.Command.JsonInputInfo = &model.JsonInputInfo{Content: &model.Skeleton{Path: map[string]interface{}{config.ProjectIdOldParam: util.NullString}}}
-	err = setProfile(ctx, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.ProjectIdOldParam)))
-}
-
 func TestGetIamHostByRegion(t *testing.T) {
 	endpointList := &resource.EndpointList{Service: "test"}
 	host := getIamHostByRegion("wrong-region", endpointList)

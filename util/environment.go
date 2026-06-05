@@ -63,6 +63,9 @@ var (
 	// SupportAssumeRoleStation 支持AssumeRole认证方式的站点
 	SupportAssumeRoleStation = []string{cnStation, intlStation}
 
+	// SupportCceCommandStation 支持cce 组合命令的站点
+	SupportCceCommandStation = []string{cnStation, intlStation}
+
 	// NoNeedCopyrightStation 不打印Copyright的站点
 	NoNeedCopyrightStation = []string{cloudStation, pCloudStation}
 

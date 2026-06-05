@@ -20,6 +20,7 @@ func BuildCLIContext(ctx *model.Context, regionValue *common.InputParam) error {
 	if err = ctx.TransformInputParams(); err != nil {
 		return err
 	}
+
 	if err = checkRequiredParam(ctx); err != nil {
 		return err
 	}
@@ -49,40 +50,6 @@ func checkRetryCount(ctx *model.Context) error {
 		ctx.Command.Profile.RetryCount = retryCount
 	}
 	return err
-}
-
-func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemProjectIdValue string, err error) {
-	// 从jsonInput获取project_id,project-id
-	systemProjectIdKey, systemProjectIdValue = getJsonInputProjectId(ctx)
-	if systemProjectIdKey != util.NullString {
-		if systemProjectIdValue == util.NullString {
-			err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, systemProjectIdKey))
-			return
-		}
-		if err = executionWhenCustomInJsonInput(ctx, systemProjectIdValue, false); err != nil {
-			err = util.UseTagError(err)
-			return
-		}
-		ctx.PathParams[model.ApiParamProjectId] = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		ctx.ProjectIdParam = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		return
-	}
-	// 从命令行获取project_id,cli-project-id,project-id
-	inputProjectId, ok := ctx.AuthParams[model.ApiParamProjectId]
-	if ctx.Command.HasProjectIdParam && ok {
-		ctx.ProjectIdParam = inputProjectId
-		systemProjectIdKey = model.ApiParamProjectId
-		systemProjectIdValue = inputProjectId.Value
-		return
-	}
-	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.ProjectIdOldParam)
-	if projectIdKey != util.NullString {
-		ctx.ProjectIdParam = projectIdValue
-		systemProjectIdKey = projectIdKey
-		systemProjectIdValue = projectIdValue.Value
-		return
-	}
-	return
 }
 
 func getJsonInputProjectId(ctx *model.Context) (projectIdKey string, projectIdValue string) {
@@ -210,14 +177,16 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *model.CLIRequest, region
 	if !cliRequest.XApiExplorerAuth {
 		return
 	}
-	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
-		cliRequest.Headers[HeaderXProjectId] = ctx.ProjectIdParam
-		return
-	}
+
 	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数
 	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
 	if projectIdValue.Value != util.NullString {
 		cliRequest.Headers[HeaderXProjectId] = &common.InputParam{Value: projectIdValue.Value, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		return
+	}
+
+	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
+		cliRequest.Headers[HeaderXProjectId] = ctx.ProjectIdParam
 		return
 	}
 

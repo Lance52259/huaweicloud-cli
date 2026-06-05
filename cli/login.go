@@ -617,37 +617,6 @@ func setProfileFromConfig(ctx *model.Context) error {
 	return ctx.Command.Profile.IsValid()
 }
 
-// 设置profile信息
-func setProfile(ctx *model.Context, regionValue *common.InputParam) error {
-	var err error
-	ctx.Command.Profile = &config.Profile{Region: regionValue.Value}
-	if ctx.Command.HasProjectIdParam {
-		projectIdKey, projectIdValue, err := getInputProjectId(ctx)
-		if err != nil {
-			return err
-		}
-		if err = ctx.Command.Profile.SetProjectId(projectIdKey, projectIdValue); err != nil {
-			return util.UseTagError(err)
-		}
-	}
-	if ctx.Command.HasDomainIdParam || config.IsGlobalService {
-		domainIdKey, domainIdValue := config.GetReservedParamValue(ctx.AuthParams, config.DomainIdOldParam)
-		if domainIdKey != util.NullString {
-			ctx.DomainIdParam = domainIdValue
-			if err = ctx.Command.Profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
-				return util.UseTagError(err)
-			}
-		}
-	}
-	if err = buildTempProfileByParams(ctx); err != nil {
-		return err
-	}
-	if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.HasProjectIdParam && isNeedGetProjectIdMode(ctx.Command.Profile.AuthMode) {
-		setProjectIdByRemote(ctx, regionValue)
-	}
-	return nil
-}
-
 func isNeedGetProjectIdMode(mode common.AuthMode) bool {
 	return mode == common.AkSk || mode == common.Sso
 }

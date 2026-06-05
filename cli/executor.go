@@ -270,6 +270,7 @@ func processServiceCommand(ctx *model.Context) {
 		generateSkeletonInfo(ctx.Command)
 		return
 	}
+
 	if err = BuildCLIContext(ctx, regionValue); err != nil {
 		util.Errorln(err)
 		// 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
@@ -313,9 +314,16 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 
+	// 处理cce组合命令
+	if isCceSupportCommand(inputCmd) {
+		handleCceCommand(ctx, inputParams, inputCmd)
+		return
+	}
+
 	// 移除某些参数(--debug,-y,--help)
 	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.ParamYes, util.ParamPrefix+util.Help)
 	ctx.InputParams = inputParams
+
 	if cmdNeedSendReq(ctx.Command) {
 		// 构建ClientSkpSecureVerify并删除参数--cli-skip-secure-verify便于后续处理
 		if err = model.BuildSkpSecureVerify(ctx.Command, ctx.InputParams); err != nil {
@@ -328,6 +336,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 			return
 		}
 	}
+
 	// 提示用户更新工具
 	promptUpdate()
 	if ctx.Command.Service == util.NullString {
@@ -403,7 +412,6 @@ func handleObsCommand(inputCmd []string) {
 	}
 
 	obsutil.Run(obsNoDebugCmd[2:], "hec")
-
 }
 
 // 判断元素是否在切片中,如果存在,则移除该元素

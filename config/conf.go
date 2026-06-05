@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package config
 
 import (
@@ -60,7 +60,7 @@ func (conf *Conf) LoadCurrentProfile() error {
 }
 
 // BuildSsoProfile 根据用户输入信息获取SSO Profile，并赋值SSO相关参数值
-func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error) {
+func (conf *Conf) BuildSsoProfile(paramMap common.InputParams, operate string) (*Profile, error) {
 	var err error
 	var p Profile
 	var isProfileExit bool
@@ -82,6 +82,9 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams) (*Profile, error)
 		// 用户重新登录需要重置相关认证信息
 		p.ResetSsoAllAuth()
 	} else {
+		if operate == Logout {
+			return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_MISSING_ERROR, ProfileParam))
+		}
 		if p, err = conf.interactBuildSsoProfile(); err != nil {
 			return nil, err
 		}

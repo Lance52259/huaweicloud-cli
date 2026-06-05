@@ -1,5 +1,5 @@
 // Package sso
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
 package sso
 
 import (
@@ -33,9 +33,19 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 			return
 		}
 	}
-	p, err := conf.BuildSsoProfile(paramMap)
+	// 判断是否为sso登出操作
+	operate, err := checkSsoOperate(paramMap)
+	if err != nil {
+		util.Errorln(err)
+		return
+	}
+	p, err := conf.BuildSsoProfile(paramMap, operate)
 	if err != nil {
 		config.HandleEOFErr(err.Error())
+		return
+	}
+	if operate == config.Logout {
+		ssoLogout(conf, p)
 		return
 	}
 	buildSsoEndpointWithRegion(p.SsoParam.SsoRegion)
@@ -54,6 +64,27 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 		} else {
 			util.Infoln(util.GetMessage(util.MSG_CONFIG_SSO_SUCCESS))
 		}
+	}
+}
+
+func checkSsoOperate(paramMap common.InputParams) (string, error) {
+	operateKey, operateValue := config.GetReservedParamValue(paramMap, config.Operate)
+	if operateKey != util.NullString {
+		if !util.IsElemInSlice(operateValue.Value, config.OperateValueList) {
+			return util.NullString, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+				config.Operate, util.BracketJoined(config.OperateValueList)))
+		}
+		return operateValue.Value, nil
+	}
+	return util.NullString, nil
+}
+
+func ssoLogout(conf *config.Conf, p *config.Profile) {
+	p.ResetSsoAllAuth()
+	if err := conf.Configuration.ModifyAndSaveProfile(*p); err != nil {
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error())))
+	} else {
+		util.Infoln(util.GetMessage(util.MSG_CONFIG_SSO_LOGOUT_SUCCESS))
 	}
 }
 

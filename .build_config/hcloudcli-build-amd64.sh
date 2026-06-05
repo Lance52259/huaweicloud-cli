@@ -49,7 +49,7 @@ fi
 
 go version
 echo "Building hcloud.syso..."
-go install github.com/akavel/rsrc@v0.8.0
+go install github.com/akavel/rsrc@v0.10.2
 sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
 /opt/go_workpace/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
