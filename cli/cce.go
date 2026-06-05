@@ -13,8 +13,9 @@ import (
 )
 
 func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputCmd []string) {
-	if commandHasAuth(inputParams) {
-		cce.Run(inputCmd[2:])
+	if commandHasAuthOrHelp(inputParams) {
+		cceCmd := removeCliParam(inputCmd)
+		cce.Run(cceCmd[2:])
 		return
 	}
 
@@ -115,7 +116,7 @@ func handleProjectId(ctx *model.Context, inputParams common.InputParams) {
 	}
 }
 
-func commandHasAuth(inputParams common.InputParams) bool {
+func commandHasAuthOrHelp(inputParams common.InputParams) bool {
 	if _, ok := inputParams["ak"]; ok {
 		return true
 	}
@@ -123,6 +124,9 @@ func commandHasAuth(inputParams common.InputParams) bool {
 		return true
 	}
 	if _, ok := inputParams["security-token"]; ok {
+		return true
+	}
+	if _, ok := inputParams["--help"]; ok {
 		return true
 	}
 	return false

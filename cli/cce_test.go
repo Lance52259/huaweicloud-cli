@@ -60,9 +60,9 @@ func TestIsCceSupportCommand(t *testing.T) {
 func TestGetCceOperate(t *testing.T) {
 	operate := getCceOperate()
 	assert.Len(t, operate, 3)
-	assert.Contains(t, operate[0], "list-cluster")
-	assert.Equal(t, operate[1], "token")
-	assert.Equal(t, operate[2], "update-kubeconfig")
+	assert.Contains(t, operate, "list-cluster")
+	assert.Contains(t, operate, "token")
+	assert.Contains(t, operate, "update-kubeconfig")
 }
 
 func TestRemoveCliParam(t *testing.T) {
@@ -121,25 +121,29 @@ func TestGetHandleProjectId(t *testing.T) {
 	assert.Len(t, ctx.AuthParams, 1)
 }
 
-func TestCommandHasAuth(t *testing.T) {
+func TestCommandHasAuthOrHelp(t *testing.T) {
 	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
-	auth := commandHasAuth(inputParams)
+	auth := commandHasAuthOrHelp(inputParams)
 	assert.False(t, auth)
 
 	inputParams = common.InputParams{"ak": &common.InputParam{Value: "test", HasParsed: true}}
-	auth = commandHasAuth(inputParams)
+	auth = commandHasAuthOrHelp(inputParams)
 	assert.True(t, auth)
 
 	inputParams = common.InputParams{"sk": &common.InputParam{Value: "test", HasParsed: true}}
-	auth = commandHasAuth(inputParams)
+	auth = commandHasAuthOrHelp(inputParams)
 	assert.True(t, auth)
 
 	inputParams = common.InputParams{"security-token": &common.InputParam{Value: "test", HasParsed: true}}
-	auth = commandHasAuth(inputParams)
+	auth = commandHasAuthOrHelp(inputParams)
+	assert.True(t, auth)
+
+	inputParams = common.InputParams{"--help": &common.InputParam{Value: "", HasParsed: true}}
+	auth = commandHasAuthOrHelp(inputParams)
 	assert.True(t, auth)
 
 	inputParams = common.InputParams{"AK": &common.InputParam{Value: "test", HasParsed: true}}
-	auth = commandHasAuth(inputParams)
+	auth = commandHasAuthOrHelp(inputParams)
 	assert.False(t, auth)
 }
 
