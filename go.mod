@@ -14,7 +14,7 @@ require (
 	golang.org/x/crypto v0.50.0
 	golang.org/x/sys v0.43.0
 	golang.org/x/term v0.42.0
-	huaweicloud.com/cce/cce-iam-authenticator v1.0.2
+	huaweicloud.com/cce/cce-iam-authenticator v1.0.3
 	huaweicloud.com/obs/obs-util v0.0.5-202505211140-202505211140
 )
 
@@ -69,7 +69,7 @@ require (
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
 	gopkg.in/inf.v0 v0.9.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	huaweicloud.com/cce/cce-utils v1.0.299 // indirect
+	huaweicloud.com/cce/cce-utils v1.0.313 // indirect
 	huaweicloud.com/cce/commons/cce-apis v1.0.279 // indirect
 	huaweicloud.com/cce/commons/go-encrypt v1.0.6 // indirect
 	huaweicloud.com/cce/commons/gophercloud v1.0.8 // indirect
