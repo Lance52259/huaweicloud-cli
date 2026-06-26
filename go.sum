@@ -252,10 +252,10 @@ huaweicloud.com/cce/commons/violin v1.0.96 h1:AOZHEO72EkM3EhaS60inHvGuH4TUUXN5Xu
 huaweicloud.com/cce/commons/violin v1.0.96/go.mod h1:AWnk/XbgQKoT65mNSUupXZIw+TqWkPHhVMxQq0cirTM=
 huaweicloud.com/cmp/ccms/ccms-sdk/ccms-go-sdk v1.13.0 h1:9HZDmwLVKcRwBkYsd96VohNGnqiKU4HL6KurQkw2/Zg=
 huaweicloud.com/cmp/ccms/ccms-sdk/ccms-go-sdk v1.13.0/go.mod h1:Q0k2MOwPczItc/CMdzBcHH+1qyy2oRa7GjipYgHYLek=
-huaweicloud.com/obs/obs-sdk-go v1.25.3-202503121040 h1:+rW9vV95lG3A+DQEIyKvK20qDJRh8U05CugQaK2luHU=
-huaweicloud.com/obs/obs-sdk-go v1.25.3-202503121040/go.mod h1:78SM2yc59PTg771t8Ld6ambhAkf1KM+Of2JuGq7VT5A=
-huaweicloud.com/obs/obs-util v0.0.5-202505211140-202505211140 h1:3BPkgTGIuurQvSyPx42mrnfulwVxbrMvjYAEugUVRyw=
-huaweicloud.com/obs/obs-util v0.0.5-202505211140-202505211140/go.mod h1:cOHyru6puzoLmRZw/DhZCF4/pXl8jiLVN/KtJk3dRPQ=
+huaweicloud.com/obs/obs-sdk-go v1.26.3-202605211500 h1:79IZsGuUSYsKLy4kfs6/VW2n5lGv/i22uvF+MTKrlVM=
+huaweicloud.com/obs/obs-sdk-go v1.26.3-202605211500/go.mod h1:o48PJUeReOhiojxYMpWUSGXfXgQQlrdiFewV55wF9W8=
+huaweicloud.com/obs/obs-util v0.0.5-202606260915-202606260915 h1:t4CgVjooOwW+GMxyh2QaXtivmVaIzcKMkTCQyD88SYU=
+huaweicloud.com/obs/obs-util v0.0.5-202606260915-202606260915/go.mod h1:JbadZ5eH4KXM9DWwM3v+Tma0eliGH+kj4IaA91p8m7I=
 huaweicloud.com/wushan/core v1.20.1 h1:Gi+3wtZ1x6cFu3hJtBVt53A/JJ+s1WZIBgDsLss9DGw=
 huaweicloud.com/wushan/core v1.20.1/go.mod h1:xGYx2Sdt35V2g7AyNdXFZXRHbOp8yVMn9Sac9sT1Q88=
 huaweicloud.com/wushan/extension/cache v1.20.1 h1:CPdJQ5M5hyYiGvVFnGQlInN8UJ0I/zlttRrDH2SG46I=
