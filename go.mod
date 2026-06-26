@@ -15,7 +15,7 @@ require (
 	golang.org/x/sys v0.43.0
 	golang.org/x/term v0.42.0
 	huaweicloud.com/cce/cce-iam-authenticator v1.0.3
-	huaweicloud.com/obs/obs-util v0.0.5-202606260915-202606260915
+	huaweicloud.com/obs/obs-util v0.0.5-202606261000-202606261000
 )
 
 replace github.com/pkg/term => github.com/pkg/term v1.1.0
