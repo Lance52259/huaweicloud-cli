@@ -536,4 +536,5 @@ func skeletonDictEN() {
 	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
 	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "---------------------------------Delete this line and the following parameter description after completing the skeleton---------------------------------"
 	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate skeleton in JSON format canceled."
+	dictEN[MSG_V2_INIT_FAILED_FALLBACK_V1] = "%s V2 encryption initialization failed, falling back to V1 mode"
 }

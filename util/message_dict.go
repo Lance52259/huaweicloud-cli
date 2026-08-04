@@ -470,4 +470,5 @@ const (
 	MSG_WAITER_WAITING_TIPS                                = "WAITER_WAITING_TIPS"
 	MSG_WAITER_WAITING_SUCCESS                             = "WAITER_WAITING_SUCCESS"
 	MSG_PARAM_WAITER_TIPS                                  = "PARAM_WAITER_TIPS"
+	MSG_V2_INIT_FAILED_FALLBACK_V1                         = "V2_INIT_FAILED_FALLBACK_V1"
 )

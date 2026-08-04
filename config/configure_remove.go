@@ -4,11 +4,12 @@ package config
 
 import (
 	"crypto/rand"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"os"
 	"strings"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 type contentWriter interface {
@@ -74,5 +75,6 @@ func safeDeleteFile(filepath string) {
 
 func removeConfigFiles() {
 	safeDeleteFile(common.ConfigPath)
+	safeDeleteFile(common.ConfigExtPath)
 	util.RemovePath(common.CipherFilePath, common.RootFolderPath)
 }

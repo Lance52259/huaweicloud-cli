@@ -22,6 +22,10 @@ func getInputLocalDea(paramMap common.InputParams) (util.Dea, error) {
 }
 
 func (c *configuration) changeDea(deaValue string) error {
+	if c.isV2Active() {
+		util.CLIDebug("DEA change is not supported in V2 encryption mode.")
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))
+	}
 	dea, err := util.ParseDea(deaValue)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList())))

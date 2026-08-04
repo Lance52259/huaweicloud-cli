@@ -3,10 +3,11 @@
 package config
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 var stationEndpoint string // 各站点域名信息,用于打印工具的Copyright

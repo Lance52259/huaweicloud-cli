@@ -3,9 +3,10 @@
 package config
 
 import (
-	"hwcloudcli/util"
 	"strconv"
 	"time"
+
+	"hwcloudcli/util"
 )
 
 type SsoAuth struct {
@@ -44,12 +45,12 @@ func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) err
 		if p.config.AuthEncrypt == util.FalseStr {
 			atStr = accessTokenResult.AccessToken
 		} else {
-			cryptAt, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt([]byte(accessTokenResult.AccessToken), []byte(p.config.Crypter), []byte(p.config.Nonce))
+			var err error
+			atStr, err = p.encryptData([]byte(accessTokenResult.AccessToken))
 			if err != nil {
 				util.CliLogInfoAndDebug("Failed to encrypt accessToken. Cause: " + err.Error())
 				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "AccessToken"))
 			}
-			atStr = base64Encode(cryptAt)
 		}
 	}
 	if p.SsoAuth == nil {
@@ -74,42 +75,38 @@ func (p *Profile) GetAccessToken() ([]byte, error) {
 // SetStsToken 加密并设置profile SsoAuth的临时StsToken
 func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string) error {
 	var cryptAkStr, cryptSkStr, cryptStStr string
-	var cryptAk, cryptSk, cryptSt []byte
 	var err error
 	if len(akValue) != 0 {
 		if p.config.AuthEncrypt == util.FalseStr {
 			cryptAkStr = string(akValue)
 		} else {
-			cryptAk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			cryptAkStr, err = p.encryptData(akValue)
 			if err != nil {
 				util.CliLogInfoAndDebug("Failed to encrypt AK. Cause: " + err.Error())
 				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.AccessKeyId"))
 			}
-			cryptAkStr = base64Encode(cryptAk)
 		}
 	}
 	if len(skValue) != 0 {
 		if p.config.AuthEncrypt == util.FalseStr {
 			cryptSkStr = string(skValue)
 		} else {
-			cryptSk, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			cryptSkStr, err = p.encryptData(skValue)
 			if err != nil {
 				util.CliLogInfoAndDebug("Failed to encrypt SK. Cause: " + err.Error())
 				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecretAccessKey"))
 			}
-			cryptSkStr = base64Encode(cryptSk)
 		}
 	}
 	if len(stValue) != 0 {
 		if p.config.AuthEncrypt == util.FalseStr {
 			cryptStStr = string(stValue)
 		} else {
-			cryptSt, err = util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+			cryptStStr, err = p.encryptData(stValue)
 			if err != nil {
 				util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
 				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecurityToken"))
 			}
-			cryptStStr = base64Encode(cryptSt)
 		}
 	}
 	if cryptAkStr != util.NullString || cryptSkStr != util.NullString || cryptStStr != util.NullString || expiresAt != util.NullString {

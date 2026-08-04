@@ -6,23 +6,51 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"os"
+
+	"hwcloudcli/common"
+	"hwcloudcli/crypto/v2"
+	"hwcloudcli/util"
 )
 
 type configuration struct {
-	CryptKey       string    `json:"cryptKey,omitempty"` // 新版本已废弃，为了向下兼容保留
-	Crypter        string    `json:"crypter,omitempty"`
-	Nonce          string    `json:"nonce,omitempty"`
-	LocalDea       util.Dea  `json:"localDea,omitempty"`    // 本地存储数据的加解密算法，仅中国站支持配置国际算法or国密算法
-	AuthEncrypt    string    `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
-	Language       string    `json:"language"`
-	Offline        string    `json:"offline"`
-	AgreePrivacy   string    `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
-	Warning        string    `json:"warning"`
-	CurrentProfile string    `json:"current,omitempty"`
-	Profiles       []Profile `json:"profiles,omitempty"`
+	CryptKey           string                  `json:"cryptKey,omitempty"` // 新版本已废弃，为了向下兼容保留
+	Crypter            string                  `json:"crypter,omitempty"`
+	Nonce              string                  `json:"nonce,omitempty"`
+	LocalDea           util.Dea                `json:"localDea,omitempty"`    // 本地存储数据的加解密算法，仅中国站支持配置国际算法or国密算法
+	AuthEncrypt        string                  `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
+	Language           string                  `json:"language"`
+	Offline            string                  `json:"offline"`
+	AgreePrivacy       string                  `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
+	Warning            string                  `json:"warning"`
+	CurrentProfile     string                  `json:"current,omitempty"`
+	Profiles           []Profile               `json:"profiles,omitempty"`
+	ConfigVersion      string                  `json:"configVersion,omitempty"`
+	MasterKeySource    string                  `json:"masterKeySource,omitempty"`
+	EncryptAlgorithm   string                  `json:"encryptAlgorithm,omitempty"`
+	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
+	v2CryptKey         []byte              // V2 CryptKey 明文，nil 表示 V2 未激活
+	v2Algorithm        v2.EncryptAlgorithm // V2 加密算法
+}
+
+func (c *configuration) isV2Active() bool {
+	return c.v2CryptKey != nil
+}
+
+func (c *configuration) setV2Config(cryptKey []byte, algorithm v2.EncryptAlgorithm) {
+	keyCopy := make([]byte, len(cryptKey))
+	copy(keyCopy, cryptKey)
+	util.ClearByteMemory(cryptKey)
+	c.v2CryptKey = keyCopy
+	c.v2Algorithm = algorithm
+}
+
+// DestroyV2Config 清零内存中的 V2 CryptKey 明文
+func (c *configuration) DestroyV2Config() {
+	if c.v2CryptKey != nil {
+		util.ClearByteMemory(c.v2CryptKey)
+		c.v2CryptKey = nil
+	}
 }
 
 // 根据指定算法创建Configuration对象
@@ -207,7 +235,7 @@ func deleteProfile(c *configuration, profileName string) {
 
 // ClearAllConfigure 删除所有配置项及其custom参数
 func ClearAllConfigure() {
-	if !util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath) {
+	if !util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath, common.ConfigExtPath) {
 		util.Infoln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIPS))
 		return
 	}

@@ -3,10 +3,11 @@
 package common
 
 import (
-	"hwcloudcli/util"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"hwcloudcli/util"
 )
 
 // GetMetadataPath 获取元数据存放路径
@@ -40,6 +41,7 @@ func setDefaultPath() error {
 	_ = util.MakeDirIfNotExist(RootPath, LogPath)
 	CipherFilePath = filepath.Join(RootPath, cipherFile)
 	ConfigPath = filepath.Join(RootPath, configFile)
+	ConfigExtPath = filepath.Join(RootPath, configExtFile)
 	RootFolderPath = filepath.Join(RootPath, cipherRoot)
 	return nil
 }

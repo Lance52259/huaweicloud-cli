@@ -536,4 +536,5 @@ func skeletonDictCN() {
 	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
 	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
+	dictCN[MSG_V2_INIT_FAILED_FALLBACK_V1] = "%s V2加密初始化失败，已回退到V1模式"
 }

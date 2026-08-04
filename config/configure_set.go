@@ -3,10 +3,11 @@
 package config
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"os"
 	"sync/atomic"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 func (c *configuration) setLanguage(language string) {
@@ -209,6 +210,9 @@ func SetAKSKAuthParam(paramMap common.InputParams, p *Profile) error {
 }
 
 func saveConfiguration(c *configuration) error {
+	if c.isV2Active() {
+		return saveV2Configuration(c)
+	}
 	// 修改明文字段为密文
 	ck, err := LoadCipherKey()
 	if err != nil {
@@ -242,6 +246,20 @@ func saveConfiguration(c *configuration) error {
 	err = os.WriteFile(common.ConfigPath, configBytes, 0600)
 	if err != nil {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, common.ConfigPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
+	}
+	return nil
+}
+
+func saveV2Configuration(c *configuration) error {
+	cfg, extCfg := ConfigurationToV2(c)
+	extSaver := NewSaverV2Ext(common.ConfigExtPath)
+	if err := extSaver.Save(extCfg); err != nil {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
+	}
+	saver := NewSaverV2(common.ConfigPath)
+	if err := saver.Save(cfg); err != nil {
+		_ = os.Remove(common.ConfigExtPath)
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 	return nil
 }
@@ -336,7 +354,7 @@ func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
 func (c *configuration) setAuthEncryptByInputParam(paramMap common.InputParams) error {
 	authEncryptKey, authEncryptValue := GetReservedParamValue(paramMap, AuthEncrypt)
 	if authEncryptValue.Value != util.NullString {
-		if err := c.rebuildByAuthEncrypt(authEncryptValue.Value); err != nil {
+		if err := c.changeAuthEncrypt(authEncryptValue.Value); err != nil {
 			return err
 		}
 		delete(paramMap, authEncryptKey)

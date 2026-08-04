@@ -5,6 +5,7 @@ package config
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 )
@@ -30,12 +31,14 @@ type V2Config struct {
 }
 
 type V2Profile struct {
-	Name           string `json:"name"`
-	Mode           string `json:"mode"`
-	AccessKeyId    string `json:"accessKeyId"`
+	Name            string `json:"name"`
+	Mode            string `json:"mode"`
+	AccessKeyId     string `json:"accessKeyId"`
 	SecretAccessKey string `json:"secretAccessKey"`
-	SecurityToken  string `json:"securityToken"`
-	Region         string `json:"region"`
+	SecurityToken   string `json:"securityToken"`
+	Region          string `json:"region"`
+	XAuthToken      string `json:"xAuthToken,omitempty"`
+	ExpiresAt       string `json:"expiresAt,omitempty"`
 }
 
 type V2MasterPasswordParams struct {
@@ -60,12 +63,12 @@ func NewLoaderV2(configPath string) *LoaderV2 {
 func (l *LoaderV2) Load() (*V2Config, error) {
 	data, err := l.fileReader(l.configPath)
 	if err != nil {
-		return nil, ErrV2ConfigParseError
+		return nil, fmt.Errorf("%w: %v", ErrV2ConfigParseError, err)
 	}
 
 	var cfg V2Config
 	if err := json.Unmarshal(data, &cfg); err != nil {
-		return nil, ErrV2ConfigParseError
+		return nil, fmt.Errorf("%w: %v", ErrV2ConfigParseError, err)
 	}
 
 	if err := l.validateConfig(&cfg); err != nil {
@@ -107,12 +110,12 @@ func ReadV2ConfigFile(path string) ([]byte, error) {
 func ReadV2ConfigFromReader(reader io.Reader) (*V2Config, error) {
 	data, err := io.ReadAll(reader)
 	if err != nil {
-		return nil, ErrV2ConfigParseError
+		return nil, fmt.Errorf("%w: %v", ErrV2ConfigParseError, err)
 	}
 
 	var cfg V2Config
 	if err := json.Unmarshal(data, &cfg); err != nil {
-		return nil, ErrV2ConfigParseError
+		return nil, fmt.Errorf("%w: %v", ErrV2ConfigParseError, err)
 	}
 
 	return &cfg, nil

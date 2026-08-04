@@ -4,8 +4,66 @@ package config
 
 import (
 	"bytes"
+
+	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
+
+// encryptData 统一加密入口，V2 激活时使用 V2 路径，否则回退旧版
+func (p *Profile) encryptData(plaintext []byte) (string, error) {
+	if p.config.isV2Active() {
+		return p.encryptV2(plaintext)
+	}
+	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(plaintext, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	if err != nil {
+		return "", err
+	}
+	return base64Encode(cryptData), nil
+}
+
+// decryptData 统一解密入口，V2 激活时使用 V2 路径，否则回退旧版
+func (p *Profile) decryptData(data string) ([]byte, error) {
+	if p.config.isV2Active() {
+		return p.decryptV2(data)
+	}
+	dataBytes, err := base64Decode(data)
+	if err != nil {
+		return nil, err
+	}
+	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(dataBytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+}
+
+func (p *Profile) encryptV2(plaintext []byte) (string, error) {
+	keyCopy := make([]byte, len(p.config.v2CryptKey))
+	copy(keyCopy, p.config.v2CryptKey)
+	defer util.ClearByteMemory(keyCopy)
+	encryptor, err := v2.NewV2Encryptor(keyCopy, p.config.v2Algorithm)
+	if err != nil {
+		return "", err
+	}
+	defer encryptor.Destroy()
+	ciphertext, err := encryptor.Encrypt(plaintext)
+	if err != nil {
+		return "", err
+	}
+	return base64Encode(ciphertext), nil
+}
+
+func (p *Profile) decryptV2(data string) ([]byte, error) {
+	dataBytes, err := base64Decode(data)
+	if err != nil {
+		return nil, err
+	}
+	keyCopy := make([]byte, len(p.config.v2CryptKey))
+	copy(keyCopy, p.config.v2CryptKey)
+	defer util.ClearByteMemory(keyCopy)
+	decryptor, err := v2.NewV2Decryptor(keyCopy, p.config.v2Algorithm)
+	if err != nil {
+		return nil, err
+	}
+	defer decryptor.Destroy()
+	return decryptor.Decrypt(dataBytes)
+}
 
 // GetToken 获取解密后token
 func (p *Profile) GetToken() ([]byte, error) {
@@ -27,12 +85,12 @@ func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 		p.XAuthToken = string(xAuthTokenValue)
 		return nil
 	}
-	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	cryptData, err := p.encryptData(xAuthTokenValue)
 	if err != nil {
 		util.DebugAndLog("Failed to encrypt token. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
 	}
-	p.XAuthToken = base64Encode(cryptData)
+	p.XAuthToken = cryptData
 	return nil
 }
 
@@ -53,12 +111,12 @@ func (p *Profile) setAK(akName string, akValue []byte) error {
 		p.AccessKeyId = string(akValue)
 		return nil
 	}
-	cryptAk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(akValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	cryptAk, err := p.encryptData(akValue)
 	if err != nil {
 		util.DebugAndLog("Failed to encrypt AK. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 	}
-	p.AccessKeyId = base64Encode(cryptAk)
+	p.AccessKeyId = cryptAk
 	return nil
 }
 
@@ -71,12 +129,12 @@ func (p *Profile) setSK(skName string, skValue []byte) error {
 		p.SecretAccessKey = string(skValue)
 		return nil
 	}
-	cryptSk, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(skValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	cryptSk, err := p.encryptData(skValue)
 	if err != nil {
 		util.DebugAndLog("Failed to encrypt SK. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
 	}
-	p.SecretAccessKey = base64Encode(cryptSk)
+	p.SecretAccessKey = cryptSk
 	return nil
 }
 
@@ -90,12 +148,12 @@ func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 		p.SecurityToken = string(stValue)
 		return nil
 	}
-	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(stValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	cryptData, err := p.encryptData(stValue)
 	if err != nil {
 		util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 	}
-	p.SecurityToken = base64Encode(cryptData)
+	p.SecurityToken = cryptData
 	return nil
 }
 
@@ -149,15 +207,6 @@ func (p *Profile) getSecToken() ([]byte, error) {
 		return []byte(p.SecurityToken), nil
 	}
 	return p.decryptData(p.SecurityToken)
-}
-
-// 解密数据
-func (p *Profile) decryptData(data string) ([]byte, error) {
-	dataBytes, err := base64Decode(data)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(dataBytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数

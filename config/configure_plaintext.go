@@ -13,6 +13,10 @@ func (c *configuration) checkAuthEncrypt(configureFlag bool) error {
 }
 
 func (c *configuration) changeAuthEncrypt(authEncryptValue string) error {
+	if c.isV2Active() {
+		util.CLIDebug("AuthEncrypt change is not supported in V2 encryption mode.")
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, AuthEncrypt))
+	}
 	if c.AuthEncrypt == authEncryptValue {
 		return nil
 	}

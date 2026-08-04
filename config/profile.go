@@ -4,11 +4,12 @@ package config
 
 import (
 	"errors"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"regexp"
 	"strconv"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 type Profile struct {
@@ -241,13 +242,13 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 	if len(customValue) == 0 {
 		return util.NullString, nil
 	}
-	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(customValue, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	cryptData, err := p.encryptData(customValue)
 	if err != nil {
 		util.CLIDebug("Failed to encrypt the custom parameter.")
 		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
 		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
-	return base64Encode(cryptData), nil
+	return cryptData, nil
 }
 
 // GetEncryptCustomValue 获取解密后的custom参数值

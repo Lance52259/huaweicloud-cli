@@ -9,6 +9,7 @@ var (
 	TemplatePath   string
 	CipherFilePath string
 	ConfigPath     string
+	ConfigExtPath  string
 	RootFolderPath string
 )
 
@@ -37,6 +38,7 @@ const (
 	cipherRoot              = "root"
 	cipherFile              = "cipher.json"
 	configFile              = "config.json"
+	configExtFile           = "config_ext.json"
 	OnlineMetaRepo          = "metaRepo"
 	OfflineMetaRepo         = "metaOrigin"
 	TemplateMeta            = "template"
