@@ -4,15 +4,23 @@ package config
 import (
 	"errors"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"os"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
+// TestInitConfigure 验证 InitConfigure 在交互模式、非交互模式、CloudShell 环境及 mutual 模式下的初始化行为
 func TestInitConfigure(t *testing.T) {
+	util.RemovePath(common.ConfigPath)
+	util.RemovePath(common.ConfigExtPath)
+	defer util.RemovePath(common.ConfigPath)
+	defer util.RemovePath(common.ConfigExtPath)
+
 	util.InteractiveMode = true
 	InitConfigure()
 	assert.False(t, util.IsPathExist(common.ConfigPath))
@@ -39,6 +47,7 @@ func TestInitConfigure(t *testing.T) {
 	assert.False(t, util.IsMutual)
 }
 
+// TestNormalInit 验证 normalInit 创建含 default profile 的 V2 加密配置并持久化到文件
 func TestNormalInit(t *testing.T) {
 	util.SetCliLoggerFormat("configure", InitOperation)
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: DefaultStr, HasParsed: true},
@@ -49,42 +58,62 @@ func TestNormalInit(t *testing.T) {
 	if err != nil {
 		return
 	}
-	isPathExist := util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
+	isPathExist := util.IsPathExist(common.ConfigPath)
 	if isPathExist {
-		util.RemovePath(common.CipherFilePath, common.ConfigPath, common.RootFolderPath)
+		util.RemovePath(common.ConfigPath)
 	}
 	// 初始化一个含有default profile的configuration
 	normalInit(paramMap)
-	defer util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
+	defer util.RemovePath(common.ConfigPath)
+	defer util.RemovePath(common.ConfigExtPath)
 
 	conf := &Conf{}
 	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
-	if err != nil {
+	if conf.GetErr != nil {
 		return
 	}
-	newC.CryptKey = conf.Configuration.CryptKey
 	newC.Crypter = conf.Configuration.Crypter
-	newC.Nonce = conf.Configuration.Nonce
-	cryptData, _ := util.GetDeaEncryptor(conf.Configuration.LocalDea).Encrypt([]byte(p.AccessKeyId),
-		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
-	p.AccessKeyId = base64Encode(cryptData)
-	cryptData, _ = util.GetDeaEncryptor(conf.Configuration.LocalDea).Encrypt([]byte(p.SecretAccessKey),
-		[]byte(conf.Configuration.Crypter), []byte(conf.Configuration.Nonce))
-	p.SecretAccessKey = base64Encode(cryptData)
+	newC.v2CryptKey = conf.Configuration.v2CryptKey
+	newC.v2Algorithm = conf.Configuration.v2Algorithm
+	newC.ConfigVersion = conf.Configuration.ConfigVersion
+	newC.MasterKeySource = conf.Configuration.MasterKeySource
+	newC.EncryptAlgorithm = conf.Configuration.EncryptAlgorithm
+	newC.AgreePrivacy = util.FalseStr
+	p.SetConfiguration(conf.Configuration)
+	err = p.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte(p.AccessKeyId), []byte(p.SecretAccessKey))
+	assert.Nil(t, err)
 	p.SkipSecureVerify = util.TrueStr
 	newC.addProfile(p)
-	assert.Equal(t, newC, conf.Configuration)
+	assert.Equal(t, newC.CurrentProfile, conf.Configuration.CurrentProfile)
+	assert.Equal(t, newC.AuthEncrypt, conf.Configuration.AuthEncrypt)
+	assert.Equal(t, newC.Language, conf.Configuration.Language)
+	assert.Equal(t, newC.Offline, conf.Configuration.Offline)
+	assert.Equal(t, newC.AgreePrivacy, conf.Configuration.AgreePrivacy)
+	assert.Equal(t, newC.Warning, conf.Configuration.Warning)
+	assert.Equal(t, newC.ConfigVersion, conf.Configuration.ConfigVersion)
+	assert.Equal(t, newC.MasterKeySource, conf.Configuration.MasterKeySource)
+	assert.Equal(t, newC.EncryptAlgorithm, conf.Configuration.EncryptAlgorithm)
+	assert.Len(t, conf.Configuration.Profiles, 1)
+	assert.Equal(t, newC.Profiles[0].ProfileName, conf.Configuration.Profiles[0].ProfileName)
+	assert.Equal(t, newC.Profiles[0].AuthMode, conf.Configuration.Profiles[0].AuthMode)
+	assert.Equal(t, newC.Profiles[0].SkipSecureVerify, conf.Configuration.Profiles[0].SkipSecureVerify)
+	assert.Equal(t, newC.Profiles[0].ReadTimeout, conf.Configuration.Profiles[0].ReadTimeout)
+	assert.Equal(t, newC.Profiles[0].ConnectTimeout, conf.Configuration.Profiles[0].ConnectTimeout)
 
 	pf, got := conf.Configuration.GetProfile(DefaultStr)
 	assert.True(t, got)
-	pf.SetConfiguration(nil)
-	assert.Equal(t, p, pf)
+	pf.SetConfiguration(conf.Configuration)
+	akExp, skExp, _, _ := p.GetAKSKSecToken()
+	akAct, skAct, _, _ := pf.GetAKSKSecToken()
+	assert.Equal(t, akExp, akAct)
+	assert.Equal(t, skExp, skAct)
 }
 
+// TestGetInitParam 验证 getInitParam 在缺少 AK/SK 输入时返回 EOF 等正确错误
 func TestGetInitParam(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	profile.SetConfiguration(c)
 	err = profile.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
@@ -99,6 +128,7 @@ func TestGetInitParam(t *testing.T) {
 	}
 }
 
+// TestCheckInitParamValid 验证 checkInitParamValid 对参数空值和非空值的校验逻辑
 func TestCheckInitParamValid(t *testing.T) {
 	paramValue := []byte("test")
 	err := checkInitParamValid(paramValue, RegionOldParam, AKSKConfigureParamMessage[RegionOldParam])
@@ -110,11 +140,13 @@ func TestCheckInitParamValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
+// TestReConfirmSk 验证 reConfirmSk 在非交互模式下返回错误
 func TestReConfirmSk(t *testing.T) {
 	skValue := []byte("test")
 	assert.NotNil(t, reConfirmSk(skValue))
 }
 
+// TestCheckReConfirmValue 验证 checkReConfirmValue 对两次输入值一致性的校验
 func TestCheckReConfirmValue(t *testing.T) {
 	skValue := []byte("test")
 	err := checkReConfirmValue(skValue, skValue)
@@ -123,6 +155,7 @@ func TestCheckReConfirmValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_DIFFERENT_VALUE_IN_TWO_TIMES_ERROR)))
 }
 
+// TestCheckInitSk 验证 checkInitSk 对 SK 格式不合规和空值的错误返回
 func TestCheckInitSk(t *testing.T) {
 	skValue := []byte("test")
 	err := checkInitSk(skValue, SecretKeyOldParam, AKSKConfigureParamMessage[SecretKeyOldParam])
@@ -131,12 +164,9 @@ func TestCheckInitSk(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, "Secret Access Key")))
 }
 
+// TestHandleClearConfigureError 验证 handleClearConfigureError 对权限错误和通用错误的错误消息生成
 func TestHandleClearConfigureError(t *testing.T) {
-	errMsg := handleClearConfigureError(os.ErrPermission, common.RootFolderPath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, common.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
-	errMsg = handleClearConfigureError(os.ErrPermission, common.CipherFilePath)
-	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
-	errMsg = handleClearConfigureError(os.ErrPermission, common.ConfigPath)
+	errMsg := handleClearConfigureError(os.ErrPermission, common.ConfigPath)
 	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR)), errMsg)
 	errMsg = handleClearConfigureError(errors.New("test"), common.ConfigPath)
 	assert.Equal(t, "test", errMsg)

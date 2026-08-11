@@ -7,12 +7,12 @@ var (
 	LogPath                    string
 	MetadataPath               string
 	TemplatePath               string
-	CipherFilePath             string
 	ConfigPath                 string
 	ConfigExtPath              string
 	ConfigUnrecoverablePath    string
 	ConfigExtUnrecoverablePath string
-	RootFolderPath             string
+	V1CipherFilePath           string
+	V1RootFolderPath           string
 )
 
 const (
@@ -37,12 +37,12 @@ const (
 	RegionListFile             = "regionlist"
 	RegionListDir              = "region_list"
 	logPathName                = "log"
-	cipherRoot                 = "root"
-	cipherFile                 = "cipher.json"
 	configFile                 = "config.json"
 	configExtFile              = "config_ext.json"
 	configUnrecoverableFile    = "config_unrecoverable.json"
 	configExtUnrecoverableFile = "config_ext_unrecoverable.json"
+	v1CipherFile               = "cipher.json"
+	v1RootDir                  = "root"
 	OnlineMetaRepo             = "metaRepo"
 	OfflineMetaRepo            = "metaOrigin"
 	TemplateMeta               = "template"

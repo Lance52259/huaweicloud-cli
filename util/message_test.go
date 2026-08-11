@@ -3,8 +3,9 @@ package util
 
 import (
 	"bytes"
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 var write = new(bytes.Buffer)
@@ -15,8 +16,8 @@ func TestInitMsg(t *testing.T) {
 	assert.Len(t, dictCN, 0)
 	assert.Len(t, dictEN, 0)
 	initMsg()
-	assert.Len(t, dictCN, 479)
-	assert.Len(t, dictEN, 479)
+	assert.Len(t, dictCN, 480)
+	assert.Len(t, dictEN, 480)
 }
 
 func TestErrorln(t *testing.T) {

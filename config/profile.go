@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"hwcloudcli/common"
+	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
@@ -259,14 +260,18 @@ func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	return p.decryptData(customValue)
 }
 
-// SetKeyAndNonceByDea 对于无配置使用方式，命令执行过程中根据localDea值构建临时Configuration
-func (p *Profile) SetKeyAndNonceByDea(localDea util.Dea, authEncrypt string) error {
-	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(localDea)
-	if err != nil {
-		util.CLIDebug("Failed to generate key and nonce when creating template configuration.")
-		return util.CliTagError(err)
+// SetKeyForTempConfig 对于无配置使用方式，命令执行过程中构建临时V2 Configuration
+func (p *Profile) SetKeyForTempConfig(authEncrypt string) error {
+	c := &configuration{AuthEncrypt: authEncrypt}
+	if authEncrypt == util.TrueStr {
+		cryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
+		if err != nil {
+			util.CLIDebug("Failed to generate V2 crypt key for temporary configuration.")
+			return util.CliTagError(err)
+		}
+		c.setV2Config(cryptKey, v2.AlgorithmAES256GCM)
 	}
-	p.SetConfiguration(&configuration{LocalDea: localDea, Crypter: cryptStr, Nonce: nonceStr, AuthEncrypt: authEncrypt})
+	p.SetConfiguration(c)
 	return nil
 }
 

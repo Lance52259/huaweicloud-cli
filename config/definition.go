@@ -74,7 +74,6 @@ const (
 	OfflineParam           = "cli-offline"
 	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	LocalDea               = "cli-local-dea"
 	AuthEncrypt            = "cli-auth-encrypt"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
@@ -109,27 +108,18 @@ const (
 	domainIdRegexp         = "^[a-zA-Z0-9]{16,32}$"
 	Method                 = "Method"
 	trademark              = "%s Version %s %s"
-	rootFolderBak          = "root_bak"
-	cipherFileBak          = "cipher_bak.json"
-	configFileBak          = "config_bak.json"
-	// Deprecated: 旧版硬编码根密钥，安全性依赖源码保密。V2 加密体系使用 OS 密钥链存储 MasterKey。
-	// 待迁移工具和相关引用整改后删除。
-	defaultRootKey        = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-	expiresAt             = "expires_at"
-	rootLen               = 72
-	cipherPathLen         = 8
-	updaterDiff           = 31536000
-	IndexInitValue        = -1
-	DefaultReadTimeout    = 10
-	DefaultConnectTimeout = 5
-	MinTimeout            = 1
-	minRetryCount         = 0
-	maxRetryCount         = 5
-	maxCustomCountPerTime = 20
-	MinFileSizeValue      = 1
-	MaxFileSizeValue      = 100
-	CustomPrefix          = "custom."
-	maxCustomParamKeyLen  = int(128)
+	expiresAt              = "expires_at"
+	IndexInitValue         = -1
+	DefaultReadTimeout     = 10
+	DefaultConnectTimeout  = 5
+	MinTimeout             = 1
+	minRetryCount          = 0
+	maxRetryCount          = 5
+	maxCustomCountPerTime  = 20
+	MinFileSizeValue       = 1
+	MaxFileSizeValue       = 100
+	CustomPrefix           = "custom."
+	maxCustomParamKeyLen   = int(128)
 )
 
 var (
@@ -148,7 +138,6 @@ var (
 	AccountAuthentication    = []string{UserNameOldParam, PasswordOldParam, DomainOldParam}
 	TokenAuthentication      = []string{XAuthTokenOldParam}
 	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoAccountName, SsoPermissionSetName}
-	DeaParams                = []string{LocalDea}
 	OperateValueList         = []string{Login, Logout}
 )
 
@@ -235,7 +224,6 @@ var (
 		AgreePrivacyStatement: GetBoolValueList,
 		AuthEncrypt:           GetBoolValueList,
 		WarningParam:          GetBoolValueList,
-		LocalDea:              util.GetDeaList,
 	}
 
 	TimeoutMap = map[string]time.Duration{

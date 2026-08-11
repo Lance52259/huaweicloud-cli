@@ -4,13 +4,15 @@ package config
 import (
 	"encoding/json"
 	"errors"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 func TestSaveTimeRecord(t *testing.T) {
@@ -77,7 +79,7 @@ func TestSetAgreePrivacyByTimeRecord_Not_Exist_Error_And_Has_Time_Record(t *test
 	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
 	assert.False(t, hasAgreePrivacy())
 	util.RemovePath(filepath.Join(common.RootPath, common.TimeRecordFile))
-	util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
+	util.RemovePath(common.ConfigPath)
 }
 
 func TestSetAgreePrivacyByTimeRecord_Other_Exist_Error_And_No_Time_Record(t *testing.T) {

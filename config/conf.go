@@ -363,10 +363,6 @@ func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 			}
 		}
 		conf.Configuration.Crypter = util.NullString
-		conf.Configuration.Nonce = util.NullString
-		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-			conf.Configuration.LocalDea = util.UnknownDea
-		}
 		if conf.Configuration.isV2Active() {
 			conf.Configuration.MasterKeySource = util.NullString
 			conf.Configuration.EncryptAlgorithm = util.NullString
@@ -390,19 +386,20 @@ func (conf *Conf) CheckConfigureFormat() {
 	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
 }
 
-// isV2ConfigFile 轻量级检查 config.json 是否为 V2 格式
-func isV2ConfigFile(path string) bool {
+// isV2ConfigFile 轻量级检查 config.json 是否为 V2 格式。
+// 返回 (true, nil) 表示 V2 格式；(false, nil) 表示非 V2 格式（如 V1）；(false, err) 表示读取或解析失败。
+func isV2ConfigFile(path string) (bool, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return false
+		return false, err
 	}
 	var probe struct {
 		ConfigVersion string `json:"configVersion"`
 	}
 	if err := json.Unmarshal(data, &probe); err != nil {
-		return false
+		return false, err
 	}
-	return probe.ConfigVersion == "2"
+	return probe.ConfigVersion == "2", nil
 }
 
 // GetLocalConfiguration 从根路径获取config文件内容
@@ -411,58 +408,25 @@ func (conf *Conf) GetLocalConfiguration() {
 		conf.Configuration = &configuration{}
 	}
 
-	// 先做轻量级解析，检查 configVersion 是否为 "2"
-	// V2 配置的 localDea 字段存储的是算法名（如 "AES-256-GCM"），
-	// 无法被 V1 的 Dea.UnmarshalText 解析，因此必须在反序列化前判断版本
-	if isV2ConfigFile(common.ConfigPath) {
-		conf.loadV2Configuration()
+	if !util.IsPathExist(common.ConfigPath) {
+		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 		return
 	}
 
-	err := readConfigureFile(common.ConfigPath, conf.Configuration)
-	if err != nil {
-		conf.GetErr = util.UseTagError(err)
-		return
-	}
-
-	saveFlag := conf.Configuration.assignDefaultValue()
-	_, conf.GetErr = os.Stat(common.CipherFilePath)
-
-	// 给盐值赋值安全随机数
-	nonceStr := conf.Configuration.Nonce
-	if nonceStr == util.NullString {
-		conf.Configuration.Nonce = util.Nonce
-		saveFlag = true
-	}
-
-	// 如果字段CryptKey长度为GCMNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-	if len(conf.Configuration.CryptKey) == util.GCMNonceLen && os.IsNotExist(conf.GetErr) {
-		conf.GetErr = conf.Configuration.upgradeOldConf()
-		return
-	}
-	var ck CipherKey
-	if err = getCipherKeyRoots(common.CipherFilePath, &ck); err != nil {
-		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
-		return
-	}
-
-	rootCryptKey := util.CreateCryptKey(conf.Configuration.LocalDea, ck.roots, conf.Configuration.Nonce)
-	cryptKey, err := conf.Configuration.getDecryptCryptKey([]byte(rootCryptKey))
+	// V2 配置检测通过则加载 V2 配置
+	isV2, err := isV2ConfigFile(common.ConfigPath)
 	if err != nil {
 		conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 			util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
 		return
 	}
-	// 给configuration的Crypter字段赋值明文
-	conf.Configuration.Crypter = string(cryptKey)
-	if saveFlag {
-		if conf.GetErr = saveConfiguration(conf.Configuration); conf.GetErr != nil {
-			return
-		}
-		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
-		resetPromptNetwork()
+	if isV2 {
+		conf.loadV2Configuration()
+		return
 	}
-	util.ClearByteMemory(cryptKey)
+
+	// 检测到 V1 旧版配置格式，引导用户使用迁移工具
+	conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_V1_CONFIG_DETECTED, util.CliShortName))
 }
 
 func (conf *Conf) loadV2Configuration() {
@@ -661,5 +625,12 @@ func copyFile(src, dst string) error {
 
 // CreateConfiguration 创建默认算法(国际算法)的configuration对象
 func (conf *Conf) CreateConfiguration() {
-	conf.Configuration, conf.GetErr = createConfigurationByDea(util.IntlDea)
+	c, err := createConfigureByParam(common.InputParams{})
+	if err != nil {
+		conf.Configuration = createDefaultConfiguration()
+		conf.GetErr = err
+		return
+	}
+	conf.Configuration = c
+	conf.GetErr = nil
 }

@@ -3,12 +3,14 @@ package cli
 
 import (
 	"fmt"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"testing"
 )
 
 func TestConvertArProfileToAKSKProfile_NoAssumeRoleProfile(t *testing.T) {
@@ -185,10 +187,11 @@ func TestGetAssumeRoleAKFromResponse_AKSKNoString(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR)))
 }
 
+// TestGetAssumeRoleAKFromResponse 验证从 AssumeRole 响应解析 AK/SK 并用 V2 临时配置加密存储
 func TestGetAssumeRoleAKFromResponse(t *testing.T) {
 	agProfile := &config.Profile{}
 	responseBodyMap := map[string]interface{}{}
-	err := agProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	err := agProfile.SetKeyForTempConfig(util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return

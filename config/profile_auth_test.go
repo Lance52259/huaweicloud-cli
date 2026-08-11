@@ -3,10 +3,12 @@ package config
 
 import (
 	"fmt"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/util"
-	"testing"
 )
 
 var tokenParamMap = common.InputParams{
@@ -450,7 +452,7 @@ func TestGetSecToken_Error(t *testing.T) {
 }
 
 func TestCheckOldAkSk(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	profile := Profile{ProfileName: DefaultStr}
 	profile.config = c

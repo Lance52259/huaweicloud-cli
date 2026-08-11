@@ -2,14 +2,15 @@
 package main
 
 import (
+	"io"
+	"os"
+	"runtime/debug"
+
 	"hwcloudcli/cli"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
-	"io"
-	"os"
-	"runtime/debug"
 )
 
 func initCli() (*model.Context, error) {
@@ -65,9 +66,6 @@ func main() {
 	if !model.IsConfigureCommand(os.Args) && !config.ConfirmAccessToNetwork(ctx.Command.Conf) {
 		return
 	}
-
-	// 如果Cipher文件存在，检查是否需要更新
-	config.UpdateCipher(ctx.Command.Conf)
 
 	cli.ProcessCommand(ctx, os.Args)
 }

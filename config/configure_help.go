@@ -82,7 +82,6 @@ func getConfigParamDescTip() map[string]string {
 		ReadTimeoutParam:      util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutParam:   util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
 		RetryCountParam:       util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
-		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
 		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
 		SsoAccountName:        util.GetMessage(util.MSG_SSO_ACCOUNT_NAME_TIPS),
@@ -293,7 +292,6 @@ func GetConfigureSetParams() []string {
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
 		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, WarningParam, AuthEncrypt}
 	configureSetParams = addPrivacyParamByStation(configureSetParams)
-	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
 
@@ -302,15 +300,6 @@ func addPrivacyParamByStation(params []string) []string {
 	if !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
 		// 添加是否同意隐私声明相关参数
 		return append(params, AgreePrivacyStatement)
-	}
-	return params
-}
-
-// AddDeaParamByStation 根据不同的station添加dea相关参数
-func AddDeaParamByStation(params []string) []string {
-	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
-		// 中国站添加dea相关参数
-		return append(params, DeaParams...)
 	}
 	return params
 }

@@ -3,16 +3,19 @@ package cli
 
 import (
 	"fmt"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"testing"
 )
 
+// TestBuildEcsAgProfile 验证 buildEcsAgProfile 在无效请求协议下返回错误和空 profile
 func TestBuildEcsAgProfile(t *testing.T) {
-	profile, err := buildEcsAgProfile(util.IntlDea, util.TrueStr)
+	profile, err := buildEcsAgProfile(util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 	assert.Equal(t, util.NullString, profile.AccessKeyId)
@@ -28,6 +31,7 @@ func TestGetEcsAgTempAKSK(t *testing.T) {
 	assert.Equal(t, util.NullString, profile.SecretAccessKey)
 }
 
+// TestGetAgCredentialFromResponse 验证 getAgCredFromResponse 解析 ECS agency 凭证响应并设置 V2 临时配置
 func TestGetAgCredentialFromResponse(t *testing.T) {
 	agProfile := &config.Profile{}
 	responseBodyMap := map[string]interface{}{}
@@ -46,7 +50,7 @@ func TestGetAgCredentialFromResponse(t *testing.T) {
 	err = getAgCredFromResponse(responseBodyMap, agProfile)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR)))
 
-	err = agProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	err = agProfile.SetKeyForTempConfig(util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -487,19 +491,6 @@ func TestBuildGlobalScopeForAgToken(t *testing.T) {
 	targetParams := common.InputParams{}
 	buildGlobalScopeForAgToken(params, targetParams)
 	assert.Len(t, targetParams, 2)
-}
-
-func TestGetCtxLocalDea(t *testing.T) {
-	ctx, err := prepareContextForTest(nil)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
-	ctx.Command.Conf.Configuration.LocalDea = util.GMDea
-	assert.Equal(t, util.GMDea, getCtxLocalDea(ctx))
-	ctx.Command.Conf.Configuration = nil
-	assert.Equal(t, util.IntlDea, getCtxLocalDea(ctx))
 }
 
 func TestGetCtxAuthEncrypt_Default(t *testing.T) {

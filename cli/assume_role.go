@@ -5,13 +5,14 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"io"
-	"net/http"
-	"strconv"
 )
 
 // 命令中Auth参数只有cli-profile/默认profile,且当前配置项为AssumeRole模式时,根据其委托参数获取委托方的临时AKSK,将其设置到当前配置项中,并切换当前配置项的模式
@@ -193,5 +194,5 @@ func buildTempArProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.AkSk
-	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx), getCtxAuthEncrypt(ctx))
+	return ctx.Command.Profile.SetKeyForTempConfig(getCtxAuthEncrypt(ctx))
 }

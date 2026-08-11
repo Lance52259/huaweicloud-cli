@@ -9,28 +9,14 @@ import (
 	"hwcloudcli/util"
 )
 
-// encryptData 统一加密入口，V2 激活时使用 V2 路径，否则回退旧版
+// encryptData 统一加密入口，使用 V2 路径
 func (p *Profile) encryptData(plaintext []byte) (string, error) {
-	if p.config.isV2Active() {
-		return p.encryptV2(plaintext)
-	}
-	cryptData, err := util.GetDeaEncryptor(p.config.LocalDea).Encrypt(plaintext, []byte(p.config.Crypter), []byte(p.config.Nonce))
-	if err != nil {
-		return "", err
-	}
-	return base64Encode(cryptData), nil
+	return p.encryptV2(plaintext)
 }
 
-// decryptData 统一解密入口，V2 激活时使用 V2 路径，否则回退旧版
+// decryptData 统一解密入口，使用 V2 路径
 func (p *Profile) decryptData(data string) ([]byte, error) {
-	if p.config.isV2Active() {
-		return p.decryptV2(data)
-	}
-	dataBytes, err := base64Decode(data)
-	if err != nil {
-		return nil, err
-	}
-	return util.GetDeaEncryptor(p.config.LocalDea).Decrypt(dataBytes, []byte(p.config.Crypter), []byte(p.config.Nonce))
+	return p.decryptV2(data)
 }
 
 func (p *Profile) encryptV2(plaintext []byte) (string, error) {
@@ -59,10 +45,14 @@ func (p *Profile) decryptV2(data string) ([]byte, error) {
 	defer util.ClearByteMemory(keyCopy)
 	decryptor, err := v2.NewV2Decryptor(keyCopy, p.config.v2Algorithm)
 	if err != nil {
-		return nil, err
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_V2_DECRYPT_FAILED, err.Error()))
 	}
 	defer decryptor.Destroy()
-	return decryptor.Decrypt(dataBytes)
+	plaintext, err := decryptor.Decrypt(dataBytes)
+	if err != nil {
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_V2_DECRYPT_FAILED, err.Error()))
+	}
+	return plaintext, nil
 }
 
 // GetToken 获取解密后token

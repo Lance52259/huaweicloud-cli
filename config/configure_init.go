@@ -23,7 +23,7 @@ func InitConfigure() {
 	}
 	var err error
 	var allCleared bool
-	if util.IsPathExist(common.CipherFilePath, common.ConfigPath, common.RootFolderPath, common.ConfigExtPath) {
+	if util.IsPathExist(common.ConfigPath, common.ConfigExtPath) {
 		if !util.IsMutual && !isNeedInit() {
 			return
 		}
@@ -68,9 +68,8 @@ func normalInit(paramMap common.InputParams) {
 		showInitSuccess()
 		return
 	}
-	util.CLIDebug("V2 initialization failed, falling back to V1: " + err.Error())
-	util.Warnln(util.GetMessageWithOneParam(util.MSG_V2_INIT_FAILED_FALLBACK_V1, util.CliShortName))
-	normalInitV1(paramMap)
+	util.CLIDebug("V2 initialization failed: " + err.Error())
+	util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_V2_NOT_ACTIVE_SAVE, util.CliShortName)))
 }
 
 func showInitSuccess() {
@@ -95,34 +94,6 @@ func normalInitV2(paramMap common.InputParams) error {
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
 	})
-}
-
-func normalInitV1(paramMap common.InputParams) {
-	c, err := createConfigurationByDea(util.IntlDea)
-	if err != nil {
-		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
-		return
-	}
-	skpValue := util.FalseStr
-	if util.IsBetaEnvironment() {
-		skpValue = util.TrueStr
-	}
-
-	profile := Profile{config: c, AuthMode: common.AkSk, ProfileName: DefaultStr, SkipSecureVerify: skpValue}
-	if err = setProfileValue(paramMap, &profile); err != nil {
-		util.Errorln(err)
-		return
-	}
-
-	c.addProfile(profile)
-	c.setCurrentProfile(DefaultStr)
-	if err = saveConfiguration(c); err != nil {
-		removeConfigFiles()
-		util.Errorln(err)
-		return
-	}
-
-	showInitSuccess()
 }
 
 func getInitParam(paramMap common.InputParams, paramKey string) error {
@@ -216,12 +187,10 @@ func isNeedInit() bool {
 func removeAllConfigFiles() (bool, error) {
 	var err error
 	allCleared := true
-	for _, path := range []string{common.ConfigPath, common.ConfigExtPath, common.CipherFilePath, common.RootFolderPath} {
-		if path == common.ConfigPath || path == common.ConfigExtPath {
-			writeContentToFile(fixedContentWriter{content: "0"}, path)
-			writeContentToFile(fixedContentWriter{content: "1"}, path)
-			writeContentToFile(randomContentWriter{}, path)
-		}
+	for _, path := range []string{common.ConfigPath, common.ConfigExtPath} {
+		writeContentToFile(fixedContentWriter{content: "0"}, path)
+		writeContentToFile(fixedContentWriter{content: "1"}, path)
+		writeContentToFile(randomContentWriter{}, path)
 		if err = os.RemoveAll(path); err != nil {
 			allCleared = false
 			if path == common.ConfigPath {
@@ -231,20 +200,18 @@ func removeAllConfigFiles() (bool, error) {
 		}
 	}
 	cleanupV2Keychain()
+	cleanupV1LegacyFiles()
 	return allCleared, nil
 }
 
 // 处理删除配置文件的错误
 func handleClearConfigureError(err error, path string) string {
 	if os.IsPermission(err) {
-		if path == common.RootFolderPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR, common.RootFolderPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
-		} else if path == common.ConfigPath {
+		if path == common.ConfigPath {
 			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		} else if path == common.ConfigExtPath {
 			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigExtPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 		}
-		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.CipherFilePath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return err.Error()
 }

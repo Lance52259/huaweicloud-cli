@@ -149,7 +149,6 @@ func configDictCN() {
 	dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,请输入%s认证模式相关的认证参数,或指定'--cli-mode=ecsAgency'"
 	dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持%s的值,支持的值为:%s"
 	dictCN[MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR] = "不支持配置文件中%s的值,支持的值为:%s.您可以运行`%s configure set --%s=value`修改其值"
-	dictCN[MSG_CONFIG_DEA_VALUE_UNSUPPORT_ERROR] = "localDea的值不合法,请您执行`%s configure init`重新初始化配置"
 	dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,默认配置项为%s"
 	dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功"
 	dictCN[MSG_CONFIGURE_DELETE_SUCCESS] = "已删除所有配置信息"
@@ -194,6 +193,8 @@ func configDictCN() {
 	dictCN[MSG_V2_ROTATE_KEY_FAILED] = "密钥轮转失败:%s"
 	dictCN[MSG_V2_ROTATE_KEY_PASSWORD_REQUIRED] = "非交互模式下需要主密码才能轮转密钥"
 	dictCN[MSG_V2_ROTATE_KEY_USAGE_TIPS] = "轮转CryptKey,用现有MasterKey重新封装新CryptKey并重新加密所有凭据"
+	dictCN[MSG_V1_CONFIG_DETECTED] = "检测到旧版配置格式,请使用配置迁移工具升级到V2加密格式,如有需要请执行`%s configure init`"
+	dictCN[MSG_V2_NOT_ACTIVE_SAVE] = "配置未初始化,请执行`%s configure init`初始化配置"
 }
 
 func metaDictCN() {
@@ -295,7 +296,6 @@ func usageDictCN() {
 	dictCN[MSG_QUERY_USAGE_TIPS] = "筛选响应数据的JMESPath路径"
 	dictCN[MSG_OFFLINE_USAGE_TIPS] = "是否使用离线模式%s"
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
-	dictCN[MSG_LOCAL_DEA_USAGE_TIPS] = "本地数据的加密算法%s"
 	dictCN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "配置文件中的认证信息是否加密存储%s,默认值%s"
 	dictCN[MSG_OPERATE_USAGE_TIPS] = "操作%s,默认值%s"
 }
@@ -405,6 +405,7 @@ func otherDictCN() {
 	dictCN[MSG_SERVICE_INVALID_ERROR] = "不支持的服务名称:%s"
 	dictCN[MSG_ASSOCIATION_OPERATIONS_TIPS] = "你可能是需要使用如下operation:"
 	dictCN[MSG_CONFIG_SET_FAILED] = "设置配置信息失败,请重试"
+	dictCN[MSG_RANDOM_GENERATION_FAILED] = "生成随机数据失败,请重试"
 	dictCN[MSG_USAGE_TIPS] = "用法:"
 	dictCN[MSG_SIMPLE_TIPS] = "示例:"
 	dictCN[MSG_OPTIONS_TIPS] = "参数选项:"
@@ -547,5 +548,5 @@ func skeletonDictCN() {
 	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
 	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
-	dictCN[MSG_V2_INIT_FAILED_FALLBACK_V1] = "%s V2加密初始化失败，已回退到V1模式"
+	dictCN[MSG_V2_DECRYPT_FAILED] = "解密失败:%s"
 }

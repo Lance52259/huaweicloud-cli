@@ -4,16 +4,18 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
-	"io"
-	"net/http"
-	"strconv"
-	"testing"
 )
 
 func TestBuildAccountTokenMap(t *testing.T) {
@@ -110,9 +112,10 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 	assert.Equal(t, expect, paramSlice)
 }
 
+// TestReplaceExchangeTokenParam 验证 ReplaceExchangeTokenParam 用 V2 临时配置加密交换 token 参数
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := anonymousProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	err := anonymousProfile.SetKeyForTempConfig(util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -656,9 +659,10 @@ func TestProfileNotExistError(t *testing.T) {
 	assert.True(t, isExistErr)
 }
 
+// TestBuildProfileByEcsAgency 验证 buildProfileByEcsAgency 在无效请求协议下返回错误
 func TestBuildProfileByEcsAgency(t *testing.T) {
 	tempProfile := &config.Profile{Region: "cn-north-7"}
-	err := buildProfileByEcsAgency(tempProfile, util.IntlDea, util.TrueStr)
+	err := buildProfileByEcsAgency(tempProfile, util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
 

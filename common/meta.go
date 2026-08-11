@@ -39,12 +39,12 @@ func setDefaultPath() error {
 	RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
 	LogPath = filepath.Join(RootPath, logPathName)
 	_ = util.MakeDirIfNotExist(RootPath, LogPath)
-	CipherFilePath = filepath.Join(RootPath, cipherFile)
 	ConfigPath = filepath.Join(RootPath, configFile)
 	ConfigExtPath = filepath.Join(RootPath, configExtFile)
 	ConfigUnrecoverablePath = filepath.Join(RootPath, configUnrecoverableFile)
 	ConfigExtUnrecoverablePath = filepath.Join(RootPath, configExtUnrecoverableFile)
-	RootFolderPath = filepath.Join(RootPath, cipherRoot)
+	V1CipherFilePath = filepath.Join(RootPath, v1CipherFile)
+	V1RootFolderPath = filepath.Join(RootPath, v1RootDir)
 	return nil
 }
 
