@@ -37,10 +37,6 @@ if [ ${Station} == "cn" ] || [ ${Station} == "intl" ] ||  [ ${Station} == "europ
 else
   cliName=${Station}
 fi
-// obsutil 修改了依赖包
-go mod tidy
-chmod -R 755 /home/admin
-sudo echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>${cheggaaa_package_dir}template.go
 
 cli_env_suffix=""
 if [ ${Environment} == "beta" ] ||  [ ${Environment} == "gamma" ]; then

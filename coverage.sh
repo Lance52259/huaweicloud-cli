@@ -18,9 +18,6 @@ go install github.com/alexec/junit2html@v0.1.0
 go install github.com/vakenbolt/go-test-report@v0.9.3
 export PATH=$PATH:/root/go/bin/:/usr/local/go/bin
 export GOMODCACHE=/home/admin/go_workspace
-go mod tidy
-chmod -R 755 /home/admin
-echo "var UnsafeDefaultTemplateFuncs = defaultTemplateFuncs" >>/home/admin/go_workspace/github.com/cheggaaa/pb/v3@v3.1.4/template.go
 mkdir Coverage-Report
 # 开始执行ut
 echo "-- go test --"

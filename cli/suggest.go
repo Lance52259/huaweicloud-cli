@@ -89,7 +89,6 @@ func getSystemCommandMap() map[string]string {
 		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIPS),
 		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIPS),
 		model.TemplateOperate:     util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS),
-		model.ObsOperate:          util.GetMessage(util.MSG_OBS_HELP_TIPS),
 	}
 }
 

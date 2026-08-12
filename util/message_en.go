@@ -419,8 +419,7 @@ func otherDictEN() {
 	dictEN[MSG_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using %s, ensure that the input file does not exceed 20 MB."
 	dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse parameter file %s due to invalid parameters."
 	dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-	dictEN[MSG_OBS_HELP_TIPS] = "Object Storage Service."
-
+	dictEN[MSG_OBS_MIGRATE_TIPS] = "For Object Storage Service, please use the obsutil command-line tool. Official documentation: https://support.huaweicloud.com/intl/en-us/utiltg-obs/obs_11_0001.html"
 }
 
 func templateDictEN() {

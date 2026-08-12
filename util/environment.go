@@ -33,9 +33,6 @@ var (
 	// ChangeSupportUrlStation 支持双语support文档，需要按用户设置语言切换URL的站点
 	ChangeSupportUrlStation = []string{g42Station, caeStation, intlStation, feStation}
 
-	// SupportObsStation 支持OBS服务的站点
-	SupportObsStation = []string{cnStation, g42Station, intlStation}
-
 	// SupportTemplateStation 支持template命令的站点
 	SupportTemplateStation = []string{cnStation}
 

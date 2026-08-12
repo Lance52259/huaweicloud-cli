@@ -322,7 +322,7 @@ const (
 	MSG_CONFIGURE_INIT_FIRST_TIPS                          = "CONFIGURE_INIT_FIRST_TIPS"
 	MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR                      = "MORE_THAN_ONE_AUTH_TYPE_ERROR"
 	MSG_TEMPLATE_HELP_TIPS                                 = "TEMPLATE_HELP_TIPS"
-	MSG_OBS_HELP_TIPS                                      = "OBS_HELP_TIPS"
+	MSG_OBS_MIGRATE_TIPS                                   = "OBS_MIGRATE_TIPS"
 	MSG_INVALID_REQUEST_HOST_ERROR                         = "INVALID_REQUEST_HOST_ERROR"
 	MSG_TEMPLATE_LIST_USAGE_TIPS                           = "TEMPLATE_LIST_USAGE_TIPS"
 	MSG_TEMPLATE_DOWNLOAD_USAGE_TIPS                       = "TEMPLATE_DOWNLOAD_USAGE_TIPS"

@@ -4,14 +4,10 @@ github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/Netflix/go-expect v0.0.0-20220104043353-73e0943537d2 h1:+vx7roKuyA63nhn5WAunQHLTznkw5W8b1Xc0dNjp83s=
 github.com/Netflix/go-expect v0.0.0-20220104043353-73e0943537d2/go.mod h1:HBCaDeC1lPdgDeDbhX8XFpy1jqjK0IBG8W5K+xYqA0w=
-github.com/VividCortex/ewma v1.2.0 h1:f58SaIzcDXrSy3kWaHNvuJgJ3Nmz59Zji6XoJR/q1ow=
-github.com/VividCortex/ewma v1.2.0/go.mod h1:nz4BbCtbLyFDeC9SUHbtcT5644juEuWfUAUnGx7j5l4=
 github.com/agiledragon/gomonkey/v2 v2.13.0 h1:B24Jg6wBI1iB8EFR1c+/aoTg7QN/Cum7YffG8KMIyYo=
 github.com/agiledragon/gomonkey/v2 v2.13.0/go.mod h1:ap1AmDzcVOAz1YpeJ3TCzIgstoaWLA6jbbgxfB4w2iY=
 github.com/c-bata/go-prompt v0.2.6-h1 h1:yO8WA95SvP6OG2Nt9QyZn0i7pb25eUKF/90XDldvlf4=
 github.com/c-bata/go-prompt v0.2.6-h1/go.mod h1:vFnjEGDIIA/Lib7giyE4E9c50Lvl8j0S+7FVlAwDAVw=
-github.com/cheggaaa/pb/v3 v3.1.4 h1:DN8j4TVVdKu3WxVwcRKu0sG00IIU6FewoABZzXbRQeo=
-github.com/cheggaaa/pb/v3 v3.1.4/go.mod h1:6wVjILNBaXMs8c21qRiaUM8BR82erfgau1DQ4iUXmSA=
 github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 h1:LdXxtjzvZYhhUaonAaAKArG3pyC67kGL3YY+6hGG8G4=
 github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28/go.mod h1:BVjHeAH+rl9rs6f+QIpeRl0tfu10SXn1pUSa5PVGJng=
 github.com/clbanning/mxj/v2 v2.7.0 h1:WA/La7UGCanFe5NpHF0Q3DNtnCsVoxbPKuyBNHWRyME=
@@ -252,10 +248,6 @@ huaweicloud.com/cce/commons/violin v1.0.96 h1:AOZHEO72EkM3EhaS60inHvGuH4TUUXN5Xu
 huaweicloud.com/cce/commons/violin v1.0.96/go.mod h1:AWnk/XbgQKoT65mNSUupXZIw+TqWkPHhVMxQq0cirTM=
 huaweicloud.com/cmp/ccms/ccms-sdk/ccms-go-sdk v1.13.0 h1:9HZDmwLVKcRwBkYsd96VohNGnqiKU4HL6KurQkw2/Zg=
 huaweicloud.com/cmp/ccms/ccms-sdk/ccms-go-sdk v1.13.0/go.mod h1:Q0k2MOwPczItc/CMdzBcHH+1qyy2oRa7GjipYgHYLek=
-huaweicloud.com/obs/obs-sdk-go v1.26.3-202605211500 h1:79IZsGuUSYsKLy4kfs6/VW2n5lGv/i22uvF+MTKrlVM=
-huaweicloud.com/obs/obs-sdk-go v1.26.3-202605211500/go.mod h1:o48PJUeReOhiojxYMpWUSGXfXgQQlrdiFewV55wF9W8=
-huaweicloud.com/obs/obs-util v0.0.5-202606261000-202606261000 h1:+JTomR08Npauf2bjprolEqDQGaBwBeLBMRaiFNaX8+w=
-huaweicloud.com/obs/obs-util v0.0.5-202606261000-202606261000/go.mod h1:JbadZ5eH4KXM9DWwM3v+Tma0eliGH+kj4IaA91p8m7I=
 huaweicloud.com/wushan/core v1.20.1 h1:Gi+3wtZ1x6cFu3hJtBVt53A/JJ+s1WZIBgDsLss9DGw=
 huaweicloud.com/wushan/core v1.20.1/go.mod h1:xGYx2Sdt35V2g7AyNdXFZXRHbOp8yVMn9Sac9sT1Q88=
 huaweicloud.com/wushan/extension/cache v1.20.1 h1:CPdJQ5M5hyYiGvVFnGQlInN8UJ0I/zlttRrDH2SG46I=
