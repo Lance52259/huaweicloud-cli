@@ -95,6 +95,7 @@ const (
 	TestOperation          = "test"
 	ClearOperation         = "clear"
 	SsoOperation           = "sso"
+	RotateKeyOperation     = "rotate-key"
 	DownloadOperation      = "download"
 	Description            = "Description"
 	Params                 = "Params"
@@ -158,14 +159,15 @@ var (
 	}
 
 	ConfigureOperationHelpMap = map[string]func(io.Writer){
-		InitOperation:   configureInitHelp,
-		SetOperation:    configureSetHelp,
-		ShowOperation:   configureShowHelp,
-		ListOperation:   configureListHelp,
-		DeleteOperation: configureDeleteHelp,
-		TestOperation:   configureTestHelp,
-		ClearOperation:  configureClearHelp,
-		SsoOperation:    configureSsoHelp,
+		InitOperation:      configureInitHelp,
+		SetOperation:       configureSetHelp,
+		ShowOperation:      configureShowHelp,
+		ListOperation:      configureListHelp,
+		DeleteOperation:    configureDeleteHelp,
+		TestOperation:      configureTestHelp,
+		ClearOperation:     configureClearHelp,
+		SsoOperation:       configureSsoHelp,
+		RotateKeyOperation: configureRotateKeyHelp,
 	}
 
 	AKSKConfigureParamMessage = map[string]string{

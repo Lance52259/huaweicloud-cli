@@ -333,8 +333,8 @@ func TestV2LoadKeychainNotFound(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     "TESTAKIDEXAMPLE",
-		SecretAccessKey: "TESTSKEXAMPLE",
+		AccessKeyId:     testAK,
+		SecretAccessKey: testSK,
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -358,8 +358,8 @@ func TestV2LoadKeychainCorrupted(t *testing.T) {
 	mgr := NewV2ConfigManagerWithBackend(configPath, extConfigPath, backend)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     "TESTAKIDEXAMPLE",
-		SecretAccessKey: "TESTSKEXAMPLE",
+		AccessKeyId:     testAK,
+		SecretAccessKey: testSK,
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -383,8 +383,8 @@ func TestV2LoadCrypterBrokenKeyring(t *testing.T) {
 	mgr := NewV2ConfigManagerWithBackend(configPath, extConfigPath, backend)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     "TESTAKIDEXAMPLE",
-		SecretAccessKey: "TESTSKEXAMPLE",
+		AccessKeyId:     testAK,
+		SecretAccessKey: testSK,
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,

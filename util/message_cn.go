@@ -189,6 +189,11 @@ func configDictCN() {
 	dictCN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "主密钥丢失,配置无法恢复。配置文件备份失败,请手动备份%s后再执行`%s configure init`重新初始化配置"
 	dictCN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "非交互模式下需要主密码,请执行`%s configure init`重新初始化配置"
 	dictCN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "主密码多次验证失败,配置无法恢复。是否备份当前配置文件？(y/n): "
+	dictCN[MSG_V2_ROTATE_KEY_SUCCESS] = "密钥轮转成功"
+	dictCN[MSG_V2_ROTATE_KEY_NOT_V2] = "当前配置不支持密钥轮转,仅V2加密模式支持"
+	dictCN[MSG_V2_ROTATE_KEY_FAILED] = "密钥轮转失败:%s"
+	dictCN[MSG_V2_ROTATE_KEY_PASSWORD_REQUIRED] = "非交互模式下需要主密码才能轮转密钥"
+	dictCN[MSG_V2_ROTATE_KEY_USAGE_TIPS] = "轮转CryptKey,用现有MasterKey重新封装新CryptKey并重新加密所有凭据"
 }
 
 func metaDictCN() {

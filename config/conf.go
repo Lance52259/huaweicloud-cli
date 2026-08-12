@@ -573,6 +573,8 @@ func loadV2WithPasswordRetry(mgr *V2ConfigManager, source string) (*LoadResult, 
 	return nil, ErrV2CrypterBroken
 }
 
+var readMasterPasswordFunc = readMasterPassword
+
 func readMasterPassword() ([]byte, error) {
 	util.QuestionWithOutLineWrap(util.GetMessage(util.MSG_V2_MASTER_PASSWORD_INPUT))
 	input, err := term.ReadPassword(int(os.Stdin.Fd()))

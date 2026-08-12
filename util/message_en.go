@@ -189,6 +189,11 @@ func configDictEN() {
 	dictEN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "The master key is lost and the configuration cannot be recovered. Backup failed. Please manually back up %s, then run `%s configure init` to reinitialize."
 	dictEN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "Master password is required in non-interactive mode. Run `%s configure init` to reinitialize."
 	dictEN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "Master password verification failed multiple times. The configuration cannot be recovered. Backup the current configuration file? (y/n): "
+	dictEN[MSG_V2_ROTATE_KEY_SUCCESS] = "CryptKey rotation completed successfully"
+	dictEN[MSG_V2_ROTATE_KEY_NOT_V2] = "Key rotation is only supported in V2 encryption mode"
+	dictEN[MSG_V2_ROTATE_KEY_FAILED] = "CryptKey rotation failed: %s"
+	dictEN[MSG_V2_ROTATE_KEY_PASSWORD_REQUIRED] = "Master password is required to rotate key in non-interactive mode"
+	dictEN[MSG_V2_ROTATE_KEY_USAGE_TIPS] = "Rotate CryptKey: re-seal a new CryptKey with the existing MasterKey and re-encrypt all credentials"
 }
 
 func metaDictEN() {

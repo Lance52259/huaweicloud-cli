@@ -4,11 +4,12 @@ package config
 
 import (
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"strconv"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 // GetShowModeList 根据站点信息构造需要展示的cli-mode列表
@@ -377,6 +378,11 @@ func configureClearHelp(write io.Writer) {
 	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand)
 }
 
+func configureRotateKeyHelp(write io.Writer) {
+	configureRotateKeyCommand := util.CliShortName + " configure rotate-key"
+	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_V2_ROTATE_KEY_USAGE_TIPS), configureRotateKeyCommand)
+}
+
 func configureHelpParamPrint(params []string, write io.Writer) {
 	for _, param := range params {
 		if util.IsElemInSlice(param, GetExpiredParams()) {
@@ -430,7 +436,8 @@ func ConfigureHelp(write io.Writer) {
 
 // GetConfigureCmd 根据不同的station获取configure命令支持的Operation
 func GetConfigureCmd() []string {
-	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
+	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation,
+		DeleteOperation, TestOperation, ClearOperation, RotateKeyOperation}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		configureCmd = append(configureCmd, SsoOperation)
 	}
