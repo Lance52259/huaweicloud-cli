@@ -12,7 +12,7 @@ import (
 var (
 	ErrMasterKeyNotFound = errors.New("master key not found in keychain")
 	ErrInvalidMasterKey  = errors.New("invalid master key")
-	ErrPasswordRequired  = errors.New("master password is required")
+	ErrPasswordRequired  = errors.New("master password is required but not provided")
 )
 
 const (
@@ -63,7 +63,7 @@ func (m *MasterKeyManager) LoadFromPassword(password []byte, params *Argon2idPar
 	}
 	salt, err := base64.StdEncoding.DecodeString(params.Salt)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %v", ErrInvalidMasterKey, err)
 	}
 	return DeriveMasterKeyFromPassword(password, salt, params), nil
 }
@@ -73,6 +73,9 @@ func (m *MasterKeyManager) Load(masterKeySource string, password []byte, params 
 	case MasterKeySourceKeyring:
 		return m.LoadFromKeychain()
 	case MasterKeySourceMasterPassword:
+		if len(password) == 0 {
+			return nil, ErrPasswordRequired
+		}
 		return m.LoadFromPassword(password, params)
 	default:
 		return nil, errors.New("unsupported masterKeySource: " + masterKeySource)

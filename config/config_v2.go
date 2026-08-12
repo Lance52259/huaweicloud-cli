@@ -5,6 +5,7 @@ package config
 import (
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"os"
 
 	"hwcloudcli/common"
@@ -20,6 +21,7 @@ const (
 var (
 	ErrV2ConfigNotInitialized = errors.New("v2 config not initialized")
 	ErrV2CrypterMissing       = errors.New("crypter field is missing in v2 config")
+	ErrV2CrypterBroken        = errors.New("failed to decrypt crypter: master key may be incorrect")
 )
 
 type V2ConfigManager struct {
@@ -249,7 +251,7 @@ func (m *V2ConfigManager) Load(password []byte) (*LoadResult, error) {
 	cryptKey, err := v2.OpenCryptKey(sealedCryptKey, masterKey)
 	if err != nil {
 		util.CLIDebug("V2 Load: failed to open cryptKey (wrong masterKey?): " + err.Error())
-		return nil, err
+		return nil, fmt.Errorf("%w: %v", ErrV2CrypterBroken, err)
 	}
 	util.CLIDebug("V2 Load: cryptKey opened successfully")
 
@@ -301,6 +303,29 @@ func (m *V2ConfigManager) Save(cfg *V2Config, cryptKey []byte, masterKey []byte)
 	}
 	cfg.Crypter = base64.StdEncoding.EncodeToString(sealedCryptKey)
 	return m.saver.Save(cfg)
+}
+
+// IsKeychainNotFoundError 判断错误是否为 keychain 中找不到 MasterKey
+func IsKeychainNotFoundError(err error) bool {
+	return errors.Is(err, securekey.ErrMasterKeyNotFound) || errors.Is(err, securekey.ErrInvalidMasterKey)
+}
+
+// IsPasswordRequiredError 判断错误是否为需要主密码但未提供
+func IsPasswordRequiredError(err error) bool {
+	return errors.Is(err, securekey.ErrPasswordRequired)
+}
+
+// IsCrypterBrokenError 判断错误是否为 CryptKey 解密失败（主密钥不正确）
+func IsCrypterBrokenError(err error) bool {
+	return errors.Is(err, ErrV2CrypterBroken)
+}
+
+// IsUnrecoverableError 判断错误是否为不可恢复（keychain 模式下密钥丢失或损坏）
+func IsUnrecoverableError(err error, masterKeySource string) bool {
+	if masterKeySource == securekey.MasterKeySourceKeyring {
+		return IsKeychainNotFoundError(err) || IsCrypterBrokenError(err)
+	}
+	return false
 }
 
 func (m *V2ConfigManager) SetLoader(loader *LoaderV2) {

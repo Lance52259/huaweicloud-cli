@@ -183,6 +183,12 @@ func configDictCN() {
 	dictCN[MSG_DELETE_FILE_ERROR] = "删除文件%s失败:%s"
 	dictCN[MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR] = "在目录%s下删除文件及文件夹失败:%s"
 	dictCN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s,请配置或在当前命令中指定"
+	dictCN[MSG_V2_MASTER_PASSWORD_INPUT] = "请输入主密码: "
+	dictCN[MSG_V2_MASTER_PASSWORD_WRONG] = "主密码错误,剩余尝试次数: %s"
+	dictCN[MSG_V2_CONFIG_UNRECOVERABLE] = "主密钥丢失,配置无法恢复。配置文件已备份至%s,请执行`%s configure init`重新初始化配置"
+	dictCN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "主密钥丢失,配置无法恢复。配置文件备份失败,请手动备份%s后再执行`%s configure init`重新初始化配置"
+	dictCN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "非交互模式下需要主密码,请执行`%s configure init`重新初始化配置"
+	dictCN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "主密码多次验证失败,配置无法恢复。是否备份当前配置文件？(y/n): "
 }
 
 func metaDictCN() {

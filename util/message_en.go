@@ -183,6 +183,12 @@ func configDictEN() {
 	dictEN[MSG_DELETE_FILE_ERROR] = "Delete file %s failed. Cause: %s"
 	dictEN[MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to delete the files and folders in %s. Cause: %s"
 	dictEN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s Configure it, or specify it in the current command."
+	dictEN[MSG_V2_MASTER_PASSWORD_INPUT] = "Enter master password: "
+	dictEN[MSG_V2_MASTER_PASSWORD_WRONG] = "Incorrect master password. Attempts remaining: %s"
+	dictEN[MSG_V2_CONFIG_UNRECOVERABLE] = "The master key is lost and the configuration cannot be recovered. Configuration files have been backed up to %s. Run `%s configure init` to reinitialize."
+	dictEN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "The master key is lost and the configuration cannot be recovered. Backup failed. Please manually back up %s, then run `%s configure init` to reinitialize."
+	dictEN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "Master password is required in non-interactive mode. Run `%s configure init` to reinitialize."
+	dictEN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "Master password verification failed multiple times. The configuration cannot be recovered. Backup the current configuration file? (y/n): "
 }
 
 func metaDictEN() {

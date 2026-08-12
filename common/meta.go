@@ -42,6 +42,8 @@ func setDefaultPath() error {
 	CipherFilePath = filepath.Join(RootPath, cipherFile)
 	ConfigPath = filepath.Join(RootPath, configFile)
 	ConfigExtPath = filepath.Join(RootPath, configExtFile)
+	ConfigUnrecoverablePath = filepath.Join(RootPath, configUnrecoverableFile)
+	ConfigExtUnrecoverablePath = filepath.Join(RootPath, configExtUnrecoverableFile)
 	RootFolderPath = filepath.Join(RootPath, cipherRoot)
 	return nil
 }

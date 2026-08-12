@@ -3,11 +3,22 @@
 package config
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"golang.org/x/term"
 
 	"hwcloudcli/common"
+	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -456,13 +467,75 @@ func (conf *Conf) GetLocalConfiguration() {
 
 func (conf *Conf) loadV2Configuration() {
 	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
+	conf.loadV2ConfigurationWithMgr(mgr)
+}
+
+func (conf *Conf) loadV2ConfigurationWithMgr(mgr *V2ConfigManager) {
 	result, err := mgr.Load(nil)
-	if err != nil {
+	if err == nil {
+		conf.applyV2LoadResult(result)
+		return
+	}
+
+	util.CLIDebug("V2 load failed: " + err.Error())
+
+	cfg, cfgErr := mgr.GetLoader().Load()
+	if cfgErr != nil {
 		conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 			util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
 		return
 	}
 
+	source := cfg.MasterKeySource
+
+	if IsUnrecoverableError(err, source) {
+		backupOk := handleV2LoadFailure(mgr, source)
+		if backupOk {
+			conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+				util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigUnrecoverablePath, util.CliShortName))
+		} else {
+			conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+				util.MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED, common.ConfigPath, util.CliShortName))
+		}
+		return
+	}
+
+	if IsPasswordRequiredError(err) || (IsCrypterBrokenError(err) && source == securekey.MasterKeySourceMasterPassword) {
+		if !util.InteractiveMode {
+			conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(
+				util.MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE, util.CliShortName))
+			return
+		}
+		result, err = loadV2WithPasswordRetry(mgr, source)
+		if err != nil {
+			if errors.Is(err, ErrV2CrypterBroken) {
+				if !confirmConfigBackup() {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigPath, util.CliShortName))
+					return
+				}
+				backupOk := handleV2LoadFailure(mgr, source)
+				if backupOk {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigUnrecoverablePath, util.CliShortName))
+				} else {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED, common.ConfigPath, util.CliShortName))
+				}
+			} else {
+				conf.GetErr = util.CliTagError(err)
+			}
+			return
+		}
+		conf.applyV2LoadResult(result)
+		return
+	}
+
+	conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
+}
+
+func (conf *Conf) applyV2LoadResult(result *LoadResult) {
 	c := V2ToConfiguration(result.Config, result.ExtConfig, result.CryptKey)
 	saveFlag := c.assignDefaultValue()
 	conf.Configuration = c
@@ -473,6 +546,115 @@ func (conf *Conf) loadV2Configuration() {
 		}
 		resetPromptNetwork()
 	}
+}
+
+func loadV2WithPasswordRetry(mgr *V2ConfigManager, source string) (*LoadResult, error) {
+	const maxRetries = 3
+	for attempt := 0; attempt < maxRetries; attempt++ {
+		password, err := readMasterPassword()
+		if err != nil {
+			return nil, err
+		}
+		result, loadErr := mgr.Load(password)
+		util.ClearByteMemory(password)
+		if loadErr == nil {
+			return result, nil
+		}
+		util.CLIDebug("V2 password retry attempt " + strconv.Itoa(attempt+1) + " failed: " + loadErr.Error())
+		if IsCrypterBrokenError(loadErr) || IsPasswordRequiredError(loadErr) {
+			if attempt < maxRetries-1 {
+				remaining := strconv.Itoa(maxRetries - attempt - 1)
+				util.Errorln(util.GetMessageWithOneParam(util.MSG_V2_MASTER_PASSWORD_WRONG, remaining))
+			}
+			continue
+		}
+		return nil, loadErr
+	}
+	return nil, ErrV2CrypterBroken
+}
+
+func readMasterPassword() ([]byte, error) {
+	util.QuestionWithOutLineWrap(util.GetMessage(util.MSG_V2_MASTER_PASSWORD_INPUT))
+	input, err := term.ReadPassword(int(os.Stdin.Fd()))
+	fmt.Println()
+	if err != nil {
+		return nil, err
+	}
+	return bytes.TrimSpace(input), nil
+}
+
+func handleV2LoadFailure(mgr *V2ConfigManager, masterKeySource string) bool {
+	util.CLIDebug("V2 config unrecoverable, backing up files and cleaning up keychain")
+	backupOk := backupUnrecoverableConfig()
+	if backupOk && masterKeySource == securekey.MasterKeySourceKeyring {
+		if err := mgr.GetMasterKeyManager().Delete(); err != nil {
+			util.CLIDebug("Failed to delete keychain entry: " + err.Error())
+		}
+	}
+	return backupOk
+}
+
+func backupUnrecoverableConfig() bool {
+	ok1, dst1 := backupFile(common.ConfigPath, common.ConfigUnrecoverablePath)
+	ok2, dst2 := backupFile(common.ConfigExtPath, common.ConfigExtUnrecoverablePath)
+
+	if ok1 && ok2 {
+		os.Remove(common.ConfigPath)
+		os.Remove(common.ConfigExtPath)
+		return true
+	}
+
+	if ok1 && dst1 != "" {
+		os.Remove(dst1)
+	}
+	if ok2 && dst2 != "" {
+		os.Remove(dst2)
+	}
+
+	return false
+}
+
+func confirmConfigBackup() bool {
+	util.QuestionWithOutLineWrap(util.GetMessage(util.MSG_V2_CONFIG_BACKUP_CONFIRM))
+	input, _, err := bufio.NewReader(os.Stdin).ReadLine()
+	if err != nil {
+		return false
+	}
+	answer := strings.ToLower(strings.TrimSpace(string(input)))
+	return answer == "y" || answer == "yes"
+}
+
+func backupFile(srcPath, dstPath string) (bool, string) {
+	if !util.IsPathExist(srcPath) {
+		return true, ""
+	}
+	finalDst := dstPath
+	if util.IsPathExist(finalDst) {
+		timestamp := time.Now().Format("20060102_150405")
+		ext := filepath.Ext(dstPath)
+		base := strings.TrimSuffix(dstPath, ext)
+		finalDst = base + "_" + timestamp + ext
+	}
+	if err := copyFile(srcPath, finalDst); err != nil {
+		util.CLIDebug("Failed to backup " + srcPath + " to " + finalDst + ": " + err.Error())
+		return false, ""
+	}
+	return true, finalDst
+}
+
+func copyFile(src, dst string) error {
+	srcFile, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer srcFile.Close()
+	dstFile, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		return err
+	}
+	defer dstFile.Close()
+	_, err = io.Copy(dstFile, srcFile)
+	return err
 }
 
 // CreateConfiguration 创建默认算法(国际算法)的configuration对象

@@ -98,6 +98,18 @@ func TestLoadByMasterPasswordSource(t *testing.T) {
 	assert.Equal(t, MasterKeyLen, len(loaded))
 }
 
+// TestLoadByMasterPasswordEmpty 验证 masterPassword 来源下空密码返回 ErrPasswordRequired
+func TestLoadByMasterPasswordEmpty(t *testing.T) {
+	mgr := NewMasterKeyManager(newMockKeychainBackend())
+
+	salt, _ := GenerateSalt()
+	saltB64 := base64.StdEncoding.EncodeToString(salt)
+	params := &Argon2idParams{Salt: saltB64, Time: 1, Memory: 1024, Threads: 1}
+
+	_, err := mgr.Load(MasterKeySourceMasterPassword, nil, params)
+	assert.Equal(t, ErrPasswordRequired, err)
+}
+
 // TestLoadInvalidSource 验证不支持的 MasterKeySource 返回错误
 func TestLoadInvalidSource(t *testing.T) {
 	mgr := NewMasterKeyManager(newMockKeychainBackend())

@@ -87,12 +87,13 @@ func normalInitV2(paramMap common.InputParams) error {
 	_, regionParam := GetReservedParamValue(paramMap, RegionOldParam)
 
 	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
+
 	return mgr.Init(InitParams{
 		AccessKeyId:     akParam.Value,
-		SecretAccessKey:  skParam.Value,
-		Region:           regionParam.Value,
-		Algorithm:        v2.AlgorithmAES256GCM,
-		MasterKeySource:  securekey.MasterKeySourceKeyring,
+		SecretAccessKey: skParam.Value,
+		Region:          regionParam.Value,
+		Algorithm:       v2.AlgorithmAES256GCM,
+		MasterKeySource: securekey.MasterKeySourceKeyring,
 	})
 }
 
@@ -229,6 +230,7 @@ func removeAllConfigFiles() (bool, error) {
 			util.Errorln(handleClearConfigureError(err, path))
 		}
 	}
+	cleanupV2Keychain()
 	return allCleared, nil
 }
 

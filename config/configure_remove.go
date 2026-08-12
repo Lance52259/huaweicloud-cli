@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"hwcloudcli/common"
+	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -77,4 +78,16 @@ func removeConfigFiles() {
 	safeDeleteFile(common.ConfigPath)
 	safeDeleteFile(common.ConfigExtPath)
 	util.RemovePath(common.CipherFilePath, common.RootFolderPath)
+	cleanupV2Keychain()
+}
+
+func cleanupV2Keychain() {
+	cleanupV2KeychainWithBackend(&securekey.DefaultKeychainBackend{})
+}
+
+func cleanupV2KeychainWithBackend(backend securekey.KeychainBackend) {
+	mgr := securekey.NewMasterKeyManager(backend)
+	if err := mgr.Delete(); err != nil {
+		util.CLIDebug("Keychain cleanup: " + err.Error())
+	}
 }

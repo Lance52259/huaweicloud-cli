@@ -3,53 +3,57 @@
 package common
 
 var (
-	RootPath       string
-	LogPath        string
-	MetadataPath   string
-	TemplatePath   string
-	CipherFilePath string
-	ConfigPath     string
-	ConfigExtPath  string
-	RootFolderPath string
+	RootPath                   string
+	LogPath                    string
+	MetadataPath               string
+	TemplatePath               string
+	CipherFilePath             string
+	ConfigPath                 string
+	ConfigExtPath              string
+	ConfigUnrecoverablePath    string
+	ConfigExtUnrecoverablePath string
+	RootFolderPath             string
 )
 
 const (
-	ServiceListFile         = "services.json"
-	ServiceListCnFile       = "services_cn.json"
-	ServiceListEnFile       = "services_en.json"
-	ServiceListOriginCnFile = "services_origin_cn.json"
-	ServiceListOriginEnFile = "services_origin_en.json"
-	TimeRecordFile          = "timeRecord.json"
-	VersionsOriginCnFile    = "versions_origin_cn.json"
-	VersionsOriginEnFile    = "versions_origin_en.json"
-	ApiListFile             = "apis.json"
-	ApiListCnFile           = "apis_cn.json"
-	ApiListEnFile           = "apis_en.json"
-	ApiListOriginCnFile     = "apis_origin_cn.json"
-	ApiListOriginEnFile     = "apis_origin_en.json"
-	EndpointFile            = "endpoint.json"
-	EndpointsCnFile         = "endpoints_cn.json"
-	EndpointsEnFile         = "endpoints_en.json"
-	EndpointsOriginCnFile   = "endpoints_origin_cn.json"
-	EndpointsOriginEnFile   = "endpoints_origin_en.json"
-	RegionListFile          = "regionlist"
-	RegionListDir           = "region_list"
-	logPathName             = "log"
-	cipherRoot              = "root"
-	cipherFile              = "cipher.json"
-	configFile              = "config.json"
-	configExtFile           = "config_ext.json"
-	OnlineMetaRepo          = "metaRepo"
-	OfflineMetaRepo         = "metaOrigin"
-	TemplateMeta            = "template"
-	YamlSuffix              = ".yaml"
-	JsonSuffix              = ".json"
-	BckSuffix               = ".bck"
-	ApiPosParam             = "api"
-	SystemPosParam          = "sys"
-	SysAndApiPosParam       = "both"
-	CommonFormat            = "common"
-	PasswordFormat          = "password"
+	ServiceListFile            = "services.json"
+	ServiceListCnFile          = "services_cn.json"
+	ServiceListEnFile          = "services_en.json"
+	ServiceListOriginCnFile    = "services_origin_cn.json"
+	ServiceListOriginEnFile    = "services_origin_en.json"
+	TimeRecordFile             = "timeRecord.json"
+	VersionsOriginCnFile       = "versions_origin_cn.json"
+	VersionsOriginEnFile       = "versions_origin_en.json"
+	ApiListFile                = "apis.json"
+	ApiListCnFile              = "apis_cn.json"
+	ApiListEnFile              = "apis_en.json"
+	ApiListOriginCnFile        = "apis_origin_cn.json"
+	ApiListOriginEnFile        = "apis_origin_en.json"
+	EndpointFile               = "endpoint.json"
+	EndpointsCnFile            = "endpoints_cn.json"
+	EndpointsEnFile            = "endpoints_en.json"
+	EndpointsOriginCnFile      = "endpoints_origin_cn.json"
+	EndpointsOriginEnFile      = "endpoints_origin_en.json"
+	RegionListFile             = "regionlist"
+	RegionListDir              = "region_list"
+	logPathName                = "log"
+	cipherRoot                 = "root"
+	cipherFile                 = "cipher.json"
+	configFile                 = "config.json"
+	configExtFile              = "config_ext.json"
+	configUnrecoverableFile    = "config_unrecoverable.json"
+	configExtUnrecoverableFile = "config_ext_unrecoverable.json"
+	OnlineMetaRepo             = "metaRepo"
+	OfflineMetaRepo            = "metaOrigin"
+	TemplateMeta               = "template"
+	YamlSuffix                 = ".yaml"
+	JsonSuffix                 = ".json"
+	BckSuffix                  = ".bck"
+	ApiPosParam                = "api"
+	SystemPosParam             = "sys"
+	SysAndApiPosParam          = "both"
+	CommonFormat               = "common"
+	PasswordFormat             = "password"
 )
 
 type AuthMode string
