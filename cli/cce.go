@@ -3,13 +3,14 @@
 package cli
 
 import (
-	cce "huaweicloud.com/cce/cce-iam-authenticator/pkg/authenticator"
-	cceCommand "huaweicloud.com/cce/cce-iam-authenticator/pkg/command"
+	"strings"
+
+	"hwcloudcli/cce"
+	cceCommand "hwcloudcli/cce/command"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strings"
 )
 
 func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputCmd []string) {
@@ -47,9 +48,12 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 	if _, ok := inputParams["project-id"]; !ok {
 		cceCmd = append(cceCmd, "--project-id="+ctx.Command.Profile.ProjectId)
 	}
-	cceCmd = append(cceCmd, "--ak="+string(ak), "--sk="+string(sk),
-		"--security-token="+string(st))
-	cce.Run(cceCmd[2:])
+	envs := map[string]string{
+		cce.EnvAccessKey:     ak,
+		cce.EnvSecretKey:     sk,
+		cce.EnvSecurityToken: st,
+	}
+	cce.RunWithEnvs(cceCmd[2:], envs)
 }
 
 func isCceSupportCommand(inputCmd []string) bool {
