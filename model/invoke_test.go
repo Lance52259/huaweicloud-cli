@@ -5,10 +5,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"net/url"
@@ -16,6 +12,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 )
 
 func TestConstructUrl(t *testing.T) {
@@ -92,6 +94,7 @@ func TestGetResponseBodyMap(t *testing.T) {
 	assert.Nil(t, err)
 }
 
+// TestSendSimpleRequest 验证 SendSimpleRequest 对无效 URL 的错误处理和网络依赖测试的跳过逻辑
 func TestSendSimpleRequest(t *testing.T) {
 	request, err := http.NewRequest(util.GetMethod, util.NullString, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
@@ -103,6 +106,9 @@ func TestSendSimpleRequest(t *testing.T) {
 	if err != nil {
 		assert.Contains(t, err.Error(), "unsupported protocol scheme")
 	}
+	if os.Getenv("Depository") == "" {
+		t.Skip("skipping network-dependent test: Depository env not set")
+	}
 	servicesUrl := fmt.Sprintf("%slatest/%s/%s", os.Getenv("Depository")+"/openapi-metadata/", common.OfflineMetaRepo, common.ServiceListOriginCnFile)
 	request, err = http.NewRequest(util.GetMethod, servicesUrl+ShaSuffix, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
@@ -113,6 +119,9 @@ func TestSendSimpleRequest(t *testing.T) {
 	request.Header.Add(util.HeaderContentType, JsonContentType)
 	bodyMap, err = SendSimpleRequest(request, config.TimeoutMap[config.ReadTimeoutOldParam], config.TimeoutMap[config.ConnectTimeoutOldParam])
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 	assert.NotNil(t, bodyMap.Body)
 }
 
@@ -122,17 +131,24 @@ func TestIsAllowReqScheme(t *testing.T) {
 	assert.False(t, isAllowReqScheme("test"))
 }
 
+// TestSendRequest 验证 SendRequest 对无效 URL 的错误处理和网络依赖测试的跳过逻辑
 func TestSendRequest(t *testing.T) {
 	request, err := http.NewRequest("GET", "testUrl", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequest(request, 2, true)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
 
+	if os.Getenv("Api_Url") == "" {
+		t.Skip("skipping network-dependent test: Api_Url env not set")
+	}
 	servicesUrl := os.Getenv("Api_Url") + "/v4/products?online_cli=true"
 	request, err = http.NewRequest("GET", servicesUrl, bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
 	_, err = SendRequest(request, 0, false)
 	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 
 	request.URL.Scheme = "test"
 	_, err = SendRequest(request, 2, true)

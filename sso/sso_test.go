@@ -4,13 +4,15 @@ package sso
 import (
 	"errors"
 	"fmt"
+	"testing"
+	"time"
+
 	"github.com/AlecAivazis/survey/v2"
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"testing"
-	"time"
 )
 
 func TestBuildSsoEndpointWithRegion(t *testing.T) {
@@ -36,8 +38,6 @@ func TestGetSsoAuth_Config_Not_Exist_Error_pcloud(t *testing.T) {
 	assert.Equal(t, util.TrueStr, conf.Configuration.Warning)
 	assert.Equal(t, util.FalseStr, conf.Configuration.Offline)
 	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
-	assert.Len(t, conf.Configuration.Crypter, 32)
-	assert.Len(t, conf.Configuration.Nonce, 32)
 	assert.Nil(t, conf.CustomProfile)
 	util.Station = "cn"
 }
@@ -49,8 +49,6 @@ func TestGetSsoAuth_Config_Not_Exist_Error(t *testing.T) {
 	assert.Equal(t, util.TrueStr, conf.Configuration.Warning)
 	assert.Equal(t, util.FalseStr, conf.Configuration.Offline)
 	assert.Equal(t, util.FalseStr, conf.Configuration.AgreePrivacy)
-	assert.Len(t, conf.Configuration.Crypter, 32)
-	assert.Len(t, conf.Configuration.Nonce, 32)
 	assert.Nil(t, conf.CustomProfile)
 }
 
@@ -68,18 +66,9 @@ func TestGetSsoAuth_GetErr_Is_Nil_And_Configuration_Not_Nil(t *testing.T) {
 	if conf.GetErr != nil {
 		return
 	}
-	cryptStr, nonceStr, err := util.CreateKeyAndNonceByDea(util.GMDea)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	conf.Configuration.Nonce = nonceStr
-	conf.Configuration.Crypter = cryptStr
-	conf.Configuration.LocalDea = util.GMDea
 	GetSsoAuth(conf, nil)
-	assert.Len(t, conf.Configuration.Crypter, 16)
-	assert.Len(t, conf.Configuration.Nonce, 32)
-	assert.Equal(t, util.NullString, conf.Configuration.CryptKey)
+	assert.Nil(t, conf.Configuration.Profiles)
+	assert.Nil(t, conf.CustomProfile)
 }
 
 func TestBuildAccountIdQue(t *testing.T) {

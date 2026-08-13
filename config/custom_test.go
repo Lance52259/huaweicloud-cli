@@ -3,10 +3,13 @@ package config
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/crypto/v2"
+	"hwcloudcli/util"
 )
 
 func TestSetCustomParam_ConfNotExist(t *testing.T) {
@@ -19,8 +22,9 @@ func TestSetCustomParam_ConfNotExist(t *testing.T) {
 	assert.False(t, util.IsPathExist(common.ConfigPath))
 }
 
+// TestSetCustomParam_NoProfiles 验证 setCustomParam 在 V2 配置无 profile 时不创建文件
 func TestSetCustomParam_NoProfiles(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -29,6 +33,7 @@ func TestSetCustomParam_NoProfiles(t *testing.T) {
 	assert.False(t, util.IsPathExist(common.ConfigPath))
 }
 
+// TestSetCustomParam 验证 setCustomParam 设置和删除自定义参数，以及扩展文件缺失时的降级行为
 func TestSetCustomParam(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
@@ -43,7 +48,8 @@ func TestSetCustomParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(common.RootFolderPath, common.CipherFilePath, common.ConfigPath)
+	defer util.RemovePath(common.ConfigPath)
+	defer util.RemovePath(common.ConfigExtPath)
 	conf := &Conf{Configuration: c}
 	testParams := common.InputParams{ProfileParam: &common.InputParam{Value: "testCustom01", HasParsed: true}}
 	setCustomParam(conf, testParams)
@@ -71,11 +77,10 @@ func TestSetCustomParam(t *testing.T) {
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
-	util.RemovePath(common.RootFolderPath)
+	util.RemovePath(common.ConfigExtPath)
 	setCustomParam(conf, testParams)
 	conf.GetLocalConfiguration()
-	util.EqualError(t, conf.GetErr, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-		util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
+	assert.Nil(t, conf.GetErr)
 }
 
 func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
@@ -131,7 +136,8 @@ func TestDeleteProfileCustomParam(t *testing.T) {
 
 	deleteProfileCustomParam(c, "testCustom", util.NullString)
 	assert.Nil(t, c.Profiles[0].CustomParam)
-	util.RemovePath(common.CipherFilePath, common.RootFolderPath, common.ConfigPath)
+	util.RemovePath(common.ConfigPath)
+	util.RemovePath(common.ConfigExtPath)
 }
 
 func TestGetCustomParamValue(t *testing.T) {
@@ -233,6 +239,7 @@ func TestHandleEOFErr(t *testing.T) {
 	assert.True(t, true)
 }
 
+// TestDecryptCustoms_ReEncryptCustoms 验证 decryptCustoms 解密自定义参数后用新 V2 密钥 reEncryptCustoms 重新加密
 func TestDecryptCustoms_ReEncryptCustoms(t *testing.T) {
 	c, err := createConfigurationAndAddCustomParamForTest()
 	assert.Nil(t, err)
@@ -251,11 +258,12 @@ func TestDecryptCustoms_ReEncryptCustoms(t *testing.T) {
 	}
 	assert.Equal(t, "testA", p.CustomParam["aa"].Value)
 	assert.Equal(t, "testB", p.CustomParam["bb"].Value)
-	c.Nonce, err = util.GenerateRandomData(util.GetDeaEncryptor(c.LocalDea).GetNonceLen())
+	newCryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
+	c.setV2Config(newCryptKey, v2.AlgorithmAES256GCM)
 	p.SetConfiguration(c)
 	err = p.reEncryptCustoms()
 	assert.Nil(t, err)

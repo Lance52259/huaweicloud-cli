@@ -3,12 +3,14 @@ package config
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 func buildConfigParamMap() common.InputParams {
@@ -186,18 +188,19 @@ func TestSetProjectId(t *testing.T) {
 	assert.Equal(t, inputParams[ProjectIdOldParam].Value, p.ProjectId)
 }
 
+// TestGetProjectId 验证 GetProjectId 在无配置、V2 加密存储和篡改数据时的返回
 func TestGetProjectId(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
 	res, err := p.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, res)
 
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	p.config = c
-	cryptData, err := util.GetDeaEncryptor(c.LocalDea).Encrypt([]byte("testProjectIdValueOfNormalLength"), []byte(c.Crypter), []byte(c.Nonce))
+	encryptedId, err := p.encryptData([]byte("testProjectIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	p.ProjectId = base64Encode(cryptData)
+	p.ProjectId = encryptedId
 	res, err = p.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectIdValueOfNormalLength", res)
@@ -216,9 +219,10 @@ func TestGetEncryptCustomValue_NullString(t *testing.T) {
 	assert.Nil(t, res)
 }
 
+// TestGetEncryptCustomValue_Not_NullString 验证 GetEncryptCustomValue 在 V2 加密配置下正确解密自定义值
 func TestGetEncryptCustomValue_Not_NullString(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	p.config = c
 	value, err := p.SetEncryptCustomValue("tk", []byte("test"))
@@ -236,9 +240,10 @@ func TestGetEncryptCustomValue_Error(t *testing.T) {
 	assert.Nil(t, res)
 }
 
+// TestSetEncryptCustomValue_NullString 验证 SetEncryptCustomValue 在空值输入时返回空字符串
 func TestSetEncryptCustomValue_NullString(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	p.config = c
 	eEncrypt, err := p.SetEncryptCustomValue("tk", []byte(util.NullString))
@@ -246,9 +251,10 @@ func TestSetEncryptCustomValue_NullString(t *testing.T) {
 	assert.Equal(t, util.NullString, eEncrypt)
 }
 
+// TestSetEncryptCustomValue_Not_NullString 验证 SetEncryptCustomValue 在 V2 加密配置下加密并解密自定义值
 func TestSetEncryptCustomValue_Not_NullString(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	p.config = c
 	eEncrypt, err := p.SetEncryptCustomValue("tk", []byte("test"))
@@ -258,28 +264,16 @@ func TestSetEncryptCustomValue_Not_NullString(t *testing.T) {
 	assert.Equal(t, "test", string(res))
 }
 
-func TestSetKeyAndNonceByDea_Intl(t *testing.T) {
+// TestSetKeyForTempConfig 验证 SetKeyForTempConfig 创建临时 V2 配置并支持 AK/SK 加密设置
+func TestSetKeyForTempConfig(t *testing.T) {
 	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	err := p.SetKeyForTempConfig(util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.NotNil(t, p.config)
-	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter))
-	err = p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("test"), []byte("test"))
-	assert.Nil(t, err)
-}
-
-func TestSetKeyAndNonceByDea_Gm(t *testing.T) {
-	p := &Profile{Region: "test"}
-	err := p.SetKeyAndNonceByDea(util.GMDea, util.TrueStr)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.NotNil(t, p.config)
-	assert.Equal(t, len(p.config.Nonce), len(p.config.Crypter)*2)
+	assert.True(t, p.config.isV2Active())
 	err = p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 }
@@ -465,9 +459,10 @@ func TestPurifyAuthValue_Ak_Sk_Error(t *testing.T) {
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
 }
 
+// TestPurifyAuthValue_Ak_Sk_Successful 验证 purifyAuthValue 在 V2 加密配置下成功脱敏 AK/SK/SecurityToken
 func TestPurifyAuthValue_Ak_Sk_Successful(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, AccessKeyId: "testAK", SecretAccessKey: "testSK", AuthMode: common.AkSk}
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return

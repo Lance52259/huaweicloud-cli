@@ -2,15 +2,18 @@
 package config
 
 import (
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 func TestGetShowModeList_Cn(t *testing.T) {
+	util.Station = "cn"
 	modeList := GetShowModeList()
 	assert.Len(t, modeList, 4)
 	assert.Contains(t, modeList, "AssumeRole")
@@ -249,16 +252,6 @@ func TestAddPrivacyParamByStation(t *testing.T) {
 	util.Station = "cn"
 	hcloudConfigParam := addPrivacyParamByStation(configParam)
 	assert.Contains(t, hcloudConfigParam, AgreePrivacyStatement)
-}
-
-func TestAddDeaParamByStation(t *testing.T) {
-	util.Station = "pcloud"
-	var configParam []string
-	pcloudConfigParam := AddDeaParamByStation(configParam)
-	assert.NotContains(t, pcloudConfigParam, LocalDea)
-	util.Station = "cn"
-	hcloudConfigParam := AddDeaParamByStation(configParam)
-	assert.Contains(t, hcloudConfigParam, LocalDea)
 }
 
 func TestAddSsoParamByStation(t *testing.T) {

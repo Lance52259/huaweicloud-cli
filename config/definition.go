@@ -3,10 +3,11 @@
 package config
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 var stationEndpoint string // 各站点域名信息,用于打印工具的Copyright
@@ -73,7 +74,6 @@ const (
 	OfflineParam           = "cli-offline"
 	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	LocalDea               = "cli-local-dea"
 	AuthEncrypt            = "cli-auth-encrypt"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
@@ -94,6 +94,7 @@ const (
 	TestOperation          = "test"
 	ClearOperation         = "clear"
 	SsoOperation           = "sso"
+	RotateKeyOperation     = "rotate-key"
 	DownloadOperation      = "download"
 	Description            = "Description"
 	Params                 = "Params"
@@ -107,14 +108,7 @@ const (
 	domainIdRegexp         = "^[a-zA-Z0-9]{16,32}$"
 	Method                 = "Method"
 	trademark              = "%s Version %s %s"
-	rootFolderBak          = "root_bak"
-	cipherFileBak          = "cipher_bak.json"
-	configFileBak          = "config_bak.json"
-	defaultRootKey         = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
 	expiresAt              = "expires_at"
-	rootLen                = 72
-	cipherPathLen          = 8
-	updaterDiff            = 31536000
 	IndexInitValue         = -1
 	DefaultReadTimeout     = 10
 	DefaultConnectTimeout  = 5
@@ -144,7 +138,6 @@ var (
 	AccountAuthentication    = []string{UserNameOldParam, PasswordOldParam, DomainOldParam}
 	TokenAuthentication      = []string{XAuthTokenOldParam}
 	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoAccountName, SsoPermissionSetName}
-	DeaParams                = []string{LocalDea}
 	OperateValueList         = []string{Login, Logout}
 )
 
@@ -155,14 +148,15 @@ var (
 	}
 
 	ConfigureOperationHelpMap = map[string]func(io.Writer){
-		InitOperation:   configureInitHelp,
-		SetOperation:    configureSetHelp,
-		ShowOperation:   configureShowHelp,
-		ListOperation:   configureListHelp,
-		DeleteOperation: configureDeleteHelp,
-		TestOperation:   configureTestHelp,
-		ClearOperation:  configureClearHelp,
-		SsoOperation:    configureSsoHelp,
+		InitOperation:      configureInitHelp,
+		SetOperation:       configureSetHelp,
+		ShowOperation:      configureShowHelp,
+		ListOperation:      configureListHelp,
+		DeleteOperation:    configureDeleteHelp,
+		TestOperation:      configureTestHelp,
+		ClearOperation:     configureClearHelp,
+		SsoOperation:       configureSsoHelp,
+		RotateKeyOperation: configureRotateKeyHelp,
 	}
 
 	AKSKConfigureParamMessage = map[string]string{
@@ -230,7 +224,6 @@ var (
 		AgreePrivacyStatement: GetBoolValueList,
 		AuthEncrypt:           GetBoolValueList,
 		WarningParam:          GetBoolValueList,
-		LocalDea:              util.GetDeaList,
 	}
 
 	TimeoutMap = map[string]time.Duration{

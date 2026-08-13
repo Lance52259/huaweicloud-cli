@@ -4,16 +4,17 @@ package cli
 
 import (
 	"bytes"
+	"net/http"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"net/http"
 )
 
-func buildEcsAgProfile(localDea util.Dea, authEncrypt string) (*config.Profile, error) {
+func buildEcsAgProfile(authEncrypt string) (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: common.AkSk}
-	err := buildProfileByEcsAgency(agProfile, localDea, authEncrypt)
+	err := buildProfileByEcsAgency(agProfile, authEncrypt)
 	return agProfile, err
 }
 
@@ -81,14 +82,6 @@ func buildProfileByAg(ctx *model.Context) error {
 	return getAgToken(ctx)
 }
 
-// 获取当前配置信息中的LocalDea属性值
-func getCtxLocalDea(ctx *model.Context) util.Dea {
-	if ctx.Command.Conf == nil || ctx.Command.Conf.Configuration == nil || ctx.Command.Conf.Configuration.LocalDea == util.UnknownDea {
-		return util.IntlDea
-	}
-	return ctx.Command.Conf.Configuration.LocalDea
-}
-
 // 获取当前配置信息中的AuthEncrypt属性值
 func getCtxAuthEncrypt(ctx *model.Context) string {
 	if ctx.Command.Conf == nil || ctx.Command.Conf.Configuration == nil || ctx.Command.Conf.Configuration.AuthEncrypt == util.NullString {
@@ -109,7 +102,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	return ctx.Command.Profile.SetKeyAndNonceByDea(getCtxLocalDea(ctx), getCtxAuthEncrypt(ctx))
+	return ctx.Command.Profile.SetKeyForTempConfig(getCtxAuthEncrypt(ctx))
 }
 
 // 根据具体入参，获取委托方的token

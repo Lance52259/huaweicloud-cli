@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -229,6 +230,7 @@ func ClearByteMemory(sensitiveData ...[]byte) {
 		for i := 0; i < len(data); i++ {
 			data[i] = 0
 		}
+		runtime.KeepAlive(data)
 	}
 }
 

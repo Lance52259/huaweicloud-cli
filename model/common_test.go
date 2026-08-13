@@ -3,13 +3,15 @@ package model
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 )
 
 func TestMain(m *testing.M) {
@@ -245,7 +247,7 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(common.CipherFilePath, common.RootFolderPath, common.ConfigPath)
+	defer util.RemovePath(common.ConfigPath)
 	err = SetDefaultPathAndGlobalMode(command, inputs)
 	assert.Nil(t, err)
 	if err != nil {

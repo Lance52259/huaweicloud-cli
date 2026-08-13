@@ -3,32 +3,38 @@ package config
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
+// TestSetLanguage 验证 setLanguage 设置语言字段
 func TestSetLanguage(t *testing.T) {
 	conf := configuration{}
 	conf.setLanguage(util.LangEn)
 	assert.Equal(t, util.LangEn, conf.Language)
 }
 
+// TestSetOffline 验证 setOffline 设置离线模式字段
 func TestSetOffline(t *testing.T) {
 	conf := configuration{}
 	conf.setOffline(util.TrueStr)
 	assert.Equal(t, util.TrueStr, conf.Offline)
 }
 
+// TestSetCurrentProfile 验证 setCurrentProfile 设置当前 profile 名
 func TestSetCurrentProfile(t *testing.T) {
 	conf := configuration{}
 	conf.setCurrentProfile(DefaultStr)
 	assert.Equal(t, DefaultStr, conf.CurrentProfile)
 }
 
+// TestSetAgreePrivacy_configure 验证 setAgreePrivacy 切换隐私同意状态
 func TestSetAgreePrivacy_configure(t *testing.T) {
 	conf := configuration{AgreePrivacy: util.TrueStr}
 	conf.setAgreePrivacy(util.FalseStr)
@@ -37,6 +43,7 @@ func TestSetAgreePrivacy_configure(t *testing.T) {
 	assert.Equal(t, util.TrueStr, conf.AgreePrivacy)
 }
 
+// TestSetWarning 验证 setWarning 切换告警模式
 func TestSetWarning(t *testing.T) {
 	conf := configuration{Warning: util.TrueStr}
 	conf.setWarning(util.FalseStr)
@@ -45,6 +52,7 @@ func TestSetWarning(t *testing.T) {
 	assert.Equal(t, util.TrueStr, conf.Warning)
 }
 
+// TestAutoSetMode 验证 autoSetMode 自动推断认证模式
 func TestAutoSetMode(t *testing.T) {
 	paramMap := common.InputParams{}
 	autoSetMode(paramMap, common.Agency)
@@ -56,34 +64,33 @@ func TestAutoSetMode(t *testing.T) {
 	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
 }
 
+// TestSetAuthParam 验证 setAuthParam 设置 agency 和 AKSK 认证参数
 func TestSetAuthParam(t *testing.T) {
-	var testParams common.InputParams
-	for _, dea := range util.GetSupportDea() {
-		testParams = common.InputParams{
-			AgDomainId:      &common.InputParam{Value: "test", HasParsed: true},
-			AgDomainName:    &common.InputParam{Value: "test", HasParsed: true},
-			AgName:          &common.InputParam{Value: "test", HasParsed: true},
-			SourceProfile:   &common.InputParam{Value: "test", HasParsed: true},
-			XAuthTokenParam: &common.InputParam{Value: "test", HasParsed: true},
-		}
-		testProfile := &Profile{}
-		err := testProfile.SetKeyAndNonceByDea(dea, util.TrueStr)
-		if err != nil {
-			return
-		}
-		err = setAuthParam(testParams, testProfile)
-		assert.Nil(t, err)
-
-		testParams = common.InputParams{
-			AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
-			SecretKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
-			ProfileOldParam:   &common.InputParam{Value: "test", HasParsed: true},
-		}
-		err = setAuthParam(testParams, testProfile)
-		assert.Nil(t, err)
+	testParams := common.InputParams{
+		AgDomainId:      &common.InputParam{Value: "test", HasParsed: true},
+		AgDomainName:    &common.InputParam{Value: "test", HasParsed: true},
+		AgName:          &common.InputParam{Value: "test", HasParsed: true},
+		SourceProfile:   &common.InputParam{Value: "test", HasParsed: true},
+		XAuthTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 	}
+	testProfile := &Profile{}
+	err := testProfile.SetKeyForTempConfig(util.TrueStr)
+	if err != nil {
+		return
+	}
+	err = setAuthParam(testParams, testProfile)
+	assert.Nil(t, err)
+
+	testParams = common.InputParams{
+		AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		SecretKeyOldParam: &common.InputParam{Value: "test", HasParsed: true},
+		ProfileOldParam:   &common.InputParam{Value: "test", HasParsed: true},
+	}
+	err = setAuthParam(testParams, testProfile)
+	assert.Nil(t, err)
 }
 
+// TestSetSsoAuthParam_SsoAuth_Is_Null 验证 setSsoAuthParam 在 SsoAuth 为空时仅设置 SSO 登录参数
 func TestSetSsoAuthParam_SsoAuth_Is_Null(t *testing.T) {
 	testParam := common.InputParams{
 		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
@@ -100,6 +107,7 @@ func TestSetSsoAuthParam_SsoAuth_Is_Null(t *testing.T) {
 	assert.Nil(t, ssoProfile.SsoAuth)
 }
 
+// TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same 验证 setSsoAuthParam 在登录参数变化时清除已有 SSO 认证数据
 func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same(t *testing.T) {
 	testParam := common.InputParams{
 		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
@@ -124,6 +132,7 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same(t *testing.T) {
 	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
 }
 
+// TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same 验证 setSsoAuthParam 在登录参数不变时保留已有 SSO 认证数据
 func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same(t *testing.T) {
 	testParam := common.InputParams{
 		SsoStartUrl: &common.InputParam{Value: "test_sso_start_url", HasParsed: true},
@@ -148,6 +157,7 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same(t *testing.T) {
 	assert.Equal(t, "testAgencyUrn", ssoProfile.SsoAuth.AgencyUrn)
 }
 
+// TestSetSsoAuthParam_Account_Name_Param_Not_Same 验证 setSsoAuthParam 在 account name 变化时清除 agency 信息
 func TestSetSsoAuthParam_Account_Name_Param_Not_Same(t *testing.T) {
 	testParam := common.InputParams{
 		SsoAccountName: &common.InputParam{Value: "test_account_name", HasParsed: true},
@@ -165,6 +175,7 @@ func TestSetSsoAuthParam_Account_Name_Param_Not_Same(t *testing.T) {
 	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
 }
 
+// TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same 验证 setSsoAuthParam 在 permission set name 变化时清除 agency URN
 func TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same(t *testing.T) {
 	testParam := common.InputParams{
 		SsoAccountName:       &common.InputParam{Value: "test_account_name", HasParsed: true},
@@ -184,6 +195,7 @@ func TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same(t *testing.T) {
 	assert.Equal(t, util.NullString, ssoProfile.SsoAuth.AgencyUrn)
 }
 
+// TestIsSsoParamChange_No_Param_Change_And_Sso_Profile_Nil 验证 isSsoParamChange 在无参数变化且 profile 为空时全部返回 false
 func TestIsSsoParamChange_No_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	ssoProfile := &Profile{}
 	testParam := common.InputParams{}
@@ -193,6 +205,7 @@ func TestIsSsoParamChange_No_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	assert.False(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Login_Param_Change_And_Sso_Profile_Nil 验证 isSsoParamChange 在 login 参数变化且 profile 为空时返回 loginParam=true
 func TestIsSsoParamChange_Login_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	ssoProfile := &Profile{}
 	testParam := common.InputParams{
@@ -205,6 +218,7 @@ func TestIsSsoParamChange_Login_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	assert.False(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_All_Param_Change_And_Sso_Profile_Nil 验证 isSsoParamChange 在所有参数变化且 profile 为空时全部返回 true
 func TestIsSsoParamChange_All_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	ssoProfile := &Profile{}
 	testParam := common.InputParams{
@@ -219,6 +233,7 @@ func TestIsSsoParamChange_All_Param_Change_And_Sso_Profile_Nil(t *testing.T) {
 	assert.True(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Start_Url_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 startUrl 变化时返回 loginParam=true
 func TestIsSsoParamChange_Start_Url_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{StartUrl: "test_old_sso_start_url"}}
 	testParam := common.InputParams{
@@ -230,6 +245,7 @@ func TestIsSsoParamChange_Start_Url_Change_And_Has_Sso_Profile(t *testing.T) {
 	assert.False(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Sso_Regin_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 ssoRegion 变化时返回 loginParam=true
 func TestIsSsoParamChange_Sso_Regin_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{SsoRegion: "test_old_sso_region"}}
 	testParam := common.InputParams{
@@ -241,6 +257,7 @@ func TestIsSsoParamChange_Sso_Regin_Change_And_Has_Sso_Profile(t *testing.T) {
 	assert.False(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Account_Name_Param_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 account name 变化时返回 accountName=true
 func TestIsSsoParamChange_Account_Name_Param_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"}}
 	testParam := common.InputParams{
@@ -254,6 +271,7 @@ func TestIsSsoParamChange_Account_Name_Param_Change_And_Has_Sso_Profile(t *testi
 	assert.False(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Permission_Set_Name_Param_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 permission set name 变化时返回 permissionSetName=true
 func TestIsSsoParamChange_Permission_Set_Name_Param_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{
 		StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region", AccountName: "test_sso_account_name"}}
@@ -267,6 +285,7 @@ func TestIsSsoParamChange_Permission_Set_Name_Param_Change_And_Has_Sso_Profile(t
 	assert.True(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Only_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 permission set name 未变化但 profile 中无值时返回 true
 func TestIsSsoParamChange_Only_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{PermissionSetName: "test_old_sso_permission_set_name"}}
 	testParam := common.InputParams{
@@ -278,6 +297,7 @@ func TestIsSsoParamChange_Only_Permission_Set_Name_Param_No_Change_And_Has_Sso_P
 	assert.True(t, permissionSetName)
 }
 
+// TestIsSsoParamChange_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile 验证 isSsoParamChange 在 permission set name 未变化且已有值时返回 false
 func TestIsSsoParamChange_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profile(t *testing.T) {
 	ssoProfile := &Profile{SsoParam: &SsoParam{
 		PermissionSetName: "test_sso_permission_set_name", AccountName: "test_sso_account_name"}}
@@ -290,6 +310,7 @@ func TestIsSsoParamChange_Permission_Set_Name_Param_No_Change_And_Has_Sso_Profil
 	assert.False(t, permissionSetName)
 }
 
+// TestSetAgAuthParam 验证 setAgAuthParam 设置 agency 认证参数
 func TestSetAgAuthParam(t *testing.T) {
 	testParam := common.InputParams{
 		AgDomainId:    &common.InputParam{Value: "test", HasParsed: true},
@@ -304,43 +325,42 @@ func TestSetAgAuthParam(t *testing.T) {
 	}
 }
 
+// TestSetAKSKAuthParam 验证 SetAKSKAuthParam 设置 AK/SK 和 SecurityToken 加密存储
 func TestSetAKSKAuthParam(t *testing.T) {
-	var testParam common.InputParams
-	for _, dea := range util.GetSupportDea() {
-		testParam = common.InputParams{
-			AccessKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
-			SecretKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
-			SecurityTokenParam: &common.InputParam{Value: "test", HasParsed: true},
-		}
-		akSkProfile := &Profile{}
-		err := akSkProfile.SetKeyAndNonceByDea(dea, util.TrueStr)
-		if err != nil {
-			return
-		}
-		err = SetAKSKAuthParam(testParam, akSkProfile)
-		assert.Nil(t, err)
-		aK, err := akSkProfile.getAK()
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		assert.Equal(t, "test", string(aK))
-		delete(testParam, AccessKeyParam)
-		delete(testParam, SecretKeyParam)
-		testParam[SecurityTokenParam] = &common.InputParam{Value: "test1", HasParsed: true}
-		err = SetAKSKAuthParam(testParam, akSkProfile)
-		assert.Nil(t, err)
-		sT, err := akSkProfile.getSecToken()
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		assert.Equal(t, "test", string(sT))
+	testParam := common.InputParams{
+		AccessKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
+		SecretKeyParam:     &common.InputParam{Value: "test", HasParsed: true},
+		SecurityTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 	}
+	akSkProfile := &Profile{}
+	err := akSkProfile.SetKeyForTempConfig(util.TrueStr)
+	if err != nil {
+		return
+	}
+	err = SetAKSKAuthParam(testParam, akSkProfile)
+	assert.Nil(t, err)
+	aK, err := akSkProfile.getAK()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "test", string(aK))
+	delete(testParam, AccessKeyParam)
+	delete(testParam, SecretKeyParam)
+	testParam[SecurityTokenParam] = &common.InputParam{Value: "test1", HasParsed: true}
+	err = SetAKSKAuthParam(testParam, akSkProfile)
+	assert.Nil(t, err)
+	sT, err := akSkProfile.getSecToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "test", string(sT))
 }
 
+// TestModifyAndSaveConfiguration 验证 ModifyAndSaveConfiguration 修改配置并持久化，以及无效参数的错误返回
 func TestModifyAndSaveConfiguration(t *testing.T) {
-	conf, err := createConfigurationByDea(util.IntlDea)
+	conf, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	conf.CurrentProfile = "test"
 	inputParams := buildConfigParamMap()
@@ -350,7 +370,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	defer util.RemovePath(common.ConfigPath, common.RootFolderPath, common.CipherFilePath)
+	defer util.RemovePath(common.ConfigPath)
 
 	inputParams[LangOldParam] = &common.InputParam{Value: util.LangCn}
 	inputParams[ModeOldParam] = &common.InputParam{Value: "test"}
@@ -366,6 +386,7 @@ func TestModifyAndSaveConfiguration(t *testing.T) {
 	inputParams[ModeOldParam] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
 }
 
+// TestSetLangByInputParam 验证 setLangByInputParam 从输入参数设置语言并消费参数
 func TestSetLangByInputParam(t *testing.T) {
 	c := &configuration{}
 	paramMap := common.InputParams{LangParam: &common.InputParam{Value: util.LangCn, HasParsed: true}}
@@ -377,6 +398,7 @@ func TestSetLangByInputParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.Language)
 }
 
+// TestSetOfflineByInputParam 验证 setOfflineByInputParam 从输入参数设置离线模式并消费参数
 func TestSetOfflineByInputParam(t *testing.T) {
 	c := &configuration{}
 	paramMap := common.InputParams{OfflineParam: &common.InputParam{Value: util.FalseStr}}
@@ -389,6 +411,7 @@ func TestSetOfflineByInputParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.Offline)
 }
 
+// TestSetAgreeByInputParam 验证 setAgreeByInputParam 从输入参数设置隐私同意状态并消费参数
 func TestSetAgreeByInputParam(t *testing.T) {
 	c := &configuration{}
 	paramMap := common.InputParams{AgreePrivacyStatement: &common.InputParam{Value: util.FalseStr}}
@@ -401,6 +424,7 @@ func TestSetAgreeByInputParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.AgreePrivacy)
 }
 
+// TestSetWarningByInputParam 验证 setWarningByInputParam 从输入参数设置告警模式并消费参数
 func TestSetWarningByInputParam(t *testing.T) {
 	c := &configuration{}
 	paramMap := common.InputParams{WarningParam: &common.InputParam{Value: util.FalseStr}}
@@ -413,6 +437,7 @@ func TestSetWarningByInputParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.Warning)
 }
 
+// TestSetAuthEncryptByInputParam 验证 setAuthEncryptByInputParam 从输入参数设置加密开关并消费参数
 func TestSetAuthEncryptByInputParam(t *testing.T) {
 	c := &configuration{}
 	assert.Equal(t, util.NullString, c.AuthEncrypt)
@@ -423,6 +448,7 @@ func TestSetAuthEncryptByInputParam(t *testing.T) {
 	assert.Len(t, paramMap, 0)
 }
 
+// TestSetAuthEncryptByInputParam_NoParam 验证 setAuthEncryptByInputParam 在无参数时不修改加密开关
 func TestSetAuthEncryptByInputParam_NoParam(t *testing.T) {
 	c := &configuration{}
 	err := c.setAuthEncryptByInputParam(common.InputParams{})
@@ -430,8 +456,9 @@ func TestSetAuthEncryptByInputParam_NoParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.AuthEncrypt)
 }
 
+// TestSetProfileValue 验证 setProfileValue 对各种参数（模式、AK/SK、超时、projectId、domainId、SSO）的校验和设置
 func TestSetProfileValue(t *testing.T) {
-	config, err := createConfigurationByDea(util.IntlDea)
+	config, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	profile := Profile{config: config, AccessKeyId: "ak"}
 	err = setProfileValue(common.InputParams{ModeOldParam: &common.InputParam{Value: "test"}}, &profile)
@@ -477,52 +504,4 @@ func TestSetProfileValue(t *testing.T) {
 	err = setProfileValue(common.InputParams{SsoStartUrl: &common.InputParam{Value: "test_start_url"},
 		SsoRegion: &common.InputParam{Value: "test_sso_region"}}, &profile)
 	assert.Nil(t, err)
-}
-
-func TestCreateConfigureByParam(t *testing.T) {
-	c, err := createConfigureByParam(common.InputParams{})
-	assert.Nil(t, err)
-	assert.NotNil(t, c)
-
-	inputParam := common.InputParams{LocalDea: &common.InputParam{Value: util.UnknownDea.String(), HasParsed: true}}
-	c, err = createConfigureByParam(inputParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LocalDea, util.BracketJoined(util.GetDeaList()))))
-
-	inputParam = common.InputParams{LocalDea: &common.InputParam{Value: util.IntlDea.String(), HasParsed: true}}
-	c, err = createConfigureByParam(inputParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.IntlDea, c.LocalDea)
-
-	inputParam = common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true}}
-	c, err = createConfigureByParam(inputParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.GMDea, c.LocalDea)
-
-	util.Station = "g42"
-	c, err = createConfigureByParam(inputParam)
-	assert.Nil(t, err)
-	assert.Equal(t, util.IntlDea, c.LocalDea)
-	util.Station = "cn"
-}
-
-func TestSetDeaByInputParam(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	paramMap := common.InputParams{LocalDea: &common.InputParam{Value: util.GMDea.String(), HasParsed: true}}
-	util.Station = "g42"
-	err = c.setDeaByInputParam(paramMap)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))))
-
-	util.Station = "cn"
-	err = c.setDeaByInputParam(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, util.GMDea, c.LocalDea)
-	assert.Len(t, paramMap, 0)
-
-	err = c.setDeaByInputParam(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, util.GMDea, c.LocalDea)
 }

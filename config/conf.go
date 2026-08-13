@@ -3,10 +3,23 @@
 package config
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"golang.org/x/term"
+
+	"hwcloudcli/common"
+	"hwcloudcli/securekey"
+	"hwcloudcli/util"
 )
 
 type Conf struct {
@@ -350,9 +363,10 @@ func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 			}
 		}
 		conf.Configuration.Crypter = util.NullString
-		conf.Configuration.Nonce = util.NullString
-		if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-			conf.Configuration.LocalDea = util.UnknownDea
+		if conf.Configuration.isV2Active() {
+			conf.Configuration.MasterKeySource = util.NullString
+			conf.Configuration.EncryptAlgorithm = util.NullString
+			conf.Configuration.MasterPasswordParams = nil
 		}
 		jsonStr, err = util.ConvertMapToJsonStr(conf.Configuration)
 	}
@@ -372,57 +386,251 @@ func (conf *Conf) CheckConfigureFormat() {
 	util.CliLogInfoAndInfoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
 }
 
+// isV2ConfigFile 轻量级检查 config.json 是否为 V2 格式。
+// 返回 (true, nil) 表示 V2 格式；(false, nil) 表示非 V2 格式（如 V1）；(false, err) 表示读取或解析失败。
+func isV2ConfigFile(path string) (bool, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	var probe struct {
+		ConfigVersion string `json:"configVersion"`
+	}
+	if err := json.Unmarshal(data, &probe); err != nil {
+		return false, err
+	}
+	return probe.ConfigVersion == "2", nil
+}
+
 // GetLocalConfiguration 从根路径获取config文件内容
 func (conf *Conf) GetLocalConfiguration() {
 	if conf.Configuration == nil {
 		conf.Configuration = &configuration{}
 	}
-	err := readConfigureFile(common.ConfigPath, conf.Configuration)
-	if err != nil {
-		conf.GetErr = util.UseTagError(err)
-		return
-	}
-	saveFlag := conf.Configuration.assignDefaultValue()
-	_, conf.GetErr = os.Stat(common.CipherFilePath)
 
-	// 给盐值赋值安全随机数
-	nonceStr := conf.Configuration.Nonce
-	if nonceStr == util.NullString {
-		conf.Configuration.Nonce = util.Nonce
-		saveFlag = true
-	}
-
-	// 如果字段CryptKey长度为GcmNonceLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-	if len(conf.Configuration.CryptKey) == util.GCMNonceLen && os.IsNotExist(conf.GetErr) {
-		conf.GetErr = conf.Configuration.upgradeOldConf()
-		return
-	}
-	var ck CipherKey
-	if err = getCipherKeyRoots(common.CipherFilePath, &ck); err != nil {
-		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, err.Error()))
+	if !util.IsPathExist(common.ConfigPath) {
+		conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
 		return
 	}
 
-	rootCryptKey := util.CreateCryptKey(conf.Configuration.LocalDea, ck.roots, conf.Configuration.Nonce)
-	cryptKey, err := conf.Configuration.getDecryptCryptKey([]byte(rootCryptKey))
+	// V2 配置检测通过则加载 V2 配置
+	isV2, err := isV2ConfigFile(common.ConfigPath)
 	if err != nil {
 		conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 			util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
 		return
 	}
-	// 给configuration的Crypter字段赋值明文
-	conf.Configuration.Crypter = string(cryptKey)
-	if saveFlag {
-		if conf.GetErr = saveConfiguration(conf.Configuration); conf.GetErr != nil {
+	if isV2 {
+		conf.loadV2Configuration()
+		return
+	}
+
+	// 检测到 V1 旧版配置格式，引导用户使用迁移工具
+	conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_V1_CONFIG_DETECTED, util.CliShortName))
+}
+
+func (conf *Conf) loadV2Configuration() {
+	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
+	conf.loadV2ConfigurationWithMgr(mgr)
+}
+
+func (conf *Conf) loadV2ConfigurationWithMgr(mgr *V2ConfigManager) {
+	result, err := mgr.Load(nil)
+	if err == nil {
+		conf.applyV2LoadResult(result)
+		return
+	}
+
+	util.CLIDebug("V2 load failed: " + err.Error())
+
+	cfg, cfgErr := mgr.GetLoader().Load()
+	if cfgErr != nil {
+		conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+			util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
+		return
+	}
+
+	source := cfg.MasterKeySource
+
+	if IsUnrecoverableError(err, source) {
+		backupOk := handleV2LoadFailure(mgr, source)
+		if backupOk {
+			conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+				util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigUnrecoverablePath, util.CliShortName))
+		} else {
+			conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+				util.MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED, common.ConfigPath, util.CliShortName))
+		}
+		return
+	}
+
+	if IsPasswordRequiredError(err) || (IsCrypterBrokenError(err) && source == securekey.MasterKeySourceMasterPassword) {
+		if !util.InteractiveMode {
+			conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(
+				util.MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE, util.CliShortName))
 			return
 		}
-		// AgreePrivacy字段置为true后，将timeRecord.json文件中的PromptNetwork字段重置
+		result, err = loadV2WithPasswordRetry(mgr, source)
+		if err != nil {
+			if errors.Is(err, ErrV2CrypterBroken) {
+				if !confirmConfigBackup() {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigPath, util.CliShortName))
+					return
+				}
+				backupOk := handleV2LoadFailure(mgr, source)
+				if backupOk {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE, common.ConfigUnrecoverablePath, util.CliShortName))
+				} else {
+					conf.GetErr = util.CliTagError(util.GetMessageWithTwoParam(
+						util.MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED, common.ConfigPath, util.CliShortName))
+				}
+			} else {
+				conf.GetErr = util.CliTagError(err)
+			}
+			return
+		}
+		conf.applyV2LoadResult(result)
+		return
+	}
+
+	conf.GetErr = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARSE_ERROR, util.CliShortName)))
+}
+
+func (conf *Conf) applyV2LoadResult(result *LoadResult) {
+	c := V2ToConfiguration(result.Config, result.ExtConfig, result.CryptKey)
+	saveFlag := c.assignDefaultValue()
+	conf.Configuration = c
+
+	if saveFlag {
+		if conf.GetErr = saveConfiguration(c); conf.GetErr != nil {
+			return
+		}
 		resetPromptNetwork()
 	}
-	util.ClearByteMemory(cryptKey)
+}
+
+func loadV2WithPasswordRetry(mgr *V2ConfigManager, source string) (*LoadResult, error) {
+	const maxRetries = 3
+	for attempt := 0; attempt < maxRetries; attempt++ {
+		password, err := readMasterPassword()
+		if err != nil {
+			return nil, err
+		}
+		result, loadErr := mgr.Load(password)
+		util.ClearByteMemory(password)
+		if loadErr == nil {
+			return result, nil
+		}
+		util.CLIDebug("V2 password retry attempt " + strconv.Itoa(attempt+1) + " failed: " + loadErr.Error())
+		if IsCrypterBrokenError(loadErr) || IsPasswordRequiredError(loadErr) {
+			if attempt < maxRetries-1 {
+				remaining := strconv.Itoa(maxRetries - attempt - 1)
+				util.Errorln(util.GetMessageWithOneParam(util.MSG_V2_MASTER_PASSWORD_WRONG, remaining))
+			}
+			continue
+		}
+		return nil, loadErr
+	}
+	return nil, ErrV2CrypterBroken
+}
+
+var readMasterPasswordFunc = readMasterPassword
+
+func readMasterPassword() ([]byte, error) {
+	util.QuestionWithOutLineWrap(util.GetMessage(util.MSG_V2_MASTER_PASSWORD_INPUT))
+	input, err := term.ReadPassword(int(os.Stdin.Fd()))
+	fmt.Println()
+	if err != nil {
+		return nil, err
+	}
+	return bytes.TrimSpace(input), nil
+}
+
+func handleV2LoadFailure(mgr *V2ConfigManager, masterKeySource string) bool {
+	util.CLIDebug("V2 config unrecoverable, backing up files and cleaning up keychain")
+	backupOk := backupUnrecoverableConfig()
+	if backupOk && masterKeySource == securekey.MasterKeySourceKeyring {
+		if err := mgr.GetMasterKeyManager().Delete(); err != nil {
+			util.CLIDebug("Failed to delete keychain entry: " + err.Error())
+		}
+	}
+	return backupOk
+}
+
+func backupUnrecoverableConfig() bool {
+	ok1, dst1 := backupFile(common.ConfigPath, common.ConfigUnrecoverablePath)
+	ok2, dst2 := backupFile(common.ConfigExtPath, common.ConfigExtUnrecoverablePath)
+
+	if ok1 && ok2 {
+		os.Remove(common.ConfigPath)
+		os.Remove(common.ConfigExtPath)
+		return true
+	}
+
+	if ok1 && dst1 != "" {
+		os.Remove(dst1)
+	}
+	if ok2 && dst2 != "" {
+		os.Remove(dst2)
+	}
+
+	return false
+}
+
+func confirmConfigBackup() bool {
+	util.QuestionWithOutLineWrap(util.GetMessage(util.MSG_V2_CONFIG_BACKUP_CONFIRM))
+	input, _, err := bufio.NewReader(os.Stdin).ReadLine()
+	if err != nil {
+		return false
+	}
+	answer := strings.ToLower(strings.TrimSpace(string(input)))
+	return answer == "y" || answer == "yes"
+}
+
+func backupFile(srcPath, dstPath string) (bool, string) {
+	if !util.IsPathExist(srcPath) {
+		return true, ""
+	}
+	finalDst := dstPath
+	if util.IsPathExist(finalDst) {
+		timestamp := time.Now().Format("20060102_150405")
+		ext := filepath.Ext(dstPath)
+		base := strings.TrimSuffix(dstPath, ext)
+		finalDst = base + "_" + timestamp + ext
+	}
+	if err := copyFile(srcPath, finalDst); err != nil {
+		util.CLIDebug("Failed to backup " + srcPath + " to " + finalDst + ": " + err.Error())
+		return false, ""
+	}
+	return true, finalDst
+}
+
+func copyFile(src, dst string) error {
+	srcFile, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer srcFile.Close()
+	dstFile, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		return err
+	}
+	defer dstFile.Close()
+	_, err = io.Copy(dstFile, srcFile)
+	return err
 }
 
 // CreateConfiguration 创建默认算法(国际算法)的configuration对象
 func (conf *Conf) CreateConfiguration() {
-	conf.Configuration, conf.GetErr = createConfigurationByDea(util.IntlDea)
+	c, err := createConfigureByParam(common.InputParams{})
+	if err != nil {
+		conf.Configuration = createDefaultConfiguration()
+		conf.GetErr = err
+		return
+	}
+	conf.Configuration = c
+	conf.GetErr = nil
 }

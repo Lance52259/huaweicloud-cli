@@ -4,11 +4,12 @@ package config
 
 import (
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"io"
 	"strconv"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 // GetShowModeList 根据站点信息构造需要展示的cli-mode列表
@@ -81,7 +82,6 @@ func getConfigParamDescTip() map[string]string {
 		ReadTimeoutParam:      util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)),
 		ConnectTimeoutParam:   util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)),
 		RetryCountParam:       util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)),
-		LocalDea:              util.GetMessageWithOneParam(util.MSG_LOCAL_DEA_USAGE_TIPS, util.BracketJoined(util.GetDeaList())),
 		SsoStartUrl:           util.GetMessage(util.MSG_SSO_START_URL_TIPS),
 		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
 		SsoAccountName:        util.GetMessage(util.MSG_SSO_ACCOUNT_NAME_TIPS),
@@ -292,7 +292,6 @@ func GetConfigureSetParams() []string {
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
 		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, WarningParam, AuthEncrypt}
 	configureSetParams = addPrivacyParamByStation(configureSetParams)
-	configureSetParams = AddDeaParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
 
@@ -301,15 +300,6 @@ func addPrivacyParamByStation(params []string) []string {
 	if !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
 		// 添加是否同意隐私声明相关参数
 		return append(params, AgreePrivacyStatement)
-	}
-	return params
-}
-
-// AddDeaParamByStation 根据不同的station添加dea相关参数
-func AddDeaParamByStation(params []string) []string {
-	if util.IsElemInSlice(util.Station, util.SupportGMStation) {
-		// 中国站添加dea相关参数
-		return append(params, DeaParams...)
 	}
 	return params
 }
@@ -377,6 +367,11 @@ func configureClearHelp(write io.Writer) {
 	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand)
 }
 
+func configureRotateKeyHelp(write io.Writer) {
+	configureRotateKeyCommand := util.CliShortName + " configure rotate-key"
+	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_V2_ROTATE_KEY_USAGE_TIPS), configureRotateKeyCommand)
+}
+
 func configureHelpParamPrint(params []string, write io.Writer) {
 	for _, param := range params {
 		if util.IsElemInSlice(param, GetExpiredParams()) {
@@ -430,7 +425,8 @@ func ConfigureHelp(write io.Writer) {
 
 // GetConfigureCmd 根据不同的station获取configure命令支持的Operation
 func GetConfigureCmd() []string {
-	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
+	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation,
+		DeleteOperation, TestOperation, ClearOperation, RotateKeyOperation}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		configureCmd = append(configureCmd, SsoOperation)
 	}

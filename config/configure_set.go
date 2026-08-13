@@ -3,10 +3,13 @@
 package config
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
+	"encoding/base64"
 	"os"
-	"sync/atomic"
+
+	"hwcloudcli/common"
+	"hwcloudcli/crypto/v2"
+	"hwcloudcli/securekey"
+	"hwcloudcli/util"
 )
 
 func (c *configuration) setLanguage(language string) {
@@ -34,11 +37,6 @@ func (c *configuration) setAgreePrivacy(agreePrivacy string) {
 // 设置WarnMode的值
 func (c *configuration) setWarning(warning string) {
 	c.Warning = warning
-}
-
-// 设置local dea(Data Encryption Algorithm)的值
-func (c *configuration) setLocalDea(localDea util.Dea) {
-	atomic.StoreUint32((*uint32)(&c.LocalDea), uint32(localDea))
 }
 
 // 设置AuthEncrypt的值
@@ -209,52 +207,58 @@ func SetAKSKAuthParam(paramMap common.InputParams, p *Profile) error {
 }
 
 func saveConfiguration(c *configuration) error {
-	// 修改明文字段为密文
-	ck, err := LoadCipherKey()
-	if err != nil {
-		return err
+	if !c.isV2Active() {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_V2_NOT_ACTIVE_SAVE, util.CliShortName))
 	}
+	return saveV2Configuration(c)
+}
 
-	if c.Nonce == util.NullString || c.Nonce == util.Nonce {
-		// 使用新的盐值加密AK、SK、Token信息
-		if err = c.changeNonce(); err != nil {
-			return err
-		}
-	}
-	// 获取用于加密的根密钥
-	rootCryptKey := util.CreateCryptKey(c.LocalDea, ck.roots, c.Nonce)
-	deCryptKey := c.Crypter
-	cryptKey, err := c.getEncryptCryptKey([]byte(rootCryptKey))
-	if err != nil {
-		util.CLIDebug("Failed to obtain message when saving configuration file.")
+func saveV2Configuration(c *configuration) error {
+	cfg, extCfg := ConfigurationToV2(c)
+	extSaver := NewSaverV2Ext(common.ConfigExtPath)
+	if err := extSaver.Save(extCfg); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
-	c.Crypter = cryptKey
-	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-		c.LocalDea = util.UnknownDea
-	}
-	configBytes, err := util.ToDefaultStyleByte(c)
-	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessage(util.MSG_FILE_FORMAT_RETRY_ERROR)))
-	}
-	// 加密保存后，把其Crypter恢复为明文，避免解密失败
-	c.Crypter = deCryptKey
-	err = os.WriteFile(common.ConfigPath, configBytes, 0600)
-	if err != nil {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, util.GetMessageWithTwoParam(util.MSG_WRITE_FILE_ERROR, common.ConfigPath, util.HandleOpenFileOrWriteFileByNoStatError(err))))
+	saver := NewSaverV2(common.ConfigPath)
+	if err := saver.Save(cfg); err != nil {
+		if rmErr := os.Remove(common.ConfigExtPath); rmErr != nil {
+			util.CLIDebug("Failed to remove ext config after main config save failure: " + rmErr.Error())
+		}
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 	return nil
 }
 
 func createConfigureByParam(paramMap common.InputParams) (*configuration, error) {
-	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-		return createConfigurationByDea(util.IntlDea)
-	}
-	dea, err := getInputLocalDea(paramMap)
+	c := createDefaultConfiguration()
+
+	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
+	masterKey, err := mgr.GetMasterKeyManager().Generate()
 	if err != nil {
 		return nil, err
 	}
-	return createConfigurationByDea(dea)
+	defer util.ClearByteMemory(masterKey)
+
+	if err = mgr.GetMasterKeyManager().Persist(masterKey); err != nil {
+		return nil, err
+	}
+
+	cryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
+	if err != nil {
+		return nil, err
+	}
+
+	sealedCryptKey, err := v2.SealCryptKey(cryptKey, masterKey)
+	if err != nil {
+		return nil, err
+	}
+
+	c.Crypter = base64.StdEncoding.EncodeToString(sealedCryptKey)
+	c.MasterKeySource = securekey.MasterKeySourceKeyring
+	c.EncryptAlgorithm = string(v2.AlgorithmAES256GCM)
+	c.setV2Config(cryptKey, v2.AlgorithmAES256GCM)
+
+	return c, nil
 }
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
@@ -272,22 +276,6 @@ func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
 	return util.ReadUserConfirm()
 }
 
-func (c *configuration) setDeaByInputParam(paramMap common.InputParams) error {
-	deaKey, deaValue := GetReservedParamValue(paramMap, LocalDea)
-	if deaKey == util.NullString {
-		return nil
-	}
-	if !util.IsElemInSlice(util.Station, util.SupportGMStation) {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, LocalDea))
-	}
-	if err := c.changeDea(deaValue.Value); err != nil {
-		return err
-	}
-	delete(paramMap, deaKey)
-	return nil
-}
-
-// ModifyAndSaveConfiguration 修改配置文件并保存
 func ModifyAndSaveConfiguration(c *configuration, profileName string, paramMap common.InputParams) error {
 	err := c.modifyCommonConfig(paramMap)
 	if err != nil {
@@ -336,9 +324,10 @@ func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
 func (c *configuration) setAuthEncryptByInputParam(paramMap common.InputParams) error {
 	authEncryptKey, authEncryptValue := GetReservedParamValue(paramMap, AuthEncrypt)
 	if authEncryptValue.Value != util.NullString {
-		if err := c.rebuildByAuthEncrypt(authEncryptValue.Value); err != nil {
-			return err
+		if authEncryptValue.Value == util.FalseStr {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, AuthEncrypt))
 		}
+		c.setAuthEncrypt(authEncryptValue.Value)
 		delete(paramMap, authEncryptKey)
 	}
 	return nil

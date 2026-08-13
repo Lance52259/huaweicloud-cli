@@ -4,12 +4,13 @@ package model
 
 import (
 	"errors"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"sort"
 	"strconv"
 	"strings"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 )
 
 func (ctx *Context) TransformInputParams() error {
@@ -96,7 +97,7 @@ func buildSysCliParams() []string {
 	sysCliParams := []string{config.OutputParam, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
 		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam,
 		config.AuthTypeParam, config.XProjectIdParam}
-	return config.AddDeaParamByStation(sysCliParams)
+	return sysCliParams
 }
 
 // 将cli输入参数转换为内部API可识别参数

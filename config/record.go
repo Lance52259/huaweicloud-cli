@@ -4,11 +4,12 @@ package config
 
 import (
 	"encoding/json"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"os"
 	"path/filepath"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 type TimeRecordFile struct {
@@ -79,10 +80,15 @@ func SetAgreePrivacyByTimeRecord(conf *Conf) {
 
 // SaveAgreePrivacyToFile 把timeRecord.json文件中的同意隐私声明状态保存到配置文件中
 func SaveAgreePrivacyToFile(conf *Conf) error {
-	conf.CreateConfiguration()
-	if conf.GetErr != nil {
-		return conf.GetErr
+	if util.IsPathExist(common.ConfigPath) {
+		return nil
 	}
+	var err error
+	conf.Configuration, err = createConfigureByParam(common.InputParams{})
+	if err != nil {
+		return err
+	}
+	conf.GetErr = nil
 	conf.Configuration.setAgreePrivacy(util.TrueStr)
 	return saveConfiguration(conf.Configuration)
 }

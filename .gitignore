@@ -14,3 +14,5 @@ resource/resource.go
 /vendor/
 /.idea/
 /covprofile;go
+/go-cache/
+/tmp/

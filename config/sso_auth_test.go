@@ -2,13 +2,16 @@
 package config
 
 import (
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/util"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/util"
 )
 
+// TestSetAccessTokenResult 验证 SetAccessTokenResult 在 V2 加密配置下存储和更新 access token
 func TestSetAccessTokenResult(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -41,8 +44,9 @@ func TestSetAccessTokenResult(t *testing.T) {
 	assert.Equal(t, "test", string(at))
 }
 
+// TestGetAccessToken 验证 GetAccessToken 在 V2 加密配置下正确解密返回 access token
 func TestGetAccessToken(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -61,8 +65,9 @@ func TestGetAccessToken(t *testing.T) {
 	assert.Len(t, at, 0)
 }
 
+// TestGetAccessToken_Plaintext 验证 GetAccessToken 在明文模式（AuthEncrypt=false）下直接返回 token
 func TestGetAccessToken_Plaintext(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -83,8 +88,9 @@ func TestGetAccessToken_Plaintext(t *testing.T) {
 	assert.Equal(t, "test", string(at))
 }
 
+// TestSetStsToken_NullString 验证 SetStsToken 在空值输入时不创建 SsoAuth
 func TestSetStsToken_NullString(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -98,8 +104,9 @@ func TestSetStsToken_NullString(t *testing.T) {
 	assert.Nil(t, p.SsoAuth)
 }
 
+// TestSetStsToken 验证 SetStsToken 在 V2 加密配置下存储 STS token 并正确读取
 func TestSetStsToken(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -124,8 +131,9 @@ func TestSetStsToken(t *testing.T) {
 	}
 }
 
+// TestSetStsToken_PlainText 验证 SetStsToken 在明文模式下直接存储明文 STS token
 func TestSetStsToken_PlainText(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -143,8 +151,9 @@ func TestSetStsToken_PlainText(t *testing.T) {
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }
 
+// TestGetStsToken 验证 GetStsToken 在 V2 加密配置下正确解密返回 STS token
 func TestGetStsToken(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -168,8 +177,9 @@ func TestGetStsToken(t *testing.T) {
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }
 
+// TestGetStsToken_PlainText 验证 GetStsToken 在明文模式下直接返回明文 STS token
 func TestGetStsToken_PlainText(t *testing.T) {
-	c, err := createConfigurationByDea(util.IntlDea)
+	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
 		return
