@@ -1,0 +1,220 @@
+# Station configuration for HWCloudCLI release builds.
+# Field names match the Go variables injected via -ldflags -X.
+# Each value can be overridden by a GitHub Actions environment variable with prefix STN_.
+#   e.g. STN_DEPOSITORY_URL overrides DepositoryUrl for all stations.
+
+stations:
+  cn:
+    CliName: hcloud
+    # 打包产物前缀名称
+    PackageName: "huaweicloud-cli"
+    # 打包的文档文件名
+    README: README-CN.md
+    # 存储离线包及检查最新安装包的OBS服务端点
+    DepositoryUrl: "https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com"
+    # 在线访问API元数据的服务端点
+    ApiExplorerDomain: "https://apiexplorer.cn-north-4.myhuaweicloud.com"
+    # 环境编码: (beta/gamma)
+    Environment: "prod"
+    # 站点编码
+    Station: "cn"
+    # 站点Codelabs服务端点
+    codelabsDomain: "https://codelabs.cn-north-4.myhuaweicloud.com"
+    # 站点Codelabs模板详情的URL(后面追加模板ID获取详情)
+    codelabsTemplateDetailUrl: "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/"
+    # 站点ECS根据ecsAgency获取临时AK/SK的请求URL
+    ecsAgencyAKSKUrl: "http://169.254.169.254/openstack/latest/securitykey"
+    # 站点帮助中心页面URL(后面拼接各类云服务的文档链接)
+    SupportBaseUrl: "https://support.huaweicloud.com"
+    # 站点API请求错误时提示的查询解决方案的页面URL
+    consoleUrl: "https://support.huaweicloud.com"
+    # 站点隐私政策说明页面地址
+    PrivacyStatementUrl: "https://www.huaweicloud.com/declaration/sa_prp.html"
+    # 站点默认IAM服务端点
+    defaultIamHost: "https://iam.myhuaweicloud.com"
+    # 站点IAM身份中心服务端点
+    identityCenterUrl: "oidc.%s.myhuaweicloud.com"
+    # 站点IAM身份中心/用户门户URL
+    identityCenterPortalUrl: ""
+    # 版权信息声明的站点域名
+    stationEndpoint: "www.huaweicloud.com"
+    # 安装脚本参数
+    cliShortName: "KooCLI"
+    cliToolName: "hcloud"
+    installFileName: "hcloud_install.sh"
+
+  intl:
+    CliName: hcloud
+    PackageName: "huaweicloud-intl-cli"
+    README: README-EN.md
+    DepositoryUrl: "https://ap-southeast-3-hwcloudcli.obs.ap-southeast-3.myhuaweicloud.com"
+    ApiExplorerDomain: "https://apiexplorer.ap-southeast-3.myhuaweicloud.com"
+    Environment: "prod"
+    Station: "intl"
+    codelabsDomain: "https://codelabs.cn-north-4.myhuaweicloud.com"
+    codelabsTemplateDetailUrl: "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/"
+    ecsAgencyAKSKUrl: "http://169.254.169.254/openstack/latest/securitykey"
+    SupportBaseUrl: "https://support.huaweicloud.com/intl/en-us/"
+    consoleUrl: "https://support.huaweicloud.com/intl/en-us/"
+    PrivacyStatementUrl: "https://www.huaweicloud.com/intl/en-us/declaration/sa_prp.html"
+    defaultIamHost: "https://iam.huaweicloud.com"
+    identityCenterUrl: "oidc.%s.myhuaweicloud.com"
+    identityCenterPortalUrl: ""
+    stationEndpoint: "www.huaweicloud.com"
+    cliShortName: "KooCLI"
+    cliToolName: "hcloud"
+    installFileName: "hcloud_intl_install.sh"
+
+  europe:
+    CliName: hcloud
+    PackageName: "huaweicloud-eu-cli"
+    README: README-EN.md
+    DepositoryUrl: "https://eu-west-101-apiexplorer-cli.obs.eu-west-101.myhuaweicloud.eu"
+    ApiExplorerDomain: "https://apiexplorer.eu-west-101.myhuaweicloud.eu"
+    Environment: "prod"
+    Station: "europe"
+    codelabsDomain: "https://codelabs.cn-north-4.myhuaweicloud.com"
+    codelabsTemplateDetailUrl: "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/"
+    ecsAgencyAKSKUrl: "http://169.254.169.254/openstack/latest/securitykey"
+    SupportBaseUrl: "https://support.huaweicloud.com/eu/"
+    consoleUrl: "https://support.huaweicloud.com/eu/"
+    PrivacyStatementUrl: "https://www.huaweicloud.com/eu/declaration/sa_prp.html"
+    defaultIamHost: "https://iam.myhuaweicloud.com"
+    identityCenterUrl:  "oidc.%s.myhuaweicloud.eu"
+    identityCenterPortalUrl: ""
+    stationEndpoint: "www.huaweicloud.com"
+    cliShortName: "KooCLI"
+    cliToolName: "hcloud"
+    installFileName: "hcloud_eu_install.sh"
+
+  g42:
+    CliName: g42
+    PackageName: "g42cloud-cli"
+    README: README-G42.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "g42"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: "https://docs.vn.g42cloud.com/eb-us/"
+    consoleUrl: ""
+    PrivacyStatementUrl: "https://www.vb.g42cloud.com/#/privacy?privacyName=Privacy%20Policy"
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: "www.vb.g42cloud.com"
+    cliShortName: "G42Cloud CLI"
+    cliToolName: "g42"
+    installFileName: "g42_install.sh"
+
+  ecloud:
+    CliName: ecloud
+    PackageName: "ecloud-cli"
+    README: README-ECLOUD.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "ecloud"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: "https://ecloud.10086.cn/op-help-center"
+    consoleUrl: ""
+    PrivacyStatementUrl: ""
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: "ecloud.10086.cn"
+    cliShortName: "ECLI"
+    cliToolName: "ecloud"
+    installFileName: "ecloud_install.sh"
+
+  cae:
+    CliName: cae
+    PackageName: "caecloud-cli"
+    README: README-CAE.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "cae"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: ""
+    consoleUrl: ""
+    PrivacyStatementUrl: ""
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: "www.tmone.com.my"
+    cliShortName: "CaeCLI"
+    cliToolName: "cae"
+    installFileName: "cae_install.sh"
+
+  fe:
+    CliName: fe
+    PackageName: "fecloud-cli"
+    README: README-FE.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "fe"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: ""
+    consoleUrl: ""
+    PrivacyStatementUrl: ""
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: ""
+    cliShortName: "FE CLI"
+    cliToolName: "fe"
+    installFileName: "fe_install.sh"
+
+  pcloud:
+    CliName: pcloud
+    PackageName: "pcloud-cli"
+    README: README-PCLOUD.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "pcloud"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: ""
+    consoleUrl: ""
+    PrivacyStatementUrl: ""
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: ""
+    cliShortName: "CLI"
+    cliToolName: "pcloud"
+    installFileName: "pcloud_install.sh"
+
+  cloud:
+    CliName: cloud
+    PackageName: "cloud-cli"
+    README: README-CLOUD.md
+    DepositoryUrl: ""
+    ApiExplorerDomain: ""
+    Environment: "prod"
+    Station: "cloud"
+    codelabsDomain: ""
+    codelabsTemplateDetailUrl: ""
+    ecsAgencyAKSKUrl: ""
+    SupportBaseUrl: ""
+    consoleUrl: ""
+    PrivacyStatementUrl: ""
+    defaultIamHost: ""
+    identityCenterUrl: ""
+    identityCenterPortalUrl: ""
+    stationEndpoint: ""
+    cliShortName: "Cloud CLI"
+    cliToolName: "cloud"
+    installFileName: "cloud_install.sh"
