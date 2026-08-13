@@ -300,60 +300,64 @@ func TestPromptUpdate(t *testing.T) {
 	assert.False(t, timeRecordFile.PromptUpdate.IsZero())
 }
 
-func TestHandleObsCommand_no_support_station(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help}
-	util.Station = "ecloud"
-	handleObsCommand(input)
-	assert.Len(t, input, 3)
-	util.Station = "cn"
+func TestProcessCommand_obs_migrate_tips_lower(t *testing.T) {
+	originalWarnMode := util.WarnMode
+	defer func() {
+		util.WarnMode = originalWarnMode
+	}()
+	util.WarnMode = true
+	ctx := model.NewContext()
+	ctx.Command = model.NewCommand()
+	input := []string{util.CliShortName, "obs", "ls"}
+	ProcessCommand(ctx, input)
+	assert.Equal(t, util.NullString, ctx.Command.Service)
+	assert.Contains(t, util.GetMessage(util.MSG_OBS_MIGRATE_TIPS), "obsutil")
+	assert.Contains(t, util.GetMessage(util.MSG_OBS_MIGRATE_TIPS), "官方文档：https://support.huaweicloud.com/utiltg-obs/obs_11_0001.html")
 }
 
-func TestHandleObsCommand_no_support_interactive_mode(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help}
-	util.InteractiveMode = true
-	handleObsCommand(input)
-	assert.Len(t, input, 3)
-	util.InteractiveMode = false
+func TestProcessCommand_obs_migrate_tips_upper(t *testing.T) {
+	originalWarnMode := util.WarnMode
+	defer func() {
+		util.WarnMode = originalWarnMode
+	}()
+	util.WarnMode = true
+	ctx := model.NewContext()
+	ctx.Command = model.NewCommand()
+	input := []string{util.CliShortName, "OBS"}
+	ProcessCommand(ctx, input)
+	assert.Equal(t, util.NullString, ctx.Command.Service)
+	assert.Contains(t, util.GetMessage(util.MSG_OBS_MIGRATE_TIPS), "官方文档：https://support.huaweicloud.com/utiltg-obs/obs_11_0001.html")
 }
 
-func TestHandleObsCommand_no_support_update_command(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, model.UpdateOperate}
-	handleObsCommand(input)
-	assert.Len(t, input, 3)
+func TestProcessCommand_obs_migrate_tips_warn_off(t *testing.T) {
+	originalWarnMode := util.WarnMode
+	defer func() {
+		util.WarnMode = originalWarnMode
+	}()
+	util.WarnMode = false
+	ctx := model.NewContext()
+	ctx.Command = model.NewCommand()
+	input := []string{util.CliShortName, "obs", "ls"}
+	ProcessCommand(ctx, input)
+	assert.Equal(t, util.NullString, ctx.Command.Service)
 }
 
-func TestHandleObsCommand_has_ecs_agency(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "--debug"}
-	handleObsCommand(input)
-	assert.Len(t, input, 5)
-}
-
-func Test_isElemInSliceAndDelete_has_no_ecs_agency(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-AuthSource=ecsAgency"}
-	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
-	assert.False(t, flag)
-	assert.Len(t, result, 4)
-}
-
-func Test_isElemInSliceAndDelete_has_ecs_agency_tail(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency"}
-	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
-	assert.True(t, flag)
-	assert.Len(t, result, 3)
-}
-
-func Test_isElemInSliceAndDelete_has_ecs_agency(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, util.Help, "-authSource=ecsAgency", "-i=test", "-k=test"}
-	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
-	assert.True(t, flag)
-	assert.Len(t, result, 5)
-}
-
-func Test_isElemInSliceAndDelete_has_ecs_agency_one_param(t *testing.T) {
-	input := []string{util.CliShortName, model.ObsOperate, "-authSource=ecsAgency"}
-	result, flag := isElemInSliceAndDelete("-authSource=ecsAgency", input)
-	assert.True(t, flag)
-	assert.Len(t, result, 2)
+func TestProcessCommand_obs_migrate_tips_english(t *testing.T) {
+	originalWarnMode := util.WarnMode
+	originalLang := util.MsgLang
+	defer func() {
+		util.WarnMode = originalWarnMode
+		util.SetMessageByLang(originalLang)
+		util.SetLanguageVars(util.MsgLang)
+	}()
+	util.SetMessageByLang(util.LangEn)
+	util.SetLanguageVars(util.MsgLang)
+	ctx := model.NewContext()
+	ctx.Command = model.NewCommand()
+	input := []string{util.CliShortName, "obs", "ls"}
+	ProcessCommand(ctx, input)
+	assert.Equal(t, util.NullString, ctx.Command.Service)
+	assert.Contains(t, util.GetMessage(util.MSG_OBS_MIGRATE_TIPS), "Official documentation: https://support.huaweicloud.com/intl/en-us/utiltg-obs/obs_11_0001.html")
 }
 
 func TestNeedSkpParam(t *testing.T) {

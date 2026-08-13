@@ -419,7 +419,7 @@ func otherDictCN() {
 	dictCN[MSG_UPLOAD_FILE_OVERSIZED_ERROR] = "使用%s调用时,文件大小不能超过20MB.利用SDK、代码等方式调用此API时则无此输入限制"
 	dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "解析%s参数文件失败,文件中参数有误"
 	dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
-	dictCN[MSG_OBS_HELP_TIPS] = "对象存储服务"
+	dictCN[MSG_OBS_MIGRATE_TIPS] = "对象存储服务命令请使用命令行工具obsutil，官方文档：https://support.huaweicloud.com/utiltg-obs/obs_11_0001.html"
 }
 
 func templateDictCN() {

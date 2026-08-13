@@ -15,14 +15,11 @@ require (
 	golang.org/x/sys v0.43.0
 	golang.org/x/term v0.42.0
 	huaweicloud.com/cce/cce-iam-authenticator v1.0.3
-	huaweicloud.com/obs/obs-util v0.0.5-202606261000-202606261000
 )
 
 replace github.com/pkg/term => github.com/pkg/term v1.1.0
 
 require (
-	github.com/VividCortex/ewma v1.2.0 // indirect
-	github.com/cheggaaa/pb/v3 v3.1.4 // indirect
 	github.com/clbanning/mxj v1.8.5-0.20200714211355-ff02cfb8ea28 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
@@ -75,7 +72,6 @@ require (
 	huaweicloud.com/cce/commons/gophercloud v1.0.8 // indirect
 	huaweicloud.com/cce/commons/violin v1.0.96 // indirect
 	huaweicloud.com/cmp/ccms/ccms-sdk/ccms-go-sdk v1.13.0 // indirect
-	huaweicloud.com/obs/obs-sdk-go v1.26.3-202605211500 // indirect
 	huaweicloud.com/wushan/core v1.20.1 // indirect
 	huaweicloud.com/wushan/extension/cache v1.20.1 // indirect
 	huaweicloud.com/wushan/extension/circuitbreaker v1.20.1 // indirect
