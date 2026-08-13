@@ -16,7 +16,8 @@ import (
 func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputCmd []string) {
 	if commandHasAuthOrHelp(inputParams) {
 		cceCmd := removeCliParam(inputCmd)
-		cce.Run(cceCmd[2:])
+		cceCmd, envs := extractCredToEnv(cceCmd)
+		cce.RunWithEnvs(cceCmd[2:], envs)
 		return
 	}
 
@@ -36,11 +37,13 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 		util.Errorln(err)
 		return
 	}
-	ak, sk, st, err := getAkSkFromProfile(ctx.Command.Profile)
+	ak, sk, st, err := getAkSkFromProfileBytes(ctx.Command.Profile)
 	if err != nil {
 		util.Errorln(err)
 		return
 	}
+	defer util.ClearByteMemory(ak, sk, st)
+
 	cceCmd := removeCliParam(inputCmd)
 	if _, ok := inputParams["region"]; !ok {
 		cceCmd = append(cceCmd, "--region="+regionValue.Value)
@@ -49,9 +52,9 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 		cceCmd = append(cceCmd, "--project-id="+ctx.Command.Profile.ProjectId)
 	}
 	envs := map[string]string{
-		cce.EnvAccessKey:     ak,
-		cce.EnvSecretKey:     sk,
-		cce.EnvSecurityToken: st,
+		cce.EnvAccessKey:     string(ak),
+		cce.EnvSecretKey:     string(sk),
+		cce.EnvSecurityToken: string(st),
 	}
 	cce.RunWithEnvs(cceCmd[2:], envs)
 }
@@ -202,32 +205,50 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 	return
 }
 
-func getAkSkFromProfile(profile *config.Profile) (string, string, string, error) {
-	// 校验配置项是否可用
+func getAkSkFromProfileBytes(profile *config.Profile) ([]byte, []byte, []byte, error) {
 	if err := profile.IsValid(); err != nil {
-		return util.NullString, util.NullString, util.NullString, err
+		return nil, nil, nil, err
 	}
 	if profile.AuthMode == common.Sso {
-		akByte, skByte, stByte, err := profile.GetStsToken()
-		if err != nil {
-			return util.NullString, util.NullString, util.NullString, err
-		}
-		return string(akByte), string(skByte), string(stByte), nil
+		return profile.GetStsToken()
 	} else if profile.AuthMode == common.AkSk {
-		akByte, skByte, stByte, err := profile.GetAKSKSecToken()
-		if err != nil {
-			return util.NullString, util.NullString, util.NullString, err
-		}
-		return string(akByte), string(skByte), string(stByte), nil
+		return profile.GetAKSKSecToken()
 	} else if profile.AuthMode == common.AssumeRole {
-		akByte, skByte, stByte, err := profile.GetAKSKSecToken()
-		if err != nil {
-			return util.NullString, util.NullString, util.NullString, err
-		}
-		return string(akByte), string(skByte), string(stByte), nil
+		return profile.GetAKSKSecToken()
 	}
-	return util.NullString, util.NullString, util.NullString, util.UseTagError(
+	return nil, nil, nil, util.UseTagError(
 		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, string(profile.AuthMode),
 			util.BracketJoined(config.GetShowModeList())))
+}
 
+func extractCredToEnv(cmd []string) ([]string, map[string]string) {
+	var result []string
+	envs := make(map[string]string)
+	skipNext := false
+	for i, arg := range cmd {
+		if skipNext {
+			skipNext = false
+			continue
+		}
+		switch {
+		case strings.HasPrefix(arg, "--ak="):
+			envs[cce.EnvAccessKey] = strings.TrimPrefix(arg, "--ak=")
+		case arg == "--ak" && i+1 < len(cmd):
+			envs[cce.EnvAccessKey] = cmd[i+1]
+			skipNext = true
+		case strings.HasPrefix(arg, "--sk="):
+			envs[cce.EnvSecretKey] = strings.TrimPrefix(arg, "--sk=")
+		case arg == "--sk" && i+1 < len(cmd):
+			envs[cce.EnvSecretKey] = cmd[i+1]
+			skipNext = true
+		case strings.HasPrefix(arg, "--security-token="):
+			envs[cce.EnvSecurityToken] = strings.TrimPrefix(arg, "--security-token=")
+		case arg == "--security-token" && i+1 < len(cmd):
+			envs[cce.EnvSecurityToken] = cmd[i+1]
+			skipNext = true
+		default:
+			result = append(result, arg)
+		}
+	}
+	return result, envs
 }

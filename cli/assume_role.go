@@ -147,7 +147,12 @@ func getAssumeRoleAKFromResponse(responseBody map[string]interface{}, profile *c
 		util.CLIDebug("The value of 'credential' in the response is not a map.")
 		return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR))
 	}
-	credParams := make([]string, 3)
+	credBytes := make([][]byte, 3)
+	defer func() {
+		for i := range credBytes {
+			util.ClearByteMemory(credBytes[i])
+		}
+	}()
 	for index, param := range []string{"access", "secret", "securitytoken"} {
 		value, hasValue := credMap[param]
 		if !hasValue {
@@ -159,14 +164,14 @@ func getAssumeRoleAKFromResponse(responseBody map[string]interface{}, profile *c
 			util.CLIDebug("The value of '" + param + "' in the response is not a string.")
 			return util.OpenApiTagError(util.GetMessage(util.MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR))
 		}
-		credParams[index] = paramStr
+		credBytes[index] = []byte(paramStr)
 	}
 
-	err := profile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, []byte(credParams[0]), []byte(credParams[1]))
+	err := profile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, credBytes[0], credBytes[1])
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	if err = profile.SetSecToken(config.SecurityTokenParam, []byte(credParams[2])); err != nil {
+	if err = profile.SetSecToken(config.SecurityTokenParam, credBytes[2]); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	profile.AuthMode = common.AkSk
