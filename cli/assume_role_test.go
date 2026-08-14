@@ -218,7 +218,7 @@ func TestGetAssumeRoleAKFromResponse(t *testing.T) {
 
 func TestGetAssumeRoleAKFromResponse_CredBytesPassedToProfile(t *testing.T) {
 	agProfile := &config.Profile{}
-	err := agProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	err := agProfile.SetKeyForTempConfig(util.TrueStr)
 	assert.Nil(t, err)
 	if err != nil {
 		return
