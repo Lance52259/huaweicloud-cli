@@ -18,7 +18,6 @@ func (p *Profile) reEncryptAuthParams() error {
 	if err = p.SetSecToken(SecurityTokenParam, []byte(p.SecurityToken)); err != nil {
 		return err
 	}
-	// 处理sso相关认证参数
 	if p.SsoAuth == nil {
 		return nil
 	}
@@ -75,16 +74,16 @@ func (p *Profile) decryptAuthParams() error {
 		util.CLIDebug("Failed to get AK/SK when decrypt.")
 		return err
 	}
-	p.AccessKeyId = string(ak)
-	p.SecretAccessKey = string(sk)
-	p.SecurityToken = string(st)
+	p.AccessKeyId = SecureBytes(copyBytes(ak))
+	p.SecretAccessKey = SecureBytes(copyBytes(sk))
+	p.SecurityToken = SecureBytes(copyBytes(st))
 	util.ClearByteMemory(ak, sk, st)
 	xAuthToken, err := p.GetToken()
 	if err != nil {
 		util.CLIDebug("Failed to get token when decrypt.")
 		return util.UseTagError(err)
 	}
-	p.XAuthToken = string(xAuthToken)
+	p.XAuthToken = SecureBytes(copyBytes(xAuthToken))
 	util.ClearByteMemory(xAuthToken)
 	if p.SsoAuth == nil {
 		return nil
@@ -95,7 +94,7 @@ func (p *Profile) decryptAuthParams() error {
 			util.CLIDebug("Failed to get accessToken when decrypt.")
 			return err
 		}
-		p.SsoAuth.AccessTokenResult.AccessToken = string(at)
+		p.SsoAuth.AccessTokenResult.AccessToken = SecureBytes(copyBytes(at))
 		util.ClearByteMemory(at)
 	}
 	if p.SsoAuth.StsToken == nil {
@@ -106,9 +105,9 @@ func (p *Profile) decryptAuthParams() error {
 		util.CLIDebug("Failed to get stsToken when decrypt.")
 		return err
 	}
-	p.SsoAuth.StsToken.AccessKeyId = string(ssoAk)
-	p.SsoAuth.StsToken.SecretAccessKey = string(ssoSk)
-	p.SsoAuth.StsToken.SecurityToken = string(ssoSt)
+	p.SsoAuth.StsToken.AccessKeyId = SecureBytes(copyBytes(ssoAk))
+	p.SsoAuth.StsToken.SecretAccessKey = SecureBytes(copyBytes(ssoSk))
+	p.SsoAuth.StsToken.SecurityToken = SecureBytes(copyBytes(ssoSt))
 	util.ClearByteMemory(ssoAk, ssoSk, ssoSt)
 	return nil
 }

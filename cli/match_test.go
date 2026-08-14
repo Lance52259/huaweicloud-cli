@@ -172,7 +172,7 @@ func TestIsOperationValidForOnline(t *testing.T) {
 }
 
 func buildCommandForTest() (*model.Command, error) {
-	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: config.SecureBytes("testak"), SecretAccessKey: config.SecureBytes("testsk"), Region: "cn-north-7"})
 	if err != nil {
 		return nil, err
 	}
@@ -180,7 +180,7 @@ func buildCommandForTest() (*model.Command, error) {
 }
 
 func TestMatchOperation(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: config.SecureBytes("testak"), SecretAccessKey: config.SecureBytes("testsk"), Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return

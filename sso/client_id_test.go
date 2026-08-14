@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"io"
@@ -57,6 +58,6 @@ func TestObtainClientIdAndSecretFromRsp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "test_client_id", cas.ClientId)
-	assert.Equal(t, "test_client_secret", cas.ClientSecret)
+	assert.Equal(t, config.SecureBytes("test_client_id"), cas.ClientId)
+	assert.Equal(t, config.SecureBytes("test_client_secret"), cas.ClientSecret)
 }

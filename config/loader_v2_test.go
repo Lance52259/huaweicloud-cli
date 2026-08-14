@@ -161,8 +161,8 @@ func TestV2ConfigFullFields(t *testing.T) {
 	assert.Len(t, cfg.Profiles, 1)
 	assert.Equal(t, "default", cfg.Profiles[0].Name)
 	assert.Equal(t, "aksk", cfg.Profiles[0].Mode)
-	assert.Equal(t, "RndOM==", cfg.Profiles[0].AccessKeyId)
-	assert.Equal(t, "Xk9Pa==", cfg.Profiles[0].SecretAccessKey)
+	assert.Equal(t, SecureBytes("RndOM=="), cfg.Profiles[0].AccessKeyId)
+	assert.Equal(t, SecureBytes("Xk9Pa=="), cfg.Profiles[0].SecretAccessKey)
 	assert.Equal(t, "cn-north-4", cfg.Profiles[0].Region)
 }
 

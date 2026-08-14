@@ -38,7 +38,7 @@ func setOfflineModeForTest() {
 }
 
 func buildCommandForTest() (*model.Command, error) {
-	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: config.SecureBytes("testak"), SecretAccessKey: config.SecureBytes("testsk"), Region: "cn-north-7"})
 	if err != nil {
 		return nil, err
 	}

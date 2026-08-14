@@ -88,8 +88,8 @@ func normalInitV2(paramMap common.InputParams) error {
 	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
 
 	return mgr.Init(InitParams{
-		AccessKeyId:     akParam.Value,
-		SecretAccessKey: skParam.Value,
+		AccessKeyId:     SecureBytes(akParam.Value),
+		SecretAccessKey: SecureBytes(skParam.Value),
 		Region:          regionParam.Value,
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,

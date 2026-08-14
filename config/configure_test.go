@@ -536,14 +536,14 @@ func TestModifyAndSaveProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: common.XAuthToken}
+	profile := Profile{ProfileName: DefaultStr, XAuthToken: SecureBytes("tk"), AuthMode: common.XAuthToken}
 	err = c.ModifyAndSaveProfile(profile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	if assert.Len(t, c.Profiles, 2) {
-		assert.Equal(t, "tk", c.Profiles[1].XAuthToken)
+		assert.Equal(t, SecureBytes("tk"), c.Profiles[1].XAuthToken)
 	}
 	util.RemovePath(common.ConfigPath)
 }

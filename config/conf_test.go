@@ -75,7 +75,7 @@ func TestLoadCurrentProfile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 
 	newConfig.CurrentProfile = "test"
-	newProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken}
+	newProfile := Profile{ProfileName: "test", XAuthToken: SecureBytes("1"), AuthMode: common.XAuthToken}
 	newConfig.Profiles = append(newConfig.Profiles, newProfile)
 
 	err = conf.LoadCurrentProfile()

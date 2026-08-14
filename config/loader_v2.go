@@ -31,14 +31,14 @@ type V2Config struct {
 }
 
 type V2Profile struct {
-	Name            string `json:"name"`
-	Mode            string `json:"mode"`
-	AccessKeyId     string `json:"accessKeyId"`
-	SecretAccessKey string `json:"secretAccessKey"`
-	SecurityToken   string `json:"securityToken"`
-	Region          string `json:"region"`
-	XAuthToken      string `json:"xAuthToken,omitempty"`
-	ExpiresAt       string `json:"expiresAt,omitempty"`
+	Name            string      `json:"name"`
+	Mode            string      `json:"mode"`
+	AccessKeyId     SecureBytes `json:"accessKeyId"`
+	SecretAccessKey SecureBytes `json:"secretAccessKey"`
+	SecurityToken   SecureBytes `json:"securityToken"`
+	Region          string      `json:"region"`
+	XAuthToken      SecureBytes `json:"xAuthToken,omitempty"`
+	ExpiresAt       string      `json:"expiresAt,omitempty"`
 }
 
 type V2MasterPasswordParams struct {

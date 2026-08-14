@@ -223,11 +223,10 @@ func getSsoToken(p *config.Profile) error {
 	}
 	util.DebugMode = tempDebugMode
 	// STEP 04 获取AccountId
-	if err = getAccountId(p, accessTokenResult.AccessToken); err != nil {
+	if err = getAccountId(p, string(accessTokenResult.AccessToken)); err != nil {
 		return err
 	}
-	// STEP 05 获取AgencyUrn
-	return getAgencyUrn(p, accessTokenResult.AccessToken, p.SsoAuth.AccountId)
+	return getAgencyUrn(p, string(accessTokenResult.AccessToken), p.SsoAuth.AccountId)
 }
 
 func getAccountToken(p *config.Profile, deviceCode *DeviceCode, msg string) (*config.AccessTokenResult, error) {
@@ -345,8 +344,8 @@ func checkAccessTokenExpireAtTime(p *config.Profile) error {
 }
 
 func isStsTokenValid(stsToken *config.StsToken) bool {
-	if stsToken == nil || stsToken.AccessKeyId == util.NullString ||
-		stsToken.SecretAccessKey == util.NullString || stsToken.SecurityToken == util.NullString {
+	if stsToken == nil || len(stsToken.AccessKeyId) == 0 ||
+		len(stsToken.SecretAccessKey) == 0 || len(stsToken.SecurityToken) == 0 {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(stsToken.ExpiresAt, 10, 64)

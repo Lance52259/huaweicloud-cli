@@ -36,7 +36,7 @@ func TestSetAccessTokenResult(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "3", p.SsoAuth.AccessTokenResult.ExpiresAt)
 
-	accessTokenResult.AccessToken = "test"
+	accessTokenResult.AccessToken = SecureBytes("test")
 	err = p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	at, err := p.GetAccessToken()
@@ -52,14 +52,14 @@ func TestGetAccessToken(t *testing.T) {
 		return
 	}
 	p := Profile{ProfileName: DefaultStr, config: c}
-	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	accessTokenResult := &AccessTokenResult{AccessToken: SecureBytes("test")}
 	err = p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	at, err := p.GetAccessToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", string(at))
 
-	p.SsoAuth.AccessTokenResult.AccessToken = util.NullString
+	p.SsoAuth.AccessTokenResult.AccessToken = nil
 	at, err = p.GetAccessToken()
 	assert.Nil(t, err)
 	assert.Len(t, at, 0)
@@ -74,7 +74,7 @@ func TestGetAccessToken_Plaintext(t *testing.T) {
 	}
 	c.AuthEncrypt = util.FalseStr
 	p := Profile{ProfileName: DefaultStr, config: c}
-	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	accessTokenResult := &AccessTokenResult{AccessToken: SecureBytes("test")}
 	err = p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	if err != nil {
@@ -145,9 +145,9 @@ func TestSetStsToken_PlainText(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testAk", p.SsoAuth.StsToken.AccessKeyId)
-	assert.Equal(t, "testSk", p.SsoAuth.StsToken.SecretAccessKey)
-	assert.Equal(t, "testSt", p.SsoAuth.StsToken.SecurityToken)
+	assert.Equal(t, SecureBytes("testAk"), p.SsoAuth.StsToken.AccessKeyId)
+	assert.Equal(t, SecureBytes("testSk"), p.SsoAuth.StsToken.SecretAccessKey)
+	assert.Equal(t, SecureBytes("testSt"), p.SsoAuth.StsToken.SecurityToken)
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }
 

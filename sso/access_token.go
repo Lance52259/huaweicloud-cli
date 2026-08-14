@@ -21,8 +21,8 @@ func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl s
 		XApiExplorerAuth: false,
 		HostList:         []string{identityCenterRegionUrl},
 		Body: map[string]interface{}{
-			"client_id":     cas.ClientId,
-			"client_secret": cas.ClientSecret,
+			"client_id":     string(cas.ClientId),
+			"client_secret": string(cas.ClientSecret),
 			"device_code":   deviceCode,
 			"grant_type":    "urn:ietf:params:oauth:grant-type:device_code",
 			"redirect_uri":  startUrl,
@@ -87,7 +87,7 @@ func obtainAccessTokenFromRsp(rsp *http.Response) (*config.AccessTokenResult, bo
 	if !ok || expireTime == 0 {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expires_in."))
 	}
-	return &config.AccessTokenResult{AccessToken: accessToken, ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, false, nil
+	return &config.AccessTokenResult{AccessToken: config.SecureBytes(accessToken), ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, false, nil
 }
 
 // 判断是否需要继续循环获取AccessToken

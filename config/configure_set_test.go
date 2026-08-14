@@ -114,10 +114,10 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same(t *testing.T) {
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
 			ClientIdAndSecret: &ClientIdAndSecret{
-				ClientId:     "test",
-				ClientSecret: "test",
+				ClientId:     SecureBytes("test"),
+				ClientSecret: SecureBytes("test"),
 				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
 			AccountId: "test", AgencyUrn: "test"},
 		SsoParam: &SsoParam{StartUrl: "test_old_sso_start_url", SsoRegion: "test_old_sso_region"},
@@ -139,10 +139,10 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same(t *testing.T) {
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
 			ClientIdAndSecret: &ClientIdAndSecret{
-				ClientId:     "testClientId",
-				ClientSecret: "testClientSecret",
+				ClientId:     SecureBytes("testClientId"),
+				ClientSecret: SecureBytes("testClientSecret"),
 				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
@@ -163,7 +163,7 @@ func TestSetSsoAuthParam_Account_Name_Param_Not_Same(t *testing.T) {
 		SsoAccountName: &common.InputParam{Value: "test_account_name", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
 	}
@@ -182,7 +182,7 @@ func TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same(t *testing.T) {
 		SsoPermissionSetName: &common.InputParam{Value: "test_permission_set_name", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region",
 			AccountName: "test_account_name"},
@@ -460,7 +460,7 @@ func TestSetAuthEncryptByInputParam_NoParam(t *testing.T) {
 func TestSetProfileValue(t *testing.T) {
 	config, err := createTestV2Configuration()
 	assert.Nil(t, err)
-	profile := Profile{config: config, AccessKeyId: "ak"}
+	profile := Profile{config: config, AccessKeyId: SecureBytes("ak")}
 	err = setProfileValue(common.InputParams{ModeOldParam: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeOldParam,
 		util.BracketJoined(GetShowModeList()))))
@@ -496,11 +496,11 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
 		DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 
-	profile.AccessKeyId = util.NullString
+	profile.AccessKeyId = nil
 	err = setProfileValue(buildConfigParamMap(), &profile)
 	assert.Nil(t, err)
 
-	profile.AccessKeyId = util.NullString
+	profile.AccessKeyId = nil
 	err = setProfileValue(common.InputParams{SsoStartUrl: &common.InputParam{Value: "test_start_url"},
 		SsoRegion: &common.InputParam{Value: "test_sso_region"}}, &profile)
 	assert.Nil(t, err)

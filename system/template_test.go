@@ -183,7 +183,7 @@ func prepareContextTest(profile *config.Profile) (*model.Context, error) {
 }
 
 func TestDoTemplate(t *testing.T) {
-	context, err := prepareContextTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
+	context, err := prepareContextTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
