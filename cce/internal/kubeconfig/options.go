@@ -13,9 +13,9 @@ var regionRegexp = regexp.MustCompile(`^[a-z0-9-]+$`)
 
 type Options struct {
 	ClusterID             string
-	AccessKey             string
-	SecretKey             string
-	SecurityToken         string
+	AccessKey             []byte
+	SecretKey             []byte
+	SecurityToken         []byte
 	Region                string
 	ProjectID             string
 	CCEEndpoint           string
@@ -28,27 +28,26 @@ type Options struct {
 	WriteAkSKToKubeconfig bool
 }
 
-// Validate validates required fields with env fallback, sets CCEEndpoint default, and collects all errors.
 func (o *Options) Validate() error {
 	var errs []string
 
-	if o.AccessKey == "" {
-		o.AccessKey = cfg.GetEnv(cfg.EnvAccessKey)
+	if len(o.AccessKey) == 0 {
+		o.AccessKey = cfg.GetEnvBytes(cfg.EnvAccessKey)
 	}
-	if o.SecretKey == "" {
-		o.SecretKey = cfg.GetEnv(cfg.EnvSecretKey)
+	if len(o.SecretKey) == 0 {
+		o.SecretKey = cfg.GetEnvBytes(cfg.EnvSecretKey)
 	}
-	if o.SecurityToken == "" {
-		o.SecurityToken = cfg.GetEnv(cfg.EnvSecurityToken)
+	if len(o.SecurityToken) == 0 {
+		o.SecurityToken = cfg.GetEnvBytes(cfg.EnvSecurityToken)
 	}
 
 	if o.ClusterID == "" {
 		errs = append(errs, "cluster-id is required")
 	}
-	if o.AccessKey == "" {
+	if len(o.AccessKey) == 0 {
 		errs = append(errs, "ak is required")
 	}
-	if o.SecretKey == "" {
+	if len(o.SecretKey) == 0 {
 		errs = append(errs, "sk is required")
 	}
 	if o.Region == "" {
@@ -64,14 +63,12 @@ func (o *Options) Validate() error {
 		return fmt.Errorf("validation failed: %s", strings.Join(errs, "; "))
 	}
 
-	// Set default CCE endpoint after validation ensures Region is valid
 	if o.CCEEndpoint == "" {
 		o.CCEEndpoint = fmt.Sprintf("https://cce.%s.myhuaweicloud.com", o.Region)
 	}
 	return nil
 }
 
-// SetDefaults sets default values for output, context name, and user name.
 func (o *Options) SetDefaults(cluster *ClusterInfo) {
 	if o.Output == "" {
 		home, err := os.UserHomeDir()

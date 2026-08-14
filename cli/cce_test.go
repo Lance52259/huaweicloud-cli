@@ -317,9 +317,9 @@ func TestExtractCredToEnv(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--ak=testAK", "--sk=testSK", "--security-token=testST", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "testAK", envs[cce.EnvAccessKey])
-	assert.Equal(t, "testSK", envs[cce.EnvSecretKey])
-	assert.Equal(t, "testST", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []byte("testAK"), envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("testSK"), envs[cce.EnvSecretKey])
+	assert.Equal(t, []byte("testST"), envs[cce.EnvSecurityToken])
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
 }
 
@@ -340,16 +340,16 @@ func TestExtractCredToEnv_removes_credential_args(t *testing.T) {
 		assert.NotContains(t, arg, "--sk=")
 		assert.NotContains(t, arg, "--security-token=")
 	}
-	assert.Equal(t, "secretAK", envs[cce.EnvAccessKey])
-	assert.Equal(t, "secretSK", envs[cce.EnvSecretKey])
-	assert.Equal(t, "secretST", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []byte("secretAK"), envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("secretSK"), envs[cce.EnvSecretKey])
+	assert.Equal(t, []byte("secretST"), envs[cce.EnvSecurityToken])
 }
 
 func TestExtractCredToEnv_partial_credential_args(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--ak=onlyAK", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "onlyAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("onlyAK"), envs[cce.EnvAccessKey])
 	assert.NotContains(t, envs, cce.EnvSecretKey)
 	assert.NotContains(t, envs, cce.EnvSecurityToken)
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
@@ -359,7 +359,7 @@ func TestExtractCredToEnv_credential_in_middle(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--region=cn-north-4", "--ak=midAK", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "midAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("midAK"), envs[cce.EnvAccessKey])
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--region=cn-north-4", "--cluster-id=xxx"}, result)
 }
 
@@ -383,9 +383,9 @@ func TestExtractCredToEnv_full_flow_no_credential_in_cmdline(t *testing.T) {
 		assert.NotContains(t, arg, "--sk=")
 		assert.NotContains(t, arg, "--security-token=")
 	}
-	assert.Equal(t, "exposedAK", envs[cce.EnvAccessKey])
-	assert.Equal(t, "exposedSK", envs[cce.EnvSecretKey])
-	assert.Equal(t, "exposedST", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []byte("exposedAK"), envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("exposedSK"), envs[cce.EnvSecretKey])
+	assert.Equal(t, []byte("exposedST"), envs[cce.EnvSecurityToken])
 }
 
 func TestHandleCceCommand_profile_path_no_credential_in_cmdline(t *testing.T) {
@@ -403,8 +403,8 @@ func TestExtractCredToEnv_space_separated(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--ak", "spaceAK", "--sk", "spaceSK", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "spaceAK", envs[cce.EnvAccessKey])
-	assert.Equal(t, "spaceSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, []byte("spaceAK"), envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("spaceSK"), envs[cce.EnvSecretKey])
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
 }
 
@@ -412,7 +412,7 @@ func TestExtractCredToEnv_space_separated_security_token(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--security-token", "stValue", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "stValue", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []byte("stValue"), envs[cce.EnvSecurityToken])
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
 }
 
@@ -420,8 +420,8 @@ func TestExtractCredToEnv_mixed_format(t *testing.T) {
 	cmd := []string{"hcloud", "cce", "token", "--ak=eqAK", "--sk", "spaceSK", "--cluster-id=xxx"}
 	result, envs := extractCredToEnv(cmd)
 
-	assert.Equal(t, "eqAK", envs[cce.EnvAccessKey])
-	assert.Equal(t, "spaceSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, []byte("eqAK"), envs[cce.EnvAccessKey])
+	assert.Equal(t, []byte("spaceSK"), envs[cce.EnvSecretKey])
 	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
 }
 

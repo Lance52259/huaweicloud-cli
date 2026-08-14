@@ -17,10 +17,10 @@ const (
 )
 
 // RunWithEnvs executes the authenticator with custom environment variables.
-// The envs map is used to lookup sensitive parameters instead of os.Getenv.
-func RunWithEnvs(args []string, envs map[string]string) {
+// The envs map stores credential byte slices instead of strings for secure memory clearing.
+func RunWithEnvs(args []string, envs map[string][]byte) {
 	config.SetEnvs(envs)
-	defer config.SetEnvs(nil)
+	defer config.ClearEnvs()
 	Run(args)
 }
 

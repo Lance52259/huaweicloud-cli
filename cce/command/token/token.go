@@ -8,6 +8,7 @@ import (
 
 	"hwcloudcli/cce/command/config"
 	"hwcloudcli/cce/internal/token"
+	"hwcloudcli/util"
 )
 
 func Cmd() *cobra.Command {
@@ -21,24 +22,32 @@ func Cmd() *cobra.Command {
 	var tokenOnly bool
 
 	executeToken := func() {
+		var ak, sk, st []byte
 		if accessKey == "" {
-			accessKey = config.GetEnv(config.EnvAccessKey)
+			ak = config.GetEnvBytes(config.EnvAccessKey)
+		} else {
+			ak = []byte(accessKey)
 		}
 		if secretKey == "" {
-			secretKey = config.GetEnv(config.EnvSecretKey)
+			sk = config.GetEnvBytes(config.EnvSecretKey)
+		} else {
+			sk = []byte(secretKey)
 		}
 		if securityToken == "" {
-			securityToken = config.GetEnv(config.EnvSecurityToken)
+			st = config.GetEnvBytes(config.EnvSecurityToken)
+		} else {
+			st = []byte(securityToken)
 		}
+		defer util.ClearByteMemory(ak, sk, st)
 
 		if stsEndpoint == "" {
 			stsEndpoint = fmt.Sprintf("https://sts.%s.myhuaweicloud.com", region)
 		}
 
 		opts := &token.Options{
-			AccessKey:     accessKey,
-			SecretKey:     secretKey,
-			SecurityToken: securityToken,
+			AccessKey:     ak,
+			SecretKey:     sk,
+			SecurityToken: st,
 			ProjectID:     projectID,
 			ClusterID:     clusterId,
 			STSEndpoint:   stsEndpoint,

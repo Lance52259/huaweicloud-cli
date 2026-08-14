@@ -8,6 +8,7 @@ import (
 
 	"hwcloudcli/cce/command/config"
 	"hwcloudcli/cce/internal/kubeconfig"
+	"hwcloudcli/util"
 )
 
 func Cmd() *cobra.Command {
@@ -25,21 +26,29 @@ func Cmd() *cobra.Command {
 	var externalTLSVerify bool
 
 	executeKubeconfig := func() {
+		var ak, sk, st []byte
 		if accessKey == "" {
-			accessKey = config.GetEnv(config.EnvAccessKey)
+			ak = config.GetEnvBytes(config.EnvAccessKey)
+		} else {
+			ak = []byte(accessKey)
 		}
 		if secretKey == "" {
-			secretKey = config.GetEnv(config.EnvSecretKey)
+			sk = config.GetEnvBytes(config.EnvSecretKey)
+		} else {
+			sk = []byte(secretKey)
 		}
 		if securityToken == "" {
-			securityToken = config.GetEnv(config.EnvSecurityToken)
+			st = config.GetEnvBytes(config.EnvSecurityToken)
+		} else {
+			st = []byte(securityToken)
 		}
+		defer util.ClearByteMemory(ak, sk, st)
 
 		opts := &kubeconfig.Options{
 			ClusterID:             clusterID,
-			AccessKey:             accessKey,
-			SecretKey:             secretKey,
-			SecurityToken:         securityToken,
+			AccessKey:             ak,
+			SecretKey:             sk,
+			SecurityToken:         st,
 			Region:                region,
 			Output:                output,
 			ContextName:           contextName,
