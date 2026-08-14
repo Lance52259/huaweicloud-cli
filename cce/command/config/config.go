@@ -2,28 +2,25 @@ package config
 
 import "os"
 
-var (
-	// FeatureBuildExtraCommand whether register extra command under CCE command
-	FeatureBuildExtraCommand = false
-	// FeatureWriteAKSKToKubeconfig  whether write ak sk to kubeconfig
-	FeatureWriteAKSKToKubeconfig = false
-	// FeatureEnableTLSVerify whether enable http tls verify
-	FeatureEnableTLSVerify = false
-	// envs is the injected environment variables map for sensitive parameters.
-	envs map[string]string
+const (
+	EnvAccessKey     = "HW_ACCESS_KEY"
+	EnvSecretKey     = "HW_SECRET_KEY"
+	EnvSecurityToken = "HW_SECURITY_TOKEN"
 )
 
-const (
-	// EnvAccessKey environment variable for Access Key
-	EnvAccessKey = "HW_ACCESS_KEY"
-	// EnvSecretKey environment variable for Secret Key
-	EnvSecretKey = "HW_SECRET_KEY"
-	// EnvSecurityToken environment variable for Security Token
-	EnvSecurityToken = "HW_SECURITY_TOKEN"
+var (
+	FeatureBuildExtraCommand     = false
+	FeatureWriteAKSKToKubeconfig = false
+	FeatureEnableTLSVerify       = false
+	envs                         map[string]string
 )
 
 // SetEnvs sets the injected environment variables map.
 func SetEnvs(envsMap map[string]string) {
+	if envsMap == nil {
+		envs = nil
+		return
+	}
 	envs = make(map[string]string)
 	for k, v := range envsMap {
 		envs[k] = v

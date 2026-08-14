@@ -215,3 +215,25 @@ func TestGetAssumeRoleAKFromResponse(t *testing.T) {
 	assert.Equal(t, "TestSK", string(sk))
 	assert.Equal(t, "TestSecurityToken", string(st))
 }
+
+func TestGetAssumeRoleAKFromResponse_CredBytesPassedToProfile(t *testing.T) {
+	agProfile := &config.Profile{}
+	err := agProfile.SetKeyAndNonceByDea(util.IntlDea, util.TrueStr)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	responseBodyMap := map[string]interface{}{
+		"credential": map[string]interface{}{
+			"access":        "SensitiveAK",
+			"secret":        "SensitiveSK",
+			"securitytoken": "SensitiveST"}}
+	err = getAssumeRoleAKFromResponse(responseBodyMap, agProfile)
+	assert.Nil(t, err)
+
+	ak, sk, st, err := agProfile.GetAKSKSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "SensitiveAK", string(ak))
+	assert.Equal(t, "SensitiveSK", string(sk))
+	assert.Equal(t, "SensitiveST", string(st))
+}

@@ -3,7 +3,9 @@ package cli
 
 import (
 	"fmt"
+
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/cce"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
@@ -12,7 +14,7 @@ import (
 )
 
 func TestHandleCceCommand(t *testing.T) {
-	inputCmd := []string{util.CliName, model.ObsOperate, "list-cluster"}
+	inputCmd := []string{util.CliName, model.CceOperate, "list-cluster"}
 	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
 	ctx, err := prepareContextForTest(nil)
 	assert.Nil(t, err)
@@ -35,7 +37,7 @@ func TestHandleCceCommand(t *testing.T) {
 }
 
 func TestIsCceSupportCommand(t *testing.T) {
-	inputCmd := []string{util.CliName, model.ObsOperate, "list-cluster"}
+	inputCmd := []string{util.CliName, model.CceOperate, "list-cluster"}
 	flag := isCceSupportCommand(inputCmd)
 	assert.False(t, flag)
 
@@ -267,46 +269,168 @@ func TestGetInputProjectId_JsonInput_Path(t *testing.T) {
 	assert.Equal(t, model.ApiParamProjectId, projectKey)
 }
 
-func TestGetAkSkFromProfile(t *testing.T) {
+func TestGetAkSkFromProfileBytes(t *testing.T) {
 	newProfile := &config.Profile{ProfileName: "test", AccessKeyId: "1", SecretAccessKey: "2", SecurityToken: "3",
 		AuthMode: common.AkSk, Region: "testRegion"}
 	conf := config.Conf{}
 	conf.CreateConfiguration()
 	conf.Configuration.AuthEncrypt = "false"
 	newProfile.SetConfiguration(conf.Configuration)
-	ak, sk, st, err := getAkSkFromProfile(newProfile)
+	ak, sk, st, err := getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
-	assert.Equal(t, "1", ak)
-	assert.Equal(t, "2", sk)
-	assert.Equal(t, "3", st)
+	assert.Equal(t, []byte("1"), ak)
+	assert.Equal(t, []byte("2"), sk)
+	assert.Equal(t, []byte("3"), st)
 
 	newProfile.AuthMode = common.AssumeRole
 	newProfile.AgencyName = "testAgencyName"
 	newProfile.AgencyDomainName = "testAgencyDomainName"
 	newProfile.SourceProfile = "testSourceProfile"
-	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
-	assert.Equal(t, "1", ak)
-	assert.Equal(t, "2", sk)
-	assert.Equal(t, "3", st)
+	assert.Equal(t, []byte("1"), ak)
+	assert.Equal(t, []byte("2"), sk)
+	assert.Equal(t, []byte("3"), st)
 
 	newProfile.AuthMode = common.Sso
 	newProfile.SsoParam = &config.SsoParam{StartUrl: "testUrl", SsoRegion: "testRegion"}
 	err = newProfile.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
-	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
-	assert.Equal(t, "ak", ak)
-	assert.Equal(t, "sk", sk)
-	assert.Equal(t, "st", st)
+	assert.Equal(t, []byte("ak"), ak)
+	assert.Equal(t, []byte("sk"), sk)
+	assert.Equal(t, []byte("st"), st)
 
 	newProfile = &config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken, Region: "testRegion"}
-	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		string(common.XAuthToken), util.BracketJoined(config.GetShowModeList()))))
 
 	newProfile = &config.Profile{ProfileName: "test", AuthMode: common.XAuthToken, Region: "testRegion"}
-	ak, sk, st, err = getAkSkFromProfile(newProfile)
+	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		"test", string(common.XAuthToken), config.XAuthTokenParam)))
 
+}
+
+func TestExtractCredToEnv(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--ak=testAK", "--sk=testSK", "--security-token=testST", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "testAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, "testSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, "testST", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
+}
+
+func TestExtractCredToEnv_no_credential_args(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--cluster-id=xxx", "--region=cn-north-4"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Empty(t, envs)
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx", "--region=cn-north-4"}, result)
+}
+
+func TestExtractCredToEnv_removes_credential_args(t *testing.T) {
+	input := []string{"hcloud", "cce", "token", "--ak=secretAK", "--sk=secretSK", "--security-token=secretST", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(input)
+
+	for _, arg := range result {
+		assert.NotContains(t, arg, "--ak=")
+		assert.NotContains(t, arg, "--sk=")
+		assert.NotContains(t, arg, "--security-token=")
+	}
+	assert.Equal(t, "secretAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, "secretSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, "secretST", envs[cce.EnvSecurityToken])
+}
+
+func TestExtractCredToEnv_partial_credential_args(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--ak=onlyAK", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "onlyAK", envs[cce.EnvAccessKey])
+	assert.NotContains(t, envs, cce.EnvSecretKey)
+	assert.NotContains(t, envs, cce.EnvSecurityToken)
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
+}
+
+func TestExtractCredToEnv_credential_in_middle(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--region=cn-north-4", "--ak=midAK", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "midAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--region=cn-north-4", "--cluster-id=xxx"}, result)
+}
+
+func TestRemoveCliParam_no_credential_in_result(t *testing.T) {
+	inputCmd := []string{util.CliName, model.CceOperate, "token", "--region=cn-north-4", "--project-id=xxx"}
+	result := removeCliParam(inputCmd)
+	for _, arg := range result {
+		assert.NotContains(t, arg, "--ak=")
+		assert.NotContains(t, arg, "--sk=")
+		assert.NotContains(t, arg, "--security-token=")
+	}
+}
+
+func TestExtractCredToEnv_full_flow_no_credential_in_cmdline(t *testing.T) {
+	inputCmd := []string{"hcloud", "cce", "token", "--ak=exposedAK", "--sk=exposedSK", "--security-token=exposedST", "--cluster-id=xxx", "--region=cn-north-4"}
+	cceCmd := removeCliParam(inputCmd)
+	cceCmd, envs := extractCredToEnv(cceCmd)
+
+	for _, arg := range cceCmd {
+		assert.NotContains(t, arg, "--ak=")
+		assert.NotContains(t, arg, "--sk=")
+		assert.NotContains(t, arg, "--security-token=")
+	}
+	assert.Equal(t, "exposedAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, "exposedSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, "exposedST", envs[cce.EnvSecurityToken])
+}
+
+func TestHandleCceCommand_profile_path_no_credential_in_cmdline(t *testing.T) {
+	inputCmd := []string{util.CliName, model.CceOperate, "token", "--region=cn-north-4", "--project-id=xxx"}
+	cceCmd := removeCliParam(inputCmd)
+
+	for _, arg := range cceCmd {
+		assert.NotContains(t, arg, "--ak=")
+		assert.NotContains(t, arg, "--sk=")
+		assert.NotContains(t, arg, "--security-token=")
+	}
+}
+
+func TestExtractCredToEnv_space_separated(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--ak", "spaceAK", "--sk", "spaceSK", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "spaceAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, "spaceSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
+}
+
+func TestExtractCredToEnv_space_separated_security_token(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--security-token", "stValue", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "stValue", envs[cce.EnvSecurityToken])
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
+}
+
+func TestExtractCredToEnv_mixed_format(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--ak=eqAK", "--sk", "spaceSK", "--cluster-id=xxx"}
+	result, envs := extractCredToEnv(cmd)
+
+	assert.Equal(t, "eqAK", envs[cce.EnvAccessKey])
+	assert.Equal(t, "spaceSK", envs[cce.EnvSecretKey])
+	assert.Equal(t, []string{"hcloud", "cce", "token", "--cluster-id=xxx"}, result)
+}
+
+func TestExtractCredToEnv_space_separated_no_credential_in_cmdline(t *testing.T) {
+	cmd := []string{"hcloud", "cce", "token", "--ak", "leakedAK", "--sk", "leakedSK", "--cluster-id=xxx"}
+	result, _ := extractCredToEnv(cmd)
+
+	for _, arg := range result {
+		assert.NotContains(t, arg, "leakedAK")
+		assert.NotContains(t, arg, "leakedSK")
+	}
 }

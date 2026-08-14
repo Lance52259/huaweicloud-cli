@@ -6,10 +6,10 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"hwcloudcli/cce/command/config"
 	"hwcloudcli/cce/internal/token"
 )
 
-// Cmd returns the cobra command for token
 func Cmd() *cobra.Command {
 	var accessKey string
 	var secretKey string
@@ -20,13 +20,64 @@ func Cmd() *cobra.Command {
 	var stsEndpoint string
 	var tokenOnly bool
 
+	executeToken := func() {
+		if accessKey == "" {
+			accessKey = config.GetEnv(config.EnvAccessKey)
+		}
+		if secretKey == "" {
+			secretKey = config.GetEnv(config.EnvSecretKey)
+		}
+		if securityToken == "" {
+			securityToken = config.GetEnv(config.EnvSecurityToken)
+		}
+
+		if stsEndpoint == "" {
+			stsEndpoint = fmt.Sprintf("https://sts.%s.myhuaweicloud.com", region)
+		}
+
+		opts := &token.Options{
+			AccessKey:     accessKey,
+			SecretKey:     secretKey,
+			SecurityToken: securityToken,
+			ProjectID:     projectID,
+			ClusterID:     clusterId,
+			STSEndpoint:   stsEndpoint,
+			Region:        region,
+			TokenOnly:     tokenOnly,
+		}
+
+		t, err := token.GenerateToken(opts)
+		if err != nil {
+			errMsg := fmt.Sprintf("Failed to generate token: %v\n", err)
+			if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+				fmt.Print(errMsg)
+			}
+			os.Exit(1)
+		}
+
+		var out string
+		if tokenOnly {
+			out = t.Token
+		} else {
+			out, err = token.FormatJSON(t)
+			if err != nil {
+				errMsg := fmt.Sprintf("Failed to format token json: %v\n", err)
+				if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+					fmt.Print(errMsg)
+				}
+				os.Exit(1)
+			}
+		}
+		fmt.Println(out)
+	}
+
 	cmd := &cobra.Command{
 		Use:   "token",
 		Short: "Generate Kubernetes authentication token",
 		Long: `Generate a Kubernetes ExecCredential format authentication token using IAM credentials.
 This token can be used with kubectl or other Kubernetes tools for authentication.`,
 		Run: func(cmd *cobra.Command, args []string) {
-			executeToken(accessKey, secretKey, securityToken, clusterId, projectID, region, stsEndpoint, tokenOnly)
+			executeToken()
 		},
 	}
 
@@ -44,42 +95,4 @@ This token can be used with kubectl or other Kubernetes tools for authentication
 	_ = cmd.MarkFlagRequired("region")
 
 	return cmd
-}
-
-// executeToken implements the token command
-func executeToken(accessKey, secretKey, securityToken, clusterId, projectID, region, stsEndpoint string, tokenOnly bool) {
-	opts := &token.Options{
-		AccessKey:     accessKey,
-		SecretKey:     secretKey,
-		SecurityToken: securityToken,
-		ProjectID:     projectID,
-		ClusterID:     clusterId,
-		STSEndpoint:   stsEndpoint,
-		Region:        region,
-		TokenOnly:     tokenOnly,
-	}
-
-	t, err := token.GenerateToken(opts)
-	if err != nil {
-		errMsg := fmt.Sprintf("Failed to generate token: %v\n", err)
-		if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
-			fmt.Print(errMsg)
-		}
-		os.Exit(1)
-	}
-
-	var out string
-	if tokenOnly {
-		out = t.Token
-	} else {
-		out, err = token.FormatJSON(t)
-		if err != nil {
-			errMsg := fmt.Sprintf("Failed to format token json: %v\n", err)
-			if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
-				fmt.Print(errMsg)
-			}
-			os.Exit(1)
-		}
-	}
-	fmt.Println(out)
 }

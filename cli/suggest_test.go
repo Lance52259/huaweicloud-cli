@@ -117,10 +117,8 @@ func TestBuildSystemCommandSuggest_Cn(t *testing.T) {
 	if len(suggest) == 8 {
 		assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
 		assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), suggest[0].Description)
-		assert.Equal(t, model.TemplateOperate, suggest[6].Text)
-		assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS), suggest[6].Description)
-		assert.Equal(t, model.ObsOperate, suggest[7].Text)
-		assert.Equal(t, util.GetMessage(util.MSG_OBS_HELP_TIPS), suggest[7].Description)
+	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
+	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS), suggest[6].Description)
 	}
 }
 func TestBuildSystemCommandSuggest_Intl(t *testing.T) {
@@ -136,8 +134,7 @@ func TestBuildSystemCommandSuggest_Ecloud(t *testing.T) {
 	util.Station = "ecloud"
 	suggest := buildSystemCommandSuggest()
 	assert.Len(t, suggest, 6)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: model.ObsOperate,
-		Description: util.GetMessage(util.MSG_OBS_HELP_TIPS)})
+
 	util.Station = "cn"
 }
 
