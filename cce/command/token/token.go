@@ -12,9 +12,9 @@ import (
 )
 
 func Cmd() *cobra.Command {
-	var accessKey string
-	var secretKey string
-	var securityToken string
+	var accessKey config.SecureString
+	var secretKey config.SecureString
+	var securityToken config.SecureString
 	var clusterId string
 	var projectID string
 	var region string
@@ -23,22 +23,25 @@ func Cmd() *cobra.Command {
 
 	executeToken := func() {
 		var ak, sk, st []byte
-		if accessKey == "" {
+		if accessKey.IsEmpty() {
 			ak = config.GetEnvBytes(config.EnvAccessKey)
 		} else {
-			ak = []byte(accessKey)
+			ak = accessKey.Bytes()
 		}
-		if secretKey == "" {
+		if secretKey.IsEmpty() {
 			sk = config.GetEnvBytes(config.EnvSecretKey)
 		} else {
-			sk = []byte(secretKey)
+			sk = secretKey.Bytes()
 		}
-		if securityToken == "" {
+		if securityToken.IsEmpty() {
 			st = config.GetEnvBytes(config.EnvSecurityToken)
 		} else {
-			st = []byte(securityToken)
+			st = securityToken.Bytes()
 		}
 		defer util.ClearByteMemory(ak, sk, st)
+		defer accessKey.Clear()
+		defer secretKey.Clear()
+		defer securityToken.Clear()
 
 		if stsEndpoint == "" {
 			stsEndpoint = fmt.Sprintf("https://sts.%s.myhuaweicloud.com", region)
@@ -90,9 +93,9 @@ This token can be used with kubectl or other Kubernetes tools for authentication
 		},
 	}
 
-	cmd.Flags().StringVar(&accessKey, "ak", "", "Access Key ID")
-	cmd.Flags().StringVar(&secretKey, "sk", "", "Secret Access Key")
-	cmd.Flags().StringVar(&securityToken, "security-token", "", "Security token")
+	cmd.Flags().Var(&accessKey, "ak", "Access Key ID")
+	cmd.Flags().Var(&secretKey, "sk", "Secret Access Key")
+	cmd.Flags().Var(&securityToken, "security-token", "Security token")
 	cmd.Flags().StringVar(&clusterId, "cluster-id", "", "CCE Cluster Id")
 	cmd.Flags().StringVar(&projectID, "project-id", "", "Project Id")
 	cmd.Flags().StringVar(&region, "region", "", "Region")
