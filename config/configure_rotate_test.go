@@ -60,7 +60,7 @@ func setupRotateTestWithCustom(t *testing.T, source string, password string) *ro
 	encVal, err := env.conf.Configuration.Profiles[0].encryptData([]byte("custom-secret-value"))
 	assert.Nil(t, err)
 	env.conf.Configuration.Profiles[0].CustomParam = Customs{
-		"my-secret": &CustomValue{Value: encVal, IsEncrypted: true},
+		"my-secret": &CustomValue{Value: string(encVal), IsEncrypted: true},
 	}
 
 	err = saveConfiguration(env.conf.Configuration)

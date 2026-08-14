@@ -57,7 +57,7 @@ func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 	if err != nil {
 		return err
 	}
-	cert, err := signDerived(stringToSign, []byte(derivedSk))
+	cert, err := signDerived(stringToSign, derivedSk)
 	if err != nil {
 		return err
 	}
@@ -202,9 +202,9 @@ func hmacsha256(signingKey []byte, data string) ([]byte, error) {
 	return h.Sum(nil), nil
 }
 
-func getDerivationKey(ak []byte, sk []byte, info string) (string, error) {
+func getDerivationKey(ak []byte, sk []byte, info string) ([]byte, error) {
 	derivationKeyReader := hkdf.New(sha256.New, sk, ak, []byte(info))
 	derivationKey := make([]byte, 32)
 	_, err := io.ReadFull(derivationKeyReader, derivationKey)
-	return hex.EncodeToString(derivationKey), err
+	return []byte(hex.EncodeToString(derivationKey)), err
 }

@@ -202,7 +202,7 @@ func (p *Profile) GetProjectId() (string, error) {
 	if p.ProjectId == util.NullString {
 		return util.NullString, nil
 	}
-	text, err := p.decryptData(p.ProjectId)
+	text, err := p.decryptData([]byte(p.ProjectId))
 	if err != nil {
 		return util.NullString, err
 	}
@@ -249,7 +249,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
 		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
-	return cryptData, nil
+	return string(cryptData), nil
 }
 
 // GetEncryptCustomValue 获取解密后的custom参数值
@@ -257,7 +257,7 @@ func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
-	return p.decryptData(customValue)
+	return p.decryptData([]byte(customValue))
 }
 
 // SetKeyForTempConfig 对于无配置使用方式，命令执行过程中构建临时V2 Configuration

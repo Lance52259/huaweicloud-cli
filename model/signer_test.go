@@ -14,7 +14,7 @@ import (
 )
 
 func TestSign_no_date_header(t *testing.T) {
-	signer := Signer{accessKey: "ak", secretKey: "sk"}
+	signer := Signer{accessKey: []byte("ak"), secretKey: []byte("sk")}
 	headerMap := map[string][]string{"param1": {"value1a", "value1b"}}
 	urlTest := &url.URL{Path: "/test/path1", RawQuery: "test=ss&&aa=bb"}
 	request := &http.Request{
@@ -31,7 +31,7 @@ func TestSign_no_date_header(t *testing.T) {
 }
 
 func TestSign_has_date_header(t *testing.T) {
-	signer := Signer{accessKey: "ak", secretKey: "sk"}
+	signer := Signer{accessKey: []byte("ak"), secretKey: []byte("sk")}
 	headerMap := map[string][]string{HeaderXDate: {"20250411T085833Z"}}
 	urlTest := &url.URL{Path: "/test/path1", RawQuery: "test=ss&&aa=bb"}
 	request := &http.Request{

@@ -102,6 +102,7 @@ func getAccessTokenRspBodyMap(rsp *http.Response) (map[string]interface{}, bool,
 			util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_BODY_ERROR, err.Error())))
 	}
 	defer rsp.Body.Close()
+	defer util.ClearByteMemory(bodyByte)
 	if len(bodyByte) == 0 {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 			util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))

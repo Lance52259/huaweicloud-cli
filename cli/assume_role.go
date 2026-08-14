@@ -132,6 +132,7 @@ func obtainAKSKFromReq(request *http.Request, profile *config.Profile) error {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	defer rsp.Body.Close()
+	defer util.ClearByteMemory(bodyByte)
 	return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 

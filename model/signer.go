@@ -13,8 +13,8 @@ import (
 )
 
 type Signer struct {
-	accessKey string
-	secretKey string
+	accessKey []byte
+	secretKey []byte
 }
 
 // Sign 设置请求头Authorization
@@ -38,7 +38,7 @@ func (s *Signer) Sign(r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	hm, err := hmacsha256([]byte(s.secretKey), signString)
+	hm, err := hmacsha256(s.secretKey, signString)
 	if err != nil {
 		return err
 	}

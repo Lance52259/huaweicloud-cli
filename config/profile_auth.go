@@ -10,32 +10,31 @@ import (
 )
 
 // encryptData 统一加密入口，使用 V2 路径
-func (p *Profile) encryptData(plaintext []byte) (string, error) {
+func (p *Profile) encryptData(plaintext []byte) ([]byte, error) {
 	return p.encryptV2(plaintext)
 }
 
-// decryptData 统一解密入口，使用 V2 路径
-func (p *Profile) decryptData(data string) ([]byte, error) {
+func (p *Profile) decryptData(data []byte) ([]byte, error) {
 	return p.decryptV2(data)
 }
 
-func (p *Profile) encryptV2(plaintext []byte) (string, error) {
+func (p *Profile) encryptV2(plaintext []byte) ([]byte, error) {
 	keyCopy := make([]byte, len(p.config.v2CryptKey))
 	copy(keyCopy, p.config.v2CryptKey)
 	defer util.ClearByteMemory(keyCopy)
 	encryptor, err := v2.NewV2Encryptor(keyCopy, p.config.v2Algorithm)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer encryptor.Destroy()
 	ciphertext, err := encryptor.Encrypt(plaintext)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	return base64Encode(ciphertext), nil
 }
 
-func (p *Profile) decryptV2(data string) ([]byte, error) {
+func (p *Profile) decryptV2(data []byte) ([]byte, error) {
 	dataBytes, err := base64Decode(data)
 	if err != nil {
 		return nil, err
@@ -63,7 +62,7 @@ func (p *Profile) GetToken() ([]byte, error) {
 	if p.config.AuthEncrypt == util.FalseStr {
 		return copyBytes(p.XAuthToken), nil
 	}
-	return p.decryptData(string(p.XAuthToken))
+	return p.decryptData([]byte(p.XAuthToken))
 }
 
 // SetToken 设置profile的token
@@ -174,7 +173,7 @@ func (p *Profile) getAK() ([]byte, error) {
 	if p.config.AuthEncrypt == util.FalseStr {
 		return copyBytes(p.AccessKeyId), nil
 	}
-	return p.decryptData(string(p.AccessKeyId))
+	return p.decryptData([]byte(p.AccessKeyId))
 }
 
 // 获取解密后的SK
@@ -185,7 +184,7 @@ func (p *Profile) getSK() ([]byte, error) {
 	if p.config.AuthEncrypt == util.FalseStr {
 		return copyBytes(p.SecretAccessKey), nil
 	}
-	return p.decryptData(string(p.SecretAccessKey))
+	return p.decryptData([]byte(p.SecretAccessKey))
 }
 
 // 获取解密后的临时Token
@@ -196,7 +195,7 @@ func (p *Profile) getSecToken() ([]byte, error) {
 	if p.config.AuthEncrypt == util.FalseStr {
 		return copyBytes(p.SecurityToken), nil
 	}
-	return p.decryptData(string(p.SecurityToken))
+	return p.decryptData([]byte(p.SecurityToken))
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数

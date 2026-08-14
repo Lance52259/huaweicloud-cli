@@ -22,7 +22,7 @@ func prepareForStsToken(ai, au string) *model.CLIRequest {
 }
 
 // 远程获取sts token map信息
-func sendRequestForStsToken(at, ai, au string) (map[string]interface{}, error) {
+func sendRequestForStsToken(at []byte, ai, au string) (map[string]interface{}, error) {
 	cliRequestForStsToken := prepareForStsToken(ai, au)
 	var stsTokenUrl string
 	var err error
@@ -36,7 +36,7 @@ func sendRequestForStsToken(at, ai, au string) (map[string]interface{}, error) {
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		request.Header.Add("access-token", at)
+		request.Header.Add("access-token", string(at))
 		util.CLIDebug("RequestUrl: " + stsTokenUrl)
 		if stsTokenMap, err = obtainStsToken(request); err == nil {
 			return stsTokenMap, nil

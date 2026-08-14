@@ -281,17 +281,19 @@ func AskSkpSecureVerify(isConfig bool) (bool, error) {
 }
 
 // 进行base64编码
-func base64Encode(input []byte) string {
-	return base64.StdEncoding.EncodeToString(input)
+func base64Encode(input []byte) []byte {
+	buf := make([]byte, base64.StdEncoding.EncodedLen(len(input)))
+	base64.StdEncoding.Encode(buf, input)
+	return buf
 }
 
-// 进行base64解码
-func base64Decode(input string) ([]byte, error) {
-	output, err := base64.StdEncoding.DecodeString(input)
+func base64Decode(input []byte) ([]byte, error) {
+	buf := make([]byte, base64.StdEncoding.DecodedLen(len(input)))
+	n, err := base64.StdEncoding.Decode(buf, input)
 	if err != nil {
 		return []byte(util.NullString), util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
 	}
-	return output, nil
+	return buf[:n], nil
 }
 
 // SetGlobalVarsByConfigureAndCheck 配置文件读取失败时，使用默认值赋值全局环境变量

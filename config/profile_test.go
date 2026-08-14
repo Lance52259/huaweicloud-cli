@@ -200,7 +200,7 @@ func TestGetProjectId(t *testing.T) {
 	p.config = c
 	encryptedId, err := p.encryptData([]byte("testProjectIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	p.ProjectId = encryptedId
+	p.ProjectId = string(encryptedId)
 	res, err = p.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectIdValueOfNormalLength", res)

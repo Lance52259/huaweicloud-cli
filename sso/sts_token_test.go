@@ -26,7 +26,7 @@ func TestPrepareForStsToken(t *testing.T) {
 }
 
 func TestSendRequestForStsToken(t *testing.T) {
-	stsTokenMap, err := sendRequestForStsToken("test_access_token", "test_account_id", "test_agency_urn")
+	stsTokenMap, err := sendRequestForStsToken([]byte("test_access_token"), "test_account_id", "test_agency_urn")
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}

@@ -70,7 +70,7 @@ func (p *Profile) GetAccessToken() ([]byte, error) {
 	if p.config.AuthEncrypt == util.FalseStr {
 		return copyBytes(p.SsoAuth.AccessTokenResult.AccessToken), nil
 	}
-	return p.decryptData(string(p.SsoAuth.AccessTokenResult.AccessToken))
+	return p.decryptData([]byte(p.SsoAuth.AccessTokenResult.AccessToken))
 }
 
 // SetStsToken 加密并设置profile SsoAuth的临时StsToken
@@ -131,7 +131,7 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 		if p.config.AuthEncrypt == util.FalseStr {
 			ak = copyBytes(p.SsoAuth.StsToken.AccessKeyId)
 		} else {
-			ak, err = p.decryptData(string(p.SsoAuth.StsToken.AccessKeyId))
+			ak, err = p.decryptData([]byte(p.SsoAuth.StsToken.AccessKeyId))
 			if err != nil {
 				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
 				return
@@ -143,7 +143,7 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 		if p.config.AuthEncrypt == util.FalseStr {
 			sk = copyBytes(p.SsoAuth.StsToken.SecretAccessKey)
 		} else {
-			sk, err = p.decryptData(string(p.SsoAuth.StsToken.SecretAccessKey))
+			sk, err = p.decryptData([]byte(p.SsoAuth.StsToken.SecretAccessKey))
 			if err != nil {
 				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
 				return
@@ -154,7 +154,7 @@ func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 		if p.config.AuthEncrypt == util.FalseStr {
 			st = copyBytes(p.SsoAuth.StsToken.SecurityToken)
 		} else {
-			st, err = p.decryptData(string(p.SsoAuth.StsToken.SecurityToken))
+			st, err = p.decryptData([]byte(p.SsoAuth.StsToken.SecurityToken))
 			if err != nil {
 				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
 			}
