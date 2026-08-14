@@ -11,38 +11,32 @@ import (
 var regionRegexp = regexp.MustCompile(`^[a-z0-9-]+$`)
 
 type Options struct {
-	// Required parameters
-	AccessKey string
-	SecretKey string
-	Region    string
-	ProjectID string
-
-	// Optional parameters
-	SecurityToken string
+	AccessKey     []byte
+	SecretKey     []byte
+	Region        string
+	ProjectID     string
+	SecurityToken []byte
 	CCEEndpoint   string
-
-	// Internal parameters
-	TLSVerify bool
+	TLSVerify     bool
 }
 
-// Validate validates the configuration options with env fallback, sets defaults, and collects all errors.
 func (o *Options) Validate() error {
 	var errs []string
 
-	if o.AccessKey == "" {
-		o.AccessKey = cfg.GetEnv(cfg.EnvAccessKey)
+	if len(o.AccessKey) == 0 {
+		o.AccessKey = cfg.GetEnvBytes(cfg.EnvAccessKey)
 	}
-	if o.SecretKey == "" {
-		o.SecretKey = cfg.GetEnv(cfg.EnvSecretKey)
+	if len(o.SecretKey) == 0 {
+		o.SecretKey = cfg.GetEnvBytes(cfg.EnvSecretKey)
 	}
-	if o.SecurityToken == "" {
-		o.SecurityToken = cfg.GetEnv(cfg.EnvSecurityToken)
+	if len(o.SecurityToken) == 0 {
+		o.SecurityToken = cfg.GetEnvBytes(cfg.EnvSecurityToken)
 	}
 
-	if o.AccessKey == "" {
+	if len(o.AccessKey) == 0 {
 		errs = append(errs, "ak is required")
 	}
-	if o.SecretKey == "" {
+	if len(o.SecretKey) == 0 {
 		errs = append(errs, "sk is required")
 	}
 	if o.Region == "" {
@@ -58,7 +52,6 @@ func (o *Options) Validate() error {
 		return fmt.Errorf("validation failed: %s", strings.Join(errs, "; "))
 	}
 
-	// Set default CCE endpoint after validation ensures Region is valid
 	if o.CCEEndpoint == "" {
 		o.CCEEndpoint = fmt.Sprintf("https://cce.%s.myhuaweicloud.com", o.Region)
 	}

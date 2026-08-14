@@ -9,6 +9,7 @@ import (
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/basic"
 	cce "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/cce/v3"
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/cce/v3/model"
+	"hwcloudcli/util"
 )
 
 type ClusterInfo struct {
@@ -24,10 +25,11 @@ func ListCluster(opts Options) ([]ClusterInfo, error) {
 	if err := opts.Validate(); err != nil {
 		return nil, err
 	}
+	defer util.ClearByteMemory(opts.AccessKey, opts.SecretKey, opts.SecurityToken)
 
 	auth, err := basic.NewCredentialsBuilder().
-		WithAk(opts.AccessKey).
-		WithSk(opts.SecretKey).
+		WithAk(string(opts.AccessKey)).
+		WithSk(string(opts.SecretKey)).
 		WithProjectId(opts.ProjectID).
 		SafeBuild()
 	if err != nil {

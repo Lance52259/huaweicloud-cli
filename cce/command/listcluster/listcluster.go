@@ -8,31 +8,43 @@ import (
 
 	"hwcloudcli/cce/command/config"
 	"hwcloudcli/cce/internal/cluster"
+	"hwcloudcli/util"
 )
 
 func Cmd() *cobra.Command {
-	var accessKey string
-	var secretKey string
-	var securityToken string
+	var accessKey config.SecureString
+	var secretKey config.SecureString
+	var securityToken config.SecureString
 	var region string
 	var cceEndpoint string
 	var projectID string
 
 	executeListCluster := func() {
-		if accessKey == "" {
-			accessKey = config.GetEnv(config.EnvAccessKey)
+		var ak, sk, st []byte
+		if accessKey.IsEmpty() {
+			ak = config.GetEnvBytes(config.EnvAccessKey)
+		} else {
+			ak = accessKey.Bytes()
 		}
-		if secretKey == "" {
-			secretKey = config.GetEnv(config.EnvSecretKey)
+		if secretKey.IsEmpty() {
+			sk = config.GetEnvBytes(config.EnvSecretKey)
+		} else {
+			sk = secretKey.Bytes()
 		}
-		if securityToken == "" {
-			securityToken = config.GetEnv(config.EnvSecurityToken)
+		if securityToken.IsEmpty() {
+			st = config.GetEnvBytes(config.EnvSecurityToken)
+		} else {
+			st = securityToken.Bytes()
 		}
+		defer util.ClearByteMemory(ak, sk, st)
+		defer accessKey.Clear()
+		defer secretKey.Clear()
+		defer securityToken.Clear()
 
 		opts := cluster.Options{
-			AccessKey:     accessKey,
-			SecretKey:     secretKey,
-			SecurityToken: securityToken,
+			AccessKey:     ak,
+			SecretKey:     sk,
+			SecurityToken: st,
 			Region:        region,
 			ProjectID:     projectID,
 			CCEEndpoint:   cceEndpoint,
@@ -60,9 +72,9 @@ func Cmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&accessKey, "ak", "", "Access Key ID")
-	cmd.Flags().StringVar(&secretKey, "sk", "", "Secret Access Key")
-	cmd.Flags().StringVar(&securityToken, "security-token", "", "Security token")
+	cmd.Flags().Var(&accessKey, "ak", "Access Key ID")
+	cmd.Flags().Var(&secretKey, "sk", "Secret Access Key")
+	cmd.Flags().Var(&securityToken, "security-token", "Security token")
 	cmd.Flags().StringVar(&region, "region", "", "Region")
 	cmd.Flags().StringVar(&projectID, "project-id", "", "Project Id")
 	cmd.Flags().StringVar(&cceEndpoint, "cce-endpoint", "", "CCE API endpoint (default: https://cce.{region}.myhuaweicloud.com)")

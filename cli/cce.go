@@ -51,10 +51,10 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 	if _, ok := inputParams["project-id"]; !ok {
 		cceCmd = append(cceCmd, "--project-id="+ctx.Command.Profile.ProjectId)
 	}
-	envs := map[string]string{
-		cce.EnvAccessKey:     string(ak),
-		cce.EnvSecretKey:     string(sk),
-		cce.EnvSecurityToken: string(st),
+	envs := map[string][]byte{
+		cce.EnvAccessKey:     ak,
+		cce.EnvSecretKey:     sk,
+		cce.EnvSecurityToken: st,
 	}
 	cce.RunWithEnvs(cceCmd[2:], envs)
 }
@@ -221,9 +221,9 @@ func getAkSkFromProfileBytes(profile *config.Profile) ([]byte, []byte, []byte, e
 			util.BracketJoined(config.GetShowModeList())))
 }
 
-func extractCredToEnv(cmd []string) ([]string, map[string]string) {
+func extractCredToEnv(cmd []string) ([]string, map[string][]byte) {
 	var result []string
-	envs := make(map[string]string)
+	envs := make(map[string][]byte)
 	skipNext := false
 	for i, arg := range cmd {
 		if skipNext {
@@ -232,19 +232,19 @@ func extractCredToEnv(cmd []string) ([]string, map[string]string) {
 		}
 		switch {
 		case strings.HasPrefix(arg, "--ak="):
-			envs[cce.EnvAccessKey] = strings.TrimPrefix(arg, "--ak=")
+			envs[cce.EnvAccessKey] = []byte(strings.TrimPrefix(arg, "--ak="))
 		case arg == "--ak" && i+1 < len(cmd):
-			envs[cce.EnvAccessKey] = cmd[i+1]
+			envs[cce.EnvAccessKey] = []byte(cmd[i+1])
 			skipNext = true
 		case strings.HasPrefix(arg, "--sk="):
-			envs[cce.EnvSecretKey] = strings.TrimPrefix(arg, "--sk=")
+			envs[cce.EnvSecretKey] = []byte(strings.TrimPrefix(arg, "--sk="))
 		case arg == "--sk" && i+1 < len(cmd):
-			envs[cce.EnvSecretKey] = cmd[i+1]
+			envs[cce.EnvSecretKey] = []byte(cmd[i+1])
 			skipNext = true
 		case strings.HasPrefix(arg, "--security-token="):
-			envs[cce.EnvSecurityToken] = strings.TrimPrefix(arg, "--security-token=")
+			envs[cce.EnvSecurityToken] = []byte(strings.TrimPrefix(arg, "--security-token="))
 		case arg == "--security-token" && i+1 < len(cmd):
-			envs[cce.EnvSecurityToken] = cmd[i+1]
+			envs[cce.EnvSecurityToken] = []byte(cmd[i+1])
 			skipNext = true
 		default:
 			result = append(result, arg)

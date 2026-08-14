@@ -10,11 +10,10 @@ import (
 
 var regionRegexp = regexp.MustCompile(`^[a-z0-9-]+$`)
 
-// Options contains all the parameters for token generation
 type Options struct {
-	AccessKey     string
-	SecretKey     string
-	SecurityToken string
+	AccessKey     []byte
+	SecretKey     []byte
+	SecurityToken []byte
 	ProjectID     string
 	ClusterID     string
 	STSEndpoint   string
@@ -22,24 +21,23 @@ type Options struct {
 	TokenOnly     bool
 }
 
-// Validate checks required fields with env fallback, sets defaults, and collects all errors.
 func (o *Options) Validate() error {
 	var errs []string
 
-	if o.AccessKey == "" {
-		o.AccessKey = cfg.GetEnv(cfg.EnvAccessKey)
+	if len(o.AccessKey) == 0 {
+		o.AccessKey = cfg.GetEnvBytes(cfg.EnvAccessKey)
 	}
-	if o.SecretKey == "" {
-		o.SecretKey = cfg.GetEnv(cfg.EnvSecretKey)
+	if len(o.SecretKey) == 0 {
+		o.SecretKey = cfg.GetEnvBytes(cfg.EnvSecretKey)
 	}
-	if o.SecurityToken == "" {
-		o.SecurityToken = cfg.GetEnv(cfg.EnvSecurityToken)
+	if len(o.SecurityToken) == 0 {
+		o.SecurityToken = cfg.GetEnvBytes(cfg.EnvSecurityToken)
 	}
 
-	if o.AccessKey == "" {
+	if len(o.AccessKey) == 0 {
 		errs = append(errs, "ak is required")
 	}
-	if o.SecretKey == "" {
+	if len(o.SecretKey) == 0 {
 		errs = append(errs, "sk is required")
 	}
 	if o.Region == "" {
@@ -58,7 +56,6 @@ func (o *Options) Validate() error {
 		return fmt.Errorf("validation failed: %s", strings.Join(errs, "; "))
 	}
 
-	// Set default STS endpoint after validation ensures Region is valid
 	if o.STSEndpoint == "" {
 		o.STSEndpoint = fmt.Sprintf("https://sts.%s.myhuaweicloud.com", o.Region)
 	}

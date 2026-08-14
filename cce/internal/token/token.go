@@ -16,6 +16,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/pkg/apis/clientauthentication"
 	clientauthv1beta1 "k8s.io/client-go/pkg/apis/clientauthentication/v1beta1"
+	"hwcloudcli/util"
 )
 
 // Token represents a Kubernetes token with expiration
@@ -46,6 +47,7 @@ func GenerateToken(opts *Options) (*Token, error) {
 	if err := opts.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid options: %w", err)
 	}
+	defer util.ClearByteMemory(opts.AccessKey, opts.SecretKey, opts.SecurityToken)
 
 	presignedURL, headers, err := generatePresignedURL(opts)
 	if err != nil {
@@ -121,13 +123,13 @@ func generatePresignedURL(opts *Options) (string, http.Header, error) {
 }
 
 // signRequest 使用 HMAC-SHA256 对请求签名，签名逻辑与 cce-iam-authenticator 的 core.Signer 保持一致
-func signRequest(r *http.Request, accessKey, secretKey, securityToken string) {
+func signRequest(r *http.Request, accessKey, secretKey, securityToken []byte) {
 	t := time.Now()
 	dateStr := t.UTC().Format("20060102T150405Z")
 
 	r.Header.Set(headerSdkDate, dateStr)
-	if securityToken != "" {
-		r.Header.Set(headerSecurityToken, securityToken)
+	if len(securityToken) > 0 {
+		r.Header.Set(headerSecurityToken, string(securityToken))
 	}
 
 	// 收集 SignedHeaders：遍历 request header，不含 host
@@ -139,9 +141,9 @@ func signRequest(r *http.Request, accessKey, secretKey, securityToken string) {
 	stringToSign := buildStringToSign(canonicalRequest, dateStr)
 
 	// 使用原始 SecretKey 作为签名密钥，不做二次 HMAC 派生
-	signature := computeSignature(stringToSign, []byte(secretKey))
+	signature := computeSignature(stringToSign, secretKey)
 
-	authHeader := buildAuthHeaderValue(signature, accessKey, signedHeaders)
+	authHeader := buildAuthHeaderValue(signature, string(accessKey), signedHeaders)
 	r.Header.Set(headerAuthorization, authHeader)
 }
 
