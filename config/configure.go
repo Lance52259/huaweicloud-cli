@@ -82,11 +82,7 @@ func (c *configuration) GetProfile(name string) (Profile, bool) {
 			return pf, true
 		}
 	}
-	skpValue := util.FalseStr
-	if util.IsBetaEnvironment() {
-		skpValue = util.TrueStr
-	}
-	return Profile{ProfileName: name, SkipSecureVerify: skpValue, config: c}, false
+	return Profile{ProfileName: name, SkipSecureVerify: util.FalseStr, config: c}, false
 }
 
 func (c *configuration) getProfileIndex(name string) int {
@@ -168,11 +164,7 @@ func (c *configuration) assignDefaultValue() bool {
 			saveFlag = true
 		}
 		if v.SkipSecureVerify == util.NullString {
-			if util.IsBetaEnvironment() {
-				c.Profiles[i].SkipSecureVerify = util.TrueStr
-			} else {
-				c.Profiles[i].SkipSecureVerify = util.FalseStr
-			}
+			c.Profiles[i].SkipSecureVerify = util.FalseStr
 			saveFlag = true
 		}
 	}

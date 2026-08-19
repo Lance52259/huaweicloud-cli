@@ -18,7 +18,7 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	cmd.SetAutoComplete(true)
 	err := BuildSkpSecureVerify(cmd, common.InputParams{})
 	assert.Nil(t, err)
-	assert.True(t, ClientSkipSecureVerify.isSkipSecureVerify)
+	assert.False(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := common.InputParams{
 		config.ProfileOldParam:   &common.InputParam{Value: "testProfileName", HasParsed: true},
 		config.SkipSecureVerify:  &common.InputParam{Value: "testSkip", HasParsed: true},
@@ -65,7 +65,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{}
 	flag, err := verificationSkpSecureVerify(false)
 	assert.Nil(t, err)
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.command = NewMiddleCommand(&config.Conf{}, nil)
 	ClientSkipSecureVerify.command.SetAutoComplete(true)
@@ -79,14 +79,14 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.cliProfileParam = &common.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
 	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
@@ -109,14 +109,14 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.True(t, flag)
+	assert.False(t, flag)
 }
 
 func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	ClientSkipSecureVerify = &SkipSecureVerify{}
 	flag, err := verificationSkpSecureVerify(true)
 	assert.Nil(t, err)
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.command = NewMiddleCommand(&config.Conf{}, nil)
 	ClientSkipSecureVerify.command.SetAutoComplete(true)
@@ -130,14 +130,14 @@ func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	flag, err = verificationSkpSecureVerify(true)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.isHandled = false
 	ClientSkipSecureVerify.cliProfileParam = &common.InputParam{Value: "noProfileForSkipSecureVerify", HasParsed: true}
 	flag, err = verificationSkpSecureVerify(true)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	assert.Nil(t, err)
-	assert.True(t, flag)
+	assert.False(t, flag)
 
 	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
@@ -160,7 +160,7 @@ func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	flag, err = verificationSkpSecureVerify(true)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
-	assert.True(t, flag)
+	assert.False(t, flag)
 }
 
 func prepareCommandTest(paramMap common.InputParams, profile *config.Profile, profileNames ...string) (*Command, error) {

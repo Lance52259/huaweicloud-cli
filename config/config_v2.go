@@ -171,9 +171,6 @@ func (m *V2ConfigManager) Init(params InitParams) error {
 	}
 
 	skpValue := util.FalseStr
-	if util.IsBetaEnvironment() {
-		skpValue = util.TrueStr
-	}
 
 	extCfg := &V2ExtConfig{
 		ConfigVersion: "2",

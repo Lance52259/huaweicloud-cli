@@ -93,7 +93,7 @@ func TestConfiguration_getProfile(t *testing.T) {
 	assert.Equal(t, defaultP, p)
 	p, isExist = c.GetProfile("test")
 	assert.False(t, isExist)
-	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.TrueStr, config: c}, p)
+	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.FalseStr, config: c}, p)
 }
 
 // TestNoConfigExistError 验证 NoConfigExistError 判断配置不存在错误消息
