@@ -244,3 +244,19 @@ func TestGetStsTokenBySso_No_Agency_Urn_Has_Permission_Set_Name(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
 		p.ProfileName, "PermissionSetName", p.SsoParam.PermissionSetName)))
 }
+
+func TestValidateBrowserURL(t *testing.T) {
+	assert.Nil(t, validateBrowserURL("https://myhuaweicloud.com/login.html#"))
+	assert.Nil(t, validateBrowserURL("https://oidc.cn-north-7.myhuaweicloud.com/login.html?locale=zh#"))
+
+	assert.NotNil(t, validateBrowserURL("http://myhuaweicloud.com"))
+	assert.NotNil(t, validateBrowserURL("javascript:alert(1)"))
+	assert.NotNil(t, validateBrowserURL(""))
+	assert.NotNil(t, validateBrowserURL("https://"))
+	assert.NotNil(t, validateBrowserURL("not-a-url"))
+	assert.NotNil(t, validateBrowserURL("ftp://myhuaweicloud.com/file"))
+
+	// url.Parse treats "x&calc.exe" as a valid host, so validation passes.
+	// The primary defense against shell injection is rundll32 (not cmd /c start).
+	assert.Nil(t, validateBrowserURL("https://x&calc.exe"))
+}

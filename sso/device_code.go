@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -96,6 +97,9 @@ func obtainDeviceCodeFromRsp(rsp *http.Response) (*DeviceCode, error) {
 	verUri, ok := bodyMap["verification_uri_complete"].(string)
 	if !ok || verUri == util.NullString {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no verification_uri_complete."))
+	}
+	if u, err := url.Parse(verUri); err != nil || u.Scheme != "https" || u.Host == "" {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "invalid verification_uri_complete from IdP response"))
 	}
 	// 根据配置语言跳转对应语言页面
 	verUri = strings.ReplaceAll(verUri, "login.html#", fmt.Sprintf("login.html?locale=%s#", util.RequestHeaderLang))

@@ -9,6 +9,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+	"net/url"
 	"os/exec"
 	"strconv"
 	"sync"
@@ -262,11 +263,30 @@ func getAccountToken(p *config.Profile, deviceCode *DeviceCode, msg string) (*co
 	return accessTokenResult, err
 }
 
+func validateBrowserURL(rawURL string) error {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return fmt.Errorf("invalid URL format")
+	}
+	if u.Scheme != "https" {
+		return fmt.Errorf("only https URLs are allowed, got: %s", u.Scheme)
+	}
+	if u.Host == "" {
+		return fmt.Errorf("URL must have a host")
+	}
+	return nil
+}
+
 // 跳转浏览器进行SSO登录
 func visitBrowser(url string) string {
+	if err := validateBrowserURL(url); err != nil {
+		util.Warnln(util.GetMessage(util.MSG_VISIT_BROWSER_TIPS))
+		util.Noteln(url)
+		return util.GetMessage(util.MSG_CONFIG_SSO_LOGIN_LINUX_TIPS)
+	}
 	var err error
 	if util.IsWindows() {
-		err = exec.Command(`cmd`, `/c`, `start`, url).Start()
+		err = exec.Command(`rundll32`, `url.dll,FileProtocolHandler`, url).Start()
 	} else if util.IsMacOS() {
 		err = exec.Command(`open`, url).Start()
 	} else {
