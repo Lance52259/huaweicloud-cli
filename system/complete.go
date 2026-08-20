@@ -169,7 +169,7 @@ func checkFilePath(destPath, fileName string) (string, error) {
 	// 将目标路径标准化
 	destPath = filepath.Clean(destPath)
 	filePath := filepath.Join(destPath, fileName)
-	if !strings.HasPrefix(filePath, destPath) {
+	if !validateExtractPath(destPath, filePath) {
 		return filePath, util.UseTagError(util.GetMessageWithOneParam(util.MSG_FILE_PATH_INVALID_ERROR, filePath))
 	}
 	// 将文件路径规范化处理

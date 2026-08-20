@@ -160,6 +160,10 @@ func (z *metadataZip) unGzip() error {
 				return err
 			}
 		}
+		// 拒绝 tar 包中的符号链接/硬链接条目
+		if err = rejectTarSymlinkEntry(rh); err != nil {
+			return err
+		}
 		tgPath = filepath.Join(z.dstPath, rh.Name)
 		if err = z.checkGzipSizeAndPath(rh.Size, tgPath); err != nil {
 			return err
@@ -191,6 +195,10 @@ func (z *metadataZip) unZip() error {
 	z.dstPath = filepath.Clean(z.dstPath)
 	for _, rf := range z.readers.zReader.File {
 		tgPath = filepath.Join(z.dstPath, rf.Name)
+		// 拒绝 zip 包中的符号链接条目
+		if err = rejectSymlinkEntry(rf.Name, rf.FileInfo().Mode()); err != nil {
+			return err
+		}
 		if err = z.checkZipSizeAndPath(rf.UncompressedSize64, tgPath); err != nil {
 			return err
 		}
@@ -230,7 +238,7 @@ func (z *metadataZip) checkMetadataSizeAndPath(tgPath string) error {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName))
 	}
 	// 检查输出到目标路径
-	if !strings.HasPrefix(tgPath, z.dstPath) {
+	if !validateExtractPath(z.dstPath, tgPath) {
 		return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 	}
 	return nil
