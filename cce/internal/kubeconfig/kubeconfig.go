@@ -10,7 +10,6 @@ import (
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/basic"
 	cce "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/cce/v3"
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/cce/v3/model"
-	cfg "hwcloudcli/cce/command/config"
 	"hwcloudcli/util"
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
@@ -82,7 +81,10 @@ func GenerateOrUpdateKubeconfig(opts *Options) error {
 
 	existingConfig.CurrentContext = opts.ContextName
 
-	return clientcmd.WriteToFile(*existingConfig, opts.Output)
+	if err := clientcmd.WriteToFile(*existingConfig, opts.Output); err != nil {
+		return fmt.Errorf("failed to write kubeconfig: %v", err)
+	}
+	return os.Chmod(opts.Output, 0600)
 }
 
 func generateAuthInfo(opts *Options) (*clientcmdapi.AuthInfo, error) {
@@ -103,14 +105,6 @@ func generateAuthInfo(opts *Options) (*clientcmdapi.AuthInfo, error) {
 		},
 		InteractiveMode:    clientcmdapi.IfAvailableExecInteractiveMode,
 		ProvideClusterInfo: false,
-	}
-
-	if opts.WriteAkSKToKubeconfig {
-		execConfig.Env = []clientcmdapi.ExecEnvVar{
-			{Name: cfg.EnvAccessKey, Value: string(opts.AccessKey)},
-			{Name: cfg.EnvSecretKey, Value: string(opts.SecretKey)},
-			{Name: cfg.EnvSecurityToken, Value: string(opts.SecurityToken)},
-		}
 	}
 
 	return &clientcmdapi.AuthInfo{
@@ -136,9 +130,15 @@ func generateClusterEndpoint(cluster *ClusterInfo, opts *Options) (string, error
 }
 
 func getCluster(opts *Options) (*ClusterInfo, error) {
+	ak := make([]byte, len(opts.AccessKey))
+	copy(ak, opts.AccessKey)
+	sk := make([]byte, len(opts.SecretKey))
+	copy(sk, opts.SecretKey)
+	defer util.ClearByteMemory(ak, sk)
+
 	auth, err := basic.NewCredentialsBuilder().
-		WithAk(string(opts.AccessKey)).
-		WithSk(string(opts.SecretKey)).
+		WithAk(string(ak)).
+		WithSk(string(sk)).
 		WithProjectId(opts.ProjectID).
 		SafeBuild()
 	if err != nil {

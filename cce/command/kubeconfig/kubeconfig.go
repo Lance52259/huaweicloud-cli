@@ -48,20 +48,19 @@ func Cmd() *cobra.Command {
 		defer securityToken.Clear()
 
 		opts := &kubeconfig.Options{
-			ClusterID:             clusterID,
-			AccessKey:             ak,
-			SecretKey:             sk,
-			SecurityToken:         st,
-			Region:                region,
-			Output:                output,
-			ContextName:           contextName,
-			UserName:              userName,
-			ProjectID:             projectID,
-			External:              external,
-			ExternalTLSVerify:     externalTLSVerify,
-			CCEEndpoint:           cceEndpoint,
-			WriteAkSKToKubeconfig: config.FeatureWriteAKSKToKubeconfig,
-			TLSVerify:             config.FeatureEnableTLSVerify,
+			ClusterID:         clusterID,
+			AccessKey:         ak,
+			SecretKey:         sk,
+			SecurityToken:     st,
+			Region:            region,
+			Output:            output,
+			ContextName:       contextName,
+			UserName:          userName,
+			ProjectID:         projectID,
+			External:          external,
+			ExternalTLSVerify: externalTLSVerify,
+			CCEEndpoint:       cceEndpoint,
+			TLSVerify:         config.FeatureEnableTLSVerify,
 		}
 
 		if err := kubeconfig.GenerateOrUpdateKubeconfig(opts); err != nil {
