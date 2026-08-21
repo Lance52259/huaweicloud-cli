@@ -65,9 +65,9 @@ func (m *V2ConfigManager) GetMasterKeyManager() *securekey.MasterKeyManager {
 }
 
 type InitParams struct {
-	AccessKeyId     string
-	SecretAccessKey string
-	SecurityToken   string
+	AccessKeyId     SecureBytes
+	SecretAccessKey SecureBytes
+	SecurityToken   SecureBytes
 	Region          string
 	Algorithm       v2.EncryptAlgorithm
 	MasterKeySource string
@@ -128,17 +128,17 @@ func (m *V2ConfigManager) Init(params InitParams) error {
 	}
 	defer encryptor.Destroy()
 
-	encAK, err := encryptor.Encrypt([]byte(params.AccessKeyId))
+	encAK, err := encryptor.Encrypt(params.AccessKeyId)
 	if err != nil {
 		return err
 	}
-	encSK, err := encryptor.Encrypt([]byte(params.SecretAccessKey))
+	encSK, err := encryptor.Encrypt(params.SecretAccessKey)
 	if err != nil {
 		return err
 	}
 	encST := ""
-	if params.SecurityToken != "" {
-		encSTBytes, err := encryptor.Encrypt([]byte(params.SecurityToken))
+	if len(params.SecurityToken) > 0 {
+		encSTBytes, err := encryptor.Encrypt(params.SecurityToken)
 		if err != nil {
 			return err
 		}
@@ -158,9 +158,9 @@ func (m *V2ConfigManager) Init(params InitParams) error {
 			{
 				Name:            DefaultProfileName,
 				Mode:            string(common.AkSk),
-				AccessKeyId:     base64.StdEncoding.EncodeToString(encAK),
-				SecretAccessKey: base64.StdEncoding.EncodeToString(encSK),
-				SecurityToken:   encST,
+				AccessKeyId:     SecureBytes(base64.StdEncoding.EncodeToString(encAK)),
+				SecretAccessKey: SecureBytes(base64.StdEncoding.EncodeToString(encSK)),
+				SecurityToken:   SecureBytes(encST),
 				Region:          params.Region,
 			},
 		},

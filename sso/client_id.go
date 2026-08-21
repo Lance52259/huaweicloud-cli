@@ -96,5 +96,5 @@ func obtainClientIdAndSecretFromRsp(rsp *http.Response) (*config.ClientIdAndSecr
 	if !ok || expireTime == 0 {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no client_secret_expires_at."))
 	}
-	return &config.ClientIdAndSecret{ClientId: clientId, ClientSecret: clientSecret, ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, nil
+	return &config.ClientIdAndSecret{ClientId: config.SecureBytes(clientId), ClientSecret: config.SecureBytes(clientSecret), ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, nil
 }

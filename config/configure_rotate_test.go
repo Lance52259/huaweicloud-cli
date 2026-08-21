@@ -60,7 +60,7 @@ func setupRotateTestWithCustom(t *testing.T, source string, password string) *ro
 	encVal, err := env.conf.Configuration.Profiles[0].encryptData([]byte("custom-secret-value"))
 	assert.Nil(t, err)
 	env.conf.Configuration.Profiles[0].CustomParam = Customs{
-		"my-secret": &CustomValue{Value: encVal, IsEncrypted: true},
+		"my-secret": &CustomValue{Value: string(encVal), IsEncrypted: true},
 	}
 
 	err = saveConfiguration(env.conf.Configuration)
@@ -392,8 +392,8 @@ func TestRotateKey_MultiProfile_AllReEncrypted(t *testing.T) {
 		AuthMode:    common.AkSk,
 		config:      env.conf.Configuration,
 	}
-	secondProfile.AccessKeyId = ""
-	secondProfile.SecretAccessKey = ""
+	secondProfile.AccessKeyId = nil
+	secondProfile.SecretAccessKey = nil
 	err := secondProfile.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("AK2EXAMPLE"), []byte("SK2EXAMPLE"))
 	assert.Nil(t, err)
 	env.conf.Configuration.Profiles = append(env.conf.Configuration.Profiles, secondProfile)
@@ -427,12 +427,12 @@ func TestRotateKey_SsoCredentials_ReEncrypted(t *testing.T) {
 	profile.config = env.conf.Configuration
 	profile.SsoAuth = &SsoAuth{
 		AccessTokenResult: &AccessTokenResult{
-			AccessToken: "",
+			AccessToken: SecureBytes(""),
 			ExpiresAt:   "1234567890",
 		},
 	}
 	err := profile.SetAccessTokenResult(&AccessTokenResult{
-		AccessToken: "sso-access-token-value",
+		AccessToken: SecureBytes("sso-access-token-value"),
 		ExpiresAt:   "1234567890",
 	})
 	assert.Nil(t, err)

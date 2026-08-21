@@ -21,7 +21,7 @@ func prepareForAccountId() *model.CLIRequest {
 }
 
 // 远程获取accountId列表
-func sendRequestForAccountId(at string) (map[string]string, error) {
+func sendRequestForAccountId(at []byte) (map[string]string, error) {
 	var accountIds map[string]string
 	cliRequest := prepareForAccountId()
 	var err error
@@ -35,7 +35,7 @@ func sendRequestForAccountId(at string) (map[string]string, error) {
 			continue
 		}
 		requestForAccountId.Header.Add(util.HeaderContentType, model.JsonContentType)
-		requestForAccountId.Header.Add("access-token", at)
+		requestForAccountId.Header.Add("access-token", string(at))
 		util.CLIDebug("RequestUrl: " + accountIdUrl)
 		if accountIds, err = obtainAccountId(requestForAccountId); err == nil {
 			return accountIds, nil

@@ -10,32 +10,31 @@ import (
 )
 
 // encryptData 统一加密入口，使用 V2 路径
-func (p *Profile) encryptData(plaintext []byte) (string, error) {
+func (p *Profile) encryptData(plaintext []byte) ([]byte, error) {
 	return p.encryptV2(plaintext)
 }
 
-// decryptData 统一解密入口，使用 V2 路径
-func (p *Profile) decryptData(data string) ([]byte, error) {
+func (p *Profile) decryptData(data []byte) ([]byte, error) {
 	return p.decryptV2(data)
 }
 
-func (p *Profile) encryptV2(plaintext []byte) (string, error) {
+func (p *Profile) encryptV2(plaintext []byte) ([]byte, error) {
 	keyCopy := make([]byte, len(p.config.v2CryptKey))
 	copy(keyCopy, p.config.v2CryptKey)
 	defer util.ClearByteMemory(keyCopy)
 	encryptor, err := v2.NewV2Encryptor(keyCopy, p.config.v2Algorithm)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer encryptor.Destroy()
 	ciphertext, err := encryptor.Encrypt(plaintext)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	return base64Encode(ciphertext), nil
 }
 
-func (p *Profile) decryptV2(data string) ([]byte, error) {
+func (p *Profile) decryptV2(data []byte) ([]byte, error) {
 	dataBytes, err := base64Decode(data)
 	if err != nil {
 		return nil, err
@@ -57,13 +56,13 @@ func (p *Profile) decryptV2(data string) ([]byte, error) {
 
 // GetToken 获取解密后token
 func (p *Profile) GetToken() ([]byte, error) {
-	if p.XAuthToken == util.NullString {
+	if len(p.XAuthToken) == 0 {
 		return nil, nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		return []byte(p.XAuthToken), nil
+		return copyBytes(p.XAuthToken), nil
 	}
-	return p.decryptData(p.XAuthToken)
+	return p.decryptData([]byte(p.XAuthToken))
 }
 
 // SetToken 设置profile的token
@@ -72,7 +71,7 @@ func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 		return nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		p.XAuthToken = string(xAuthTokenValue)
+		p.XAuthToken = SecureBytes(copyBytes(xAuthTokenValue))
 		return nil
 	}
 	cryptData, err := p.encryptData(xAuthTokenValue)
@@ -80,7 +79,7 @@ func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 		util.DebugAndLog("Failed to encrypt token. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
 	}
-	p.XAuthToken = cryptData
+	p.XAuthToken = SecureBytes(cryptData)
 	return nil
 }
 
@@ -98,7 +97,7 @@ func (p *Profile) setAK(akName string, akValue []byte) error {
 		return nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		p.AccessKeyId = string(akValue)
+		p.AccessKeyId = SecureBytes(copyBytes(akValue))
 		return nil
 	}
 	cryptAk, err := p.encryptData(akValue)
@@ -106,7 +105,7 @@ func (p *Profile) setAK(akName string, akValue []byte) error {
 		util.DebugAndLog("Failed to encrypt AK. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
 	}
-	p.AccessKeyId = cryptAk
+	p.AccessKeyId = SecureBytes(cryptAk)
 	return nil
 }
 
@@ -116,7 +115,7 @@ func (p *Profile) setSK(skName string, skValue []byte) error {
 		return nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		p.SecretAccessKey = string(skValue)
+		p.SecretAccessKey = SecureBytes(copyBytes(skValue))
 		return nil
 	}
 	cryptSk, err := p.encryptData(skValue)
@@ -124,18 +123,18 @@ func (p *Profile) setSK(skName string, skValue []byte) error {
 		util.DebugAndLog("Failed to encrypt SK. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
 	}
-	p.SecretAccessKey = cryptSk
+	p.SecretAccessKey = SecureBytes(cryptSk)
 	return nil
 }
 
 // SetSecToken 设置profile的临时Token
 func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 	if len(stValue) == 0 {
-		p.SecurityToken = util.NullString
+		p.SecurityToken = nil
 		return nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		p.SecurityToken = string(stValue)
+		p.SecurityToken = SecureBytes(copyBytes(stValue))
 		return nil
 	}
 	cryptData, err := p.encryptData(stValue)
@@ -143,7 +142,7 @@ func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 		util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
 	}
-	p.SecurityToken = cryptData
+	p.SecurityToken = SecureBytes(cryptData)
 	return nil
 }
 
@@ -168,35 +167,35 @@ func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
 
 // 获取解密后的AK
 func (p *Profile) getAK() ([]byte, error) {
-	if p.AccessKeyId == util.NullString {
+	if len(p.AccessKeyId) == 0 {
 		return nil, nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		return []byte(p.AccessKeyId), nil
+		return copyBytes(p.AccessKeyId), nil
 	}
-	return p.decryptData(p.AccessKeyId)
+	return p.decryptData([]byte(p.AccessKeyId))
 }
 
 // 获取解密后的SK
 func (p *Profile) getSK() ([]byte, error) {
-	if p.SecretAccessKey == util.NullString {
+	if len(p.SecretAccessKey) == 0 {
 		return nil, nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		return []byte(p.SecretAccessKey), nil
+		return copyBytes(p.SecretAccessKey), nil
 	}
-	return p.decryptData(p.SecretAccessKey)
+	return p.decryptData([]byte(p.SecretAccessKey))
 }
 
 // 获取解密后的临时Token
 func (p *Profile) getSecToken() ([]byte, error) {
-	if p.SecurityToken == util.NullString {
+	if len(p.SecurityToken) == 0 {
 		return nil, nil
 	}
 	if p.config.AuthEncrypt == util.FalseStr {
-		return []byte(p.SecurityToken), nil
+		return copyBytes(p.SecurityToken), nil
 	}
-	return p.decryptData(p.SecurityToken)
+	return p.decryptData([]byte(p.SecurityToken))
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数

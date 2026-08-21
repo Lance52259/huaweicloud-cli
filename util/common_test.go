@@ -248,7 +248,34 @@ func TestGetFilteredJsonResult(t *testing.T) {
 }
 
 func TestClearByteMemory(t *testing.T) {
-	ClearByteMemory([]byte("test"))
+	// 验证单个切片清零
+	data := []byte("sensitive-secret-data")
+	originalLen := len(data)
+	assert.True(t, originalLen > 0)
+	ClearByteMemory(data)
+	assert.Equal(t, originalLen, len(data))
+	for _, b := range data {
+		assert.Equal(t, byte(0), b)
+	}
+
+	// 验证多参数（变参）同时清零
+	ak := []byte("access-key")
+	sk := []byte("secret-key")
+	akLen := len(ak)
+	skLen := len(sk)
+	ClearByteMemory(ak, sk)
+	assert.Equal(t, akLen, len(ak))
+	assert.Equal(t, skLen, len(sk))
+	for _, b := range ak {
+		assert.Equal(t, byte(0), b)
+	}
+	for _, b := range sk {
+		assert.Equal(t, byte(0), b)
+	}
+
+	// 验证 nil 和空切片不 panic
+	ClearByteMemory(nil)
+	ClearByteMemory([]byte{})
 }
 
 func TestUnquoteValue(t *testing.T) {

@@ -16,10 +16,10 @@ import (
 type Profile struct {
 	ProfileName      string          `json:"name"`
 	AuthMode         common.AuthMode `json:"mode"`
-	AccessKeyId      string          `json:"accessKeyId"`
-	SecretAccessKey  string          `json:"secretAccessKey"`
-	SecurityToken    string          `json:"securityToken"`
-	XAuthToken       string          `json:"xAuthToken,omitempty"`
+	AccessKeyId      SecureBytes     `json:"accessKeyId"`
+	SecretAccessKey  SecureBytes     `json:"secretAccessKey"`
+	SecurityToken    SecureBytes     `json:"securityToken"`
+	XAuthToken       SecureBytes     `json:"xAuthToken,omitempty"`
 	ExpiresAt        string          `json:"expiresAt,omitempty"`
 	Region           string          `json:"region"`
 	ProjectId        string          `json:"projectId"`
@@ -202,7 +202,7 @@ func (p *Profile) GetProjectId() (string, error) {
 	if p.ProjectId == util.NullString {
 		return util.NullString, nil
 	}
-	text, err := p.decryptData(p.ProjectId)
+	text, err := p.decryptData([]byte(p.ProjectId))
 	if err != nil {
 		return util.NullString, err
 	}
@@ -249,7 +249,7 @@ func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (s
 		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
 		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
 	}
-	return cryptData, nil
+	return string(cryptData), nil
 }
 
 // GetEncryptCustomValue 获取解密后的custom参数值
@@ -257,7 +257,7 @@ func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
-	return p.decryptData(customValue)
+	return p.decryptData([]byte(customValue))
 }
 
 // SetKeyForTempConfig 对于无配置使用方式，命令执行过程中构建临时V2 Configuration
@@ -282,7 +282,7 @@ func (p *Profile) SetConfiguration(config *configuration) {
 
 // 校验配置项的AK和SK是否为空
 func (p *Profile) isAKSKValid() bool {
-	return p.AccessKeyId != util.NullString && p.SecretAccessKey != util.NullString
+	return len(p.AccessKeyId) > 0 && len(p.SecretAccessKey) > 0
 }
 
 // 校验配置项的cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile是否为空
@@ -330,7 +330,7 @@ func (p *Profile) IsValid() error {
 				p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam))
 		}
 	case common.XAuthToken:
-		if p.XAuthToken == util.NullString {
+		if len(p.XAuthToken) == 0 {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 				p.ProfileName, string(common.XAuthToken), XAuthTokenParam))
 		}
@@ -350,35 +350,34 @@ func (p *Profile) IsValid() error {
 // configure show和list时，对非custom参数匿名化展示
 func (p *Profile) purifyAuthValue() error {
 	p.CustomParam = nil
-	if p.AccessKeyId != util.NullString {
+	if len(p.AccessKeyId) > 0 {
 		ak, err := p.getAK()
 		if err != nil {
 			return err
 		}
-		p.AccessKeyId = util.AnonymizePartial(ak)
+		p.AccessKeyId = SecureBytes(util.AnonymizePartial(ak))
 		util.ClearByteMemory(ak)
 	}
-	if p.SecretAccessKey != util.NullString {
-		p.SecretAccessKey = util.AnonymizeAll()
+	if len(p.SecretAccessKey) > 0 {
+		p.SecretAccessKey = SecureBytes(util.AnonymizeAll())
 	}
-	if p.XAuthToken != util.NullString {
-		p.XAuthToken = util.AnonymizeAll()
+	if len(p.XAuthToken) > 0 {
+		p.XAuthToken = SecureBytes(util.AnonymizeAll())
 	}
-	if p.SecurityToken != util.NullString {
-		p.SecurityToken = util.AnonymizeAll()
+	if len(p.SecurityToken) > 0 {
+		p.SecurityToken = SecureBytes(util.AnonymizeAll())
 	}
 	if p.SsoAuth == nil {
 		return nil
 	}
-	// AccessTokenResult 所有字段均为空值时不展示
-	if p.SsoAuth.AccessTokenResult == nil || (p.SsoAuth.AccessTokenResult.AccessToken == util.NullString && p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString) {
+	if p.SsoAuth.AccessTokenResult == nil || (len(p.SsoAuth.AccessTokenResult.AccessToken) == 0 && p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString) {
 		p.SsoAuth = nil
 		return nil
 	}
 	p.SsoAuth.ClientIdAndSecret = nil
 	p.SsoAuth.StsToken = nil
-	if p.SsoAuth.AccessTokenResult.AccessToken != util.NullString {
-		p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
+	if len(p.SsoAuth.AccessTokenResult.AccessToken) > 0 {
+		p.SsoAuth.AccessTokenResult.AccessToken = SecureBytes(util.AnonymizeAll())
 	}
 	if p.SsoAuth.AccessTokenResult.ExpiresAt != util.NullString {
 		eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)

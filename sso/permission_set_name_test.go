@@ -26,7 +26,7 @@ func TestPrepareForPermissionSetName(t *testing.T) {
 }
 
 func TestSendRequestForPermissionSetName(t *testing.T) {
-	permissionSetNames, err := sendRequestForPermissionSetName("test_access_token", "test_account_id")
+	permissionSetNames, err := sendRequestForPermissionSetName([]byte("test_access_token"), "test_account_id")
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}

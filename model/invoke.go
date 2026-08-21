@@ -147,6 +147,7 @@ func GetResponseBodyMap(rsp *http.Response) (map[string]interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer util.ClearByteMemory(bodyByte)
 	return ResponseBodyToMap(bodyByte)
 }
 

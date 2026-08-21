@@ -22,7 +22,7 @@ func prepareForPermissionSetName(ai string) *model.CLIRequest {
 }
 
 // 远程获取permissionSetName列表
-func sendRequestForPermissionSetName(at, ai string) (map[string]string, error) {
+func sendRequestForPermissionSetName(at []byte, ai string) (map[string]string, error) {
 	var permissionSetNames map[string]string
 	requestForPermissionSetName := prepareForPermissionSetName(ai)
 	var permissionSetNameUrl string
@@ -38,7 +38,7 @@ func sendRequestForPermissionSetName(at, ai string) (map[string]string, error) {
 			continue
 		}
 		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		request.Header.Add("access-token", at)
+		request.Header.Add("access-token", string(at))
 		util.CLIDebug("RequestUrl: " + permissionSetNameUrl)
 		if permissionSetNames, err = obtainPermissionSetName(request); err == nil {
 			return permissionSetNames, nil

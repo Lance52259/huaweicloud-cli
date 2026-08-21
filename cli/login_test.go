@@ -283,7 +283,7 @@ func TestObtainTokenFromRemote(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	tokenProfile := &config.Profile{AuthMode: common.XAuthToken, XAuthToken: "test"}
+	tokenProfile := &config.Profile{AuthMode: common.XAuthToken, XAuthToken: config.SecureBytes("test")}
 	ctx, err := prepareContextForTest(tokenProfile)
 	assert.Nil(t, err)
 	if err != nil {
@@ -321,8 +321,8 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 
 	expectProfile := &config.Profile{
 		AuthMode:        common.AkSk,
-		AccessKeyId:     "testAK",
-		SecretAccessKey: "testSK",
+		AccessKeyId:     config.SecureBytes("testAK"),
+		SecretAccessKey: config.SecureBytes("testSK"),
 	}
 
 	ctx.Options = common.InputParams{}

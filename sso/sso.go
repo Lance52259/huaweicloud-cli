@@ -89,7 +89,7 @@ func ssoLogout(conf *config.Conf, p *config.Profile) {
 }
 
 // 根据access Token获取AccountId
-func getAccountId(p *config.Profile, at string) error {
+func getAccountId(p *config.Profile, at []byte) error {
 	accountIds, err := sendRequestForAccountId(at)
 	if err != nil {
 		return err
@@ -121,7 +121,7 @@ func getAccountId(p *config.Profile, at string) error {
 }
 
 // 根据access Token、account Id获取AgencyUrn
-func getAgencyUrn(p *config.Profile, at string, accountId string) error {
+func getAgencyUrn(p *config.Profile, at []byte, accountId string) error {
 	permissionSetNames, err := sendRequestForPermissionSetName(at, accountId)
 	if err != nil {
 		return err
@@ -223,11 +223,10 @@ func getSsoToken(p *config.Profile) error {
 	}
 	util.DebugMode = tempDebugMode
 	// STEP 04 获取AccountId
-	if err = getAccountId(p, accessTokenResult.AccessToken); err != nil {
+	if err = getAccountId(p, []byte(accessTokenResult.AccessToken)); err != nil {
 		return err
 	}
-	// STEP 05 获取AgencyUrn
-	return getAgencyUrn(p, accessTokenResult.AccessToken, p.SsoAuth.AccountId)
+	return getAgencyUrn(p, []byte(accessTokenResult.AccessToken), p.SsoAuth.AccountId)
 }
 
 func getAccountToken(p *config.Profile, deviceCode *DeviceCode, msg string) (*config.AccessTokenResult, error) {
@@ -306,7 +305,7 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
 				p.ProfileName, util.CliShortName, p.ProfileName))
 		}
-		if err = getAccountId(p, string(at)); err != nil {
+		if err = getAccountId(p, at); err != nil {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
 				p.ProfileName, "AccountName", p.SsoParam.AccountName))
 		}
@@ -316,12 +315,12 @@ func GetStsTokenBySso(c *config.Conf, p *config.Profile) error {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR,
 				p.ProfileName, util.CliShortName, p.ProfileName))
 		}
-		if err = getAgencyUrn(p, string(at), p.SsoAuth.AccountId); err != nil {
+		if err = getAgencyUrn(p, at, p.SsoAuth.AccountId); err != nil {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SSO_PARAM_WRONG_ERROR,
 				p.ProfileName, "PermissionSetName", p.SsoParam.PermissionSetName))
 		}
 	}
-	if err = getStsTokenAndAssignment(p, string(at)); err != nil {
+	if err = getStsTokenAndAssignment(p, at); err != nil {
 		return err
 	}
 	util.ClearByteMemory(at)
@@ -345,8 +344,8 @@ func checkAccessTokenExpireAtTime(p *config.Profile) error {
 }
 
 func isStsTokenValid(stsToken *config.StsToken) bool {
-	if stsToken == nil || stsToken.AccessKeyId == util.NullString ||
-		stsToken.SecretAccessKey == util.NullString || stsToken.SecurityToken == util.NullString {
+	if stsToken == nil || len(stsToken.AccessKeyId) == 0 ||
+		len(stsToken.SecretAccessKey) == 0 || len(stsToken.SecurityToken) == 0 {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(stsToken.ExpiresAt, 10, 64)
@@ -354,7 +353,7 @@ func isStsTokenValid(stsToken *config.StsToken) bool {
 }
 
 // 根据accessToken获取临时AKSK并赋值给p.SsoAuth.StsToken
-func getStsTokenAndAssignment(p *config.Profile, at string) error {
+func getStsTokenAndAssignment(p *config.Profile, at []byte) error {
 	stsTokenMap, err := sendRequestForStsToken(at, p.SsoAuth.AccountId, p.SsoAuth.AgencyUrn)
 	if err != nil {
 		return err
@@ -375,8 +374,11 @@ func getStsTokenAndAssignment(p *config.Profile, at string) error {
 	if !ok || et == 0 {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expiration."))
 	}
-	err = p.SetStsToken([]byte(aki), []byte(sa), []byte(st), strconv.FormatInt(int64(et), 10))
-	util.ClearByteMemory([]byte(aki), []byte(sa), []byte(st))
+	akiBytes := []byte(aki)
+	saBytes := []byte(sa)
+	stBytes := []byte(st)
+	err = p.SetStsToken(akiBytes, saBytes, stBytes, strconv.FormatInt(int64(et), 10))
+	util.ClearByteMemory(akiBytes, saBytes, stBytes)
 	return err
 }
 

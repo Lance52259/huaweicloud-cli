@@ -55,7 +55,7 @@ func TestGetToken_Plaintext(t *testing.T) {
 	token, err := p.GetToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "testToken", string(token))
-	assert.Equal(t, "testToken", p.XAuthToken)
+	assert.Equal(t, SecureBytes("testToken"), p.XAuthToken)
 }
 
 func TestSetToken(t *testing.T) {
@@ -83,13 +83,13 @@ func TestSetToken_Plaintext(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testToken", p.XAuthToken)
+	assert.Equal(t, SecureBytes("testToken"), p.XAuthToken)
 	err = p.SetToken(XAuthTokenOldParam, []byte("tokenNew"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "tokenNew", p.XAuthToken)
+	assert.Equal(t, SecureBytes("tokenNew"), p.XAuthToken)
 }
 
 func TestSetAkAndSk(t *testing.T) {
@@ -155,13 +155,13 @@ func TestSetAk_Plaintext(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "TESTACCESSKEYIDVALUE", p.AccessKeyId)
+	assert.Equal(t, SecureBytes("TESTACCESSKEYIDVALUE"), p.AccessKeyId)
 	err = p.setAK(AccessKeyParam, []byte("TESTACCESSKEYVALUE01"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "TESTACCESSKEYVALUE01", p.AccessKeyId)
+	assert.Equal(t, SecureBytes("TESTACCESSKEYVALUE01"), p.AccessKeyId)
 }
 
 func TestSetSk(t *testing.T) {
@@ -208,10 +208,10 @@ func TestSetSk_Plaintext(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", p.SecretAccessKey)
+	assert.Equal(t, SecureBytes("testSecretAccessKeyIdValueOfNormalLength"), p.SecretAccessKey)
 	err = p.setSK(SecretKeyOldParam, []byte("testSecretAccessKeyIdValueOfNormalLen001"))
 	assert.Nil(t, err)
-	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLen001", p.SecretAccessKey)
+	assert.Equal(t, SecureBytes("testSecretAccessKeyIdValueOfNormalLen001"), p.SecretAccessKey)
 }
 
 func TestSetSecToken(t *testing.T) {
@@ -270,13 +270,13 @@ func TestSetSecToken_Plaintext(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testSecurityToken", p.SecurityToken)
+	assert.Equal(t, SecureBytes("testSecurityToken"), p.SecurityToken)
 	err = p.SetSecToken(SecurityTokenOldParam, []byte("testSecurityToken1"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "testSecurityToken1", p.SecurityToken)
+	assert.Equal(t, SecureBytes("testSecurityToken1"), p.SecurityToken)
 }
 
 func TestGetAKSKSecToken(t *testing.T) {
@@ -294,15 +294,15 @@ func TestGetAKSKSecToken(t *testing.T) {
 	assert.Equal(t, "test", string(stk))
 
 	tempErr := util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))
-	p.SecurityToken = "test"
+	p.SecurityToken = SecureBytes("test")
 	_, _, _, err = p.GetAKSKSecToken()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, tempErr)))
 
-	p.SecretAccessKey = "test"
+	p.SecretAccessKey = SecureBytes("test")
 	_, _, _, err = p.GetAKSKSecToken()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, tempErr)))
 
-	p.AccessKeyId = "test"
+	p.AccessKeyId = SecureBytes("test")
 	_, _, _, err = p.GetAKSKSecToken()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, tempErr)))
 }
@@ -327,7 +327,7 @@ func TestGetAK_Plaintext(t *testing.T) {
 	ak, err := p.getAK()
 	assert.Nil(t, err)
 	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
-	assert.Equal(t, "TESTACCESSKEYIDVALUE", p.AccessKeyId)
+	assert.Equal(t, SecureBytes("TESTACCESSKEYIDVALUE"), p.AccessKeyId)
 }
 
 func TestGetAK_NullString(t *testing.T) {
@@ -336,7 +336,7 @@ func TestGetAK_NullString(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p.AccessKeyId = util.NullString
+	p.AccessKeyId = nil
 	ak, err := p.getAK()
 	assert.Nil(t, err)
 	assert.Nil(t, ak)
@@ -348,7 +348,7 @@ func TestGetAK_Error(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p.AccessKeyId = "Test"
+	p.AccessKeyId = SecureBytes("Test")
 	_, err = p.getAK()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_DESTROYED_ERROR, util.CliShortName))))
@@ -374,7 +374,7 @@ func TestGetSK_Plaintext(t *testing.T) {
 	sk, err := p.getSK()
 	assert.Nil(t, err)
 	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
-	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", p.SecretAccessKey)
+	assert.Equal(t, SecureBytes("testSecretAccessKeyIdValueOfNormalLength"), p.SecretAccessKey)
 }
 
 func TestGetSK_NullString(t *testing.T) {
@@ -383,7 +383,7 @@ func TestGetSK_NullString(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p.SecretAccessKey = util.NullString
+	p.SecretAccessKey = nil
 	sk, err := p.getSK()
 	assert.Nil(t, err)
 	assert.Nil(t, sk)
@@ -395,7 +395,7 @@ func TestGetSK_Error(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p.SecretAccessKey = "TestTheText"
+	p.SecretAccessKey = SecureBytes("TestTheText")
 	_, err = p.getSK()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))
@@ -425,7 +425,7 @@ func TestGetSecToken_Plaintext(t *testing.T) {
 	st, err := p.getSecToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "testSecurityToken", string(st))
-	assert.Equal(t, "testSecurityToken", p.SecurityToken)
+	assert.Equal(t, SecureBytes("testSecurityToken"), p.SecurityToken)
 }
 
 func TestGetSecToken_NullString(t *testing.T) {
@@ -445,7 +445,7 @@ func TestGetSecToken_Error(t *testing.T) {
 	if err != nil {
 		return
 	}
-	p.SecurityToken = "TestTheText"
+	p.SecurityToken = SecureBytes("TestTheText")
 	_, err = p.getSecToken()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName))))

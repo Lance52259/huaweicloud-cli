@@ -35,8 +35,8 @@ func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*mode
 		XApiExplorerAuth: false,
 		HostList:         []string{identityCenterRegionUrl},
 		Body: map[string]interface{}{
-			"client_id":     cas.ClientId,
-			"client_secret": cas.ClientSecret,
+			"client_id":     string(cas.ClientId),
+			"client_secret": string(cas.ClientSecret),
 			"start_url":     startUrl,
 		},
 	}

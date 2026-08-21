@@ -200,7 +200,7 @@ func TestGetProjectId(t *testing.T) {
 	p.config = c
 	encryptedId, err := p.encryptData([]byte("testProjectIdValueOfNormalLength"))
 	assert.Nil(t, err)
-	p.ProjectId = encryptedId
+	p.ProjectId = string(encryptedId)
 	res, err = p.GetProjectId()
 	assert.Nil(t, err)
 	assert.Equal(t, "testProjectIdValueOfNormalLength", res)
@@ -282,8 +282,8 @@ func TestProfile_IsAKSKValid_True(t *testing.T) {
 	p := &Profile{
 		ProfileName:     "test",
 		AuthMode:        common.AkSk,
-		AccessKeyId:     "AccessKeyId",
-		SecretAccessKey: "SecretAccessKey",
+		AccessKeyId:     SecureBytes("AccessKeyId"),
+		SecretAccessKey: SecureBytes("SecretAccessKey"),
 	}
 	assert.True(t, p.isAKSKValid())
 }
@@ -292,7 +292,7 @@ func TestProfile_IsAKSKValid_False(t *testing.T) {
 	p := &Profile{
 		ProfileName: "test",
 		AuthMode:    common.AkSk,
-		AccessKeyId: "AccessKeyId",
+		AccessKeyId: SecureBytes("AccessKeyId"),
 	}
 	assert.False(t, p.isAKSKValid())
 }
@@ -385,7 +385,7 @@ func TestProfile_IsSsoValid_Sso_Param_Not_Nil_And_No_Start_Url(t *testing.T) {
 }
 
 func TestProfile_IsValid_No_Auth_Mode(t *testing.T) {
-	p := &Profile{ProfileName: "test", AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
+	p := &Profile{ProfileName: "test", AccessKeyId: SecureBytes("AccessKeyId"), SecretAccessKey: SecureBytes("SecretAccessKey")}
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName)))
 }
@@ -398,21 +398,21 @@ func TestProfile_IsValid_Error_Auth_Mode(t *testing.T) {
 }
 
 func TestProfile_IsValid_Ak_Sk_Auth_Mode_Successful(t *testing.T) {
-	p := &Profile{ProfileName: "test", AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
+	p := &Profile{ProfileName: "test", AccessKeyId: SecureBytes("AccessKeyId"), SecretAccessKey: SecureBytes("SecretAccessKey")}
 	p.AuthMode = common.AkSk
 	err := p.IsValid()
 	assert.Nil(t, err)
 }
 
 func TestProfile_IsValid_Ak_Sk_Auth_Mode_Error(t *testing.T) {
-	p := &Profile{AuthMode: common.AkSk, AccessKeyId: "AccessKeyId"}
+	p := &Profile{AuthMode: common.AkSk, AccessKeyId: SecureBytes("AccessKeyId")}
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
 }
 
 func TestProfile_IsValid_XAuthToken_Auth_Mode_Successful(t *testing.T) {
-	p := &Profile{AuthMode: common.XAuthToken, XAuthToken: "XAuthToken"}
+	p := &Profile{AuthMode: common.XAuthToken, XAuthToken: SecureBytes("XAuthToken")}
 	err := p.IsValid()
 	assert.Nil(t, err)
 }
@@ -445,14 +445,14 @@ func TestProfile_IsValid_Ecs_Agency_Auth_Mode(t *testing.T) {
 }
 
 func TestPurifyAuthValue_XAuthToken(t *testing.T) {
-	p := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: common.XAuthToken}
+	p := Profile{ProfileName: DefaultStr, XAuthToken: SecureBytes("tk"), AuthMode: common.XAuthToken}
 	err := p.purifyAuthValue()
 	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, p.XAuthToken)
+	assert.Equal(t, SecureBytes(util.AnonymousString), p.XAuthToken)
 }
 
 func TestPurifyAuthValue_Ak_Sk_Error(t *testing.T) {
-	p := Profile{ProfileName: DefaultStr, AccessKeyId: "testAK", SecretAccessKey: "testSK", AuthMode: common.AkSk}
+	p := Profile{ProfileName: DefaultStr, AccessKeyId: SecureBytes("testAK"), SecretAccessKey: SecureBytes("testSK"), AuthMode: common.AkSk}
 	p.config = &configuration{AuthEncrypt: util.TrueStr}
 	err := p.purifyAuthValue()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
@@ -461,7 +461,7 @@ func TestPurifyAuthValue_Ak_Sk_Error(t *testing.T) {
 
 // TestPurifyAuthValue_Ak_Sk_Successful 验证 purifyAuthValue 在 V2 加密配置下成功脱敏 AK/SK/SecurityToken
 func TestPurifyAuthValue_Ak_Sk_Successful(t *testing.T) {
-	p := Profile{ProfileName: DefaultStr, AccessKeyId: "testAK", SecretAccessKey: "testSK", AuthMode: common.AkSk}
+	p := Profile{ProfileName: DefaultStr, AccessKeyId: SecureBytes("testAK"), SecretAccessKey: SecureBytes("testSK"), AuthMode: common.AkSk}
 	c, err := createTestV2Configuration()
 	assert.Nil(t, err)
 	if err != nil {
@@ -480,12 +480,12 @@ func TestPurifyAuthValue_Ak_Sk_Successful(t *testing.T) {
 	}
 	err = p.purifyAuthValue()
 	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, p.SecretAccessKey)
-	assert.Equal(t, util.AnonymizePartial([]byte(p.AccessKeyId)), p.AccessKeyId)
+	assert.Equal(t, SecureBytes(util.AnonymousString), p.SecretAccessKey)
+	assert.Equal(t, SecureBytes(util.AnonymizePartial([]byte(p.AccessKeyId))), p.AccessKeyId)
 }
 
 func TestPurifyAuthValue_Sso_Access_Token_Not_Nil(t *testing.T) {
-	p := Profile{SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: util.NullString, ExpiresAt: util.NullString}}}
+	p := Profile{SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes(util.NullString), ExpiresAt: util.NullString}}}
 	err := p.purifyAuthValue()
 	assert.Nil(t, err)
 	assert.Nil(t, p.SsoAuth)
@@ -499,14 +499,14 @@ func TestPurifyAuthValue_Sso_Access_Token_Nil(t *testing.T) {
 }
 
 func TestPurifyAuthValue_Sso_ClientId_And_Secret_Not_Nil(t *testing.T) {
-	p := Profile{SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix())},
-		ClientIdAndSecret: &ClientIdAndSecret{ClientId: "test_client_id"},
+	p := Profile{SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(time.Now().Unix())},
+		ClientIdAndSecret: &ClientIdAndSecret{ClientId: SecureBytes("test_client_id")},
 		AccountId:         "test_account_id",
 		AgencyUrn:         "test_agency_urn",
 	}}
 	err := p.purifyAuthValue()
 	assert.Nil(t, err)
-	assert.Equal(t, util.AnonymousString, p.SsoAuth.AccessTokenResult.AccessToken)
+	assert.Equal(t, SecureBytes(util.AnonymousString), p.SsoAuth.AccessTokenResult.AccessToken)
 	assert.Contains(t, p.SsoAuth.AccessTokenResult.ExpiresAt, strconv.Itoa(time.Now().Year())+util.ParamOnePrefix)
 	assert.Nil(t, p.SsoAuth.ClientIdAndSecret)
 	assert.Equal(t, "test_account_id", p.SsoAuth.AccountId)
@@ -521,8 +521,8 @@ func TestResetSsoAllAuth_Sso_Auth_Is_Null(t *testing.T) {
 
 func TestResetSsoAllAuth_Sso_Auth_Client_Id_And_Secret_Valid(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, SsoAuth: &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{
-		ClientId:     "test",
-		ClientSecret: "test",
+		ClientId:     SecureBytes("test"),
+		ClientSecret: SecureBytes("test"),
 		ExpiresAt:    strconv.Itoa(int(time.Now().Unix() - 600))}, AccountId: "test"}}
 	p.ResetSsoAllAuth()
 	assert.Nil(t, p.SsoAuth)
@@ -530,11 +530,11 @@ func TestResetSsoAllAuth_Sso_Auth_Client_Id_And_Secret_Valid(t *testing.T) {
 
 func TestResetSsoAllAuth_Sso_Auth_Client_Id_And_Secret_No_Valid(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, SsoAuth: &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{
-		ClientId:     "test",
-		ClientSecret: "test",
+		ClientId:     SecureBytes("test"),
+		ClientSecret: SecureBytes("test"),
 		ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
-		AccessTokenResult: &AccessTokenResult{AccessToken: "testToken"},
-		StsToken:          &StsToken{AccessKeyId: "testId", SecretAccessKey: "testSecret"},
+		AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("testToken")},
+		StsToken:          &StsToken{AccessKeyId: SecureBytes("testId"), SecretAccessKey: SecureBytes("testSecret")},
 		AccountId:         "testId", AgencyUrn: "testUrn"}}
 	p.ResetSsoAllAuth()
 	assert.NotNil(t, p.SsoAuth.ClientIdAndSecret)
@@ -546,8 +546,8 @@ func TestResetSsoAllAuth_Sso_Auth_Client_Id_And_Secret_No_Valid(t *testing.T) {
 
 func TestResetSsoAccountAndAgency(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, SsoAuth: &SsoAuth{
-		AccessTokenResult: &AccessTokenResult{AccessToken: "testToken"},
-		StsToken:          &StsToken{AccessKeyId: "testId", SecretAccessKey: "testSecret"},
+		AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("testToken")},
+		StsToken:          &StsToken{AccessKeyId: SecureBytes("testId"), SecretAccessKey: SecureBytes("testSecret")},
 		AccountId:         "testId", AgencyUrn: "testUrn"}}
 	p.resetSsoAccountAndAgency()
 	assert.NotNil(t, p.SsoAuth.AccessTokenResult)

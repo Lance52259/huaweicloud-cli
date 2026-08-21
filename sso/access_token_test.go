@@ -14,7 +14,7 @@ import (
 )
 
 func TestPrepareForAccessToken(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
+	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
 	request, bodyStr, err := prepareForAccessToken(ca, util.NullString, util.NullString)
 	assert.Nil(t, err)
 	if err != nil {
@@ -43,7 +43,7 @@ func TestPrepareForAccessToken(t *testing.T) {
 }
 
 func TestSendRequestForAccessToken(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
+	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
 	at, flag, err := sendRequestForAccessToken(ca, util.NullString, util.NullString)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
@@ -91,7 +91,7 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "test_access_token", at.AccessToken)
+	assert.Equal(t, config.SecureBytes("test_access_token"), at.AccessToken)
 	assert.Equal(t, util.NullString, at.ExpiresAt)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(
@@ -101,7 +101,7 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "test_access_token", at.AccessToken)
+	assert.Equal(t, config.SecureBytes("test_access_token"), at.AccessToken)
 	assert.Equal(t, "600", at.ExpiresAt)
 }
 

@@ -82,8 +82,8 @@ func TestV2InitKeyringMode(t *testing.T) {
 	mgr, configPath := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -105,8 +105,8 @@ func TestV2InitMasterPasswordMode(t *testing.T) {
 	pwd := generateTestPassword()
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceMasterPassword,
@@ -127,8 +127,8 @@ func TestV2LoadKeyringMode(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -148,8 +148,8 @@ func TestV2LoadMasterPasswordMode(t *testing.T) {
 	pwd := generateTestPassword()
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceMasterPassword,
@@ -170,8 +170,8 @@ func TestV2LoadWrongPassword(t *testing.T) {
 	wrongPwd := generateTestPassword()
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceMasterPassword,
@@ -220,8 +220,8 @@ func TestV2Save(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -251,8 +251,8 @@ func TestV2InitAndDecryptAKSK(t *testing.T) {
 	sk := testSK
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     ak,
-		SecretAccessKey: sk,
+		AccessKeyId:     SecureBytes(ak),
+		SecretAccessKey: SecureBytes(sk),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -263,7 +263,7 @@ func TestV2InitAndDecryptAKSK(t *testing.T) {
 	assert.Nil(t, err)
 
 	decryptedAK, err := mgr.DecryptCredential(
-		result.Config.Profiles[0].AccessKeyId,
+		string(result.Config.Profiles[0].AccessKeyId),
 		result.CryptKey,
 		v2.AlgorithmAES256GCM,
 	)
@@ -271,7 +271,7 @@ func TestV2InitAndDecryptAKSK(t *testing.T) {
 	assert.Equal(t, ak, string(decryptedAK))
 
 	decryptedSK, err := mgr.DecryptCredential(
-		result.Config.Profiles[0].SecretAccessKey,
+		string(result.Config.Profiles[0].SecretAccessKey),
 		result.CryptKey,
 		v2.AlgorithmAES256GCM,
 	)
@@ -284,8 +284,8 @@ func TestV2InitSM4Algorithm(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmSM4128GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -302,8 +302,8 @@ func TestV2CrypterIsBase64(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testShortAK,
-		SecretAccessKey: testShortSK,
+		AccessKeyId:     SecureBytes(testShortAK),
+		SecretAccessKey: SecureBytes(testShortSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -333,8 +333,8 @@ func TestV2LoadKeychainNotFound(t *testing.T) {
 	mgr, _ := newTestV2ConfigManager(t)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -358,8 +358,8 @@ func TestV2LoadKeychainCorrupted(t *testing.T) {
 	mgr := NewV2ConfigManagerWithBackend(configPath, extConfigPath, backend)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -383,8 +383,8 @@ func TestV2LoadCrypterBrokenKeyring(t *testing.T) {
 	mgr := NewV2ConfigManagerWithBackend(configPath, extConfigPath, backend)
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceKeyring,
@@ -407,8 +407,8 @@ func TestV2LoadPasswordRequired(t *testing.T) {
 	pwd := generateTestPassword()
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceMasterPassword,
@@ -429,8 +429,8 @@ func TestV2LoadWrongPasswordCrypterBroken(t *testing.T) {
 	wrongPwd := generateTestPassword()
 
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: securekey.MasterKeySourceMasterPassword,
@@ -484,8 +484,8 @@ func initV2ForTest(t *testing.T, tmpDir string, backend *mockKeychainBackendForV
 		backend,
 	)
 	err := mgr.Init(InitParams{
-		AccessKeyId:     testAK,
-		SecretAccessKey: testSK,
+		AccessKeyId:     SecureBytes(testAK),
+		SecretAccessKey: SecureBytes(testSK),
 		Region:          "cn-north-4",
 		Algorithm:       v2.AlgorithmAES256GCM,
 		MasterKeySource: source,

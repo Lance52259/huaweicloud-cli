@@ -18,8 +18,8 @@ func TestBuildEcsAgProfile(t *testing.T) {
 	profile, err := buildEcsAgProfile(util.TrueStr)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Equal(t, util.NullString, profile.AccessKeyId)
-	assert.Equal(t, util.NullString, profile.SecretAccessKey)
+	assert.True(t, len(profile.AccessKeyId) == 0)
+	assert.True(t, len(profile.SecretAccessKey) == 0)
 }
 
 func TestGetEcsAgTempAKSK(t *testing.T) {
@@ -27,8 +27,8 @@ func TestGetEcsAgTempAKSK(t *testing.T) {
 	err := getEcsAgTempAKSK(profile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
-	assert.Equal(t, util.NullString, profile.AccessKeyId)
-	assert.Equal(t, util.NullString, profile.SecretAccessKey)
+	assert.True(t, len(profile.AccessKeyId) == 0)
+	assert.True(t, len(profile.SecretAccessKey) == 0)
 }
 
 // TestGetAgCredentialFromResponse 验证 getAgCredFromResponse 解析 ECS agency 凭证响应并设置 V2 临时配置

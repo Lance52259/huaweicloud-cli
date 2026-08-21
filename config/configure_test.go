@@ -341,16 +341,15 @@ func TestDeleteProfile_NotExist(t *testing.T) {
 
 // TestBase64Encode 验证 base64Encode 编码正确
 func TestBase64Encode(t *testing.T) {
-	expected := "test"
+	expected := []byte("test")
 	testBytes := []byte{0xb5, 0xeb, 0x2d}
 	result := base64Encode(testBytes)
 	assert.Equal(t, expected, result)
 }
 
-// TestBase64Decode 验证 base64Decode 解码正确
 func TestBase64Decode(t *testing.T) {
 	expected := []byte{0xb5, 0xeb, 0x2d}
-	result, err := base64Decode("test")
+	result, err := base64Decode([]byte("test"))
 	assert.Nil(t, err)
 	assert.Equal(t, expected, result)
 }
@@ -536,14 +535,14 @@ func TestModifyAndSaveProfile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	profile := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: common.XAuthToken}
+	profile := Profile{ProfileName: DefaultStr, XAuthToken: SecureBytes("tk"), AuthMode: common.XAuthToken}
 	err = c.ModifyAndSaveProfile(profile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	if assert.Len(t, c.Profiles, 2) {
-		assert.Equal(t, "tk", c.Profiles[1].XAuthToken)
+		assert.Equal(t, SecureBytes("tk"), c.Profiles[1].XAuthToken)
 	}
 	util.RemovePath(common.ConfigPath)
 }

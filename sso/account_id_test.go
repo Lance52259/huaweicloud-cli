@@ -25,7 +25,7 @@ func TestPrepareForAccountId(t *testing.T) {
 }
 
 func TestSendRequestForAccountId(t *testing.T) {
-	accountIds, err := sendRequestForAccountId("test_access_token")
+	accountIds, err := sendRequestForAccountId([]byte("test_access_token"))
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	}

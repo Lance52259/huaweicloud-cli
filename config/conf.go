@@ -237,7 +237,7 @@ func needSsoLogin(c *configuration, paramMap common.InputParams) bool {
 	return p.SsoAuth == nil || (p.SsoAuth.AccountId == util.NullString && p.SsoParam.AccountName == util.NullString) ||
 		(p.SsoAuth.AgencyUrn == util.NullString && p.SsoParam.PermissionSetName == util.NullString) ||
 		p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.ExpiresAt == util.NullString ||
-		p.SsoAuth.AccessTokenResult.AccessToken == util.NullString
+		len(p.SsoAuth.AccessTokenResult.AccessToken) == 0
 }
 
 // DeleteConfigure 删除指定配置项或其custom参数
