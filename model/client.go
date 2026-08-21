@@ -20,27 +20,10 @@ func (s *SkipSecureVerify) SetIsSkpSecureVerify(flag bool) {
 
 func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
 	tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-	if ClientSkipSecureVerify == nil {
-		if util.IsBetaEnvironment() {
-			tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
-		}
-	} else if ClientSkipSecureVerify.isSkipSecureVerify {
+	if ClientSkipSecureVerify != nil && ClientSkipSecureVerify.isSkipSecureVerify {
 		tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
-	if util.IsBetaEnvironment() {
-		client := &http.Client{
-			Timeout: readTimeout,
-			Transport: &http.Transport{
-				DialContext: (&net.Dialer{
-					// 拨号等待连接完成的最大时间，零表示没有超时
-					Timeout: connectTimeout,
-				}).DialContext,
-				TLSClientConfig: tlsClientConfig,
-			},
-		}
-		return client, nil
-	}
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		return nil, util.CliTagError(err)
@@ -50,7 +33,7 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
 
 func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 	if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-		return util.IsBetaEnvironment(), nil
+		return false, nil
 	}
 	if ClientSkipSecureVerify.isHandled {
 		return ClientSkipSecureVerify.isSkipSecureVerify, nil
@@ -60,7 +43,7 @@ func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 		if ClientSkipSecureVerify.skipSecureVerifyParam.Value == util.TrueStr {
 			skpValue, err := config.AskSkpSecureVerify(isConfig)
 			if err != nil {
-				return util.IsBetaEnvironment(), err
+				return false, err
 			}
 			ClientSkipSecureVerify.SetIsSkpSecureVerify(skpValue)
 			if skpValue {
@@ -76,10 +59,10 @@ func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 		if err != nil {
 			// configure 命令时暂不报错
 			if noConfig || isConfig {
-				ClientSkipSecureVerify.isSkipSecureVerify = util.IsBetaEnvironment()
+				ClientSkipSecureVerify.isSkipSecureVerify = false
 				return ClientSkipSecureVerify.isSkipSecureVerify, nil
 			}
-			return util.IsBetaEnvironment(), err
+			return false, err
 		}
 	}
 	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.Conf.CustomProfile.SkipSecureVerify == util.TrueStr
