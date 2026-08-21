@@ -12,9 +12,8 @@ const (
 )
 
 var (
-	FeatureBuildExtraCommand     = false
-	FeatureWriteAKSKToKubeconfig = false
-	FeatureEnableTLSVerify       = false
+	FeatureBuildExtraCommand = false
+	FeatureEnableTLSVerify   = false
 )
 
 var (

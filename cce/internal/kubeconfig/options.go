@@ -12,20 +12,19 @@ import (
 var regionRegexp = regexp.MustCompile(`^[a-z0-9-]+$`)
 
 type Options struct {
-	ClusterID             string
-	AccessKey             []byte
-	SecretKey             []byte
-	SecurityToken         []byte
-	Region                string
-	ProjectID             string
-	CCEEndpoint           string
-	Output                string
-	ContextName           string
-	UserName              string
-	External              bool
-	ExternalTLSVerify     bool
-	TLSVerify             bool
-	WriteAkSKToKubeconfig bool
+	ClusterID         string
+	AccessKey         []byte
+	SecretKey         []byte
+	SecurityToken     []byte
+	Region            string
+	ProjectID         string
+	CCEEndpoint       string
+	Output            string
+	ContextName       string
+	UserName          string
+	External          bool
+	ExternalTLSVerify bool
+	TLSVerify         bool
 }
 
 func (o *Options) Validate() error {
