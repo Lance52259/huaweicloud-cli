@@ -223,12 +223,24 @@ func getMultipleOperationsFromOriginRemote(command *model.Command, versions []st
 	var operationsUrl string
 	var responseBodyBytes []byte
 	var err error
+	if err := util.RejectPathTraversal(strings.ToLower(command.Service)); err != nil {
+		return operationList, err
+	}
 	for _, currentVersion := range versions {
 		apiListName = fmt.Sprintf("apis_%s_origin_cn.json", currentVersion)
 		if util.RequestHeaderLang == util.RequestHeaderEn {
 			apiListName = fmt.Sprintf("apis_%s_origin_en.json", currentVersion)
 		}
-		operationsUrl = fmt.Sprintf("%slatest/%s/template/%s/%s", system.OriginRepoUrl, common.OfflineMetaRepo, util.EscapeQueryParam(strings.ToLower(command.Service)), apiListName)
+		if err := util.RejectPathTraversal(apiListName); err != nil {
+			return operationList, err
+		}
+		operationsUrl = fmt.Sprintf(
+			"%slatest/%s/template/%s/%s",
+			system.OriginRepoUrl,
+			common.OfflineMetaRepo,
+			util.EscapeQueryParam(strings.ToLower(command.Service)),
+			util.EscapeQueryParam(apiListName),
+		)
 		responseBodyBytes, err = system.GetOriginFileAndCheckSha(operationsUrl)
 		if err != nil {
 			return operationList, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))

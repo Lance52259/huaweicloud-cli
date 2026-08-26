@@ -286,3 +286,30 @@ func GetLangFormHeaderLang() string {
 	}
 	return LangCn
 }
+
+// PathType 路径类型，标识各类路径遍历特征
+type PathType string
+
+// 各类型路径遍历特征常量
+const (
+	PathTypeParentLinux  PathType = "../" // Linux/类Unix 父目录跳转前缀
+	PathTypeSlashDotDot  PathType = "/.." // Linux/类Unix 父目录跳转后缀
+	PathTypeParentWin    PathType = `..\` // Windows 父目录跳转前缀
+	PathTypeWinDotDot    PathType = `\..` // Windows 父目录跳转后缀
+	PathTypeDotDot       PathType = ".."  // 裸双点
+	PathTypeAbsSlash     PathType = "/"   // Linux 绝对路径前缀
+	PathTypeAbsBackslash PathType = `\`   // Windows 绝对路径前缀
+)
+
+// RejectPathTraversal 检查参数是否存在路径遍历风险
+// 拒绝 ../、/..、..\、\..、裸 ..、绝对路径前缀（/、\）,允许 .. 开头的合法文件名（如 "..secretfile"）
+// 参数：paramValue: 参数值
+// 返回：检测到路径遍历风险时返回错误，安全时返回 nil
+func RejectPathTraversal(paramValue string) error {
+	if strings.Contains(paramValue, string(PathTypeParentLinux)) || strings.Contains(paramValue, string(PathTypeSlashDotDot)) ||
+		strings.Contains(paramValue, string(PathTypeParentWin)) || strings.Contains(paramValue, string(PathTypeWinDotDot)) ||
+		paramValue == string(PathTypeDotDot) || strings.HasPrefix(paramValue, string(PathTypeAbsSlash)) || strings.HasPrefix(paramValue, string(PathTypeAbsBackslash)) {
+		return CliTagError(GetMessage(MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	}
+	return nil
+}
