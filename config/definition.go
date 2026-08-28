@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"hwcloudcli/common"
+	"hwcloudcli/crypto/v2"
+	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -231,3 +233,172 @@ var (
 		ConnectTimeoutOldParam: DefaultConnectTimeout * time.Second,
 	}
 )
+
+type Conf struct {
+	Configuration *configuration
+	CustomProfile *Profile
+	GetErr        error
+}
+
+type Profile struct {
+	ProfileName      string          `json:"name"`
+	AuthMode         common.AuthMode `json:"mode"`
+	AccessKeyId      SecureBytes     `json:"accessKeyId"`
+	SecretAccessKey  SecureBytes     `json:"secretAccessKey"`
+	SecurityToken    SecureBytes     `json:"securityToken"`
+	XAuthToken       SecureBytes     `json:"xAuthToken,omitempty"`
+	ExpiresAt        string          `json:"expiresAt,omitempty"`
+	Region           string          `json:"region"`
+	ProjectId        string          `json:"projectId"`
+	DomainId         string          `json:"domainId"`
+	SkipSecureVerify string          `json:"skipSecureVerify"`
+	ReadTimeout      int             `json:"readTimeout"`
+	ConnectTimeout   int             `json:"connectTimeout"`
+	RetryCount       int             `json:"retryCount"`
+	AgencyDomainId   string          `json:"agencyDomainId,omitempty"`
+	AgencyDomainName string          `json:"agencyDomainName,omitempty"`
+	AgencyName       string          `json:"agencyName,omitempty"`
+	SourceProfile    string          `json:"sourceProfile,omitempty"`
+	CustomParam      Customs         `json:"customParam,omitempty"`
+	SsoParam         *SsoParam       `json:"ssoParam,omitempty"`
+	SsoAuth          *SsoAuth        `json:"ssoAuth,omitempty"`
+	AuthType         string          `json:"authType,omitempty"`
+	config           *configuration
+}
+
+type SsoParam struct {
+	StartUrl          string `json:"startUrl,omitempty"`
+	SsoRegion         string `json:"ssoRegion,omitempty"`
+	AccountName       string `json:"accountName,omitempty"`
+	PermissionSetName string `json:"permissionSetName,omitempty"`
+}
+
+type Customs map[string]*CustomValue
+
+type CustomValue struct {
+	Value       string `json:"value"`
+	IsEncrypted bool   `json:"isEncrypted"`
+}
+
+type SsoAuth struct {
+	ClientIdAndSecret *ClientIdAndSecret `json:"clientIdAndSecret,omitempty"`
+	AccessTokenResult *AccessTokenResult `json:"accessTokenResult,omitempty"`
+	AccountId         string             `json:"accountId,omitempty"`
+	AgencyUrn         string             `json:"agencyUrn,omitempty"`
+	StsToken          *StsToken          `json:"stsToken,omitempty"`
+}
+
+type StsToken struct {
+	AccessKeyId     SecureBytes `json:"accessKeyId,omitempty"`
+	SecretAccessKey SecureBytes `json:"secretAccessKey,omitempty"`
+	SecurityToken   SecureBytes `json:"securityToken,omitempty"`
+	ExpiresAt       string      `json:"expiresAt,omitempty"`
+}
+
+type ClientIdAndSecret struct {
+	ClientId     SecureBytes `json:"clientId,omitempty"`
+	ClientSecret SecureBytes `json:"clientSecret,omitempty"`
+	ExpiresAt    string      `json:"expiresAt,omitempty"`
+}
+
+type AccessTokenResult struct {
+	AccessToken SecureBytes `json:"accessToken,omitempty"`
+	ExpiresAt   string      `json:"expiresAt,omitempty"`
+}
+
+type configuration struct {
+	Crypter              string                  `json:"crypter,omitempty"`
+	AuthEncrypt          string                  `json:"authEncrypt,omitempty"`
+	Language             string                  `json:"language"`
+	Offline              string                  `json:"offline"`
+	AgreePrivacy         string                  `json:"agreePrivacy,omitempty"`
+	Warning              string                  `json:"warning"`
+	CurrentProfile       string                  `json:"current,omitempty"`
+	Profiles             []Profile               `json:"profiles,omitempty"`
+	ConfigVersion        string                  `json:"configVersion,omitempty"`
+	MasterKeySource      string                  `json:"masterKeySource,omitempty"`
+	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
+	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
+	v2CryptKey           []byte
+	v2Algorithm          v2.EncryptAlgorithm
+}
+
+type V2Config struct {
+	ConfigVersion        string                  `json:"configVersion"`
+	LocalDea             string                  `json:"localDea,omitempty"`
+	Crypter              string                  `json:"crypter,omitempty"`
+	MasterKeySource      string                  `json:"masterKeySource"`
+	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
+	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
+	Language             string                  `json:"language"`
+	Offline              string                  `json:"offline"`
+	Current              string                  `json:"current,omitempty"`
+	Profiles             []V2Profile             `json:"profiles,omitempty"`
+}
+
+type V2Profile struct {
+	Name            string      `json:"name"`
+	Mode            string      `json:"mode"`
+	AccessKeyId     SecureBytes `json:"accessKeyId"`
+	SecretAccessKey SecureBytes `json:"secretAccessKey"`
+	SecurityToken   SecureBytes `json:"securityToken"`
+	Region          string      `json:"region"`
+	XAuthToken      SecureBytes `json:"xAuthToken,omitempty"`
+	ExpiresAt       string      `json:"expiresAt,omitempty"`
+}
+
+type V2MasterPasswordParams struct {
+	Salt    string `json:"salt"`
+	Time    int    `json:"time"`
+	Memory  int    `json:"memory"`
+	Threads int    `json:"threads"`
+}
+
+type V2ConfigManager struct {
+	masterKeyMgr *securekey.MasterKeyManager
+	loader       *LoaderV2
+	saver        *SaverV2
+	extLoader    *LoaderV2Ext
+	extSaver     *SaverV2Ext
+}
+
+type InitParams struct {
+	AccessKeyId     SecureBytes
+	SecretAccessKey SecureBytes
+	SecurityToken   SecureBytes
+	Region          string
+	Algorithm       v2.EncryptAlgorithm
+	MasterKeySource string
+	MasterPassword  string
+}
+
+type LoadResult struct {
+	Config    *V2Config
+	ExtConfig *V2ExtConfig
+	CryptKey  []byte
+}
+
+type V2ExtConfig struct {
+	ConfigVersion string         `json:"configVersion"`
+	AgreePrivacy  string         `json:"agreePrivacy,omitempty"`
+	Warning       string         `json:"warning,omitempty"`
+	Profiles      []V2ExtProfile `json:"profiles,omitempty"`
+}
+
+type V2ExtProfile struct {
+	Name             string    `json:"name"`
+	SkipSecureVerify string    `json:"skipSecureVerify"`
+	ReadTimeout      int       `json:"readTimeout"`
+	ConnectTimeout   int       `json:"connectTimeout"`
+	RetryCount       int       `json:"retryCount"`
+	ProjectId        string    `json:"projectId"`
+	DomainId         string    `json:"domainId"`
+	AgencyDomainId   string    `json:"agencyDomainId,omitempty"`
+	AgencyDomainName string    `json:"agencyDomainName,omitempty"`
+	AgencyName       string    `json:"agencyName,omitempty"`
+	SourceProfile    string    `json:"sourceProfile,omitempty"`
+	CustomParam      Customs   `json:"customParam,omitempty"`
+	SsoParam         *SsoParam `json:"ssoParam,omitempty"`
+	SsoAuth          *SsoAuth  `json:"ssoAuth,omitempty"`
+	AuthType         string    `json:"authType,omitempty"`
+}

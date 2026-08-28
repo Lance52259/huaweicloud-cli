@@ -9,14 +9,6 @@ import (
 	"testing"
 )
 
-type CliErrorType struct {
-	errMessage string
-	errTag     ErrTag
-}
-
-// ErrTag 控制台日志打印标识
-type ErrTag string
-
 const (
 	OpenApiError     ErrTag = "[OPENAPI_ERROR]"
 	CliError         ErrTag = "[CLI_ERROR]"

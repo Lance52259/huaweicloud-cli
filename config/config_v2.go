@@ -24,14 +24,6 @@ var (
 	ErrV2CrypterBroken        = errors.New("failed to decrypt crypter: master key may be incorrect")
 )
 
-type V2ConfigManager struct {
-	masterKeyMgr *securekey.MasterKeyManager
-	loader       *LoaderV2
-	saver        *SaverV2
-	extLoader    *LoaderV2Ext
-	extSaver     *SaverV2Ext
-}
-
 func NewV2ConfigManager(configPath string, extConfigPath string) *V2ConfigManager {
 	return &V2ConfigManager{
 		masterKeyMgr: securekey.NewMasterKeyManager(&securekey.DefaultKeychainBackend{}),
@@ -62,16 +54,6 @@ func (m *V2ConfigManager) GetSaver() *SaverV2 {
 
 func (m *V2ConfigManager) GetMasterKeyManager() *securekey.MasterKeyManager {
 	return m.masterKeyMgr
-}
-
-type InitParams struct {
-	AccessKeyId     SecureBytes
-	SecretAccessKey SecureBytes
-	SecurityToken   SecureBytes
-	Region          string
-	Algorithm       v2.EncryptAlgorithm
-	MasterKeySource string
-	MasterPassword  string
 }
 
 func (m *V2ConfigManager) Init(params InitParams) error {
@@ -200,12 +182,6 @@ func (m *V2ConfigManager) Init(params InitParams) error {
 		return err
 	}
 	return nil
-}
-
-type LoadResult struct {
-	Config    *V2Config
-	ExtConfig *V2ExtConfig
-	CryptKey  []byte
 }
 
 func (m *V2ConfigManager) Load(password []byte) (*LoadResult, error) {

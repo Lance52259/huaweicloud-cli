@@ -16,31 +16,6 @@ var (
 	ErrV2ExtConfigParseError = errors.New("v2 extension config file parse error")
 )
 
-type V2ExtConfig struct {
-	ConfigVersion string         `json:"configVersion"`
-	AgreePrivacy  string         `json:"agreePrivacy,omitempty"`
-	Warning       string         `json:"warning,omitempty"`
-	Profiles      []V2ExtProfile `json:"profiles,omitempty"`
-}
-
-type V2ExtProfile struct {
-	Name             string    `json:"name"`
-	SkipSecureVerify string    `json:"skipSecureVerify"`
-	ReadTimeout      int       `json:"readTimeout"`
-	ConnectTimeout   int       `json:"connectTimeout"`
-	RetryCount       int       `json:"retryCount"`
-	ProjectId        string    `json:"projectId"`
-	DomainId         string    `json:"domainId"`
-	AgencyDomainId   string    `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string    `json:"agencyDomainName,omitempty"`
-	AgencyName       string    `json:"agencyName,omitempty"`
-	SourceProfile    string    `json:"sourceProfile,omitempty"`
-	CustomParam      Customs   `json:"customParam,omitempty"`
-	SsoParam         *SsoParam `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth  `json:"ssoAuth,omitempty"`
-	AuthType         string    `json:"authType,omitempty"`
-}
-
 type LoaderV2Ext struct {
 	configPath string
 	fileReader func(string) ([]byte, error)

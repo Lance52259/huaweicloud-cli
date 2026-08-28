@@ -13,39 +13,6 @@ import (
 	"hwcloudcli/util"
 )
 
-type Profile struct {
-	ProfileName      string          `json:"name"`
-	AuthMode         common.AuthMode `json:"mode"`
-	AccessKeyId      SecureBytes     `json:"accessKeyId"`
-	SecretAccessKey  SecureBytes     `json:"secretAccessKey"`
-	SecurityToken    SecureBytes     `json:"securityToken"`
-	XAuthToken       SecureBytes     `json:"xAuthToken,omitempty"`
-	ExpiresAt        string          `json:"expiresAt,omitempty"`
-	Region           string          `json:"region"`
-	ProjectId        string          `json:"projectId"`
-	DomainId         string          `json:"domainId"`
-	SkipSecureVerify string          `json:"skipSecureVerify"`
-	ReadTimeout      int             `json:"readTimeout"`
-	ConnectTimeout   int             `json:"connectTimeout"`
-	RetryCount       int             `json:"retryCount"`
-	AgencyDomainId   string          `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string          `json:"agencyDomainName,omitempty"`
-	AgencyName       string          `json:"agencyName,omitempty"`
-	SourceProfile    string          `json:"sourceProfile,omitempty"`
-	CustomParam      Customs         `json:"customParam,omitempty"`
-	SsoParam         *SsoParam       `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth        `json:"ssoAuth,omitempty"`
-	AuthType         string          `json:"authType,omitempty"` // 指定签名方式
-	config           *configuration  // all profile set
-}
-
-type SsoParam struct {
-	StartUrl          string `json:"startUrl,omitempty"`
-	SsoRegion         string `json:"ssoRegion,omitempty"`
-	AccountName       string `json:"accountName,omitempty"`
-	PermissionSetName string `json:"permissionSetName,omitempty"`
-}
-
 func (p *Profile) setExpiredTime(expiredTime string) {
 	if expiredTime != util.NullString {
 		p.ExpiresAt = expiredTime

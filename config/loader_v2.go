@@ -17,37 +17,6 @@ var (
 	ErrV2InvalidEncryptAlgorithm     = errors.New("invalid encryptAlgorithm value")
 )
 
-type V2Config struct {
-	ConfigVersion        string                  `json:"configVersion"`
-	LocalDea             string                  `json:"localDea,omitempty"`
-	Crypter              string                  `json:"crypter,omitempty"`
-	MasterKeySource      string                  `json:"masterKeySource"`
-	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
-	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
-	Language             string                  `json:"language"`
-	Offline              string                  `json:"offline"`
-	Current              string                  `json:"current,omitempty"`
-	Profiles             []V2Profile             `json:"profiles,omitempty"`
-}
-
-type V2Profile struct {
-	Name            string      `json:"name"`
-	Mode            string      `json:"mode"`
-	AccessKeyId     SecureBytes `json:"accessKeyId"`
-	SecretAccessKey SecureBytes `json:"secretAccessKey"`
-	SecurityToken   SecureBytes `json:"securityToken"`
-	Region          string      `json:"region"`
-	XAuthToken      SecureBytes `json:"xAuthToken,omitempty"`
-	ExpiresAt       string      `json:"expiresAt,omitempty"`
-}
-
-type V2MasterPasswordParams struct {
-	Salt    string `json:"salt"`
-	Time    int    `json:"time"`
-	Memory  int    `json:"memory"`
-	Threads int    `json:"threads"`
-}
-
 type LoaderV2 struct {
 	configPath string
 	fileReader func(string) ([]byte, error)

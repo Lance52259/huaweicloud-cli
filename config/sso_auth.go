@@ -9,32 +9,6 @@ import (
 	"hwcloudcli/util"
 )
 
-type SsoAuth struct {
-	ClientIdAndSecret *ClientIdAndSecret `json:"clientIdAndSecret,omitempty"`
-	AccessTokenResult *AccessTokenResult `json:"accessTokenResult,omitempty"`
-	AccountId         string             `json:"accountId,omitempty"`
-	AgencyUrn         string             `json:"agencyUrn,omitempty"`
-	StsToken          *StsToken          `json:"stsToken,omitempty"`
-}
-
-type StsToken struct {
-	AccessKeyId     SecureBytes `json:"accessKeyId,omitempty"`
-	SecretAccessKey SecureBytes `json:"secretAccessKey,omitempty"`
-	SecurityToken   SecureBytes `json:"securityToken,omitempty"`
-	ExpiresAt       string      `json:"expiresAt,omitempty"`
-}
-
-type ClientIdAndSecret struct {
-	ClientId     SecureBytes `json:"clientId,omitempty"`
-	ClientSecret SecureBytes `json:"clientSecret,omitempty"`
-	ExpiresAt    string      `json:"expiresAt,omitempty"`
-}
-
-type AccessTokenResult struct {
-	AccessToken SecureBytes `json:"accessToken,omitempty"`
-	ExpiresAt   string      `json:"expiresAt,omitempty"`
-}
-
 // SetAccessTokenResult 设置AccessTokenResult的值
 func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) error {
 	if accessTokenResult == nil || (len(accessTokenResult.AccessToken) == 0 && accessTokenResult.ExpiresAt == util.NullString) {
