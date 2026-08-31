@@ -5,7 +5,7 @@ Please note we provide an open source software notice along with this product an
 
 This product (HWCloudCLI) is licensed under the **MIT License**. See the [LICENSE](LICENSE) for details.
 
-Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+Copyright (c) 2026 Huawei Technologies Co., Ltd.
 
 ### Warranty Disclaimer
 THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL BE USEFUL, BUT WITHOUT ANY WARRANTY, WITHOUT EVEN THE IMPLIED WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE. SEE THE APPLICABLE LICENSES FOR MORE DETAILS.
