@@ -4,12 +4,10 @@
 
 基于华为云 OpenAPI 打造，命令与 API 一一对应，灵活性高且易于扩展
 
-[简体中文](README-CN.md) · [English](README-EN.md) · [G42 Cloud](README-G42.md) · [移动云](README-ECLOUD.md) · [CaeCLI](README-CAE.md) · [FE CLI](README-FE.md) · [Cloud CLI](README-CLOUD.md) · [PCloud CLI](README-PCLOUD.md)
-
 ![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue?style=flat-square)
 ![Architecture](https://img.shields.io/badge/arch-x86__64%20%7C%20ARM64-orange?style=flat-square)
-![License](https://img.shields.io/badge/license-Apache%202.0-green?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 ---
 
@@ -736,3 +734,8 @@ rm -rf ~/.hcloud
 </details>
 
 ---
+
+## 许可证
+
+- **代码**：本项目源代码采用 [MIT License](LICENSE) 许可
+- **文档**：本项目文档采用 [知识共享署名 4.0 国际许可协议 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.zh) 许可
