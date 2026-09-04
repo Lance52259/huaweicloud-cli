@@ -811,7 +811,11 @@ func assignCookieBasicParam(ctx *model.Context, p common.InnerParam, cliRequest 
 func assignToPath(source string, params map[string]string) string {
 	for k, v := range params {
 		if strings.Contains(source, "{{"+k+"}}") {
-			source = strings.ReplaceAll(source, "{{"+k+"}}", v)
+			// 拒绝路径遍历（..）、绝对路径（/）、Windows路径（\）
+			if strings.Contains(v, "..") || strings.HasPrefix(v, "/") || strings.HasPrefix(v, `\`) {
+				continue
+			}
+			source = strings.ReplaceAll(source, "{{"+k+"}}", util.EscapeQueryParam(v))
 		}
 	}
 	return source

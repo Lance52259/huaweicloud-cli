@@ -150,7 +150,18 @@ func getApiDetailsFromOriginRemote(command *model.Command, operationSplits []str
 	if err != nil {
 		return nil, err
 	}
-	apiDetailUrl := fmt.Sprintf("%slatest/metaOrigin/template/%s/%s", system.OriginRepoUrl, util.EscapeQueryParam(strings.ToLower(command.Service)), apiDetailName)
+	if err := util.RejectPathTraversal(apiDetailName); err != nil {
+		return nil, err
+	}
+	if err := util.RejectPathTraversal(strings.ToLower(command.Service)); err != nil {
+		return nil, err
+	}
+	apiDetailUrl := fmt.Sprintf(
+		"%slatest/metaOrigin/template/%s/%s",
+		system.OriginRepoUrl,
+		util.EscapeQueryParam(strings.ToLower(command.Service)),
+		util.EscapeQueryParam(apiDetailName),
+	)
 	responseBodyBytes, err := system.GetOriginFileAndCheckSha(apiDetailUrl)
 	if err != nil {
 		return nil, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))

@@ -61,7 +61,14 @@ func SetMetadataPath(offlineMode string) {
 
 // GetServicePath 获取指定服务的元数据存放路径
 func GetServicePath(service string) string {
-	return filepath.Join(GetTemplateMetaPath(), strings.ToLower(service))
+	basePath := GetTemplateMetaPath()
+	fullPath := filepath.Join(basePath, strings.ToLower(service))
+	// 用 filepath.Rel 精确校验路径未逃逸，允许 .. 开头的合法文件名
+	rel, err := filepath.Rel(basePath, fullPath)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return basePath
+	}
+	return fullPath
 }
 
 // GetFullFileName 获取指定服务的接口列表文件路径

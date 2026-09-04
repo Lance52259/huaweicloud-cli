@@ -240,7 +240,11 @@ func checkInputPath(templatePath string) (string, error) {
 }
 
 func getTemplateZipFromRemote(templateId, dirPath string) error {
-	url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", templateId)
+	// 拒绝路径遍历（..）、绝对路径（/）、Windows路径（\）
+	if strings.Contains(templateId, "..") || strings.HasPrefix(templateId, "/") || strings.HasPrefix(templateId, `\`) {
+		return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
+	}
+	url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", util.EscapeQueryParam(templateId))
 	util.CLIDebug("Template download URL: " + url)
 	request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
 	if err != nil {
