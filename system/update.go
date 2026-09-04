@@ -48,7 +48,7 @@ func prepareUpdateCliPath(tgPath string) (string, string, error) {
 	newCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.new", cliName))
 	oldCliPath := filepath.Join(cliDir, fmt.Sprintf(util.CliOld, cliName))
 	// 检查输出到目标路径
-	if !strings.HasPrefix(newCliPath, cliDir) {
+	if !validateExtractPath(cliDir, newCliPath) {
 		return newCliPath, oldCliPath, errors.New(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 	}
 	return newCliPath, oldCliPath, nil
@@ -138,6 +138,10 @@ func (z *updateZip) unGzip() error {
 		if totalFiles > tooManyFiles {
 			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_MANY_FILES_ERROR))
 		}
+		// 拒绝 tar 包中的符号链接/硬链接条目
+		if err = rejectTarSymlinkEntry(readerHeader); err != nil {
+			return err
+		}
 		// 检查累计文件大小
 		if z.totalSize > tooBigTotalSize {
 			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
@@ -146,7 +150,7 @@ func (z *updateZip) unGzip() error {
 		if strings.HasSuffix(readerHeader.Name, ".doc") || strings.HasSuffix(readerHeader.Name, ".md") {
 			tgPath = filepath.Join(z.mdPath, readerHeader.Name)
 			// 检查输出到目标路径
-			if !strings.HasPrefix(tgPath, z.mdPath) {
+			if !validateExtractPath(z.mdPath, tgPath) {
 				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			err = copyGzipFile(tr, tgPath, readerHeader.Size, 0600)
@@ -197,11 +201,15 @@ func (z *updateZip) unZip() error {
 		if z.totalSize > tooBigTotalSize {
 			return util.CliTagError(util.GetMessage(util.MSG_UPDATE_COMPRESSED_PKG_TOO_BIG_ERROR))
 		}
+		// 拒绝 zip 包中的符号链接条目
+		if err = rejectSymlinkEntry(readerFile.Name, readerFile.FileInfo().Mode()); err != nil {
+			return err
+		}
 		// 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
 		if strings.HasSuffix(readerFile.Name, ".doc") || strings.HasSuffix(readerFile.Name, ".md") {
 			// 检查输出到目标路径
 			tgPath = filepath.Join(z.mdPath, readerFile.Name)
-			if !strings.HasPrefix(tgPath, z.mdPath) {
+			if !validateExtractPath(z.mdPath, tgPath) {
 				return util.CliTagError(util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR))
 			}
 			writtenSize, err = copyZipFile(readerFile, tgPath, 0600)

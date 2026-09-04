@@ -299,6 +299,11 @@ func TestCheckZipSizeAndPath(t *testing.T) {
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+	// 兄弟目录绕过：路径以 dstPath 为字符串前缀但不在 dstPath 目录内
+	mtZip.totalSize = 0
+	siblingPath := filepath.Join(filepath.Dir(common.RootPath), filepath.Base(common.RootPath)+"evil", "config.json")
+	err = mtZip.checkZipSizeAndPath(uint64(tooBigSingleSize), siblingPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 }
 
 func TestCheckGzipSizeAndPath(t *testing.T) {
@@ -313,4 +318,9 @@ func TestCheckGzipSizeAndPath(t *testing.T) {
 	mtZip.totalSize = tooBigTotalSize + tooBigSingleSize
 	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, testZipPath)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_METADATA_COMPRESSED_PKG_TOO_BIG_ERROR, util.CliShortName)))
+	// 兄弟目录绕过：路径以 dstPath 为字符串前缀但不在 dstPath 目录内
+	mtZip.totalSize = 0
+	siblingPath := filepath.Join(filepath.Dir(common.RootPath), filepath.Base(common.RootPath)+"evil", "config.json")
+	err = mtZip.checkGzipSizeAndPath(tooBigSingleSize, siblingPath)
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessage(util.MSG_COMPRESSING_FILE_PATH_INVALID_ERROR)))
 }
