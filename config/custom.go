@@ -15,13 +15,6 @@ import (
 	"unicode/utf8"
 )
 
-type Customs map[string]*CustomValue
-
-type CustomValue struct {
-	Value       string `json:"value"`
-	IsEncrypted bool   `json:"isEncrypted"`
-}
-
 type CustomsConfig struct {
 	CurrentProfile string       `json:"current,omitempty"`
 	CustomList     []CustomList `json:"profiles,omitempty"`

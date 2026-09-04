@@ -237,3 +237,18 @@ const (
 	RequestHeaderCn = "zh-cn"
 	RequestHeaderEn = "en-us"
 )
+
+type CliErrorType struct {
+	errMessage string
+	errTag     ErrTag
+}
+
+type ErrTag string
+
+type CliLogger struct {
+	MaxFileSize        int64        `json:"maxFileSize"`
+	MaxFileNum         int          `json:"maxFileNum"`
+	LogLevel           logrus.Level `json:"logLevel"`
+	LogRetentionPeriod int          `json:"logRetentionPeriod"`
+	Path               string       `json:"-"`
+}

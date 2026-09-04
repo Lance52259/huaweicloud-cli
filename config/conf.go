@@ -22,12 +22,6 @@ import (
 	"hwcloudcli/util"
 )
 
-type Conf struct {
-	Configuration *configuration
-	CustomProfile *Profile
-	GetErr        error
-}
-
 // GetConfigurationErr 在Conf中获取err信息,Configuration为空时,也返回错误
 func (conf *Conf) GetConfigurationErr() error {
 	if conf.GetErr != nil {

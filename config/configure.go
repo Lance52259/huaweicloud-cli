@@ -13,23 +13,6 @@ import (
 	"hwcloudcli/util"
 )
 
-type configuration struct {
-	Crypter              string                  `json:"crypter,omitempty"`
-	AuthEncrypt          string                  `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
-	Language             string                  `json:"language"`
-	Offline              string                  `json:"offline"`
-	AgreePrivacy         string                  `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
-	Warning              string                  `json:"warning"`
-	CurrentProfile       string                  `json:"current,omitempty"`
-	Profiles             []Profile               `json:"profiles,omitempty"`
-	ConfigVersion        string                  `json:"configVersion,omitempty"`
-	MasterKeySource      string                  `json:"masterKeySource,omitempty"`
-	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
-	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
-	v2CryptKey           []byte                  // V2 CryptKey 明文，nil 表示 V2 未激活
-	v2Algorithm          v2.EncryptAlgorithm     // V2 加密算法
-}
-
 func (c *configuration) isV2Active() bool {
 	return c.v2CryptKey != nil
 }

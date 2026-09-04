@@ -22,14 +22,6 @@ var (
 	CliHome         = ""
 )
 
-type CliLogger struct {
-	MaxFileSize        int64        `json:"maxFileSize"`
-	MaxFileNum         int          `json:"maxFileNum"`
-	LogLevel           logrus.Level `json:"logLevel"`
-	LogRetentionPeriod int          `json:"logRetentionPeriod"`
-	Path               string       `json:"-"`
-}
-
 // NewDefaultLogger 初始化logger相关参数
 func NewDefaultLogger(logPath string) *CliLogger {
 	return &CliLogger{
