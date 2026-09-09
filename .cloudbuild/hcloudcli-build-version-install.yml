@@ -24,7 +24,7 @@ steps:
         resourceType: private
   BUILD:
     - build_execute:
-        command: sh .build_config/hcloudcli-build-version-install.sh
+        command: cd ${WORKSPACE} && sh .build_config/hcloudcli-build-version-install.sh
         check:
           auto: true
           mode: sync
