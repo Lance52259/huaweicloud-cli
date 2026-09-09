@@ -84,14 +84,26 @@ func restInvoke(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugReq
 	if len(preRequest.HostList) != len(debugPreRequest.HostList) || len(preRequest.HostList) != len(preRequest.AuthMode) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "host build error"))
 	}
+	if isDryRun() {
+		return handleDryRun(preRequest, debugPreRequest, profile, write)
+	}
+	return model.SendCLIRequest(preRequest, &model.RequestSendConfig{
+		Profile:     profile,
+		AuthMode:    profile.AuthMode,
+		RetryCount:  profile.RetryCount,
+		IsTargetApi: true,
+	})
+}
+
+// handleDryRun 在dry-run模式下构造请求并展示,不实际发送
+func handleDryRun(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
 	var err error
 	var body io.Reader
 	var req *http.Request
-	var rsp *http.Response
 	var urlStr string
 	var debugUrl string
 	for i, host := range preRequest.HostList {
-		body, err = formatRequestData(preRequest.Body)
+		body, err = model.FormatRequestBody(preRequest.Body)
 		if err != nil {
 			return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
 		}
@@ -108,70 +120,18 @@ func restInvoke(preRequest *model.CLIRequest, debugPreRequest *model.CLIDebugReq
 		if preRequest.XApiExplorerAuth {
 			if err = model.GetCred(req, profile, preRequest.AuthMode[i]); err != nil {
 				util.DebugAndLog(err.Error())
-				err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
 				continue
 			}
 		}
-		if isDryRun() {
-			buildRequestWhenDryRun(req, preRequest, debugUrl, write)
-			return nil, nil
-		}
-		util.CliLogInfoAndDebug("URL: " + debugUrl)
-		if rsp, err = model.SendRequest(req, profile.RetryCount, true); err != nil {
-			util.DebugAndLog(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
-		}
-		if rsp == nil || (!util.IsSuccess(rsp.StatusCode) && i < len(preRequest.HostList)-1) {
-			recordNonEndingError(rsp)
-			continue
-		}
-		return rsp, nil
+		buildRequestWhenDryRun(req, preRequest, debugUrl, write)
+		return nil, nil
 	}
-	return rsp, err
+	return nil, err
 }
 
 // 判断是否是dry-run模式
 func isDryRun() bool {
 	return util.DryRunMode
-}
-
-// 记录非最后一次发送请求获得的response信息
-func recordNonEndingError(rsp *http.Response) {
-	if rsp == nil {
-		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
-		return
-	}
-	util.CLIDebug(fmt.Sprintf("API response status code is %v.", rsp.StatusCode))
-	util.RecordRequestId(rsp, true)
-	bodyByte, err := io.ReadAll(rsp.Body)
-	if err != nil {
-		util.DebugAndLog(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
-		return
-	}
-	defer rsp.Body.Close()
-	// 把response的body内容重新写入，供后续读取
-	rsp.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
-	contentType := util.GetContentType(rsp)
-	bodyStr := string(bodyByte)
-	if strings.Contains(contentType, resource.XmlContentType) {
-		var bodyJson string
-		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-			util.DebugAndLog(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error()))
-			util.DebugAndLog(bodyStr)
-			return
-		}
-		bodyStr = bodyJson
-	} else if util.IsFileContentType(contentType) {
-		if err = util.HandleFileResponse(rsp); err != nil {
-			util.DebugAndLog(err.Error())
-		}
-		return
-	}
-	if strings.Contains(contentType, util.HtmlContentType) || bodyStr == util.NullString {
-		return
-	}
-	util.DebugAndLog(bodyStr)
 }
 
 func isServerError(statusCode int) bool {

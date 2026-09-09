@@ -3,7 +3,6 @@
 package cli
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"net/http"
@@ -80,43 +79,27 @@ func obtainAssumeRoleAKSKFromRemote(ctx *model.Context, sourceProfile config.Pro
 	if err != nil {
 		return err
 	}
-	var assumeRoleAKSKUrl string
-	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		assumeRoleAKSKUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, assumeRoleAKSKUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			continue
-		}
-		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
-			return err
-		}
-		util.CLIDebug("RequestUrl: " + assumeRoleAKSKUrl)
-		if err = obtainAKSKFromReq(request, profile); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
-		}
+	cliRequest.Body = bodyStr
+	cliRequest.ContentType = model.JsonContentType
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		Profile:     &sourceProfile,
+		AuthMode:    sourceProfile.AuthMode,
+		RetryCount:  1,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return err
 	}
-	return err
+	return parseAKSKFromRsp(rsp, profile)
 }
 
-// 发送request请求并从Response中解析AKSK信息
-func obtainAKSKFromReq(request *http.Request, profile *config.Profile) error {
-	request.Header.Add(util.HeaderContentType, model.JsonContentType)
-	var err error
-	var rsp *http.Response
-	rsp, err = model.SendRequest(request, 1, false)
-	if err != nil {
-		return util.OpenApiTagError(err)
-	}
+// 从Response中解析AKSK信息
+func parseAKSKFromRsp(rsp *http.Response, profile *config.Profile) error {
 	if rsp == nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
 	if util.IsSuccess(rsp.StatusCode) {
-		var bodyMap map[string]interface{}
-		bodyMap, err = model.GetResponseBodyMap(rsp)
+		bodyMap, err := model.GetResponseBodyMap(rsp)
 		if err != nil {
 			return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 		}

@@ -3,7 +3,6 @@
 package cli
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -204,27 +203,20 @@ func buildIamApiCommand(iamCmd *model.Command, apiName string) error {
 
 // 构造获取Token时的request并发送请求获取token
 func obtainAccountTokenFromRemote(ctx *model.Context) ([]byte, error) {
-	var token []byte
-	cliRequestForObtainToken, bodyStr, err := prepareForObtainToken(ctx)
+	cliRequest, bodyStr, err := prepareForObtainToken(ctx)
 	if err != nil {
-		return token, err
+		return nil, err
 	}
-	var obtainTokenUrl string
-	var request *http.Request
-	for _, host := range cliRequestForObtainToken.HostList {
-		obtainTokenUrl = model.ConstructUrl(cliRequestForObtainToken.Scheme, host, cliRequestForObtainToken.Path, cliRequestForObtainToken.Query)
-		if request, err = http.NewRequest(cliRequestForObtainToken.Method, obtainTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			continue
-		}
-		util.CLIDebug("RequestUrl: " + obtainTokenUrl)
-		if token, err = obtainTokenFromReq(request); err == nil {
-			return token, nil
-		}
-		util.CLIDebug(err.Error())
+	cliRequest.Body = bodyStr
+	cliRequest.ContentType = model.JsonContentType
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  1,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return nil, err
 	}
-	return token, err
+	return obtainTokenFromRsp(rsp)
 }
 
 // 为获取token构造cliRequest
@@ -242,16 +234,6 @@ func prepareForObtainToken(ctx *model.Context) (*model.CLIRequest, string, error
 		return &cliRequest, util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	return &cliRequest, bodyStr, err
-}
-
-// 发送request请求并从Response中解析token信息
-func obtainTokenFromReq(request *http.Request) ([]byte, error) {
-	request.Header.Add(util.HeaderContentType, model.JsonContentType)
-	rsp, err := model.SendRequest(request, 1, false)
-	if err != nil {
-		return nil, util.OpenApiTagError(err)
-	}
-	return obtainTokenFromRsp(rsp)
 }
 
 // 从Response中解析token信息

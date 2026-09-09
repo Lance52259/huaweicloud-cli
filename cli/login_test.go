@@ -210,18 +210,6 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func TestObtainTokenFromReq(t *testing.T) {
-	request, err := http.NewRequest("GET", "requestUrl", nil)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	token, err := obtainTokenFromReq(request)
-	assert.Equal(t, model.JsonContentType, request.Header.Get(util.HeaderContentType))
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString)))
-	assert.Len(t, token, 0)
-}
-
 func TestObtainTokenFromRsp(t *testing.T) {
 	_, err := obtainTokenFromRsp(nil)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,

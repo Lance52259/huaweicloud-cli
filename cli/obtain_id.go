@@ -3,13 +3,11 @@
 package cli
 
 import (
-	"bytes"
 	"errors"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"net/http"
 	"strings"
 )
 
@@ -26,41 +24,30 @@ func sendRequestForId(ctx *model.Context) (map[string]interface{}, error) {
 		return dataMap, errors.New("failed to obtain API details")
 	}
 	var err error
-	var bodyStr string
 	cliRequest := model.GetCliRequestFromCtx(ctx)
 	if err = buildQuery(ctx, &cliRequest); err != nil {
 		return dataMap, err
 	}
-	if bodyStr, err = util.ConvertMapToJsonStr(cliRequest.Body); err != nil {
+	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
+	if err != nil {
 		return dataMap, errors.New("failed to build request body. Cause: " + err.Error())
 	}
+	cliRequest.Body = bodyStr
 
-	var url string
-	var debugUrl string
-	var req *http.Request
-	var rsp *http.Response
-	for _, host := range cliRequest.HostList {
-		url = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		debugUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, ctx.DebugRequest.Query)
-		if req, err = http.NewRequest(cliRequest.Method, url, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug("failed to build request body. Cause: " + err.Error())
-			continue
-		}
-		util.CLIDebug("RequestUrl: " + debugUrl)
-		if err = model.GetCred(req, ctx.Command.Profile, ctx.Command.Profile.AuthMode); err != nil {
-			return dataMap, err
-		}
-		if rsp, err = model.SendRequest(req, 1, false); err != nil {
-			util.CLIDebug("failed to send request. Cause: " + err.Error())
-			continue
-		}
-		if dataMap, err = model.GetResponseBodyMap(rsp); err != nil {
-			util.CLIDebug(err.Error())
-			continue
-		}
-		return dataMap, nil
+	rsp, err := model.SendCLIRequest(&cliRequest, &model.RequestSendConfig{
+		Profile:     ctx.Command.Profile,
+		AuthMode:    ctx.Command.Profile.AuthMode,
+		RetryCount:  1,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return dataMap, util.OpenApiTagError(err)
 	}
-	return dataMap, util.OpenApiTagError(err)
+	if dataMap, err = model.GetResponseBodyMap(rsp); err != nil {
+		util.CLIDebug(err.Error())
+		return dataMap, util.OpenApiTagError(err)
+	}
+	return dataMap, nil
 }
 
 func getDomainIdFromRemote(ctx *model.Context) (string, error) {

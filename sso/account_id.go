@@ -3,10 +3,11 @@
 package sso
 
 import (
-	"bytes"
+	"net/http"
+
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"net/http"
 )
 
 // 为获取accountId列表构造cliRequest
@@ -22,32 +23,14 @@ func prepareForAccountId() *model.CLIRequest {
 
 // 远程获取accountId列表
 func sendRequestForAccountId(at []byte) (map[string]string, error) {
-	var accountIds map[string]string
 	cliRequest := prepareForAccountId()
-	var err error
-	var accountIdUrl string
-	var requestForAccountId *http.Request
-	for _, host := range cliRequest.HostList {
-		accountIdUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if requestForAccountId, err = http.NewRequest(cliRequest.Method, accountIdUrl, bytes.NewBuffer([]byte(util.NullString))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		requestForAccountId.Header.Add(util.HeaderContentType, model.JsonContentType)
-		requestForAccountId.Header.Add("access-token", string(at))
-		util.CLIDebug("RequestUrl: " + accountIdUrl)
-		if accountIds, err = obtainAccountId(requestForAccountId); err == nil {
-			return accountIds, nil
-		}
-		util.CLIDebug(err.Error())
+	cliRequest.Headers = common.InputParams{
+		"access-token": &common.InputParam{Value: string(at)},
 	}
-	return accountIds, err
-}
-
-// 发送request请求并从Response中解析accountId列表信息
-func obtainAccountId(request *http.Request) (map[string]string, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}

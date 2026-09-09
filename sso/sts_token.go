@@ -3,7 +3,7 @@
 package sso
 
 import (
-	"bytes"
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
 	"net/http"
@@ -23,32 +23,14 @@ func prepareForStsToken(ai, au string) *model.CLIRequest {
 
 // 远程获取sts token map信息
 func sendRequestForStsToken(at []byte, ai, au string) (map[string]interface{}, error) {
-	cliRequestForStsToken := prepareForStsToken(ai, au)
-	var stsTokenUrl string
-	var err error
-	var request *http.Request
-	stsTokenMap := make(map[string]interface{})
-	for _, host := range cliRequestForStsToken.HostList {
-		stsTokenUrl = model.ConstructUrl(cliRequestForStsToken.Scheme, host, cliRequestForStsToken.Path, cliRequestForStsToken.Query)
-		if request, err = http.NewRequest(cliRequestForStsToken.Method, stsTokenUrl, bytes.NewBuffer([]byte(util.NullString))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		request.Header.Add("access-token", string(at))
-		util.CLIDebug("RequestUrl: " + stsTokenUrl)
-		if stsTokenMap, err = obtainStsToken(request); err == nil {
-			return stsTokenMap, nil
-		}
-		util.CLIDebug(err.Error())
+	cliRequest := prepareForStsToken(ai, au)
+	cliRequest.Headers = common.InputParams{
+		"access-token": &common.InputParam{Value: string(at)},
 	}
-	return stsTokenMap, err
-}
-
-// 发送request请求并从Response中解析sts token map信息
-func obtainStsToken(request *http.Request) (map[string]interface{}, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}
