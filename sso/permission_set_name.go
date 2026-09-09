@@ -3,10 +3,11 @@
 package sso
 
 import (
-	"bytes"
+	"net/http"
+
+	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"net/http"
 )
 
 // 为获取permissionSetName列表构造cliRequest
@@ -23,34 +24,14 @@ func prepareForPermissionSetName(ai string) *model.CLIRequest {
 
 // 远程获取permissionSetName列表
 func sendRequestForPermissionSetName(at []byte, ai string) (map[string]string, error) {
-	var permissionSetNames map[string]string
-	requestForPermissionSetName := prepareForPermissionSetName(ai)
-	var permissionSetNameUrl string
-	var err error
-	var request *http.Request
-	for _, host := range requestForPermissionSetName.HostList {
-		permissionSetNameUrl = model.ConstructUrl(requestForPermissionSetName.Scheme, host,
-			requestForPermissionSetName.Path, requestForPermissionSetName.Query)
-		if request, err = http.NewRequest(requestForPermissionSetName.Method, permissionSetNameUrl,
-			bytes.NewBuffer([]byte(util.NullString))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		request.Header.Add("access-token", string(at))
-		util.CLIDebug("RequestUrl: " + permissionSetNameUrl)
-		if permissionSetNames, err = obtainPermissionSetName(request); err == nil {
-			return permissionSetNames, nil
-		}
-		util.CLIDebug(err.Error())
+	cliRequest := prepareForPermissionSetName(ai)
+	cliRequest.Headers = common.InputParams{
+		"access-token": &common.InputParam{Value: string(at)},
 	}
-	return permissionSetNames, err
-}
-
-// 发送request请求并从Response中解析permissionSetName列表信息
-func obtainPermissionSetName(request *http.Request) (map[string]string, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}

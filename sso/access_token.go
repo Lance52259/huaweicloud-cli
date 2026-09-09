@@ -3,13 +3,13 @@
 package sso
 
 import (
-	"bytes"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"strconv"
+
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 // 为获取AccessToken构造cliRequest
@@ -38,31 +38,15 @@ func prepareForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl s
 
 // 远程获取AccessToken
 func sendRequestForAccessToken(cas *config.ClientIdAndSecret, deviceCode, startUrl string) (*config.AccessTokenResult, bool, error) {
-	var at *config.AccessTokenResult
 	cliRequest, bodyStr, err := prepareForAccessToken(cas, deviceCode, startUrl)
 	if err != nil {
-		return at, false, err
+		return nil, false, err
 	}
-	var accessTokenUrl string
-	var request *http.Request
-	var flag bool
-	for _, host := range cliRequest.HostList {
-		accessTokenUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, accessTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		if at, flag, err = obtainAccessToken(request); err == nil {
-			return at, flag, nil
-		}
-	}
-	return at, flag, err
-}
-
-// 发送request请求并从Response中解析AccessToken信息
-func obtainAccessToken(request *http.Request) (*config.AccessTokenResult, bool, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	cliRequest.Body = bodyStr
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}

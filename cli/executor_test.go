@@ -261,18 +261,6 @@ func TestIsDryRun(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestRecordNonEndingError(t *testing.T) {
-	recordNonEndingError(nil)
-	resp := &http.Response{Header: map[string][]string{}, Body: io.NopCloser(bytes.NewBufferString("test"))}
-	recordNonEndingError(resp)
-	resp.Header = map[string][]string{util.HeaderContentType: {resource.XmlContentType}}
-	recordNonEndingError(resp)
-	resp.Header = map[string][]string{util.HeaderContentType: {"application/zip"}}
-	recordNonEndingError(resp)
-	resp.Header = map[string][]string{util.HeaderContentType: {util.HtmlContentType}}
-	recordNonEndingError(resp)
-}
-
 func TestPromptUpdate(t *testing.T) {
 	timeRecordFile := config.TimeRecordFile{}
 	timeBytes, err := json.Marshal(timeRecordFile)

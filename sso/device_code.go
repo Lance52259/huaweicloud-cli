@@ -3,15 +3,15 @@
 package sso
 
 import (
-	"bytes"
 	"fmt"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
+
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 type DeviceCode struct {
@@ -51,33 +51,15 @@ func prepareForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*mode
 
 // 远程获取DeviceCode
 func sendRequestForDeviceCode(cas *config.ClientIdAndSecret, startUrl string) (*DeviceCode, error) {
-	deviceCode := &DeviceCode{}
 	cliRequest, bodyStr, err := prepareForDeviceCode(cas, startUrl)
 	if err != nil {
-		return deviceCode, err
+		return nil, err
 	}
-	var deviceCodeUrl string
-	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		deviceCodeUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, deviceCodeUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		util.CLIDebug("RequestUrl: " + deviceCodeUrl)
-		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		if deviceCode, err = obtainDeviceCode(request); err == nil {
-			return deviceCode, nil
-		}
-		util.CLIDebug(err.Error())
-	}
-	return deviceCode, err
-}
-
-// 发送request请求并从Response中解析DeviceCode信息
-func obtainDeviceCode(request *http.Request) (*DeviceCode, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	cliRequest.Body = bodyStr
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}

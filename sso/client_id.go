@@ -3,14 +3,14 @@
 package sso
 
 import (
-	"bytes"
 	"fmt"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"net/http"
 	"strconv"
 	"time"
+
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 // 为获取ClientId和ClientSecret构造cliRequest
@@ -40,34 +40,16 @@ func prepareForClientIdAndSecret(clientName string) (*model.CLIRequest, string, 
 
 // 远程获取ClientId和ClientSecret
 func sendRequestForClientIdAndSecret() (*config.ClientIdAndSecret, error) {
-	clientIdAndSecret := &config.ClientIdAndSecret{}
 	clientName := fmt.Sprintf("%s_%d", util.CliShortName, time.Now().Unix())
 	cliRequest, bodyStr, err := prepareForClientIdAndSecret(clientName)
 	if err != nil {
-		return clientIdAndSecret, err
+		return nil, err
 	}
-	var clientIdUrl string
-	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		clientIdUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, clientIdUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
-			continue
-		}
-		request.Header.Add(util.HeaderContentType, model.JsonContentType)
-		util.CLIDebug("RequestUrl: " + clientIdUrl)
-		if clientIdAndSecret, err = obtainClientIdAndSecret(request); err == nil {
-			return clientIdAndSecret, nil
-		}
-		util.CLIDebug(err.Error())
-	}
-	return clientIdAndSecret, err
-}
-
-// 发送request请求并从Response中解析ClientId、ClientSecret信息
-func obtainClientIdAndSecret(request *http.Request) (*config.ClientIdAndSecret, error) {
-	rsp, err := model.SendRequest(request, 0, false)
+	cliRequest.Body = bodyStr
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
 	if err != nil {
 		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
 	}

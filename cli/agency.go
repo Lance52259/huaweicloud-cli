@@ -3,8 +3,7 @@
 package cli
 
 import (
-	"bytes"
-	"net/http"
+	"net/url"
 
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -21,15 +20,27 @@ func buildEcsAgProfile(authEncrypt string) (*config.Profile, error) {
 // 通过在ECS服务器中发送请求获取临时AK/SK和临时Token
 func getEcsAgTempAKSK(agProfile *config.Profile) error {
 	util.CLIDebug("Obtaining ECS agency credential…")
-	request, err := http.NewRequest(util.GetMethod, ecsAgencyAKSKUrl, bytes.NewBuffer([]byte(util.NullString)))
-	if err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
+	parsedUrl, err := url.Parse(ecsAgencyAKSKUrl)
+	if err != nil || (parsedUrl.Scheme != "http" && parsedUrl.Scheme != "https") {
+		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
+			util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, parsedUrl.Scheme)))
 	}
-	response, err := model.SendRequest(request, 0, false)
-	if err != nil {
-		return util.OpenApiTagError(util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
+	cliRequest := &model.CLIRequest{
+		Scheme:           parsedUrl.Scheme,
+		Method:           util.GetMethod,
+		Path:             parsedUrl.Path,
+		HostList:         []string{parsedUrl.Host},
+		XApiExplorerAuth: false,
 	}
-	bodyMap, err := model.GetResponseBodyMap(response)
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return util.OpenApiTagError(util.ResetErrorMessage(err,
+			util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error())))
+	}
+	bodyMap, err := model.GetResponseBodyMap(rsp)
 	if err != nil {
 		return util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
 	}
@@ -369,29 +380,20 @@ func processObtainAgToken(getAgTokenCtx *model.Context, sourceProfile config.Pro
 
 // 构造获取委托Token时的request并获取token
 func obtainAgencyTokenFromRemote(ctx *model.Context, sourceProfile config.Profile) ([]byte, error) {
-	var token []byte
 	cliRequest, bodyStr, err := prepareForObtainToken(ctx)
 	if err != nil {
-		return token, err
+		return nil, err
 	}
-	var agTokenUrl string
-	var request *http.Request
-	for _, host := range cliRequest.HostList {
-		agTokenUrl = model.ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-		if request, err = http.NewRequest(cliRequest.Method, agTokenUrl, bytes.NewBuffer([]byte(bodyStr))); err != nil {
-			util.CLIDebug(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-			continue
-		}
-		if err = model.GetCred(request, &sourceProfile, sourceProfile.AuthMode); err != nil {
-			return token, err
-		}
-		util.CLIDebug("RequestUrl: " + agTokenUrl)
-		if token, err = obtainTokenFromReq(request); err != nil {
-			util.CLIDebug(err.Error())
-			err = util.OpenApiTagError(err)
-			continue
-		}
+	cliRequest.Body = bodyStr
+	cliRequest.ContentType = model.JsonContentType
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		Profile:     &sourceProfile,
+		AuthMode:    sourceProfile.AuthMode,
+		RetryCount:  1,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return nil, err
 	}
-	return token, err
+	return obtainTokenFromRsp(rsp)
 }

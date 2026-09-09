@@ -5,7 +5,6 @@ package cli
 import (
 	"bytes"
 	"encoding/xml"
-	"errors"
 	"fmt"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
@@ -20,25 +19,6 @@ import (
 	"sort"
 	"strings"
 )
-
-func formatRequestData(data interface{}) (io.Reader, error) {
-	var body io.Reader
-	if data != nil {
-		if dataStr, ok := data.(string); ok {
-			body = strings.NewReader(dataStr)
-		} else if dataByte, ok := data.([]byte); ok {
-			body = bytes.NewReader(dataByte)
-		} else if dataReader, ok := data.(io.Reader); ok {
-			body = dataReader
-		} else {
-			return body, errors.New("invalid request data")
-		}
-	} else {
-		body = io.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
-	}
-
-	return body, nil
-}
 
 func buildEndpointAndHostList(ctx *model.Context, cliRequest *model.CLIRequest) {
 	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.EndpointParam)
