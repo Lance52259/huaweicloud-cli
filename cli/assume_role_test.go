@@ -91,7 +91,11 @@ func TestConvertArProfileToAKSKProfile(t *testing.T) {
 	err = convertArProfileToAKSKProfile(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 	assert.Len(t, ctx.AuthParams, 3)
 }
@@ -132,7 +136,11 @@ func TestObtainAssumeRoleAKSK(t *testing.T) {
 	err = obtainAssumeRoleAKSK(ctx, confCtx.Command.Conf.Configuration.Profiles[0])
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 

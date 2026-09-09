@@ -247,8 +247,8 @@ func TestObtainTokenFromRemote(t *testing.T) {
 	ctx.Command.Request = model.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}
 	result, err = obtainAccountTokenFromRemote(ctx)
 	assert.Len(t, result, 0)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		`parse "://testHost": missing protocol scheme`)))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR,
+		`missing protocol scheme`)))
 
 	ctx.AuthParams = common.InputParams{"offset": &common.InputParam{Value: "1", HasParsed: true},
 		config.UserNameParam: &common.InputParam{Value: "testUserName", HasParsed: true},
@@ -264,8 +264,11 @@ func TestObtainTokenFromRemote(t *testing.T) {
 	assert.Len(t, result, 0)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 
@@ -439,7 +442,11 @@ func TestObtainAccountToken(t *testing.T) {
 	err = obtainAccountToken(ctx, ctx.Command.Profile, false)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 

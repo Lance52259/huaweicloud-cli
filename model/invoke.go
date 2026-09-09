@@ -33,13 +33,13 @@ func SendSimpleRequest(req *http.Request, readTimeout, connectTimeout time.Durat
 	return client.Do(req)
 }
 
-// 校验请求协议
-func isAllowReqScheme(reqUrl string) bool {
+// IsAllowReqScheme 校验请求协议是否合法（http/https）
+func IsAllowReqScheme(reqUrl string) bool {
 	return strings.EqualFold(reqUrl, HttpsScheme) || strings.EqualFold(reqUrl, "http")
 }
 
 func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Response, error) {
-	if !isAllowReqScheme(req.URL.Scheme) {
+	if !IsAllowReqScheme(req.URL.Scheme) {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, req.URL.Scheme))
 	}
 	req.Header.Add(HeaderUserAgent, getUserAgentValue())

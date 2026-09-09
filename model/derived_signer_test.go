@@ -135,5 +135,5 @@ func TestHmacsha256(t *testing.T) {
 func TestGetDerivationKey(t *testing.T) {
 	derivationKey, err := getDerivationKey([]byte("testAK"), []byte("testSK"), "testInfo")
 	assert.Nil(t, err)
-	assert.Contains(t, derivationKey, "51859e")
+	assert.Contains(t, string(derivationKey), "51859e")
 }

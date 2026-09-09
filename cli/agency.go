@@ -21,7 +21,7 @@ func buildEcsAgProfile(authEncrypt string) (*config.Profile, error) {
 func getEcsAgTempAKSK(agProfile *config.Profile) error {
 	util.CLIDebug("Obtaining ECS agency credential…")
 	parsedUrl, err := url.Parse(ecsAgencyAKSKUrl)
-	if err != nil || (parsedUrl.Scheme != "http" && parsedUrl.Scheme != "https") {
+	if err != nil || !model.IsAllowReqScheme(parsedUrl.Scheme) {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 			util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, parsedUrl.Scheme)))
 	}

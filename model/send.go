@@ -144,7 +144,7 @@ func signRequest(req *http.Request, cliRequest *CLIRequest, cfg *RequestSendConf
 		}
 		if signErr := GetCred(req, cfg.Profile, authMode); signErr != nil {
 			util.DebugAndLog(signErr.Error())
-			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, signErr.Error()))
+			return util.CliTagError(signErr)
 		}
 	}
 	return nil
