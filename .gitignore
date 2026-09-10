@@ -16,3 +16,5 @@ resource/resource.go
 /covprofile;go
 /go-cache/
 /tmp/
+
+.codemate

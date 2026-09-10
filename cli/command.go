@@ -39,6 +39,9 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 	if strings.EqualFold(cmd.Service, model.CceOperate) && util.IsElemInSlice(util.Station, util.SupportCceCommandStation) {
 		operationList = append(operationList, getCceOperate()...)
 	}
+	if strings.EqualFold(cmd.Service, model.HcopenOperate) && util.IsElemInSlice(util.Station, util.SupportHcopenCommandStation) {
+		operationList = append(operationList, getHcopenOperate()...)
+	}
 	util.WritePrint(write, "%s\n", "Available Operations:")
 	if err = sliceColumnPrint(operationList); err != nil {
 		for _, operation := range operationList {
