@@ -160,6 +160,7 @@ const (
 	TemplateOperate     = "template"
 	ObsOperate          = "obs"
 	CceOperate          = "cce"
+	HcopenOperate       = "hcopen"
 )
 
 const (

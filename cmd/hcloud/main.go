@@ -43,6 +43,13 @@ func initCli() (*model.Context, error) {
 func main() {
 	// 进行命令自动补全
 	complete := cli.ParseAutoCompletionForBash()
+
+	// hcopen是本地命令，不依赖网络配置，在完整初始化前路由
+	if cli.IsHcopenCommand(os.Args) {
+		cli.RunHcopenCommand(os.Args)
+		return
+	}
+
 	ctx, err := initCli()
 	if err != nil {
 		// 自动补全时，不提示错误信息，避免打印错乱

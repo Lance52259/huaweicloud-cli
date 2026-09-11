@@ -258,6 +258,12 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 
+	// 处理hcopen组合命令（hcopen非云服务，需在服务解析前路由）
+	if isHcopenSupportCommand(inputCmd) {
+		handleHcopenCommand(inputCmd)
+		return
+	}
+
 	ctx.Write = os.Stdout
 	// 判断是否进入交互式模式
 	if util.IsElemInSliceIgnoreCase(util.ParamPrefix+config.Interactive, inputCmd) {
@@ -277,6 +283,7 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		handleCceCommand(ctx, inputParams, inputCmd)
 		return
 	}
+
 
 	// 移除某些参数(--debug,-y,--help)
 	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.ParamYes, util.ParamPrefix+util.Help)
