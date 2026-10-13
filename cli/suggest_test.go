@@ -2,12 +2,14 @@
 package cli
 
 import (
+	"testing"
+
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"testing"
 )
 
 func TestSortPromptSuggest_Operation(t *testing.T) {
@@ -113,18 +115,18 @@ func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 
 func TestBuildSystemCommandSuggest_Cn(t *testing.T) {
 	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 8)
-	if len(suggest) == 8 {
+	assert.Len(t, suggest, 6)
+	if len(suggest) == 6 {
 		assert.Equal(t, model.ConfigureOperate, suggest[0].Text)
 		assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), suggest[0].Description)
-	assert.Equal(t, model.TemplateOperate, suggest[6].Text)
-	assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS), suggest[6].Description)
+		assert.Equal(t, model.TemplateOperate, suggest[5].Text)
+		assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS), suggest[5].Description)
 	}
 }
 func TestBuildSystemCommandSuggest_Intl(t *testing.T) {
 	util.Station = "intl"
 	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 7)
+	assert.Len(t, suggest, 5)
 	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate,
 		Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS)})
 	util.Station = "cn"
@@ -133,20 +135,9 @@ func TestBuildSystemCommandSuggest_Intl(t *testing.T) {
 func TestBuildSystemCommandSuggest_Ecloud(t *testing.T) {
 	util.Station = "ecloud"
 	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 6)
+	assert.Len(t, suggest, 5)
 
 	util.Station = "cn"
-}
-
-func TestBuildMetaOperateSuggests(t *testing.T) {
-	suggest := buildMetaOperateSuggests()
-	assert.Len(t, suggest, 2)
-	if len(suggest) == 2 {
-		assert.Equal(t, config.DownloadOperation, suggest[0].Text)
-		assert.Equal(t, util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS), suggest[0].Description)
-		assert.Equal(t, config.ClearOperation, suggest[1].Text)
-		assert.Equal(t, util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS), suggest[1].Description)
-	}
 }
 
 func TestBuildTemplateOperateSuggests(t *testing.T) {

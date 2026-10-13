@@ -3,11 +3,12 @@
 package model
 
 import (
+	"io"
+	"net/http"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"io"
-	"net/http"
 )
 
 type Context struct {
@@ -154,7 +155,6 @@ const (
 	ConfigureOperate    = "configure"
 	LogOperate          = "log"
 	UpdateOperate       = "update"
-	MetaOperate         = "meta"
 	VersionOperate      = "version"
 	AutoCompleteOperate = "auto-complete"
 	TemplateOperate     = "template"

@@ -22,13 +22,6 @@ type updateZip struct {
 	totalSize int64
 }
 
-// 下载离线metadata时，处理解压逻辑的zip结构体
-type metadataZip struct {
-	readers   zipReader
-	dstPath   string
-	totalSize int64
-}
-
 // 校验系统命令的入参的value值是否规范
 func checkSystemParamValue(ctx *model.Context, allowParams []string) error {
 	var err error

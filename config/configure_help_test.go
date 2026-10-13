@@ -184,8 +184,6 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + SourceProfile + `
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
-  ` + util.ParamPrefix + OfflineParam + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + AuthEncrypt + `
@@ -217,8 +215,6 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + SourceProfile + `
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
-  ` + util.ParamPrefix + OfflineParam + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   ` + util.ParamPrefix + AuthEncrypt + `

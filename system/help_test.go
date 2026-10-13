@@ -11,56 +11,6 @@ import (
 	"time"
 )
 
-func TestMetaCmdHelp(t *testing.T) {
-	metaCmdHelp(write)
-	expect := "Description:\n  " + util.GetMessage(util.MSG_META_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta <operation>\n\nAvailable Operations:\n"
-	assert.Contains(t, write.String(), expect)
-	if util.IsWindows() {
-		assert.NotContains(t, write.String(), util.SpaceStr+config.DownloadOperation)
-		assert.NotContains(t, write.String(), util.SpaceStr+config.ClearOperation)
-	} else {
-		assert.Contains(t, write.String(), util.SpaceStr+config.DownloadOperation)
-		assert.Contains(t, write.String(), util.SpaceStr+config.ClearOperation)
-	}
-	write.Reset()
-}
-
-func TestMetaOperationHelp(t *testing.T) {
-	metaOperationHelp(config.ClearOperation, write)
-	expect := "Description:\n  " + util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
-	assert.Contains(t, write.String(), expect)
-	write.Reset()
-
-	metaOperationHelp(config.DownloadOperation, write)
-	expect = "Description:\n  " + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta download [--" +
-		config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]\n"
-	assert.Contains(t, write.String(), expect)
-	write.Reset()
-}
-
-func TestMetaClearHelp(t *testing.T) {
-	metaClearHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 \n\n" + config.Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
-		util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " meta clear\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-}
-
-func TestMetaDownloadHelp(t *testing.T) {
-	metaDownloadHelp(write)
-	expect := util.SpaceStr + util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName +
-		" meta download [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]\n\nParams:\n  --" +
-		config.SkipSecureVerify + "\n    optional    bool      " +
-		util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)) + "\n  --" +
-		config.ProfileParam + "\n    optional    string    " + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) +
-		"\n  --cli-read-timeout\n    optional    int       " +
-		util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout)) +
-		"\n  --cli-connect-timeout\n    optional    int       " +
-		util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout)) + util.NewlineSeparator
-	assert.Contains(t, write.String(), expect)
-	write.Reset()
-}
-
 func TestUpdateOperationHelp(t *testing.T) {
 	updateOperationHelp(write)
 	result := write.String()

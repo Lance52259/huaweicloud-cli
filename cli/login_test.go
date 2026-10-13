@@ -14,7 +14,6 @@ import (
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
-	"hwcloudcli/resource"
 	"hwcloudcli/util"
 )
 
@@ -579,13 +578,13 @@ func prepareContextForAgProfileForTest() (*model.Context, error) {
 }
 
 func TestGetIamHostByRegion(t *testing.T) {
-	endpointList := &resource.EndpointList{Service: "test"}
+	endpointList := &model.EndpointList{Service: "test"}
 	host := getIamHostByRegion("wrong-region", endpointList)
 	assert.Len(t, host, 1)
 	if len(host) == 1 {
 		assert.Equal(t, defaultIamHost, host[0])
 	}
-	endpointList.GroupList = []resource.EndpointDefinition{
+	endpointList.GroupList = []model.EndpointDefinition{
 		{Region: "cn-test-1", Endpoints: []string{"cn.test1.xx"}, GroupId: "testGroupId1"},
 		{Region: "cn-test-2", Endpoints: []string{"cn.test2.xx"}, GroupId: "testGroupId2"}}
 	host = getIamHostByRegion("cn-test-1", endpointList)

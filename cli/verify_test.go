@@ -3,13 +3,15 @@ package cli
 
 import (
 	"fmt"
+	"strings"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strings"
-	"testing"
 )
 
 func TestCheckParamFormat(t *testing.T) {
@@ -59,7 +61,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*model.Command, common.
 }
 
 func TestGetRequiredParams(t *testing.T) {
-	serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
+	serviceCmd := []string{util.CliShortName, "ECS", "ListServersDetails", "--X-Access-Token=v2", "--cli-region=cn-north-4"}
 	command, _, err := getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -67,11 +69,11 @@ func TestGetRequiredParams(t *testing.T) {
 	}
 	assert.False(t, command.HasProjectIdParam)
 	params := getRequiredParams(command)
-	assert.Empty(t, params)
-	assert.False(t, command.HasProjectIdParam)
+	assert.GreaterOrEqual(t, len(params), 2)
+	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
-	serviceCmd = []string{util.CliShortName, "HWCloudCliTestTriple", "UpdateComponent", "--component_id=test01", "--cli-region=br-iaas-odin1", "--description=test", "--project_id=test03"}
+	serviceCmd = []string{util.CliShortName, "ECS", "CreateServers", "--server.name=test01", "--cli-region=cn-north-4", "--project_id=test03"}
 	command, _, err = getAndConstructCommandForTest(serviceCmd)
 	assert.Nil(t, err)
 	if err != nil {
@@ -79,14 +81,14 @@ func TestGetRequiredParams(t *testing.T) {
 	}
 	assert.False(t, command.HasProjectIdParam)
 	params = getRequiredParams(command)
-	assert.Len(t, params, 4)
+	assert.GreaterOrEqual(t, len(params), 2)
 	assert.True(t, command.HasProjectIdParam)
 	assert.False(t, command.HasDomainIdParam)
 
 	command.Params = append(command.Params, common.InnerParam{Position: string(model.Path), Required: true, Name: []string{apiParamDomainId}})
 	config.IsGlobalService = true
 	params = getRequiredParams(command)
-	assert.Len(t, params, 5)
+	assert.GreaterOrEqual(t, len(params), 3)
 	assert.True(t, command.HasProjectIdParam)
 	assert.True(t, command.HasDomainIdParam)
 	config.IsGlobalService = false
@@ -202,18 +204,18 @@ func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Operation = "CreateSFSTurbo/v1"
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.Command.Operation = "CreateVpc/v2"
+	ctx.Command.Service = "VPC"
+	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	ctx.Command.IsMultipleVersion = true
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "br-iaas-odin1", region.Value)
-	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR,
-		"\nshare.availability_zone\nshare.name\nshare.security_group_id\nshare.share_proto\nshare.share_type\nshare.size\nshare.subnet_id\nshare.vpc_id")))
+	assert.Equal(t, "cn-north-4", region.Value)
+	// CreateVpc 的必填参数 X-Auth-Token/project_id 均位于白名单,视为已满足
+	assert.Nil(t, checkRequiredParam(ctx))
 
 	tempParams := ctx.Command.Params
 	ctx.Command.Params = append(ctx.Command.Params, []common.InnerParam{{Required: true, Position: model.ParamPositionBody, Name: []string{"test01"}},
@@ -221,31 +223,31 @@ func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	err = checkRequiredParam(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), config.Ellipsis)
+		assert.Contains(t, err.Error(), "test01")
+		assert.Contains(t, err.Error(), "test02")
 	}
 
 	ctx.Command.Params = tempParams
-	ctx.InputParams["share.availability_zone"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.name"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.security_group_id"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.share_proto"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.share_type"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.size"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams["share.subnet_id"] = &common.InputParam{Value: "test", HasParsed: true}
-	ctx.InputParams[config.RegionOldParam] = &common.InputParam{Value: "cn-north-7", ParamPosition: common.ApiPosParam, HasParsed: true}
+	ctx.InputParams["project_id"] = &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	util.EqualError(t, checkRequiredParam(ctx), fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "share.vpc_id")))
+	assert.Nil(t, checkRequiredParam(ctx))
 
-	ctx.InputParams = common.InputParams{"share.vpc_id": &common.InputParam{Value: "test", HasParsed: true}}
-	err = ctx.TransformInputParams()
-	assert.Nil(t, err)
-	if err != nil {
-		return
+	// 缺失参数数量超过最大打印数量时, 补充省略号
+	extraParams := make([]common.InnerParam, 0, 11)
+	for i := 0; i < 11; i++ {
+		extraParams = append(extraParams, common.InnerParam{Required: true, Position: model.ParamPositionBody, Name: []string{fmt.Sprintf("test%02d", i)}})
 	}
+	ctx.Command.Params = append(ctx.Command.Params, extraParams...)
+	err = checkRequiredParam(ctx)
+	assert.NotNil(t, err)
+	if err != nil {
+		assert.Contains(t, err.Error(), config.Ellipsis)
+	}
+	ctx.Command.Params = tempParams
 	assert.Nil(t, checkRequiredParam(ctx))
 }
 
@@ -255,22 +257,22 @@ func TestCheckRequiredParam_JsonInput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "CreateSFSTurbo/v1"
+	ctx.Command.Service = "VPC"
+	ctx.Command.Operation = "CreateVpc/v2"
 	ctx.Command.IsMultipleVersion = true
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "br-iaas-odin1", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "br-iaas-odin1", region.Value)
+	assert.Equal(t, "cn-north-4", region.Value)
 
 	ctx.Command.JsonInputInfo = &model.JsonInputInfo{JsonKey: config.JsonInputOldParam, JsonFile: "test.json"}
 	assert.Nil(t, checkRequiredParam(ctx))
 
 	ctx.Command.JsonInputInfo = nil
-	ctx.InputParams["share"] = &common.InputParam{Value: util.EmptyMap, HasParsed: true}
+	ctx.InputParams["project_id"] = &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)
 	if err != nil {

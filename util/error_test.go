@@ -4,8 +4,9 @@ package util
 import (
 	"errors"
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestAddOpenApiErrorTag(t *testing.T) {
@@ -44,14 +45,14 @@ func TestAddUseErrorTag(t *testing.T) {
 	assert.Equal(t, "new error", err.Error())
 }
 
-func TestAddApiExplorerErrorTag(t *testing.T) {
+func TestAddMetaErrorTag(t *testing.T) {
 	err := errors.New("new error")
-	result := ApiExplorerTagError(err)
-	assert.Equal(t, ApiExplorerError, result.(CliErrorType).errTag)
+	result := MetaTagError(err)
+	assert.Equal(t, MetaError, result.(CliErrorType).errTag)
 	assert.Equal(t, "new error", err.Error())
 
 	err = CliErrorType{errTag: UseError, errMessage: "new error"}
-	result = ApiExplorerTagError(err)
+	result = MetaTagError(err)
 	assert.Equal(t, UseError, result.(CliErrorType).errTag)
 	assert.Equal(t, "new error", err.Error())
 }

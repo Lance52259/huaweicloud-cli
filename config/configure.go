@@ -38,7 +38,6 @@ func createDefaultConfiguration() *configuration {
 	return &configuration{
 		AuthEncrypt:  util.TrueStr,
 		Language:     util.GetOsLang(),
-		Offline:      util.FalseStr,
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
 	}
@@ -117,10 +116,6 @@ func GetAgreePrivacyByTimeRecord() string {
 
 func (c *configuration) assignDefaultValue() bool {
 	var saveFlag bool
-	if c.Offline == util.NullString {
-		c.setOffline(util.FalseStr)
-		saveFlag = true
-	}
 	if c.AgreePrivacy == util.NullString && !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
 		c.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		saveFlag = true
@@ -278,9 +273,6 @@ func (c *configuration) SetGlobalVarsByConfigureAndCheck(configureFlag bool) err
 	if err != nil {
 		return err
 	}
-	if err = c.checkAndSetMetadataMode(configureFlag); err != nil {
-		return err
-	}
 	if err = c.checkAndSetWarnMode(configureFlag); err != nil {
 		return err
 	}
@@ -298,19 +290,6 @@ func (c *configuration) checkAndSetLang(configureFlag bool) error {
 			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam))
 	}
 	util.SetLanguageVars(util.MsgLang)
-	return nil
-}
-
-func (c *configuration) checkAndSetMetadataMode(configureFlag bool) error {
-	if util.IsElemInSlice(c.Offline, BoolValueList) {
-		common.SetMetadataPath(c.Offline)
-		return nil
-	}
-	if !configureFlag {
-		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-			"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam))
-	}
-	common.SetMetadataPath(util.FalseStr)
 	return nil
 }
 
@@ -345,7 +324,6 @@ func (c *configuration) ModifyAndSaveProfile(profile Profile) error {
 // 修改配置文件中的公共配置
 func (c *configuration) modifyCommonConfig(paramMap common.InputParams) error {
 	c.setLangByInputParam(paramMap)
-	c.setOfflineByInputParam(paramMap)
 	c.setAgreeByInputParam(paramMap)
 	c.setWarningByInputParam(paramMap)
 	return c.setAuthEncryptByInputParam(paramMap)

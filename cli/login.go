@@ -432,7 +432,7 @@ func buildIamServiceHost(cmd *model.Command, regionValue string) []string {
 		util.CLIDebug("The default endpoint will be used.")
 		return []string{defaultIamHost}
 	}
-	endpointList, err := resource.GetServiceEndpoints(cmd)
+	endpointList, err := resource.GetMetaReader().GetServiceEndpoints(cmd)
 	if err != nil {
 		util.CliLogError(err)
 		util.CLIDebug("Failed to obtain endpoints for IAM service, the default endpoint will be used.")
@@ -442,7 +442,7 @@ func buildIamServiceHost(cmd *model.Command, regionValue string) []string {
 }
 
 // 根据region从endpoint列表中匹配获取IAM的host
-func getIamHostByRegion(region string, endpointList *resource.EndpointList) []string {
+func getIamHostByRegion(region string, endpointList *model.EndpointList) []string {
 	if endpointList == nil || len(endpointList.GroupList) == 0 {
 		util.DebugAndLog("No endpoints available for IAM service, the default endpoint will be used.")
 		return []string{defaultIamHost}

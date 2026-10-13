@@ -3,21 +3,19 @@ package util
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
 )
 
 var (
-	jsonPrefixStr = `"Address": {"City": "New York","Street": "Carlton Rd"},"Citizenship": ["China","USA","Canada"],"Name": "Barron Trump",`
-	jsonSuffixStr = `"Parents": [{"first": "Melania","last": "Trump"},{"Fist": "Donald","Last": "Trump"}]`
-	jsonStr       = `{` + jsonPrefixStr + `"Age": 12,` + jsonSuffixStr + `}`
-	text          = "hello world"
-	path          = "test.txt"
-	testPath      = "test"
+	text     = "hello world"
+	path     = "test.txt"
+	testPath = "test"
 )
 
 func TestIsDigits(t *testing.T) {
@@ -141,7 +139,7 @@ func createFileForTest(path, data string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	err = f.Chmod(0600)
 	if err != nil {
 		return err
@@ -350,7 +348,7 @@ func buildBodyMapForTest(originBody string) (map[string]interface{}, error) {
 func TestSpinnerDuringBusy(t *testing.T) {
 	sig := make(chan struct{})
 	defer close(sig)
-	go SpinnerDuringBusy(sig, GetMessage(MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIPS))
+	go SpinnerDuringBusy(sig, "test")
 	time.Sleep(3 * time.Second)
 	sig <- struct{}{}
 	assert.True(t, true)

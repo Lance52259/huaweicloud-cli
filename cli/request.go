@@ -6,11 +6,6 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/util"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -18,6 +13,11 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func buildEndpointAndHostList(ctx *model.Context, cliRequest *model.CLIRequest) {
@@ -307,7 +307,7 @@ func assignQueryArrayParam(ctx *model.Context, p common.InnerParam) (queryStr st
 		}
 	}
 	// 无格式要求或格式不正确时,Swag2默认:collectionFormat=csv(也支持multi),Swag3默认:style=form,explode=true,故以"&key=value1&key=value2&key=value3"的格式返回
-	namePrefix := resource.AddSign + name + util.EqualSign
+	namePrefix := model.AddSign + name + util.EqualSign
 	return namePrefix + strings.Join(queries, namePrefix), namePrefix + strings.Join(debugQueries, namePrefix), nil
 }
 
@@ -318,24 +318,24 @@ func swag3QueryStyleArrayRender(valueList []string, name, style string, explodeF
 	case util.Swag3StyleForm:
 		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+			return model.AddSign + name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1,value2,value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag3StyleSpaceDelimited:
 		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+			return model.AddSign + name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1%20value2%20value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
 	case util.Swag3StylePipeDelimited:
 		if explodeFlag {
 			// 格式为&name=value1&name=value2&name=value3
-			return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+			return model.AddSign + name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 		}
 		// 格式为&name=value1|value2|value3
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
 	default:
 		return util.NullString
 	}
@@ -347,19 +347,19 @@ func swag2QueryCollectionFormatArrayRender(valueList []string, name, collectionF
 	switch collectionFormat {
 	case util.Swag2CollectionFormatCSV:
 		// 格式为&name=value1,value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.Comma)
 	case util.Swag2CollectionFormatSSV:
 		// 格式为&name=value1%20value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.SpaceUrlEncodeStr)
 	case util.Swag2CollectionFormatTSV:
 		// 格式为&name=value1\tvalue2
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.Tabs)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.Tabs)
 	case util.Swag2CollectionFormatPipes:
 		// 格式为&name=value1|value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
 		// 格式为&name=value1&name=value2
-		return resource.AddSign + name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+		return model.AddSign + name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 	default:
 		return util.NullString
 	}
@@ -368,8 +368,8 @@ func swag2QueryCollectionFormatArrayRender(valueList []string, name, collectionF
 func assignQueryBasicParam(ctx *model.Context, p common.InnerParam) (queryStr string, debugQueryStr string, err error) {
 	name := p.GetParamName()
 	if paramValue, ok := ctx.QueryParams[name]; ok {
-		queryStr = resource.AddSign + name + util.EqualSign + paramValue.Value
-		debugQueryStr = resource.AddSign + name + util.EqualSign + model.ValueForDebug(paramValue)
+		queryStr = model.AddSign + name + util.EqualSign + paramValue.Value
+		debugQueryStr = model.AddSign + name + util.EqualSign + model.ValueForDebug(paramValue)
 	} else if requiredParamMissed(p, ctx.Command.ServiceCategory) {
 		err = util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, name))
 	}
@@ -424,7 +424,7 @@ func swag3StyleArrayRender(valueList []string, name, style string, explode bool)
 	case util.Swag3StyleForm:
 		if explode {
 			// 格式为name=value1&name=value2&name=value3
-			return name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+			return name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 		}
 		// 格式为name=value1,value2,value3
 		return name + util.EqualSign + strings.Join(valueList, util.Comma)
@@ -466,7 +466,7 @@ func swag2CollectionFormatArrayRender(valueList []string, name, collectionFormat
 		return strings.Join(valueList, util.VerticalLine)
 	case util.Swag2CollectionFormatMulti:
 		// 格式为name=value1&name=value2
-		return name + util.EqualSign + strings.Join(valueList, resource.AddSign+name+util.EqualSign)
+		return name + util.EqualSign + strings.Join(valueList, model.AddSign+name+util.EqualSign)
 	default:
 		return util.NullString
 	}
@@ -501,7 +501,7 @@ func buildRequestBody(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	if err != nil {
 		return err
 	}
-	if strings.Contains(cliRequest.ContentType, resource.XmlContentType) {
+	if strings.Contains(cliRequest.ContentType, model.XmlContentType) {
 		if bodyMap, ok := cliRequest.Body.(map[string]interface{}); ok {
 			cliRequest.Body, err = xml.MarshalIndent(model.ApiRequestBodyMap(bodyMap), util.NullString, util.Tabs)
 		} else if bodyArray, ok := cliRequest.Body.([]interface{}); ok {
@@ -649,7 +649,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *model.CLIRequest,
 	if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
 		fmt.Println()
 		util.UnicodeAndPrintPrettyJson(write, bodyStr)
-	} else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, resource.XmlContentType) {
+	} else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, model.XmlContentType) {
 		fmt.Println()
 		fmt.Println(string(bodyStr))
 	}
@@ -773,7 +773,7 @@ func assignCookieArrayParam(ctx *model.Context, p common.InnerParam, cliRequest 
 		}
 	}
 	// 无格式要求或格式不正确时,Swag3默认:style=form,explode=true,故以"key=value1&key=value2&key=value3"的格式返回
-	cliRequest.Cookie[name] = &common.InputParam{Value: name + util.EqualSign + strings.Join(cookies, resource.AddSign+name+util.EqualSign), HasParsed: true}
+	cliRequest.Cookie[name] = &common.InputParam{Value: name + util.EqualSign + strings.Join(cookies, model.AddSign+name+util.EqualSign), HasParsed: true}
 	return nil
 }
 

@@ -3,13 +3,13 @@ package cli
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"hwcloudcli/common"
 	"hwcloudcli/model"
-	"hwcloudcli/resource"
 	"hwcloudcli/util"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestBuildBodyInner_Map_BaseType(t *testing.T) {
@@ -73,9 +73,9 @@ func TestBuildBodyInner_EmptyMap(t *testing.T) {
 }
 
 func TestBuildBodyInner(t *testing.T) {
-	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray, util.ParamArray, util.ParamArray}, Position: resource.TagBody,
+	apiParam := common.InnerParam{Name: []string{"test", util.ParamArray, util.ParamArray, util.ParamArray}, Position: model.TagBody,
 		ParamType: "array<array<array<string>>>", Format: common.CommonFormat}
-	apiObjParam := common.InnerParam{Name: []string{"ref", util.ParamObject, "test"}, Position: resource.TagBody,
+	apiObjParam := common.InnerParam{Name: []string{"ref", util.ParamObject, "test"}, Position: model.TagBody,
 		ParamType: string(model.BooleanType), Format: common.CommonFormat}
 	bodyParams := common.InputParams{
 		"ref.test.test": &common.InputParam{InputKey: []string{"ref", "test", "test"},

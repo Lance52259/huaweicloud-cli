@@ -33,7 +33,7 @@
 >
 > ⏳ **结果轮询** — Waiter 机制支持异步 API 等待
 >
-> 📡 **离线模式** — 下载元数据包，无网络环境可使用
+> 📡 **离线模式** — 内置元数据
 >
 > 🔒 **国密支持** — SM4 加密，满足合规要求
 
@@ -286,7 +286,6 @@ hcloud configure delete --cli-profile=prod  # 删除配置项
    "masterKeySource": "keyring",
    "encryptAlgorithm": "AES-256-GCM",
    "language": "cn",
-   "offline": "false",
    "current": "default",
    "profiles": [
       {
@@ -419,13 +418,6 @@ hcloud ECS NovaCreateServers --skeleton > params.json     # 生成参数骨架
 hcloud ECS NovaCreateServers --cli-jsonInput=params.json  # 使用 JSON 文件调用
 ```
 适用于参数较多或需要复用的场景。
-
-### 离线模式
-
-```bash
-hcloud meta download                                              # 下载离线元数据包
-hcloud ECS NovaListServers --cli-offline --cli-region=cn-north-1  # 离线使用
-```
 
 ---
 
@@ -688,7 +680,7 @@ rm -rf ~/.hcloud
 | | `hcloud configure show` | 查看配置项详情 |
 | | `hcloud configure list` | 列出所有配置项 |
 | | `hcloud configure delete` | 删除配置项 |
-| | `hcloud configure clear` | 清除元数据缓存 |
+| | `hcloud configure clear` | 删除所有配置信息 |
 | | `hcloud configure sso` | SSO 登录 |
 | | `hcloud configure test` | 测试配置项格式 |
 | | `hcloud configure rotate-key` | 轮换配置文件加密密钥 |
@@ -696,12 +688,12 @@ rm -rf ~/.hcloud
 | | `hcloud update` | 更新到最新版本 |
 | | `hcloud auto-complete on` | 开启 Shell 自动补全 |
 | | `hcloud auto-complete off` | 关闭 Shell 自动补全 |
-| **元数据** | `hcloud meta clear` | 清除缓存的元数据 |
-| | `hcloud meta download` | 下载离线元数据包 |
 | **日志** | `hcloud log set` | 设置日志配置 |
 | | `hcloud log show` | 查看日志配置 |
 | **模板** | `hcloud template list` | 列出可用模板 |
 | | `hcloud template download` | 下载模板 |
+
+> 📖 各系统命令的完整参数说明与使用示例，见 [系统命令文档](docs/system_commands.md)。
 
 <details>
 <summary>📝 日志配置详情</summary>

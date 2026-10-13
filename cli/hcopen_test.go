@@ -68,7 +68,7 @@ func TestRemoveHcopenCliParamAllFlags(t *testing.T) {
 		"--cli-output-num=true", "--output-num=false",
 		"--cli-custom=true", "--custom=false",
 		"--cli-custom-key=k", "--custom-key=k2",
-		"--cli-endpoint=ep", "--cli-offline",
+		"--cli-endpoint=ep",
 		"--cli-jsonInput={}", "--jsonInput={}",
 		"--cli-json-filter=.", "--json-filter=.",
 		"--cli-waiter=w", "--cli-connect-timeout=5",

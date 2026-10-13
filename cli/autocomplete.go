@@ -3,17 +3,19 @@
 package cli
 
 import (
-	"github.com/c-bata/go-prompt"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/util"
 	"io"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/c-bata/go-prompt"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/resource"
+	"hwcloudcli/util"
 )
 
 type Complete struct {
@@ -75,7 +77,7 @@ func (c *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return getSysCommandPromptSuggest(ctx, params)
 	}
 	// 获取所有服务
-	if serviceDefinitionList, err := resource.GetAllServices(ctx.Command.Conf.Configuration.Offline); err == nil {
+	if serviceDefinitionList, err := resource.GetMetaReader().GetAllServices(); err == nil {
 		resultList = removeDupServiceSuggest(serviceDefinitionList)
 	}
 	resultList = append(resultList, buildSystemCommandSuggest()...)
@@ -316,7 +318,7 @@ func (c *Complete) getServiceParameter(ctx *model.Context) []prompt.Suggest {
 		if isServiceValid(ctx.Command) != nil {
 			return serviceParamSlice
 		}
-		if operations, err := resource.GetServiceOperations(ctx.Command); err == nil {
+		if operations, err := resource.GetMetaReader().GetServiceOperations(ctx.Command); err == nil {
 			serviceParamSlice = getParamSuggests(operations)
 		}
 	} else if argsLen == 2 {
@@ -339,7 +341,7 @@ func (c *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if _, err := isOperationValid(ctx.Command); err != nil {
 		return paramSlice
 	}
-	endpointList, err := resource.GetServiceEndpoints(ctx.Command)
+	endpointList, err := resource.GetMetaReader().GetServiceEndpoints(ctx.Command)
 	if err != nil {
 		return paramSlice
 	}
@@ -353,7 +355,7 @@ func (c *Complete) getServiceParam(ctx *model.Context) []prompt.Suggest {
 	if checkRegionAndAssignHost(ctx.Command, endpointList, currentRegionValue.Value, currentRegionKey) != nil {
 		return c.completeRegionValue(currentRegionKey, currentRegionValue.Value, getRegionsFromEndpoints(endpointList))
 	}
-	if err = resource.GetApiDetails(ctx.Command); err != nil {
+	if err = resource.GetMetaReader().GetApiDetails(ctx.Command); err != nil {
 		return paramSlice
 	}
 	// yaml不以region区分,则无法从中获取Host,需要手动赋值来自于endpoints的autoCompleteCommand.HostList
@@ -442,7 +444,7 @@ func (c *Complete) completeParamValues(compCtx *model.Context, regionValue *comm
 
 // 从endpoints中收集服务支持的region列表
 func getServiceRegions(command *model.Command) ([]string, error) {
-	endpointList, err := resource.GetServiceEndpoints(command)
+	endpointList, err := resource.GetMetaReader().GetServiceEndpoints(command)
 	if err != nil {
 		return nil, err
 	}

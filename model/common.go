@@ -3,10 +3,11 @@
 package model
 
 import (
+	"strings"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"strings"
 )
 
 // ValueForDebug debug模式下构造请求体时，对敏感/加密custom参数匿名处理
@@ -96,7 +97,7 @@ func SetDefaultPathAndGlobalMode(cmd *Command, args []string) error {
 	return SetGlobalModeByConfiguration(cmd, IsConfigureCommand(args))
 }
 
-// SetGlobalModeByConfiguration 给command对象的conf属性赋值,并设置语言,元数据使用模式,warn模式
+// SetGlobalModeByConfiguration 给command对象的conf属性赋值,并设置语言,warn模式
 func SetGlobalModeByConfiguration(command *Command, configureFlag bool) error {
 	command.Conf = &config.Conf{}
 	command.Conf.GetLocalConfiguration()
@@ -115,13 +116,12 @@ func SetGlobalModeByConfiguration(command *Command, configureFlag bool) error {
 // 配置文件读取失败时，使用默认值赋值全局环境变量
 func setDefaultGlobalVars() {
 	util.SetLanguageVars(util.MsgLang)
-	common.SetMetadataPath(util.FalseStr)
 	util.SetWarnMode(util.TrueStr)
 }
 
 // GetSysCommand 获取支持的系统命令
 func GetSysCommand() []string {
-	newSystemCommand := []string{ConfigureOperate, UpdateOperate, MetaOperate, VersionOperate,
+	newSystemCommand := []string{ConfigureOperate, UpdateOperate, VersionOperate,
 		AutoCompleteOperate, LogOperate}
 	// 只有中国站支持template命令
 	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
@@ -149,10 +149,6 @@ func GetSystemParamMap() map[string]map[string]func() []string {
 		TemplateOperate: {
 			config.ListOperation:     config.GetTemplateListParams,
 			config.DownloadOperation: config.GetTemplateDownloadParams,
-		},
-		MetaOperate: {
-			config.ClearOperation:    config.GetNonParams,
-			config.DownloadOperation: config.GetMetaDownloadParams,
 		},
 		UpdateOperate: {
 			util.NullString: config.GetUpdateParams,

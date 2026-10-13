@@ -3,11 +3,13 @@ package cli
 
 import (
 	"bytes"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/config"
+	"hwcloudcli/resource"
+	"hwcloudcli/util"
 )
 
 func TestProcessFailedRespBodyAndErrInfo_NoOutput(t *testing.T) {
@@ -16,7 +18,7 @@ func TestProcessFailedRespBodyAndErrInfo_NoOutput(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Service = "VPC"
 	ctx.Command.Output = &util.OutputInfo{}
 	ctx.Write = write
 	processFailedRespBodyAndErrInfo(ctx, "aa")
@@ -30,7 +32,7 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Service = "VPC"
 	ctx.Write = write
 	ctx.Command.Output = &util.OutputInfo{OutputFormat: "raw", JsonFilterKey: config.JsonFilterOldParam, FilterExpression: util.NullString}
 	util.WarnMode = false
@@ -46,76 +48,78 @@ func TestProcessFailedRespBodyAndErrInfo(t *testing.T) {
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
-func TestNeedAddProductParamInRequest(t *testing.T) {
-	assert.False(t, needAddProductParamInRequest(util.NullString, "rds"))
-	assert.False(t, needAddProductParamInRequest("dds", "RDS.022"))
-	assert.False(t, needAddProductParamInRequest("rds", "RDS.022"))
-	assert.True(t, needAddProductParamInRequest("rds", "RDS"))
-}
-
-func TestErrCodeBelongsToCurrentService(t *testing.T) {
-	assert.False(t, errCodeBelongsToCurrentService("rds", "DDS.022"))
-	assert.False(t, errCodeBelongsToCurrentService("support", "DDS"))
-	assert.True(t, errCodeBelongsToCurrentService("rds", "RDS.022"))
-}
-
-func TestErrCodeHasNoService(t *testing.T) {
-	assert.True(t, errCodeDeclaredService("DDS.022"))
-	assert.False(t, errCodeDeclaredService("401"))
-}
-
-func TestWarnSolFromErrCenter(t *testing.T) {
-	err, query := warnSolutionsFromErrCenter(util.NullString, model.IamServer)
-	util.EqualError(t, err, "error code is empty")
-	assert.Equal(t, util.RefSeparator+model.IamServer, query)
-
-	err, query = warnSolutionsFromErrCenter("1106", model.IamServer)
+func TestFindSolutionForServiceErrorCode(t *testing.T) {
+	// 从内置元数据读取 ECS 的错误码
+	errs, err := resource.GetMetaReader().GetServiceErrors("ECS")
 	assert.Nil(t, err)
-	assert.Equal(t, "?keyword=1106&productshort=iam", query)
+	assert.NotEmpty(t, errs)
+	first := errs[0].(map[string]interface{})
+	code, ok := first["error_code"].(string)
+	assert.True(t, ok)
+	assert.NotEmpty(t, code)
 
-	err, query = warnSolutionsFromErrCenter("not exist", "test")
-	util.EqualError(t, err, "no solution available in Error Center response")
-	assert.Equal(t, "/test", query)
-
-	err, query = warnSolutionsFromErrCenter("VPC.0003", "test")
-	util.EqualError(t, err, "no solution available for current service in Error Center response")
-	assert.Equal(t, "?keyword=VPC.0003", query)
-}
-
-func TestParseErrorSolutions_errorCenter(t *testing.T) {
-	es := &errorSolutions{source: "Error Center", solutionName: "error_list", productShortName: "product_short_name", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
-	parseErrorSolutions(es, []interface{}{}, "test")
-	assert.Empty(t, es.filteredSolutions)
-
-	var testValue map[string]interface{}
-	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSolutions)
-
-	testValue = map[string]interface{}{"error_list": map[string]interface{}{}}
-	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSolutions)
-
-	testValue["error_list"] = []interface{}{}
-	parseErrorSolutions(es, testValue, "test")
-	assert.Empty(t, es.filteredSolutions)
-
-	testSol := map[string]interface{}{
-		"product_short_name": "test1",
-		"title":              "测试",
-		"error_description":  "测试描述",
-		"error_solution":     "测试解决方案",
-		"error_code":         "TEST.001",
-		"error_message":      "This is a test solution."}
-	testValue["error_list"] = []interface{}{testSol}
-	parseErrorSolutions(es, testValue, "test")
-	assert.Equal(t, es.totalSolutionLen, 1)
-	assert.Empty(t, es.filteredSolutions)
-
-	testSol["product_short_name"] = "test"
-	parseErrorSolutions(es, testValue, "test")
-	assert.Equal(t, es.totalSolutionLen, 1)
+	es, err := findSolutionForServiceErrorCode(code, "ECS")
+	assert.Nil(t, err)
+	assert.Equal(t, len(errs), es.totalSolutionLen)
 	assert.Len(t, es.filteredSolutions, 1)
 	if len(es.filteredSolutions) > 0 {
-		assert.Equal(t, testSol, es.filteredSolutions[0])
+		sol := es.filteredSolutions[0].(map[string]interface{})
+		assert.Equal(t, code, sol["error_code"])
+		assert.Equal(t, "ECS", sol["product_short_name"])
 	}
+
+	// 不存在的错误码
+	es, err = findSolutionForServiceErrorCode("NOT_EXIST", "ECS")
+	assert.Nil(t, err)
+	assert.Empty(t, es.filteredSolutions)
+
+	// 不存在的服务
+	_, err = findSolutionForServiceErrorCode("CODE", "NotExistService")
+	assert.NotNil(t, err)
+}
+
+func TestParseErrorSolutions(t *testing.T) {
+	es := &errorSolutions{source: "test", filteredSolutions: make([]interface{}, 0)}
+	parseErrorSolutions(es, []interface{}{}, "TEST.001", "test")
+	assert.Equal(t, 0, es.totalSolutionLen)
+	assert.Empty(t, es.filteredSolutions)
+
+	es = &errorSolutions{filteredSolutions: make([]interface{}, 0)}
+	parseErrorSolutions(es, []interface{}{"not map", 123}, "TEST.001", "test")
+	assert.Equal(t, 2, es.totalSolutionLen)
+	assert.Empty(t, es.filteredSolutions)
+
+	es = &errorSolutions{filteredSolutions: make([]interface{}, 0)}
+	parseErrorSolutions(es, []interface{}{
+		map[string]interface{}{"error_code": "TEST.001"},
+		map[string]interface{}{"error_code": 123},
+		map[string]interface{}{},
+	}, "TEST.001", "test")
+	assert.Equal(t, 3, es.totalSolutionLen)
+	assert.Len(t, es.filteredSolutions, 1)
+	if len(es.filteredSolutions) > 0 {
+		sol := es.filteredSolutions[0].(map[string]interface{})
+		assert.Equal(t, "test", sol["product_short_name"])
+	}
+}
+
+func TestConvertErrorSolution(t *testing.T) {
+	solutionMap := map[string]interface{}{
+		"error_code":           "TEST.001",
+		"error_message":        "msg1",
+		"error_description_zh": "描述1",
+		"error_description_en": "desc1",
+		"solution_zh":          "解决方案1",
+		"solution_en":          "solution1",
+	}
+	converted := convertErrorSolution(solutionMap, "test")
+	assert.Equal(t, "test", converted["product_short_name"])
+	assert.Equal(t, "描述1", converted["error_description"])
+	assert.Equal(t, "解决方案1", converted["error_solution"])
+
+	util.RequestHeaderLang = util.RequestHeaderEn
+	converted = convertErrorSolution(solutionMap, "test")
+	assert.Equal(t, "desc1", converted["error_description"])
+	assert.Equal(t, "solution1", converted["error_solution"])
+	util.RequestHeaderLang = util.RequestHeaderCn
 }

@@ -3,24 +3,29 @@ package cli
 
 import (
 	"fmt"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"testing"
 )
 
 var (
-	commonServiceCmd = append([]string{
+	commonServiceCmd = []string{
 		util.CliShortName,
-		"HWCloudCliTest",
-		"ImportApiIntoApiGroup/v1",
+		"VPC",
+		"CreateVpc/v2",
 		util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + "testProjectIdValueOfNormalLength",
 		util.ParamPrefix + config.AccessKeyOldParam + util.EqualSign + "TESTACCESSKEYIDVALUE",
 		util.ParamPrefix + config.SecretKeyOldParam + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
-		util.ParamPrefix + config.RegionParam + util.EqualSign + "br-iaas-odin1",
-	}, paramsForTestBuildBody...)
+		util.ParamPrefix + config.RegionParam + util.EqualSign + "cn-north-4",
+		"--vpc.name=testVpcName",
+		"--vpc.cidr=192.168.0.0/16",
+		"--vpc.description=testVpcDescription",
+	}
 )
 
 func TestNewContext(t *testing.T) {
@@ -37,8 +42,8 @@ func TestNewContext(t *testing.T) {
 	ctx, _, err = getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.OutputRowsOldParam)))
 
-	serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1",
-		"--project-id=testProjectIdValueOfNormalLength", "--cli-region=br-iaas-odin1"}
+	serviceCmd = []string{"hcloud", "VPC", "CreateVpc/v2",
+		"--project-id=testProjectIdValueOfNormalLength", "--cli-region=cn-north-4"}
 	ctx, _, err = getContextForTest(serviceCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 
@@ -48,14 +53,16 @@ func TestNewContext(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Len(t, ctx.BodyParams, 32)
-	assert.Equal(t, "rrr", ctx.BodyParams["paths.aaaPaths1.bbbPaths2.security.2.fffSecurity11.2"].Value)
-	assert.Equal(t, util.TrueStr, ctx.BodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
-	assert.Equal(t, common.InputParams{}, ctx.PathParams)
+	assert.Len(t, ctx.BodyParams, 3)
+	assert.Equal(t, "testVpcName", ctx.BodyParams["vpc.name"].Value)
+	assert.Equal(t, "192.168.0.0/16", ctx.BodyParams["vpc.cidr"].Value)
+	assert.Equal(t, "testVpcDescription", ctx.BodyParams["vpc.description"].Value)
+	assert.Len(t, ctx.PathParams, 1)
+	assert.Equal(t, "testProjectIdValueOfNormalLength", ctx.PathParams[model.ApiParamProjectId].Value)
 	assert.Equal(t, common.InputParams{}, ctx.QueryParams)
 	assert.Equal(t, common.InputParams{}, ctx.HeaderParams)
 	assert.Len(t, ctx.Options, 2)
-	assert.Equal(t, "br-iaas-odin1", ctx.Options[config.RegionParam].Value)
+	assert.Equal(t, "cn-north-4", ctx.Options[config.RegionParam].Value)
 	assert.Equal(t, "4", ctx.Options[config.RetryCountParam].Value)
 	assert.Len(t, ctx.AuthParams, 3)
 	assert.Equal(t, "TESTACCESSKEYIDVALUE", ctx.AuthParams[config.AccessKeyOldParam].Value)
@@ -228,8 +235,9 @@ func TestAddProjectIdHeader_NoAuth(t *testing.T) {
 	if err != nil {
 		return
 	}
-	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue := &common.InputParam{Value: "cn-north-4", HasParsed: true}
 	cliRequest, _ := constructCLIRequest(ctx, regionValue)
+	delete(cliRequest.Headers, HeaderXProjectId)
 	cliRequest.XApiExplorerAuth = false
 	addProjectIdHeader(ctx, &cliRequest, regionValue)
 	assert.Nil(t, err)
@@ -245,8 +253,9 @@ func TestAddProjectIdHeader_HasUserParam(t *testing.T) {
 	if err != nil {
 		return
 	}
-	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue := &common.InputParam{Value: "cn-north-4", HasParsed: true}
 	cliRequest, _ := constructCLIRequest(ctx, regionValue)
+	delete(cliRequest.Headers, HeaderXProjectId)
 	ctx.Options = common.InputParams{config.XProjectIdParam: &common.InputParam{Value: "test", HasParsed: true}}
 	cliRequest.XApiExplorerAuth = false
 	addProjectIdHeader(ctx, &cliRequest, regionValue)
@@ -257,12 +266,6 @@ func TestAddProjectIdHeader_HasUserParam(t *testing.T) {
 	assert.Len(t, cliRequest.Headers, 0)
 
 	cliRequest.XApiExplorerAuth = true
-	err = ctx.Command.Profile.SetProjectId(config.ProjectIdOldParam, "testProjectIdValueOfNormalLength")
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-
 	addProjectIdHeader(ctx, &cliRequest, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -278,8 +281,9 @@ func TestAddProjectIdHeader(t *testing.T) {
 	if err != nil {
 		return
 	}
-	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	regionValue := &common.InputParam{Value: "cn-north-4", HasParsed: true}
 	cliRequest, _ := constructCLIRequest(ctx, regionValue)
+	delete(cliRequest.Headers, HeaderXProjectId)
 	cliRequest.XApiExplorerAuth = true
 	ctx.Command.HasProjectIdParam = true
 	err = ctx.Command.Profile.SetProjectId(config.ProjectIdOldParam, "testProjectIdValueOfNormalLength")

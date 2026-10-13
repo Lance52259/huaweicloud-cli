@@ -95,7 +95,6 @@ func getConfigParamDescTip() map[string]string {
 		CustomKeyParam:        util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIPS),
 		SkipSecureVerify:      util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		AgreePrivacyStatement: util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)),
-		OfflineParam:          util.GetMessageWithOneParam(util.MSG_OFFLINE_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		WarningParam:          util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)),
 		Operate:               util.GetMessageWithTwoParam(util.MSG_OPERATE_USAGE_TIPS, util.BracketJoined(OperateValueList), Login),
 	}
@@ -260,10 +259,6 @@ func GetUpdateParams() []string {
 	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
-func GetMetaDownloadParams() []string {
-	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
-}
-
 // GetLogSetParams 根据不同的station获取对应的用于log set命令的参数
 func GetLogSetParams() []string {
 	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
@@ -290,7 +285,7 @@ func configureSetHelp(write io.Writer) {
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, OfflineParam, WarningParam, AuthEncrypt}
+		AgDomainName, AgDomainId, AgName, SourceProfile, WarningParam, AuthEncrypt}
 	configureSetParams = addPrivacyParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
