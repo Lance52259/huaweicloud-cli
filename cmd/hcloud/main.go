@@ -9,7 +9,7 @@ import (
 	"hwcloudcli/cli"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
-	"hwcloudcli/resource"
+	"hwcloudcli/system"
 	"hwcloudcli/util"
 )
 
@@ -32,7 +32,7 @@ func initCli() (*model.Context, error) {
 	if err = util.SetCliAbsPath(); err != nil {
 		return ctx, err
 	}
-	if err = resource.SetDependencyRequestUrl(); err != nil {
+	if err = system.SetDependencyRequestUrl(); err != nil {
 		return ctx, err
 	}
 

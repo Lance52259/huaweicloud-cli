@@ -3,16 +3,11 @@
 package cli
 
 import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
+	"strings"
+
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
-	"net/http"
-	"strings"
-	"time"
 )
 
 type errorSolutions struct {
@@ -35,64 +30,90 @@ func processFailedRespBodyAndErrInfo(cliCtx *model.Context, originBody string) {
 		return
 	}
 	errCode, _ := util.GetErrInfo(originBody)
-	if err, query := warnSolutionsFromErrCenter(errCode, cliCtx.Command.Service); err != nil {
-		util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_ERROR_CENTER_LINK_TIPS, consoleUrl, query))
-	}
+	tipSolutionForServiceErrorCode(errCode, cliCtx.Command.Service)
 }
 
-// 判断是否需要在请求参数中添加服务名
-func needAddProductParamInRequest(serviceName, errCode string) bool {
-	return serviceName != util.NullString && (errCodeBelongsToCurrentService(errCode, serviceName) || !errCodeDeclaredService(errCode))
-}
-
-// 从名称上判断当前error code是否归属于当前服务
-func errCodeBelongsToCurrentService(serviceName, errCode string) bool {
-	return len(serviceName) <= len(errCode) && strings.EqualFold(serviceName, errCode[:len(serviceName)])
-}
-
-// 如果error code不包含“.”，则其未声明自己所属的服务
-func errCodeDeclaredService(errCode string) bool {
-	return strings.Contains(errCode, util.Separator)
-}
-
-func buildErrCenterServiceQuery(service string) string {
-	return util.RefSeparator + service
-}
-
-func buildErrCenterKeywordQuery(query string) string {
-	return strings.ReplaceAll(query, "&product=", "&productshort=")
-}
-
-// 从Error Center获取解决方案并向用户提示
-func warnSolutionsFromErrCenter(errCode, serviceName string) (error, string) {
+// 查找并提示云服务错误码对应的解决方案
+func tipSolutionForServiceErrorCode(errCode, serviceName string) {
 	// 获取error solution相关信息时，不展示期间的debug信息
 	util.DebugMode = false
 	if errCode == util.NullString {
-		return errors.New("error code is empty"), buildErrCenterServiceQuery(serviceName)
+		return
 	}
-	reqQuery := fmt.Sprintf("?keyword=%s", util.EscapeQueryParam(errCode))
-	if needAddProductParamInRequest(serviceName, errCode) {
-		reqQuery += fmt.Sprintf("&product=%s", util.EscapeQueryParam(serviceName))
-	}
-	es, err := getSolutionsFromErrCenter(reqQuery, serviceName)
-	if err != nil {
-		return err, buildErrCenterKeywordQuery(reqQuery)
-	}
-	if len(es.filteredSolutions) == 0 {
-		if es.totalSolutionLen > 0 {
-			// 有解决方案，但其不属于当前服务时，提示当前错误码的错误中心链接
-			return fmt.Errorf("no solution available for current service in %s response", es.source), buildErrCenterKeywordQuery(reqQuery)
-		} else {
-			// 获取不到解决方案时，只提示当前服务的错误中心链接
-			return fmt.Errorf("no solution available in %s response", es.source), buildErrCenterServiceQuery(serviceName)
-		}
+	es, err := findSolutionForServiceErrorCode(errCode, serviceName)
+	if err != nil || len(es.filteredSolutions) == 0 {
+		// 内置元数据中无该服务错误码数据或未匹配到对应解决方案时，降级提示错误码及帮助中心链接
+		util.Warnln(util.GetMessageWithTwoParam(util.MSG_ERROR_SOLUTION_NOT_FOUND_TIPS, errCode, util.SupportBaseUrl))
+		return
 	}
 	tableLines, err := util.GetTableLines(getOutputInfoForErrorSolution(es.productShortName), es.filteredSolutions)
 	if err == nil {
 		util.Warnln(util.GetMessage(util.MSG_REQUEST_DIAGNOSIS_TIPS))
 		util.WarnWithOutLineWrap(tableLines)
 	}
-	return err, buildErrCenterKeywordQuery(reqQuery)
+}
+
+// 获取错误码对应的解决方案列表
+func findSolutionForServiceErrorCode(errCode, serviceName string) (*errorSolutions, error) {
+	es := &errorSolutions{source: "Errors Metadata", solutionName: "error_list", productShortName: "product_short_name", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
+	// 数据由内置元数据源（resource/innermeta）提供
+	errSolutions, err := resource.GetMetaReader().GetServiceErrors(serviceName)
+	if err != nil {
+		return es, err
+	}
+	parseErrorSolutions(es, errSolutions, errCode, serviceName)
+	return es, nil
+}
+
+// 从元数据中解析解决方案列表: 只取与错误码一致的解决方案,并转换为Error Center返回的字段结构
+func parseErrorSolutions(es *errorSolutions, errSolutions []interface{}, errCode, serviceName string) {
+	es.totalSolutionLen = len(errSolutions)
+	for _, solution := range errSolutions {
+		solutionMap, ok := solution.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		codeValue, ok := solutionMap["error_code"]
+		if !ok {
+			continue
+		}
+		codeStr, ok := codeValue.(string)
+		if !ok || !strings.EqualFold(codeStr, errCode) {
+			continue
+		}
+		es.filteredSolutions = append(es.filteredSolutions, convertErrorSolution(solutionMap, serviceName))
+	}
+}
+
+// 将元数据中的错误码记录转换为与Error Center一致的字段结构(补全product_short_name,按当前语言选取error_description/error_solution)
+func convertErrorSolution(solutionMap map[string]interface{}, serviceName string) map[string]interface{} {
+	converted := make(map[string]interface{}, len(solutionMap)+3)
+	for k, v := range solutionMap {
+		converted[k] = v
+	}
+	converted["product_short_name"] = serviceName
+	converted["error_description"] = getLocalizedErrorField(solutionMap, "error_description")
+	converted["error_solution"] = getLocalizedErrorField(solutionMap, "solution")
+	return converted
+}
+
+// 按当前语言从元数据记录中选取zh/en对应的字段值,缺失时回退到另一语言
+func getLocalizedErrorField(solutionMap map[string]interface{}, fieldPrefix string) interface{} {
+	langSuffix := "zh"
+	if util.RequestHeaderLang == util.RequestHeaderEn {
+		langSuffix = "en"
+	}
+	if value, ok := solutionMap[fieldPrefix+"_"+langSuffix]; ok {
+		return value
+	}
+	otherSuffix := "en"
+	if langSuffix == "en" {
+		otherSuffix = "zh"
+	}
+	if value, ok := solutionMap[fieldPrefix+"_"+otherSuffix]; ok {
+		return value
+	}
+	return util.NullString
 }
 
 // 创建用于表格化输出error solution的结构体
@@ -107,74 +128,5 @@ func getOutputInfoForErrorSolution(psn string) *util.OutputInfo {
 		FilterExpression: `[].{"` + productName + `":` + psn + `,"` + code + `":error_code,"` + msg +
 			`":error_message,"` + desc + `":error_description,"` + action + `":error_solution}`,
 		Fields: []string{util.TableNum, productName, code, msg, desc, action},
-	}
-}
-
-// 从Error Center获取解决方案列表
-func getSolutionsFromErrCenter(reqQuery, serviceName string) (*errorSolutions, error) {
-	es := &errorSolutions{source: "Error Center", solutionName: "error_list", productShortName: "product_short_name", totalSolutionLen: 0, filteredSolutions: make([]interface{}, 0)}
-	respBodyBytes, err := getSolsFromErrCenterRemote(reqQuery)
-	if err != nil {
-		return es, err
-	}
-	var bodyValue interface{}
-	if err = json.Unmarshal(respBodyBytes, &bodyValue); err != nil {
-		return es, err
-	}
-	parseErrorSolutions(es, bodyValue, serviceName)
-	return es, nil
-}
-
-// 远程调用Error Center获取解决方案列表
-func getSolsFromErrCenterRemote(reqQuery string) ([]byte, error) {
-	request, err := http.NewRequest(util.GetMethod, resource.ErrCenterSolUrl+reqQuery+"&offset=0&limit=10", bytes.NewBuffer([]byte(util.NullString)))
-	if err != nil {
-		return []byte{}, err
-	}
-	util.CliLogError(request.URL.String())
-	response, err := model.SendSimpleRequest(request, 2*time.Second, 2*time.Second)
-	if err != nil {
-		return []byte{}, err
-	}
-	return util.GetResponseBody(response, false)
-}
-
-// 从返回体中获取解决方案列表: 只取与当前服务名一致的解决方案
-func parseErrorSolutions(es *errorSolutions, bodyValue interface{}, serviceName string) {
-	solMap, ok := bodyValue.(map[string]interface{})
-	if !ok {
-		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body is not a map.", es.source))
-		return
-	}
-	errListValue, ok := solMap[es.solutionName]
-	if !ok {
-		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: Response body does not contain '%s' field.", es.source, es.solutionName))
-		return
-	}
-	errSolutions, ok := errListValue.([]interface{})
-	if !ok || len(errSolutions) == 0 {
-		util.CliLogError(fmt.Sprintf("Failed to obtain solutions from %s. Cause: No solutions in response body.", es.source))
-		return
-	}
-	var solutionMap map[string]interface{}
-	var prodName interface{}
-	var prodStr string
-	es.totalSolutionLen = len(errSolutions)
-	for _, solution := range errSolutions {
-		solutionMap, ok = solution.(map[string]interface{})
-		if !ok {
-			continue
-		}
-		prodName, ok = solutionMap[es.productShortName]
-		if !ok {
-			continue
-		}
-		prodStr, ok = prodName.(string)
-		if !ok {
-			continue
-		}
-		if strings.EqualFold(prodStr, serviceName) {
-			es.filteredSolutions = append(es.filteredSolutions, solution)
-		}
 	}
 }

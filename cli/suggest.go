@@ -58,14 +58,7 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
 	return configOperationSuggests
 }
 
-// 返回meta命令的operation提示
-func buildMetaOperateSuggests() []prompt.Suggest {
-	return []prompt.Suggest{
-		{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)},
-		{Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)},
-	}
-}
-
+// 返回auto-complete命令的operation提示
 func buildAutoCompleteOperateSuggests() []prompt.Suggest {
 	return []prompt.Suggest{
 		{Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIPS)},
@@ -84,7 +77,6 @@ func getSystemCommandMap() map[string]string {
 	return map[string]string{
 		model.ConfigureOperate:    util.GetMessage(util.MSG_CONFIG_HELP_TIPS),
 		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName),
-		model.MetaOperate:         util.GetMessage(util.MSG_META_USAGE_TIPS),
 		model.VersionOperate:      util.GetMessage(util.MSG_VERSION_USAGE_TIPS),
 		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIPS),
 		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIPS),

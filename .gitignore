@@ -16,5 +16,6 @@ resource/resource.go
 /covprofile;go
 /go-cache/
 /tmp/
-
+# AI Agent
+.codegraph
 .codemate

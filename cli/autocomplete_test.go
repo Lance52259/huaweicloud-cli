@@ -3,16 +3,18 @@ package cli
 
 import (
 	"fmt"
+	"strconv"
+	"testing"
+	"time"
+
 	"github.com/c-bata/go-prompt"
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
-	"strconv"
-	"testing"
-	"time"
 )
 
 func TestParseCompletion(t *testing.T) {
@@ -49,18 +51,18 @@ func TestAutoCompletion(t *testing.T) {
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
 	assert.Contains(t, suggests, prompt.Suggest{Text: util.ParamPrefix + util.Help, Description: util.GetMessage(util.MSG_HELP_USAGE_TIPS)})
 
-	commandLind = util.CliShortName + " -y --debug --help IAM KeystoneListProjects "
+	commandLind = util.CliShortName + " -y --debug --help VPC ListVpcs "
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
-	assert.Len(t, suggests, 1)
-	if len(suggests) == 1 {
-		assert.Contains(t, suggests[0].Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
+	assert.NotEmpty(t, suggests)
+	for _, suggest := range suggests {
+		assert.Contains(t, suggest.Text, util.ParamPrefix+config.RegionParam+util.EqualSign)
 	}
 
-	commandLind = util.CliShortName + " HWCloudCliTestTriple Del"
+	commandLind = util.CliShortName + " ECS Del"
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
 	suggests = complete.AutoCompletion(model.NewMiddleContext(ctx.Command.Conf, nil))
-	assert.Contains(t, suggests, prompt.Suggest{Text: "DeleteComponent", Description: "根据应用组件ID删除应用组件"})
+	assert.Contains(t, suggests, prompt.Suggest{Text: "DeleteServers", Description: "DeleteServers"})
 
 	commandLind = util.CliShortName + " --cli-lang="
 	complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -160,10 +162,12 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 	expectResult := []string{util.CliShortName, "css", "ShowPolicy", util.NullString}
 	assert.Equal(t, expectResult, result)
 
-	line = util.CliShortName + ` ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
+	line = util.CliShortName + ` ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="
+aa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
 	result = parseLineForAutoCompletion(line, len(line))
 	expectResult = []string{util.CliShortName, "ELB", "CreateCertificate/v3", `--cli-region="br-iaas-odin1"`,
-		`--certificate.certificate="\naa"`, util.ParamPrefix + util.DryRun, "--project_id=4ff018c314844f5fbaed94936df31948"}
+		`--certificate.certificate="
+aa"`, util.ParamPrefix + util.DryRun, "--project_id=4ff018c314844f5fbaed94936df31948"}
 	assert.Equal(t, expectResult, result)
 
 	line = util.CliShortName + "    configure set "
@@ -208,23 +212,22 @@ func TestGetServiceParam(t *testing.T) {
 	complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"}}
 	result := complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command.Service = "HWCloudCliTestTriple"
+	ctx.Command.Service = "ECS"
 	ctx.Command.Operation = "test"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.Command.Operation = "DeleteComponent"
+	ctx.Command.Operation = "DeleteServers"
 	complete.CurrentArgs = "--project-id=test"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "br-iaas-odin1", IsCustom: false},
+	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", IsCustom: false},
 		model.ApiParamProjectId: &common.InputParam{Value: "test", IsCustom: false}}
 	complete.CurrentArgs = util.NullString
 	complete.Parameter = append(complete.Parameter, "--project_id=test")
 	result = complete.getServiceParam(ctx)
-	expectedResult := []prompt.Suggest{{Text: "--application_id", Description: "(required) [string] 应用ID。"},
-		{Text: "--component_id", Description: "(required) [string] 组件ID。"},
-		{Text: "--force", Description: "[boolean] 是否强制删除。"}}
-	assert.Equal(t, expectedResult, result)
+	assert.NotEmpty(t, result)
+	assert.Equal(t, "--servers.1.id", result[0].Text)
+	assert.NotEmpty(t, result[0].Description)
 	ctx.Command.SetHelp(true)
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
@@ -301,19 +304,6 @@ func buildLogParamPromptsForTest() {
 		{Text: util.ParamPrefix + config.MaxFileSize, Description: util.GetMessageWithThreeParam(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIPS, "1", "100", strconv.Itoa(util.DefaultFileSizeValue))},
 		{Text: util.ParamPrefix + config.MaxFileNum, Description: util.GetMessageWithOneParam(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIPS, strconv.Itoa(util.DefaultFileNumValue))},
 		{Text: util.ParamPrefix + config.RetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIPS)},
-	}
-}
-
-func forGetMetaParamTest() map[string][]prompt.Suggest {
-	metaDownloadResult := []prompt.Suggest{
-		{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList))},
-		{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)},
-		{Text: util.ParamPrefix + config.ReadTimeoutParam, Description: util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultReadTimeout))},
-		{Text: util.ParamPrefix + config.ConnectTimeoutParam, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
-	}
-	return map[string][]prompt.Suggest{
-		config.ClearOperation:    {},
-		config.DownloadOperation: metaDownloadResult,
 	}
 }
 
@@ -396,7 +386,6 @@ func TestGetSystemCommandParam(t *testing.T) {
 	for _, v := range []string{util.LangCn, util.LangEn} {
 		ctx.Command.Conf.Configuration.Language = v
 		templateParamPrompt := forGetTemplateParamTest()
-		metaParamPrompt := forGetMetaParamTest()
 		ctx.Command.Service = model.LogOperate
 		ctx.Command.Operation = config.SetOperation
 		result = complete.getSystemCommandParam(ctx)
@@ -411,13 +400,6 @@ func TestGetSystemCommandParam(t *testing.T) {
 			ctx.Command.Operation = val
 			result = complete.getSystemCommandParam(ctx)
 			assert.Equal(t, templateParamPrompt[val], result)
-		}
-
-		ctx.Command.Service = model.MetaOperate
-		for _, val := range []string{config.ClearOperation, config.DownloadOperation} {
-			ctx.Command.Operation = val
-			result = complete.getSystemCommandParam(ctx)
-			assert.Equal(t, metaParamPrompt[val], result)
 		}
 	}
 }
@@ -446,12 +428,6 @@ func TestGetSystemParam(t *testing.T) {
 	param = complete.getSystemParam(ctx)
 	assert.Equal(t, expectResult, param)
 	util.Station = "cn"
-
-	complete = Complete{Args: []string{model.MetaOperate}, CurrentArgs: util.NullString}
-	expectResult = []prompt.Suggest{{Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)}, {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)}}
-	ctx.Command.Service = model.MetaOperate
-	param = complete.getSystemParam(ctx)
-	assert.Equal(t, expectResult, param)
 
 	complete = Complete{Args: []string{model.AutoCompleteOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{
@@ -484,12 +460,12 @@ func buildContextForTest() (*model.Context, error) {
 	if err != nil {
 		return nil, err
 	}
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "CreateAppsV1NamespacedDeployment/v1"
+	ctx.Command.Service = "VPC"
+	ctx.Command.Operation = "CreateVpc/v3"
 	ctx.Command.IsMultipleVersion = true
 	ctx.Command.SetAutoComplete(false)
-	tmpRegion := &common.InputParam{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	endpoints, err := resource.GetServiceEndpoints(ctx.Command)
+	tmpRegion := &common.InputParam{Value: "cn-north-4", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	endpoints, err := resource.GetMetaReader().GetServiceEndpoints(ctx.Command)
 	if err != nil || len(endpoints.GroupList) == 0 {
 		return nil, err
 	}
@@ -497,7 +473,7 @@ func buildContextForTest() (*model.Context, error) {
 	if len(ctx.Command.HostList) == 0 {
 		return nil, err
 	}
-	if err = resource.GetApiDetails(ctx.Command); err != nil {
+	if err = resource.GetMetaReader().GetApiDetails(ctx.Command); err != nil {
 		return nil, err
 	}
 	ctx.Command.Request.HostList = ctx.Command.HostList
@@ -521,47 +497,37 @@ func TestCompleteParamValues(t *testing.T) {
 	if err != nil {
 		return
 	}
-	tmpRegion := &common.InputParam{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	tmpRegion := &common.InputParam{Value: "cn-north-4", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	assert.Len(t, complete.completeParamValues(ctx, &common.InputParam{}), 0)
-	complete.CurrentArgs = "--flavor_id="
-	except := []prompt.Suggest{{Text: `--flavor_id="CUSTOM-XG:X-X:X-X"`}, {Text: `--flavor_id="LARGE-50G:4.0C:8G"`},
-		{Text: `--flavor_id="MICRO-5G:0.5C:1G"`}, {Text: `--flavor_id="SMALL-10G:1.0C:2G"`},
-		{Text: `--flavor_id="STANDARD-30G:2.0C:4G"`}, {Text: `--flavor_id="XLARGE-100G:4.0C:16G"`}}
-	assert.Equal(t, except, complete.completeParamValues(ctx, tmpRegion))
+	complete.CurrentArgs = "--vpc.name="
+	got := complete.completeParamValues(ctx, tmpRegion)
+	// embed 数据源下 VPC 服务可返回 vpc.name 参数建议（含默认值），故不断言为空
+	assert.NotEmpty(t, got)
+	assert.Contains(t, got[0].Text, "--vpc.name=")
 	complete.CurrentArgs = "--cli-region="
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "AddCorpPattern/v1"
-	ctx.Command.IsMultipleVersion = false
-	err = resource.GetApiDetails(ctx.Command)
-	assert.Nil(t, err)
-	except = []prompt.Suggest{{Text: `--cli-region="br-iaas-odin1"`}}
-	assert.Equal(t, except, complete.completeParamValues(ctx, tmpRegion))
+	suggests := complete.completeParamValues(ctx, tmpRegion)
+	assert.NotEmpty(t, suggests)
+	assert.Contains(t, suggests, prompt.Suggest{Text: `--cli-region="cn-north-4"`})
 
-	complete.CurrentArgs = "--sendNotify="
-	except = []prompt.Suggest{{Text: "--sendNotify=false"}, {Text: "--sendNotify=true"}}
-	assert.Equal(t, except, complete.completeParamValues(ctx, tmpRegion))
-
-	complete.CurrentArgs = "--country="
-	except = []prompt.Suggest{{Text: `--country="chinaPR"`}}
+	complete.CurrentArgs = "--cli-lang="
+	except := []prompt.Suggest{{Text: `--cli-lang="cn"`, Description: util.NullString},
+		{Text: `--cli-lang="en"`, Description: ""}}
 	assert.Equal(t, except, complete.completeParamValues(ctx, tmpRegion))
 
 	complete.CurrentArgs = "--cli-region="
 	ctx.InputParams = common.InputParams{model.ApiParamProjectId: &common.InputParam{Value: "test", HasParsed: true}}
-	promptProjectIDs = map[string]string{"test": "br-iaas-odin1"}
-	assert.Equal(t, []prompt.Suggest{{Text: `--cli-region="br-iaas-odin1"`, Description: util.NullString}},
+	promptProjectIDs = map[string]string{"test": "cn-north-4"}
+	assert.Equal(t, []prompt.Suggest{{Text: `--cli-region="cn-north-4"`, Description: util.NullString}},
 		complete.completeParamValues(ctx, tmpRegion))
 	promptProjectIDs = map[string]string{}
 
 	ctx.Command.SetHelp(true)
-	assert.Equal(t, []prompt.Suggest{{Text: `--cli-region="br-iaas-odin1"`, Description: util.NullString}},
-		complete.completeParamValues(ctx, tmpRegion))
-
-	complete.CurrentArgs = "--cli-lang="
-	ctx.Command.SetHelp(false)
-	assert.Equal(t, []prompt.Suggest{{Text: `--cli-lang="cn"`, Description: util.NullString},
-		{Text: `--cli-lang="en"`, Description: ""}}, complete.completeParamValues(ctx, tmpRegion))
+	regionSuggests := complete.completeParamValues(ctx, tmpRegion)
+	assert.NotEmpty(t, regionSuggests)
+	assert.Contains(t, regionSuggests, prompt.Suggest{Text: `--cli-region="cn-north-4"`})
 
 	complete.CurrentArgs = "--cc="
+	ctx.Command.SetHelp(false)
 	assert.Len(t, complete.completeParamValues(ctx, tmpRegion), 0)
 
 	complete.CurrentArgs = "--test="
@@ -722,7 +688,7 @@ func TestServiceAutoComplete(t *testing.T) {
 	ctx.InputParams = common.InputParams{
 		util.ParamYes:                 &common.InputParam{Value: util.NullString, HasParsed: true},
 		util.ParamPrefix + util.Debug: &common.InputParam{Value: util.NullString, HasParsed: true}}
-	ctx.Command.Service = model.MetaOperate
+	ctx.Command.Service = model.LogOperate
 	ctx.Command.Operation = util.NullString
 	suggest = complete.serviceAutoComplete(ctx)
 	assert.Len(t, suggest, 2)
@@ -771,7 +737,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 
 	for _, boolValue := range []bool{true, false} {
 		for _, param := range []string{config.LangParam, util.OutputNumParam, config.SkipSecureVerify,
-			config.OutputParam, config.ModeParam, config.Level, config.OfflineParam} {
+			config.OutputParam, config.ModeParam, config.Level} {
 			suggests, matched = buildSysParamValueSuggest(conf, param, boolValue)
 			assert.True(t, matched)
 			sysParamValue := config.SystemParamValue[param]
@@ -923,17 +889,17 @@ func TestGetServiceRegions(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
+	ctx.Command.Service = "ECS"
 	var regions []string
 	regions, err = getServiceRegions(ctx.Command)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Len(t, regions, 1)
-	if len(regions) == 1 {
-		assert.Equal(t, "br-iaas-odin1", regions[0])
-	}
+	// 真实嵌入数据下 ECS 支持全部可用区域
+	assert.GreaterOrEqual(t, len(regions), 2)
+	assert.Contains(t, regions, "cn-north-4")
+	assert.Contains(t, regions, "cn-north-1")
 }
 
 func TestProjectIdIsPrompted(t *testing.T) {

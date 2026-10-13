@@ -5,15 +5,16 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"sort"
+	"strconv"
+	"strings"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/resource"
 	"hwcloudcli/util"
-	"io"
-	"sort"
-	"strconv"
-	"strings"
 )
 
 func optionHelp(write io.Writer, flag bool) {
@@ -69,7 +70,7 @@ func getSysParams() []string {
 // 提示可用服务列表
 func displayAvailableServices(ctx *model.Context) {
 	util.WritePrint(ctx.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIPS))
-	serviceDefinitionList, err := resource.GetAllServices(ctx.Command.Conf.Configuration.Offline)
+	serviceDefinitionList, err := resource.GetMetaReader().GetAllServices()
 	if err != nil {
 		util.Errorln(err)
 		return
@@ -221,28 +222,17 @@ func getRegionOrProjectUsage(name string) string {
 }
 
 // AssociationService 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, cmd *model.Command, operations *resource.OperationList) {
+func AssociationService(write io.Writer, cmd *model.Command, operations *model.OperationList) {
 	if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
 		return
 	}
 	split := strings.Split(cmd.Operation, util.RefSeparator)
 	var serviceParamSlice []string
-	for apiName, opeDef := range operations.ApiList {
+	for apiName := range operations.ApiList {
 		if !strings.Contains(apiName, strings.ToLower(split[0])) {
 			continue
 		}
-		if !cmd.IsMultipleVersion {
-			serviceParamSlice = append(serviceParamSlice, opeDef.Name)
-			continue
-		}
-		if len(opeDef.Versions) <= 1 {
-			serviceParamSlice = append(serviceParamSlice, opeDef.Name)
-		} else {
-			for _, version := range opeDef.Versions {
-				serviceParamSlice = append(serviceParamSlice, combApiAndVersion(opeDef.Name, version))
-			}
-		}
-
+		serviceParamSlice = append(serviceParamSlice, apiName)
 	}
 	if len(serviceParamSlice) > 0 {
 		fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIPS))

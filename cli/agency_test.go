@@ -280,7 +280,6 @@ func prepareContextForTest(profile *config.Profile) (*model.Context, error) {
 	conf.CreateConfiguration()
 	if conf.GetErr == nil {
 		conf.Configuration.Language = util.LangCn
-		conf.Configuration.Offline = util.FalseStr
 		conf.Configuration.AuthEncrypt = util.TrueStr
 		if profile != nil {
 			profile.SetConfiguration(conf.Configuration)

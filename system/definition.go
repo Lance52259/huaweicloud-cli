@@ -18,7 +18,6 @@ const (
 var (
 	codelabsDomain              string
 	codelabsTemplateDetailUrl   string // 单个模板网页链接
-	OriginRepoUrl               string
 	CliToolUrl                  string
 	DepositoryUrl               string
 	codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI" // 查询模板列表
@@ -29,11 +28,6 @@ var (
 	autoCompleteOperationHelpMap = map[string]func(io.Writer){
 		config.On:  autoCompleteOnHelp,
 		config.Off: autoCompleteOffHelp,
-	}
-
-	metaOperationHelpMap = map[string]func(io.Writer){
-		config.ClearOperation:    metaClearHelp,
-		config.DownloadOperation: metaDownloadHelp,
 	}
 
 	templateOperationHelpMap = map[string]func(io.Writer){
@@ -50,10 +44,4 @@ var (
 		config.SetOperation:  logSetHelp,
 		config.ShowOperation: logShowHelp,
 	}
-)
-
-var (
-	apiNeedClearFileList = []string{common.ApiListFile, common.ApiListCnFile, common.ApiListEnFile, common.EndpointFile,
-		common.EndpointsCnFile, common.EndpointsEnFile}
-	serviceNeedClearFileList = []string{common.ServiceListFile, common.ServiceListCnFile, common.ServiceListEnFile}
 )

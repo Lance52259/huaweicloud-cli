@@ -88,7 +88,6 @@ func TestNormalInit(t *testing.T) {
 	assert.Equal(t, newC.CurrentProfile, conf.Configuration.CurrentProfile)
 	assert.Equal(t, newC.AuthEncrypt, conf.Configuration.AuthEncrypt)
 	assert.Equal(t, newC.Language, conf.Configuration.Language)
-	assert.Equal(t, newC.Offline, conf.Configuration.Offline)
 	assert.Equal(t, newC.AgreePrivacy, conf.Configuration.AgreePrivacy)
 	assert.Equal(t, newC.Warning, conf.Configuration.Warning)
 	assert.Equal(t, newC.ConfigVersion, conf.Configuration.ConfigVersion)

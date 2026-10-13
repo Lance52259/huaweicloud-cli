@@ -5,18 +5,19 @@ package cli
 import (
 	"bytes"
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/system"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/resource"
+	"hwcloudcli/system"
+	"hwcloudcli/util"
 )
 
 func constructCommand(ctx *model.Context) (*common.InputParam, error) {
@@ -28,7 +29,7 @@ func constructCommand(ctx *model.Context) (*common.InputParam, error) {
 	if err = isRegionValid(ctx.Command, regionValue.Value, regionKey); err != nil {
 		return regionValue, err
 	}
-	if err = resource.GetApiDetails(ctx.Command); err != nil {
+	if err = resource.GetMetaReader().GetApiDetails(ctx.Command); err != nil {
 		return regionValue, err
 	}
 	// yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
@@ -149,10 +150,10 @@ func processResponse(rsp *http.Response, ctx *model.Context) error {
 		return err
 	}
 	contentType := util.GetContentType(rsp)
-	if strings.Contains(contentType, resource.XmlContentType) {
+	if strings.Contains(contentType, model.XmlContentType) {
 		var bodyJson string
 		if bodyJson, err = util.ConvertXMLtoJson(bodyStr); err != nil {
-			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, resource.TagXml, err.Error())))
+			util.Warnln(util.CliTagError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, model.TagXml, err.Error())))
 			fmt.Println(bodyStr)
 			return nil
 		}
@@ -284,7 +285,6 @@ func ProcessCommand(ctx *model.Context, inputCmd []string) {
 		return
 	}
 
-
 	// 移除某些参数(--debug,-y,--help)
 	removeSystemParam(inputParams, util.ParamPrefix+util.Debug, util.ParamYes, util.ParamPrefix+util.Help)
 	ctx.InputParams = inputParams
@@ -351,10 +351,6 @@ func cmdNeedSendReq(cmd *model.Command) bool {
 	// configure的sso且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.ConfigureOperate) {
 		return !cmd.GetHelp() && strings.EqualFold(cmd.Operation, config.SsoOperation)
-	}
-	// meta download且非help命令时，涉及发送请求
-	if strings.EqualFold(cmd.Service, model.MetaOperate) {
-		return !cmd.GetHelp() && strings.EqualFold(cmd.Operation, config.DownloadOperation)
 	}
 	// template、update且非help命令时，涉及发送请求
 	if strings.EqualFold(cmd.Service, model.TemplateOperate) || strings.EqualFold(cmd.Service, model.UpdateOperate) {

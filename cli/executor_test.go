@@ -5,32 +5,31 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/system"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/system"
+	"hwcloudcli/util"
 )
 
 func TestMain(m *testing.M) {
 	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
-	resource.ApiExplorerDomain = os.Getenv("Api_Url")
-	_ = resource.SetDependencyRequestUrl()
+	_ = system.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
-	util.RemovePath(filepath.Join(common.RootPath, common.OfflineMetaRepo), filepath.Join(common.RootPath, common.OnlineMetaRepo))
 	config.SaveTimeRecord()
-	_ = m.Run()
+	os.Exit(m.Run())
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -188,8 +187,8 @@ func TestProcessServiceCommand(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "ImportApiIntoApiGroup"
+	ctx.Command.Service = "VPC"
+	ctx.Command.Operation = "CreateVpc/v2"
 	ctx.Command.SetHelp(true)
 	ctx.Write = write
 	processServiceCommand(ctx)
@@ -197,13 +196,12 @@ func TestProcessServiceCommand(t *testing.T) {
 
 	ctx.Command.SetHelp(false)
 	ctx.InputParams = common.InputParams{
-		config.RegionParam:                      &common.InputParam{Value: "br-iaas-odin1", HasParsed: true},
-		"paths.a.b.parameters.1.ip_address":     &common.InputParam{Value: "Basic address", HasParsed: true},
-		"paths.a.b.parameters.1.ipv6_bandwidth": &common.InputParam{Value: "0", HasParsed: true},
-		"paths.a.b.responses.c.ipv6_enable":     &common.InputParam{Value: "testEnable", HasParsed: true},
-		config.ConnectTimeoutOldParam:           &common.InputParam{Value: "5", HasParsed: true},
-		config.ReadTimeoutOldParam:              &common.InputParam{Value: "13", HasParsed: true},
-		config.ReadTimeoutParam:                 &common.InputParam{Value: "13", HasParsed: true}}
+		config.RegionParam:            &common.InputParam{Value: "cn-north-4", HasParsed: true},
+		"vpc.name":                    &common.InputParam{Value: "testVpcName", HasParsed: true},
+		"vpc.cidr":                    &common.InputParam{Value: "192.168.0.0/16", HasParsed: true},
+		config.ConnectTimeoutOldParam: &common.InputParam{Value: "5", HasParsed: true},
+		config.ReadTimeoutOldParam:    &common.InputParam{Value: "13", HasParsed: true},
+		config.ReadTimeoutParam:       &common.InputParam{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
@@ -212,9 +210,9 @@ func TestProcessServiceCommand(t *testing.T) {
 	processServiceCommand(ctx)
 	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeoutOldParam].Value)
 
-	ctx.Command.Service = "projectman"
-	ctx.Command.Operation = "listprojectsV4/V4"
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}}
+	ctx.Command.Service = "VPC"
+	ctx.Command.Operation = "ListVpcs/v2"
+	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -369,15 +367,6 @@ func TestNeedSkpParam(t *testing.T) {
 	assert.False(t, cmdNeedSendReq(testCommand))
 	testCommand.SetHelp(false)
 	testCommand.Operation = config.SetOperation
-	assert.False(t, cmdNeedSendReq(testCommand))
-
-	testCommand.Service = model.MetaOperate
-	assert.False(t, cmdNeedSendReq(testCommand))
-	testCommand.Operation = config.ClearOperation
-	assert.False(t, cmdNeedSendReq(testCommand))
-	testCommand.Operation = config.DownloadOperation
-	assert.True(t, cmdNeedSendReq(testCommand))
-	testCommand.SetHelp(true)
 	assert.False(t, cmdNeedSendReq(testCommand))
 }
 

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
+	v2 "hwcloudcli/crypto/v2"
 	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
@@ -73,7 +73,6 @@ const (
 	EndpointParam          = "cli-endpoint"
 	WaiterParam            = "cli-waiter"
 	OutputParam            = "cli-output"
-	OfflineParam           = "cli-offline"
 	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
 	AuthEncrypt            = "cli-auth-encrypt"
@@ -129,10 +128,9 @@ var (
 	CompleteCmd              = []string{On, Off}
 	TemplateCmd              = []string{ListOperation, DownloadOperation}
 	LogCmd                   = []string{SetOperation, ShowOperation}
-	MetaCmd                  = []string{ClearOperation, DownloadOperation}
 	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
 	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, OfflineParam, AgreePrivacyStatement, WarningParam, AuthEncrypt}
+	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, AgreePrivacyStatement, WarningParam, AuthEncrypt}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
@@ -222,7 +220,6 @@ var (
 		SkipSecureVerify:      GetBoolValueList,
 		OutputParam:           GetOutputFormatList,
 		util.OutputNumParam:   GetBoolValueList,
-		OfflineParam:          GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
 		AuthEncrypt:           GetBoolValueList,
 		WarningParam:          GetBoolValueList,
@@ -308,10 +305,9 @@ type AccessTokenResult struct {
 
 type configuration struct {
 	Crypter              string                  `json:"crypter,omitempty"`
-	AuthEncrypt          string                  `json:"authEncrypt,omitempty"`
+	AuthEncrypt          string                  `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
 	Language             string                  `json:"language"`
-	Offline              string                  `json:"offline"`
-	AgreePrivacy         string                  `json:"agreePrivacy,omitempty"`
+	AgreePrivacy         string                  `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
 	Warning              string                  `json:"warning"`
 	CurrentProfile       string                  `json:"current,omitempty"`
 	Profiles             []Profile               `json:"profiles,omitempty"`
@@ -319,8 +315,8 @@ type configuration struct {
 	MasterKeySource      string                  `json:"masterKeySource,omitempty"`
 	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
 	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
-	v2CryptKey           []byte
-	v2Algorithm          v2.EncryptAlgorithm
+	v2CryptKey           []byte                  // V2 CryptKey 明文，nil 表示 V2 未激活
+	v2Algorithm          v2.EncryptAlgorithm     // V2 加密算法
 }
 
 type V2Config struct {
@@ -331,7 +327,6 @@ type V2Config struct {
 	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
 	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
 	Language             string                  `json:"language"`
-	Offline              string                  `json:"offline"`
 	Current              string                  `json:"current,omitempty"`
 	Profiles             []V2Profile             `json:"profiles,omitempty"`
 }

@@ -3,15 +3,16 @@ package cli
 
 import (
 	"bytes"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/util"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
@@ -124,15 +125,15 @@ func TestSystemHelp(t *testing.T) {
 		SystemHelp(ctx)
 		assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
 		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
-		assert.Contains(t, write.String(), "IAM")
+		assert.Contains(t, write.String(), "VPC")
 		if !util.IsWindows() {
 			if env == "cn" {
-				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template | obs")
+				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template")
 			} else if env == "ecloud" {
 				assert.NotContains(t, write.String(), "template")
 				assert.NotContains(t, write.String(), "obs")
 			} else {
-				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | obs")
+				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
 			}
 			assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
 			assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport)))
@@ -142,9 +143,8 @@ func TestSystemHelp(t *testing.T) {
 
 	ctx.Command.SetHelp(true)
 	SystemHelp(ctx)
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "IAM")
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "APIG")
-	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "ProjectMan")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "ECS")
+	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC")
 	ctx.Write.(*bytes.Buffer).Reset()
 }
 
@@ -255,10 +255,10 @@ func TestGetRegionOrProjectUsage(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-	operationList := &resource.OperationList{
-		ApiList: map[string]resource.OperationDefinition{
-			"addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
-			"addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
+	operationList := &model.OperationList{
+		ApiList: map[string]model.OperationDefinition{
+			"AddCorpPattern":   {Name: "AddCorpPattern", Suggests: map[string]string{"v1": "AddCorpPattern"}},
+			"AddFacesByBase64": {Name: "AddFacesByBase64", Suggests: map[string]string{"v2": "AddFacesByBase64"}}}}
 	command := model.NewCommand()
 	command.Service = "HWCloudCliTest"
 	command.Operation = "Add"
@@ -278,8 +278,9 @@ func TestAssociationService(t *testing.T) {
 	}
 	write.Reset()
 
-	operationList.ApiList = map[string]resource.OperationDefinition{
-		"showstonemetadatafile": {Name: "ShowStoneMetadataFile", Versions: []string{"v2", "v1"}}}
+	operationList.ApiList = map[string]model.OperationDefinition{
+		"ShowStoneMetadataFile/v2": {Name: "ShowStoneMetadataFile", Suggests: map[string]string{"v2": "ShowStoneMetadataFile"}},
+		"ShowStoneMetadataFile/v1": {Name: "ShowStoneMetadataFile", Suggests: map[string]string{"v1": "ShowStoneMetadataFile"}}}
 	command.Operation = "ShowStone"
 	command.IsMultipleVersion = true
 	AssociationService(write, command, operationList)

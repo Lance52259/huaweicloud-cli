@@ -3,14 +3,16 @@ package system
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"os"
-	"path/filepath"
-	"testing"
 )
 
 func TestParseTemplateListBody(t *testing.T) {
@@ -178,7 +180,6 @@ func prepareContextTest(profile *config.Profile) (*model.Context, error) {
 		return nil, conf.GetErr
 	}
 	conf.Configuration.Language = util.LangCn
-	conf.Configuration.Offline = util.FalseStr
 	return model.NewMiddleContext(conf, profile), nil
 }
 

@@ -15,7 +15,6 @@ func createTestV2Configuration() (*configuration, error) {
 	c := &configuration{
 		AuthEncrypt:  util.TrueStr,
 		Language:     util.GetOsLang(),
-		Offline:      util.FalseStr,
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
 	}

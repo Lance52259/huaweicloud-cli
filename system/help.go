@@ -3,44 +3,11 @@
 package system
 
 import (
+	"io"
+
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"io"
 )
-
-// 输出meta命令的帮助信息
-func metaCmdHelp(write io.Writer) {
-	metaCommand := util.CliShortName + " meta <operation>"
-	config.FormatPrintOperationHelp(write, util.GetMessage(util.MSG_META_USAGE_TIPS), metaCommand, config.MetaCmd)
-}
-
-// meta命令级帮助信息
-func metaOperationHelp(operation string, write io.Writer) {
-	if operationFunc, ok := metaOperationHelpMap[operation]; ok {
-		operationFunc(write)
-	}
-}
-
-// 打印meta clear命令的帮助信息
-func metaClearHelp(write io.Writer) {
-	metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIPS)
-	metaClearCommand := util.CliShortName + " meta clear"
-	config.FormatPrintWithOutParamHelp(write, metaClearTip, metaClearCommand)
-}
-
-// 打印meta download命令的帮助信息
-func metaDownloadHelp(write io.Writer) {
-	metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIPS)
-	metaDownloadCommand := util.CliShortName + " meta download [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]"
-	config.FormatPrintHasParamHelp(write, metaDownloadTip, metaDownloadCommand)
-	reservedParamOptions := config.GetSysParamDescTip()
-	for _, param := range config.GetMetaDownloadParams() {
-		if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
-			param = standardParamWithCli
-		}
-		config.PrintOptionalParamTipWhenHelp(write, param, reservedParamOptions)
-	}
-}
 
 // update命令的帮助信息
 func updateOperationHelp(write io.Writer) {

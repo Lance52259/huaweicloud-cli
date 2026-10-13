@@ -4,13 +4,15 @@ package cli
 import (
 	"fmt"
 
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/cce"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"testing"
 )
 
 func TestHandleCceCommand(t *testing.T) {
@@ -37,7 +39,7 @@ func TestHandleCceCommand(t *testing.T) {
 }
 
 func TestIsCceSupportCommand(t *testing.T) {
-	inputCmd := []string{util.CliName, model.CceOperate, "list-cluster"}
+	inputCmd := []string{util.CliName, "CCE", "list-cluster"}
 	flag := isCceSupportCommand(inputCmd)
 	assert.False(t, flag)
 

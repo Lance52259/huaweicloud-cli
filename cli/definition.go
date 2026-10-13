@@ -43,7 +43,6 @@ var (
 	cmdOperations = map[string]func(ctx *model.Context){
 		model.VersionOperate:      system.ShowVersion,
 		model.UpdateOperate:       system.UpdateCli,
-		model.MetaOperate:         system.OperatorMeta,
 		model.ConfigureOperate:    system.DoConfigureCmd,
 		model.AutoCompleteOperate: system.DoAutoCompleteCmd,
 		model.LogOperate:          system.DoLogCmd,
@@ -55,6 +54,5 @@ var (
 		model.AutoCompleteOperate: buildAutoCompleteOperateSuggests,
 		model.LogOperate:          buildLogOperateMap,
 		model.TemplateOperate:     buildTemplateOperateSuggests,
-		model.MetaOperate:         buildMetaOperateSuggests,
 	}
 )

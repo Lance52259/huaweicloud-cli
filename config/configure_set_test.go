@@ -20,13 +20,6 @@ func TestSetLanguage(t *testing.T) {
 	assert.Equal(t, util.LangEn, conf.Language)
 }
 
-// TestSetOffline 验证 setOffline 设置离线模式字段
-func TestSetOffline(t *testing.T) {
-	conf := configuration{}
-	conf.setOffline(util.TrueStr)
-	assert.Equal(t, util.TrueStr, conf.Offline)
-}
-
 // TestSetCurrentProfile 验证 setCurrentProfile 设置当前 profile 名
 func TestSetCurrentProfile(t *testing.T) {
 	conf := configuration{}
@@ -396,19 +389,6 @@ func TestSetLangByInputParam(t *testing.T) {
 	c = &configuration{}
 	c.setLangByInputParam(paramMap)
 	assert.Equal(t, util.NullString, c.Language)
-}
-
-// TestSetOfflineByInputParam 验证 setOfflineByInputParam 从输入参数设置离线模式并消费参数
-func TestSetOfflineByInputParam(t *testing.T) {
-	c := &configuration{}
-	paramMap := common.InputParams{OfflineParam: &common.InputParam{Value: util.FalseStr}}
-	c.setOfflineByInputParam(paramMap)
-	assert.Equal(t, util.FalseStr, c.Offline)
-	assert.Len(t, paramMap, 0)
-
-	c = &configuration{}
-	c.setOfflineByInputParam(paramMap)
-	assert.Equal(t, util.NullString, c.Offline)
 }
 
 // TestSetAgreeByInputParam 验证 setAgreeByInputParam 从输入参数设置隐私同意状态并消费参数

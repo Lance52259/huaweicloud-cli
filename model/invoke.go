@@ -6,8 +6,6 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"math/big"
 	"net/http"
 	"net/url"
@@ -15,6 +13,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 )
 
 func ConstructUrl(scheme, host, path, query string) string {
@@ -60,7 +61,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 			} else if strings.Contains(err.Error(), "Client.Timeout") {
 				return response, util.UseTagError(util.GetMessage(util.MSG_READ_TIMEOUT_TIPS))
 			} else {
-				// 此处不确定为APIExplorer服务还是目标OPENAPI的error,故先不赋值错误分类标签
+				// 网络错误无明确的错误分类标签,故不赋值错误分类标签
 				return response, errors.New(getMaskingIpData(CutErrorUrl(err)))
 			}
 		} else if response != nil && isConnectError(response.StatusCode) {
@@ -69,7 +70,7 @@ func SendRequest(req *http.Request, retryCount int, isTargetApi bool) (*http.Res
 				continue
 			}
 			if isTargetApi {
-				// 此处不确定为APIExplorer服务还是目标OPENAPI的error,故先不赋值错误分类标签
+				// 网络错误无明确的错误分类标签,故不赋值错误分类标签
 				return nil, errors.New(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
 					strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
 			}

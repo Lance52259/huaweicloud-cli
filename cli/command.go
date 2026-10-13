@@ -5,18 +5,20 @@ package cli
 import (
 	"errors"
 	"fmt"
-	"github.com/c-bata/go-prompt"
-	"golang.org/x/term"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"os"
 	"sort"
 	"strings"
+
+	"github.com/c-bata/go-prompt"
+	"golang.org/x/term"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/resource"
+	"hwcloudcli/util"
 )
 
 func printServiceUsage(service string, write io.Writer) {
@@ -29,7 +31,7 @@ func printServiceInfo(service string, write io.Writer) {
 }
 
 func printServiceOperations(cmd *model.Command, write io.Writer) {
-	operations, err := resource.GetServiceOperations(cmd)
+	operations, err := resource.GetMetaReader().GetServiceOperations(cmd)
 	if err != nil {
 		fmt.Println()
 		util.Errorln(err)
@@ -52,65 +54,29 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 		util.CliShortName, cmd.Service))
 }
 
-func getParamMessage(operations *resource.OperationList) []string {
-	var version string
+func getParamMessage(operations *model.OperationList) []string {
 	var operationList []string
-	if !operations.IsMultiple {
-		for _, opeDef := range operations.ApiList {
-			operationList = append(operationList, opeDef.Name)
-		}
-	} else {
-		for _, opeDef := range operations.ApiList {
-			if len(opeDef.Versions) <= 1 {
-				operationList = append(operationList, opeDef.Name)
-				continue
-			}
-			for _, version = range opeDef.Versions {
-				operationList = append(operationList, combApiAndVersion(opeDef.Name, version))
-			}
-		}
+	for key := range operations.ApiList {
+		operationList = append(operationList, key)
 	}
 	sort.Strings(operationList)
 	return operationList
 }
 
-func getParamSuggests(operations *resource.OperationList) []prompt.Suggest {
-	var version string
+func getParamSuggests(operations *model.OperationList) []prompt.Suggest {
 	var operationList []prompt.Suggest
-	if !operations.IsMultiple {
-		for _, opeDef := range operations.ApiList {
-			operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
-		}
-		sortPromptSuggest(operationList)
-		return operationList
-	}
-	for _, opeDef := range operations.ApiList {
-		if len(opeDef.Versions) <= 1 {
-			operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
-			continue
-		}
-		for _, version = range opeDef.Versions {
-			name := combApiAndVersion(opeDef.Name, version)
-			if desc, ok := opeDef.Suggests[version]; ok {
-				operationList = append(operationList, prompt.Suggest{Text: name, Description: desc})
-			} else {
-				operationList = append(operationList, prompt.Suggest{Text: name, Description: name})
-			}
-
-		}
+	for key, opeDef := range operations.ApiList {
+		operationList = append(operationList, prompt.Suggest{Text: key, Description: getParamDescription(opeDef, key)})
 	}
 	sortPromptSuggest(operationList)
 	return operationList
 }
 
-func getParamDescription(definition resource.OperationDefinition) string {
-	if len(definition.Versions) == 0 {
-		return definition.Name
-	}
-	if desc, ok := definition.Suggests[definition.Versions[0]]; ok {
+func getParamDescription(definition model.OperationDefinition, fallback string) string {
+	for _, desc := range definition.Suggests {
 		return desc
 	}
-	return definition.Name
+	return fallback
 }
 
 func printOperationDescription(description string, write io.Writer) {
@@ -136,7 +102,7 @@ func printOperationParams(cmd *model.Command, write io.Writer) {
 	paramInfo := "--cli-region\n    required\tstring\t" + getRegionOrProjectUsage(config.RegionParam)
 	params = append(params, paramInfo)
 	paramsLib := cmd.Params
-	sort.Sort(resource.ParamSlice(paramsLib))
+	sort.Sort(model.ParamSlice(paramsLib))
 	var paramType string
 	symbol := "。"
 	if cmd.Conf.Configuration.Language == util.LangEn {
@@ -264,7 +230,7 @@ func getSliceElemMaxLen(services []string) (maxLen int) {
 	return
 }
 
-func removeDupService(params []resource.ServiceDefinition) (result []string) {
+func removeDupService(params []model.ServiceDefinition) (result []string) {
 	paramMap := map[string]struct{}{}
 	for _, param := range params {
 		if param.Service.Text == util.NullString {
@@ -278,7 +244,7 @@ func removeDupService(params []resource.ServiceDefinition) (result []string) {
 	return result
 }
 
-func removeDupServiceSuggest(params []resource.ServiceDefinition) (result []prompt.Suggest) {
+func removeDupServiceSuggest(params []model.ServiceDefinition) (result []prompt.Suggest) {
 	paramMap := map[string]struct{}{}
 	for _, param := range params {
 		if param.Service.Text == util.NullString {

@@ -16,10 +16,6 @@ func (c *configuration) setLanguage(language string) {
 	c.Language = language
 }
 
-func (c *configuration) setOffline(offline string) {
-	c.Offline = offline
-}
-
 func (c *configuration) setCurrentProfile(curProfile string) {
 	c.CurrentProfile = curProfile
 }
@@ -294,14 +290,6 @@ func (c *configuration) setLangByInputParam(paramMap common.InputParams) {
 	if langValue.Value != util.NullString {
 		c.setLanguage(langValue.Value)
 		delete(paramMap, langKey)
-	}
-}
-
-func (c *configuration) setOfflineByInputParam(paramMap common.InputParams) {
-	offlineKey, offlineValue := GetReservedParamValue(paramMap, OfflineParam)
-	if offlineValue.Value != util.NullString {
-		c.setOffline(offlineValue.Value)
-		delete(paramMap, offlineKey)
 	}
 }
 

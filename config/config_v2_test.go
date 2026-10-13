@@ -234,13 +234,13 @@ func TestV2Save(t *testing.T) {
 	masterKey, err := mgr.masterKeyMgr.LoadFromKeychain()
 	assert.Nil(t, err)
 
-	result.Config.Offline = "on"
+	result.Config.Language = "en"
 	err = mgr.Save(result.Config, result.CryptKey, masterKey)
 	assert.Nil(t, err)
 
 	result2, err := mgr.Load(nil)
 	assert.Nil(t, err)
-	assert.Equal(t, "on", result2.Config.Offline)
+	assert.Equal(t, "en", result2.Config.Language)
 }
 
 // TestV2InitAndDecryptAKSK 验证 V2 配置初始化后 AK/SK 能正确解密还原

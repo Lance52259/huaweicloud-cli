@@ -5,16 +5,17 @@ package util
 import (
 	"errors"
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 const (
-	OpenApiError     ErrTag = "[OPENAPI_ERROR]"
-	CliError         ErrTag = "[CLI_ERROR]"
-	UseError         ErrTag = "[USE_ERROR]"
-	ApiExplorerError ErrTag = "[APIE_ERROR]"
-	NetWorkError     ErrTag = "[NETWORK_ERROR]"
+	OpenApiError ErrTag = "[OPENAPI_ERROR]"
+	CliError     ErrTag = "[CLI_ERROR]"
+	UseError     ErrTag = "[USE_ERROR]"
+	NetWorkError ErrTag = "[NETWORK_ERROR]"
+	MetaError    ErrTag = "[META_ERROR]"
 )
 
 // OpenApiTagError 错误信息添加OpenApiError分类标识
@@ -32,14 +33,14 @@ func UseTagError(err interface{}) error {
 	return AddErrorTag(err, UseError)
 }
 
-// ApiExplorerTagError 错误信息添加ApiExplorerError分类标识
-func ApiExplorerTagError(err interface{}) error {
-	return AddErrorTag(err, ApiExplorerError)
-}
-
 // NetWorkTagError 错误信息添加NetWorkError分类标识
 func NetWorkTagError(err interface{}) error {
 	return AddErrorTag(err, NetWorkError)
+}
+
+// MetaTagError 错误信息添加MetaError分类标识
+func MetaTagError(err interface{}) error {
+	return AddErrorTag(err, MetaError)
 }
 
 // AddErrorTag 错误信息添加分类标识

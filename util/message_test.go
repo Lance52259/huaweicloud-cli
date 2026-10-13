@@ -16,8 +16,8 @@ func TestInitMsg(t *testing.T) {
 	assert.Len(t, dictCN, 0)
 	assert.Len(t, dictEN, 0)
 	initMsg()
-	assert.Len(t, dictCN, 480)
-	assert.Len(t, dictEN, 480)
+	assert.Len(t, dictCN, 449)
+	assert.Len(t, dictEN, 449)
 }
 
 func TestErrorln(t *testing.T) {

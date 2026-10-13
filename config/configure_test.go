@@ -128,7 +128,6 @@ func TestAssignDefaultValue(t *testing.T) {
 	saveFlag := c.assignDefaultValue()
 	assert.True(t, saveFlag)
 	assert.Equal(t, util.FalseStr, c.AgreePrivacy)
-	assert.Equal(t, util.FalseStr, c.Offline)
 	assert.Equal(t, util.TrueStr, c.Warning)
 	assert.Equal(t, DefaultReadTimeout, c.Profiles[0].ReadTimeout)
 }
@@ -363,7 +362,7 @@ func TestSetGlobalVarsByConfigureAndCheck(t *testing.T) {
 	}
 	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	assert.Nil(t, err)
-	util.RemovePath(common.OnlineMetaRepo)
+	util.RemovePath(common.MetaOrigin)
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_LanguageError 验证 SetGlobalVarsByConfigureAndCheck 在语言无效时返回错误
@@ -377,26 +376,6 @@ func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
 	err = c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
-}
-
-// TestSetGlobalVarsByConfigureAndCheck_OfflineError 验证 SetGlobalVarsByConfigureAndCheck 在 offline 无效时返回错误，且 warn 模式下恢复
-func TestSetGlobalVarsByConfigureAndCheck_OfflineError(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.Offline = "test"
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
-	err = c.SetGlobalVarsByConfigureAndCheck(true)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	assert.Contains(t, common.MetadataPath, common.OnlineMetaRepo)
-	util.RemovePath(common.OnlineMetaRepo)
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_WarningError 验证 SetGlobalVarsByConfigureAndCheck 在 warning 无效时返回错误，且 warn 模式下恢复
@@ -416,7 +395,7 @@ func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
 		return
 	}
 	assert.True(t, util.WarnMode)
-	util.RemovePath(common.OnlineMetaRepo)
+	util.RemovePath(common.MetaOrigin)
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError 验证 SetGlobalVarsByConfigureAndCheck 在 agreePrivacy 无效时返回错误，且 warn 模式下恢复
@@ -432,7 +411,7 @@ func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
 		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
-	util.RemovePath(common.OnlineMetaRepo)
+	util.RemovePath(common.MetaOrigin)
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError 验证 SetGlobalVarsByConfigureAndCheck 在 authEncrypt 无效时返回错误，且 warn 模式下恢复
@@ -448,7 +427,7 @@ func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
 		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
-	util.RemovePath(common.OnlineMetaRepo)
+	util.RemovePath(common.MetaOrigin)
 }
 
 // TestCheckAndSetLang 验证 checkAndSetLang 在正常和无效语言下的行为
@@ -467,27 +446,6 @@ func TestCheckAndSetLang(t *testing.T) {
 		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 	err = c.checkAndSetLang(true)
 	assert.Nil(t, err)
-}
-
-// TestCheckAndSetMetadataMode 验证 checkAndSetMetadataMode 在正常和无效 offline 下的行为
-func TestCheckAndSetMetadataMode(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = c.checkAndSetMetadataMode(false)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.Offline = "test"
-	err = c.checkAndSetMetadataMode(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"offline", util.BracketJoined(BoolValueList), util.CliShortName, OfflineParam)))
-	err = c.checkAndSetMetadataMode(true)
-	assert.Nil(t, err)
-	util.RemovePath(common.MetadataPath)
 }
 
 // TestCheckAndSetWarnMode 验证 checkAndSetWarnMode 在正常和无效 warning 下的行为
@@ -560,13 +518,11 @@ func TestModifyCommonConfig(t *testing.T) {
 	}
 	inputParam := common.InputParams{
 		LangParam:             &common.InputParam{Value: util.LangCn, HasParsed: true},
-		OfflineParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
 		WarningParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	err = c.modifyCommonConfig(inputParam)
 	assert.Nil(t, err)
 	assert.Equal(t, util.LangCn, c.Language)
-	assert.Equal(t, util.FalseStr, c.Offline)
 	assert.Equal(t, util.TrueStr, c.AgreePrivacy)
 	assert.Equal(t, util.FalseStr, c.Warning)
 	assert.Empty(t, inputParam)

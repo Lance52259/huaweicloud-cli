@@ -128,7 +128,6 @@ func TestV2ConfigFullFields(t *testing.T) {
 		"masterKeySource": "keyring",
 		"encryptAlgorithm": "AES-256-GCM",
 		"language": "zh-cn",
-		"offline": "off",
 		"current": "default",
 		"profiles": [
 			{
@@ -156,7 +155,6 @@ func TestV2ConfigFullFields(t *testing.T) {
 	assert.Equal(t, "keyring", cfg.MasterKeySource)
 	assert.Equal(t, "AES-256-GCM", cfg.EncryptAlgorithm)
 	assert.Equal(t, "zh-cn", cfg.Language)
-	assert.Equal(t, "off", cfg.Offline)
 	assert.Equal(t, "default", cfg.Current)
 	assert.Len(t, cfg.Profiles, 1)
 	assert.Equal(t, "default", cfg.Profiles[0].Name)

@@ -134,7 +134,6 @@ func (m *V2ConfigManager) Init(params InitParams) error {
 		MasterKeySource:  params.MasterKeySource,
 		EncryptAlgorithm: string(params.Algorithm),
 		Language:         util.GetOsLang(),
-		Offline:          util.FalseStr,
 		Current:          DefaultProfileName,
 		Profiles: []V2Profile{
 			{
@@ -334,7 +333,6 @@ func V2ToConfiguration(cfg *V2Config, extCfg *V2ExtConfig, cryptKey []byte) *con
 	c := &configuration{
 		Crypter:              cfg.Crypter,
 		Language:             cfg.Language,
-		Offline:              cfg.Offline,
 		CurrentProfile:       cfg.Current,
 		AuthEncrypt:          util.TrueStr,
 		ConfigVersion:        cfg.ConfigVersion,
@@ -398,7 +396,6 @@ func ConfigurationToV2(c *configuration) (*V2Config, *V2ExtConfig) {
 		Crypter:              c.Crypter,
 		LocalDea:             c.EncryptAlgorithm,
 		Language:             c.Language,
-		Offline:              c.Offline,
 		Current:              c.CurrentProfile,
 		MasterKeySource:      c.MasterKeySource,
 		EncryptAlgorithm:     string(c.v2Algorithm),

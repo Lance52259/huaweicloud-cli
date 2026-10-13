@@ -3,14 +3,14 @@
 package cli
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/resource"
-	"hwcloudcli/util"
 	"sort"
 	"strconv"
 	"strings"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func checkParamFormat(param string) bool {
@@ -42,7 +42,7 @@ func getRequiredParams(command *model.Command) []common.InnerParam {
 			}
 		}
 
-		if innerParam.Required && innerParam.SpecType != resource.TagOneOf && innerParam.SpecType != resource.TagAnyOf {
+		if innerParam.Required && innerParam.SpecType != model.TagOneOf && innerParam.SpecType != model.TagAnyOf {
 			requiredParams = append(requiredParams, innerParam)
 		}
 	}
